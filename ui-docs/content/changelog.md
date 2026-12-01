@@ -29,6 +29,10 @@ On `main`, and in the next release. Nothing yet.
 
 ---
 
+### Changed
+
+- **The icons are Tabler 3.54.0**, from 3.52.0: `io.kontour:tabler-icons-outline` and `-filled`, which the library's own icons are drawn from.
+
 ## 0.5.6 — 21 November 2026
 
 Things that should hold still, and things that should not stop. A collapsed
