@@ -70,6 +70,12 @@ nothing with an upward drag left the gesture live, so the couple of dozen pixels
 a finger travels back down as it leaves the glass read as a flick and dropped the
 sheet a detent.
 
+**Laying it out**: a `SheetHeader` and a part pinned to the bottom inset
+themselves, and the rest of the content takes
+`BottomSheetDefaults.ContentPadding` at its sides from you.
+[Patterns](../patterns.md#a-form-and-the-buttons-under-it) has a sheet with a
+form in it.
+
 ---
 
 ## `part` — content that belongs to the sizes that can show it

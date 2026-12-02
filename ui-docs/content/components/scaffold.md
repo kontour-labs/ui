@@ -16,9 +16,22 @@ Scaffold(
     },
 ) { padding ->
     // The list's content padding, not the list's own: its rows start below
-    // the bar and scroll *under* it, and its last row clears the button.
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = padding) {
-        items(stops) { stop -> ListItem { +stop.name } }
+    // the bar and scroll *under* it. The padding clears the bars and the
+    // window's edges, not the button, so the list adds the button's room
+    // under its last row: a default-sized one is 56dp, over its margin.
+    val direction = LocalLayoutDirection.current
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = padding.calculateStartPadding(direction) + Theme.spacing.md,
+            top = padding.calculateTopPadding(),
+            end = padding.calculateEndPadding(direction) + Theme.spacing.md,
+            bottom = padding.calculateBottomPadding() + 56.dp + ScaffoldDefaults.FabMargin,
+        ),
+    ) {
+        listSection(stops, key = { it.name }) { stop, position ->
+            ListItem(onClick = { openStop(stop.name) }, position = position) { +stop.name }
+        }
     }
 }
 ```
@@ -30,6 +43,11 @@ and applies it to its own content rather than to itself.
 
 `windowInsets` defaults to `safeDrawing`, so the status bar, the gesture
 bar and a display cutout are already accounted for.
+
+**The padding clears the bars, not the floating action button**: the list adds
+the button's room under its last row, as above.
+[Patterns](../patterns.md#space-what-a-component-gives-and-what-you-add) has the
+page margin and every other space round a screen.
 
 ---
 

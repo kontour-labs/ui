@@ -61,6 +61,16 @@ Paste this into the app's `CLAUDE.md`:
 > page, and read `md/patterns.md` once: prefer the library's component to a
 > hand-built one, and its tokens (`Theme.spacing`, `Theme.colours`,
 > `Theme.typography`) to literal values.
+> Layout rules that are easy to get wrong, each explained in
+> `md/patterns.md#space-what-a-component-gives-and-what-you-add`:
+> rows in a `LazyColumn` come through `listSection` (no `verticalArrangement`)
+> or a single `listGroup` (`spacedBy(ListItemDefaults.Spacing)`), never a bare
+> `ListItem` per item with a spacing step between; a scroller fills the screen
+> and takes the `Scaffold`'s padding plus `Theme.spacing.md` as its
+> `contentPadding`, with no `safeDrawingPadding()` on top; sections on a page
+> are `lg` apart, form fields `md`, buttons side by side `xs` with `weight(1f)`;
+> `Card`, `Dialog`, `SheetHeader` and `EmptyState` pad themselves, while a
+> card's children and a sheet's body are spaced and inset by you.
 > When the app moves to a newer `io.kontour` version, read `…/ui/md/changelog.md`
 > for every release in between, and make each **Breaking** change it lists, as
 > `…/ui/md/migrating.md` writes it.

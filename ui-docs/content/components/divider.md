@@ -24,6 +24,9 @@ separates without drawing anything, and a [`ListSection`](list-section.md) or a
 Reach for a rule where the alternative would be an unreasonable amount of space —
 between the halves of a toolbar, under a bar that must read as attached.
 
+[Patterns](../patterns.md#a-list-the-groups-hairline-and-no-gap-of-your-own) has
+what separates rows and sections instead.
+
 ---
 
 ## Accessibility

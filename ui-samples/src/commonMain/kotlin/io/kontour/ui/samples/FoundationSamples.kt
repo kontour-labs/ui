@@ -1,7 +1,12 @@
 package io.kontour.ui.samples
 
 import io.kontour.ui.components.list.ListItem
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.ui.platform.LocalLayoutDirection
+import io.kontour.ui.adaptive.ScaffoldDefaults
+import io.kontour.ui.components.list.listSection
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
@@ -220,9 +225,22 @@ fun ScaffoldBasics() {
         },
     ) { padding ->
         // The list's content padding, not the list's own: its rows start below
-        // the bar and scroll *under* it, and its last row clears the button.
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = padding) {
-            items(stops) { stop -> ListItem { +stop.name } }
+        // the bar and scroll *under* it. The padding clears the bars and the
+        // window's edges, not the button, so the list adds the button's room
+        // under its last row: a default-sized one is 56dp, over its margin.
+        val direction = LocalLayoutDirection.current
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = padding.calculateStartPadding(direction) + Theme.spacing.md,
+                top = padding.calculateTopPadding(),
+                end = padding.calculateEndPadding(direction) + Theme.spacing.md,
+                bottom = padding.calculateBottomPadding() + 56.dp + ScaffoldDefaults.FabMargin,
+            ),
+        ) {
+            listSection(stops, key = { it.name }) { stop, position ->
+                ListItem(onClick = { openStop(stop.name) }, position = position) { +stop.name }
+            }
         }
     }
 }

@@ -22,6 +22,10 @@ WCAG 1.4.11 asks of a control's boundary. `Filled` is `surfaceSunken` on
 tier — a well is a quiet ground by design, so at the tier that asks for more it
 is the edge rather than the fill that says where the card ends.
 
+**Laying it out**: a card pads its content but does not space it, and holds a
+block, not a group of rows.
+[Patterns](../patterns.md#containers-cards-dialogs-sheets) has the rest.
+
 ---
 
 ## Accessibility

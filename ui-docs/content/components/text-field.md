@@ -70,6 +70,10 @@ keyboard's height of blank space between the keyboard and the field:
 
 The catalog's hosts do both.
 
+**In a form**, fields are `Theme.spacing.md` apart, and two buttons under them
+share the row. [Patterns](../patterns.md#a-form-and-the-buttons-under-it) has
+the layout.
+
 ---
 
 ## Accessibility

@@ -63,6 +63,10 @@ be a box, and a page's sections were all drawn at its top, over each other:
 *"when a page's content had several sections, they drew on top of each other"*. A state that wants
 its parts side by side or layered says so with a `Row` or a `Box` of its own.
 
+**Laying it out**: a state pads itself, so place it rather than padding it: an
+item of the list it stands in for, or centred in a `Box`.
+[Patterns](../patterns.md#empty-loading-and-failed) has both.
+
 ---
 
 ## Accessibility

@@ -55,7 +55,9 @@ Scaffold(topBar = { TopBar { +"Stops" } }) { bars ->
     // list's *content* padding: the rows start clear of the top bar and the
     // margin, and scroll under the bar and into the margin as they go.
     LazyColumn(
-        modifier = Modifier.fillMaxSize().scrollbar(list),
+        // Told the bars' padding as well, so the track stops short of the
+        // top bar rather than running under it.
+        modifier = Modifier.fillMaxSize().scrollbar(list, contentPadding = bars),
         state = list,
         contentPadding = PaddingValues(
             start = bars.calculateStartPadding(direction) + Theme.spacing.md,
@@ -63,6 +65,7 @@ Scaffold(topBar = { TopBar { +"Stops" } }) { bars ->
             end = bars.calculateEndPadding(direction) + Theme.spacing.md,
             bottom = bars.calculateBottomPadding(),
         ),
+        // One `listGroup`, so the list's arrangement is the group's hairline.
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.Spacing),
     ) {
         listGroup(stops, key = { it.name }) { stop ->
@@ -80,12 +83,22 @@ The rules:
   `Scaffold`'s padding, a page margin — goes in its `contentPadding`, or for a
   `Column` with `verticalScroll`, in a `padding` *after* the scroll in the chain.
 - **`Modifier.scrollbar(state)` goes on the scroller itself**, before its
-  `verticalScroll`. Not on a `Box` round it, and not as an item inside it.
+  `verticalScroll`. Not on a `Box` round it, and not as an item inside it. Give
+  it the bars' padding as its `contentPadding` too, or its track runs under the
+  top bar.
 - **For a lazy list, `rememberScrollbarListState()`** in place of
   `rememberLazyListState()`, so the bar knows the list's length rather than
   guessing it. [Scrollbar](components/scrollbar.md) has why.
 - **`Modifier.fadingEdges` comes after `scrollbar`**, or the fade takes the bar
   with it.
+- **The `Scaffold`'s padding already holds the window's insets**: on each edge
+  the larger of the bar and the inset. Add no `safeDrawingPadding()` or
+  `windowInsetsPadding` beside it, or the content is inset twice. A page that a
+  [`NavigationSuiteScaffold`](components/navigation-suite-scaffold.md) shows
+  through a navigation host reads the same padding from `navigationSuitePadding()`.
+- **The padding clears the bars, not the floating action button.** Add the
+  button's room under the last row yourself, as
+  [Scaffold](components/scaffold.md) does, or the last row ends under it.
 
 The same holds inside a sheet and a pane: they hand their content the padding
 for the same reason the `Scaffold` does.
@@ -183,6 +196,244 @@ PullToRefresh(refreshing = refreshing, onRefresh = { refresh() }, scrollState = 
 The same state instance on both: a `rememberLazyListState()` passed to the
 refresh and a second one made for the list means the pull cannot tell whether
 the list is at its top.
+
+## Space: what a component gives, and what you add
+
+**A component spaces what is inside it, and you space components from each
+other.** The exceptions are the containers that also hold your content: a
+`Card` pads round it but puts nothing between its children, a `Dialog` pads and
+spaces it, and a sheet insets its header and its footer but not its body.
+The table is the whole answer. Where it says *given*, add nothing; where it says
+*yours*, add exactly that.
+
+| Between | Space | Who |
+|---|---|---|
+| Rows in a group | `ListItemDefaults.Spacing`, 2dp: a hairline, not a step on the scale | Given by `ListGroup`, `ListSection` and `listSection`. Yours, as the `LazyColumn`'s arrangement, for `listGroup` |
+| A section's title and what is above it | `md`, the title's own top padding | Given by `SectionHeader`, `ListSection`, `listSection` |
+| A section's title and its rows' words | `ListItemDefaults.ContentInset`, 16dp in | Given. Put no padding on a title or a row |
+| Sections on a page | `lg` | Yours: the page `Column`'s `spacedBy`. A lazy list's `listSection`s space themselves |
+| The screen's edge and the content | `md` | Yours, in the scroller's content padding, beside the bars' |
+| Under the last thing on a page | `xl` | Yours, at the foot of the content padding |
+| Fields in a form | `md` | Yours: `spacedBy`, or `ListSection(spacing = Theme.spacing.md)` |
+| Buttons or chips side by side | `xs` | Yours for buttons; given by `ChipGroup` and a `Dialog`'s `actions` |
+| Blocks on a detail page: a heading, chips, a table | `md` | Yours |
+| Cards in a list | `md`, or `sm` for small tiles in a grid | Yours |
+| A card's edge and its content | `md` | Given by `Card` (`CardDefaults.ContentPadding`) |
+| Things inside a card | `sm` | Yours: a `Column` inside it. The card's own column has no gap |
+| A dialog's edge, and things in its body | `lg` round, `sm` between | Given. The body scrolls itself too |
+| A sheet's edge and its header, or its footer | `md` | Given by `SheetHeader`, and a part pinned to the bottom |
+| A sheet's edge and its body | `md` at the sides, the `safeArea` below | Yours: `BottomSheetDefaults.ContentPadding` |
+| An empty, loading or failed state's edge | `lg` | Given. Place it; do not pad it |
+
+[Tokens](tokens.md#spacing) has the scale itself. The step that is not here,
+`xxs`, is mostly inside components, between an icon and its label.
+
+### A list: the group's hairline, and no gap of your own
+
+<!--sample:PatternSectionedList-->
+```kotlin
+val list = rememberScrollbarListState()
+val direction = LocalLayoutDirection.current
+Scaffold(topBar = { TopBar { +"Stops" } }) { bars ->
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().scrollbar(list, contentPadding = bars),
+        state = list,
+        contentPadding = PaddingValues(
+            start = bars.calculateStartPadding(direction) + Theme.spacing.md,
+            top = bars.calculateTopPadding(),
+            end = bars.calculateEndPadding(direction) + Theme.spacing.md,
+            bottom = bars.calculateBottomPadding() + Theme.spacing.xl,
+        ),
+        // No `verticalArrangement`: each section spaces itself, a hairline
+        // between its rows and a header's height above them, and an
+        // arrangement would be added to both.
+    ) {
+        if (favourites.isEmpty() && nearby.isEmpty()) {
+            // An item of the list, not a screen in place of it. The state
+            // pads itself, so it takes no padding here.
+            item(key = "empty") {
+                EmptyState {
+                    title { +"No stops yet" }
+                    message { +"Star a stop and it will appear here." }
+                }
+            }
+        }
+        // A key is the whole list's, so two sections that can hold the
+        // same stop key their rows apart.
+        listSection(favourites, key = { "favourite/${it.name}" }, title = { +"Favourites" }) { stop, position ->
+            ListItem(onClick = { openStop(stop.name) }, position = position) { +stop.name }
+        }
+        listSection(nearby, key = { "nearby/${it.name}" }, title = { +"Nearby" }) { stop, position ->
+            ListItem(onClick = { openStop(stop.name) }, position = position) {
+                +stop.name
+                supporting { +"${stop.routes} routes" }
+            }
+        }
+    }
+}
+```
+
+```kotlin
+// Not this: each row is a group of one, rounded all round, and the gap is a
+// guess. At `sm` the rows read as separate cards; at none, as one slab with
+// notches cut in it.
+LazyColumn(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
+    items(stops) { stop -> ListItem(onClick = { openStop(stop.name) }) { +stop.name } }
+}
+```
+
+- **Rows in a `LazyColumn` come through `listSection`**, which gives each its
+  position, the hairline above it and the header's space above the section, so
+  the list takes no arrangement. Mix in an item of your own, such as a row of
+  filter chips above the first section, and it sits flush on the section's own
+  space.
+- **`listGroup` only for a list that is one group.** It cannot space itself, so
+  the list's `verticalArrangement` is the hairline: `spacedBy(ListItemDefaults.Spacing)`.
+  Two `listGroup`s in one list have only that hairline between them and read as
+  one group with the wrong corners; a `listSection` each, titled or not, keeps
+  them apart.
+- **A header over rows is `SectionHeader`, or a section's `title`**, never a
+  `Text` with padding: it lines its words up with the rows' and is announced as
+  a heading.
+- **No `Divider` between rows or between sections.** The hairline and the
+  header's space are the separation; a rule on top of them is a second one.
+- **`PullToRefresh` wraps the scroller and pads nothing.** The padding stays the
+  list's `contentPadding`; give the refresh `indicatorPadding` only where a bar
+  is drawn over the list.
+- **A top bar that collapses** sits above the list in a `Column` carrying
+  `Modifier.topBarCollapse(collapse)`, and the list takes no top padding for
+  it. A hero bar drawn *over* the list follows `rememberTopBarCollapseState(list)`
+  instead, and the list starts under it with `collapse.openHeight` in its top
+  padding. [TopBar](components/top-bar.md#large-and-how-it-collapses) has both.
+
+### A page of sections
+
+A screen short enough to compose whole, like settings, is a scrolling `Column`
+with the sections spaced by `lg`. Each `ListSection` spaces its own rows.
+
+<!--sample:PatternSettingsPage-->
+```kotlin
+var alerts by remember { mutableStateOf(true) }
+val scroll = rememberScrollState()
+Scaffold(topBar = { TopBar { +"Settings" } }) { bars ->
+    Column(
+        // The scroller fills the screen, with the bar on its edge. The
+        // bars' padding and the page's margin come after the scroll, so
+        // they are inside what scrolls.
+        Modifier
+            .fillMaxSize()
+            .scrollbar(scroll, contentPadding = bars)
+            .verticalScroll(scroll)
+            .padding(bars)
+            .padding(horizontal = Theme.spacing.md),
+        // Between the sections. Inside one, the section spaces its rows.
+        verticalArrangement = Arrangement.spacedBy(Theme.spacing.lg),
+    ) {
+        ListSection(title = { +"Saved" }) {
+            ListGroup {
+                item("Favourites", icon = Tabler.Outline.Star) { open("Favourites") }
+                item("Notifications", icon = Tabler.Outline.Bell) { open("Notifications") }
+            }
+        }
+        ListSection(
+            title = { +"Alerts" },
+            footer = { +"Delays and diversions on the lines you use." },
+        ) {
+            SelectionRow(selected = alerts, onSelectedChange = { alerts = it }, role = Role.Switch) {
+                +"Service alerts"
+                trailing { Switch(alerts, onCheckedChange = null) }
+            }
+        }
+    }
+}
+```
+
+A `ListSection` holding rows of its own, rather than a `ListGroup`, gives them
+the hairline but not their corners: pass each a `position` from
+`GroupPosition.of(index, count)`. Holding anything that is not a row, it puts
+its title flush with it rather than 16dp in, and fields in it want
+`spacing = Theme.spacing.md`.
+
+### A form, and the buttons under it
+
+<!--sample:PatternSheetForm-->
+```kotlin
+val name = rememberTextFieldState()
+val stop = rememberTextFieldState()
+ModalBottomSheet(visible = open, onDismissRequest = onClose) { safeArea ->
+    // The header insets itself. What comes under it is not inset at all:
+    // it takes the sheet's margin at the sides, and the gesture bar below.
+    SheetHeader { +"New favourite" }
+    Column(
+        Modifier
+            .padding(horizontal = BottomSheetDefaults.ContentPadding)
+            .padding(bottom = BottomSheetDefaults.ContentPadding + safeArea.calculateBottomPadding()),
+        // Between fields. A field's label and its helper or error are its
+        // own, and the column grows by a line while an error shows.
+        verticalArrangement = Arrangement.spacedBy(Theme.spacing.md),
+    ) {
+        TextField(name, label = "Name", modifier = Modifier.fillMaxWidth())
+        TextField(stop, label = "Stop", supporting = "As it is on the sign", modifier = Modifier.fillMaxWidth())
+        // Two answers share the row equally, as a dialog's do: the way
+        // out first, the action at the end.
+        Row(horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
+            Button(onClick = onClose, variant = ButtonVariant.Secondary, modifier = Modifier.weight(1f)) {
+                +"Cancel"
+            }
+            Button(onClick = { save(); onClose() }, modifier = Modifier.weight(1f)) { +"Save" }
+        }
+    }
+}
+```
+
+- **Fields are `md` apart, and own their words.** The label is `label`, the
+  hint `supporting`, the error `errorMessage`: no `Text` above or below a field, and
+  no fixed height on the column, since the message slot opens under a field
+  in error.
+- **One action is a `Button` at `fillMaxWidth()`; two share the row** with
+  `weight(1f)` each, the `Secondary` one first. The button does not pad
+  itself, so the gap is yours.
+- **In a `Dialog`, the buttons go in `actions`** (`cancel()`, `confirm("Save") { … }`),
+  never in the body: the dialog lays them out this way, keeps them on screen
+  while the body scrolls, and stacks them when a label will not fit.
+
+### Containers: cards, dialogs, sheets
+
+<!--sample:PatternCard-->
+```kotlin
+// The card pads itself and stacks what it holds with no gap, so the
+// column inside it does the spacing.
+Card(Modifier.fillMaxWidth()) {
+    Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
+        Text("Perth Underground", style = Theme.typography.titleSmall)
+        Text("Platform 2 · Joondalup line", colour = Theme.colours.contentMuted)
+    }
+}
+```
+
+- **A `Card` is for a block of mixed content**, not for rows: a group of rows
+  is already a surface, and a card round one is two edges. Put no `padding` on
+  its content; to run an image or a list to its edge, pass
+  `contentPadding = PaddingValues(0.dp)`.
+- **A `Dialog`'s body is padded, spaced and scrolled for you.** Write its
+  children straight in: no `padding`, no `verticalScroll`, no `Column` unless
+  the gap should differ from `sm`, and the title in `title` rather than a
+  `Text`.
+- **A sheet's body is yours to inset**, as above: `BottomSheetDefaults.ContentPadding`
+  at the sides, and its `safeArea` at the foot, as `padding` on a `Column` or
+  `contentPadding` on a `LazyColumn`. A `SheetHeader` insets itself, and so
+  does a part pinned with `part(pin = SheetPartPin.Bottom)`; anything else, a
+  part pinned to the top included, takes the inset at its sides from you.
+
+### Empty, loading and failed
+
+`EmptyState`, `LoadingState` and `ErrorState` pad themselves by `lg` and centre
+across the width. Swap between them and the content with `StateSwitcher`, which
+fades one into the next. In a list, the state is an `item` of it, as above, so
+the list keeps its scroll, its header and its pull to refresh; on a screen of
+its own, centre it in a `Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center)`.
+Neither wants padding round the state. [Empty state](components/empty-state.md)
+has what each should say.
 
 ## Numbers come from the theme
 
@@ -322,8 +573,8 @@ val list = rememberScrollbarListState()
 val atTop by remember { derivedStateOf { list.firstVisibleItemIndex == 0 } }
 Box(Modifier.fillMaxSize()) {
     LazyColumn(Modifier.fillMaxSize().scrollbar(list), state = list) {
-        items(stops, key = { it.name }) { stop ->
-            ListItem(onClick = { openStop(stop.name) }) { +stop.name }
+        listSection(stops, key = { it.name }) { stop, position ->
+            ListItem(onClick = { openStop(stop.name) }, position = position) { +stop.name }
         }
     }
     ExtendedFloatingActionButton(
@@ -426,8 +677,8 @@ val list = rememberLazyListState()
 // The list's own fade: a layer on each 24dp edge, and the rows between
 // them drawn straight on, as on a list with no fade at all.
 LazyColumn(Modifier.fillMaxSize().fadingEdges(list), state = list) {
-    items(stops, key = { it.name }) { stop ->
-        ListItem(onClick = { openStop(stop.name) }) { +stop.name }
+    listSection(stops, key = { it.name }) { stop, position ->
+        ListItem(onClick = { openStop(stop.name) }, position = position) { +stop.name }
     }
 }
 ```
