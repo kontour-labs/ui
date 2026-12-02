@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +27,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import io.kontour.ui.input.transformGesture
 import androidx.compose.ui.unit.dp
 import io.kontour.icons.tabler.Tabler
 import io.kontour.icons.tabler.outline.Star
@@ -603,12 +606,61 @@ internal val PointerCursorDemo = ComponentDemo(
     }
 }
 
+private val transformMagnifies = Knob.Flag("Pinch", initial = true)
+private val transformRotates = Knob.Flag("Twist", initial = true)
+
+/**
+ * A card to pinch and twist, with a button to put it back.
+ *
+ * The button is the point as much as the gesture: a pinch is not something
+ * everyone can make, so a zoom that matters has a way back that is not one.
+ */
+internal val TransformGestureDemo = ComponentDemo(
+    slug = "modifier-transform-gesture",
+    knobs = listOf(transformMagnifies, transformRotates),
+) {
+    val magnifies = this[transformMagnifies]
+    val rotates = this[transformRotates]
+    var scale by remember { mutableFloatStateOf(1f) }
+    var angle by remember { mutableFloatStateOf(0f) }
+    Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(220.dp)
+                .clip(Theme.shapes.container)
+                .background(Theme.colours.surfaceSunken)
+                .transformGesture(magnifies = magnifies, rotates = rotates) { change ->
+                    scale = (scale * change.magnificationChange).coerceIn(0.5f, 4f)
+                    angle += change.rotationChange
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                Modifier
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                        rotationZ = angle
+                    }
+                    .clip(Theme.shapes.medium)
+                    .background(Theme.colours.primary)
+                    .padding(Theme.spacing.md),
+            ) {
+                Text("Perth Underground", style = Theme.typography.titleSmall, colour = Theme.colours.onPrimary)
+            }
+        }
+        Button(onClick = { scale = 1f; angle = 0f }, variant = ButtonVariant.Secondary) { +"Put it back" }
+    }
+}
+
 internal val adaptiveDemos = listOf(
     WindowSizeClassDemo,
     ScaffoldDemo,
     PaneScaffoldDemo,
     AspectRatioBoxDemo,
     PointerCursorDemo,
+    TransformGestureDemo,
     PageTransitionDemo,
     ScrollEffectsDemo,
     AtmosphereDemo,

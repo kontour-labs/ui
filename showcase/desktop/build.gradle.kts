@@ -34,6 +34,11 @@ compose.desktop {
         // caller the flag quiets.
         jvmArgs += "--enable-native-access=ALL-UNNAMED"
 
+        // A Mac's trackpad pinch and twist reach Java only through
+        // `com.apple.eawt.event`, which the JDK does not export: without this,
+        // `transformGesture` hears a pinch on the trackpad as nothing.
+        jvmArgs += "--add-exports=java.desktop/com.apple.eawt.event=ALL-UNNAMED"
+
         nativeDistributions {
             targetFormats(TargetFormat.Deb)
             packageName = "Kontour UI Catalog"

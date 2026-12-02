@@ -27,12 +27,14 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -51,6 +53,7 @@ import io.kontour.ui.adaptive.WindowSizeClassProvider
 import io.kontour.ui.adaptive.WindowWidthClass
 import io.kontour.ui.adaptive.windowSizeClass
 import io.kontour.ui.components.action.Button
+import io.kontour.ui.components.action.ButtonVariant
 import io.kontour.ui.components.action.FloatingActionButton
 import io.kontour.ui.components.display.Card
 import io.kontour.ui.components.display.Kbd
@@ -76,6 +79,7 @@ import io.kontour.ui.motion.parallax
 import io.kontour.ui.motion.revealOnScroll
 import io.kontour.ui.nav.TopBar
 import io.kontour.ui.theme.Theme
+import io.kontour.ui.input.transformGesture
 import io.kontour.ui.theme.Tone
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -361,6 +365,38 @@ fun ScrollEffectsBasics() {
             Card(Modifier.revealOnScroll()) { Text("Plan a trip") }
             Card(Modifier.revealOnScroll(delay = 80.milliseconds)) { Text("Keep it for later") }
         }
+    }
+}
+
+@Composable
+fun TransformGestureBasics() {
+    var scale by remember { mutableFloatStateOf(1f) }
+    var angle by remember { mutableFloatStateOf(0f) }
+    Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(240.dp)
+                .clip(Theme.shapes.container)
+                // On the frame, which holds still: on the map itself, the
+                // gesture's anchor would move with what it moves.
+                .transformGesture { change ->
+                    scale = (scale * change.magnificationChange).coerceIn(1f, 8f)
+                    angle += change.rotationChange
+                },
+        ) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                        rotationZ = angle
+                    },
+            ) { RouteMap() }
+        }
+        // A pinch is not something everyone can make: a way back that is not one.
+        Button(onClick = { scale = 1f; angle = 0f }, variant = ButtonVariant.Secondary) { +"Reset the map" }
     }
 }
 

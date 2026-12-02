@@ -1548,7 +1548,7 @@ public final class io/kontour/ui/components/list/PullToRefreshDefaults {
 
 public final class io/kontour/ui/components/list/PullToRefreshKt {
 	public static final fun LoadMore (Lio/kontour/ui/components/list/LoadMoreStatus;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function0;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
-	public static final fun PullToRefresh (ZLkotlin/jvm/functions/Function0;Landroidx/compose/foundation/gestures/ScrollableState;Landroidx/compose/ui/Modifier;ZLio/kontour/ui/components/list/PullToRefreshState;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/foundation/layout/PaddingValues;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
+	public static final fun PullToRefresh (ZLkotlin/jvm/functions/Function0;Landroidx/compose/foundation/gestures/ScrollableState;Landroidx/compose/ui/Modifier;ZLio/kontour/ui/components/list/PullToRefreshState;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/foundation/layout/PaddingValues;ZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
 	public static final fun rememberPullToRefreshState-kHDZbjc (FLandroidx/compose/runtime/Composer;II)Lio/kontour/ui/components/list/PullToRefreshState;
 }
 
@@ -2744,6 +2744,24 @@ public final class io/kontour/ui/input/FocusRingKt {
 	public static final fun rememberFocusRingVisible (Landroidx/compose/foundation/interaction/InteractionSource;Landroidx/compose/runtime/Composer;I)Z
 }
 
+public final class io/kontour/ui/input/GestureDevice : java/lang/Enum {
+	public static final field Touch Lio/kontour/ui/input/GestureDevice;
+	public static final field Trackpad Lio/kontour/ui/input/GestureDevice;
+	public static final field Wheel Lio/kontour/ui/input/GestureDevice;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/kontour/ui/input/GestureDevice;
+	public static fun values ()[Lio/kontour/ui/input/GestureDevice;
+}
+
+public final class io/kontour/ui/input/GesturePhase : java/lang/Enum {
+	public static final field Began Lio/kontour/ui/input/GesturePhase;
+	public static final field Changed Lio/kontour/ui/input/GesturePhase;
+	public static final field Ended Lio/kontour/ui/input/GesturePhase;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/kontour/ui/input/GesturePhase;
+	public static fun values ()[Lio/kontour/ui/input/GesturePhase;
+}
+
 public final class io/kontour/ui/input/InputModality : java/lang/Enum {
 	public static final field Keyboard Lio/kontour/ui/input/InputModality;
 	public static final field Mouse Lio/kontour/ui/input/InputModality;
@@ -2774,6 +2792,25 @@ public final class io/kontour/ui/input/PointerCursorKt {
 
 public final class io/kontour/ui/input/PressOutsideKt {
 	public static final fun onPressOutside (Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)Landroidx/compose/ui/Modifier;
+}
+
+public final class io/kontour/ui/input/TransformGestureKt {
+	public static final fun magnifyGesture (Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Landroidx/compose/ui/Modifier;
+	public static final fun rotateGesture (Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Landroidx/compose/ui/Modifier;
+	public static final fun transformGesture (Landroidx/compose/ui/Modifier;ZZZZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Landroidx/compose/ui/Modifier;
+}
+
+public final class io/kontour/ui/input/TransformGestureValue {
+	public static final field $stable I
+	public final fun getAnchor-F1C5BW0 ()J
+	public final fun getDevice ()Lio/kontour/ui/input/GestureDevice;
+	public final fun getMagnification ()F
+	public final fun getMagnificationChange ()F
+	public final fun getPhase ()Lio/kontour/ui/input/GesturePhase;
+	public final fun getRotation ()F
+	public final fun getRotationChange ()F
+	public final fun getTranslation-F1C5BW0 ()J
+	public final fun getTranslationChange-F1C5BW0 ()J
 }
 
 public final class io/kontour/ui/interaction/DetentTicker {

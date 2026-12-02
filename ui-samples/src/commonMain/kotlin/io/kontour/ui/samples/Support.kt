@@ -90,6 +90,10 @@ internal fun LazyListScope.stopRows() {
 @Composable
 internal fun Screen() = Unit
 
+/** A map of the routes, where a sample needs something to pinch. */
+@Composable
+internal fun RouteMap() = Unit
+
 /** The opening of a landing or onboarding page, where a sample needs one. */
 @Composable
 internal fun Hero(modifier: Modifier = Modifier) = Unit

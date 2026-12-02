@@ -10,6 +10,7 @@
 | [Navigation 3 scenes](../navigation3.md) | Both pane scaffolds, driven by a Navigation 3 back stack |
 | [`AspectRatioBox`](aspect-ratio-box.md) | Reserves a media slot before its content loads |
 | [`Modifier.pointerCursor`](modifier-pointer-cursor.md) | The mouse cursor over a component, named for what it is |
+| [`Modifier.transformGesture`](modifier-transform-gesture.md) | A pinch, a twist and a two-finger pan, from a touchscreen or a trackpad |
 | `Motion.fadeThrough` / `sharedAxis` / `containerTransform` | Transition presets |
 | [`PageTransition`](page-transition.md) | Whole-page changes, carrying shared elements across |
 | [`Modifier.revealOnScroll`](scroll-effects.md) | Fades content in the first time it appears |
