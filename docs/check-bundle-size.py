@@ -280,6 +280,28 @@ import sys
 #                            TagGroup's and the marquee's
 #
 # `app` through `--update`'s rule by hand, over this figure.
+#
+# Raised 2026-12-02 for 0.5.7, from a full distribution measured here, on a
+# Mac, at 212eb739: `./gradlew :ui-docs:wasmJsBrowserDistribution` and this
+# script. `total` is 8,040,810, over its ceiling by 810. `app` is 4,251,589:
+# +21,763 gzip on 0.5.6's 4,229,826 (measured at its release), and inside its
+# ceiling, and stays, as do `skiko` (3,324,678), `js` (106,858), `fonts`
+# (352,932) and `other` (4,753). About 18 gzip bytes a net line, inside the
+# rate above. Read by source, lines added and removed since 913bb7ba:
+#
+#   :ui        +694   −82    transformGesture and its platforms' trackpads,
+#                            a pull that leaves the scrollbar and the mouse
+#                            alone, the bounce that let a pull through, the
+#                            modality read from the press, layout KDoc
+#   the site   +550   −28    lines of pages: what space each component gives
+#                            and what the caller adds, the gesture's page,
+#                            pull to refresh, the changelog and migrating
+#   gallery    +58    −1     the gesture's demo, pull to refresh's knob
+#
+# The probes stay inside theirs: the gesture is installed by the modifier, not
+# the theme, and `icon` has 1,078 to spare.
+#
+# `total` through `--update`'s rule by hand, over this figure.
 
 CEILINGS = {
     "skiko": 3_430_000,
@@ -287,7 +309,7 @@ CEILINGS = {
     "js": 110_000,
     "fonts": 370_000,
     "other": 10_000,
-    "total": 8_040_000,
+    "total": 8_290_000,
 }
 
 # The whole *distribution*, in files — `dist.rglob("*")`, which is every file the
