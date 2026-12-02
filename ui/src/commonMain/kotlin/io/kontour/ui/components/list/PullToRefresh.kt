@@ -32,10 +32,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitVerticalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.verticalDrag
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -226,16 +229,26 @@ fun rememberPullToRefreshState(
  * Announces its state as a polite live region while refreshing, because a
  * spinner sliding in is not something a screen reader user can see.
  *
+ * **A finger, not a mouse.** A finger or a pen pulls; a mouse does not,
+ * unless [pullsWithMouse] says so, and a wheel or a trackpad never does. A
+ * laptop with a touchscreen pulls by touch and not by its mouse.
+ *
  * @param scrollState The scroll state of the content's list — a
  *   `LazyListState`, a `LazyGridState`, a `ScrollState` — which says whether it
- *   is at its top. A mouse pulls only there. `null` for content that does not
- *   scroll, or whose state cannot be had, which is then judged from the scrolls
- *   seen going past: a list moved any other way — its scrollbar, a key,
- *   `animateScrollToItem`, a position restored partway down — is not seen to
- *   move, and a mouse drag halfway down it pulls. Required rather than
- *   defaulted to `null`, so that is a choice and not an omission.
+ *   is at its top. A pull begun by a drag of the content itself — content that
+ *   does not scroll, or a mouse — begins only there. `null` for content that
+ *   does not scroll, or whose state cannot be had, which is then judged from
+ *   the scrolls seen going past: a list moved any other way — its scrollbar, a
+ *   key, `animateScrollToItem`, a position restored partway down — is not seen
+ *   to move, and a drag halfway down it pulls. Required rather than defaulted
+ *   to `null`, so that is a choice and not an omission.
  * @param indicatorPadding Where the indicator's space starts, for content
  *   that starts below something drawn over it.
+ * @param pullsWithMouse Whether a mouse dragging the content down at its top
+ *   pulls, as a finger does. Off by default since 0.5.7: a desktop's lists do
+ *   not drag, and a page that comes down under a mouse felt like a phone's
+ *   gesture worn by a computer. Turn it on for an app whose list has no
+ *   refresh control of its own, though one in the toolbar is the better fix.
  */
 @Composable
 fun PullToRefresh(
@@ -249,6 +262,7 @@ fun PullToRefresh(
     pullLabel: String = Theme.strings.pullToRefresh,
     releaseLabel: String = Theme.strings.releaseToRefresh,
     indicatorPadding: PaddingValues = PaddingValues(),
+    pullsWithMouse: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val density = LocalDensity.current
@@ -282,6 +296,7 @@ fun PullToRefresh(
     // the spinner already on screen.
     val pullable by rememberUpdatedState(enabled)
     val busy by rememberUpdatedState(refreshing)
+    val mousePulls by rememberUpdatedState(pullsWithMouse)
 
     /**
      * Whether the content still has its top edge showing, as far as the scrolls
@@ -353,8 +368,9 @@ fun PullToRefresh(
                 source: NestedScrollSource,
             ): Offset {
                 // Pulling back down while the indicator is out belongs to the
-                // indicator, not to the list.
-                if (!pullable || busy) return Offset.Zero
+                // indicator, not to the list. A scrollbar's thumb is never a
+                // pull: see [ThumbScrolls].
+                if (!pullable || busy || ThumbScrolls.inProgress) return Offset.Zero
                 return if (available.y < 0 && state.offset > 0f) {
                     Offset(0f, state.drag(available.y))
                 } else {
@@ -369,7 +385,7 @@ fun PullToRefresh(
             ): Offset {
                 if (consumed.y < 0f) scrolledToTop = false
                 if (available.y > 0f) scrolledToTop = true
-                if (!pullable || busy) return Offset.Zero
+                if (!pullable || busy || ThumbScrolls.inProgress) return Offset.Zero
                 // A held pointer, not a source — see `holding` above for why
                 // the obvious `source == Wheel` test does not work.
                 return if (available.y > 0 && holding && source == NestedScrollSource.UserInput) {
@@ -388,7 +404,8 @@ fun PullToRefresh(
     }
 
     /**
-     * A pull you can perform with a mouse.
+     * A pull made by dragging the content itself: a finger on content that
+     * does not scroll, and a mouse where [pullsWithMouse] lets it.
      *
      * The gesture was nested-scroll and nothing else, and a `LazyColumn` does
      * not drag with a mouse — desktops do not drag lists and Compose is right
@@ -396,10 +413,32 @@ fun PullToRefresh(
      * The list is a child and claims the main pointer pass first, so this only
      * ever sees a drag the list declined, which on a phone is none of them.
      *
-     * Off unless the content is at its top, so a mouse drag halfway down a list
-     * is still a mouse drag halfway down a list.
+     * Off unless the content is at its top, so a drag halfway down a list is
+     * still a drag halfway down a list.
+     *
+     * Its own gesture rather than `draggable` since 0.5.7, which cannot be told
+     * to leave a mouse alone: a mouse it is not to answer is left for whatever
+     * else wants it, rather than taken and thrown away.
      */
-    val pullDrag = rememberDraggableState { delta -> state.drag(delta) }
+    val pullDrag = Modifier.pointerInput(state, scrollState) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            if (!pullable || busy || !atTop) return@awaitEachGesture
+            if (down.type == PointerType.Mouse && !mousePulls) return@awaitEachGesture
+            val start = awaitVerticalTouchSlopOrCancellation(down.id) { change, over ->
+                change.consume()
+                state.drag(over)
+            } ?: return@awaitEachGesture
+            val finished = verticalDrag(start.id) { change ->
+                // Read before it is consumed, which zeroes it.
+                state.drag(change.positionChange().y)
+                change.consume()
+            }
+            // A drag taken away, by a cancel or by something that consumed
+            // it, puts the indicator away without refreshing.
+            if (state.release() && finished) refresh()
+        }
+    }
 
     // Held as the state and read where it is used — the content's offset, the
     // indicator's placement and its layer — rather than in composition, where
@@ -444,12 +483,7 @@ fun PullToRefresh(
                 }
             }
             .nestedScroll(connection)
-            .draggable(
-                state = pullDrag,
-                orientation = Orientation.Vertical,
-                enabled = enabled && atTop && !refreshing,
-                onDragStopped = { if (state.release()) refresh() },
-            )
+            .then(pullDrag)
     ) {
         // The content itself comes down, and the indicator is revealed in the
         // gap behind it.

@@ -1239,9 +1239,6 @@ internal class ScrollbarSource(private val state: ScrollableState) {
     /** Which way the thumb drags the content, for the chain's offsets. */
     var vertical: Boolean = true
 
-    /** The sheet the scroller is in, if it is in one: see [dragBy]. */
-    var sheet: SheetState? = null
-
     /** Where a let-go's fling to the chain runs. */
     var scope: CoroutineScope? = null
 
@@ -1401,11 +1398,10 @@ internal class ScrollbarSource(private val state: ScrollableState) {
             driven += state.dispatchRawDelta(delta)
             return
         }
-        // **Not a drag of the sheet it is in**, though: a sheet's connection
-        // opens the sheet first on a drag of its content up, and the thumb
-        // dragged down a half-height sheet's list opened it to full height
-        // before the list moved. The sheet is told this one scrolls in place.
-        val moved = sheet?.scrollingInPlace { through(chain, delta) } ?: through(chain, delta)
+        // **Not a drag of the content, though**, to anything that answers a
+        // finger's: a sheet the list is in, or a pull to refresh round it.
+        // See [ThumbScrolls].
+        val moved = thumbScrolling { through(chain, delta) }
         driven += moved
     }
 
@@ -1418,6 +1414,37 @@ internal class ScrollbarSource(private val state: ScrollableState) {
     }
 }
 
+/**
+ * Whether a scrollbar's thumb is scrolling its content through the scroll
+ * chain at this moment: counted round the dispatch itself, which is
+ * synchronous, by [thumbScrolling], and read on the UI thread by whatever in
+ * the chain answers a finger's drag of the content and not a thumb's.
+ *
+ * The thumb's drag goes through the chain so that a collapsing top bar
+ * follows it, and so it arrives as a finger's scroll, `UserInput`, with a
+ * pointer down. Two things took it for one. A sheet opened to full height
+ * from a thumb dragged down its list. And a pull to refresh round the list
+ * took a thumb dragged past the top for a pull, raised 2026-12-02 for 0.5.7:
+ * the thumb pushes four lengths of the list past its end to be sure of
+ * reaching it, so the list was pushed off the screen and a refresh started
+ * when the thumb was let go.
+ */
+internal object ThumbScrolls {
+    var count: Int = 0
+
+    val inProgress: Boolean get() = count > 0
+}
+
+/** Runs [scroll], a thumb's drag handed down the scroll chain, as one: see [ThumbScrolls]. */
+internal inline fun <T> thumbScrolling(scroll: () -> T): T {
+    ThumbScrolls.count++
+    try {
+        return scroll()
+    } finally {
+        ThumbScrolls.count--
+    }
+}
+
 /** How far past its end a thumb dragged to the end of its track pushes the content: all the way. */
 private const val EndPush = 4f
 
@@ -1426,7 +1453,6 @@ private fun rememberScrollbarSource(state: ScrollableState, orientation: Orienta
     val source = remember(state) { ScrollbarSource(state) }
     source.shownFraction = rememberShownFraction(source)
     source.vertical = orientation == Orientation.Vertical
-    source.sheet = LocalSheetState.current
     source.scope = rememberCoroutineScope()
     return source
 }

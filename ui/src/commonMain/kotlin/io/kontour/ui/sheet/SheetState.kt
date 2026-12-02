@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Velocity
+import io.kontour.ui.components.list.ThumbScrolls
+import io.kontour.ui.components.list.thumbScrolling
 import io.kontour.ui.interaction.RubberBand
 import io.kontour.ui.theme.Motion
 import kotlin.coroutines.AbstractCoroutineContextElement
@@ -1728,37 +1730,18 @@ class SheetState internal constructor(
     }
 
     /**
-     * How many scrollbar thumbs are scrolling the content through the scroll
-     * chain at this moment. Counted round the dispatch itself, which is
-     * synchronous, by [scrollingInPlace].
-     */
-    private var thumbsScrolling = 0
-
-    /**
-     * Runs [scroll], a drag of a scrollbar's thumb handed down the scroll chain,
-     * as a scroll the sheet does not take a share of.
-     *
-     * The thumb's drag goes through the chain as a swipe does, so a collapsing
-     * top bar follows it — and so it reached [nestedScrollConnection] as a drag
-     * of the content up, and a thumb dragged down a half-height sheet's list
-     * opened the sheet to full height before the list moved at all.
-     */
-    internal fun <T> scrollingInPlace(scroll: () -> T): T {
-        thumbsScrolling++
-        try {
-            return scroll()
-        } finally {
-            thumbsScrolling--
-        }
-    }
-
-    /**
      * Whether the scroll the content is handing on is one the sheet leaves
      * alone: a wheel's, a trackpad's or a scrollbar thumb's. Those scroll the
      * content and only the content, at every detent; see [sheetWheel] for what
      * a wheel does at the content's end.
+     *
+     * A thumb's drag goes through the chain as a swipe does, so a collapsing
+     * top bar follows it, and so it reached [nestedScrollConnection] as a drag
+     * of the content up: a thumb dragged down a half-height sheet's list
+     * opened the sheet to full height before the list moved at all. The thumb
+     * says so round its dispatch, with [thumbScrolling].
      */
-    private val scrollsInPlace: Boolean get() = finger.wheeling || thumbsScrolling > 0
+    private val scrollsInPlace: Boolean get() = finger.wheeling || ThumbScrolls.inProgress
 
     /**
      * Whether the fling the content is handing on is one the sheet leaves

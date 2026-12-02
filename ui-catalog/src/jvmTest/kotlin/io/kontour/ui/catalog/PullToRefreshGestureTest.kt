@@ -34,6 +34,43 @@ import kotlin.test.assertTrue
  */
 class PullToRefreshGestureTest {
 
+    /**
+     * And by default a mouse does not pull at all: it was the 23c fix above
+     * until 0.5.7, when a page coming down under a mouse was reported as
+     * feeling *"a bit unnatural"* on a desktop. A finger still pulls.
+     */
+    @Test
+    fun aMouseDragAtTheTopPullsNothingByDefault() {
+        var refreshes = 0
+        var bounds = Rect.Zero
+        var reached = 0f
+        var state: PullToRefreshState? = null
+
+        Scene(width = 400, height = 600) {
+            state = Pull(onRefresh = { refreshes++ }, report = { bounds = it }, pullsWithMouse = false)
+        }.use { scene ->
+            scene.frames(4)
+            val pull = requireNotNull(state)
+            val from = Offset(bounds.center.x, bounds.top + 40f)
+            scene.drag(
+                from = from,
+                to = Offset(from.x, from.y + PastThreshold),
+                steps = 24,
+                pointer = PointerType.Mouse,
+            ) { _, _ -> reached = maxOf(reached, pull.progress) }
+            scene.frames(20)
+
+            assertEquals(0f, reached, "a mouse pulled the indicator to $reached with pullsWithMouse off")
+            assertEquals(0, refreshes, "a mouse refreshed the list with pullsWithMouse off")
+
+            // The instrument check: the same drag by a finger does refresh.
+            scene.drag(from = from, to = Offset(from.x, from.y + PastThreshold), steps = 24)
+            scene.frames(20)
+        }
+
+        assertEquals(1, refreshes, "a finger's pull did not refresh, so the mouse half proved nothing")
+    }
+
     /** 23c — a `LazyColumn` does not drag with a mouse, so nothing happened. */
     @Test
     fun aMouseDragAtTheTopRefreshes() {
@@ -293,6 +330,7 @@ private fun Pull(
     report: (Rect) -> Unit,
     list: (LazyListState) -> Unit = {},
     rowTop: (Float) -> Unit = {},
+    pullsWithMouse: Boolean = true,
 ): PullToRefreshState {
     var refreshing by mutableStateOf(false)
     val pull = rememberPullToRefreshState()
@@ -304,6 +342,7 @@ private fun Pull(
         scrollState = rows,
         state = pull,
         modifier = Modifier.fillMaxSize().reportBounds(report),
+        pullsWithMouse = pullsWithMouse,
     ) {
         LazyColumn(state = rows, modifier = Modifier.fillMaxSize().background(Color.White)) {
             items(40) { index ->

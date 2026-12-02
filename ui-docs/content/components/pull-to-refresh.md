@@ -20,15 +20,23 @@ PullToRefresh(refreshing = refreshing, onRefresh = { refresh() }, scrollState = 
 its top. It is required, and `null` is an answer: for content that does not
 scroll, or whose state cannot be had.
 
-**It works with a mouse.** A `LazyColumn` answers a finger and a wheel and
-nothing else — desktops do not drag lists — so a gesture built on nested scroll
-alone did not exist on desktop or the web. Dragging the list down now pulls the
-indicator there too, and only when the list is already at its top, which is
-what `scrollState` says. Without it the refresh can only judge from the scrolls
-it sees going past, and a list moved any other way — its scrollbar's thumb, a
-key, `animateScrollToItem`, a position restored partway down — is not seen to
-move: a mouse drag halfway down it pulled. Nothing in Compose that a parent can
-reach says how far down its content is, short of the content's own state.
+**A finger, not a mouse.** A finger or a pen pulls; since 0.5.7 a mouse does
+not, unless `pullsWithMouse = true`. A desktop's lists do not drag, and a page
+that came down under a mouse felt like a phone's gesture worn by a computer. A
+laptop with a touchscreen pulls by touch. Turned on, a mouse pulls only where
+`scrollState` says the list is at its top: without it the refresh judges from
+the scrolls it sees going past, and a list moved any other way — a key,
+`animateScrollToItem`, a position restored partway down — is not seen to move.
+
+**A scrollbar's thumb is not a pull.** Dragged up past the top of its track,
+the thumb pushes the list well past its end to be sure of reaching it; until
+0.5.7 the refresh took all of that for a pull, pushed the list off the screen
+and refreshed when the thumb was let go.
+
+**A pull straight after a fling works.** A fling into the top of a list leaves
+the platform's bounce settling, and on iOS the bounce took a finger's pull for
+itself until it was back, so a refresh had to wait for it. Since 0.5.7 the
+pull is heard at once.
 
 **A wheel is not a pull.** Spinning a wheel at the top of a list is a request to
 read what is above; there is nothing above, so nothing happens. The distinction
