@@ -68,6 +68,14 @@ internal class TrackedOverscroll(
 
     private var moving: Job? = null
 
+    /**
+     * Which end the platform's effect was last taken past while it is still in
+     * progress: -1 the start, 1 the end, 0 neither. Kept apart from [pull],
+     * which springs home on its own clock and can reach nothing while the
+     * platform's bounce is still settling.
+     */
+    private var pastEnd = 0f
+
     override val isInProgress: Boolean get() = inner.isInProgress
 
     override val node: DelegatableNode = TrackedOverscrollNode(this, inner.node)
@@ -77,8 +85,25 @@ internal class TrackedOverscroll(
         source: NestedScrollSource,
         performScroll: (Offset) -> Offset,
     ): Offset {
+        if (!inner.isInProgress) pastEnd = 0f
         var byScroll = Offset.Zero
-        val taken = inner.applyToScroll(delta, source) { offered -> performScroll(offered).also { byScroll += it } }
+        val taken = if (source == NestedScrollSource.UserInput && furtherPast(delta)) {
+            // **The scroll chain before the bounce, past an end the content
+            // is already over.** iOS's bounce, while it is out, takes a drag
+            // further out itself and offers the scroll none of it, so nothing
+            // above the list saw it: a fling that reached the top of a list
+            // and bounced left a pull to refresh round it deaf until the
+            // bounce had settled. Raised 2026-12-02 for 0.5.7 as *"you have to
+            // wait for the animation to settle before being able to
+            // refresh"*. The content is at that end, so the scroll itself
+            // takes nothing; what the chain above leaves goes into the effect
+            // as it would have.
+            val scrolled = performScroll(delta).also { byScroll = it }
+            val left = delta - scrolled
+            scrolled + if (left == Offset.Zero) Offset.Zero else inner.applyToScroll(left, source) { Offset.Zero }
+        } else {
+            inner.applyToScroll(delta, source) { offered -> performScroll(offered).also { byScroll += it } }
+        }
         if (source == NestedScrollSource.UserInput) {
             // Whatever the effect reports: see **What the scroll did not take**.
             val absorbed = delta - byScroll
@@ -91,9 +116,18 @@ internal class TrackedOverscroll(
                 // to nothing and no further.
                 val next = pull - along
                 pull = if (pull != 0f && sign(next) != sign(pull)) 0f else next
+                if (pull != 0f) pastEnd = sign(pull)
             }
         }
         return taken
+    }
+
+    /** Whether [delta] takes the content further past the end the effect is out at. */
+    private fun furtherPast(delta: Offset): Boolean {
+        if (pastEnd == 0f || !inner.isInProgress) return false
+        val along = if (abs(delta.y) >= abs(delta.x)) delta.y else delta.x
+        // A drag toward the start is positive, and takes the content past it.
+        return along != 0f && sign(along) == -pastEnd
     }
 
     override suspend fun applyToFling(velocity: Velocity, performFling: suspend (Velocity) -> Velocity) {
@@ -122,6 +156,7 @@ internal class TrackedOverscroll(
         val scope = (node as TrackedOverscrollNode).takeIf { it.isAttached }?.coroutineScope ?: return
         moving?.cancel()
         val peak = by.coerceIn(-BumpMost, BumpMost)
+        if (peak != 0f) pastEnd = sign(peak)
         moving = scope.launch {
             animate(pull, peak, animationSpec = tween(BumpOutMillis)) { value, _ -> pull = value }
             animate(pull, 0f, animationSpec = settle) { value, _ -> pull = value }
