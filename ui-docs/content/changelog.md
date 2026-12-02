@@ -25,7 +25,51 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 ## Unreleased
 
-On `main`, and in the next release. Nothing yet.
+On `main`, and in the next release.
+
+### Added
+
+- **`Modifier.transformGesture`, `magnifyGesture` and `rotateGesture`.** A
+  pinch, a twist and a two-finger pan, from a touchscreen or a trackpad, with
+  the totals since the gesture began and the change since the last report, as
+  SwiftUI's `MagnifyGesture` and `RotateGesture` give them. They hear what
+  Compose's own gestures do not: a Mac's trackpad on the desktop, an iPad's
+  trackpad, Safari's pinch and twist, an Android touchpad's pinch, and a
+  scroll with Ctrl held, which is how Chrome, Edge, Firefox and Windows send a
+  trackpad's pinch. A Mac's desktop app adds
+  `--add-exports=java.desktop/com.apple.eawt.event=ALL-UNNAMED` to its
+  `jvmArgs` for the trackpad. See
+  [`Modifier.transformGesture`](components/modifier-transform-gesture.md).
+- **`pullsWithMouse` on `PullToRefresh`**, off: see **Changed**.
+- **How the components are laid out, written down in one place.**
+  [Patterns](patterns.md#space-what-a-component-gives-and-what-you-add) has a
+  table of what space each component gives and what the caller adds — rows
+  in a list, sections, a page, fields, buttons, cards, dialogs, sheets and
+  empty states — with what not to write beside it, and the `CLAUDE.md` an
+  app copies from [Agents](agents.md) names the rules. The spacing table in
+  [Tokens](tokens.md) no longer says `sm` is the gap between rows in a group:
+  they sit `ListItemDefaults.Spacing` apart.
+
+### Changed
+
+- **A mouse no longer pulls to refresh.** Dragging a list down at its top
+  with a mouse refreshed it since 0.4; it felt like a phone's gesture worn by a
+  computer. A finger and a pen still pull, a laptop's touchscreen included.
+  `pullsWithMouse = true` puts it back.
+
+### Fixed
+
+- **A scrollbar dragged past the top of a refreshable list.** The thumb's drag
+  was taken for a pull: the list went off the foot of the screen and letting go
+  refreshed it. It now only scrolls.
+- **A pull straight after a fling into the top.** On iOS the bounce of a fling
+  that reached the top of a list took a finger's pull for itself until it was
+  back, so a refresh had to wait for it. The pull is heard at once.
+- **The first touch after a mouse, on a laptop with a touchscreen.** A gesture
+  read whether a finger or a mouse was pressing a frame late, so the first touch
+  was handled as the mouse's: a reorderable row or a drag source picked up as
+  the finger landed, where a finger has to hold, and took the list's scroll;
+  and a tooltip's or a context menu's long press was missed.
 
 ---
 

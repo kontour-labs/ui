@@ -548,7 +548,11 @@ internal val ReorderableItemDemo = ComponentDemo(
     }
 }
 
-internal val PullToRefreshDemo = ComponentDemo(slug = "pull-to-refresh") {
+// Off, as the component is: a reader on a desktop turns it on to pull with
+// the mouse, and a finger pulls either way.
+private val pullsWithMouse = Knob.Flag("Pulls with a mouse")
+
+internal val PullToRefreshDemo = ComponentDemo(slug = "pull-to-refresh", knobs = listOf(pullsWithMouse)) {
     var refreshing by remember { mutableStateOf(false) }
     LaunchedEffect(refreshing) {
         if (refreshing) {
@@ -562,6 +566,7 @@ internal val PullToRefreshDemo = ComponentDemo(slug = "pull-to-refresh") {
         onRefresh = { refreshing = true },
         scrollState = scroll,
         modifier = Modifier.fillMaxWidth().height(200.dp),
+        pullsWithMouse = this[pullsWithMouse],
     ) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(scroll, flingBehavior = ScrollDefaults.flingBehavior()),

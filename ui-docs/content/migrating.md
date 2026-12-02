@@ -15,6 +15,35 @@ from the version the app is on.
 
 ---
 
+## 0.5.6 to 0.5.7
+
+Nothing to change in a call that names its arguments. `PullToRefresh` grows
+`pullsWithMouse`, defaulted, after `indicatorPadding`: a call passing its
+content by position as well as everything before it still compiles, as the
+content is a trailing lambda. A library of your own built against 0.5.6 is
+rebuilt against 0.5.7. The rest behaves differently, under **Check**.
+
+### Check
+
+- **A mouse does not pull to refresh.** On a desktop or in a browser, dragging
+  a list down with a mouse no longer refreshes it. Where that was the only way
+  to refresh, put a refresh action in the toolbar, which is the better fix, or
+  pass `pullsWithMouse = true`. A test that refreshed with a mouse drag passes
+  it, or drags with a finger.
+
+```kotlin
+// 0.5.6: a mouse pulled.
+PullToRefresh(refreshing, onRefresh = ::refresh, scrollState = rows) { Departures(rows) }
+// 0.5.7: a finger pulls, and a mouse only when asked.
+PullToRefresh(refreshing, onRefresh = ::refresh, scrollState = rows, pullsWithMouse = true) { Departures(rows) }
+```
+
+- **A Mac's trackpad on the desktop, for `transformGesture`.** Add
+  `--add-exports=java.desktop/com.apple.eawt.event=ALL-UNNAMED` to the desktop
+  app's `jvmArgs`, or a pinch on the trackpad is not heard.
+
+---
+
 ## 0.5.5 to 0.5.6
 
 Nothing to change in a call that names its arguments. `TimePicker` and
