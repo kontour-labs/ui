@@ -21,6 +21,7 @@ import io.kontour.ui.input.InputModality
 import io.kontour.ui.input.LocalInputModality
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * A drag survives the input modality changing underneath it.
@@ -93,6 +94,58 @@ class ReorderModalityTest {
                 "moves during a gesture, so the node restarted and took the drag " +
                 "with it — the same mistake `currentIndex` exists to avoid.",
         )
+    }
+
+    /**
+     * The first finger after a mouse is a finger's, from its very press.
+     *
+     * The theme's tracker sets the modality on the press's initial pass, but the
+     * row read it as last composed, a frame behind: a finger dragging a row up
+     * just after a mouse click picked the row up at once, where a finger has to
+     * hold, and carried it instead of scrolling the list. Raised 2026-12-02 for
+     * 0.5.7 on a laptop with a touchscreen, in a browser.
+     */
+    @Test
+    fun theFirstFingerAfterAMouseScrollsTheList() {
+        val rows = mutableStateListOf(*Array(20) { "Stop $it" })
+        var bounds = Rect.Zero
+        var scrolled = 0
+
+        Scene(width = 500, height = 300) {
+            val listState = rememberLazyListState()
+            val reorder = rememberReorderableState(listState) { from, to ->
+                rows.add(to, rows.removeAt(from))
+            }
+            scrolled = listState.firstVisibleItemIndex
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize().background(Color.White),
+            ) {
+                itemsIndexed(rows, key = { _, name -> name }) { i, name ->
+                    ReorderableItem(state = reorder, index = i, itemCount = rows.size) {
+                        ListItem(
+                            modifier = if (i == 3) Modifier.reportBounds { bounds = it } else Modifier,
+                        ) { +name }
+                    }
+                }
+            }
+        }.use { scene ->
+            scene.frames(4)
+            val grab = bounds.center
+            // A click somewhere with the mouse, and the hand goes to the screen.
+            scene.move(Offset(grab.x, 10f), androidx.compose.ui.input.pointer.PointerType.Mouse)
+            scene.frame()
+            scene.press(Offset(grab.x, 10f), androidx.compose.ui.input.pointer.PointerType.Mouse)
+            scene.frame()
+            scene.release(Offset(grab.x, 10f), androidx.compose.ui.input.pointer.PointerType.Mouse)
+            scene.frames(4)
+            // Straight up the list, with no hold.
+            scene.drag(from = grab, to = Offset(grab.x, grab.y - 150f), steps = 10)
+            scene.frames(10)
+        }
+
+        assertEquals("Stop 3", rows[3], "a finger dragging a row just after a mouse click carried it: ${rows.take(6)}")
+        assertTrue(scrolled > 0, "the list did not scroll under the finger")
     }
 
     /** Drags the third row down two places, optionally flipping the modality partway. */

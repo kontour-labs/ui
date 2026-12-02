@@ -5,6 +5,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -111,11 +112,7 @@ fun Modifier.trackInputModality(state: InputModalityState): Modifier = this
             while (true) {
                 val event = awaitPointerEvent(PointerEventPass.Initial)
                 val pointerType = event.changes.firstOrNull()?.type ?: continue
-                state.current = when (pointerType) {
-                    PointerType.Touch -> InputModality.Touch
-                    PointerType.Stylus, PointerType.Eraser -> InputModality.Stylus
-                    else -> InputModality.Mouse
-                }
+                state.current = pointerType.modality
             }
         }
     }
@@ -128,6 +125,44 @@ fun Modifier.trackInputModality(state: InputModalityState): Modifier = this
         }
         false // never consume; this is an observer, not a handler
     }
+
+/** The modality a pointer of this type puts the interface in. */
+internal val PointerType.modality: InputModality
+    get() = when (this) {
+        PointerType.Touch -> InputModality.Touch
+        PointerType.Stylus, PointerType.Eraser -> InputModality.Stylus
+        else -> InputModality.Mouse
+    }
+
+/**
+ * The modality as of the pointer event in hand, for a gesture to ask as it
+ * starts, rather than [LocalInputModality] as last composed.
+ *
+ * The tracker at the theme's root sets the modality on the initial pass of the
+ * very event a gesture starts on, so the theme's state already says what is
+ * pressing. The local catches up only when the tree recomposes, a frame after
+ * the press, so a gesture that read it was one press behind: the first touch
+ * after a mouse was handled as a mouse's, and the first click after a touch as
+ * a finger's. Raised 2026-12-02 for 0.5.7, on a laptop with a touchscreen in a
+ * browser: *"the ui sometimes doesn't properly react to new touch stuff when
+ * you switch from using mouse/keyboard to using touch"*. A row picked up the
+ * instant a finger landed on it, where a finger has to hold, so the list
+ * under it could not be scrolled; and a long press for a tooltip or a context
+ * menu, whose gesture was keyed on the modality, restarted as the finger
+ * landed and waited for a press that had already happened.
+ *
+ * Better still, where the gesture has its press, is the press's own type: see
+ * [modality].
+ */
+@Composable
+internal fun rememberCurrentModality(): () -> InputModality {
+    val live = LocalInputModalityState.current
+    val composed = LocalInputModality.current
+    // A subtree that provides a modality of its own, a test or a preview, is
+    // held to it: the theme's tracker does not speak for it.
+    val own = rememberUpdatedState(composed.takeIf { live == null || it != live.current })
+    return remember(live) { { own.value ?: live?.current ?: InputModality.Touch } }
+}
 
 private val TraversalKeys = setOf(
     Key.Tab,

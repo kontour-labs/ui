@@ -132,6 +132,7 @@ import io.kontour.ui.input.LocalInputModality
 import io.kontour.ui.input.LocalInputModalityState
 import io.kontour.ui.input.insetFocusRing
 import io.kontour.ui.input.pointerCursor
+import io.kontour.ui.input.modality
 import io.kontour.ui.interaction.rememberLongPressFeedback
 import io.kontour.ui.interaction.kontourIndication
 import io.kontour.ui.theme.Theme
@@ -1526,7 +1527,6 @@ fun ContextMenuArea(
         mutableStateOf<LayoutCoordinates?>(null)
     }
     val longPressed = rememberLongPressFeedback()
-    val modality = LocalInputModality.current
 
     fun openAt(local: Offset) {
         val coords = coordinates ?: return
@@ -1564,8 +1564,12 @@ fun ContextMenuArea(
                     }
                 }
             }
-            .pointerInput(enabled, modality) {
-                if (!enabled || !modality.needsLargeTargets) return@pointerInput
+            .pointerInput(enabled) {
+                // Keyed on `enabled` alone, and a finger told from a mouse by its own
+                // press. Keyed on the modality, this restarted on the very press that
+                // changed it, the first touch after a mouse, and waited for a press
+                // that had already happened: see `rememberCurrentModality`.
+                if (!enabled) return@pointerInput
                 // Watched in the initial pass, ahead of the content and taking
                 // nothing from it, as a tooltip's long press is: the main pass
                 // waits for a press nobody has taken, and a `clickable` inside
@@ -1574,6 +1578,7 @@ fun ContextMenuArea(
                 // the tooltip found the same for 0.5.1.
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    if (!down.type.modality.needsLargeTargets) return@awaitEachGesture
                     val slop = viewConfiguration.touchSlop
                     val ended = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
                         while (true) {

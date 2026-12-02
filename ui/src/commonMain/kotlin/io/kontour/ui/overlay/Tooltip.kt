@@ -63,6 +63,7 @@ import io.kontour.ui.input.onPressOutsideParent
 import io.kontour.ui.input.onPressOutside
 import io.kontour.ui.input.AlsoInside
 import io.kontour.ui.input.alsoInside
+import io.kontour.ui.input.modality
 import androidx.compose.ui.input.pointer.PointerEventPass
 
 /** The timing [Modifier.tooltip] takes by default. */
@@ -220,8 +221,12 @@ fun Modifier.tooltip(
         .onPressOutside(enabled = showing, alsoInside = bubble) { showing = false }
         .hoverable(interactions, enabled = enabled)
         .onFocusChanged { focusedWithin = it.hasFocus }
-        .pointerInput(enabled, modality) {
-            if (!enabled || !modality.needsLargeTargets) return@pointerInput
+        .pointerInput(enabled) {
+            // Keyed on `enabled` alone, and a finger told from a mouse by its own
+            // press. Keyed on the modality, this restarted on the very press that
+            // changed it, the first touch after a mouse, and waited for a press
+            // that had already happened: see `rememberCurrentModality`.
+            if (!enabled) return@pointerInput
             awaitEachGesture {
                 // **Ahead of the control, and taking nothing from it.** A
                 // tooltip is nearly always on a button, and a button's press
@@ -238,6 +243,7 @@ fun Modifier.tooltip(
                     return@awaitEachGesture
                 }
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                if (!down.type.modality.needsLargeTargets) return@awaitEachGesture
                 val slop = viewConfiguration.touchSlop
                 // Lifted, moved off or gone before the long press: null only
                 // for a finger held still that long.

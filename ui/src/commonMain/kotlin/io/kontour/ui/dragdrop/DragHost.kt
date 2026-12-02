@@ -74,8 +74,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.kontour.ui.a11y.contrastEdge
 import io.kontour.ui.input.Cursor
-import io.kontour.ui.input.LocalInputModality
 import io.kontour.ui.input.pointerIconFor
+import io.kontour.ui.input.rememberCurrentModality
 import io.kontour.ui.interaction.FeedbackIntent
 import io.kontour.ui.interaction.PickUpAxis
 import io.kontour.ui.interaction.detectPickUp
@@ -943,8 +943,8 @@ internal fun Modifier.pickUpGesture(
         return this.then(moves)
     }
     val longPressed = rememberLongPressFeedback()
-    val modality = LocalInputModality.current
-    val mouse by rememberUpdatedState(!modality.needsLargeTargets)
+    // From the press, not the last composition: see `rememberCurrentModality`.
+    val currentModality = rememberCurrentModality()
     val own = remember { arrayOfNulls<LayoutCoordinates>(1) }
     val drag = remember { mutableStateOf<DragInteraction.Start?>(null) }
 
@@ -986,7 +986,7 @@ internal fun Modifier.pickUpGesture(
                 when (start) {
                     DragStart.Immediate -> true
                     DragStart.LongPress -> false
-                    DragStart.Auto -> mouse
+                    DragStart.Auto -> !currentModality().needsLargeTargets
                 }
             }
             fun toRoot(local: Offset): Offset? = own[0]?.takeIf { it.isAttached }?.localToRoot(local)

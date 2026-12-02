@@ -53,9 +53,9 @@ import io.kontour.ui.motion.exitOrFade
 import io.kontour.ui.a11y.minimumTouchTarget
 import io.kontour.ui.foundation.Icon
 import io.kontour.ui.input.Cursor
-import io.kontour.ui.input.LocalInputModality
 import io.kontour.ui.input.heldCursor
 import io.kontour.ui.input.pointerCursor
+import io.kontour.ui.input.rememberCurrentModality
 import io.kontour.ui.motion.AnimatedSlot
 import io.kontour.ui.motion.SlotGap
 import io.kontour.ui.interaction.FeedbackIntent
@@ -376,7 +376,6 @@ fun LazyItemScope.ReorderableItem(
         fraction = morph.value,
     )
     val shadowShape = shape ?: morphed
-    val modality = LocalInputModality.current
     // Derived, so a crossing recomposes the two rows it changes — the one that
     // stopped being dragged and the one that started — rather than every row on
     // screen, all of which read the index.
@@ -422,12 +421,17 @@ fun LazyItemScope.ReorderableItem(
     // draggable at all. Now that both are, the question splits: **the row** waits
     // for a long press on a touchscreen, because a lazy list has a scroll to
     // steal; **the handle** never does, because a grip has nothing to steal.
-    val pointerImmediate by rememberUpdatedState(!modality.needsLargeTargets)
+    //
+    // **And from the press, not the last composition**: see
+    // `rememberCurrentModality`. The first finger on a row after a mouse was
+    // read as the mouse, picked the row up at once, and took the list's scroll.
+    val currentModality = rememberCurrentModality()
+    val pointerImmediate = { !currentModality().needsLargeTargets }
 
     val rowDrags = Modifier.reorderDrag(
         state = state,
         enabled = enabled,
-        immediate = { pointerImmediate },
+        immediate = pointerImmediate,
         currentIndex = { currentIndex },
         landing = landing,
         longPressed = longPressed,
@@ -581,7 +585,7 @@ fun LazyItemScope.ReorderableItem(
             ) {
                 // A row held to lift it: swipe actions inside wait out a held
                 // fingertip's wander before they take it for a swipe.
-                CompositionLocalProvider(LocalHeldToPickUp provides { enabled && !pointerImmediate }) { content() }
+                CompositionLocalProvider(LocalHeldToPickUp provides { enabled && !pointerImmediate() }) { content() }
             }
             ReorderGripSlot(
                 icon = handleIcon,
