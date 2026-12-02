@@ -299,12 +299,18 @@ without arithmetic.
 | Token | | Typical use |
 |---|---|---|
 | `xxs` | 4dp | Between an icon and its label |
-| `xs` | 8dp | Inside a chip or badge |
-| `sm` | 12dp | Between related rows |
-| `md` | 16dp | Default padding inside a card; screen gutter |
-| `lg` | 24dp | Between groups |
-| `xl` | 32dp | Between sections |
+| `xs` | 8dp | Between buttons or chips side by side |
+| `sm` | 12dp | Between the things inside a card |
+| `md` | 16dp | Screen gutter; inside a card or a sheet; between form fields |
+| `lg` | 24dp | Between the sections of a page; inside a dialog |
+| `xl` | 32dp | Under the last thing on a page |
 | `xxl` | 40dp | Around a screen's hero |
+
+**Rows in a group are not on the scale.** They are `ListItemDefaults.Spacing`
+apart, a 2dp hairline that `ListGroup` and the list sections put there for you;
+spaced by a step, they read as separate cards. [Patterns](patterns.md#space-what-a-component-gives-and-what-you-add)
+has which space goes between which things, and which components already pad
+themselves.
 
 `Theme.spacing.of(n)` gives `n × 4dp` for the rare one-off. Repeated use of the
 same `of(n)` is a sign that value wants a name.

@@ -91,6 +91,10 @@ app that has already made room for the keyboard is not pushed up by it again.
 See [the overlay guide](../overlays.md#the-stack) for how it stacks with menus
 and sheets, and what back does.
 
+**Laying it out**: the body is padded, spaced and scrolled for you, and the
+buttons go in `actions`.
+[Patterns](../patterns.md#containers-cards-dialogs-sheets) has the rest.
+
 ---
 
 ## Accessibility

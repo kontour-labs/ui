@@ -63,6 +63,16 @@ import io.kontour.ui.overlay.Dialog
 import io.kontour.ui.overlay.OverlayHost
 import io.kontour.ui.theme.KontourTheme
 import io.kontour.ui.theme.Theme
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import io.kontour.ui.components.action.ButtonVariant
+import io.kontour.ui.components.display.Card
+import io.kontour.ui.components.display.EmptyState
+import io.kontour.ui.components.list.listSection
+import io.kontour.ui.foundation.Text
+import io.kontour.ui.sheet.BottomSheetDefaults
+import io.kontour.ui.sheet.ModalBottomSheet
+import io.kontour.ui.sheet.SheetHeader
 
 // The examples in `ui-docs/content/patterns.md`: the right way to put the
 // library's pieces together, where the wrong way is easy to write.
@@ -88,7 +98,9 @@ fun PatternScrollingScreen() {
         // list's *content* padding: the rows start clear of the top bar and the
         // margin, and scroll under the bar and into the margin as they go.
         LazyColumn(
-            modifier = Modifier.fillMaxSize().scrollbar(list),
+            // Told the bars' padding as well, so the track stops short of the
+            // top bar rather than running under it.
+            modifier = Modifier.fillMaxSize().scrollbar(list, contentPadding = bars),
             state = list,
             contentPadding = PaddingValues(
                 start = bars.calculateStartPadding(direction) + Theme.spacing.md,
@@ -96,6 +108,7 @@ fun PatternScrollingScreen() {
                 end = bars.calculateEndPadding(direction) + Theme.spacing.md,
                 bottom = bars.calculateBottomPadding(),
             ),
+            // One `listGroup`, so the list's arrangement is the group's hairline.
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.Spacing),
         ) {
             listGroup(stops, key = { it.name }) { stop ->
@@ -103,6 +116,128 @@ fun PatternScrollingScreen() {
                     openStop(stop.name)
                 }
             }
+        }
+    }
+}
+
+@Composable
+fun PatternSectionedList(favourites: List<Stop>, nearby: List<Stop>) {
+    val list = rememberScrollbarListState()
+    val direction = LocalLayoutDirection.current
+    Scaffold(topBar = { TopBar { +"Stops" } }) { bars ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().scrollbar(list, contentPadding = bars),
+            state = list,
+            contentPadding = PaddingValues(
+                start = bars.calculateStartPadding(direction) + Theme.spacing.md,
+                top = bars.calculateTopPadding(),
+                end = bars.calculateEndPadding(direction) + Theme.spacing.md,
+                bottom = bars.calculateBottomPadding() + Theme.spacing.xl,
+            ),
+            // No `verticalArrangement`: each section spaces itself, a hairline
+            // between its rows and a header's height above them, and an
+            // arrangement would be added to both.
+        ) {
+            if (favourites.isEmpty() && nearby.isEmpty()) {
+                // An item of the list, not a screen in place of it. The state
+                // pads itself, so it takes no padding here.
+                item(key = "empty") {
+                    EmptyState {
+                        title { +"No stops yet" }
+                        message { +"Star a stop and it will appear here." }
+                    }
+                }
+            }
+            // A key is the whole list's, so two sections that can hold the
+            // same stop key their rows apart.
+            listSection(favourites, key = { "favourite/${it.name}" }, title = { +"Favourites" }) { stop, position ->
+                ListItem(onClick = { openStop(stop.name) }, position = position) { +stop.name }
+            }
+            listSection(nearby, key = { "nearby/${it.name}" }, title = { +"Nearby" }) { stop, position ->
+                ListItem(onClick = { openStop(stop.name) }, position = position) {
+                    +stop.name
+                    supporting { +"${stop.routes} routes" }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun PatternSettingsPage() {
+    var alerts by remember { mutableStateOf(true) }
+    val scroll = rememberScrollState()
+    Scaffold(topBar = { TopBar { +"Settings" } }) { bars ->
+        Column(
+            // The scroller fills the screen, with the bar on its edge. The
+            // bars' padding and the page's margin come after the scroll, so
+            // they are inside what scrolls.
+            Modifier
+                .fillMaxSize()
+                .scrollbar(scroll, contentPadding = bars)
+                .verticalScroll(scroll)
+                .padding(bars)
+                .padding(horizontal = Theme.spacing.md),
+            // Between the sections. Inside one, the section spaces its rows.
+            verticalArrangement = Arrangement.spacedBy(Theme.spacing.lg),
+        ) {
+            ListSection(title = { +"Saved" }) {
+                ListGroup {
+                    item("Favourites", icon = Tabler.Outline.Star) { open("Favourites") }
+                    item("Notifications", icon = Tabler.Outline.Bell) { open("Notifications") }
+                }
+            }
+            ListSection(
+                title = { +"Alerts" },
+                footer = { +"Delays and diversions on the lines you use." },
+            ) {
+                SelectionRow(selected = alerts, onSelectedChange = { alerts = it }, role = Role.Switch) {
+                    +"Service alerts"
+                    trailing { Switch(alerts, onCheckedChange = null) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun PatternSheetForm(open: Boolean, onClose: () -> Unit) {
+    val name = rememberTextFieldState()
+    val stop = rememberTextFieldState()
+    ModalBottomSheet(visible = open, onDismissRequest = onClose) { safeArea ->
+        // The header insets itself. What comes under it is not inset at all:
+        // it takes the sheet's margin at the sides, and the gesture bar below.
+        SheetHeader { +"New favourite" }
+        Column(
+            Modifier
+                .padding(horizontal = BottomSheetDefaults.ContentPadding)
+                .padding(bottom = BottomSheetDefaults.ContentPadding + safeArea.calculateBottomPadding()),
+            // Between fields. A field's label and its helper or error are its
+            // own, and the column grows by a line while an error shows.
+            verticalArrangement = Arrangement.spacedBy(Theme.spacing.md),
+        ) {
+            TextField(name, label = "Name", modifier = Modifier.fillMaxWidth())
+            TextField(stop, label = "Stop", supporting = "As it is on the sign", modifier = Modifier.fillMaxWidth())
+            // Two answers share the row equally, as a dialog's do: the way
+            // out first, the action at the end.
+            Row(horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
+                Button(onClick = onClose, variant = ButtonVariant.Secondary, modifier = Modifier.weight(1f)) {
+                    +"Cancel"
+                }
+                Button(onClick = { save(); onClose() }, modifier = Modifier.weight(1f)) { +"Save" }
+            }
+        }
+    }
+}
+
+@Composable
+fun PatternCard() {
+    // The card pads itself and stacks what it holds with no gap, so the
+    // column inside it does the spacing.
+    Card(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
+            Text("Perth Underground", style = Theme.typography.titleSmall)
+            Text("Platform 2 · Joondalup line", colour = Theme.colours.contentMuted)
         }
     }
 }
@@ -205,8 +340,8 @@ fun PatternScrollAnswer() {
     val atTop by remember { derivedStateOf { list.firstVisibleItemIndex == 0 } }
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize().scrollbar(list), state = list) {
-            items(stops, key = { it.name }) { stop ->
-                ListItem(onClick = { openStop(stop.name) }) { +stop.name }
+            listSection(stops, key = { it.name }) { stop, position ->
+                ListItem(onClick = { openStop(stop.name) }, position = position) { +stop.name }
             }
         }
         ExtendedFloatingActionButton(
@@ -254,8 +389,8 @@ fun PatternFadedList() {
     // The list's own fade: a layer on each 24dp edge, and the rows between
     // them drawn straight on, as on a list with no fade at all.
     LazyColumn(Modifier.fillMaxSize().fadingEdges(list), state = list) {
-        items(stops, key = { it.name }) { stop ->
-            ListItem(onClick = { openStop(stop.name) }) { +stop.name }
+        listSection(stops, key = { it.name }) { stop, position ->
+            ListItem(onClick = { openStop(stop.name) }, position = position) { +stop.name }
         }
     }
 }

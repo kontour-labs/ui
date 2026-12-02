@@ -11,12 +11,19 @@ import androidx.compose.ui.unit.dp
  * | Token | | Typical use |
  * |---|---|---|
  * | [xxs] | 4dp | Gap between an icon and its label |
- * | [xs] | 8dp | Inside a chip or badge |
- * | [sm] | 12dp | Between related rows |
- * | [md] | 16dp | Default padding inside a card or screen gutter |
- * | [lg] | 24dp | Between groups |
- * | [xl] | 32dp | Between sections |
+ * | [xs] | 8dp | Between buttons or chips side by side |
+ * | [sm] | 12dp | Between the things inside a card |
+ * | [md] | 16dp | Screen gutter; inside a card or a sheet; between form fields |
+ * | [lg] | 24dp | Between the sections of a page; inside a dialog |
+ * | [xl] | 32dp | Under the last thing on a page |
  * | [xxl] | 40dp | Around a screen's hero |
+ *
+ * Rows in a group are not on the scale: they are
+ * [io.kontour.ui.components.list.ListItemDefaults.Spacing] apart, which the
+ * group puts there. The table of what goes between what is in the docs'
+ * `patterns.md`, under "Space: what a component gives, and what you add".
+ * Until 2026-12-02 [sm] said "between related rows", which is the gap that
+ * turns a group of rows into a stack of separate cards.
  *
  * Reach for [of] only when a one-off genuinely does not fit the scale — it
  * still snaps to the 4dp grid, so `of(3)` is 12dp. If you find yourself calling

@@ -52,6 +52,11 @@ button, a radio option or a plain block of text depending on what it is for.
 > unavailable rather than broken. It keeps the modifier and passes
 > `enabled = false` now.
 
+**Laying rows out**: the gap between them is the group's, and the space round a
+list is yours.
+[Patterns](../patterns.md#a-list-the-groups-hairline-and-no-gap-of-your-own) has
+which is which.
+
 ---
 
 ## Accessibility

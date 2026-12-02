@@ -121,6 +121,11 @@ holds — a string or a number is right. A `sectionKey` can be anything whose
 `toString()` tells the sections apart: the section makes its own string keys from
 it.
 
+**Laying sections out**: in a `LazyColumn`, `listSection` spaces itself and the
+list takes no arrangement; on a page, sections are `Theme.spacing.lg` apart.
+[Patterns](../patterns.md#a-list-the-groups-hairline-and-no-gap-of-your-own) has
+both.
+
 ---
 
 ## Accessibility

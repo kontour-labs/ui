@@ -86,6 +86,11 @@ import kotlin.math.sign
  * }
  * ```
  *
+ * **The body is padded, spaced and scrolled for you**: `Theme.spacing.lg` round
+ * it, `sm` between its children, and a scroll when it is taller than the
+ * window. Write the children straight in, with no padding or `verticalScroll`
+ * of their own, and the buttons in [actions], not in the body.
+ *
  * Renders into the [OverlayHost], so it stacks correctly with sheets and menus
  * and shares one scrim with them. It scales in from slightly small rather than
  * sliding, because a dialog has no direction to come from — it is not somewhere

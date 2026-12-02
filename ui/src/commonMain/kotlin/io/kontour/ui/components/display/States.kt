@@ -50,6 +50,10 @@ import io.kontour.ui.theme.Theme
  * genuinely nothing, which is often the user's own doing and needs no apology.
  * Showing an error face for an empty list makes people think they broke
  * something.
+ *
+ * It pads itself by `Theme.spacing.lg` and fills the width, as [ErrorState] and
+ * [LoadingState] do: place it, as an item of the list it stands in for or
+ * centred in a `Box`, and give it no padding of its own.
  */
 @Composable
 fun EmptyState(

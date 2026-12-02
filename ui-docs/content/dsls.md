@@ -305,10 +305,11 @@ ListGroup {                                        // the same thing, counted fo
 Get it wrong and you get a group with two rounded rows in the middle of it, which
 reads as a rendering fault rather than as a mistake.
 
-Inside a `LazyColumn`, use `listGroup`:
+Inside a `LazyColumn`, use `listGroup`, with the group's hairline as the list's
+arrangement:
 
 ```kotlin
-LazyColumn(verticalArrangement = Arrangement.spacedBy(Theme.spacing.xxs)) {
+LazyColumn(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.Spacing)) {
     item { SectionHeader { +"Saved places" } }
     listGroup(savedPlaces, key = { it.id }) { place ->
         item(place.name, supporting = place.detail, icon = Tabler.Outline.Bus) {

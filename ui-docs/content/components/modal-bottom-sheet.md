@@ -137,6 +137,11 @@ It is read live. A modal sheet renders into the overlay host, and whatever it re
 directly is fixed at the moment it opens; a sheet already up would otherwise ignore a
 window being resized underneath it until it was closed and opened again.
 
+**Laying it out**: a `SheetHeader` insets itself, and the rest of the content
+takes `BottomSheetDefaults.ContentPadding` at its sides from you.
+[Patterns](../patterns.md#a-form-and-the-buttons-under-it) has a sheet with a
+form in it.
+
 ---
 
 ## Accessibility

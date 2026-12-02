@@ -58,6 +58,10 @@ object ScaffoldDefaults {
  * a real scaffold for exactly this, because a double inset looks like a
  * slightly generous gap rather than a bug.
  *
+ * **It clears the bars, not the [floatingActionButton]**, which floats over the
+ * content. A list under one adds the button's height and [ScaffoldDefaults.FabMargin]
+ * to the foot of its content padding, or its last row ends under the button.
+ *
  * Anything drawn edge to edge behind the bars is the app's business: this hands
  * out measurements, it does not paint.
  */

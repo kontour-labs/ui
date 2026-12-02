@@ -160,6 +160,12 @@ object ListItemDefaults {
  * [io.kontour.ui.components.selection.SelectionRow], which is the specialisation
  * of this for a row that toggles something.
  *
+ * **In a list, rows come through [ListGroup], [listGroup] or [listSection]**,
+ * which give each its [position] and the [ListItemDefaults.Spacing] hairline. A
+ * bare `ListItem` per item of a `LazyColumn` is a stack of rows rounded all
+ * round, and no `Arrangement.spacedBy` step makes that a group. The docs'
+ * `patterns.md` has the spacing round a list.
+ *
  * @param position Which corners round. See [GroupPosition]; a group of rows
  *   should read as one object, not a stack of separate cards.
  * @param selected Marks the current row in a list that picks one. Requires
