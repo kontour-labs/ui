@@ -650,7 +650,14 @@ internal val TransformGestureDemo = ComponentDemo(
                 Text("Perth Underground", style = Theme.typography.titleSmall, colour = Theme.colours.onPrimary)
             }
         }
-        Button(onClick = { scale = 1f; angle = 0f }, variant = ButtonVariant.Secondary) { +"Put it back" }
+        Button(
+            onClick = {
+                scale = 1f
+                angle = 0f
+                echo("Put back")
+            },
+            variant = ButtonVariant.Secondary,
+        ) { +"Put it back" }
     }
 }
 
