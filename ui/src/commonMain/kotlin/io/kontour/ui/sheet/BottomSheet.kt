@@ -621,6 +621,10 @@ fun BottomSheet(
      * behaviour change for content written before this parameter existed. The
      * other three sides are still applied, and a floating sheet hands out zero
      * because its own margin has already cleared the inset.
+     *
+     * **Nor is the content inset at the sides.** A [SheetHeader] and a part
+     * pinned to the bottom inset themselves; anything else takes
+     * [BottomSheetDefaults.ContentPadding] at its sides from the caller.
      */
     content: @Composable SheetContentScope.(PaddingValues) -> Unit,
 ) {

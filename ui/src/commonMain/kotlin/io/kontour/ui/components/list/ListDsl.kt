@@ -296,6 +296,11 @@ internal fun ListGroupRows(scope: ListGroupScope, modifier: Modifier, spacing: D
  * something this can set — a lazy list arranges its children and there is no
  * container here to do it instead.
  *
+ * **So it is for a list that is one group.** Two in one list have only that
+ * hairline between them, and read as one group with rounded rows in its
+ * middle. Give each group a [listSection], titled or not, which spaces itself
+ * and wants no arrangement at all.
+ *
  * ### It builds every element's rows up front
  *
  * Not the *content* — that stays lazy, and a row scrolled off screen is not

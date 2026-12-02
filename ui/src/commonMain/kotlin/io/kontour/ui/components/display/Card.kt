@@ -60,6 +60,10 @@ enum class CardVariant {
  * At card size the scale reads as the layout jolting rather than the control
  * responding, so the tonal wash carries the feedback alone.
  *
+ * **The card pads its content and does not space it**: the content is a column
+ * with no gap, so two `Text`s in it touch. Put a
+ * `Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm))` inside.
+ *
  * @param contentPadding Applied inside the card. Pass `PaddingValues(0.dp)` when
  *   the card holds something edge-to-edge, like an image or a list.
  */
