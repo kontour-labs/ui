@@ -188,7 +188,9 @@ should be somewhere else too — a menu, the detail screen.
 val rows = rememberLazyListState()
 PullToRefresh(refreshing = refreshing, onRefresh = { refresh() }, scrollState = rows) {
     LazyColumn(state = rows) {
-        items(stops, key = { it.name }) { stop -> ListItem { +stop.name } }
+        listSection(stops, key = { it.name }) { stop, position ->
+            ListItem(position = position) { +stop.name }
+        }
     }
 }
 ```
