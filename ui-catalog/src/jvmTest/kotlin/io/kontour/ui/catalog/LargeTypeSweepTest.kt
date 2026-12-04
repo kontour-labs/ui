@@ -11,6 +11,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ComposeUiTest
@@ -170,7 +172,11 @@ class LargeTypeSweepTest {
             .toPixelMap()
         if (pixels.width == 0 || pixels.height == 0) return false
         val x = if (layout.layoutInput.layoutDirection == LayoutDirection.Rtl) 0 else pixels.width - 1
-        val column = (0 until pixels.height).map { pixels[x, it].luminance() }
+        // Over a ground before it is read: the specimens have none of their
+        // own, and a pixel a fade erased has no alpha but, since Compose 1.13's
+        // Skia, keeps the text's colour, which read as ink. Found for 0.5.7, on
+        // an event's faded title in a narrow day.
+        val column = (0 until pixels.height).map { pixels[x, it].compositeOver(Color.White).luminance() }
         val ground = column.sorted()[column.size / 2]
         return column.count { abs(it - ground) > InkContrast } >= InkPixels
     }

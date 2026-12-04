@@ -49,6 +49,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
@@ -647,7 +649,13 @@ private fun MonthTitle(shown: LocalDate, formats: LocaleFormats) {
     Text(
         text = words,
         style = Theme.typography.titleMedium,
-        maxLines = 1,
+        // Two lines at most, and an ellipsis past them: at twice the type in a
+        // phone's width the month and year did not fit on one beside the
+        // arrows, and a line held to one dropped the year with nothing to say
+        // so. Found by `LargeTypeSweepTest` on CI for 0.5.7.
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        textAlign = TextAlign.Center,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
     )
 }
