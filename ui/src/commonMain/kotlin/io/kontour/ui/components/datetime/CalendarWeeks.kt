@@ -1,6 +1,9 @@
 package io.kontour.ui.components.datetime
 
 import io.kontour.ui.interaction.rememberLongPressFeedback
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.scrollBy
@@ -32,6 +35,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.kontour.ui.components.calendar.BridgedList
 import io.kontour.ui.components.calendar.rememberWeekSnap
 import io.kontour.ui.components.calendar.tellsWheelFromFinger
 import io.kontour.ui.interaction.DetentTicker
@@ -125,7 +129,7 @@ internal fun ScrollingWeeks(
                     .tellsWheelFromFinger(snap)
                     .then(if (drag != null) Modifier.weekDragInput(drag, weeks) else Modifier),
             ) {
-                items(count = weeks.count, key = { it }) { index ->
+                items(count = weeks.count, key = { weeks.bridged.real(it) }) { index ->
                     val start = weeks.weekAt(index)
                     Row(Modifier.fillMaxWidth().height(rowHeight)) {
                         for (column in 0 until Columns) {
@@ -194,6 +198,13 @@ internal class WeekScroll(val formats: LocaleFormats, opensOn: LocalDate) {
 
     val list = LazyListState(firstVisibleItemIndex = indexOf(firstOf(opensOn)))
 
+    /**
+     * The bridge a far move puts across [list], as the event calendar's month
+     * puts one across its weeks: the list's indices are the bridged ones, so
+     * [weekAt] reads through it, and [rowOf] finds a week's row.
+     */
+    val bridged = BridgedList(list)
+
     /** The first day of the week [date] is in. */
     fun startOf(date: LocalDate): LocalDate =
         date.plus(-formats.conventions.columnOf(date.dayOfWeek), DateTimeUnit.DAY)
@@ -201,7 +212,11 @@ internal class WeekScroll(val formats: LocaleFormats, opensOn: LocalDate) {
     fun indexOf(date: LocalDate): Int =
         ((startOf(date).toEpochDays() - origin.toEpochDays()) / DaysInWeek).toInt().coerceIn(0, Int.MAX_VALUE)
 
-    fun weekAt(index: Int): LocalDate = origin.plus(index * DaysInWeek, DateTimeUnit.DAY)
+    /** The week the list's row [index] shows, across a bridge if one is up. */
+    fun weekAt(index: Int): LocalDate = origin.plus(bridged.real(index) * DaysInWeek, DateTimeUnit.DAY)
+
+    /** The list's row that shows [date]'s week; null for one a bridge has left out. */
+    fun rowOf(date: LocalDate): Int? = bridged.indexOf(indexOf(date))
 
     /**
      * The month most on screen: the one with the most days in view, a row
@@ -239,8 +254,15 @@ internal class WeekScroll(val formats: LocaleFormats, opensOn: LocalDate) {
      * Keeps [navigation] and the scroll in step: the month most on screen goes
      * to the header, and a month the header asks for — its arrows, the today
      * button, the chooser, a caller's `jumpTo` — is scrolled to, its first week at
-     * the top. A near one is travelled to; one more than half a year away is
-     * jumped to, as the event calendar's far months are.
+     * the top, as the event calendar's month is.
+     *
+     * A near one is travelled to, week by week. One more than half a year away
+     * slides in one screen, across a bridge: the weeks just past the screen stand
+     * in for the month's, so today pressed years away takes no longer than the
+     * next month does. It used to cut there, which read as the picker breaking:
+     * *"we need the date picker and all it's variants to scroll, like the event
+     * calendar does, when you click today … the user can't sit there waiting
+     * forever for it to scroll"*, asked for 0.5.7.
      */
     @Composable
     fun Follows(navigation: CalendarNavigationState) {
@@ -256,18 +278,40 @@ internal class WeekScroll(val formats: LocaleFormats, opensOn: LocalDate) {
                 }
             }
         }
+        // A bridge a finger stopped mid-slide comes down once the list rests
+        // clear of its edge.
+        LaunchedEffect(this) {
+            snapshotFlow { bridged.up && !list.isScrollInProgress && list.layoutInfo.visibleItemsInfo.isNotEmpty() }
+                .collect { idle -> if (idle) bridged.close() }
+        }
         LaunchedEffect(this, navigation, reduce) {
             snapshotFlow { navigation.visibleMonth }.collectLatest { month ->
                 if (month == heard) return@collectLatest
                 heard = month
-                val target = indexOf(month)
-                if (list.firstVisibleItemIndex == target && list.firstVisibleItemScrollOffset == 0) return@collectLatest
                 jumping = true
                 try {
-                    if (reduce || abs(target - list.firstVisibleItemIndex) > FarWeeks) {
-                        list.scrollToItem(target)
-                    } else {
-                        list.animateScrollToItem(target)
+                    // Taken down first, so the rows are counted plainly from here.
+                    bridged.clear()
+                    val target = indexOf(month)
+                    if (list.firstVisibleItemIndex == target && list.firstVisibleItemScrollOffset == 0) return@collectLatest
+                    when {
+                        reduce -> list.scrollToItem(target)
+                        abs(target - list.firstVisibleItemIndex) <= FarWeeks -> list.animateScrollToItem(target)
+                        else -> {
+                            val landing = bridged.open(target, fill = WeeksInView)
+                            val first = list.layoutInfo.visibleItemsInfo.firstOrNull()
+                            if (landing == null || first == null) {
+                                list.scrollToItem(target)
+                            } else {
+                                // By the pixel, every row one height, with the
+                                // spring the event calendar's far month slides
+                                // on: see `rememberMonthList`.
+                                val px = first.offset + (landing - first.index) * first.size.toFloat()
+                                list.animateScrollBy(px, spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMedium, visibilityThreshold = LandingPx))
+                                list.scrollToItem(landing)
+                                bridged.close()
+                            }
+                        }
                     }
                 } finally {
                     jumping = false
@@ -282,8 +326,11 @@ internal class WeekScroll(val formats: LocaleFormats, opensOn: LocalDate) {
         /** How much more of the screen another month needs to take the header: half a week's days. */
         const val Hysteresis = 3.5f
 
-        /** Further than this in weeks, a month is jumped to rather than scrolled through. */
+        /** Further than this in weeks, a month slides in across a bridge rather than being scrolled through. */
         const val FarWeeks = 26
+
+        /** How near its place a far month's slide stops, in pixels, for the scroll after it to put it there. */
+        const val LandingPx = 1f
     }
 }
 
@@ -366,8 +413,9 @@ internal class WeekDrag(private val ticker: DetentTicker, private val held: () -
         press = at
         val current = head ?: return
         val day = weeks.dayAt(at, this) ?: return
-        val headRow = weeks.list.layoutInfo.visibleItemsInfo.firstOrNull { it.index == weeks.indexOf(current) }
-        val next = if (headRow != null && weeks.indexOf(day) != headRow.index) {
+        val headIndex = weeks.rowOf(current)
+        val headRow = weeks.list.layoutInfo.visibleItemsInfo.firstOrNull { it.index == headIndex }
+        val next = if (headRow != null && weeks.rowOf(day) != headRow.index) {
             // Down or up a week only once well past the edge of the head's.
             val slack = rowPx * WeekSlack
             if (at.y > headRow.offset - slack && at.y < headRow.offset + headRow.size + slack) {

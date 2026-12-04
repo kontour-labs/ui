@@ -110,7 +110,9 @@ has what to check.
   setting off across from its first day, or holding it still for a quarter of
   a second, felt as a long press, or picks up a range's end at once to move
   it, and a mouse or a pen drags one out as before; carried near the top or
-  the bottom, the weeks scroll under it. The sideways swipe, the sideways scroll and the
+  the bottom, the weeks scroll under it. A month more than half a year away,
+  today's included, slides in a screen's height as the event calendar's does,
+  rather than scrolling through every week between. The sideways swipe, the sideways scroll and the
   dwell on a month's edge are gone with the paging. See
   [`DatePicker`](components/date-picker.md#the-weeks-scroll) and
   [Migrating](migrating.md#056-to-057).

@@ -17,7 +17,10 @@ import kotlinx.datetime.LocalDate
  * date, and that is what tells them apart. English, as the tests' theme is.
  */
 internal fun SemanticsNodeInteractionsProvider.dayNode(date: LocalDate): SemanticsNodeInteraction =
-    onNode(hasText("${date.day}") and saysDate(date))
+    onNode(dayMatcher(date))
+
+/** What [dayNode] finds: for asking whether a day is on screen at all, with `onAllNodes`. */
+internal fun dayMatcher(date: LocalDate): SemanticsMatcher = hasText("${date.day}") and saysDate(date)
 
 /** The number drawn on [date]'s day, in the unmerged tree: for where it is drawn. */
 internal fun SemanticsNodeInteractionsProvider.dayNumber(date: LocalDate): SemanticsNodeInteraction =

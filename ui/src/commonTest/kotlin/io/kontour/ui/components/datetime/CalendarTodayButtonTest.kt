@@ -61,6 +61,42 @@ class CalendarTodayButtonTest {
         assertEquals(LocalDate(2026, 6, 1), navigation.visibleMonth)
     }
 
+    /**
+     * Years away, today slides in, as the event calendar's does: the weeks it
+     * is leaving and today's are on screen together on the way, and it is
+     * there in about the time the next month takes. It used to cut there,
+     * past half a year, and before that crawled through every week between.
+     */
+    @Test
+    fun yearsAwayTodaySlidesInAsQuicklyAsTheNextMonth() = runComposeUiTest {
+        val navigation = datePicker(showing = LocalDate(2031, 3, 1))
+        mainClock.autoAdvance = false
+        onNodeWithContentDescription("Return to today").performClick()
+        var both = false
+        var frames = 0
+        var lastTop: Float? = null
+        while (frames < 120) {
+            mainClock.advanceTimeByFrame()
+            frames++
+            val leaving = onAllNodes(dayMatcher(LocalDate(2031, 3, 12))).fetchSemanticsNodes().isNotEmpty()
+            val arriving = onAllNodes(dayMatcher(Today)).fetchSemanticsNodes().isNotEmpty()
+            if (leaving && arriving) both = true
+            if (arriving && !leaving) {
+                val top = dayNode(Today).fetchSemanticsNode().boundsInRoot.top
+                if (top == lastTop) break
+                lastTop = top
+            } else {
+                lastTop = null
+            }
+        }
+        assertTrue(both, "it cut to today: the month it left and today's were never on screen together")
+        assertTrue(frames < 60, "today took $frames frames to arrive, more than a second")
+        mainClock.autoAdvance = true
+        waitForIdle()
+        assertEquals(LocalDate(2026, 6, 1), navigation.visibleMonth)
+        dayNode(Today).assertExists()
+    }
+
     @Test
     fun toldNotToThereIsNone() = runComposeUiTest {
         datePicker(todayIcon = null)

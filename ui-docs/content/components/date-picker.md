@@ -102,8 +102,11 @@ tier, where a fainter day would not reach its contrast).
 
 A finger's drag scrolls them and settles on a week; a wheel or a trackpad
 scrolls them and stops where it stops. The arrows, the today button, the
-chooser's wheels and a `jumpTo` from your code scroll to the month's first week,
-or, more than half a year away, jump there.
+chooser's wheels and a `jumpTo` from your code scroll to the month's first week.
+More than half a year away, the month slides in a screen's height, as the event
+calendar's does, so today pressed years away is there as soon as the next month
+would be. While the chooser's wheels are turning, and under reduced motion, a
+month is jumped to.
 
 **The weeks scroll before the page round them does**, as any list in a
 scrolling page does, so a drag that starts on the weeks moves the weeks. Drag
