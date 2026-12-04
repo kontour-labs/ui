@@ -48,6 +48,15 @@ enum class FabSize(internal val container: Dp, internal val icon: Dp) {
     Small(40.dp, 20.dp),
     Medium(56.dp, 24.dp),
     Large(72.dp, 32.dp),
+    ;
+
+    /**
+     * How tall a button of this size is, and an [ExtendedFloatingActionButton]
+     * of it: the room a list leaves under its last row for one, over
+     * `ScaffoldDefaults.FabMargin`. That room could be written only as `56.dp`,
+     * the heights being the library's own. Made public for 0.5.7.
+     */
+    val height: Dp get() = container
 }
 
 /**

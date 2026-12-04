@@ -1,5 +1,6 @@
 package io.kontour.ui.samples
 
+import io.kontour.ui.components.action.FabSize
 import io.kontour.ui.components.list.ListItem
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -44,6 +45,8 @@ import io.kontour.icons.tabler.outline.AlertTriangle
 import io.kontour.icons.tabler.outline.Clock
 import io.kontour.icons.tabler.outline.PhotoOff
 import io.kontour.icons.tabler.outline.Star
+import io.kontour.icons.tabler.outline.ZoomOut
+import io.kontour.icons.tabler.outline.ZoomIn
 import io.kontour.ui.a11y.contrastEdge
 import io.kontour.ui.adaptive.AspectRatioBox
 import io.kontour.ui.adaptive.ListDetailPaneScaffold
@@ -55,6 +58,7 @@ import io.kontour.ui.adaptive.windowSizeClass
 import io.kontour.ui.components.action.Button
 import io.kontour.ui.components.action.ButtonVariant
 import io.kontour.ui.components.action.FloatingActionButton
+import io.kontour.ui.components.action.IconButton
 import io.kontour.ui.components.display.Card
 import io.kontour.ui.components.display.Kbd
 import io.kontour.ui.components.display.KbdIcons
@@ -231,7 +235,7 @@ fun ScaffoldBasics() {
         // The list's content padding, not the list's own: its rows start below
         // the bar and scroll *under* it. The padding clears the bars and the
         // window's edges, not the button, so the list adds the button's room
-        // under its last row: a default-sized one is 56dp, over its margin.
+        // under its last row: its height, over its margin.
         val direction = LocalLayoutDirection.current
         LazyColumn(
             Modifier.fillMaxSize(),
@@ -239,7 +243,7 @@ fun ScaffoldBasics() {
                 start = padding.calculateStartPadding(direction) + Theme.spacing.md,
                 top = padding.calculateTopPadding(),
                 end = padding.calculateEndPadding(direction) + Theme.spacing.md,
-                bottom = padding.calculateBottomPadding() + 56.dp + ScaffoldDefaults.FabMargin,
+                bottom = padding.calculateBottomPadding() + FabSize.Medium.height + ScaffoldDefaults.FabMargin,
             ),
         ) {
             listSection(stops, key = { it.name }) { stop, position ->
@@ -395,8 +399,23 @@ fun TransformGestureBasics() {
                     },
             ) { RouteMap() }
         }
-        // A pinch is not something everyone can make: a way back that is not one.
-        Button(onClick = { scale = 1f; angle = 0f }, variant = ButtonVariant.Secondary) { +"Reset the map" }
+        // A pinch is not something everyone can make, and a screen reader takes
+        // two fingers for its own: the same zoom, and a way back, from buttons.
+        Row(horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
+            IconButton(
+                icon = Tabler.Outline.ZoomOut,
+                contentDescription = Theme.strings.zoomOut,
+                onClick = { scale = (scale / 1.5f).coerceAtLeast(1f) },
+                enabled = scale > 1f,
+            )
+            IconButton(
+                icon = Tabler.Outline.ZoomIn,
+                contentDescription = Theme.strings.zoomIn,
+                onClick = { scale = (scale * 1.5f).coerceAtMost(8f) },
+                enabled = scale < 8f,
+            )
+            Button(onClick = { scale = 1f; angle = 0f }, variant = ButtonVariant.Secondary) { +"Reset the map" }
+        }
     }
 }
 

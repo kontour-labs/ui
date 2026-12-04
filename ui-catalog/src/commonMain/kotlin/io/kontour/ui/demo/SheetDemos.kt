@@ -477,7 +477,7 @@ private fun RenameFavourite(onCancel: () -> Unit, onSave: (String) -> Unit) {
             supporting = "Shown on your home screen and in alerts",
             modifier = Modifier.fillMaxWidth(),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
             Button(onClick = onCancel, variant = ButtonVariant.Secondary, modifier = Modifier.weight(1f)) { +"Cancel" }
             Button(
                 onClick = { onSave(typed) },

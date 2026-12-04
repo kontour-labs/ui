@@ -3,7 +3,6 @@ package io.kontour.ui.catalog.apps.messages
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -242,7 +241,7 @@ internal fun ShortcutRoot(onPalette: () -> Unit, content: @Composable () -> Unit
 @Composable
 internal fun PanePlaceholder(icon: ImageVector, title: String, message: String) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        EmptyState(Modifier.padding(Theme.spacing.lg)) {
+        EmptyState {
             +title
             message { +message }
             leading { +icon }

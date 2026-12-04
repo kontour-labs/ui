@@ -18,7 +18,7 @@ Scaffold(
     // The list's content padding, not the list's own: its rows start below
     // the bar and scroll *under* it. The padding clears the bars and the
     // window's edges, not the button, so the list adds the button's room
-    // under its last row: a default-sized one is 56dp, over its margin.
+    // under its last row: its height, over its margin.
     val direction = LocalLayoutDirection.current
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -26,7 +26,7 @@ Scaffold(
             start = padding.calculateStartPadding(direction) + Theme.spacing.md,
             top = padding.calculateTopPadding(),
             end = padding.calculateEndPadding(direction) + Theme.spacing.md,
-            bottom = padding.calculateBottomPadding() + 56.dp + ScaffoldDefaults.FabMargin,
+            bottom = padding.calculateBottomPadding() + FabSize.Medium.height + ScaffoldDefaults.FabMargin,
         ),
     ) {
         listSection(stops, key = { it.name }) { stop, position ->
