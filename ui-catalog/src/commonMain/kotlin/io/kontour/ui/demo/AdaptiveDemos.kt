@@ -32,6 +32,8 @@ import io.kontour.ui.input.transformGesture
 import androidx.compose.ui.unit.dp
 import io.kontour.icons.tabler.Tabler
 import io.kontour.icons.tabler.outline.Star
+import io.kontour.icons.tabler.outline.ZoomOut
+import io.kontour.icons.tabler.outline.ZoomIn
 import io.kontour.ui.adaptive.AspectRatioBox
 import io.kontour.ui.adaptive.FabPosition
 import io.kontour.ui.adaptive.ListDetailPaneScaffold
@@ -42,6 +44,7 @@ import io.kontour.ui.adaptive.windowAdaptiveInfo
 import io.kontour.ui.components.action.Button
 import io.kontour.ui.components.action.ButtonSize
 import io.kontour.ui.components.action.ButtonVariant
+import io.kontour.ui.components.action.IconButton
 import io.kontour.ui.components.action.FloatingActionButton
 import io.kontour.ui.components.display.Card
 import io.kontour.ui.components.list.ListGroup
@@ -610,10 +613,10 @@ private val transformMagnifies = Knob.Flag("Pinch", initial = true)
 private val transformRotates = Knob.Flag("Twist", initial = true)
 
 /**
- * A card to pinch and twist, with a button to put it back.
+ * A card to pinch and twist, with buttons to zoom it and to put it back.
  *
- * The button is the point as much as the gesture: a pinch is not something
- * everyone can make, so a zoom that matters has a way back that is not one.
+ * The buttons are the point as much as the gesture: a pinch is not something
+ * everyone can make, so a zoom that matters can be made, and undone, without one.
  */
 internal val TransformGestureDemo = ComponentDemo(
     slug = "modifier-transform-gesture",
@@ -650,14 +653,36 @@ internal val TransformGestureDemo = ComponentDemo(
                 Text("Perth Underground", style = Theme.typography.titleSmall, colour = Theme.colours.onPrimary)
             }
         }
-        Button(
-            onClick = {
-                scale = 1f
-                angle = 0f
-                echo("Put back")
-            },
-            variant = ButtonVariant.Secondary,
-        ) { +"Put it back" }
+        // The same zoom from buttons, for whoever cannot pinch: a screen reader
+        // takes two fingers for its own commands.
+        Row(horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
+            IconButton(
+                icon = Tabler.Outline.ZoomOut,
+                contentDescription = Theme.strings.zoomOut,
+                onClick = {
+                    scale = (scale / 1.5f).coerceAtLeast(0.5f)
+                    echo("Zoomed out")
+                },
+                enabled = scale > 0.5f,
+            )
+            IconButton(
+                icon = Tabler.Outline.ZoomIn,
+                contentDescription = Theme.strings.zoomIn,
+                onClick = {
+                    scale = (scale * 1.5f).coerceAtMost(4f)
+                    echo("Zoomed in")
+                },
+                enabled = scale < 4f,
+            )
+            Button(
+                onClick = {
+                    scale = 1f
+                    angle = 0f
+                    echo("Put back")
+                },
+                variant = ButtonVariant.Secondary,
+            ) { +"Put it back" }
+        }
     }
 }
 

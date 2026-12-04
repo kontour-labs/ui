@@ -186,10 +186,24 @@ should be somewhere else too — a menu, the detail screen.
 ```kotlin
 // The list's own state: the pull starts only when the list is at its top.
 val rows = rememberLazyListState()
-PullToRefresh(refreshing = refreshing, onRefresh = { refresh() }, scrollState = rows) {
-    LazyColumn(state = rows) {
-        listSection(stops, key = { it.name }) { stop, position ->
-            ListItem(position = position) { +stop.name }
+Column {
+    // The same refresh where a mouse, a keyboard and a screen reader find it:
+    // the pull is the shortcut, not the route.
+    TopBar(
+        actions = {
+            IconButton(
+                icon = Tabler.Outline.Refresh,
+                contentDescription = Theme.strings.refresh,
+                onClick = { refresh() },
+                loading = refreshing,
+            )
+        },
+    ) { +"Stops" }
+    PullToRefresh(refreshing = refreshing, onRefresh = { refresh() }, scrollState = rows) {
+        LazyColumn(state = rows) {
+            listSection(stops, key = { it.name }) { stop, position ->
+                ListItem(position = position) { +stop.name }
+            }
         }
     }
 }
@@ -198,6 +212,11 @@ PullToRefresh(refreshing = refreshing, onRefresh = { refresh() }, scrollState = 
 The same state instance on both: a `rememberLazyListState()` passed to the
 refresh and a second one made for the list means the pull cannot tell whether
 the list is at its top.
+
+A pull is a shortcut, not the way to refresh. A mouse doesn't pull unless the
+app asks it to, and a keyboard can't, so the refresh is also a button in the top
+bar, labelled `Theme.strings.refresh`. A screen reader has the refresh as an
+action on the list itself.
 
 ## Space: what a component gives, and what you add
 

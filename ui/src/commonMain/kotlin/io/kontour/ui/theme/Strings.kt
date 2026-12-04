@@ -486,6 +486,11 @@ data class Strings(
     /** A stack of toasts gathered up to be sent away together: "3 notifications". */
     val toastCount: (count: Quantity) -> String =
         { count -> count.select(one = "${count.formatted} notification", other = "${count.formatted} notifications") },
+    /**
+     * Pull to refresh's action, for a screen reader, which cannot pull, and a
+     * refresh button's label. Added for 0.5.7, at the end.
+     */
+    val refresh: String = "Refresh",
 ) {
     companion object {
         /**
@@ -531,6 +536,7 @@ data class Strings(
         refreshing = lookup.text("refreshing") ?: fallback.refreshing,
         pullToRefresh = lookup.text("pullToRefresh") ?: fallback.pullToRefresh,
         releaseToRefresh = lookup.text("releaseToRefresh") ?: fallback.releaseToRefresh,
+        refresh = lookup.text("refresh") ?: fallback.refresh,
         expanded = lookup.text("expanded") ?: fallback.expanded,
         collapsed = lookup.text("collapsed") ?: fallback.collapsed,
         previous = lookup.text("previous") ?: fallback.previous,
@@ -792,6 +798,7 @@ internal fun Strings.mapped(transform: (String) -> String): Strings = Strings(
     refreshing = transform(refreshing),
     pullToRefresh = transform(pullToRefresh),
     releaseToRefresh = transform(releaseToRefresh),
+    refresh = transform(refresh),
     expanded = transform(expanded),
     collapsed = transform(collapsed),
     previous = transform(previous),

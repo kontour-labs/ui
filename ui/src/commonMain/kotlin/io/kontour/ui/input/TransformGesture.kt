@@ -281,8 +281,14 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.detectTr
             val first = event.changes.firstOrNull() ?: continue
             // Where the pointer is, for a platform gesture that does not say:
             // over this node, which is where it would have to be to land here.
+            // Forgotten as it leaves, so a pinch made anywhere else is the
+            // page's: see [PlatformGestures.pointer].
             if (first.type == PointerType.Mouse) {
-                tracker.coordinates?.takeIf { it.isAttached }?.let { PlatformGestures.pointer = it.localToWindow(first.position) }
+                if (event.type == PointerEventType.Exit) {
+                    PlatformGestures.left(tracker)
+                } else {
+                    tracker.coordinates?.takeIf { it.isAttached }?.let { PlatformGestures.over(tracker, it.localToWindow(first.position)) }
+                }
             }
             when (event.type) {
                 PointerEventType.Scroll -> {
@@ -301,6 +307,13 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.detectTr
                 }
                 PointerEventType.ScaleStart, PointerEventType.ScaleChange -> {
                     if (!tracker.takes(zoom = true, turn = false, pan = false)) continue
+                    // The innermost node under the pointer, as a platform's own
+                    // pinch goes: this pass reaches the outermost first, and a
+                    // map in a zoomable page went unpinched.
+                    if (tracker.device != GestureDevice.Trackpad) {
+                        val at = tracker.coordinates?.takeIf { it.isAttached }?.localToWindow(first.position)
+                        if (at != null && !PlatformGestures.isInnermost(tracker, at)) continue
+                    }
                     if (wheeling) tracker.end()
                     tracker.move(GestureDevice.Trackpad, first.position, first.scaleFactor, 0f, Offset.Zero)
                     event.changes.forEach { it.consume() }
@@ -364,8 +377,39 @@ private fun PointerEvent.calculateCentroidSize(centroid: Offset): Float {
  * Called on the UI thread, which is where each platform's hook runs.
  */
 internal object PlatformGestures {
-    /** Where the pointer last was, in the root's pixels, for a gesture that does not say where it is. */
+    /**
+     * Where the pointer is, in the root's pixels, while it is over a node that
+     * takes these gestures, for a gesture that does not say where it is; and
+     * unspecified while it is anywhere else, where no node takes one.
+     *
+     * It was kept wherever the pointer had last been over such a node, and an
+     * unspecified one matched every node. A pinch on a page that had a map on
+     * it somewhere went to the map, even scrolled out of sight, and in Safari
+     * was kept from the page's own zoom — which a reader with low vision pinches
+     * for. Found by the 0.5.7 accessibility audit.
+     */
     var pointer: Offset = Offset.Unspecified
+        private set
+
+    /** The node whose move last set [pointer]: only its leaving forgets it. */
+    private var pointerOver: TransformTracker? = null
+
+    /** The pointer is at [at], over [tracker]'s node. */
+    fun over(tracker: TransformTracker, at: Offset) {
+        pointer = at
+        pointerOver = tracker
+    }
+
+    /**
+     * The pointer has left [tracker]'s node. Forgotten only if that node was
+     * the last to see it: moving from a node into one round it, the outer one
+     * may hear the move before the inner one hears it leave.
+     */
+    fun left(tracker: TransformTracker) {
+        if (pointerOver !== tracker) return
+        pointer = Offset.Unspecified
+        pointerOver = null
+    }
 
     /** Whether the platform's own gesture is under way: a Ctrl and scroll the browser sends with it is the same pinch. */
     val busy: Boolean get() = active != null
@@ -379,7 +423,11 @@ internal object PlatformGestures {
 
     fun remove(tracker: TransformTracker) {
         trackers -= tracker
-        if (active === tracker) active = null
+        if (active === tracker) {
+            active = null
+            joined = false
+        }
+        left(tracker)
     }
 
     /**
@@ -389,7 +437,11 @@ internal object PlatformGestures {
      */
     fun change(zoom: Float, turn: Float, at: Offset? = null) {
         val point = at ?: pointer
-        val target = active ?: pick(point, zoom != 1f, turn != 0f)?.also { active = it } ?: return
+        val target = active ?: pick(point, zoom != 1f, turn != 0f)?.also {
+            active = it
+            // A gesture already under way is the pointer's own pinch, which ends it.
+            joined = it.device != null
+        } ?: return
         val coordinates = target.coordinates?.takeIf { it.isAttached }
         val local = if (coordinates != null && point.isSpecified) coordinates.windowToLocal(point) else Offset.Zero
         target.move(GestureDevice.Trackpad, local, zoom, turn, Offset.Zero)
@@ -398,19 +450,37 @@ internal object PlatformGestures {
     /** Whether a gesture beginning at the pointer now would land on a node. */
     fun wouldTake(): Boolean = active != null || pick(pointer, zoom = true, turn = true) != null
 
-    /** The platform's gesture is over. */
+    /** The platform's gesture is over: and the node's, unless it joined one the pointer is still making. */
     fun end() {
-        active?.end()
+        if (!joined) active?.end()
         active = null
+        joined = false
     }
 
-    /** The innermost node under [point] that takes such a change: the smallest that holds it. */
+    /** Whether [active] was already in a gesture when the platform's began: an iPad's twist joining Compose's pinch. */
+    private var joined = false
+
+    /** Whether [tracker]'s is the innermost node under [point] that takes a pinch, whatever any of them is doing. */
+    fun isInnermost(tracker: TransformTracker, point: Offset): Boolean =
+        innermost(point) { it.takes(zoom = true, turn = false, pan = false) }.let { it == null || it === tracker }
+
+    /**
+     * The innermost node under [point] that takes such a change: the smallest
+     * that holds it. None, where nobody knows where the pointer is.
+     *
+     * One a trackpad is already pinching is a candidate, so an iPad's twist,
+     * which is this object's, joins the pinch Compose reports itself since
+     * 1.13. One fingers are on is not.
+     */
     private fun pick(point: Offset, zoom: Boolean, turn: Boolean): TransformTracker? =
-        trackers
-            .filter { it.takes(zoom, turn, pan = false) && it.device == null }
+        innermost(point) { it.takes(zoom, turn, pan = false) && (it.device == null || it.device == GestureDevice.Trackpad) }
+
+    private inline fun innermost(point: Offset, candidate: (TransformTracker) -> Boolean): TransformTracker? =
+        if (!point.isSpecified) null else trackers
+            .filter(candidate)
             .mapNotNull { tracker ->
                 val coordinates = tracker.coordinates?.takeIf { it.isAttached } ?: return@mapNotNull null
-                val local = if (point.isSpecified) coordinates.windowToLocal(point) else return@mapNotNull tracker to Float.MAX_VALUE
+                val local = coordinates.windowToLocal(point)
                 val size = coordinates.size
                 if (local.x < 0f || local.y < 0f || local.x > size.width || local.y > size.height) return@mapNotNull null
                 tracker to size.width.toFloat() * size.height

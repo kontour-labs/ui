@@ -1,5 +1,9 @@
 package io.kontour.ui.overlay
 
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.runtime.mutableIntStateOf
 import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -7,7 +11,7 @@ import io.kontour.ui.theme.clipProxy
 import io.kontour.ui.platform.webRole
 import io.kontour.ui.platform.WebRole
 import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.core.animateFloatAsState
+import io.kontour.ui.motion.animateFloatAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.CompositionLocalProvider
@@ -1527,6 +1531,15 @@ fun ContextMenuArea(
         mutableStateOf<LayoutCoordinates?>(null)
     }
     val longPressed = rememberLongPressFeedback()
+    // The same menu as an action, for a screen reader, which can neither
+    // right-click nor hold: see [contextMenuAction].
+    val label = Theme.strings.moreOptions
+    val opener = remember { ContextMenuOpener() }
+    opener.label = label
+    opener.open = {
+        coordinates?.takeIf { it.isAttached }?.let { anchor = it.boundsInRoot() }
+        open = true
+    }
 
     fun openAt(local: Offset) {
         val coords = coordinates ?: return
@@ -1540,6 +1553,15 @@ fun ContextMenuArea(
     Box(
         modifier = modifier
             .onGloballyPositioned { coordinates = it }
+            // On the area itself only while nothing in [content] has taken it:
+            // a row or a card that is pressed is the node a screen reader lands
+            // on, and carries the action there instead.
+            .semantics {
+                if (enabled && opener.claimed == 0) {
+                    customActions = listOf(CustomAccessibilityAction(label) { opener.open(); true })
+                    onLongClick(label) { opener.open(); true }
+                }
+            }
             // Below the whole area, as a dropdown hangs: the keyboard has no
             // point to open at. It had no way in at all, where `DocumentTabs`
             // had this one. Found in the November 2026 audit.
@@ -1599,7 +1621,9 @@ fun ContextMenuArea(
                 }
             }
     ) {
-        content()
+        CompositionLocalProvider(LocalContextMenuOpener provides if (enabled) opener else null) {
+            content()
+        }
     }
 
     AnchoredDropdownMenu(
@@ -1610,6 +1634,46 @@ fun ContextMenuArea(
         alignment = OverlayAlignment.Start,
         content = menu,
     )
+}
+
+/**
+ * A [ContextMenuArea]'s menu, offered to what is inside it to carry as an
+ * accessibility action.
+ *
+ * Its triggers were a secondary click, a finger held still and Shift+F10, and
+ * none of them reaches a screen reader: TalkBack's double tap and hold, and
+ * VoiceOver's actions rotor, act on the node they are on, which for a row or a
+ * card in the area is the row or the card, not the area round it. Found by the
+ * 0.5.7 accessibility audit. So the area offers the menu, and a `ListItem` or a
+ * clickable `Card` in it takes it as its own "More options" action; content
+ * with neither has it on the area itself.
+ */
+internal class ContextMenuOpener {
+    var label: String = ""
+    var open: () -> Unit = {}
+
+    /** How many nodes in the area carry the action, so the area knows to leave it to them. */
+    var claimed: Int by mutableIntStateOf(0)
+}
+
+internal val LocalContextMenuOpener = staticCompositionLocalOf<ContextMenuOpener?> { null }
+
+/**
+ * The enclosing [ContextMenuArea]'s menu as this node's "More options" action,
+ * for the row or the card a screen reader lands on. Nothing outside an area.
+ * The caller then hides the opener from its own content, so a button inside a
+ * row does not offer the same menu again.
+ */
+@Composable
+internal fun Modifier.contextMenuAction(): Modifier {
+    val opener = LocalContextMenuOpener.current ?: return this
+    DisposableEffect(opener) {
+        opener.claimed++
+        onDispose { opener.claimed-- }
+    }
+    return semantics {
+        customActions = listOf(CustomAccessibilityAction(opener.label) { opener.open(); true })
+    }
 }
 
 /**

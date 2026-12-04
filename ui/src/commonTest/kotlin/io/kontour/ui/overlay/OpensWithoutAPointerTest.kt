@@ -1,5 +1,11 @@
 package io.kontour.ui.overlay
 
+import io.kontour.ui.components.list.ListItem
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -106,6 +112,42 @@ class OpensWithoutAPointerTest {
                 onNodeWithText("Rename").assertExists("${keys.joinToString("+")} did not open the context menu")
             }
         }
+    }
+
+    /**
+     * A screen reader finds the menu as a "More options" action on the row it
+     * lands on, and on the area itself round content that is not a row.
+     * Neither a secondary click, a hold nor Shift+F10 reaches one: found by
+     * the 0.5.7 accessibility audit.
+     */
+    @Test
+    fun aScreenReaderOpensTheContextMenuFromTheRowItIsOn() = runComposeUiTest {
+        mainClock.autoAdvance = false
+        setContent {
+            Screen(InputModality.Touch) {
+                Column {
+                    ContextMenuArea(menu = { item("Rename") {} }) {
+                        ListItem(onClick = {}, modifier = Modifier.testTag("row")) { +"Home" }
+                    }
+                    ContextMenuArea(menu = { item("Share") {} }, modifier = Modifier.testTag("area")) {
+                        Box(Modifier.size(200.dp, 60.dp))
+                    }
+                }
+            }
+        }
+        frames(10)
+        val withAction = SemanticsMatcher("has More options") { node ->
+            (node.config.getOrElseNullable(SemanticsActions.CustomActions) { null } ?: emptyList()).any { it.label == "More options" }
+        }
+        // Once each: on the row, not the row's area as well.
+        onAllNodes(withAction).assertCountEquals(2)
+        onNodeWithTag("row").assert(withAction)
+        onNodeWithTag("area").assert(withAction)
+        val open = onNodeWithTag("row").fetchSemanticsNode().config[SemanticsActions.CustomActions]
+            .single { it.label == "More options" }
+        runOnIdle { open.action() }
+        frames(30)
+        onNodeWithText("Rename").assertExists("the row's More options did not open its context menu")
     }
 
     @Composable

@@ -35,8 +35,23 @@ Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
                 },
         ) { RouteMap() }
     }
-    // A pinch is not something everyone can make: a way back that is not one.
-    Button(onClick = { scale = 1f; angle = 0f }, variant = ButtonVariant.Secondary) { +"Reset the map" }
+    // A pinch is not something everyone can make, and a screen reader takes
+    // two fingers for its own: the same zoom, and a way back, from buttons.
+    Row(horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
+        IconButton(
+            icon = Tabler.Outline.ZoomOut,
+            contentDescription = Theme.strings.zoomOut,
+            onClick = { scale = (scale / 1.5f).coerceAtLeast(1f) },
+            enabled = scale > 1f,
+        )
+        IconButton(
+            icon = Tabler.Outline.ZoomIn,
+            contentDescription = Theme.strings.zoomIn,
+            onClick = { scale = (scale * 1.5f).coerceAtMost(8f) },
+            enabled = scale < 8f,
+        )
+        Button(onClick = { scale = 1f; angle = 0f }, variant = ButtonVariant.Secondary) { +"Reset the map" }
+    }
 }
 ```
 
@@ -106,7 +121,9 @@ two-finger scroll, which only Android reports.
 A pinch and a twist are sustained gestures with two fingers, which not everyone
 can make, and a screen reader turns two fingers into its own commands. The
 modifier adds no semantics of its own, because what a pinch changes is the
-app's: give zoom a pair of buttons, or a reset, as the sample does, and say the
-scale in the content's description where it matters. Nothing moves on its
+app's: give zoom a pair of buttons, with `Theme.strings.zoomIn` and `zoomOut`
+for their labels, as the sample does. A reset alone is not enough: it undoes a
+zoom that only a pinch could make. Say the scale in the content's description
+where it matters. Nothing moves on its
 own, so reduced motion changes nothing: what moves is the app's, under the
 fingers. It draws nothing either, so neither does the high-contrast tier.

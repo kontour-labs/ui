@@ -1,5 +1,7 @@
 package io.kontour.ui.components.display
 
+import io.kontour.ui.overlay.contextMenuAction
+import io.kontour.ui.overlay.LocalContextMenuOpener
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -82,9 +84,12 @@ fun Card(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val interactions = interactionSource ?: remember { MutableInteractionSource() }
+    // A context menu round a card that is pressed, as an action on the card a
+    // screen reader lands on: see `contextMenuAction`.
+    val menuAction = if (onClick != null) Modifier.contextMenuAction() else Modifier
 
     Surface(
-        modifier = modifier.then(
+        modifier = modifier.then(menuAction).then(
             if (onClick != null) {
                 Modifier.focusRing(interactions, shape, enabled = enabled).pointerCursor(enabled = enabled).clickable(
                     interactionSource = interactions,
@@ -120,7 +125,10 @@ fun Card(
             // and went threw its content away each time.
             val named = onClick != null || LocalNamedByContent.current
             ProvideConcentric(shape, contentPadding) {
-                CompositionLocalProvider(LocalNamedByContent provides named) { column.content() }
+                CompositionLocalProvider(
+                    LocalNamedByContent provides named,
+                    LocalContextMenuOpener provides if (onClick != null) null else LocalContextMenuOpener.current,
+                ) { column.content() }
             }
         }
     }

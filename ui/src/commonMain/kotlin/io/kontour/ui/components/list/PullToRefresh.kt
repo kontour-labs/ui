@@ -44,8 +44,10 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
@@ -216,8 +218,8 @@ fun rememberPullToRefreshState(
  * comes in there rather than under the bar.
  *
  * **Not a substitute for a visible refresh control.** It is invisible, has no
- * keyboard or pointer equivalent, and is unreachable for anyone who cannot make
- * a sustained drag. On a screen where reloading matters, put a refresh action in
+ * keyboard or mouse equivalent, and a sustained drag is not something
+ * everyone can make. On a screen where reloading matters, put a refresh action in
  * the toolbar as well; this is the shortcut, not the route.
  *
  * The pull resists past its threshold rather than tracking the finger all the
@@ -228,6 +230,14 @@ fun rememberPullToRefreshState(
  *
  * Announces its state as a polite live region while refreshing, because a
  * spinner sliding in is not something a screen reader user can see.
+ *
+ * **Without a pull.** The container carries the refresh as a custom
+ * accessibility action, [refreshLabel], while it is [enabled] and not already
+ * refreshing: TalkBack's actions menu and VoiceOver's actions rotor offer it,
+ * and a switch reaches it. A screen reader cannot pull, since a scroll it asks
+ * for at the top has no finger down for the pull to follow, and until 0.5.7
+ * the refresh was not there for it at all. Found by the 0.5.7 accessibility
+ * audit. A keyboard or a mouse still needs the toolbar's control.
  *
  * **A finger, not a mouse.** A finger or a pen pulls; a mouse does not,
  * unless [pullsWithMouse] says so, and a wheel or a trackpad never does. A
@@ -261,6 +271,11 @@ fun PullToRefresh(
     refreshingLabel: String = Theme.strings.refreshing,
     pullLabel: String = Theme.strings.pullToRefresh,
     releaseLabel: String = Theme.strings.releaseToRefresh,
+    /**
+     * The refresh as an action, for a screen reader, a switch or anything else
+     * that cannot pull: see "Without a pull" above.
+     */
+    refreshLabel: String = Theme.strings.refresh,
     indicatorPadding: PaddingValues = PaddingValues(),
     pullsWithMouse: Boolean = false,
     content: @Composable () -> Unit,
@@ -484,6 +499,12 @@ fun PullToRefresh(
             }
             .nestedScroll(connection)
             .then(pullDrag)
+            // The same refresh, for whoever cannot pull: see "Without a pull".
+            .semantics {
+                if (enabled && !refreshing) {
+                    customActions = listOf(CustomAccessibilityAction(refreshLabel) { refresh(); true })
+                }
+            }
     ) {
         // The content itself comes down, and the indicator is revealed in the
         // gap behind it.

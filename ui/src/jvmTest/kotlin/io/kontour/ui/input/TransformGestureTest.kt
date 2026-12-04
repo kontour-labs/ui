@@ -4,6 +4,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import javax.swing.SwingUtilities
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.scene.ComposeScenePointer
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
@@ -157,5 +166,93 @@ class TransformGestureTest {
         assertEquals(0, outer, "the outer node took a pinch made over the inner one")
         assertEquals(2, inner, "the inner node did not hear the platform's pinch")
         assertTrue(abs(innerTotal - 1.5625f) < 0.001f, "two changes of a quarter came to $innerTotal")
+    }
+
+    /**
+     * Once the pointer has left the node, a platform pinch is not its: in
+     * Safari that is a pinch the page's own zoom gets.
+     */
+    @Test
+    fun aPlatformPinchAwayFromTheNodeIsLeftToThePage() = runComposeUiTest {
+        var seen = 0
+        setContent {
+            KontourTheme(reduceMotion = true) {
+                Box(Modifier.size(400.dp).testTag("page")) {
+                    Box(Modifier.size(100.dp).align(Alignment.TopStart).testTag("map").transformGesture { seen++ })
+                }
+            }
+        }
+        val gestures = PlatformGestures
+        runOnIdle { assertTrue(!gestures.wouldTake(), "before the pointer had been anywhere, a pinch would have been taken") }
+        onNodeWithTag("map").performMultiModalInput { mouse { moveTo(center) } }
+        runOnIdle { assertTrue(gestures.wouldTake(), "over the map, a pinch would not have been taken") }
+        onNodeWithTag("page").performMultiModalInput { mouse { moveTo(center + Offset(100f, 100f)) } }
+        runOnIdle {
+            assertTrue(!gestures.wouldTake(), "off the map, a pinch would still have been kept from the page")
+            gestures.change(zoom = 1.25f, turn = 0f)
+            gestures.end()
+        }
+        assertEquals(0, seen, "a pinch made off the map moved the map")
+    }
+
+    /**
+     * A trackpad's pinch reported as the pointer's own, as Android's touchpad
+     * and an iPad's since Compose 1.13 report it, goes to the innermost node
+     * under the pointer; and a platform twist made during it joins it, as an
+     * iPad's does, without ending it.
+     *
+     * On a scene of its own, since the test rule cannot send a scale event,
+     * and on the AWT thread, where Compose posts the scene's work.
+     */
+    @OptIn(InternalComposeUiApi::class, ExperimentalComposeUiApi::class)
+    @Test
+    fun aPointerPinchGoesInnermostAndATwistJoinsIt() {
+        var outer = 0
+        val inner = mutableListOf<TransformGestureValue>()
+        var innerEnded = 0
+        lateinit var scene: ImageComposeScene
+        var time = 0L
+        fun send(type: PointerEventType, factor: Float = 1f) = SwingUtilities.invokeAndWait {
+            time += 16
+            scene.sendPointerEvent(
+                eventType = type,
+                pointers = listOf(ComposeScenePointer(id = PointerId(0), position = Offset(200f, 200f), pressed = false, type = PointerType.Mouse)),
+                timeMillis = time,
+                scaleGestureFactor = factor,
+            )
+            scene.render(time * 1_000_000L)
+        }
+        SwingUtilities.invokeAndWait {
+            scene = ImageComposeScene(width = 400, height = 400, density = Density(1f)) {
+                KontourTheme(reduceMotion = true) {
+                    Box(Modifier.size(400.dp).transformGesture { outer++ }) {
+                        Box(
+                            Modifier.size(100.dp).align(Alignment.Center)
+                                .transformGesture(onEnded = { innerEnded++ }) { inner += it },
+                        )
+                    }
+                }
+            }
+            scene.render(0)
+        }
+        try {
+            // The pointer at rest over the inner node, then a pinch with a twist in it.
+            send(PointerEventType.Move)
+            send(PointerEventType.ScaleStart)
+            send(PointerEventType.ScaleChange, 1.2f)
+            SwingUtilities.invokeAndWait {
+                PlatformGestures.change(zoom = 1f, turn = 10f)
+                PlatformGestures.end()
+            }
+            assertEquals(0, innerEnded, "the twist ending ended the pinch still under way")
+            send(PointerEventType.ScaleEnd)
+            assertEquals(0, outer, "the outer node took a pinch made over the inner one")
+            assertTrue(inner.isNotEmpty(), "the inner node did not hear the pinch")
+            assertTrue(abs(inner.last().magnification - 1.2f) < 0.01f, "the pinch scaled by ${inner.last().magnification}")
+            assertTrue(abs(inner.last().rotation - 10f) < 0.01f, "the twist did not join the pinch: turned ${inner.last().rotation}")
+            assertEquals(1, innerEnded, "the pinch did not end once")
+        } finally {
+            SwingUtilities.invokeAndWait { scene.close() }
+        }
     }
 }

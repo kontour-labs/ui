@@ -3,7 +3,7 @@ package io.kontour.ui.components.selection
 import io.kontour.ui.theme.clipProxy
 import io.kontour.ui.platform.webRole
 import io.kontour.ui.platform.WebRole
-import androidx.compose.animation.core.animateFloatAsState
+import io.kontour.ui.motion.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -226,7 +226,10 @@ private const val SegmentSquash = 0.16f
  *
  * @param value The option chosen. One of [options]; a value that is not draws
  *   no segment as chosen.
- * @param optionLabel The words on an option's segment.
+ * @param optionLabel The words on an option's segment, which a screen reader
+ *   reads as well. The default, `toString()`, is for a prototype: an enum's
+ *   name, `LIGHT` or `Light`, is what it shows and says, and no translation
+ *   reaches it. Give an app's options their words, from its own strings.
  * @param optionIcon A glyph before an option's words, or null for none. Added
  *   for 0.5.5, asked for as a light-or-dark choice with a sun and a moon. The
  *   label still says what the option is: the icon is never the only name.

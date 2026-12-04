@@ -1,5 +1,7 @@
 package io.kontour.ui.components.list
 
+import io.kontour.ui.overlay.contextMenuAction
+import io.kontour.ui.overlay.LocalContextMenuOpener
 import io.kontour.ui.theme.clipProxy
 import io.kontour.ui.platform.webRole
 import io.kontour.ui.platform.WebRole
@@ -337,10 +339,14 @@ internal fun ListItemImpl(
     // the tap that the row just handled.
     // And the row is one node, named by what it says: an avatar in its leading
     // slot stays quiet rather than becoming that name. See `LocalNamedByContent`.
+    // A context menu round the row, as an action on the row a screen reader
+    // lands on; and not offered again by anything inside it.
+    val menuAction = Modifier.contextMenuAction()
     CompositionLocalProvider(
         LocalRowInteractionSource provides interactions,
         LocalRowEnabled provides enabled,
         LocalNamedByContent provides true,
+        LocalContextMenuOpener provides null,
     ) {
         // A row with an `onClick` is a control, and its text is chrome; one
         // without is content — a stop's address, a fare — and stays selectable
@@ -353,6 +359,7 @@ internal fun ListItemImpl(
                     .then(modifier)
                     .fillMaxWidth()
                     .semantics(mergeDescendants = true) {}
+                    .then(menuAction)
                     .defaultMinSize(minHeight = resolvedMinHeight)
                     // Keyed on being a control at all, not on being enabled — a row that
                     // changed height when it greyed out would jump the list around it.

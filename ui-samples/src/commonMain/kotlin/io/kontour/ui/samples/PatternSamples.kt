@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.Role
 import io.kontour.icons.tabler.Tabler
 import io.kontour.icons.tabler.outline.Bell
 import io.kontour.icons.tabler.outline.Bus
+import io.kontour.icons.tabler.outline.Refresh
 import io.kontour.icons.tabler.outline.Star
 import io.kontour.icons.tabler.outline.Trash
 import io.kontour.ui.adaptive.Scaffold
@@ -325,10 +326,24 @@ fun PatternSwipeInGroup() {
 fun PatternPullToRefresh(refreshing: Boolean) {
     // The list's own state: the pull starts only when the list is at its top.
     val rows = rememberLazyListState()
-    PullToRefresh(refreshing = refreshing, onRefresh = { refresh() }, scrollState = rows) {
-        LazyColumn(state = rows) {
-            listSection(stops, key = { it.name }) { stop, position ->
-                ListItem(position = position) { +stop.name }
+    Column {
+        // The same refresh where a mouse, a keyboard and a screen reader find it:
+        // the pull is the shortcut, not the route.
+        TopBar(
+            actions = {
+                IconButton(
+                    icon = Tabler.Outline.Refresh,
+                    contentDescription = Theme.strings.refresh,
+                    onClick = { refresh() },
+                    loading = refreshing,
+                )
+            },
+        ) { +"Stops" }
+        PullToRefresh(refreshing = refreshing, onRefresh = { refresh() }, scrollState = rows) {
+            LazyColumn(state = rows) {
+                listSection(stops, key = { it.name }) { stop, position ->
+                    ListItem(position = position) { +stop.name }
+                }
             }
         }
     }
