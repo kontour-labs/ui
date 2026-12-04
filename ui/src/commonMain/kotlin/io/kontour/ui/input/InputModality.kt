@@ -1,5 +1,7 @@
 package io.kontour.ui.input
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -109,10 +111,28 @@ fun rememberInputModalityState(
 fun Modifier.trackInputModality(state: InputModalityState): Modifier = this
     .pointerInput(state) {
         awaitPointerEventScope {
+            // Where the pointer was at the last event: see `used` below.
+            var last = Offset.Unspecified
             while (true) {
                 val event = awaitPointerEvent(PointerEventPass.Initial)
-                val pointerType = event.changes.firstOrNull()?.type ?: continue
-                state.current = pointerType.modality
+                val change = event.changes.firstOrNull() ?: continue
+                // A pointer being used: a press, a scroll, or a move or an
+                // enter somewhere it was not last. Not one where it already
+                // was: since Compose 1.13 a mouse at rest is sent a move, and
+                // an enter, whenever the layout under it changes. The keyboard
+                // moving the focus scrolled a menu under a resting mouse, and
+                // the move it was sent put the menu back in mouse mode and its
+                // ring away (`SelectKeyboardTest`); and a chart's tooltip,
+                // recomposed for the mode, moved the layout and was sent
+                // another, for as long as the mouse stayed put
+                // (`ChartTooltipTest`, which never went idle). 2026-12-04, 0.5.7.
+                val used = when (event.type) {
+                    PointerEventType.Move, PointerEventType.Enter -> change.position != last
+                    PointerEventType.Exit -> false
+                    else -> true
+                }
+                last = change.position
+                if (used) state.current = change.type.modality
             }
         }
     }

@@ -3,6 +3,7 @@ package io.kontour.ui.docs
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import androidx.compose.ui.input.pointer.PointerButtons
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerIcon
@@ -67,6 +68,10 @@ class ApiReferenceCursorTest {
                 override fun onLayoutChange(semanticsOwner: SemanticsOwner, semanticsNodeId: Int) = Unit
             }
         }
+        // Compose's drawing objects go through a registry since 1.13, which a
+        // window or an `ImageComposeScene` fills and a scene made by hand does
+        // not: without this the scene refuses to start.
+        registerSkikoComposeImplementation()
         val recomposer = FrameRecomposer(Dispatchers.Unconfined)
         val scene = CanvasLayersComposeScene(
             recomposer,

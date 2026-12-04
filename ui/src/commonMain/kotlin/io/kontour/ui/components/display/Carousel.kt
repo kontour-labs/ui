@@ -15,7 +15,7 @@ import io.kontour.ui.a11y.highContrast
 import io.kontour.ui.motion.smoothstep
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.Job
-import androidx.compose.animation.core.animateDpAsState
+import io.kontour.ui.motion.animateDpAsState
 import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.Orientation
@@ -1479,6 +1479,14 @@ private fun Modifier.reportBox(
     widths[index] = (if (vertical) it.size.height else it.size.width).toFloat()
 }
 
+/** Which way a carousel's list last moved. Not observed: read when a fling asks. */
+private class LastDirection {
+    var backward = false
+}
+
+/** Far more than a card is wide in pixels: an item index this many times over, plus the offset into it, is a position along the list. */
+private const val PositionScale = 1_000_000L
+
 /**
  * A snap with no coast in it.
  *
@@ -1503,7 +1511,21 @@ private fun firmSnapFlingBehaviour(listState: LazyListState): FlingBehavior {
     val motion = Theme.motion
     val snap = motion.springOrTween<Float>(motion.springSnappy)
     val decay = remember { exponentialDecay<Float>() }
-    val provider = remember(listState) {
+    // Which way the list last moved, kept here: Compose 1.13 has cleared
+    // `lastScrolledBackward` and `lastScrolledForward` by the time a release's
+    // fling asks where to snap, so a drag back past the threshold read as one
+    // forward short of it and the card did not turn back. `CarouselDetentTest`,
+    // 2026-12-04 for 0.5.7.
+    val direction = remember(listState) { LastDirection() }
+    LaunchedEffect(listState) {
+        var last: Long? = null
+        snapshotFlow { listState.firstVisibleItemIndex.toLong() * PositionScale + listState.firstVisibleItemScrollOffset }
+            .collect { position ->
+                last?.let { if (position != it) direction.backward = position < it }
+                last = position
+            }
+    }
+    val provider = remember(listState, direction) {
         val base = SnapLayoutInfoProvider(listState)
         object : SnapLayoutInfoProvider by base {
             override fun calculateApproachOffset(velocity: Float, decayOffset: Float): Float = 0f
@@ -1541,11 +1563,11 @@ private fun firmSnapFlingBehaviour(listState: LazyListState): FlingBehavior {
                 // third of the way along is a third forward from this page or
                 // two thirds back from the next, and the threshold counts from
                 // wherever the gesture began.
-                val travelled = if (listState.lastScrolledBackward) short else past
+                val travelled = if (direction.backward) short else past
                 return if (travelled >= pitch * CarouselDefaults.SnapThreshold) {
-                    if (listState.lastScrolledBackward) -past else short
+                    if (direction.backward) -past else short
                 } else {
-                    if (listState.lastScrolledBackward) short else -past
+                    if (direction.backward) short else -past
                 }
             }
 

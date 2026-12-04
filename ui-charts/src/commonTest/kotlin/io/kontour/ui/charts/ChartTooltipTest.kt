@@ -1,5 +1,7 @@
 package io.kontour.ui.charts
 
+import androidx.compose.ui.ComposeUiFlags
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
@@ -186,7 +188,24 @@ class ChartTooltipTest {
      * leave the circle, not the bounding box"*.
      */
     @Test
-    fun aMouseOffThePiesCircleLetsGo() = runComposeUiTest {
+    @OptIn(ExperimentalComposeUiApi::class)
+    fun aMouseOffThePiesCircleLetsGo() {
+        // Compose 1.13's synthetic moves, off for this test: a tooltip leaving
+        // from under a mouse at rest leaves one pending that is never sent, and
+        // the test's wait for idle waits on it for good. Measured 2026-12-04 for
+        // 0.5.7 by stepping the clock instead: after the tooltip's fade, no
+        // event, no layout, no draw and no state written, frame after frame. The
+        // pie does let go; only the waiting never ends.
+        val synthetic = ComposeUiFlags.isTriggerMoveEventsWhenLocationHasNotChangedEnabled
+        ComposeUiFlags.isTriggerMoveEventsWhenLocationHasNotChangedEnabled = false
+        try {
+            mouseOffThePie()
+        } finally {
+            ComposeUiFlags.isTriggerMoveEventsWhenLocationHasNotChangedEnabled = synthetic
+        }
+    }
+
+    private fun mouseOffThePie() = runComposeUiTest {
         val selection = ChartSelectionState<ChartSeries>(null)
         setContent {
             KontourTheme(reduceMotion = true) {

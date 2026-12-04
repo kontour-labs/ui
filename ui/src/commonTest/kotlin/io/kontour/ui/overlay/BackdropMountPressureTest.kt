@@ -91,16 +91,20 @@ class BackdropMountPressureTest {
             "the application redrew on a frame with no overlay mounted at all, " +
                 "so this instrument is measuring something other than the mount.",
         )
+        // None at all since 0.5.7: the host keeps the application in a layer
+        // of its own, so a sibling arriving in its `Box` re-records the `Box`
+        // and composites the application as it was. It was one, which was
+        // structural before that layer; any now is the application recorded
+        // again for an overlay that changed nothing in it.
         assertEquals(
-            1, bare.mountDraws,
+            0, bare.mountDraws,
             "mounting an overlay that dims nothing, recedes nothing and traps " +
-                "nothing redrew the application ${bare.mountDraws} times. One is " +
-                "structural — an overlay is a sibling in the host's `Box`, and a " +
-                "`Box` that gains a child re-records what is already in it. More " +
-                "than one is that work being done twice.",
+                "nothing redrew the application ${bare.mountDraws} times. The host " +
+                "keeps it in a layer of its own, so an overlay arriving beside it " +
+                "should not record it again.",
         )
         assertEquals(
-            1, dressed.mountDraws,
+            0, dressed.mountDraws,
             "mounting a full modal — dimmed, receding, trapping — redrew the " +
                 "application ${dressed.mountDraws} times against the bare " +
                 "overlay's ${bare.mountDraws}. The backdrop, the semantics clear " +
@@ -172,9 +176,9 @@ class BackdropMountPressureTest {
     fun aBlurringBackdropKeepsTheApplicationFromRedrawingAsTheBlurGrows() {
         val blurred = mount(backdrop = BackdropStyle.Blur, scrim = ScrimStyle.Dimmed, trap = true)
         assertEquals(
-            1, blurred.mountDraws,
+            0, blurred.mountDraws,
             "mounting a blurring modal redrew the application ${blurred.mountDraws} times; " +
-                "one is structural, as for every other overlay.",
+                "none, as for every other overlay, now the host keeps it in a layer of its own.",
         )
         assertEquals(
             0, blurred.travellingDraws,

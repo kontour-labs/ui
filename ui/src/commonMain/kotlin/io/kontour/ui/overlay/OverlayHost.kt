@@ -1299,6 +1299,13 @@ fun OverlayHost(
                     // control right now — in the one vocabulary every reader of
                     // this tree shares.
                     .then(if (shutBy != null) Modifier.clearAndSetSemantics {} else Modifier)
+                    // The page in a layer of its own, always, not only when a
+                    // backdrop recedes or blurs: an overlay coming in changes
+                    // the host's children over a few frames, and since Compose
+                    // 1.13 that is two frames more than it was, each of which
+                    // recorded the whole page again into the host's layer.
+                    // `ScrimLayerPressureTest`, 2026-12-04 for 0.5.7.
+                    .graphicsLayer()
             ) {
                 // Every text box below here gets the library's right-click
                 // menu. The host installs it rather than the field, because it

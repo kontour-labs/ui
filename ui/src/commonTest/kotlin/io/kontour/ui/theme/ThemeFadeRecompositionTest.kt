@@ -136,16 +136,26 @@ class ThemeFadeRecompositionTest {
 
         runComposeUiTest {
             mainClock.autoAdvance = false
+            // The observer first, and the theme a frame later: since Compose
+            // 1.13 an observer set during a composition hears nothing of that
+            // composition, and this one was set in the composition the theme
+            // first composed in, so its scope was never seen.
+            var themed by mutableStateOf(false)
             setContent {
                 val composition = currentComposer.composition
                 remember { composition.setObserver(watch) }
-                // The first scope entered from here is the theme's own.
-                watch.armed = true
-                KontourTheme(darkTheme = dark, animateThemeChanges = true) {
-                    watch.armed = false
-                    Box(Modifier.fillMaxSize()) { Sighted(sighted) }
+                if (themed) {
+                    // The first scope entered from here is the theme's own.
+                    watch.armed = true
+                    KontourTheme(darkTheme = dark, animateThemeChanges = true) {
+                        watch.armed = false
+                        Box(Modifier.fillMaxSize()) { Sighted(sighted) }
+                    }
                 }
             }
+            mainClock.advanceTimeByFrame()
+            waitForIdle()
+            themed = true
             mainClock.advanceTimeByFrame()
             waitForIdle()
             check(watch.root != null) { "the theme's scope was never seen, so this measured nothing" }

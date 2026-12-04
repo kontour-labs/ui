@@ -71,13 +71,21 @@ class SelectionMarkerFadeShadowTest {
                 "the thumb was already at the third option, so nothing faded in"
             }
 
+            // The first frame of the fade may come up without its shadow, and
+            // no more. On Compose 1.12 the shadow sat at full strength under the
+            // faint thumb from the first frame; on 1.13 it fades with the thumb,
+            // which is what a fade of a raised thing looks like, a frame behind
+            // it, measured 2026-12-04 for 0.5.7: the thumb 20 levels in and the
+            // shadow none, then 33 and 5, 40 and 7, and on together. What this is
+            // here for is the report's shadow, which arrived on the fade's last
+            // frame, twelve frames late, and that still fails it.
             val bare = fading.mapIndexedNotNull { index, frame ->
                 val thumb = levels(frame.getRGB(x, middle), before.getRGB(x, middle))
                 val shadow = levels(frame.getRGB(x, shadowRow), well)
                 if (thumb > Tolerance && shadow <= Tolerance) "  · frame $index: thumb $thumb levels in, its shadow none" else null
             }
             assertTrue(
-                bare.isEmpty(),
+                bare.size <= 1,
                 "the thumb faded in without its shadow, which arrived only once it was opaque:\n" + bare.joinToString("\n"),
             )
         }

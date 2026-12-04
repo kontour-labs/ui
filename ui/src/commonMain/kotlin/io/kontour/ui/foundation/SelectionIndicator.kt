@@ -1,5 +1,13 @@
 package io.kontour.ui.foundation
 
+import androidx.compose.ui.unit.offset
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.node.requireLayoutCoordinates
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.LayoutModifierNode
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.Measurable
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.foundation.layout.Box
@@ -259,6 +267,15 @@ class SelectionIndicatorState internal constructor() {
         targetKey = key
         target = bounds
     }
+
+    /**
+     * The selected item's own coordinates and key, set as the item is measured,
+     * and read by the group as it lays itself out: the item's size once the
+     * content is measured, its place once it is placed. Not observed. See
+     * `SelectionIndicatorBox`'s layout, and [ItemMeasureNode].
+     */
+    internal var targetItem: LayoutCoordinates? = null
+    internal var targetItemKey: Any? = null
 
     internal fun clear() {
         target = null
@@ -629,24 +646,46 @@ fun SelectionIndicatorBox(
             //
             // Arriving with the group, see [Arrival]: drawn from the rect its
             // item reported in this same frame, before the effect has run.
+            //
+            // **And read from the item itself, since Compose 1.13.** The rect the
+            // item reports from `onGloballyPositioned` arrives after this pass,
+            // and a layout invalidation raised there is no longer serviced before
+            // the frame draws, so the pill trailed a widening rail by a frame
+            // again: `NavRailIndicatorLagTest`, 2026-12-04 for 0.5.7. So the
+            // content is measured first, and the item's size read from it here;
+            // its place is read again once it has been placed, below.
             val arriving = !visible && !arrival.drawnBare
-            val live = when {
-                arriving ->
-                    state.target?.let {
-                        resolveIndicatorBounds(sizing, it, density, layoutDirection)
-                    } ?: bounds.value
-                bounds.isRunning -> bounds.value
-                state.targetKey == settledKey ->
-                    state.target?.let {
-                        resolveIndicatorBounds(sizing, it, density, layoutDirection)
-                    } ?: bounds.value
-                else -> bounds.value
-            }
-
             // The content alone decides the group's size. The indicator is placed
             // into that space afterwards, so a marker sitting 300dp along a row
             // cannot make the row 300dp wider.
             val body = contentMeasurables.map { it.measure(constraints) }
+            /** The item's rect as it is now, or as it last reported. */
+            fun current(): Rect? {
+                val item = state.targetItem
+                val anchor = state.anchor
+                // Only the item the marker is about: a newly selected one
+                // before its report is the other end of a journey, see above.
+                val ours = state.targetKey == null || state.targetItemKey == state.targetKey
+                if (!ours || item == null || !item.isAttached) return state.target
+                // Before the group's first placement there is no anchor to
+                // measure from: the size is the item's own, which is all a
+                // measure needs, and the place is read again once it is placed.
+                val at = if (anchor != null && anchor.isAttached) anchor.localPositionOf(item, Offset.Zero) else Offset.Zero
+                return Rect(at, item.size.toSize())
+            }
+            fun liveNow(): Rect = when {
+                arriving ->
+                    current()?.let {
+                        resolveIndicatorBounds(sizing, it, density, layoutDirection)
+                    } ?: bounds.value
+                bounds.isRunning -> bounds.value
+                state.targetKey == settledKey ->
+                    current()?.let {
+                        resolveIndicatorBounds(sizing, it, density, layoutDirection)
+                    } ?: bounds.value
+                else -> bounds.value
+            }
+            val live = liveNow()
             val width = body.maxOfOrNull { it.width } ?: constraints.minWidth
             val height = body.maxOfOrNull { it.height } ?: constraints.minHeight
 
@@ -675,6 +714,10 @@ fun SelectionIndicatorBox(
                 // is drawn. `coordinates` is null only while alignment lines
                 // are being worked out, which places nothing.
                 coordinates?.let { state.anchor = it }
+                // The content first, so the item is where it is this frame when
+                // the marker is placed under it, a layer beneath.
+                body.forEach { it.place(0, 0) }
+                val placedAt = liveNow()
                 // `place`, not `placeRelative`. The reported rect is already
                 // physical — the row that laid the items out did whatever
                 // mirroring RTL required — so a layout-relative placement here
@@ -682,12 +725,11 @@ fun SelectionIndicatorBox(
                 // node's own origin is what keeps one coordinate space.
                 if (drawIndicator) {
                     marker.forEach {
-                        it.placeWithLayer(live.left.roundToInt(), live.top.roundToInt()) {
-                            lean(live, width.toFloat(), height.toFloat(), state, engaged.value, leaning, motion.reduceMotion)
+                        it.placeWithLayer(placedAt.left.roundToInt(), placedAt.top.roundToInt(), zIndex = -1f) {
+                            lean(placedAt, width.toFloat(), height.toFloat(), state, engaged.value, leaning, motion.reduceMotion)
                         }
                     }
                 }
-                body.forEach { it.place(0, 0) }
             }
         }
     }
@@ -769,7 +811,7 @@ fun Modifier.selectionIndicatorItem(key: Any, selected: Boolean): Modifier {
         onDispose { if (state.targetKey == key) state.clear() }
     }
 
-    return onGloballyPositioned {
+    return this.then(ItemMeasureElement(state, key, selected && !leaving)).onGloballyPositioned {
         coordinates.value = it
         if (leaving) return@onGloballyPositioned
         // Straight from the layout phase. `report` writes snapshot state, and
@@ -820,6 +862,43 @@ private class Arrival {
 
     /** Writes [drawnBare] as the group draws. Behind everything, and drawing nothing. */
     val watch = Modifier.drawBehind { if (!placedMarker) drawnBare = true }
+}
+
+/**
+ * Tells the group which item is selected, and where its coordinates are, as the
+ * item is measured: inside the group's own measure, so the group can size its
+ * marker from the item in the same pass. Compose 1.13 stopped servicing a
+ * relayout asked for from `onGloballyPositioned` before the frame drew, and a
+ * marker that waited for the item's report was a frame late: behind a widening
+ * rail, and missing on the first frame a control was on screen, which made it
+ * fade in, shadow last. 2026-12-04 for 0.5.7.
+ */
+private data class ItemMeasureElement(
+    val state: SelectionIndicatorState,
+    val key: Any,
+    val selected: Boolean,
+) : ModifierNodeElement<ItemMeasureNode>() {
+    override fun create() = ItemMeasureNode(state, key, selected)
+    override fun update(node: ItemMeasureNode) {
+        node.state = state
+        node.key = key
+        node.selected = selected
+    }
+}
+
+private class ItemMeasureNode(
+    var state: SelectionIndicatorState,
+    var key: Any,
+    var selected: Boolean,
+) : Modifier.Node(), LayoutModifierNode {
+    override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
+        val placeable = measurable.measure(constraints)
+        if (selected) {
+            state.targetItem = requireLayoutCoordinates()
+            state.targetItemKey = key
+        }
+        return layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    }
 }
 
 /** The last position an item was laid out at. Not observed; see above. */

@@ -4,6 +4,9 @@ import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.graphics.PathIterator
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import androidx.compose.ui.graphics.PathSegment
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -21,6 +24,7 @@ import kotlin.test.assertTrue
  * built to meet the edge where it is straight (a chat bubble's tail) meets it on
  * the curve instead.
  */
+@OptIn(InternalComposeUiApi::class)
 class SquircleReachTest {
 
     private val density = Density(2f)
@@ -60,12 +64,22 @@ class SquircleReachTest {
     }
 
     private fun assertReachesMatch(shape: SquircleShape) {
+        // A path made outside any composition needs Compose's drawing objects
+        // registered since 1.13; a composition registers them, and this is not
+        // one. Here on the desktop beside the other tests that need the Skia
+        // runtime: it was a common test until then.
+        registerSkikoComposeImplementation()
         for (direction in LayoutDirection.entries) {
             val path = (shape.createOutline(size, direction, density) as Outline.Generic).path
             val lines = buildList {
-                for (segment in path) {
-                    if (segment.type != PathSegment.Type.Line) continue
-                    val p = segment.points
+                // The points straight into an array, by segment type: Compose
+                // 1.13's Skia iterator throws building a `PathSegment` for a
+                // conic it has turned into a quadratic, weight and all, and
+                // only the lines are read here.
+                val iterator = path.iterator(PathIterator.ConicEvaluation.AsConic)
+                val p = FloatArray(8)
+                while (iterator.hasNext()) {
+                    if (iterator.next(p) != PathSegment.Type.Line) continue
                     add(Offset(p[0], p[1]) to Offset(p[2], p[3]))
                 }
             }
