@@ -69,6 +69,8 @@ class SelectableTextTest {
             text = transferable?.getTransferData(DataFlavor.stringFlavor) as? String
         }
 
+        // Deprecated in Compose 1.13, and still abstract: a clipboard has to have one.
+        @Suppress("OVERRIDE_DEPRECATION")
         override val nativeClipboard: NativeClipboard =
             java.awt.datatransfer.Clipboard("test")
     }

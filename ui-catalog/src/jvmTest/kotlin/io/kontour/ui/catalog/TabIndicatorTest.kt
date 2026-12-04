@@ -61,7 +61,7 @@ class TabIndicatorTest {
 
         assertTrue(desktop != null && android != null, "no indicator was drawn")
         assertTrue(
-            desktop!!.height == android!!.height && desktop.width == android.width,
+            desktop.height == android.height && desktop.width == android.width,
             "the indicator came out ${desktop.width}×${desktop.height}dp with a " +
                 "24dp touch target and ${android.width}×${android.height}dp with a " +
                 "48dp one — its size is following the platform's guideline rather " +

@@ -58,7 +58,7 @@ class CoachmarkTransitionTest {
             accent = Theme.colours.accent.solid
             OverlayHost(Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxSize().background(Theme.colours.background)) {
-                    CoachmarkStep(tour!!, Welcome, title = "Welcome aboard", message = "A minute's tour of the app.")
+                    CoachmarkStep(tour, Welcome, title = "Welcome aboard", message = "A minute's tour of the app.")
                 }
             }
         }.use { scene ->
@@ -104,8 +104,8 @@ class CoachmarkTransitionTest {
             accent = Theme.colours.accent.solid
             OverlayHost(Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxSize().background(Theme.colours.background)) {
-                    Target(Modifier.align(Alignment.TopStart).coachmarkStep(tour!!, First, "Plan a trip", "Start here."))
-                    Target(Modifier.align(Alignment.BottomEnd).coachmarkStep(tour!!, Second, "Saved trips", "They live here."))
+                    Target(Modifier.align(Alignment.TopStart).coachmarkStep(tour, First, "Plan a trip", "Start here."))
+                    Target(Modifier.align(Alignment.BottomEnd).coachmarkStep(tour, Second, "Saved trips", "They live here."))
                 }
             }
         }.use { scene ->
@@ -114,7 +114,7 @@ class CoachmarkTransitionTest {
             val firstShown = scene.frames(40)
             val first = assertNotNull(firstShown.boundsOf(accent), "the first mark was not drawn")
             val dim = firstShown.getRGB(Width / 2, Height / 2)
-            tour!!.next()
+            tour.next()
             val frames = List(40) { scene.frame() }
             val second = assertNotNull(frames.last().boundsOf(accent), "the second mark was not drawn")
             // The fixture: two marks that do not overlap, so each is measured on its own.
@@ -142,8 +142,8 @@ class CoachmarkTransitionTest {
             tour = rememberCoachmarkTour(First, Second, transition = CoachmarkTransition.Morph)
             OverlayHost(Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxSize().background(Theme.colours.background)) {
-                    Target(Modifier.align(Alignment.TopStart).reportBounds { one = it }.coachmarkStep(tour!!, First, "One", "The first.", tone = Tone.Neutral))
-                    Target(Modifier.align(Alignment.BottomEnd).reportBounds { two = it }.coachmarkStep(tour!!, Second, "Two", "The second.", tone = Tone.Neutral))
+                    Target(Modifier.align(Alignment.TopStart).reportBounds { one = it }.coachmarkStep(tour, First, "One", "The first.", tone = Tone.Neutral))
+                    Target(Modifier.align(Alignment.BottomEnd).reportBounds { two = it }.coachmarkStep(tour, Second, "Two", "The second.", tone = Tone.Neutral))
                 }
             }
         }.use { scene ->
@@ -152,7 +152,7 @@ class CoachmarkTransitionTest {
             val dim = luminance(scene.frames(40).getRGB(Width / 2, Height / 2))
             // The fixture: the page is light and the dim makes it clearly darker.
             assertTrue(page - dim > 40, "the dim did not darken the page: $page against $dim")
-            tour!!.next()
+            tour.next()
             // The frames where neither control is lit: the ball between them.
             val between = List(40) { scene.frame() }.filter { frame ->
                 luminance(frame.at(one)) < dim + 15 && luminance(frame.at(two)) < dim + 15
@@ -179,15 +179,15 @@ class CoachmarkTransitionTest {
             accent = Theme.colours.accent.solid
             OverlayHost(Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxSize().background(Theme.colours.background)) {
-                    Target(Modifier.align(Alignment.TopStart).coachmarkStep(tour!!, First, "One", "The first."))
-                    Target(Modifier.align(Alignment.BottomEnd).reportBounds { two = it }.coachmarkStep(tour!!, Second, "Two", "The second."))
+                    Target(Modifier.align(Alignment.TopStart).coachmarkStep(tour, First, "One", "The first."))
+                    Target(Modifier.align(Alignment.BottomEnd).reportBounds { two = it }.coachmarkStep(tour, Second, "Two", "The second."))
                 }
             }
         }.use { scene ->
             scene.frames(4)
             tour!!.start()
             scene.frames(60)
-            tour!!.next()
+            tour.next()
             // Through the shrink and the first frames of the trip: the ball is near
             // the first step, a whole screen from the second.
             val near = two.inflate(TargetSize * 4f)
@@ -261,7 +261,7 @@ class CoachmarkTransitionTest {
             accent = Theme.colours.accent.solid
             OverlayHost(Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxSize().background(Theme.colours.background)) {
-                    Target(Modifier.align(Alignment.Center).coachmarkStep(tour!!, First, "Delete", "Gone for good.", tone = Tone.Danger))
+                    Target(Modifier.align(Alignment.Center).coachmarkStep(tour, First, "Delete", "Gone for good.", tone = Tone.Danger))
                 }
             }
         }.use { scene ->
@@ -291,13 +291,13 @@ class CoachmarkTransitionTest {
             OverlayHost(Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxSize().background(Theme.colours.background)) {
                     if (screen == First) {
-                        Target(Modifier.align(Alignment.TopStart).coachmarkStep(tour!!, First, "Plan a trip", "Start here."))
+                        Target(Modifier.align(Alignment.TopStart).coachmarkStep(tour, First, "Plan a trip", "Start here."))
                     } else {
                         Target(
                             Modifier
                                 .align(Alignment.BottomEnd)
                                 .reportBounds { second = it }
-                                .coachmarkStep(tour!!, Second, "Saved trips", "They live here."),
+                                .coachmarkStep(tour, Second, "Saved trips", "They live here."),
                         )
                     }
                 }
@@ -309,7 +309,7 @@ class CoachmarkTransitionTest {
             val dimmed = corner(scene.frames(40))
             assertTrue(undimmed - dimmed > 40, "the tour did not dim the page")
 
-            tour!!.next()
+            tour.next()
             val between = (1..60).map { corner(scene.frame()) }
             assertEquals(listOf(First, Second), went, "the tour was not taken to each step's screen")
             assertTrue(
@@ -329,28 +329,28 @@ class CoachmarkTransitionTest {
             tour = rememberCoachmarkTour(First, "missing", Second)
             OverlayHost(Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxSize().background(Theme.colours.background)) {
-                    Target(Modifier.align(Alignment.TopStart).coachmarkStep(tour!!, First, "Plan a trip", "Start here."))
-                    Target(Modifier.align(Alignment.BottomEnd).coachmarkStep(tour!!, Second, "Saved trips", "They live here."))
+                    Target(Modifier.align(Alignment.TopStart).coachmarkStep(tour, First, "Plan a trip", "Start here."))
+                    Target(Modifier.align(Alignment.BottomEnd).coachmarkStep(tour, Second, "Saved trips", "They live here."))
                 }
             }
         }.use { scene ->
             scene.frames(4)
             tour!!.start()
             scene.frames(10)
-            tour!!.next()
+            tour.next()
             var frames = 0
-            while (tour!!.current != Second && frames < 400) {
+            while (tour.current != Second && frames < 400) {
                 scene.frame()
                 frames++
             }
-            assertEquals(Second, tour!!.current, "the tour stayed on a step with nothing on screen")
-            tour!!.previous()
+            assertEquals(Second, tour.current, "the tour stayed on a step with nothing on screen")
+            tour.previous()
             frames = 0
-            while (tour!!.current != First && frames < 400) {
+            while (tour.current != First && frames < 400) {
                 scene.frame()
                 frames++
             }
-            assertEquals(First, tour!!.current, "going back, the missing step was not passed over backwards")
+            assertEquals(First, tour.current, "going back, the missing step was not passed over backwards")
         }
     }
 
@@ -363,20 +363,20 @@ class CoachmarkTransitionTest {
             tour = rememberCoachmarkTour(First, Second, Third)
             OverlayHost(Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxSize().background(Theme.colours.background)) {
-                    Target(Modifier.align(Alignment.TopStart).coachmarkStep(tour!!, First, "One", "The first."))
-                    Target(Modifier.align(Alignment.TopEnd).coachmarkStep(tour!!, Second, "Two", "The second."))
-                    Target(Modifier.align(Alignment.BottomCenter).reportBounds { third = it }.coachmarkStep(tour!!, Third, "Three", "The third."))
+                    Target(Modifier.align(Alignment.TopStart).coachmarkStep(tour, First, "One", "The first."))
+                    Target(Modifier.align(Alignment.TopEnd).coachmarkStep(tour, Second, "Two", "The second."))
+                    Target(Modifier.align(Alignment.BottomCenter).reportBounds { third = it }.coachmarkStep(tour, Third, "Three", "The third."))
                 }
             }
         }.use { scene ->
             val undimmed = luminance(scene.frames(4).getRGB(Width / 2, Height / 2))
             tour!!.start()
             scene.frames(30)
-            tour!!.next()
+            tour.next()
             scene.frames(8)
-            tour!!.next()
+            tour.next()
             val settled = scene.frames(60)
-            assertEquals(Third, tour!!.current)
+            assertEquals(Third, tour.current)
             assertTrue(abs(luminance(settled.at(third)) - undimmed) < 20, "the last step's control was not lit after Next twice mid-way")
         }
     }
@@ -391,15 +391,15 @@ class CoachmarkTransitionTest {
             accent = Theme.colours.accent.solid
             OverlayHost(Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxSize().background(Theme.colours.background)) {
-                    Target(Modifier.align(Alignment.TopStart).coachmarkStep(tour!!, First, "Plan a trip", "Start here."))
-                    Target(Modifier.align(Alignment.BottomEnd).coachmarkStep(tour!!, Second, "Saved trips", "They live here."))
+                    Target(Modifier.align(Alignment.TopStart).coachmarkStep(tour, First, "Plan a trip", "Start here."))
+                    Target(Modifier.align(Alignment.BottomEnd).coachmarkStep(tour, Second, "Saved trips", "They live here."))
                 }
             }
         }.use { scene ->
             scene.frames(4)
             tour!!.start()
             ink += scene.frames(40).count(accent)
-            tour!!.next()
+            tour.next()
             repeat(50) { ink += scene.frame().count(accent) }
         }
         return ink

@@ -244,7 +244,7 @@ private val ReplyDelay = 1_200.milliseconds
 
 /** Sorts a message by when it was sent, oldest smallest. */
 private fun stamp(message: Message?): Long =
-    if (message == null) 0L else message.date.toEpochDays().toLong() * 24 * 60 + message.time.hour * 60 + message.time.minute
+    if (message == null) 0L else message.date.toEpochDays() * 24 * 60 + message.time.hour * 60 + message.time.minute
 
 // --- formatting --------------------------------------------------------------
 //

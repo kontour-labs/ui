@@ -109,7 +109,7 @@ class NavSearchMorphTest {
         assertTrue(first.word!!.near(pillWord), "the word left from ${first.word}, the pill's is at $pillWord")
         assertTrue(last.word!!.near(fieldWord), "the word landed at ${last.word}, the field's placeholder is at $fieldWord")
         assertTrue(
-            opening.any { !it.word!!.near(pillWord) && !it.word!!.near(fieldWord) },
+            opening.any { !it.word!!.near(pillWord) && !it.word.near(fieldWord) },
             "the word jumped from the pill to the field without travelling",
         )
 

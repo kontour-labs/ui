@@ -95,7 +95,7 @@ class SlotStyleTest {
             }
         }
         assertEquals(body!!.fontSize, on.style!!.fontSize, "the trailing value is not in the body size")
-        assertEquals(body!!.fontWeight, on.style!!.fontWeight)
+        assertEquals(body.fontWeight, on.style!!.fontWeight)
         assertEquals(muted, on.colour, "the trailing value is not muted")
         assertNotEquals(on.colour, off.colour, "the trailing value does not dim with a disabled row")
     }

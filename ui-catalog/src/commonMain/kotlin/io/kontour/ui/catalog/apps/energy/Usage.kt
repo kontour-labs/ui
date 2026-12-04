@@ -227,5 +227,5 @@ private fun boxed(box: ChartRangeSelectionState<Number, Number>): List<EnergyMon
     val xEnd = box.xEnd?.toDouble() ?: return null
     val yStart = box.yStart?.toDouble() ?: Double.NEGATIVE_INFINITY
     val yEnd = box.yEnd?.toDouble() ?: Double.POSITIVE_INFINITY
-    return months.filter { it.maxTemp.toDouble() in xStart..xEnd && it.used.toDouble() in yStart..yEnd }
+    return months.filter { it.maxTemp in xStart..xEnd && it.used in yStart..yEnd }
 }

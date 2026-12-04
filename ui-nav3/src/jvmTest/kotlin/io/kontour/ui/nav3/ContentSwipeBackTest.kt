@@ -130,7 +130,7 @@ class ContentSwipeBackTest {
 
         // Until it is off the page: a frame there, while the pop takes it
         // away, shows nothing of it.
-        val seen = mutableListOf(lastHeld!!)
+        val seen = mutableListOf(lastHeld)
         for (frame in 1..60) {
             mainClock.advanceTimeByFrame()
             val left = left("stop") ?: break

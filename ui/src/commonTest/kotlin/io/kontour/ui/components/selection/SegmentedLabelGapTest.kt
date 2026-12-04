@@ -122,7 +122,7 @@ class SegmentedLabelGapTest {
         withIcons = true
         val (iconed, crowded) = sweep()
         assertTrue(plain != null && iconed != null, "the sweeps should both reach a length that stacks")
-        assertTrue(iconed!! < plain!!, "with icons it stacked at $iconed letters, without at $plain: the icons were not counted")
+        assertTrue(iconed < plain, "with icons it stacked at $iconed letters, without at $plain: the icons were not counted")
         assertTrue(crowded.isEmpty(), "a label sat closer to the next segment's icon than its padding: ${crowded.joinToString()}")
     }
 

@@ -40,7 +40,7 @@ class ResolveTest {
         assertEquals(40.0, second.base!![0])
         assertEquals(50.0, second.up[0])
         // Tuesday: a negative stacks down from zero, not from 55.
-        assertEquals(0.0, second.base!![1])
+        assertEquals(0.0, second.base[1])
         assertEquals(-5.0, second.up[1])
         // And its own value, which is what a reader is told, is unchanged.
         assertEquals(listOf(10.0, -5.0, 20.0), second.values.toList())

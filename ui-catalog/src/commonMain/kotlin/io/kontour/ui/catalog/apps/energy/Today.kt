@@ -358,8 +358,8 @@ private fun HourTooltip(shown: ChartSelection<Number>) {
         Text("${formats.decimal(use, 1)} kW in use", style = typography.titleSmall)
         Meter(value = share.toFloat(), modifier = Modifier.fillMaxWidth())
         Text("${formats.percent(share, 0)} its own", style = typography.labelMedium)
-        val hour = (shown.x as? Number)?.toInt()
-        if (hour != null && hour >= PeakStart && hour < PeakEnd) {
+        val hour = shown.x.toInt()
+        if (hour >= PeakStart && hour < PeakEnd) {
             Text("At the peak price", colour = Theme.colours.contentMuted, style = typography.labelSmall)
         }
     }

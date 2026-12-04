@@ -318,7 +318,7 @@ class SwipeActionButtonsTest {
             }
         }.use { scene ->
             val frame = scene.frames(SettleFrames)
-            val midY = ((Margin + RowHeight / 2) * Density).toInt()
+            val midY = (Margin + RowHeight / 2) * Density
             val panel = (ActionWidth * Density).toFloat()
             // Which way the panels run out from the row, in screen terms.
             //

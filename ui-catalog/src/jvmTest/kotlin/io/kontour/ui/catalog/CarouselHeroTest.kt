@@ -190,7 +190,7 @@ class CarouselHeroTest {
         )
         val last = spans[Pages.last()]
         assertTrue(last != null, "the last page drew nothing at all")
-        assertEquals(0, last!!.first, "the last page does not reach the frame's start")
+        assertEquals(0, last.first, "the last page does not reach the frame's start")
         assertEquals(
             Width - 1,
             last.last,
@@ -264,7 +264,7 @@ class CarouselHeroTest {
         val arriving = spans[Pages[1]]
         assertTrue(arriving != null, "the arriving page is not on screen at all")
         assertTrue(
-            abs(arriving!!.first - Width / 2) < Width / 8,
+            abs(arriving.first - Width / 2) < Width / 8,
             "halfway through a slide the arriving page's left edge is at " +
                 "${arriving.first}, where a strip being pulled past the window puts " +
                 "it near the middle at ${Width / 2}",

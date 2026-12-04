@@ -21,7 +21,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.runComposeUiTest
+import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import io.kontour.icons.tabler.Tabler
 import io.kontour.icons.tabler.outline.Star
@@ -339,15 +339,15 @@ class TopBarCollapseTest {
             val scrolled = list!!.firstVisibleItemScrollOffset.toFloat()
             assertTrue(moved <= pull + 1f, "the first row moved ${moved}px for a ${pull}px pull — the content is outrunning the finger")
             assertTrue(moved >= pull - 40f, "the first row moved ${moved}px for a ${pull}px pull — the content is lagging the finger")
-            assertEquals(0, list!!.firstVisibleItemIndex)
+            assertEquals(0, list.firstVisibleItemIndex)
             assertTrue(scrolled < (open - bar.height) / 2f, "the list scrolled ${scrolled}px while the bar gave up only ${open - bar.height}px")
             // On, past the collapse: now the list scrolls.
             scene.move(from - Offset(0f, 500f))
             scene.frames(2)
             scene.release(from - Offset(0f, 500f))
             scene.frames(40)
-            assertEquals(1f, state!!.progress, "a long pull left the bar at ${state!!.progress}")
-            assertTrue(list!!.firstVisibleItemIndex > 0 || list!!.firstVisibleItemScrollOffset > 0, "the list never scrolled")
+            assertEquals(1f, state.progress, "a long pull left the bar at ${state.progress}")
+            assertTrue(list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 0, "the list never scrolled")
         }
     }
 
@@ -432,14 +432,14 @@ class TopBarCollapseTest {
             var pulled = 0f
             var cameDown = 0f
             scene.press(top)
-            while (y < 800f && state!!.progress > 0f) {
-                val atTop = list!!.firstVisibleItemIndex == 0 && list!!.firstVisibleItemScrollOffset == 0
-                val was = state!!.progress
+            while (y < 800f && state.progress > 0f) {
+                val atTop = list!!.firstVisibleItemIndex == 0 && list.firstVisibleItemScrollOffset == 0
+                val was = state.progress
                 val rowWas = first.top
                 y += 2f
                 scene.move(top + Offset(0f, y))
                 scene.frame()
-                if (atTop && was < 1f && state!!.progress < was && state!!.progress > 0f) {
+                if (atTop && was < 1f && state.progress < was && state.progress > 0f) {
                     pulled += 2f
                     cameDown += first.top - rowWas
                 }
@@ -475,20 +475,20 @@ class TopBarCollapseTest {
                 scene.frame()
             }
             scene.frames(2)
-            assertEquals(1f, state!!.progress, "the bar would not collapse")
+            assertEquals(1f, state.progress, "the bar would not collapse")
             // Back down a little, quickly — a quarter of the way open, and
             // still moving as the finger lifts.
             var down = 0f
-            while (state!!.progress > 0.75f && down < 200f) {
+            while (state.progress > 0.75f && down < 200f) {
                 down += 6f
                 scene.move(from - Offset(0f, y - down))
                 scene.frame()
             }
-            val before = state!!.progress
+            val before = state.progress
             scene.release(from - Offset(0f, y - down))
             scene.frames(60)
             assertTrue(before > 0.5f && before < 1f, "the bar was at $before when let go, past halfway open, so this measured nothing")
-            assertEquals(0f, state!!.progress, "let go opening at $before, the bar went back to ${state!!.progress} rather than open")
+            assertEquals(0f, state.progress, "let go opening at $before, the bar went back to ${state.progress} rather than open")
         }
     }
 
@@ -541,15 +541,15 @@ class TopBarCollapseTest {
                         scene.move(start + Offset(0f, y))
                         scene.frame()
                     }
-                    var lo = state!!.progress
+                    var lo = state.progress
                     var hi = lo
                     var top = first.top
                     var backwards = 0f
                     scene.release(start + Offset(0f, y))
                     repeat(60) {
                         scene.frame()
-                        lo = minOf(lo, state!!.progress)
-                        hi = maxOf(hi, state!!.progress)
+                        lo = minOf(lo, state.progress)
+                        hi = maxOf(hi, state.progress)
                         // The content moves the way the finger threw it, and
                         // never back.
                         val step = first.top - top
@@ -557,7 +557,7 @@ class TopBarCollapseTest {
                         top = first.top
                     }
                     val end = if (way < 0f) 1f else 0f
-                    assertEquals(end, state!!.progress, "thrown ${if (way < 0f) "up" else "down"} at ${speed}px a frame, the bar ended at ${state!!.progress}")
+                    assertEquals(end, state.progress, "thrown ${if (way < 0f) "up" else "down"} at ${speed}px a frame, the bar ended at ${state.progress}")
                     assertTrue(lo >= 0f && hi <= 1f, "thrown at ${speed}px a frame, the bar went past its ends: $lo to $hi")
                     assertTrue(backwards <= 1f, "thrown at ${speed}px a frame, the content came back ${backwards}px — it bounced")
                 }

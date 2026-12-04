@@ -159,8 +159,8 @@ class SheetKeyboardArrivalTest {
         repeat(2) { mainClock.advanceTimeByFrame() }
         assertTrue(hides > before, "the keyboard was not told to go as the sheet set off")
         assertTrue(
-            state!!.visibleHeight > open / 2,
-            "the sheet was already ${state!!.visibleHeight.toInt()} of ${open.toInt()}px down: this is not its first frames",
+            state.visibleHeight > open / 2,
+            "the sheet was already ${state.visibleHeight.toInt()} of ${open.toInt()}px down: this is not its first frames",
         )
     }
 

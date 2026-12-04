@@ -156,7 +156,7 @@ class SwipeActionTargetTest {
         assertTrue(fired == 0, "a tap on the row ran the action")
         assertTrue(
             requireNotNull(state).currentValue == SwipeValue.Resting,
-            "a tap on a row showing its actions left it at ${state?.currentValue}",
+            "a tap on a row showing its actions left it at ${state.currentValue}",
         )
     }
 

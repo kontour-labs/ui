@@ -127,7 +127,7 @@ class DocumentTabsDragTest {
         var pointer = Offset.Zero
         fun note(stage: String) {
             seen += "$stage: top gap ${panes.top.state!!.dropIndex}, bottom gap ${panes.bottom!!.state!!.dropIndex}, " +
-                "felt ${felt.toList()}, bottom ${panes.bottom!!.state!!.status}, pointer $pointer, strips ${panes.strips}"
+                "felt ${felt.toList()}, bottom ${panes.bottom.state!!.status}, pointer $pointer, strips ${panes.strips}"
         }
         panes.run { scene ->
             val grab = panes.glyph("top", "Timetable").center
@@ -394,7 +394,7 @@ class DocumentTabsDragTest {
         assertTrue(pulled > 40f, "64dp above the strip, the tab should be drawn well towards its line: ${pulled}px below the pointer")
         assertTrue(gap != null, "40dp above the strip, the tab should have been taken in")
         assertTrue(FeedbackIntent.DragThresholdBack in feltAtCapture && FeedbackIntent.Snap in feltAtCapture, "taken in should be felt: $feltAtCapture")
-        assertTrue("Timetable" in panes.bottom!!.items, "let go there, the tab should land in the bottom strip: ${panes.bottom!!.items.toList()}")
+        assertTrue("Timetable" in panes.bottom!!.items, "let go there, the tab should land in the bottom strip: ${panes.bottom.items.toList()}")
         assertEquals(listOf("Fares", "Route map", "Lifts"), panes.top.items.toList())
         assertTrue(panes.drops.single().fromList === panes.top.state, "the drop should say which strip it came from")
     }

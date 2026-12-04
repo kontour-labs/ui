@@ -80,7 +80,6 @@ class DegenerateInputTest {
     @Test
     fun aSheetWithNoDetentsSaysSo() = refuses("rememberSheetState(emptyList())", "SheetState", "detents") {
         rememberSheetState(detents = emptyList())
-        Unit
     }
 
     /**
@@ -218,7 +217,6 @@ class DegenerateInputTest {
     @Test
     fun anEventEndingBeforeItStartsSaysSo() = refuses("CalendarEvent(end before start)", "CalendarEvent", "end") {
         CalendarEvent(1, "Backwards", LocalDateTime(2026, 10, 14, 10, 0), LocalDateTime(2026, 10, 14, 9, 0))
-        Unit
     }
 
     /** A step that does not divide a day: edits would drift off the hour. */
