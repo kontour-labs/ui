@@ -1116,6 +1116,9 @@ private val OverlayAlignment.asArrangement: Arrangement.Horizontal
  * `onDismissRequest` is called once each time the *user* closes the sheet — a
  * drag, a tap outside, a back gesture — and not when the caller sets `visible`
  * to false, so it can do something with a consequence, like popping a back stack.
+ * A drag is reported as the finger lets go of a throw, while the sheet is still
+ * sliding away, so the caller's `visible` is false from then and an open during
+ * the slide turns the sheet back round.
  *
  * The distinction from [BottomSheet] is not decoration: a modal sheet dims and
  * blocks what is behind it, which is right for a decision and wrong for
@@ -1245,6 +1248,9 @@ fun ModalBottomSheet(
     // disagree about whether it is open.
     val showing by rememberUpdatedState(visible)
     val canDismiss by rememberUpdatedState(dismissible)
+    // Whether this throw has been reported already, as the finger let go of it:
+    // its landing is then not a second dismissal. See `SheetHold.Away` below.
+    val thrown = remember { ThrowReport() }
 
     LaunchedEffect(state) {
         snapshotOfHidden(state, stillVisible = { showing }) {
@@ -1264,7 +1270,8 @@ fun ModalBottomSheet(
             // visible and puts it back — which is the whole of "it does not
             // close", using the mechanism that was already there for a caller
             // declining one.
-            if (canDismiss && showing) dismiss()
+            if (canDismiss && showing && !thrown.reported) dismiss()
+            thrown.reported = false
         }
     }
 
@@ -1287,8 +1294,28 @@ fun ModalBottomSheet(
             }
         }.collect { hold ->
             when (hold) {
-                SheetHold.Away -> host.letGo(key)
-                SheetHold.Held -> if (showing) host.takeBack(key)
+                SheetHold.Away -> {
+                    host.letGo(key)
+                    // **And the caller is told now, not when it lands.** Its
+                    // `visible` stayed true for the whole slide, so an open
+                    // tapped while the sheet went set it true again, which is
+                    // no change, and the landing then closed the sheet: *"if a
+                    // sheet is still collapsing and you trigger its opening
+                    // again, it doesn't work"*, 2026-12-04 for 0.5.7. Told on
+                    // the throw, the caller's open is a change, and turns the
+                    // sheet round. Only for a throw: a caller's own close has
+                    // `showing` false already.
+                    if (canDismiss && showing && !thrown.reported) {
+                        thrown.reported = true
+                        dismiss()
+                    }
+                }
+                SheetHold.Held -> {
+                    if (showing) host.takeBack(key)
+                    // Caught, or put back by a caller that declined: the next
+                    // throw is a new one.
+                    thrown.reported = false
+                }
                 SheetHold.Landed -> Unit
             }
         }
@@ -1395,6 +1422,13 @@ fun ModalBottomSheet(
             // moment the sheet is closed, not from when it has landed.
             host.letGo(key)
             try {
+                // **A throw already on its way finishes on its own.** Told of
+                // it as the finger let go, the caller closes the sheet while it
+                // slides, and a `hide()` here would start the slide again from
+                // rest, on a spring of its own, part of the way down.
+                if (state.isMoving && state.targetDetent == SheetDetent.Hidden) {
+                    snapshotFlow { state.isMoving }.first { !it }
+                }
                 // **Until it is gone, however it is caught on the way.** A finger
                 // on the sheet as the caller closes it — or a throw already under
                 // way — interrupts the slide down, and that used to skip the
@@ -1425,6 +1459,11 @@ fun ModalBottomSheet(
             }
         }
     }
+}
+
+/** Whether a modal sheet's throw away has been reported to its caller yet. Not state: read and written by its effects. */
+private class ThrowReport {
+    var reported = false
 }
 
 /** Whether a modal sheet is holding the page: see its `letGo`. */

@@ -133,6 +133,11 @@ On `main`, and in the next release.
   to the top of a list pulled the sheet down, or shut it, in the same movement.
   A drag that scrolls the list now stops at its top; one that starts there
   moves the sheet, as before. See [`BottomSheet`](components/bottom-sheet.md#a-list-in-a-sheet-and-the-sheet).
+- **A sheet opened again while it was thrown away.** A modal sheet thrown down
+  told its caller only once it had landed, so an open tapped during the slide
+  set `visible` to true when it already was, and the landing then closed the
+  sheet: it took a second tap. `onDismissRequest` now comes as the finger lets
+  go of the throw, and an open during the slide turns the sheet back round.
 - **A range picker's band.** It was cut square where a week ended and began
   again on the next row, and went grey over the days in it that could not be
   chosen, a weekend in a run of weekdays, so one stay read as two. It is
