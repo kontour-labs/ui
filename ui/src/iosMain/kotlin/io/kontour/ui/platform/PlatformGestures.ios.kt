@@ -32,7 +32,7 @@ import kotlin.math.PI
  *
  * The pinch was this file's too, by a pinch recogniser beside it, until
  * Compose 1.13 added its own and began reporting a trackpad's pinch as
- * `ScaleStart`, `ScaleChange` and `ScaleEnd`, which [transformGesture]
+ * `ScaleStart`, `ScaleChange` and `ScaleEnd`, which [io.kontour.ui.input.transformGesture]
  * hears as an Android touchpad's. Two recognisers would have zoomed twice for
  * every pinch. The twist joins the pinch Compose reports: see
  * `PlatformGestures.pick`. Changed 2026-12-04 for 0.5.7.

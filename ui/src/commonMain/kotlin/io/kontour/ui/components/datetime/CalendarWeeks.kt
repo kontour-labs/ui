@@ -408,7 +408,7 @@ internal class WeekDrag(private val ticker: DetentTicker, private val held: () -
         report()
     }
 
-    /** The press is at [at]; [dayAt] says which day is under it, and [rowTop] where the head's week is now. */
+    /** The press is at [at]; [dayAt] says which day is under it, and the rows laid out where the head's week is now. */
     fun move(at: Offset, weeks: WeekScroll) {
         press = at
         val current = head ?: return
