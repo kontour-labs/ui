@@ -479,7 +479,10 @@ any chart, and a box, where both axes are measures, both ways; on a date axis
 `xStart` and `xEnd` are the days its ends fall in. A range set with `select`,
 or stretched by the keys, is of whole places along categories and among bars.
 It is drawn behind the marks, edged in the selection's colour, and a screen
-reader hears it after the selected place: "Selected Feb to Apr".
+reader hears it after the selected place: "Selected Feb to Apr". A screen
+reader, which can neither drag nor hold Shift, marks one with each place's
+actions, *Start range here* and *End range here*, which keep the other end
+where it is when it is on the far side.
 
 A finger's hold is felt as it takes, with the library's long-press haptic, and
 the range is drawn at once as a line where the finger is, the plot's height,
@@ -535,7 +538,9 @@ if (from != null && to != null) {
 `ChartRangeMode.Box` marks a box instead, across and up, for a scatter plot's
 points in a corner. It needs a measure both ways, numbers or times; where
 either axis is a category it marks a range across. The keys stretch a box
-across only.
+across as they do a range, keeping its height, and Shift with Up or Down moves
+its top edge a tick at a time, or with Alt as well its bottom: from the whole
+height of the plot, for one marked only across.
 
 <!--sample:ChartBoxSelection-->
 ```kotlin

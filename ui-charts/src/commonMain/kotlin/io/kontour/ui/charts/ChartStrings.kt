@@ -70,6 +70,9 @@ import io.kontour.ui.theme.phrase
  *   "Selected 3 Mar to 9 Mar".
  * @property selectedBox What a box marked on a chart is said as, across and
  *   then up: "Selected 14 to 22, 2 to 6".
+ * @property startRangeHere A place's action, on a chart that marks ranges,
+ *   that starts one there: a screen reader's way to mark one without a drag.
+ * @property endRangeHere The same, ending one there.
  * @property dateColumn The heading of a [ChartDataTable]'s first column, over
  *   dates, where the axis has no title.
  * @property categoryColumn The same, over categories.
@@ -134,6 +137,8 @@ data class ChartStrings(
     val selectedRange: (from: String, to: String) -> String = { from, to -> "Selected $from to $to" },
     val selectedBox: (fromAcross: String, toAcross: String, fromUp: String, toUp: String) -> String =
         { fromAcross, toAcross, fromUp, toUp -> "Selected $fromAcross to $toAcross, $fromUp to $toUp" },
+    val startRangeHere: String = "Start range here",
+    val endRangeHere: String = "End range here",
 ) {
     companion object {
         /**
@@ -209,6 +214,8 @@ data class ChartStrings(
                 lookup.phrase("selectedBox", null, fromAcross, toAcross, fromUp, toUp)
                     ?: fallback.selectedBox(fromAcross, toAcross, fromUp, toUp)
             },
+            startRangeHere = lookup.text("startRangeHere") ?: fallback.startRangeHere,
+            endRangeHere = lookup.text("endRangeHere") ?: fallback.endRangeHere,
         )
     }
 }
@@ -263,4 +270,6 @@ internal fun ChartStrings.mapped(transform: (String) -> String): ChartStrings = 
     total = transform(total),
     selectedRange = { a0, a1 -> transform(selectedRange(a0, a1)) },
     selectedBox = { a0, a1, a2, a3 -> transform(selectedBox(a0, a1, a2, a3)) },
+    startRangeHere = transform(startRangeHere),
+    endRangeHere = transform(endRangeHere),
 )

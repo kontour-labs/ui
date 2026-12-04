@@ -1,5 +1,7 @@
 package io.kontour.ui.charts
 
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import io.kontour.ui.locale.LocaleFormats
 import io.kontour.ui.foundation.FillPatternDefaults
 import io.kontour.ui.foundation.PatternBrushes
@@ -582,6 +584,7 @@ private fun <X : Any, Y : Any> ChartPlot(
     val said = listOfNotNull(selectedDescription, markedDescription).takeIf { it.isNotEmpty() }?.let(sentences)
     val currentRange by rememberUpdatedState(rangeSelection)
     val currentDecodeUp by rememberUpdatedState(decodeUp)
+    val currentEncodeUp by rememberUpdatedState(encodeUp)
     val currentSelectedIndex by rememberUpdatedState(selectedIndex)
     val currentMarked by rememberUpdatedState(marked)
     val brush = if (rangeSelection == null) {
@@ -694,10 +697,41 @@ private fun <X : Any, Y : Any> ChartPlot(
                         val high = now.places[maxOf(keyAnchor, keyEnd)]
                         val start = currentDecode(low)
                         val end = currentDecode(high)
-                        if (start != null && end != null) range.select(start, end)
+                        if (start != null && end != null) range.reach(start, end)
                     }
                 },
                 marked = { currentMarked != null },
+                stretchUp = { by, bottom ->
+                    val now = currentChart
+                    val range = currentRange
+                    val decodeY = currentDecodeUp
+                    val encodeY = currentEncodeUp
+                    if (range == null || range.mode != ChartRangeMode.Box || decodeY == null || encodeY == null ||
+                        now.x.kind == AxisKind.Category || now.places.isEmpty()
+                    ) {
+                        return@ChartBrush false
+                    }
+                    // A tick a press, or a tenth of the axis where it has too
+                    // few to measure one by.
+                    val ticks = now.y.ticks
+                    val step = if (ticks.size >= 2) ticks[1] - ticks[0] else (now.y.high - now.y.low) / 10
+                    // From the box as it is, or the whole height of one marked
+                    // only across; and across, from what is marked, or from
+                    // every place.
+                    var low = range.yStart?.let(encodeY)?.takeIf { it.isFinite() } ?: now.y.low
+                    var high = range.yEnd?.let(encodeY)?.takeIf { it.isFinite() } ?: now.y.high
+                    if (bottom) {
+                        low = (low + by * step).coerceIn(now.y.low, high - step)
+                    } else {
+                        high = (high + by * step).coerceIn(low + step, now.y.high)
+                    }
+                    val start = range.xStart ?: currentDecode(now.places.first())
+                    val end = range.xEnd ?: currentDecode(now.places.last())
+                    if (start != null && end != null && low < high) {
+                        range.select(start, end, decodeY(low), decodeY(high))
+                    }
+                    true
+                },
             )
         }
     }
@@ -755,6 +789,21 @@ private fun <X : Any, Y : Any> ChartPlot(
                             }
                         }
                         if (!enabled && (selection != null || rangeSelection != null)) disabled()
+                        // A range from here, or to here, for a screen reader,
+                        // which can neither drag nor hold Shift: the other end
+                        // kept where it is, if it is on the right side of
+                        // this one. Its only way was the keyboard's. Found by
+                        // the 0.5.7 accessibility audit.
+                        if (interactive && rangeSelection != null) {
+                            customActions = listOf(
+                                CustomAccessibilityAction(strings.startRangeHere) {
+                                    rangeFrom(rangeSelection, place.places.first(), start = true, decode, encode)
+                                },
+                                CustomAccessibilityAction(strings.endRangeHere) {
+                                    rangeFrom(rangeSelection, place.places.last(), start = false, decode, encode)
+                                },
+                            )
+                        }
                     },
                 )
             }
@@ -971,3 +1020,32 @@ internal const val LabelCacheSize = 64
 
 /** A chart's width when nothing gives it one: a phone's, so it is not a sliver in a row. */
 private val DefaultWidth = 320.dp
+
+/**
+ * Marks [range] from [at] to its present end, or from its present start to
+ * [at] where not [start]: the other end where it is if it is on the far side of
+ * [at], or [at] itself if not, so a range is never marked backwards. A box keeps
+ * its height. Reports whether it marked anything.
+ */
+private fun <X : Any, Y : Any> rangeFrom(
+    range: ChartRangeSelectionState<X, Y>,
+    at: Double,
+    start: Boolean,
+    decode: (Double) -> X?,
+    encode: (X) -> Double,
+): Boolean {
+    val here = decode(at) ?: return false
+    val other = (if (start) range.xEnd else range.xStart)?.takeIf { x ->
+        val there = encode(x)
+        there.isFinite() && if (start) there >= at else there <= at
+    } ?: here
+    if (start) range.reach(here, other) else range.reach(other, here)
+    return true
+}
+
+/** Marks from [start] to [end] across, keeping a box's height where it has one. */
+internal fun <X : Any, Y : Any> ChartRangeSelectionState<X, Y>.reach(start: X, end: X) {
+    val low = yStart
+    val high = yEnd
+    if (low != null && high != null) select(start, end, low, high) else select(start, end)
+}

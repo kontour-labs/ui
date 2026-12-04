@@ -1,5 +1,6 @@
 package io.kontour.ui.charts
 
+import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.focusable
@@ -394,6 +395,16 @@ internal fun Modifier.chartSelectionInput(
                     ranges.stretch(by)
                     return@onKeyEvent true
                 }
+                // And Shift with Up or Down a box's top edge, a tick at a
+                // time, or its bottom with Alt as well: a box was otherwise
+                // the whole height from the keys, and only a drag could make
+                // it less. Found by the 0.5.7 accessibility audit.
+                val up = when (event.key) {
+                    Key.DirectionUp -> 1
+                    Key.DirectionDown -> -1
+                    else -> 0
+                }
+                if (up != 0 && ranges.stretchUp(up, event.isAltPressed)) return@onKeyEvent true
             }
             val next = when (event.key) {
                 // From nothing, the way across the reading goes starts at its
@@ -444,7 +455,9 @@ private class MousePress {
 /**
  * How a chart marks a range: a drag that [start]s at a point and [drag]s to
  * another, its [end], a tap or Escape that [clear]s it, Shift and an arrow
- * that [stretch] it by a place either way, and whether anything is [marked].
+ * that [stretch] it by a place either way, Shift and Up or Down that
+ * [stretchUp] a box's top edge, or its bottom with Alt, reporting whether it
+ * did, and whether anything is [marked].
  * A finger's hold that starts one is reported by [held], once, as the hold
  * takes.
  */
@@ -456,6 +469,7 @@ internal class ChartBrush(
     val clear: () -> Unit,
     val stretch: (Int) -> Unit,
     val marked: () -> Boolean,
+    val stretchUp: (by: Int, bottom: Boolean) -> Boolean = { _, _ -> false },
 )
 
 /**

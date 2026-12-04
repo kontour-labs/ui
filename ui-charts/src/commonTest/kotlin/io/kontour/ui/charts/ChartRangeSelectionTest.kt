@@ -12,6 +12,7 @@ import kotlin.math.abs
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -579,5 +580,67 @@ class ChartRangeSelectionTest {
         val chart = onNode(isFocusable())
         val said = chart.fetchSemanticsNode().config.getOrElseNullable(SemanticsProperties.StateDescription) { null }
         assertTrue(said == null || "Selected" !in said, "a range of categories that have gone should not be said: $said")
+    }
+
+    /** Runs the custom action called [label] on [month]'s place, as a screen reader would. */
+    private fun ComposeUiTest.act(month: String, label: String) {
+        val node = onNode(SemanticsMatcher("$month's place") { node ->
+            SemanticsProperties.ContentDescription in node.config &&
+                node.config[SemanticsProperties.ContentDescription].any { it.startsWith("$month: ") }
+        }).fetchSemanticsNode()
+        val action = node.config[SemanticsActions.CustomActions].single { it.label == label }
+        runOnIdle { action.action() }
+        waitForIdle()
+    }
+
+    /**
+     * A screen reader marks a range without a drag or the keys: each place
+     * starts one or ends one, keeping the other end where it is when it is on
+     * the far side. Its only way was Shift and the arrows, found by the 0.5.7
+     * accessibility audit.
+     */
+    @Test
+    fun aPlacesActionsStartAndEndARange() = runComposeUiTest {
+        val range = ChartRangeSelectionState<String, Number>(ChartRangeMode.Across)
+        bars(range)
+        act("Mar", "Start range here")
+        assertEquals("Mar", range.xStart)
+        assertEquals("Mar", range.xEnd)
+        act("May", "End range here")
+        assertEquals("Mar", range.xStart, "the start stays")
+        assertEquals("May", range.xEnd)
+        act("Feb", "Start range here")
+        assertEquals("Feb", range.xStart)
+        assertEquals("May", range.xEnd, "the end stays, being past the new start")
+        act("Jun", "Start range here")
+        assertEquals("Jun", range.xStart)
+        assertEquals("Jun", range.xEnd, "an end before the new start does not make the range run backwards")
+    }
+
+    /**
+     * Shift with Up and Down move a box's top edge a tick at a time, and with
+     * Alt its bottom: from the keys a box was the whole height of the chart,
+     * found by the 0.5.7 accessibility audit. Shift across then keeps its
+     * height.
+     */
+    @Test
+    fun theKeysMakeABoxLessThanTheWholeHeight() = runComposeUiTest {
+        val range = ChartRangeSelectionState<Number, Number>(ChartRangeMode.Box)
+        scatter(range)
+        val chart = onNode(isFocusable())
+        chart.requestFocus()
+        chart.performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.DirectionDown) } }
+        val top = range.yEnd?.toDouble()
+        assertEquals(0.0, range.yStart?.toDouble(), "the bottom stays at the axis's")
+        assertTrue(top != null && top < 20.0 && top > 0.0, "Shift and Down brings the top in: $top")
+        chart.performKeyInput {
+            withKeyDown(Key.ShiftLeft) { withKeyDown(Key.AltLeft) { pressKey(Key.DirectionUp) } }
+        }
+        val bottom = range.yStart?.toDouble()
+        assertTrue(bottom != null && bottom > 0.0 && bottom < top, "and with Alt and Up the bottom goes up: $bottom")
+        assertEquals(top, range.yEnd?.toDouble(), "leaving the top where it was")
+        chart.performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.DirectionRight) } }
+        assertEquals(bottom, range.yStart?.toDouble(), "stretching it across keeps its height")
+        assertEquals(top, range.yEnd?.toDouble())
     }
 }
