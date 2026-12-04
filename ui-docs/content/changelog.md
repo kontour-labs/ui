@@ -25,7 +25,22 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 ## Unreleased
 
-On `main`, and in the next release.
+On `main`, and in the next release. Nothing yet.
+
+---
+
+## 0.5.7 — 4 December 2026
+
+Compose Multiplatform 1.13, and gestures that go where the hand means. A
+date picker's weeks scroll up and down as the event calendar's do, and a range
+is drawn across them by setting off sideways, holding a day or picking up an
+end. A swipe back up a sheet's list stops at its top instead of dragging the
+sheet down, and a sheet opened again while it is thrown away comes back. A pinch
+and a twist reach an app from a trackpad as well as a touchscreen, a mouse no
+longer pulls to refresh, and a desktop app can start in half the time. A
+screen reader reaches a context menu, a refresh and a chart's range. Kotlin
+2.4.21 and a `compileSdk` of 37.1 come with it; [Migrating](migrating.md#056-to-057)
+has what to check.
 
 ### Added
 
