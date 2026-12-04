@@ -2,7 +2,7 @@ package io.kontour.ui.sheet
 
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.animation.core.animateFloatAsState
+import io.kontour.ui.motion.animateFloatAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -39,13 +39,13 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.navigationevent.NavigationEvent
 import io.kontour.ui.a11y.contrastEdge
+import io.kontour.ui.foundation.EdgedSurface
 import io.kontour.ui.adaptive.ContainerGaps
 import io.kontour.ui.adaptive.OverlapInsets
 import io.kontour.ui.adaptive.allEdges
 import io.kontour.ui.adaptive.measuresGaps
 import io.kontour.ui.components.action.ButtonVariant
 import io.kontour.ui.components.action.IconButton
-import io.kontour.ui.foundation.Surface
 import io.kontour.ui.motion.BackPan
 import io.kontour.ui.motion.rememberSwipeBackInput
 import io.kontour.ui.motion.swipeBack
@@ -491,9 +491,12 @@ private fun PanelGround(
     contentColour: Color,
     content: @Composable () -> Unit,
 ) {
-    Surface(
-        modifier = Modifier.fillMaxSize(),
+    // Its edge on the side that faces the page, and not down the window's: see [FlushShape].
+    val edgeShape = rememberFlushShape(shape)
+    EdgedSurface(
+        modifier = Modifier.fillMaxSize().then(edgeShape.watching),
         shape = shape,
+        borderShape = edgeShape,
         containerColour = containerColour,
         contentColour = contentColour,
         border = contrastEdge(),

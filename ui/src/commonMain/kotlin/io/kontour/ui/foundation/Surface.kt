@@ -143,6 +143,26 @@ internal fun PassThroughSurface(
     contentAlignment = Alignment.TopStart, propagateMinConstraints = false, Presses.PassedThrough, content,
 )
 
+/**
+ * A [Surface] whose border follows [borderShape] rather than its [shape]: a
+ * sheet's, whose edge is not drawn along the window's. See
+ * [io.kontour.ui.sheet.FlushShape].
+ */
+@Composable
+internal fun EdgedSurface(
+    modifier: Modifier,
+    shape: Shape,
+    borderShape: Shape,
+    containerColour: Color,
+    contentColour: Color,
+    border: BorderStroke?,
+    shadow: Shadow,
+    content: @Composable () -> Unit,
+) = SurfaceBox(
+    modifier, shape, containerColour, contentColour, border, shadow,
+    contentAlignment = Alignment.TopStart, propagateMinConstraints = false, Presses.Stopped, content, borderShape,
+)
+
 /** What a surface does with a press nothing in it took. */
 private enum class Presses {
     /** Stops it reaching what is beneath, and lets the container round it have it: a plain [Surface]. */
@@ -167,6 +187,7 @@ private fun SurfaceBox(
     propagateMinConstraints: Boolean,
     presses: Presses,
     content: @Composable () -> Unit,
+    borderShape: Shape = shape,
 ) {
     // Remembered, and this is the one line in this file that is about the frame
     // rate rather than about what a surface is.
@@ -226,7 +247,7 @@ private fun SurfaceBox(
                     }
                 )
                 .background(color = containerColour, shape = shape)
-                .then(if (border != null) Modifier.border(border, shape) else Modifier),
+                .then(if (border != null) Modifier.border(border, borderShape) else Modifier),
             contentAlignment = contentAlignment,
             propagateMinConstraints = propagateMinConstraints,
             content = { content() },

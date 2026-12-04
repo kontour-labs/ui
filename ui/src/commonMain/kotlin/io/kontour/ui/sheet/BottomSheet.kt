@@ -107,6 +107,7 @@ import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import io.kontour.ui.a11y.contrastEdge
+import io.kontour.ui.foundation.EdgedSurface
 import io.kontour.ui.adaptive.ContainerGaps
 import io.kontour.ui.adaptive.OverlapInsets
 import io.kontour.ui.adaptive.allEdges
@@ -114,7 +115,6 @@ import io.kontour.ui.adaptive.measuresGaps
 import io.kontour.ui.adaptive.rememberFloatingMargin
 import io.kontour.ui.theme.ClipProxied
 import io.kontour.ui.theme.clipProxy
-import io.kontour.ui.foundation.Surface
 import io.kontour.ui.interaction.FeedbackIntent
 import io.kontour.ui.interaction.rememberDetentTicker
 import io.kontour.ui.overlay.BackdropStyle
@@ -1499,7 +1499,9 @@ private fun BoxScope.SheetSurface(
     // a few dp rounder or squarer looks the same, and a shadow that changes shape
     // is blurred again. See [FloatingShadow].
     if (floating) FloatingShadow(state, shadow, shape, opaque = containerColour.alpha >= 1f)
-    Surface(
+    // The drawn shape, run on past the sides that lie on the window's edge, for the border: see [FlushShape].
+    val edgeShape = rememberFlushShape(drawnShape)
+    EdgedSurface(
         modifier = Modifier
             .fillMaxWidth()
             // As tall as the container, always — and then translated down to
@@ -1589,8 +1591,11 @@ private fun BoxScope.SheetSurface(
                 state.measurePeek()
                 state.updateAnchors(density)
                 placedTall.floatValue = state.surfaceHeight
-            },
+            }
+            // Its edge, on the sides that face the page: see [FlushShape].
+            .then(edgeShape.watching),
         shape = drawnShape,
+        borderShape = edgeShape,
         containerColour = containerColour,
         contentColour = contentColour,
         border = contrastEdge(),
@@ -1623,6 +1628,8 @@ private fun BoxScope.SheetSurface(
             // scroll out from behind them.
             val padding = remember(safeArea, pins) { SlotPadding(safeArea, pins) }
             val contentInset = BottomSheetDefaults.ContentPadding
+            // How much of a pinned part's high-contrast line is drawn: see [slotGround].
+            val ruled = remember(state) { { 1f - state.partsCollapseFraction() } }
             // A pinned part keeps clear of the same sides the content does.
             val sides = if (morph == null) {
                 Modifier.windowInsetsPadding(windowInsets.only(WindowInsetsSides.Horizontal))
@@ -1643,9 +1650,9 @@ private fun BoxScope.SheetSurface(
                     // scrolls behind a pinned bar shows round it or through
                     // its fade.
                     { if (slots.collapsed != null || slots.top != null || slots.bottom != null) CollapseVeil(state, containerColour) },
-                    { slots.top?.let { HeaderBlock(it, containerColour, fadeUnder, sides, banded = dragHandle != null, room = room) } },
+                    { slots.top?.let { HeaderBlock(it, containerColour, fadeUnder, sides, banded = dragHandle != null, room = room, ruled = ruled) } },
                     { slots.collapsed?.let { CollapsedBlock(it, sides) } },
-                    { slots.bottom?.let { FooterBlock(it, containerColour, fadeUnder, sides, safeArea) } },
+                    { slots.bottom?.let { FooterBlock(it, containerColour, fadeUnder, sides, safeArea, ruled) } },
                 ),
                 modifier = Modifier.onPlaced { slots.origin = it },
             ) { (column, veil, top, collapsedPart, bottom), constraints ->
@@ -2342,8 +2349,21 @@ private class BottomOf(private val safeArea: PaddingValues) : PaddingValues {
  * drawn whole over it; only what passes behind fades. At high contrast a line
  * marks the edge instead, where the two grounds are the same colour and a fade
  * would leave the edge to be guessed.
+ *
+ * **The line goes as the sheet collapses to its parts** ([ruled] is how much of
+ * it is drawn). Collapsed, there is nothing behind a part for it to mark off,
+ * and a header's line and a footer's met in the middle as one thick bar across
+ * a sheet that was only its header and its field. Reported for 0.5.7: *"when
+ * there's something pinned to the bottom of a sheet, it just draws a bar
+ * behind it"*.
  */
-private fun Modifier.slotGround(ground: Color, fade: Boolean, contentBelow: Boolean, edge: BorderStroke?): Modifier =
+private fun Modifier.slotGround(
+    ground: Color,
+    fade: Boolean,
+    contentBelow: Boolean,
+    edge: BorderStroke?,
+    ruled: () -> Float,
+): Modifier =
     if (!fade || ground.alpha == 0f) {
         this
     } else {
@@ -2352,8 +2372,15 @@ private fun Modifier.slotGround(ground: Color, fade: Boolean, contentBelow: Bool
             val outside = FadeUnderOutside.toPx()
             if (edge != null) {
                 drawRect(ground)
+                val shown = ruled().coerceIn(0f, 1f)
+                if (shown <= 0f) return@drawBehind
                 val width = edge.width.toPx()
-                drawRect(edge.brush, topLeft = Offset(0f, if (contentBelow) size.height - width else 0f), size = Size(size.width, width))
+                drawRect(
+                    edge.brush,
+                    topLeft = Offset(0f, if (contentBelow) size.height - width else 0f),
+                    size = Size(size.width, width),
+                    alpha = shown,
+                )
                 return@drawBehind
             }
             if (contentBelow) {
@@ -2406,13 +2433,14 @@ private fun HeaderBlock(
     sides: Modifier,
     banded: Boolean,
     room: SheetCornerRoom,
+    ruled: () -> Float,
 ) {
     val edge = contrastEdge()
     Column(
         Modifier
             .fillMaxWidth()
             .semantics { isTraversalGroup = true }
-            .slotGround(ground, fade, contentBelow = true, edge = edge)
+            .slotGround(ground, fade, contentBelow = true, edge = edge, ruled = ruled)
             .then(sides),
     ) {
         CompositionLocalProvider(LocalSheetBand provides banded, LocalSheetCornerRoom provides room) {
@@ -2426,6 +2454,11 @@ private fun HeaderBlock(
  * the sides and below, so a sheet collapsed to it shows it with the same space
  * round it, and the handle's band above; its ground carried down through the
  * safe area.
+ *
+ * At high contrast it keeps `sm` below the line that marks its top, as a
+ * [SheetHeader] keeps it above the line under it. A field pinned here sat
+ * straight on the line, its own edge drawn along the sheet's, and the two read
+ * as one heavy rule.
  */
 @Composable
 private fun FooterBlock(
@@ -2434,6 +2467,7 @@ private fun FooterBlock(
     fade: Boolean,
     sides: Modifier,
     safeArea: PaddingValues,
+    ruled: () -> Float,
 ) {
     val edge = contrastEdge()
     val inset = BottomSheetDefaults.ContentPadding
@@ -2441,10 +2475,10 @@ private fun FooterBlock(
         Modifier
             .fillMaxWidth()
             .semantics { isTraversalGroup = true }
-            .slotGround(ground, fade, contentBelow = false, edge = edge)
+            .slotGround(ground, fade, contentBelow = false, edge = edge, ruled = ruled)
             .padding(BottomOf(safeArea))
             .then(sides)
-            .padding(start = inset, end = inset, bottom = inset),
+            .padding(start = inset, end = inset, bottom = inset, top = if (edge != null && fade) Theme.spacing.sm else 0.dp),
         content = footer,
     )
 }
@@ -2795,7 +2829,12 @@ private fun BoxScope.FloatingShadow(state: SheetState, shadow: Shadow, shape: Sh
         cornerRun.floatValue = c.toFloat()
         pad.floatValue = b.toFloat()
         val tilePiece = measurables[0].measure(Constraints.fixed(side, side))
-        val own = measurables[1].measure(Constraints.fixed(width, height))
+        // Nothing, unless it is the one drawn: since Compose 1.13 a layer is
+        // recorded again when its size changes whether its parent draws it or
+        // not, and this one, the sheet's own size, was blurred afresh every few
+        // frames of a drag that never showed it. `SheetFramePressureTest`,
+        // 2026-12-04 for 0.5.7.
+        val own = measurables[1].measure(if (whole.value) Constraints.fixed(width, height) else Constraints.fixed(0, 0))
         layout(width, height) {
             tilePiece.place(0, 0)
             own.place(0, 0)
