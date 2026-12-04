@@ -51,3 +51,23 @@ html, body {
     #booting    { color: #f5f5f5; }
     #booting p  { color: #a3a3a3; }
 }
+
+/*
+  Printing: a note, and nothing of the app, which prints as an empty canvas.
+  On the root, not in the body: Compose replaces the body's children with its
+  own element as it starts. See installing.md, "Printing, and a lost canvas".
+*/
+@media print {
+    html, body { overflow: visible; background: #ffffff; }
+    body { visibility: hidden; }
+    html::before {
+        content: "Kontour UI \2014  this page is drawn by the app and does not print. Its text is at docs.kontour.io/ui: each page's \201COpen as text\201D link opens a version that prints.";
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+        padding: 48px;
+        font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+        color: #121212;
+    }
+}
