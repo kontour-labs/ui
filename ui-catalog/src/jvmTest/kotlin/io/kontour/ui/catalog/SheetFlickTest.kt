@@ -116,19 +116,21 @@ class SheetFlickTest {
     }
 
     /**
-     * Scrolling a sheet's list up to its top and pulling on down, then letting go
-     * with a flick, puts the sheet away — the way a sheet on an iPhone is closed.
+     * Scrolling a sheet's list up to its top and flicking on down leaves the
+     * sheet where it is: the drag was the list's, and stops at its top.
      *
-     * It used to be ignored: the list had moved in the gesture, so the release
-     * was taken for the list's and the sheet was settled by position alone, and
-     * sprang back from 120px down after a 3600px/s throw. Here the finger is
-     * still on the sheet, moving it, when it lets go; the list's part was over.
+     * Until 0.5.7 it put the sheet away, the way a sheet on an iPhone is closed:
+     * the list's part was over, and the finger went on moving the sheet. Reported
+     * from Anyways as *"the user tries to scroll up a list, and it just drags
+     * the sheet down"*, and decided 2026-12-04: a drag that scrolls the list home
+     * stops there, and the next one, from the top, moves the sheet. See
+     * `SheetListTopTest`.
      */
     @Test
-    fun aFlickThatScrollsTheListHomeAndPullsOnClosesTheSheet() {
+    fun aFlickThatScrollsTheListHomeStopsThere() {
         assertTrue(
-            closedBy(pixelsPerFrame = FlickPerFrame, scrolledTo = ListNearTop),
-            "scrolling the list to its top and flicking on down left the sheet open",
+            !closedBy(pixelsPerFrame = FlickPerFrame, scrolledTo = ListNearTop),
+            "scrolling the list to its top and flicking on down closed the sheet: the drag was the list's",
         )
     }
 

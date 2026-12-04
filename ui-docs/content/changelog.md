@@ -131,8 +131,9 @@ On `main`, and in the next release.
 - **A swipe back up a sheet's list dragged the sheet down.** What was left of
   a drag once the list reached its top went on to the sheet, so a long swipe
   to the top of a list pulled the sheet down, or shut it, in the same movement.
-  A drag that scrolls the list now stops at its top; one that starts there
-  moves the sheet, as before. See [`BottomSheet`](components/bottom-sheet.md#a-list-in-a-sheet-and-the-sheet).
+  A drag that scrolls the list now stops at its top, flicked or not, where a
+  flick on past the top used to close the sheet as an iPhone's does; one that
+  starts there moves the sheet, as before. See [`BottomSheet`](components/bottom-sheet.md#a-list-in-a-sheet-and-the-sheet).
 - **A sheet opened again while it was thrown away.** A modal sheet thrown down
   told its caller only once it had landed, so an open tapped during the slide
   set `visible` to true when it already was, and the landing then closed the
