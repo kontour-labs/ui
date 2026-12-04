@@ -1921,6 +1921,17 @@ class SheetState internal constructor(
                 // the sheet's. It stays put, as UIKit's does with the same
                 // setting. See [scrollExpands].
                 if (offered < 0f && scrollsWhereItIs()) return Offset.Zero
+                // **A drag that scrolled the list stops at its top.** What is
+                // left of it once the list has nowhere further to go is not
+                // handed to the sheet: the finger was scrolling, and a long
+                // swipe back to the top of a list went on to drag the sheet
+                // down, or shut it, in the same movement. Reported from Anyways
+                // for 0.5.7: *"the user tries to scroll up a list, and it just
+                // drags the sheet down"*. A drag that starts with the list
+                // already at its top moves the sheet, as it always did, and a
+                // fling never does; so reaching the top and lifting the finger
+                // is all it takes to drag the sheet next.
+                if (offered > 0f && listScrolled && !sheetTookThisGesture) return Offset.Zero
                 // ...as far as it is allowed to go, and no further. A sheet with
                 // a form in it is dragged by its content as often as by its
                 // handle, so the floor has to hold here too.

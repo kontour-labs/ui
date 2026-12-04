@@ -1,5 +1,6 @@
 package io.kontour.ui.samples
 
+import androidx.compose.foundation.layout.PaddingValues
 import io.kontour.ui.sheet.SheetPartPin
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -217,8 +218,14 @@ fun BottomSheetSearchBar() {
         // The padding ends above it, so the last row scrolls out from behind
         // it. At the sides, the sheet's inset, the same as the field's.
         LazyColumn(
-            modifier = Modifier.padding(horizontal = BottomSheetDefaults.ContentPadding),
-            contentPadding = padding,
+            // In the list's content padding, not on the list: as wide as the sheet,
+            // it scrolls from edge to edge, and a scrollbar given to it sits on the edge.
+            contentPadding = PaddingValues(
+                start = BottomSheetDefaults.ContentPadding,
+                top = padding.calculateTopPadding(),
+                end = BottomSheetDefaults.ContentPadding,
+                bottom = padding.calculateBottomPadding(),
+            ),
         ) { stopRows() }
     }
 }
@@ -242,8 +249,14 @@ fun BottomSheetTopSearch() {
             )
         }
         LazyColumn(
-            modifier = Modifier.padding(horizontal = BottomSheetDefaults.ContentPadding),
-            contentPadding = padding,
+            // In the list's content padding, not on the list: as wide as the sheet,
+            // it scrolls from edge to edge, and a scrollbar given to it sits on the edge.
+            contentPadding = PaddingValues(
+                start = BottomSheetDefaults.ContentPadding,
+                top = padding.calculateTopPadding(),
+                end = BottomSheetDefaults.ContentPadding,
+                bottom = padding.calculateBottomPadding(),
+            ),
         ) { stopRows() }
     }
 }
@@ -259,8 +272,14 @@ fun BottomSheetCollapsingSearch() {
     BottomSheet(state = sheet) { padding ->
         val sheetParts = this
         LazyColumn(
-            modifier = Modifier.padding(horizontal = BottomSheetDefaults.ContentPadding),
-            contentPadding = padding,
+            // In the list's content padding, not on the list: as wide as the sheet,
+            // it scrolls from edge to edge, and a scrollbar given to it sits on the edge.
+            contentPadding = PaddingValues(
+                start = BottomSheetDefaults.ContentPadding,
+                top = padding.calculateTopPadding(),
+                end = BottomSheetDefaults.ContentPadding,
+                bottom = padding.calculateBottomPadding(),
+            ),
         ) {
             // The head of the list, scrolling with it. Collapse the sheet and it
             // is carried to the top while the stops fade away — from wherever

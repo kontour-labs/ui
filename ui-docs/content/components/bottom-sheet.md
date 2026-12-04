@@ -194,8 +194,14 @@ BottomSheet(state = sheet) { padding ->
     // The padding ends above it, so the last row scrolls out from behind
     // it. At the sides, the sheet's inset, the same as the field's.
     LazyColumn(
-        modifier = Modifier.padding(horizontal = BottomSheetDefaults.ContentPadding),
-        contentPadding = padding,
+        // In the list's content padding, not on the list: as wide as the sheet,
+        // it scrolls from edge to edge, and a scrollbar given to it sits on the edge.
+        contentPadding = PaddingValues(
+            start = BottomSheetDefaults.ContentPadding,
+            top = padding.calculateTopPadding(),
+            end = BottomSheetDefaults.ContentPadding,
+            bottom = padding.calculateBottomPadding(),
+        ),
     ) { stopRows() }
 }
 ```
@@ -235,8 +241,14 @@ BottomSheet(state = sheet) { padding ->
         )
     }
     LazyColumn(
-        modifier = Modifier.padding(horizontal = BottomSheetDefaults.ContentPadding),
-        contentPadding = padding,
+        // In the list's content padding, not on the list: as wide as the sheet,
+        // it scrolls from edge to edge, and a scrollbar given to it sits on the edge.
+        contentPadding = PaddingValues(
+            start = BottomSheetDefaults.ContentPadding,
+            top = padding.calculateTopPadding(),
+            end = BottomSheetDefaults.ContentPadding,
+            bottom = padding.calculateBottomPadding(),
+        ),
     ) { stopRows() }
 }
 ```
@@ -261,8 +273,14 @@ val query = rememberTextFieldState()
 BottomSheet(state = sheet) { padding ->
     val sheetParts = this
     LazyColumn(
-        modifier = Modifier.padding(horizontal = BottomSheetDefaults.ContentPadding),
-        contentPadding = padding,
+        // In the list's content padding, not on the list: as wide as the sheet,
+        // it scrolls from edge to edge, and a scrollbar given to it sits on the edge.
+        contentPadding = PaddingValues(
+            start = BottomSheetDefaults.ContentPadding,
+            top = padding.calculateTopPadding(),
+            end = BottomSheetDefaults.ContentPadding,
+            bottom = padding.calculateBottomPadding(),
+        ),
     ) {
         // The head of the list, scrolling with it. Collapse the sheet and it
         // is carried to the top while the stops fade away — from wherever
@@ -302,6 +320,24 @@ change to parts.
 
 ---
 
+## A list in a sheet, and the sheet
+
+**A drag that starts with the list at its top moves the sheet.** Down, the
+sheet goes down, and it closes if it is let go far enough. Up, the sheet opens
+first and the list scrolls once it is at full height; see `scrollExpands` below
+for the other way round.
+
+**A drag that scrolls the list stops at the list's top.** Swipe back up a long
+list and the list comes to its first row and stops there, however far the
+finger goes on: the sheet does not move until that finger lifts and drags
+again. Until 0.5.7 the rest of the drag went on to the sheet, and a long swipe
+to the top of a list dragged the sheet down, or shut it, in the same movement.
+
+**A fling never moves the sheet.** One that reaches the top of the list stops
+there, and its speed goes nowhere.
+
+---
+
 ## `scrollExpands` — a list that scrolls where it is
 
 Dragging a sheet's list up opens the sheet first and scrolls the list once it
@@ -318,9 +354,10 @@ BottomSheet(state = sheet, scrollExpands = false) { padding ->
 
 - **Collapsed, the sheet still comes up.** At its lowest size the sheet is all
   that shows, and dragging it up is how it opens.
-- **Down past the list's top is the sheet's**, the rest of that drag both ways
-  and the throw it ends with, as it always is: a pull down and back up in one
-  gesture brings the sheet back rather than scrolling the list.
+- **Down from the list's top is the sheet's**, a drag that starts there, the
+  rest of that drag both ways and the throw it ends with, as it always is: a
+  pull down and back up in one gesture brings the sheet back rather than
+  scrolling the list. A drag that scrolled the list to its top stops there.
 - **Up past the list's end is the end.** The sheet does not open from there.
 - **Give the content its `padding`.** A sheet's content is laid out as tall as
   the sheet goes and slid down, so at half the foot of a list is under the
