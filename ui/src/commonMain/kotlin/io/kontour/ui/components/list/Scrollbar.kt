@@ -4,7 +4,7 @@ import io.kontour.ui.foundation.overscrollProbe
 import io.kontour.ui.foundation.OverscrollProbe
 import kotlin.math.abs
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.animateDpAsState
+import io.kontour.ui.motion.animateDpAsState
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.runtime.snapshotFlow
@@ -34,7 +34,7 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.animation.core.animateFloatAsState
+import io.kontour.ui.motion.animateFloatAsState
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation

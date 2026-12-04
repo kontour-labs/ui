@@ -5,7 +5,7 @@ import io.kontour.ui.a11y.LocalTouchTargetOwnedByParent
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.runtime.CompositionLocalProvider
 import io.kontour.ui.locale.LocaleFormats
-import androidx.compose.animation.core.animateFloatAsState
+import io.kontour.ui.motion.animateFloatAsState
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource

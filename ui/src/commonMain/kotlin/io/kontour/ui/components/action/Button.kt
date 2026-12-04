@@ -3,7 +3,7 @@ package io.kontour.ui.components.action
 import io.kontour.ui.theme.clipProxy
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.animateFloatAsState
+import io.kontour.ui.motion.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn

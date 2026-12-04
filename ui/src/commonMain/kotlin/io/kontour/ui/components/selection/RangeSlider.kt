@@ -1,6 +1,6 @@
 package io.kontour.ui.components.selection
 
-import androidx.compose.animation.core.animateFloatAsState
+import io.kontour.ui.motion.animateFloatAsState
 import androidx.compose.animation.core.snap as snapSpec
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource

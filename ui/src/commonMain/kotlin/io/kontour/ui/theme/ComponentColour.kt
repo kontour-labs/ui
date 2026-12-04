@@ -1,6 +1,6 @@
 package io.kontour.ui.theme
 
-import androidx.compose.animation.animateColorAsState
+import io.kontour.ui.motion.animateColorAsState
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.snap
 import androidx.compose.runtime.Composable

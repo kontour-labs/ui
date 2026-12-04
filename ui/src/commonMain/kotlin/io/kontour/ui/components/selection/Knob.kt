@@ -24,7 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import kotlin.math.abs
 import kotlin.math.roundToLong
 import androidx.compose.animation.core.animateDecay
-import androidx.compose.animation.core.animateFloatAsState
+import io.kontour.ui.motion.animateFloatAsState
 import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource

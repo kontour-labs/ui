@@ -12,7 +12,7 @@ import io.kontour.ui.nav.LocalHeroBacking
 import androidx.compose.ui.unit.Dp
 import io.kontour.ui.a11y.selectionEdge
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.animateFloatAsState
+import io.kontour.ui.motion.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn

@@ -3,8 +3,8 @@ package io.kontour.ui.components.text
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
+import io.kontour.ui.motion.animateColorAsState
+import io.kontour.ui.motion.animateDpAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut

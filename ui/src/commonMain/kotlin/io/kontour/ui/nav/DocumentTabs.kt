@@ -3,7 +3,7 @@ package io.kontour.ui.nav
 import io.kontour.ui.overlay.opensContextMenu
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.animation.core.animateDpAsState
+import io.kontour.ui.motion.animateDpAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
