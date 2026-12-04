@@ -350,6 +350,14 @@ internal fun <T> WheelDrum(
      * jumped back. Null, rows are their positions, as before.
      */
     itemKey: ((T) -> Any)? = null,
+    /**
+     * Whether a row can be chosen, for a finite drum. A row that cannot is drawn
+     * in the disabled colour and stays on the drum, and a drum left on it turns
+     * back to [selectedIndex]: a [TimePicker] whose `earliest` is in the
+     * afternoon keeps its `AM` there, greyed. The drum still reports the row,
+     * and it is the caller's to ignore. Null, every row can be chosen.
+     */
+    itemEnabled: ((Int) -> Boolean)? = null,
 ) {
     require(visibleItems % 2 == 1) {
         "WheelPicker's visibleItems must be odd so a row can sit in the centre, not $visibleItems"
@@ -655,7 +663,9 @@ internal fun <T> WheelDrum(
     // snap still under way — is followed once it is still, rather than skipped
     // for good. And on a row: a drum still between two of them is put on the
     // one it is showing. Reported for 0.5.6, a drum left half a row out.
-    val scrolling = listState.isScrollInProgress
+    // Not counting the drum's own turn back off a row that cannot be chosen,
+    // which would otherwise restart this as it began, and begin it again.
+    val scrolling = listState.isScrollInProgress && !callerTurning.value
     LaunchedEffect(selectedIndex, scrolling) {
         if (scrolling) return@LaunchedEffect
         val offRow = listState.firstVisibleItemScrollOffset != 0
@@ -672,8 +682,17 @@ internal fun <T> WheelDrum(
         ticker.reset()
         callerTurning.value = true
         try {
-            listState.scrollToItem(target)
+            // Off a row that cannot be chosen, the drum turns back where it can
+            // be seen to, as a scroll does at its end: a jump read as the drag
+            // not having happened.
+            if (itemEnabled?.invoke(centredIndex) == false && !wheelMotion.reduceMotion) {
+                driving = true
+                listState.animateScrollToItem(target)
+            } else {
+                listState.scrollToItem(target)
+            }
         } finally {
+            driving = false
             callerTurning.value = false
         }
     }
@@ -914,7 +933,8 @@ internal fun <T> WheelDrum(
      */
     val rowColour = if (enabled) Theme.colours.content else Theme.colours.contentDisabled
     val enhanced = highContrast()
-    val rows: LazyListScope.() -> Unit = remember(items, itemLabel, itemHeight, drumDistance, rowColour, itemKey) {
+    val greyed = if (enabled) Theme.colours.contentDisabled else rowColour
+    val rows: LazyListScope.() -> Unit = remember(items, itemLabel, itemHeight, drumDistance, rowColour, itemKey, itemEnabled) {
         {
             items(items.size, key = itemKey?.let { key -> { index: Int -> key(items[index]) } }) { index ->
                 Box(
@@ -924,7 +944,7 @@ internal fun <T> WheelDrum(
                     Text(
                         text = itemLabel(items[index]),
                         style = Theme.typography.titleLarge,
-                        colour = rowColour,
+                        colour = if (itemEnabled?.invoke(index) == false) greyed else rowColour,
                         modifier = Modifier.graphicsLayer {
                             val distance = drumDistance(index)
                             val shrink = wheelShrink(distance)

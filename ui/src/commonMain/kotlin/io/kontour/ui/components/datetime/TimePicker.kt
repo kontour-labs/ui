@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.error
@@ -391,34 +392,39 @@ internal fun TimeWheels(
     val clock = @Composable {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                WheelDrum(
-                    items = hourRows,
-                    selectedIndex = hourIndex,
-                    onSelectedIndexChange = { index ->
-                        if (bounds.bounded) {
-                            // Bounded, a row is an hour of the half of the day
-                            // shown, and the wheel does not go round to turn it.
-                            boundedHours.getOrNull(index)?.let { report(LocalTime(it, working.value.minute)) }
-                            return@WheelDrum
-                        }
-                        val pm = working.value.hour >= 12
-                        // Round the end of the clock, the day period turns
-                        // with it: 11 PM on is 12 AM. Not while Now is turning
-                        // the wheels, whose day period turns on its own.
-                        val turning = turns[0]?.done?.isCompleted == false
-                        val flips = hoursGoRound && cycle.usesDayPeriod && !turning &&
-                            passesPeriodChange(hours, hours.indexOf(displayHourOf(working.value.hour)), index)
-                        emit(hourValue = hours[index], pm = pm != flips)
-                    },
-                    itemLabel = hourLabel,
-                    modifier = Modifier.width(clockWheelWidth),
-                    enabled = enabled,
-                    contentDescription = strings.hour,
-                    infinite = hoursGoRound,
-                    onSettled = onValueChangeFinished,
-                    turn = turns[0],
-                    itemKey = if (bounds.bounded) ({ it }) else null,
-                )
+                // Made afresh when the clock changes, on the row of the hour it
+                // is: the drum kept its row, and the 12-hour clock's row 8 is 9,
+                // so turning the 24-hour clock's 8:15 to 12 hours reported 9:15.
+                key(cycle) {
+                    WheelDrum(
+                        items = hourRows,
+                        selectedIndex = hourIndex,
+                        onSelectedIndexChange = { index ->
+                            if (bounds.bounded) {
+                                // Bounded, a row is an hour of the half of the day
+                                // shown, and the wheel does not go round to turn it.
+                                boundedHours.getOrNull(index)?.let { report(LocalTime(it, working.value.minute)) }
+                                return@WheelDrum
+                            }
+                            val pm = working.value.hour >= 12
+                            // Round the end of the clock, the day period turns
+                            // with it: 11 PM on is 12 AM. Not while Now is turning
+                            // the wheels, whose day period turns on its own.
+                            val turning = turns[0]?.done?.isCompleted == false
+                            val flips = hoursGoRound && cycle.usesDayPeriod && !turning &&
+                                passesPeriodChange(hours, hours.indexOf(displayHourOf(working.value.hour)), index)
+                            emit(hourValue = hours[index], pm = pm != flips)
+                        },
+                        itemLabel = hourLabel,
+                        modifier = Modifier.width(clockWheelWidth),
+                        enabled = enabled,
+                        contentDescription = strings.hour,
+                        infinite = hoursGoRound,
+                        onSettled = onValueChangeFinished,
+                        turn = turns[0],
+                        itemKey = if (bounds.bounded) ({ it }) else null,
+                    )
+                }
 
                 Text(layout.separator, style = Theme.typography.headlineSmall, colour = muted)
 
@@ -460,16 +466,19 @@ internal fun TimeWheels(
     // Two items on a five-row wheel is mostly empty space, so this one
     // shows three rows. Before the time or after it, as the locale writes
     // it: `2:05 pm`, but `오후 2:05`.
-    // The halves of the day the bounds reach: a picker that cannot be before
-    // 2 PM has no morning to offer.
-    val shownPeriods: List<Boolean> = remember(bounds) {
-        if (!bounds.bounded) listOf(false, true) else listOfNotNull(false.takeIf { bounds.first.hour < 12 }, true.takeIf { bounds.last.hour >= 12 })
+    // Both halves of the day, always, and the one the bounds do not reach
+    // greyed: a picker that cannot be before 2 PM keeps its `AM`, and a drag
+    // onto it turns back. It used to leave `AM` off the wheel, and a wheel of
+    // one row still looked like it turned: dragged, it sprang back to `PM`,
+    // which was reported for 0.5.7 as *"it always just snaps back to pm"*.
+    val reachable: (Boolean) -> Boolean = remember(bounds) {
+        { pm -> !bounds.bounded || if (pm) bounds.last.hour >= 12 else bounds.first.hour < 12 }
     }
     val period = @Composable { first: Boolean ->
         WheelDrum(
-            items = shownPeriods.map { pm -> periods[if (pm) 1 else 0] },
-            selectedIndex = shownPeriods.indexOf(isPm).coerceAtLeast(0),
-            onSelectedIndexChange = { index -> shownPeriods.getOrNull(index)?.let { emit(pm = it) } },
+            items = periods,
+            selectedIndex = if (isPm) 1 else 0,
+            onSelectedIndexChange = { index -> (index == 1).let { pm -> if (reachable(pm)) emit(pm = pm) } },
             itemLabel = { it },
             modifier = Modifier
                 .padding(start = if (first) 0.dp else Theme.spacing.sm, end = if (first) Theme.spacing.sm else 0.dp)
@@ -479,6 +488,7 @@ internal fun TimeWheels(
             onSettled = onValueChangeFinished,
             visibleItems = 3,
             turn = turns[2],
+            itemEnabled = { index -> reachable(index == 1) },
         )
     }
     val periodFirst = layout.parts.indexOf(TimePart.DayPeriod).let { it >= 0 && it < layout.parts.indexOf(TimePart.Hour) }

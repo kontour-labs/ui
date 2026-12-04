@@ -115,7 +115,7 @@ class TimePickerBoundsTest {
     }
 
     @Test
-    fun aTwelveHourClockOffersOnlyTheHalfOfTheDayTheBoundsReach() = runComposeUiTest {
+    fun aTwelveHourClockTurnsOnlyThroughTheHoursTheBoundsReach() = runComposeUiTest {
         var value by mutableStateOf(LocalTime(15, 0))
         setContent {
             KontourTheme {
@@ -129,7 +129,10 @@ class TimePickerBoundsTest {
             }
         }
         waitForIdle()
-        assertEquals(1, rows("AM or PM"), "a picker that cannot be before 2 PM has no morning to offer")
+        // Both halves still on the wheel, the morning greyed: until 0.5.7 it
+        // was left off, and a wheel of one row sprang back from every drag.
+        // See `TimePickerClockTest`.
+        assertEquals(2, rows("AM or PM"), "the morning should be on the wheel, greyed, beside the afternoon")
         // 2 PM to 11 PM.
         assertEquals(10, rows("Hour"), "the afternoon's hours should be 2 to 11")
         assertEquals(1f, at("Hour").current, "3 PM should be the second row, after 2")

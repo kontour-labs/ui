@@ -52,7 +52,8 @@ starts at the first step at or after its minute — 9:07 by fives is 9:10, and a
 time with seconds in it is after its minute — opening up again once the hour
 moves past it. A bounded wheel goes round only while it has all its rows, so
 the hours stop at the bounds' hours; on a 12-hour clock they read 12 to 11, and
-the day period offers only the halves of the day the bounds reach. A `value`
+the day period greys the half of the day the bounds do not reach, and a drag
+onto it turns back. A `value`
 outside them is moved to the nearest one and reported, and so is the value when
 the bounds move past it, as an earliest of *now* does. **Now** turns no further
 than the bounds. A latest before the earliest leaves only the earliest, and

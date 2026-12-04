@@ -167,6 +167,13 @@ has what to check.
   its cap, its header stretched across the whole of it while its days stopped
   at the cap, the arrows far out past the weeks. Both are one width now,
   centred in what it is given.
+- **A time picker's day period, with an earliest in the afternoon.** The
+  half of the day the bounds did not reach was left off the wheel, so a wheel
+  of one row still looked as if it turned, and every drag sprang back to `PM`.
+  It is on the wheel now, greyed, and a drag onto it turns back.
+- **A time picker's hour as its clock changed.** Switching a picker that was
+  showing to or from the 12-hour clock kept the hour wheel's row, not its
+  hour, so 8:15 became 9:15. The hour stays.
 - **A pinch in Safari, on a page with a `transformGesture` somewhere on it.** A
   trackpad's pinch went to the zoomable node wherever the pointer was, even
   scrolled out of sight, and the page's own zoom never happened. It goes to a
