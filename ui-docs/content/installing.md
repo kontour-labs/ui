@@ -31,16 +31,18 @@ Each is published for **Android** (minSdk 29), **iOS** (`iosArm64` and
 
 ## Requirements
 
-- **Compose Multiplatform 1.12.1** or newer, or on Android alone, **Jetpack
-  Compose 1.12.1**: see [In a Jetpack Compose app](#in-a-jetpack-compose-app).
-  1.12 is the floor, deliberately:
-  the screenshot harness the test suite rests on needs
-  `ImageComposeScene.calculateContentSize()`, which lands there. An app on 1.11
-  hits binary incompatibility.
-- **Kotlin 2.4.10** or newer, the version the libraries are built with.
-- **Android minSdk 29.**
+- **Compose Multiplatform 1.13.0** or newer, or on Android alone, **Jetpack
+  Compose 1.13.0**: see [In a Jetpack Compose app](#in-a-jetpack-compose-app).
+  The library is built against it, and an app on an older Compose hits binary
+  incompatibility. (1.12 was the floor first for the screenshot harness the test
+  suite rests on, which needs `ImageComposeScene.calculateContentSize()`; 0.5.7
+  moved to 1.13.)
+- **Kotlin 2.4.20** or newer: 2.4.21 is what the libraries are built with, and
+  Compose 1.13 asks for 2.4.20 of a web build.
+- **Android minSdk 29, and compileSdk 37.1**, which Compose 1.13's Android
+  artifacts ask for: `compileSdk { version = release(37) { minorApiLevel = 1 } }`.
 
-`:ui-nav3` brings Navigation 3 1.1.1 with it
+`:ui-nav3` brings Navigation 3 1.2.0 with it
 (`org.jetbrains.androidx.navigation3:navigation3-ui` and
 `androidx.navigation3:navigation3-runtime`). Declaring them yourself is fine, at
 that version or newer.
@@ -139,7 +141,7 @@ sources every platform is built from. The one exception is Compose resources,
 a small library of JetBrains' that loads the bundled fonts.
 
 Gradle takes the newer of two versions, so an app on an older Compose BOM has
-Compose raised to 1.12.1 with the library, as it would for any library built on
+Compose raised to 1.13.0 with the library, as it would for any library built on
 it. Kotlin, `minSdk` and the rest are as under [Requirements](#requirements).
 Checked in November 2026 with an app on the Android Gradle plugin 9.3 and
 Kotlin 2.4.10, on a Pixel: the theme, the fonts, a sheet and the icons.
@@ -203,12 +205,11 @@ and figures, both bundled; there is nothing to add unless you reskin, which
   [localisation](localisation.md) has the preload helper. Two things in the
   browser are Compose's rather than the library's. A headless Chromium can log
   "Failed to execute 'put' on 'Cache'" while the bundled fonts load: that is
-  Compose Resources' own font cache, which the library never touches. And under
-  Compose 1.12 the browser's accessibility tree names every clickable node a
-  `button`, with no checked or selected state, whatever role it was given; the
-  library puts its own controls' roles back, and
-  [In the browser](accessibility.md#in-the-browser) has how and what it does
-  not reach.
+  Compose Resources' own font cache, which the library never touches. And Compose
+  1.13 gives the browser's accessibility tree most roles and states itself, but
+  marks a radio `aria-selected` where ARIA wants `aria-checked`; the library
+  puts its own radios and menu items right, and
+  [In the browser](accessibility.md#in-the-browser) has what it does not reach.
 
   On an iPhone or iPad, every browser is WebKit, which opens the keyboard only
   for a tap that lands on an input, as that tap's own default action. Compose
@@ -239,6 +240,53 @@ and figures, both bundled; there is nothing to add unless you reskin, which
 
   Neither reaches a text field of your own on `BasicTextField`.
 - **The desktop.** Nothing is required; see `:haptics` for a Mac's trackpad.
+  For a Mac's trackpad pinch and twist to reach
+  [`transformGesture`](components/modifier-transform-gesture.md), add
+  `--add-exports=java.desktop/com.apple.eawt.event=ALL-UNNAMED` to the
+  application's `jvmArgs`.
+
+  **Start faster with Compose 1.13's ahead-of-time cache.** Packaged with one,
+  the gallery's desktop window drew its first frame in a median of 446ms
+  against 984ms without, ten starts each on a Mac (2026-12-04, Compose 1.13.0,
+  OpenJDK 26). It needs JDK 25 or later to package with, and a training run:
+  the plugin launches the app while it packages and keeps what it loaded.
+
+  ```kotlin
+  // build.gradle.kts
+  import org.jetbrains.compose.desktop.application.dsl.AotMode
+
+  compose.desktop {
+      application {
+          buildTypes.release.aot { mode = AotMode.AotPrebuild }
+      }
+  }
+  ```
+
+  ```kotlin
+  // The training run: let the window draw, then leave.
+  fun main() = application {
+      Window(onCloseRequest = ::exitApplication) {
+          App()
+          if (System.getProperty("compose.aot.training-run") == "true") {
+              LaunchedEffect(Unit) {
+                  delay(10_000)
+                  exitApplication()
+              }
+          }
+      }
+  }
+  ```
+
+  `createReleaseDistributable` and the release packages then carry it. Three
+  things to know:
+
+  - **It is large**: the gallery's app went from 133MB to 222MB.
+  - **It is thrown away, without a word, if a file it was built from changes**,
+    and a copy that does not keep files' times counts: `cp -R` of the
+    packaged app was enough. The app still starts, at the slower speed. Copy
+    with `ditto` or `cp -Rp`, and run with `-Xlog:aot` once to see it used.
+  - **It is built on the machine that packages**, so a CI job that packages
+    needs a display for the training run.
 
 ## Setting up `:ui-nav3`
 
@@ -421,6 +469,73 @@ Timings from a `http://` page say nothing about the app.
 
 ---
 
+### Printing, and a lost canvas
+
+**Cmd+P can take a Compose page down for good**, and a second script and a
+print stylesheet stop it. A print lays the page out again at the paper's size;
+Compose follows its container there and redraws its canvas for the printer,
+which reads it back empty, so the printout is blank. And if the browser drops
+the canvas's WebGL context, as it may over a print or when the GPU is reset,
+nothing brings it back: Compose does not ask for the context to be restored, so
+the browser refuses, and the page is frozen until it is reloaded. Found on the
+docs site in Chrome, 2026-12-04, on Compose 1.13.
+
+The script keeps the page at its on-screen size while the browser prints, and
+asks a lost context back, reloading the page when it comes:
+
+```html
+<script>
+    (function () {
+        var kept = null;
+        window.addEventListener("beforeprint", function () {
+            var html = document.documentElement, body = document.body;
+            kept = [html.style.width, html.style.height, body.style.width, body.style.height];
+            var w = window.innerWidth + "px", h = window.innerHeight + "px";
+            html.style.width = w; html.style.height = h; body.style.width = w; body.style.height = h;
+        });
+        window.addEventListener("afterprint", function () {
+            if (!kept) return;
+            var html = document.documentElement, body = document.body;
+            html.style.width = kept[0]; html.style.height = kept[1]; body.style.width = kept[2]; body.style.height = kept[3];
+            kept = null;
+        });
+        var getContext = HTMLCanvasElement.prototype.getContext;
+        var watched = new WeakSet();
+        HTMLCanvasElement.prototype.getContext = function (type) {
+            if ((type === "webgl2" || type === "webgl") && !watched.has(this)) {
+                watched.add(this);
+                this.addEventListener("webglcontextlost", function (e) { e.preventDefault(); });
+                this.addEventListener("webglcontextrestored", function () { window.location.reload(); });
+            }
+            return getContext.apply(this, arguments);
+        };
+    })();
+</script>
+```
+
+The stylesheet prints a line of your own instead of the app. It is on the root
+element because Compose replaces the body's children with its own as it starts,
+so a note in the body is gone by the time anyone prints:
+
+```css
+@media print {
+    html, body { overflow: visible; background: #ffffff; }
+    body { visibility: hidden; }
+    html::before {
+        content: "This page is an app, and does not print.";
+        display: block;
+        padding: 48px;
+        font: 15px/1.5 system-ui, sans-serif;
+        color: #121212;
+    }
+}
+```
+
+A reload starts the app again, so keep what matters in the address — the page
+the reader was on — and it comes back where it was. An app whose state is
+worth more than a reload can listen for `webglcontextlost` itself and save it
+first.
+
 ## The size of an app
 
 The library is large, and an app ships only the part of it that it uses.
@@ -479,7 +594,7 @@ time.
 | `401 Unauthorized` from `maven.pkg.github.com` | The old GitHub Packages repository is still in `settings.gradle.kts`. Remove it |
 | AndroidX artifacts will not resolve | `google()` is missing from the repositories |
 | Resolution succeeds but the classes are missing on one platform | A variant did not publish. Each module should have seven per version: the module itself, and one each for `-android`, `-iosarm64`, `-iossimulatorarm64`, `-js`, `-jvm`, `-wasm-js` |
-| `NoSuchMethodError` or a linkage error from inside `io.kontour` | The modules are on different versions, or Compose Multiplatform is older than 1.12.1 |
+| `NoSuchMethodError` or a linkage error from inside `io.kontour` | The modules are on different versions, or Compose Multiplatform is older than 1.13.0 |
 | "No KontourTheme found" or "No OverlayHost found" | The root wrappers under [Setting up `:ui`](#setting-up-ui) are missing, or the screen is composed outside them — a separate window, a dialog of the platform's own |
 
 ## Working from source

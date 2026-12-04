@@ -17,11 +17,25 @@ from the version the app is on.
 
 ## 0.5.6 to 0.5.7
 
+**Compose Multiplatform 1.13 and Kotlin 2.4.21.** 0.5.7 is built against
+Compose Multiplatform 1.13.0, so an app moves to it with the library: Kotlin
+2.4.20 or later (a web build needs it), and on Android a `compileSdk` of 37.1,
+which Compose 1.13's Android artifacts ask for:
+
+```kotlin
+android {
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
+}
+```
+
 Nothing to change in a call that names its arguments. `PullToRefresh` grows
-`pullsWithMouse`, defaulted, after `indicatorPadding`: a call passing its
-content by position as well as everything before it still compiles, as the
-content is a trailing lambda. A library of your own built against 0.5.6 is
-rebuilt against 0.5.7. The rest behaves differently, under **Check**.
+`pullsWithMouse` and `refreshLabel`, defaulted: a call passing its content by
+position as well as everything before it still compiles, as the content is a
+trailing lambda. `Strings` has a new field, `refresh`, at the end. A library of
+your own built against 0.5.6 is rebuilt against 0.5.7. The rest behaves
+differently, under **Check**.
 
 ### Check
 
@@ -37,6 +51,23 @@ PullToRefresh(refreshing, onRefresh = ::refresh, scrollState = rows) { Departure
 // 0.5.7: a finger pulls, and a mouse only when asked.
 PullToRefresh(refreshing, onRefresh = ::refresh, scrollState = rows, pullsWithMouse = true) { Departures(rows) }
 ```
+
+- **A date picker's weeks scroll.** `DatePicker`, `DateRangePicker` and
+  `DateTimePicker` no longer page sideways a month at a time: their weeks scroll
+  up and down, six in view, as the event calendar's month does. Nothing in a
+  call changes, and `CalendarNavigationState` still says which month is on show
+  and still moves it. What to check:
+  - A picker in a scrolling page takes a vertical drag that starts on its
+    weeks; the page scrolls from anywhere else.
+  - A range drawn by a finger starts with a long press, or by pressing one of
+    the range's ends; a mouse or a pen drags one out as before. Taps are as
+    they were.
+  - A test that swiped sideways to page, or held a drag over the month's edge
+    to cross it, scrolls the weeks or uses the header's arrows instead.
+  - Given more width than it uses, a picker now sits in the middle of it with
+    its header and weeks the same width, where the header stretched across it.
+
+  A `CalendarMonth` on its own is unchanged.
 
 - **A Mac's trackpad on the desktop, for `transformGesture`.** Add
   `--add-exports=java.desktop/com.apple.eawt.event=ALL-UNNAMED` to the desktop

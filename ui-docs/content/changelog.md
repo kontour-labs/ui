@@ -40,7 +40,29 @@ On `main`, and in the next release.
   `--add-exports=java.desktop/com.apple.eawt.event=ALL-UNNAMED` to its
   `jvmArgs` for the trackpad. See
   [`Modifier.transformGesture`](components/modifier-transform-gesture.md).
+- **A desktop app that starts in half the time**, with Compose 1.13's
+  ahead-of-time cache: [Installing](installing.md#per-platform) says how. The
+  gallery's window drew its first frame in a median of 446ms against 984ms
+  without it.
 - **`pullsWithMouse` on `PullToRefresh`**, off: see **Changed**.
+- **A refresh action on `PullToRefresh`, for a screen reader.** TalkBack's
+  actions menu and VoiceOver's actions rotor offer the refresh, labelled by the
+  new `refreshLabel` parameter and `Theme.strings.refresh`; a screen reader
+  cannot pull. The pattern on [Patterns](patterns.md#pull-to-refresh-holds-the-lists-state)
+  also puts a refresh button in the top bar, for a mouse and a keyboard.
+- **A context menu for a screen reader.** A `ContextMenuArea`'s menu is a
+  *More options* action on the `ListItem` or pressable `Card` in it, or on the
+  area round anything else: a secondary click, a hold and Shift+F10 reach no
+  screen reader. See [`ContextMenuArea`](components/context-menu-area.md#accessibility).
+- **A chart's range without a drag.** Each place on a chart with a
+  `rangeSelection` has *Start range here* and *End range here* actions for a
+  screen reader, and in `ChartRangeMode.Box` Shift with Up or Down moves the
+  box's top edge, and with Alt its bottom. `ChartStrings` has the two new
+  fields at its end, `startRangeHere` and `endRangeHere`. See
+  [Chart](components/chart.md#marking-a-range).
+- **`Strings` has a new field**, `refresh`, at the end, so an app that builds
+  its own with named arguments needs nothing; one that passes them by
+  position, or overrides `Strings.from`'s keys, recompiles.
 - **How the components are laid out, written down in one place.**
   [Patterns](patterns.md#space-what-a-component-gives-and-what-you-add) has a
   table of what space each component gives and what the caller adds — rows
@@ -52,6 +74,29 @@ On `main`, and in the next release.
 
 ### Changed
 
+- **Compose Multiplatform 1.13.0, Kotlin 2.4.21, Navigation 3 1.2.0.** An app
+  moves with the library: Kotlin 2.4.20 at least, and on Android a
+  `compileSdk` of 37.1. On an iPad, Compose now reports a trackpad's pinch
+  itself, which `transformGesture` hears, and a trackpad's two-finger scroll
+  as a pan, which every handler that heard only a wheel now hears too. See
+  [Migrating](migrating.md#056-to-057).
+- **In a browser, checkboxes, switches and tabs are left to Compose**, which
+  since 1.13 gives the accessibility tree their roles and states itself. The
+  library still writes a radio's `aria-checked`, which Compose 1.13 gives as
+  `aria-selected`, and a menu's checkbox and radio items' roles. See
+  [Accessibility](accessibility.md#in-the-browser).
+- **A date picker's weeks scroll, up and down, as the event calendar's do.**
+  `DatePicker`, `DateRangePicker` and `DateTimePicker` paged sideways a month
+  at a time; now six weeks are in view, settling with a week at the top, the
+  month with most of the screen in the header and the days either side of it
+  fainter. A range across a month's end is one band. A finger draws a range by
+  setting off across from its first day, or holding it still for a quarter of
+  a second, felt as a long press, or picks up a range's end at once to move
+  it, and a mouse or a pen drags one out as before; carried near the top or
+  the bottom, the weeks scroll under it. The sideways swipe, the sideways scroll and the
+  dwell on a month's edge are gone with the paging. See
+  [`DatePicker`](components/date-picker.md#the-weeks-scroll) and
+  [Migrating](migrating.md#056-to-057).
 - **A mouse no longer pulls to refresh.** Dragging a list down at its top
   with a mouse refreshed it since 0.4; it felt like a phone's gesture worn by a
   computer. A finger and a pen still pull, a laptop's touchscreen included.
@@ -70,6 +115,37 @@ On `main`, and in the next release.
   was handled as the mouse's: a reorderable row or a drag source picked up as
   the finger landed, where a finger has to hold, and took the list's scroll;
   and a tooltip's or a context menu's long press was missed.
+- **A sheet's edges at high contrast.** A sheet collapsed to its pinned parts
+  drew a thick bar between its header and its footer, where each ruled a line
+  with nothing behind it; the lines now go as the sheet collapses to its
+  parts, and a footer keeps `sm` below its line, so a field pinned there is not
+  drawn along it. A sheet's outline went round all four sides, so at full
+  height it ran along the bottom and the sides of the window, and a side sheet's
+  down the window's edge: it is now drawn only where the sheet meets the page.
+- **Cmd+P on the docs site froze it for good.** A print redrew the app's canvas
+  at the paper's size, blank, and a lost drawing context was never restored.
+  The site now keeps its size while printing and prints a note pointing to each
+  page's text, and reloads where it was if the context is lost.
+  [Installing](installing.md#printing-and-a-lost-canvas) has the same script and
+  stylesheet for an app's own page.
+- **A swipe back up a sheet's list dragged the sheet down.** What was left of
+  a drag once the list reached its top went on to the sheet, so a long swipe
+  to the top of a list pulled the sheet down, or shut it, in the same movement.
+  A drag that scrolls the list now stops at its top; one that starts there
+  moves the sheet, as before. See [`BottomSheet`](components/bottom-sheet.md#a-list-in-a-sheet-and-the-sheet).
+- **A range picker's band.** It was cut square where a week ended and began
+  again on the next row, and went grey over the days in it that could not be
+  chosen, a weekend in a run of weekdays, so one stay read as two. It is
+  rounded at a week's ends, and only a disabled picker greys it. A
+  `CalendarMonth` rounds it at the month's first and last days too.
+- **A date picker given a width.** With `fillMaxWidth` or a `width` wider than
+  its cap, its header stretched across the whole of it while its days stopped
+  at the cap, the arrows far out past the weeks. Both are one width now,
+  centred in what it is given.
+- **A pinch in Safari, on a page with a `transformGesture` somewhere on it.** A
+  trackpad's pinch went to the zoomable node wherever the pointer was, even
+  scrolled out of sight, and the page's own zoom never happened. It goes to a
+  node only while the pointer is over one; anywhere else it is the page's.
 
 ---
 
@@ -2909,7 +2985,7 @@ on a round phone stop at 40dp.
   under a long message**, which scrolls, rather than scrolling away below it.
   A dialog's content fades at the edge it scrolls under while there is more
   past it.
-- **A [`DatePicker`](components/date-picker.md#the-header-is-the-way-out-of-paging),
+- **A [`DatePicker`](components/date-picker.md#the-header),
   `DateRangePicker` and `DateTimePicker` have their paging arrows by default**:
   the library's chevrons, back and on in the reading direction. Given no icons
   they had no buttons either side of the month, and paged only by a swipe,
