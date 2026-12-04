@@ -19,7 +19,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -72,7 +71,7 @@ class DayDecorationTest {
             }
         }
         waitForIdle()
-        fun said(day: String) = onNodeWithText(day).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription).orEmpty()
+        fun said(day: String) = dayNode(LocalDate(2026, 6, day.toInt())).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription).orEmpty()
         for ((day, place) in listOf("16" to "Range start", "17" to "In range", "18" to "Range end")) {
             val words = said(day)
             assertTrue(place in words && words.indexOf(place) > words.indexOf("2026"), "the $day announces '$words', not '$place' after the date")
@@ -97,7 +96,7 @@ class DayDecorationTest {
         onAllNodesWithText("$42", useUnmergedTree = true).fetchSemanticsNodes().let {
             assertEquals(1, it.size, "the text was drawn ${it.size} times")
         }
-        val tenth = onNodeWithText("10").fetchSemanticsNode()
+        val tenth = dayNode(day).fetchSemanticsNode()
         val said = tenth.config.getOrNull(SemanticsProperties.StateDescription)
         assertTrue(
             said != null && said.contains("42 dollars") && said.indexOf("42 dollars") > said.indexOf("2026"),
@@ -271,7 +270,7 @@ class DayDecorationTest {
     /** A day's whole cell: its number's node, a seventh of the width across and a week tall. */
     private fun ComposeUiTest.cell(date: LocalDate): Rect {
         val picker = fullRect()
-        val number = onNodeWithText("${date.day}", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val number = dayNumber(date).fetchSemanticsNode().boundsInRoot
         val half = picker.width / 7f / 2f
         val cx = number.center.x - picker.left
         val top = number.top - picker.top - 12f

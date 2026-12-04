@@ -1,6 +1,6 @@
 # `DatePicker`
 
-Single date, with month paging.
+Single date, on weeks that scroll.
 
 <!--sample:DatePickerBasics-->
 ```kotlin
@@ -19,20 +19,21 @@ DatePicker(
 and a desktop window is a container — so a picker given one used to fill it, at
 which point it is not more legible, only larger. It caps itself at
 `CalendarMonthDefaults.MaxWidth`, a phone's 308dp, with weeks a little shorter
-than its days are wide, and centres nothing: put it where you want it, and give
-it less width if you want it narrower. In a `Column`,
-`Modifier.align(Alignment.CenterHorizontally)` puts it in the middle; anywhere
-else, `Modifier.fillMaxWidth().wrapContentWidth()` does.
+than its days are wide, and given more than that it sits in the middle of it,
+its header and its weeks the same width. Until 0.5.7 a `fillMaxWidth` or a
+`width` stretched the header across all of it while the weeks stopped at the
+cap, the arrows far out past the days. Give it less width if you want it
+narrower.
 
-### The header is the way out of paging
+### The header
 
 **The arrows either side are there by default**: the library's own chevrons,
 back and on in the reading direction, so a right-to-left layout swaps their
 ends and they still point the way they go. They used to be the caller's to
-pass, and a picker given none had no buttons at all — it paged by a swipe
-nobody could see, and with a mouse not at all; reported, of one in a dialog,
-as *"there's no left/right buttons"*. `previousIcon` and `nextIcon` take an
-app's own glyphs to match its set, and null leaves a button out.
+pass, and a picker given none had no buttons at all; reported, of one in a
+dialog, as *"there's no left/right buttons"*. Each scrolls the weeks a month,
+to that month's first week. `previousIcon` and `nextIcon` take an app's own
+glyphs to match its set, and null leaves a button out.
 
 **The month and year sit in the middle of the calendar**, over the middle of
 the grid, not in the middle of whatever the buttons either side leave — the end
@@ -43,8 +44,8 @@ short.
 
 **Tapping the month and year opens two wheels** — the same drums
 [`TimePicker`](time-picker.md) is made of — and turning one jumps the calendar.
-Paging a month at a time is right for "next week" and hopeless for a birthday,
-which is thirty-odd taps in one direction and no way to know when to stop.
+Scrolling a week at a time is right for "next week" and hopeless for a birthday,
+which is hundreds of weeks in one direction and no way to know when to stop.
 
 ```kotlin
 DatePicker(
@@ -62,18 +63,19 @@ because a popover needs an `OverlayHost` and throws without one, and a calendar
 turns up in tests, previews and pages that have none. An affordance you did not
 ask for must not be why your picker will not render.
 
-The wheels drive the calendar **live**, so the grid behind the popover is already
-on the month the drum is showing. A wheel that only committed on dismiss would be
+The wheels drive the calendar **live**, so the weeks behind the popover are
+already on the month the drum is showing: jumped to, not scrolled through, while
+the wheels are up. A wheel that only committed on dismiss would be
 a form field, and this is a way of looking around.
 
 **The year drum reaches 120 years either side of wherever the calendar started**,
 frozen at that point rather than recomputed — a range that followed the visible
 year would shift the list under the finger by exactly as far as the finger had
-moved. It widens if you page outside it, so the drum always has a row for the
+moved. It widens if you go outside it, so the drum always has a row for the
 month on screen.
 
 A jump is navigation, not selection. Landing on a month whose days are all
-outside `isDateSelectable` shows a grid of disabled days, which says more than
+outside `isDateSelectable` shows weeks of disabled days, which says more than
 refusing to go there would.
 
 **A small calendar is the way back to today.** Whenever `today` is known, the
@@ -89,34 +91,27 @@ leaves it out. The same goes for [`DateRangePicker`](date-range-picker.md). A
 [`CalendarMonth`](calendar-month.md) on its own has no header: the month it shows
 is the caller's to change.
 
-**A swipe pages the month, and everything else moves the same way.** The months
-sit side by side on one strip. Drag the grid sideways and they follow the finger;
-let go past a third of the way, or with a flick, and it goes on to the next month
-at the finger's speed. Short of that it comes back. Right to left it runs the
-other way. A drag that sets off up or down is the page's, so a picker in a
-scrolling page still scrolls.
+### The weeks scroll
 
-The arrows, the today button, a sideways scroll and a `jumpTo` from your code all
-move that same strip. A new move takes over a running one at the speed it had, so
-pressing an arrow three times is one motion across three months. A jump further
-than a month does not travel through every month between: the month it goes to
-comes in beside the one in view.
+**Up and down, six weeks in view, settling with a week at the top**, as the
+[`EventCalendar`](event-calendar.md)'s month does. Every week is the same
+height and a day is under its weekday all the way down. The month with the most
+of the screen is the one in the header, read out when it changes, and the days
+of the months either side of it are drawn fainter (not at the high-contrast
+tier, where a fainter day would not reach its contrast).
 
-A swipe that catches the last one before it has come to rest counts from the
-month that one was going to, so quick swipes go on month after month. Each month
-a swipe commits to is felt as a snap **when the swipe lets go**, however quickly
-the next one follows. Arrows have their own press feedback.
+A finger's drag scrolls them and settles on a week; a wheel or a trackpad
+scrolls them and stops where it stops. The arrows, the today button, the
+chooser's wheels and a `jumpTo` from your code scroll to the month's first week,
+or, more than half a year away, jump there.
 
-The month and year above the grid cross-fade with the months, each as visible as
-its month is in view, so the title is already the new month when the months land.
-The title's width moves between the two months' widths as they do, so the
-chooser's arrow beside it travels with it instead of jumping once they land.
+**The weeks scroll before the page round them does**, as any list in a
+scrolling page does, so a drag that starts on the weeks moves the weeks. Drag
+the header, or anything outside the picker, to scroll the page.
 
-**A sideways scroll pages the month** — a trackpad's two-finger swipe, a mouse's
-tilt wheel, or shift and the wheel — which is how everything else pages on a
-desktop. One swipe is one month, however long its momentum runs; a vertical scroll
-is left to the page around the calendar. Right to left, the months run the other
-way and so does the scroll.
+It paged sideways a month at a time until 0.5.7. A range across a month's end
+could not be seen whole, and the event calendar beside it scrolled. See
+[Migrating](../migrating.md#056-to-057).
 
 ### What the app has to say about a day
 

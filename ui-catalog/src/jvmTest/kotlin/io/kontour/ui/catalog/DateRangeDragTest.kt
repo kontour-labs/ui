@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import io.kontour.ui.components.datetime.DateRangePicker
@@ -70,7 +71,9 @@ class DateRangeDragTest {
         }.use { scene ->
             scene.frames(6)
             assertTrue(bounds.width > 0f, "the picker never reported a size")
-            scene.drag(from = cell(bounds, from), to = cell(bounds, to), steps = 24)
+            // A mouse, which draws a range as soon as it moves: a finger's drag
+            // scrolls the picker's weeks since 0.5.7, and holds first to draw.
+            scene.drag(from = cell(bounds, from), to = cell(bounds, to), steps = 24, pointer = PointerType.Mouse)
             scene.frames(4)
         }
 

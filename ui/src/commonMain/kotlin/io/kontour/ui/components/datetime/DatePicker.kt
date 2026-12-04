@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration
@@ -84,7 +85,6 @@ import io.kontour.ui.input.focusRing
 import io.kontour.ui.input.pointerCursor
 import io.kontour.ui.interaction.DragClaim
 import io.kontour.ui.interaction.FeedbackIntent
-import io.kontour.ui.interaction.horizontalDragOwning
 import io.kontour.ui.interaction.kontourIndication
 import io.kontour.ui.interaction.rememberDetentTicker
 import io.kontour.ui.motion.enterOrFade
@@ -175,54 +175,6 @@ private fun CentredBetween(
 }
 
 /**
- * A sideways scroll pages the month: a trackpad's two-finger swipe, a mouse's
- * tilt wheel, shift and the wheel.
- *
- * Reported as wanted on the desktop, where that is how everything else pages.
- * **One page per swipe**: a trackpad sends a stream of small deltas and then its
- * momentum sends more, so a swipe is counted until the scroll goes quiet, and it
- * pages once when enough of it has arrived. A mouse's notch is a whole unit and
- * pages on its own. Mostly-vertical scrolls are left alone — they are the page's
- * to scroll — and the sideways ones are consumed, so a scrolling container round
- * the calendar does not move as well. Right to left, the months run the other way
- * and so does the scroll.
- *
- * A plain `pointerInput` rather than `composed`, which the library used nowhere
- * else: a composed modifier is composed again wherever it is applied, and all
- * this one needed from composition was the direction, which the caller has.
- */
-private fun Modifier.sidewaysScrollPages(navigation: CalendarNavigationState, rtl: Boolean): Modifier =
-    pointerInput(navigation, rtl) {
-        var gathered = 0f
-        var last = 0L
-        var spent = false
-        awaitPointerEventScope {
-            while (true) {
-                val event = awaitPointerEvent()
-                if (event.type != PointerEventType.Scroll) continue
-                val delta = event.changes.fold(Offset.Zero) { sum, change -> sum + change.scrollDelta }
-                if (abs(delta.x) <= abs(delta.y)) continue
-                val now = event.changes.first().uptimeMillis
-                if (now - last > ScrollQuietMillis) {
-                    gathered = 0f
-                    spent = false
-                }
-                last = now
-                event.changes.forEach { it.consume() }
-                if (spent) continue
-                gathered += delta.x
-                if (abs(gathered) >= ScrollPage) {
-                    // Scrolling right shows what is to the right: the next
-                    // month, or right to left the one before.
-                    val later = gathered > 0f
-                    navigation.step(if (later != rtl) 1 else -1)
-                    spent = true
-                }
-            }
-        }
-    }
-
-/**
  * How far today's cell is flashed, 0 to 1, from the picker it is in; null in a
  * month with no today button over it. Read in the cell's draw pass, so a flash is
  * a redraw of one cell and nothing else.
@@ -253,7 +205,7 @@ internal class TodayFlash(private val scope: CoroutineScope) {
     /** How far today is flashed, 0 to 1. */
     fun value(): Float = amount.value
 
-    /** Pulses today, [after] a wait — the time a page takes to slide in. */
+    /** Pulses today, [after] a wait — the time the weeks take to scroll there. */
     fun flash(after: Duration = Duration.ZERO) {
         scope.launch {
             if (after.isPositive()) delay(after)
@@ -274,20 +226,11 @@ internal fun rememberTodayFlash(): TodayFlash {
     return remember(scope) { TodayFlash(scope) }
 }
 
-/** How far a swipe has to go to page, as a share of the calendar's width. */
+/** How far a swipe has to go to page, as a share of the calendar's width: the event calendar's paging. */
 internal const val SwipeCommitShare: Float = 1f / 3f
 
 /** How fast a swipe has to be moving, when let go, to page however short it was. */
 internal val MonthFlick = 400.dp
-
-/** Weeks in the tallest month, and so in every month a picker draws. */
-private const val CalendarWeeks: Int = 6
-
-/** A scroll quiet for this long has ended, and the next one is a new swipe. */
-private const val ScrollQuietMillis: Long = 250L
-
-/** How much sideways scroll a swipe needs to page: one mouse notch. */
-private const val ScrollPage: Float = 1f
 
 /**
  * Remembers which month a picker is showing, surviving configuration change.
@@ -348,20 +291,24 @@ private val CalendarNavigationSaver = Saver<CalendarNavigationState, Long>(
  * )
  * ```
  *
- * The month header is a live region, so paging announces the new month rather
- * than leaving a screen-reader user to work out that the grid changed. Months
- * slide in the direction of travel — forward from the right, back from the left
- * — which is the cheapest way to make paging legible without a label.
+ * Its weeks scroll up and down, six in view, settling with a week at the top,
+ * as the event calendar's month does: the month with most of the screen is the
+ * one in the header, and the days of the months either side of it are fainter.
+ * The header's arrows scroll a month either way, its today button to today, and
+ * its title, given a [chooserIcon], opens two wheels for any month and year.
+ * The header is a live region, so a new month is announced rather than leaving
+ * a screen-reader user to work out that the weeks moved.
  *
- * ### It needs its whole month
+ * It paged sideways a month at a time until 0.5.7, and its weeks scroll now: see
+ * Migrating for what that changes.
  *
- * A month grid is up to six rows of dates plus a header, and it has nowhere to
- * put the sixth row if the window is shorter than that — about 400dp of height
- * at the default type size, and a phone turned sideways is 360. **Put it
- * somewhere that scrolls.** `Dialog` does, and so does a page that scrolls; a
- * fixed-height box does not, and the weeks past the fold are then not reachable
- * at all. The same kind of fact as `StepperDefaults.MinWidth`: the parts are
- * irreducible, so the room has to come from outside.
+ * ### It is its weeks tall
+ *
+ * Six weeks and a header, about 400dp at the default type size, and a phone
+ * turned sideways is 360. **Put it somewhere that scrolls.** `Dialog` does, and
+ * so does a page that scrolls; a fixed-height box shorter than the picker cuts
+ * off its last weeks. Its weeks scroll before the page round it does, as any
+ * list in a scrolling page does, so a drag on them moves them and not the page.
  */
 @Composable
 fun DatePicker(
@@ -370,7 +317,7 @@ fun DatePicker(
     modifier: Modifier = Modifier,
     /**
      * Whether a day can be chosen. Disabled, every day is drawn the way an
-     * unselectable one is; the months still page, so the calendar can be read.
+     * unselectable one is; the weeks still scroll, so the calendar can be read.
      */
     enabled: Boolean = true,
     today: LocalDate? = null,
@@ -383,7 +330,7 @@ fun DatePicker(
     decorationFor: ((LocalDate) -> DayDecoration?)? = null,
     /**
      * A line under the numbers for decorations' text and icons, every week a
-     * line taller so the picker does not change height as it pages. On
+     * line taller. On
      * whenever there are decorations; off for a picker that only draws dots.
      */
     showDecorationLine: Boolean = decorationFor != null,
@@ -421,7 +368,7 @@ fun DatePicker(
      * no hover to discover a control with, so a title that is also a button and
      * does not say so is a title nobody presses.
      *
-     * **Off by default, unlike the paging arrows**, because null leaves the whole
+     * **Off by default, unlike the arrows**, because null leaves the whole
      * chooser out, not only the glyph. A popover needs
      * an `OverlayHost` and throws without one, and a calendar is an inline
      * component that turns up in tests, previews and pages that have no host at
@@ -457,18 +404,21 @@ fun DatePicker(
         today = today,
         todayIcon = todayIcon,
         chooserIcon = chooserIcon,
-    ) { month ->
-        CalendarMonth(
-            month = month,
-            isSelected = { it == value },
-            onSelectedChange = onValueChange,
+    ) {
+        val weekFormats = remember(formats, firstDayOfWeek) { formats.startingOn(firstDayOfWeek) }
+        ScrollingWeeks(
+            navigation = navigation,
+            weeks = rememberWeekScroll(weekFormats, navigation.visibleMonth),
+            formats = formats,
             enabled = enabled,
             isDateSelectable = isDateSelectable,
             today = today,
             decorationFor = decorationFor,
-            showDecorationLine = showDecorationLine,
-            formats = formats,
-            firstDayOfWeek = firstDayOfWeek,
+            lined = showDecorationLine,
+            isSelected = { it == value },
+            rangePositionOf = null,
+            onTap = onValueChange,
+            drag = null,
         )
     }
 }
@@ -481,10 +431,18 @@ fun DatePicker(
  * the current start restarts the range there rather than producing a backwards
  * one — which is what people actually mean when they do it.
  *
- * A range can also be dragged out in one gesture, and the drag crosses months:
- * page with the header's arrows using another finger, or push the handle past
- * the month's first or last day and hold it there until the ring round the small
- * arrow in that day fills. Either way the drag carries on in the new month from where the finger is.
+ * A range can also be drawn in one gesture, across as many months as it needs:
+ *
+ * - **With a mouse or a pen**, drag from its first day to its last.
+ * - **With a finger**, which scrolls the weeks when it drags, hold the first day
+ *   for a moment and then drag; or press the start or the end of a range already
+ *   there, which picks it up at once to move it.
+ * - **Near the top or the bottom** of the weeks, they scroll under the press, so
+ *   a range runs on into the months either side.
+ *
+ * Until 0.5.7 the months paged, and a drag crossed into the next by the header's
+ * arrows pressed with another finger, or by holding the handle over an arrow in
+ * the month's last day until a ring filled. See Migrating.
  *
  * @param onRangeChange Receives the range so far. The end is null while only a start
  *   has been chosen, so a caller can keep its confirm button disabled.
@@ -497,7 +455,7 @@ fun DateRangePicker(
     modifier: Modifier = Modifier,
     /**
      * Whether a range can be chosen, by tap or by drag. Disabled, every day is
-     * drawn the way an unselectable one is; the months still page.
+     * drawn the way an unselectable one is; the weeks still scroll.
      */
     enabled: Boolean = true,
     today: LocalDate? = null,
@@ -523,7 +481,7 @@ fun DateRangePicker(
      * no hover to discover a control with, so a title that is also a button and
      * does not say so is a title nobody presses.
      *
-     * **Off by default, unlike the paging arrows**, because null leaves the whole
+     * **Off by default, unlike the arrows**, because null leaves the whole
      * chooser out, not only the glyph. A popover needs
      * an `OverlayHost` and throws without one, and a calendar is an inline
      * component that turns up in tests, previews and pages that have no host at
@@ -550,34 +508,15 @@ fun DateRangePicker(
      */
     firstDayOfWeek: DayOfWeek = formats.conventions.firstDayOfWeek,
 ) {
-    // **The drag is held here, over the pager, not in the month.** A month grid
-    // is one page of the pager and leaves with it, so a drag that lived in one
-    // ended the moment the month changed — whether by the header's arrows pressed
-    // with a second finger or by the arrows the drag itself shows at the month's
-    // edges — and the month paged in never heard about the finger. Held above,
-    // it carries on across the border. See `CalendarDragState`.
-    val drag = rememberCalendarDrag()
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    // The range as it is drawn by a press: see `WeekDrag`. The caller's own
+    // range is what is on screen throughout, reported as the press moves.
+    val drag = rememberWeekDrag()
     val weekFormats = remember(formats, firstDayOfWeek) { formats.startingOn(firstDayOfWeek) }
-    val currentNavigation by rememberUpdatedState(navigation)
+    val currentStart by rememberUpdatedState(start)
+    val currentEnd by rememberUpdatedState(end)
     SideEffect {
-        // Ordering the two ends is this component's business, because only it
-        // knows that a range's `start` is the earlier of the two.
-        drag.onSelect = { from, to ->
-            if (to < from) onRangeChange(to, from) else onRangeChange(from, to)
-        }
-        drag.isSelectable = if (enabled) isDateSelectable else { _ -> false }
-        drag.onStep = { currentNavigation.step(it) }
-        drag.geometry = {
-            GridGeometry.of(
-                month = currentNavigation.visibleMonth,
-                formats = weekFormats,
-                origin = Offset(0f, drag.gridTop),
-                cell = drag.width / Columns,
-                rowHeight = drag.rowHeight,
-                rtl = rtl,
-            )
-        }
+        drag.onSelect = { from, to -> onRangeChange(from, to) }
+        drag.range = { currentStart to currentEnd }
     }
     CalendarFrame(
         modifier = modifier,
@@ -588,28 +527,26 @@ fun DateRangePicker(
         today = today,
         todayIcon = todayIcon,
         chooserIcon = chooserIcon,
-        drag = drag,
-    ) { month ->
-        CalendarMonth(
-            month = month,
+    ) {
+        ScrollingWeeks(
+            navigation = navigation,
+            weeks = rememberWeekScroll(weekFormats, navigation.visibleMonth),
+            formats = formats,
+            enabled = enabled,
+            isDateSelectable = isDateSelectable,
+            today = today,
+            decorationFor = decorationFor,
+            lined = showDecorationLine,
             isSelected = { false },
-            onSelectedChange = { tapped ->
+            rangePositionOf = { date -> rangePosition(date, start, end) },
+            onTap = { tapped ->
                 when {
                     start == null || end != null -> onRangeChange(tapped, null)
                     tapped < start -> onRangeChange(tapped, null)
                     else -> onRangeChange(start, tapped)
                 }
             },
-            enabled = enabled,
-            isDateSelectable = isDateSelectable,
-            today = today,
-            decorationFor = decorationFor,
-            showDecorationLine = showDecorationLine,
-            rangePositionOf = { date -> rangePosition(date, start, end) },
-            // Dragged out in one gesture, in either direction, by the drag held
-            // above — which every month in the pager draws from.
-            formats = formats,
-            firstDayOfWeek = firstDayOfWeek,
+            drag = drag,
         )
     }
 }
@@ -628,10 +565,10 @@ internal fun rangePosition(date: LocalDate, start: LocalDate?, end: LocalDate?):
 /**
  * The month and year, and the way back to any other one.
  *
- * A header that is also a control, which is the whole of this: paging a month at
- * a time is right for "next week" and hopeless for a birthday, and the two
+ * A header that is also a control, which is the whole of this: scrolling a week
+ * at a time is right for "next week" and hopeless for a birthday, and the two
  * wheels behind it are the same instrument `TimePicker` is made of. It drives
- * [CalendarNavigationState.jumpTo] **live** — the grid behind the popover pages
+ * [CalendarNavigationState.jumpTo] **live** — the weeks behind the popover jump
  * as the drum turns — because a wheel that only commits on dismiss is a form
  * field, and this is a way of looking around.
  *
@@ -650,14 +587,12 @@ internal fun rangePosition(date: LocalDate, start: LocalDate?, end: LocalDate?):
 @Composable
 private fun MonthAndYearButton(
     shown: LocalDate,
-    months: List<LocalDate>,
-    placeOf: (LocalDate) -> Float,
     formats: LocaleFormats,
     chooserIcon: ImageVector?,
     onOpen: () -> Unit,
 ) {
     val title = @Composable {
-        MonthTitle(shown = shown, months = months, placeOf = placeOf, formats = formats)
+        MonthTitle(shown = shown, formats = formats)
     }
 
     if (chooserIcon == null) {
@@ -698,61 +633,23 @@ private fun MonthAndYearButton(
 }
 
 /**
- * The month and year over the grid, following the pager: each month in view as
- * visible as its grid is, and as wide as the months in view are between them.
+ * The month and year over the weeks: the month most on screen, read out as a
+ * polite live region when it changes, since the weeks scroll silently.
  *
- * **The width is blended, not the widest.** While the months moved this was as
- * wide as the widest of them, and when they came to rest it snapped to the one
- * that stayed — and the chooser's arrow beside it jumped into place after the
- * swipe had landed, which is how it was reported. Laid out at a width that goes
- * from one month's to the next's as the pager does, the arrow travels with it
- * and is already where it belongs when the months arrive.
- *
- * Only the month the calendar has settled on is read out, as a polite live
- * region: paging is otherwise silent, since the grid changes but nothing says so.
- * The labels drawn on the way are for the eye.
+ * It followed a pager until 0.5.7, each month in view as visible as its grid
+ * was and as wide as the months between them, so the chooser's arrow travelled
+ * with a swipe. The weeks scroll now and the month changes when one has more of
+ * the screen than the last, so it is a line of text.
  */
 @Composable
-private fun MonthTitle(
-    shown: LocalDate,
-    months: List<LocalDate>,
-    placeOf: (LocalDate) -> Float,
-    formats: LocaleFormats,
-) {
+private fun MonthTitle(shown: LocalDate, formats: LocaleFormats) {
     val words = formats.monthAndYear(shown)
-    Layout(
-        content = {
-            for (month in months) key(month) {
-                Text(
-                    text = formats.monthAndYear(month),
-                    style = Theme.typography.titleMedium,
-                    maxLines = 1,
-                    modifier = Modifier
-                        .graphicsLayer { alpha = (1f - abs(placeOf(month))).coerceIn(0f, 1f) }
-                        .clearAndSetSemantics {},
-                )
-            }
-        },
-        modifier = Modifier.semantics {
-            text = AnnotatedString(words)
-            liveRegion = LiveRegionMode.Polite
-        },
-    ) { measurables, constraints ->
-        val placeables = measurables.map { it.measure(constraints.copy(minWidth = 0)) }
-        // Read in layout, so a frame of the pager re-lays the title out and
-        // recomposes nothing.
-        val shares = months.map { (1f - abs(placeOf(it))).takeUnless { share -> share.isNaN() }?.coerceIn(0f, 1f) ?: 0f }
-        val total = shares.sum()
-        val width = if (total <= 0f) {
-            placeables.maxOfOrNull { it.width } ?: 0
-        } else {
-            placeables.indices.sumOf { (placeables[it].width * shares[it] / total).toDouble() }.roundToInt()
-        }.coerceIn(constraints.minWidth, constraints.maxWidth)
-        val height = placeables.maxOfOrNull { it.height } ?: 0
-        layout(width, height) {
-            placeables.forEach { it.placeRelative((width - it.width) / 2, (height - it.height) / 2) }
-        }
-    }
+    Text(
+        text = words,
+        style = Theme.typography.titleMedium,
+        maxLines = 1,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }
 
 /**
@@ -879,113 +776,10 @@ private fun CalendarFrame(
     today: LocalDate?,
     todayIcon: ImageVector?,
     chooserIcon: ImageVector?,
-    drag: CalendarDragState? = null,
-    content: @Composable (LocalDate) -> Unit,
+    body: @Composable () -> Unit,
 ) {
     val motion = Theme.motion
-    // Later months come in from the end the reading runs towards.
-    val towardsEnd = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
-
-    // **One pager, and a swipe is the way it is meant to be moved.**
-    //
-    // The months sit on a strip and the pager is somewhere along it. A finger
-    // moves it directly, and letting go past a third of the way, or with a
-    // flick, goes on to the next month at the finger's speed; short of that it
-    // comes back. The arrows, the today button, a sideways scroll and a caller's
-    // `jumpTo` all move the *same* pager, and a new move takes over a running one
-    // at the speed it had — so pressing an arrow three times is one motion across
-    // three months, not three animations restarted.
-    //
-    // It used to be two models: a swipe dragged the months side by side, and
-    // everything else went through a separate `AnimatedContent` slide. Asked for
-    // from a phone as "the month-switching model needs to be redone around the
-    // swipe gesture, and then the left/right buttons being secondary".
-    val pagerScope = rememberCoroutineScope()
-    val pager = remember { MonthPager(navigation.visibleMonth) }
-    var pageWidth by remember { mutableIntStateOf(0) }
-    // **A month a swipe commits to is felt as the swipe lets go**, not when the
-    // months come to rest. It was felt on landing, and a quick second swipe caught
-    // the first before it had landed and cancelled its tick with it — "when you
-    // swipe quickly, the haptics don't play properly". A button's month has the
-    // button's own feedback, and a caller's is not a gesture.
-    val pageTicker = rememberDetentTicker(FeedbackIntent.Snap)
-    val flickPx = with(LocalDensity.current) { MonthFlick.toPx() }
-    val snappy = motion.springSnappy.stiffness
     var chooserOpen by remember { mutableStateOf(false) }
-
-    /** Lets go at [velocity], pixels a second in the reading direction: on to a month, or back. */
-    fun release(velocity: Float) {
-        if (!pager.held) return
-        val width = pageWidth.toFloat()
-        val at = pager.position
-        val from = pager.heldFrom
-        val start = pager.startSlot
-        pager.letGo()
-        // Pages a second towards later months: a finger moving towards the
-        // reading's end brings the month before in.
-        val speed = if (width > 0f) -velocity / width else 0f
-        val flick = if (width > 0f) flickPx / width else Float.MAX_VALUE
-        val moved = at - from
-        val slot = when {
-            width <= 0f -> start
-            speed > flick && moved > 0f -> start + 1
-            speed < -flick && moved < 0f -> start - 1
-            // From rest, a third of the way commits.
-            pager.fromRest -> when {
-                at - start > SwipeCommitShare -> start + 1
-                at - start < -SwipeCommitShare -> start - 1
-                else -> start
-            }
-            // Caught moving and let go slowly: wherever is nearest.
-            else -> at.roundToInt().coerceIn(start - 1, start + 1)
-        }
-        val landing = pager.monthAt(slot)
-        if (landing != navigation.visibleMonth) {
-            pager.headedFor = landing
-            navigation.jumpTo(landing)
-            pageTicker.at(monthIndex(landing))
-        }
-        pager.moveTo(
-            month = landing,
-            scope = pagerScope,
-            stiffness = snappy,
-            cut = motion.reduceMotion,
-            velocity = speed,
-        )
-    }
-
-    // Every other way the month changes: the pager goes there from wherever it is.
-    LaunchedEffect(pager, navigation) {
-        snapshotFlow { navigation.visibleMonth }.collect { month ->
-            if (month == pager.headedFor || pager.held) {
-                // The month it opened on, which the ticker has to know to feel the
-                // first swipe away from it; or a swipe's own, already felt.
-                pageTicker.at(monthIndex(month))
-                return@collect
-            }
-            // Not a gesture's: nothing to feel, and the next swipe counts from here.
-            pageTicker.reset()
-            pageTicker.at(monthIndex(month))
-            pager.moveTo(
-                month = month,
-                scope = pagerScope,
-                stiffness = snappy,
-                // A drum turned through a year jumps the month once per row
-                // crossed: a slide per row is a slide nobody sees the end of.
-                cut = motion.reduceMotion || chooserOpen,
-            )
-        }
-    }
-
-    // A month changing under a finger that is still down — a header arrow pressed
-    // with another finger, or a dwell on a month arrow — is read as a move: the
-    // drag carries on in the new month, from where the finger is.
-    if (drag != null) {
-        val currentNavigation by rememberUpdatedState(navigation)
-        LaunchedEffect(drag) {
-            snapshotFlow { currentNavigation.visibleMonth }.collect { drag.track() }
-        }
-    }
 
     /**
      * Today, flashed: 0 to 1 and back when the today button is pressed.
@@ -1014,9 +808,14 @@ private fun CalendarFrame(
 
     Column(
         modifier
-            // The header and the buttons are the grid's, so they stop where it
-            // does — see `CalendarMonthDefaults.MaxWidth`, and the note there
-            // about why the cap goes outside `fillMaxWidth` rather than after.
+            // The header and the weeks are one width, stopping where the grid
+            // does — see `CalendarMonthDefaults.MaxWidth` — and centred in
+            // whatever the caller gives. Without `wrapContentWidth` a caller's
+            // `fillMaxWidth` or `width` fixed the width before the cap could
+            // apply, so the header ran the whole width while the days stopped at
+            // the cap, its arrows far out past the weeks. Reported for 0.5.7 in
+            // a range picker that *"looks like shit"*.
+            .wrapContentWidth()
             .widthIn(max = CalendarMonthDefaults.MaxWidth)
             .fillMaxWidth()
     ) {
@@ -1044,6 +843,9 @@ private fun CalendarFrame(
             // under them: *"i've found there's a bit of excessive padding around
             // date pickers"*. The buttons' height is the floor, so a header with
             // none of them is still a row and not a line of type.
+            //
+            // The arrows scroll the weeks a month either way since 0.5.7, as the
+            // pickers stopped paging: see `ScrollingWeeks`.
             CentredBetween(
                 modifier = Modifier.fillMaxWidth().heightIn(min = Theme.sizing.controlHeightSmall),
                 start = {
@@ -1061,8 +863,6 @@ private fun CalendarFrame(
                 middle = {
                     MonthAndYearButton(
                         shown = navigation.visibleMonth,
-                        months = if (motion.reduceMotion) listOf(navigation.visibleMonth) else pager.inView,
-                        placeOf = { if (motion.reduceMotion) 0f else pager.placeOf(it) },
                         formats = formats,
                         chooserIcon = chooserIcon,
                         onOpen = { chooserOpen = true },
@@ -1078,12 +878,12 @@ private fun CalendarFrame(
                             icon = todayIcon,
                             contentDescription = Theme.strings.returnToToday,
                             onClick = {
-                                val paging = navigation.visibleMonth.let {
+                                val travelling = navigation.visibleMonth.let {
                                     it.year != today.year || it.month != today.month
                                 }
                                 navigation.jumpTo(today)
-                                // Once the month has slid in, if it had to.
-                                todayFlash.flash(after = if (paging) motion.default.milliseconds else Duration.ZERO)
+                                // Once the weeks have scrolled there, if they had to.
+                                todayFlash.flash(after = if (travelling) motion.default.milliseconds else Duration.ZERO)
                             },
                             size = ButtonSize.Small,
                         )
@@ -1123,143 +923,18 @@ private fun CalendarFrame(
                         initial = chooserSeed,
                         onPick = navigation::jumpTo,
                     )
-            }
-            }
-        }
-
-        // The drag's pointer input sits on this box, outside the pager, so the
-        // gesture does not leave with the month it started in. So does a
-        // sideways scroll, which pages.
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .sidewaysScrollPages(navigation, rtl = LocalLayoutDirection.current == LayoutDirection.Rtl)
-                .onSizeChanged { pageWidth = it.width }
-                // Sideways only: a drag that sets off up or down is the page's.
-                // And in a range picker only from where a range cannot start — a
-                // blank, the weekday initials, the margins — since a drag from a
-                // day is the range.
-                .horizontalDragOwning(
-                    enabled = true,
-                    interactionSource = null,
-                    scope = pagerScope,
-                    claimsOn = DragClaim.Direction,
-                    accepts = { at -> drag?.startsOnDay(at) != true },
-                    // Caught moving, the pager is taken from where it is, and the
-                    // swipe counts from the month it was on its way to — so a quick
-                    // second swipe is a second month, as a paging list's is.
-                    onStart = { pager.take() },
-                    onDelta = { delta ->
-                        val width = pageWidth.toFloat()
-                        if (width > 0f) pager.pull(-delta * towardsEnd / width)
-                    },
-                    onEnd = { release(0f) },
-                    onRelease = { velocity -> release(velocity * towardsEnd) },
-                )
-                .then(if (drag != null) Modifier.calendarDragInput(drag) else Modifier)
-        ) {
-        CompositionLocalProvider(
-            LocalCalendarDrag provides drag,
-            LocalTodayFlash provides { todayFlash.value() },
-            // Every month six weeks tall, so paging never changes the height.
-            LocalCalendarRows provides CalendarWeeks,
-        ) {
-        if (motion.reduceMotion) {
-            // Nothing travels: a month changes in place, cross-fading.
-            AnimatedContent(
-                targetState = navigation.visibleMonth,
-                transitionSpec = {
-                    (motion.enterOrFade(fadeIn(motion.tweenFast())) togetherWith motion.exitOrFade(fadeOut(motion.tweenFast())))
-                        .using(SizeTransform(clip = false) { _, _ -> motion.sizeSpec() })
-                },
-                label = "calendarMonth",
-            ) { month ->
-                content(month)
-            }
-        } else {
-            // The months in view, each keyed by what it is: as the pager moves
-            // on, the month coming in is the same composition moving to the
-            // middle, not a new one drawn over the old. One at rest, two between.
-            val months = pager.inView
-            Layout(
-                content = { for (month in months) key(month) { content(month) } },
-                modifier = if (months.size > 1) Modifier.clipToBounds() else Modifier,
-            ) { measurables, constraints ->
-                val placeables = measurables.map { it.measure(constraints) }
-                val width = placeables.first().width
-                layout(width, placeables.maxOf { it.height }) {
-                    // **By which month it is**, read here in placement, so a frame
-                    // of the motion moves the months and recomposes nothing — and a
-                    // month is where it belongs whichever of composition and layout
-                    // caught up first. Placed by slot, a landing once drew the old
-                    // month in the middle for a frame. Relative, so right to left
-                    // the month before is on the right.
-                    placeables.forEachIndexed { i, month ->
-                        val at = pager.placeOf(months[i])
-                        month.placeRelative(if (at.isNaN()) width * 4 else (at * width).roundToInt(), 0)
-                    }
                 }
             }
         }
-        }
-        }
-    }
-}
 
-/**
- * Where a calendar's months are: a [PeriodPager] over month indices, read and
- * driven in months.
- *
- * Slot 0 is [origin] and each slot on is a month on. A far jump — to today
- * from a year away — does not travel through every month between; see
- * [PeriodPager], which the event calendar pages its weeks, days and years with.
- */
-@Stable
-private class MonthPager(start: LocalDate) {
-    private val periods = PeriodPager(monthIndex(start))
-
-    val origin: LocalDate get() = monthOf(periods.origin)
-    val held: Boolean get() = periods.held
-    val heldFrom: Float get() = periods.heldFrom
-    val startSlot: Int get() = periods.startSlot
-    val fromRest: Boolean get() = periods.fromRest
-    val position: Float get() = periods.position
-
-    /** The month the running move is going to, or last went to. */
-    var headedFor: LocalDate?
-        get() = periods.headedFor?.let(::monthOf)
-        set(value) {
-            periods.headedFor = value?.let(::monthIndex)
-        }
-
-    /** The months any of which is in view: one at rest, two while moving. */
-    val inView: List<LocalDate> by derivedStateOf(structuralEqualityPolicy()) { periods.inView.map(::monthOf) }
-
-    fun monthAt(slot: Int): LocalDate = monthOf(periods.periodAt(slot))
-
-    /** Pages from the middle of the view to [month]: positive towards later months. */
-    fun placeOf(month: LocalDate): Float = periods.placeOf(monthIndex(month))
-
-    fun take() = periods.take()
-
-    fun pull(pages: Float) = periods.pull(pages)
-
-    fun letGo() = periods.letGo()
-
-    fun moveTo(month: LocalDate, scope: CoroutineScope, stiffness: Float, cut: Boolean, velocity: Float? = null) {
-        if (velocity == null) {
-            periods.moveTo(monthIndex(month), scope, stiffness, cut)
-        } else {
-            periods.moveTo(monthIndex(month), scope, stiffness, cut, velocity)
+        CompositionLocalProvider(
+            LocalTodayFlash provides { todayFlash.value() },
+            LocalCalendarCuts provides chooserOpen,
+        ) {
+            body()
         }
     }
 }
-
-/** The first of the month [index] counts — see [monthIndex]. */
-private fun monthOf(index: Int): LocalDate =
-    LocalDate(index.floorDiv(12), index.mod(12) + 1, 1)
-
-private fun monthIndex(month: LocalDate): Int = month.year * 12 + month.month.ordinal
 
 /**
  * The chosen date, shown as a tappable field.

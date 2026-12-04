@@ -80,7 +80,7 @@ object DateTimePickerDefaults {
  *
  * Asked for as *"a component for a date and time picker? it should basically
  * just be the two individual components we currently have for that, combined"*,
- * and that is what it is: the month grid with its header, paging, chooser and
+ * and that is what it is: the scrolling weeks with their header, chooser and
  * marks, and the hour and minute wheels on the reader's own clock, each as it
  * is on its own but for the wheels' width, which is their numbers' and not a
  * fixed 72dp. A day chosen keeps the time, and a wheel turned keeps the day.
@@ -129,7 +129,7 @@ object DateTimePickerDefaults {
  * @param now The date and time now, for the **Now** button under the wheels,
  *   beside the calendar or in the popover: pressed, the wheels scroll to the
  *   time — rounded to [minuteStep] — and the day becomes today, the calendar
- *   paging to it. The system clock's by default; null for no button.
+ *   scrolling to it. The system clock's by default; null for no button.
  * @param navigation Which month is on show; it opens on [value]'s.
  * @param onValueChangeFinished Called once a change has settled: when a day is
  *   tapped, and when a wheel comes to rest after the reader turned it. A save,
@@ -247,7 +247,7 @@ fun DateTimePicker(
             onValueChangeFinished = onValueChangeFinished,
             narrow = true,
             // The day goes with the time: today, or tomorrow when the time
-            // rounded past midnight, and the calendar pages there.
+            // rounded past midnight, and the calendar scrolls there.
             onNow = { tomorrow ->
                 val today = pressedAt[0]
                 val next = today?.plus(1, DateTimeUnit.DAY)

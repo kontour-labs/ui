@@ -821,6 +821,8 @@ HAPTIC_FILE_NAMES = {
     "DragHost": ("Modifier.dragSource", "DocumentTabs"),
     "MarkerDrag": ("NavBar", "NavRail", "TabBar"),
     "ChartLegend": "Chart",
+    # The weeks a date range picker scrolls, where its drag ticks: 0.5.7.
+    "CalendarWeeks": "DateRangePicker",
 }
 
 # The mechanism rather than a component: one defines the dispatcher, one is the

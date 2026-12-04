@@ -2,8 +2,6 @@ package io.kontour.ui.catalog
 
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Row
-import io.kontour.ui.components.datetime.CalendarNavigationState
-import io.kontour.ui.components.datetime.rememberCalendarNavigationState
 import io.kontour.ui.sheet.rememberSheetState
 import io.kontour.ui.sheet.SheetDetent
 import io.kontour.ui.sheet.ModalBottomSheet
@@ -1486,86 +1484,6 @@ class DetentHapticsTest {
      * a date already reports a `Tap` — a day cell is the smallest target the library
      * has — and a `Tick` on top of it would be the same news twice.
      */
-    /**
-     * A month paged by dwelling on its arrow mid-drag is a threshold passed, once:
-     * what the drag is choosing from has just changed under the finger. The hold
-     * before it rumbles faintly, so the hand knows the wait is counting.
-     */
-    @Test
-    fun aMonthPagedMidDragIsOneThreshold() {
-        val felt = mutableListOf<FeedbackIntent>()
-        // What the hold did, in order with the rest: "held", "let go", or an intent.
-        val story = mutableListOf<String>()
-        var start by mutableStateOf<LocalDate?>(null)
-        var end by mutableStateOf<LocalDate?>(null)
-        var bounds = Rect.Zero
-
-        Scene(width = 700, height = 800) {
-            CompositionLocalProvider(
-                LocalFeedback provides object : FeedbackDispatcher {
-                    override fun perform(intent: FeedbackIntent) {
-                        felt += intent
-                        story += intent.name
-                    }
-
-                    override fun sustain(intent: FeedbackIntent): SustainedFeedback {
-                        story += "held ${intent.name}"
-                        return object : SustainedFeedback {
-                            override fun update(progress: Float) = Unit
-                            override fun stop() {
-                                story += "let go"
-                            }
-                        }
-                    }
-                },
-            ) {
-                Box(Modifier.fillMaxSize().background(Color.White)) {
-                    DateRangePicker(
-                        start = start,
-                        end = end,
-                        onRangeChange = { s, e -> start = s; end = e },
-                        today = LocalDate(2026, 8, 1),
-                        modifier = Modifier.reportBounds { bounds = it },
-                    )
-                }
-            }
-        }.use { scene ->
-            scene.frames(6)
-            val size = bounds.width / 7f
-            // A week is a day's width tall, up to the calendar's 40dp week
-            // at the scene's density of 2.
-            val row = minOf(size, 80f)
-            val gridTop = bounds.bottom - 6 * row
-            fun cell(day: Int): Offset {
-                val index = day - 1 + 5
-                return Offset(
-                    bounds.left + (index % 7 + 0.5f) * size,
-                    gridTop + (index / 7 + 0.5f) * row,
-                )
-            }
-            scene.drag(from = cell(28), to = cell(31), steps = 12, release = false, paceMillis = 12)
-            // Onto the arrow in the blank after the 31st, and held past the dwell.
-            val arrow = cell(31) + Offset(size, 0f)
-            scene.move(arrow)
-            scene.frames(60)
-            scene.release(arrow)
-            scene.frames(10)
-        }
-
-        assertEquals(
-            1,
-            felt.count { it == FeedbackIntent.DragThreshold },
-            "paging by a dwell mid-drag fired ${felt.summary()} — one threshold for the month changing",
-        )
-        // And a rumble while it was held: one hold, sustained, let go before the
-        // month's threshold tick rather than rumbling on underneath it.
-        val held = story.indexOf("held Hold")
-        val letGo = story.indexOf("let go")
-        val paged = story.indexOf(FeedbackIntent.DragThreshold.name)
-        assertEquals(1, story.count { it == "held Hold" }, "holding past the last day told this story: $story")
-        assertTrue(held in 0 until letGo && letGo < paged, "the hold was not held, let go, then paged: $story")
-    }
-
     @Test
     fun aDraggedRangeTicksPerDayAndATappedDateDoesNot() {
         val dragged = mutableListOf<FeedbackIntent>()
@@ -1644,57 +1562,6 @@ class DetentHapticsTest {
             "tapping a date fired ${tapped.summary()}. A press on the smallest " +
                 "target the library has reports that the control took it, once — a " +
                 "tick as well would be a detent nothing crossed.",
-        )
-    }
-
-    /**
-     * Every month a swipe commits to is felt, however quickly the swipes come.
-     *
-     * Reported from a phone: "when you swipe quickly, the haptics don't play
-     * properly". A month was felt when the swipe that brought it came to rest, and
-     * a second swipe caught the first before it had — so a run of quick swipes
-     * paged three months and was felt once. It is felt now as each swipe lets go,
-     * which is when the month is decided.
-     */
-    @Test
-    fun quickSwipesAcrossTheMonthsAreEachFelt() {
-        val felt = mutableListOf<FeedbackIntent>()
-        lateinit var navigation: CalendarNavigationState
-        var bounds = Rect.Zero
-
-        Scene(width = 700, height = 800) {
-            Recording(felt) {
-                Box(Modifier.fillMaxSize().background(Color.White)) {
-                    navigation = rememberCalendarNavigationState(LocalDate(2026, 6, 1))
-                    DatePicker(
-                        value = null,
-                        onValueChange = {},
-                        navigation = navigation,
-                        modifier = Modifier.reportBounds { bounds = it },
-                    )
-                }
-            }
-        }.use { scene ->
-            scene.frames(6)
-            val y = bounds.bottom - bounds.height * 0.3f
-            repeat(3) {
-                scene.drag(
-                    from = Offset(bounds.left + bounds.width * 0.8f, y),
-                    to = Offset(bounds.left + bounds.width * 0.3f, y),
-                    steps = 5,
-                    paceMillis = 20,
-                )
-                // Caught well before it has come to rest.
-                scene.frames(3)
-            }
-            scene.frames(60)
-        }
-
-        assertEquals(LocalDate(2026, 9, 1), navigation.visibleMonth, "three quick swipes left from June should reach September")
-        assertEquals(
-            3,
-            felt.count { it == FeedbackIntent.Snap },
-            "three quick swipes across three months fired ${felt.summary()}: each month a swipe lands on is felt",
         )
     }
 

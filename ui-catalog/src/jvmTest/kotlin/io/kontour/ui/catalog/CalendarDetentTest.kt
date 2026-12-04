@@ -10,7 +10,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
-import io.kontour.ui.components.datetime.DateRangePicker
 import java.awt.image.BufferedImage
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
@@ -70,13 +69,10 @@ class CalendarDetentTest {
 
         Scene(width = 700, height = 800) {
             Box(Modifier.fillMaxSize().background(Color.White)) {
-                DateRangePicker(
-                    start = start,
-                    end = end,
-                    onRangeChange = { s, e -> start = s; end = e },
-                    today = LocalDate(2026, 8, 1),
-                    modifier = Modifier.reportBounds { bounds = it },
-                )
+                // A month on its own, dragged: the drag a date picker had until
+                // its weeks began to scroll in 0.5.7, which `CalendarMonth`
+                // keeps. See `CalendarWeekScrollTest` for the picker's.
+                MonthDrag(start, end, { s, e -> start = s; end = e }, Modifier.reportBounds { bounds = it })
             }
         }.use { scene ->
             scene.frames(6)

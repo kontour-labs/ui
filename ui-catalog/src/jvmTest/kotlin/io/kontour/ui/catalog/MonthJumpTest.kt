@@ -123,7 +123,8 @@ class MonthJumpTest {
     }
 
     /**
-     * With the wheels up, a month change **cuts**. With them down, it slides.
+     * With the wheels up, a month change **cuts**. With them down, the weeks
+     * scroll there: they slid sideways a month at a time until 0.5.7.
      *
      * The two arms are one claim: the transition is switched off by the chooser
      * and not by having been deleted. Reported as the date picker going to mush
@@ -161,7 +162,7 @@ class MonthJumpTest {
         }.use { scene ->
             scene.frames(4)
 
-            // Closed: the month slides, which is what the component is for.
+            // Closed: the weeks scroll to the month, which is what the component is for.
             navigation.step(1)
             scene.frames(2)
             assertTrue(

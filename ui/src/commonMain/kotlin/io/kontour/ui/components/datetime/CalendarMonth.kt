@@ -4,7 +4,7 @@ import io.kontour.ui.theme.clipProxy
 import io.kontour.ui.locale.LocaleFormats
 import io.kontour.ui.locale.DateTimeConventions
 import io.kontour.ui.locale.DateStyle
-import androidx.compose.animation.core.animateFloatAsState
+import io.kontour.ui.motion.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -115,7 +115,7 @@ enum class RangePosition { None, Start, Middle, End, StartAndEnd }
  * five characters, or an icon and two or three, and anything longer is cut at
  * the cell's edge. The dots go under that, up to three of them. A calendar given
  * decorations makes every week a line taller for the text, so it does not change
- * height as it pages; one that only draws dots can say so with
+ * height from one month to the next; one that only draws dots can say so with
  * `showDecorationLine = false`, and keep its weeks as they were.
  *
  * **On a chosen day the decoration takes the day's own ink**, as its number
@@ -235,7 +235,7 @@ object CalendarMonthDefaults {
  *   day drawn as usual.
  * @param showDecorationLine Whether the weeks have a line under the numbers for
  *   decorations' text and icons: every week a line taller, in every month, so
- *   the calendar does not change height as it pages. On whenever there are
+ *   the calendar does not change height from month to month. On whenever there are
  *   decorations; off for a calendar that only draws dots, whose weeks then stay
  *   as they were and whose text and icons are not drawn.
  * @param rangePositionOf Where a day sits in a selected range. Days in the
@@ -492,6 +492,7 @@ fun CalendarMonth(
                             modifier = Modifier.weight(1f),
                             selected = isSelected(date),
                             enabled = selectable(date),
+                            calendarEnabled = enabled,
                             isToday = date == today,
                             decoration = decorationFor?.invoke(date),
                             lined = lined,
@@ -514,6 +515,10 @@ fun CalendarMonth(
                                 if (drag != null && drag.leaning == date) drag.cap.value else Offset.Zero
                             },
                             onSelectedChange = onSelectedChange,
+                            // Nothing to join across the grid's edges, or the
+                            // blanks either side of the month.
+                            roundStart = column == 0 || dayOfMonth == 1,
+                            roundEnd = column == Columns - 1 || dayOfMonth == daysInMonth,
                         )
                     }
                 }
@@ -529,7 +534,7 @@ fun CalendarMonth(
  * month that is disabled, with the days they head.
  */
 @Composable
-private fun WeekdayInitials(weekFormats: LocaleFormats, enabled: Boolean) {
+internal fun WeekdayInitials(weekFormats: LocaleFormats, enabled: Boolean) {
     // Normal weight, which `labelSmall` is not. It was reported that the
     // initials need to be smaller than the dates, and by *size* they already
     // were — 12sp against `bodyMedium`'s 15. What they were not is lighter:
@@ -607,11 +612,19 @@ internal const val TodayFlashAlpha: Float = 0.45f
 private const val CapRingAlpha: Float = 0.4f
 
 @Composable
-private fun DayCell(
+internal fun DayCell(
     date: LocalDate,
     modifier: Modifier,
     selected: Boolean,
+    /** Whether this day can be chosen. */
     enabled: Boolean,
+    /**
+     * Whether the calendar can be used at all. Apart from [enabled] since
+     * 0.5.7: a range across a weekend that cannot be chosen is still a range
+     * across it, and its band went grey for those two days, so a stay read as two
+     * stays. Only a disabled calendar greys its band.
+     */
+    calendarEnabled: Boolean,
     isToday: Boolean,
     decoration: DayDecoration?,
     /** The weeks have room for a decoration's line, whether this day has one or not. */
@@ -632,6 +645,30 @@ private fun DayCell(
      */
     capTravel: () -> Offset,
     onSelectedChange: (LocalDate) -> Unit,
+    /**
+     * Whether nothing is beside this day on its start side, or its end side, for
+     * a range's band to carry on into: the start or the end of its week, or of
+     * its month in a month's grid. The band is rounded there.
+     *
+     * It was square there, as in the middle of a week, so a range across two
+     * weeks was two bars cut off at the grid's edges, and the day before a
+     * month's first was a blank the band stopped square against. Reported for
+     * 0.5.7 with a range picker that *"looks like shit"*.
+     */
+    roundStart: Boolean = false,
+    roundEnd: Boolean = false,
+    /**
+     * Whether this day is in a month other than the one the calendar is about:
+     * a scrolling calendar's weeks either side of it. It is faded, as the event
+     * calendar's are quieter, except at the high-contrast tier, where a faded
+     * day would not reach its contrast and the event calendar's do not change.
+     */
+    quiet: Boolean = false,
+    /**
+     * Whether the range is being drawn under a finger: colours change at once,
+     * as the band is laid down, rather than fading in behind it.
+     */
+    instant: Boolean = false,
 ) {
     val tap = rememberTapFeedback()
     val colours = Theme.colours
@@ -651,10 +688,10 @@ private fun DayCell(
     // Whether the band carries on into the neighbouring cell. Layout-direction
     // aware by construction: `Start`/`End` are the range's ends, and `start`/`end`
     // padding resolves the same way the shape's `topStart`/`topEnd` do.
-    val continuesBefore = rangePosition == RangePosition.Middle ||
-        rangePosition == RangePosition.End
-    val continuesAfter = rangePosition == RangePosition.Middle ||
-        rangePosition == RangePosition.Start
+    val continuesBefore = (rangePosition == RangePosition.Middle ||
+        rangePosition == RangePosition.End) && !roundStart
+    val continuesAfter = (rangePosition == RangePosition.Middle ||
+        rangePosition == RangePosition.Start) && !roundEnd
 
     // Today's circle: its ring when it is not filled, and where its flash is drawn.
     val todayRing: Shape = Theme.shapes.pill
@@ -667,17 +704,15 @@ private fun DayCell(
     // square against: leaning down toward the next week, the corner on the band's
     // side hung below the row like a flag. Round on both sides it sits on the band
     // however it leans, and where it sits level the band fills its corners.
-    val shape: Shape = when (if (travelling) RangePosition.StartAndEnd else rangePosition) {
-        RangePosition.Middle -> RectangleShape
-        RangePosition.Start -> Theme.shapes.pill.copy(
-            topEnd = androidx.compose.foundation.shape.CornerSize(0),
-            bottomEnd = androidx.compose.foundation.shape.CornerSize(0),
-        )
-        RangePosition.End -> Theme.shapes.pill.copy(
-            topStart = androidx.compose.foundation.shape.CornerSize(0),
-            bottomStart = androidx.compose.foundation.shape.CornerSize(0),
-        )
-        else -> Theme.shapes.pill
+    //
+    // A side with nothing beside it to join is rounded too: see [roundStart].
+    val square = androidx.compose.foundation.shape.CornerSize(0)
+    val pill = Theme.shapes.pill
+    val shape: Shape = when {
+        continuesBefore && continuesAfter && !travelling -> RectangleShape
+        continuesAfter && !travelling -> pill.copy(topEnd = square, bottomEnd = square)
+        continuesBefore && !travelling -> pill.copy(topStart = square, bottomStart = square)
+        else -> pill
     }
 
     /**
@@ -707,7 +742,7 @@ private fun DayCell(
     // calendars in.
     val containerTarget = when {
         filled && !enabled -> colours.contentDisabled
-        inRange && !enabled -> colours.surfaceSunken
+        inRange && !calendarEnabled -> colours.surfaceSunken
         filled -> colours.primary
         inRange -> colours.accent.container
         // The day's own colour, under the selection: the selection is what
@@ -741,6 +776,7 @@ private fun DayCell(
     // handed back at the end of the drag is already the colour it should be.
     val container = when {
         dragging && rangePosition == RangePosition.Middle -> colours.accent.container.invisible()
+        instant -> containerTarget
         arriving && !dragging -> animatedContainer
         else -> containerTarget
     }
@@ -767,7 +803,7 @@ private fun DayCell(
     // Taken away with the fill it is drawn on. Easing the digit back to
     // `content` over a container that has already gone leaves white text on a
     // white ground for the length of the tween.
-    val label = if (arriving) animatedLabel else labelTarget
+    val label = if (arriving && !instant) animatedLabel else labelTarget
     /**
      * A cap arriving under a finger **travels**; a cap arriving under a tap lands.
      *
@@ -845,6 +881,10 @@ private fun DayCell(
     Box(
         modifier = modifier
             .fillMaxHeight()
+            // A day of another month than the one on show, with nothing chosen
+            // on it, is faded whole: a day with a colour of its own kept it at
+            // full strength, and a week of October read as November's.
+            .then(if (quiet && !filled && !inRange && !highContrast()) Modifier.graphicsLayer { alpha = QuietDayAlpha } else Modifier)
             // Inset on the outside of the range only.
             //
             // A flat 1dp all round put 2dp of gap between every pair of
@@ -878,7 +918,7 @@ private fun DayCell(
                         val travel = capTravel()
                         translationX = travel.x * cellSize.toPx()
                         translationY = travel.y * rowHeight.toPx()
-                    } else if (filled) {
+                    } else if (filled && !instant) {
                         scaleX = fillScale
                         scaleY = fillScale
                     }
@@ -1119,6 +1159,9 @@ private fun DayCell(
     }
 }
 
+/** How strongly a day of another month than the one on show is drawn. */
+private const val QuietDayAlpha = 0.5f
+
 /** The pieces of a day, as its layout tells them apart. */
 private enum class DayPart { Number, Line, Marker }
 
@@ -1177,4 +1220,4 @@ private fun Modifier.matchCellSize(): Modifier = fillMaxSize()
 internal val MaxRowHeight = 40.dp
 
 /** What a disabled month asks of each day. One instance, so it compares equal. */
-private val NoDateSelectable: (LocalDate) -> Boolean = { false }
+internal val NoDateSelectable: (LocalDate) -> Boolean = { false }

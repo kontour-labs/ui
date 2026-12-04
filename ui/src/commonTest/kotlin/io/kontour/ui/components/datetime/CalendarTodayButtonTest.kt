@@ -12,7 +12,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -72,7 +71,7 @@ class CalendarTodayButtonTest {
     @Test
     fun onTodaysOwnMonthItFlashesTheDayTwice() = runComposeUiTest {
         datePicker(showing = LocalDate(2026, 6, 1))
-        val day = onNodeWithText("12").fetchSemanticsNode().boundsInRoot
+        val day = dayNode(Today).fetchSemanticsNode().boundsInRoot
         // Inside the day's circle, below its number.
         val probe = Offset(day.center.x, day.center.y + day.height * 0.3f)
         fun shade(): Color = onRoot().captureToImage().toPixelMap()[probe.x.toInt(), probe.y.toInt()]
@@ -113,7 +112,7 @@ class CalendarTodayButtonTest {
             }
         }
         waitForIdle()
-        val day = onNodeWithText("12").fetchSemanticsNode().boundsInRoot
+        val day = dayNode(Today).fetchSemanticsNode().boundsInRoot
         val inside = Offset(day.center.x, day.center.y + day.height * 0.3f)
         val corner = Offset(day.left + day.width * 0.08f, day.top + day.height * 0.12f)
         fun shade(at: Offset): Color = onRoot().captureToImage().toPixelMap()[at.x.toInt(), at.y.toInt()]
