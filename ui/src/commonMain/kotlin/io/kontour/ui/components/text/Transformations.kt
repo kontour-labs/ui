@@ -5,7 +5,7 @@ import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.insert
-import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.maxLengthReject
 
 /**
  * Rejects anything that is not a digit.
@@ -68,9 +68,18 @@ internal fun admitsNumber(
     return body.all { it.isDigit() || (allowDecimal && isPoint(it)) } && body.count(::isPoint) <= 1
 }
 
-/** Caps the field at [max] characters. */
+/**
+ * Caps the field at [max] characters: an edit that would take it past them is
+ * refused whole, a paste included.
+ *
+ * Refused rather than cut short, as foundation's `maxLength` did before
+ * Compose 1.13 split it into `maxLengthReject` and `maxLengthTrim`: a pasted
+ * card number or code that does not fit is the wrong thing, and keeping its
+ * first characters would hide that. Moved to `maxLengthReject` 2026-12-04 for
+ * 0.5.7, with nothing changed for the reader.
+ */
 fun InputTransformation.Companion.limit(max: Int): InputTransformation =
-    InputTransformation.maxLength(max)
+    InputTransformation.maxLengthReject(max)
 
 /**
  * Displays digits grouped by a mask, without changing what is stored.

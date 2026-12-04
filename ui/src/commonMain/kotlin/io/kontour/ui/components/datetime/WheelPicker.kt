@@ -1,5 +1,6 @@
 package io.kontour.ui.components.datetime
 
+import io.kontour.ui.input.isWheelOrPan
 import androidx.compose.ui.unit.max
 import io.kontour.ui.theme.clipProxy
 import kotlinx.coroutines.flow.collectLatest
@@ -961,7 +962,8 @@ internal fun <T> WheelDrum(
                 awaitPointerEventScope {
                     while (true) {
                         val event = awaitPointerEvent()
-                        if (event.type == PointerEventType.Scroll) {
+                        // An iPad's trackpad pans rather than scrolls: see [isWheelOrPan].
+                        if (event.isWheelOrPan) {
                             event.changes.forEach { it.consume() }
                         }
                     }

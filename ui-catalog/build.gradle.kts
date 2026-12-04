@@ -43,7 +43,11 @@ kotlin {
 
     android {
         namespace = "io.kontour.ui.catalog"
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        compileSdk {
+            version = release(libs.versions.android.compileSdk.get().toInt()) {
+                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+            }
+        }
         minSdk = libs.versions.android.minSdk.get().toInt()
 
         compilerOptions {
@@ -88,8 +92,13 @@ kotlin {
 
         jvmTest.dependencies {
             implementation(libs.kotlin.test)
-            // Skiko, so the screenshot harness has a real canvas to render into.
-            implementation(compose.desktop.currentOs)
+            // Skia, so the screenshot harness has a real canvas to render into.
+            //
+            // No `compose.desktop.currentOs` since Compose 1.13: the desktop
+            // artifacts carry Skia for every OS themselves, so the UI already
+            // depended on is a real canvas to render into. currentOs also
+            // brought Material, which this library never wants.
+            implementation(libs.compose.ui)
             // For geometry tests that need to find a node the component owns
             // internally — a nav bar's destinations are not reachable with an
             // `onGloballyPositioned` from outside, but they are findable by label.

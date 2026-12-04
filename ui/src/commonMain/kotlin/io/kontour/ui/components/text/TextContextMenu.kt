@@ -243,7 +243,7 @@ internal fun Modifier.textContextMenu(
     if (open == null || !enabled) return this
 
     // Read when the press arrives rather than keyed: a filter written inline —
-    // `InputTransformation.maxLength(n)` in the call — is a new object every
+    // `InputTransformation.maxLengthReject(n)` in the call — is a new object every
     // composition, and restarting the handler for each would be for nothing.
     val currentFilter by rememberUpdatedState(filter)
     var coordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }

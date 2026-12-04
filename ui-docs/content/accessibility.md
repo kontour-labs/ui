@@ -399,28 +399,28 @@ where visual order and composition order disagree.
 ### In the browser
 
 The roles above reach Android's and iOS's accessibility trees as written. **In a
-browser, Compose 1.12 does not pass them on by itself**: its web layer maps a
-`Role` to its ARIA role and then overrides it with `button` on any node that can
-be clicked, and writes no `aria-selected` or `aria-checked`. Left to that, a
+browser, Compose 1.13 passes most of them on by itself**: a checkbox and a
+switch with `aria-checked` (`mixed` for one that is neither), and a tab with
+`aria-selected`. Compose 1.12 did not: its web layer overrode every clickable
+node's role with `button` and wrote no state, so a
 [`TabBar`](components/tab-bar.md)'s tabs, a
-[`SegmentedControl`](components/segmented-control.md)'s segments, a
-[`RadioGroup`](components/radio-group.md)'s options, a
-[`Select`](components/select.md)'s menu, a [`Checkbox`](components/checkbox.md),
-a [`Switch`](components/switch.md) and a
-[`SelectionRow`](components/selection-row.md) are all announced as buttons, with
-nothing to say which is chosen or on — *"toggleable rows show up as buttons in
-the browser's accessibility tree, and so do tabs"*.
+[`Checkbox`](components/checkbox.md), a [`Switch`](components/switch.md) and the
+rest were announced as buttons with nothing to say which was chosen or on —
+*"toggleable rows show up as buttons in the browser's accessibility tree, and
+so do tabs"*.
 
-**So in a browser the library puts them back.** Each of those controls says
-where it is and what it is, and whenever Compose writes an element of the tree,
-the role it should have — `tab`, `checkbox`, `switch`, `radio` — and its
-`aria-selected` or `aria-checked` are written over Compose's, mixed for a
-checkbox that is neither. It finds the element by its box, which Compose writes
-from the same bounds, so a control laid out exactly over another of the same
-size can be given the other's name; none of the library's are. A control of an
-app's own, on `toggleable` or `selectable`, does not get this. Compose 1.13 maps
-roles and states itself, and this goes once the library is on it; 1.12.1, the
-latest stable release, does not.
+**Where Compose still falls short, the library puts it right.** A radio — a
+[`RadioGroup`](components/radio-group.md)'s option, a
+[`SegmentedControl`](components/segmented-control.md)'s segment — is marked
+`aria-selected` by Compose 1.13, where ARIA has a radio say `aria-checked`,
+which is what a screen reader asks for; and a menu's checkbox or radio item, in
+a [`Select`](components/select.md)'s menu, has a role Compose cannot say at all.
+For those, whenever Compose writes an element of the tree, the right role and
+its `aria-checked` are written over Compose's. It finds the element by its box,
+which Compose writes from the same bounds, so a control laid out exactly over
+another of the same size can be given the other's name; none of the library's
+are. A control of an app's own, on `toggleable` or `selectable`, does not get
+this. Measured on the docs site 2026-12-04, for 0.5.7.
 
 **Names reach the browser too**: a label, a `contentDescription`, a field's name.
 

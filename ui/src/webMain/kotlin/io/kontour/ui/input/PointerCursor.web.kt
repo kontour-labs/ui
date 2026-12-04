@@ -1,10 +1,6 @@
-@file:OptIn(ExperimentalComposeUiApi::class)
-
 package io.kontour.ui.input
 
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.fromKeyword
 
 /**
  * The browser's own cursors, by their CSS keyword.
@@ -19,10 +15,12 @@ import androidx.compose.ui.input.pointer.fromKeyword
  * published klib rather than the source a note had been written from — the same
  * mistake, once removed, that the common file's post-mortem is about.
  *
- * `fromKeyword` is marked experimental, and the opt-in is taken here and nowhere
+ * `fromKeyword` was marked experimental, and the opt-in is taken here and nowhere
  * else. If a Compose upgrade renames it, this file stops compiling rather than
  * the web quietly losing its cursors, and the common fallback to the nearest of
- * the four shapes is still there to fall back to.
+ * the four shapes is still there to fall back to. Compose 1.13 did rename it, to
+ * `PointerIcon(keyword)`, which is stable and needs no opt-in, and this is where
+ * that was caught (2026-12-04, 0.5.7).
  */
 internal actual fun platformPointerIcon(cursor: Cursor): PointerIcon? = when (cursor) {
     Cursor.ResizeColumn -> ResizeColumnIcon
@@ -36,11 +34,11 @@ internal actual fun platformPointerIcon(cursor: Cursor): PointerIcon? = when (cu
 }
 
 // Made once rather than per call: `pointerCursor` runs in composition.
-private val ResizeColumnIcon by lazy { PointerIcon.fromKeyword("col-resize") }
-private val ResizeRowIcon by lazy { PointerIcon.fromKeyword("row-resize") }
-private val GrabIcon by lazy { PointerIcon.fromKeyword("grab") }
-private val GrabbingIcon by lazy { PointerIcon.fromKeyword("grabbing") }
-private val NotAllowedIcon by lazy { PointerIcon.fromKeyword("not-allowed") }
-private val ProgressIcon by lazy { PointerIcon.fromKeyword("progress") }
+private val ResizeColumnIcon by lazy { PointerIcon("col-resize") }
+private val ResizeRowIcon by lazy { PointerIcon("row-resize") }
+private val GrabIcon by lazy { PointerIcon("grab") }
+private val GrabbingIcon by lazy { PointerIcon("grabbing") }
+private val NotAllowedIcon by lazy { PointerIcon("not-allowed") }
+private val ProgressIcon by lazy { PointerIcon("progress") }
 
 internal actual val platformHasCursor: Boolean = true

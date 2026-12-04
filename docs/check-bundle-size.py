@@ -302,11 +302,32 @@ import sys
 # the theme, and `icon` has 1,078 to spare.
 #
 # `total` through `--update`'s rule by hand, over this figure.
+#
+# Raised 2026-12-04 for 0.5.7, for Compose Multiplatform 1.13.0 and Kotlin
+# 2.4.21, from a full distribution measured here, on a Mac, on the uncommitted
+# upgrade over 3680cf5f. `js` is 152,238, over its ceiling by 42,238: +45,380
+# gzip on 106,858. The rest stays inside and fell: `skiko` 3,035,594 (−289,084,
+# the smaller Skia the release notes give), `app` 4,076,928 (−174,661, with the
+# scrolling date pickers in it), `fonts` 352,932, `other` 4,753, and `total`
+# 7,622,445 (−418,365).
+#
+# Not source lines: `skiko.mjs`, Skiko's JavaScript glue, which webpack bundles
+# into `ui-docs.js`, went from 503,913 bytes to 652,933 with the new Skiko, as
+# its WebAssembly shrank. Read off the bundle's source map, by source file:
+# `skiko.mjs` 580,711 bytes of the minified 950,076, `@js-joda/core` 249,720
+# (there at 1.12.1 too), the app's own glue 115,000.
+#
+# The same build first came out 1,915,039 bytes over `other` too: Kotlin 2.4.20
+# adds a `SourceMapDevToolPlugin` that `devtool = false` does not turn off, and
+# `ui-docs.js.map` was shipped again. `webpack.config.d/no-source-maps.js`
+# takes it out as well; measured after that.
+#
+# `js` through `--update`'s rule by hand, over this figure.
 
 CEILINGS = {
     "skiko": 3_430_000,
     "app": 4_320_000,
-    "js": 110_000,
+    "js": 160_000,
     "fonts": 370_000,
     "other": 10_000,
     "total": 8_290_000,

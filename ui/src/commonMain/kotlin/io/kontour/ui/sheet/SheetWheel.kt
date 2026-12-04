@@ -35,10 +35,11 @@ import kotlinx.coroutines.launch
  *   first nothing else would ever show it. A notch up at the content's top
  *   does nothing: a wheel neither closes a sheet nor drops it.
  *
- * A trackpad on a Mac pans rather than scrolls — `PanStart`, `PanMove`,
- * `PanEnd`, with no press — and a pan reaches the connection as a finger's drag
- * does, so it is told as a wheel is, and its moves past the end open the sheet
- * as notches do. Found in the 0.5.0 review, 2026-10-21: listening for scroll
+ * A trackpad on Android, and on an iPad since Compose 1.13, pans rather than
+ * scrolls — `PanStart`, `PanMove`, `PanEnd`, with no press — and a pan reaches
+ * the connection as a finger's drag does, so it is told as a wheel is, and its
+ * moves past the end open the sheet as notches do. (A Mac's trackpad on the
+ * desktop scrolls; this paragraph said it panned until 0.5.7.) Found in the 0.5.0 review, 2026-10-21: listening for scroll
  * events alone, the fix above held for a mouse's wheel and not for the MacBook
  * trackpad the report came from, which still dragged the sheet.
  *

@@ -83,8 +83,8 @@ change.
 
 Keep all four on the same version. Each is published for Android (minSdk 29),
 iOS (`iosArm64`, `iosSimulatorArm64`), the desktop JVM, and the web as JS and
-Wasm, built with **Kotlin 2.4.10** against **Compose Multiplatform 1.12.1**,
-which is the floor: an app on 1.11 hits binary incompatibility.
+Wasm, built with **Kotlin 2.4.21** against **Compose Multiplatform 1.13.0**,
+which is the floor: an app on 1.12 hits binary incompatibility.
 
 ## The first screen
 

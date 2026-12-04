@@ -46,8 +46,13 @@ kotlin {
 
         jvmTest.dependencies {
             implementation(libs.kotlin.test)
-            // Skiko, so the render sweep has a real canvas to draw into.
-            implementation(compose.desktop.currentOs)
+            // Skia, so the render sweep has a real canvas to draw into.
+            //
+            // No `compose.desktop.currentOs` since Compose 1.13: the desktop
+            // artifacts carry Skia for every OS themselves, so the UI already
+            // depended on is a real canvas to render into. currentOs also
+            // brought Material, which this library never wants.
+            implementation(libs.compose.ui)
             implementation(libs.compose.uiTest)
         }
     }
@@ -383,6 +388,8 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask<*>>().con
 // input, that pass included, and the app's Wasm measures 3,654,576 bytes
 // gzipped, inside its ceiling in `docs/check-bundle-size.py`. Take this out
 // when the plugin's own Binaryen is 133 or newer.
+// Experimental since Kotlin 2.4.20, which asks for the opt-in.
+@OptIn(ExperimentalWasmDsl::class)
 plugins.withType<org.jetbrains.kotlin.gradle.targets.wasm.binaryen.BinaryenPlugin> {
     the<org.jetbrains.kotlin.gradle.targets.wasm.binaryen.BinaryenEnvSpec>().version.set("133")
 }

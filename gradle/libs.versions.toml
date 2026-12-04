@@ -1,15 +1,22 @@
 [versions]
 # Core build and tooling
 agp = "9.3.1"
-kotlin = "2.4.10"
+# 2.4.20 at least, which Compose Multiplatform 1.13 asks of a web build; the
+# newest patch of that line, as Kotlin's compatibility table pairs it with this
+# AGP and Gradle. Raised 2026-12-04 for 0.5.7.
+kotlin = "2.4.21"
 # 1.12 at least: `ImageComposeScene.calculateContentSize()`, which the screenshot
 # harness this library's tests are built on uses, lands there. See the README for
 # what that means for a consumer.
-composeMultiplatform = "1.12.1"
+composeMultiplatform = "1.13.0"
 dokka = "2.1.0"
 
 # Android
 android-compileSdk = "37"
+# 37.1, the minor release Compose 1.13's Android artifacts are compiled against
+# and ask an app to compile against too. Read by the `compileSdk { release() }`
+# block in each Android build file. Added 2026-12-04 for 0.5.7.
+android-compileSdkMinor = "1"
 android-minSdk = "29"
 android-targetSdk = "37"
 androidx-activity = "1.13.0"
@@ -22,7 +29,8 @@ tabler-icons = "3.52.0"
 
 # Navigation 3 — `:ui-nav3` only. The scene API is JetBrains' multiplatform
 # build of it; `NavEntry` and the rest of the runtime come from Google's.
-navigation3 = "1.1.1"
+# 1.2.0 is the build Compose Multiplatform 1.13 is made against.
+navigation3 = "1.2.0"
 
 # The back pipeline every platform shares — the Android back gesture, iOS's
 # edge pan, Escape on the desktop and the web. Compose UI brings it already, but

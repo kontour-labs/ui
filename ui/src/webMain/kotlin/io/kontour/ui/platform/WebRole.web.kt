@@ -15,7 +15,19 @@ import androidx.compose.ui.state.ToggleableState
 import kotlin.js.ExperimentalWasmJsInterop
 
 internal actual fun Modifier.webRole(role: WebRole, state: ToggleableState): Modifier =
-    this then WebRoleElement(role, state)
+    if (role in NativeSince113) this else this then WebRoleElement(role, state)
+
+/**
+ * The roles Compose puts in the browser's accessibility tree itself since 1.13,
+ * with their state: a checkbox and a switch with `aria-checked`, `mixed` for a
+ * tristate box half on, and a tab with `aria-selected`. Read off the docs site's
+ * tree with this left out, 2026-12-04 for 0.5.7.
+ *
+ * Not a radio, which Compose 1.13 marks `aria-selected`, where ARIA has a radio
+ * say `aria-checked` and a screen reader asks for that; nor a menu's checkbox or
+ * radio item, whose roles Compose has no way to say.
+ */
+private val NativeSince113 = setOf(WebRole.Checkbox, WebRole.Switch, WebRole.Tab)
 
 private data class WebRoleElement(val role: WebRole, val state: ToggleableState) : ModifierNodeElement<WebRoleNode>() {
     override fun create() = WebRoleNode(role, state)

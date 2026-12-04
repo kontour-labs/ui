@@ -132,8 +132,12 @@ internal fun ScrimLayer(
                             // A panel with nothing left to scroll consumes
                             // nothing, so an overlay whose content fits still
                             // dismisses exactly as it always did.
+                            //
+                            // A trackpad's pan moving, as an iPad's trackpad
+                            // sends since Compose 1.13, as a scroll: not its
+                            // start, which no panel's scroller consumes.
                             if (
-                                event.type == PointerEventType.Scroll &&
+                                (event.type == PointerEventType.Scroll || event.type == PointerEventType.PanMove) &&
                                 event.changes.none { it.isConsumed }
                             ) {
                                 onScrollRequest()

@@ -1946,12 +1946,15 @@ fun Modifier.topBarCollapse(state: TopBarCollapseState): Modifier =
                         // The main pass reaches this after the content's own
                         // scrollables, so a notch they took is already consumed.
                         val event = awaitPointerEvent()
-                        if (event.type != PointerEventType.Scroll) continue
+                        // A trackpad's pan as a scroll in pixels, as an iPad's
+                        // trackpad sends since Compose 1.13.
+                        val panned = event.type == PointerEventType.PanMove
+                        if (event.type != PointerEventType.Scroll && !panned) continue
                         val change = event.changes.firstOrNull() ?: continue
                         if (change.isConsumed) continue
-                        val delta = change.scrollDelta
+                        val delta = if (panned) change.panOffset else change.scrollDelta
                         if (delta.y == 0f || abs(delta.y) < abs(delta.x)) continue
-                        val by = sideScrollDistance(delta.y, WheelStep.toPx(), 1.dp.toPx(), platformScrollDeltaInPixels)
+                        val by = sideScrollDistance(delta.y, WheelStep.toPx(), 1.dp.toPx(), panned || platformScrollDeltaInPixels)
                         if (state.nudgeForWheel(by, this@coroutineScope)) change.consume()
                     }
                 }

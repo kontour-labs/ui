@@ -1,5 +1,6 @@
 package io.kontour.ui.overlay
 
+import io.kontour.ui.input.isWheelOrPan
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.OverscrollEffect
 import androidx.compose.foundation.gestures.FlingBehavior
@@ -76,7 +77,8 @@ internal fun Modifier.keepsItsScroll(
                 awaitPointerEventScope {
                     while (true) {
                         val event = awaitPointerEvent()
-                        if (event.type == PointerEventType.Scroll) event.changes.forEach { it.consume() }
+                        // A trackpad's pan too: see [isWheelOrPan].
+                        if (event.isWheelOrPan) event.changes.forEach { it.consume() }
                     }
                 }
             }
