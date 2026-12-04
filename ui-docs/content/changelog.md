@@ -95,6 +95,8 @@ has what to check.
   itself, which `transformGesture` hears, and a trackpad's two-finger scroll
   as a pan, which every handler that heard only a wheel now hears too. See
   [Migrating](migrating.md#056-to-057).
+- **The icons are Tabler 3.54.0**, from 3.52.0: `io.kontour:tabler-icons-outline`
+  and `-filled`, which the library's own icons are drawn from.
 - **In a browser, checkboxes, switches and tabs are left to Compose**, which
   since 1.13 gives the accessibility tree their roles and states itself. The
   library still writes a radio's `aria-checked`, which Compose 1.13 gives as
