@@ -72,7 +72,9 @@ fun <T : Any> rememberListDetailSceneStrategy(
  *
  * @param detailPlaceholder What stands in the detail pane when the list is on
  *   top of the stack and there is room for two — "Pick a stop" rather than an
- *   empty half of the window. Nothing, when null.
+ *   empty half of the window. Nothing, when null. Its `pageBack()` goes back
+ *   from the list, and the list's own is null, so a top bar with a back button
+ *   goes here: `TopBar(onBack = pageBack()) { +"Stops" }`.
  */
 fun listPane(detailPlaceholder: (@Composable () -> Unit)? = null): Map<String, Any> =
     mapOf(ListPaneKey to ListPaneRole(detailPlaceholder))
@@ -186,8 +188,13 @@ internal class ListDetailScene<T : Any>(
         // would not animate it. The scene answers first while it has a detail.
         val back = rememberSceneBack(enabled = detail != null, onBack = onBack)
         // `pageBack()`: back from the detail pops it, through the handler above.
-        // The list has nowhere to go while a detail is beside it — back takes
-        // the detail — and the page's own back otherwise.
+        // **The list never has one on two panes**, whether a detail or the
+        // placeholder is beside it: the trailing pane is where the top bar with
+        // a back button goes, so the back from the list — the page's own —
+        // is the placeholder's. Until 0.5.8 the list kept the page's back
+        // while the placeholder showed, and an app that put its bar on the
+        // placeholder had no back to give it. One pane is Navigation 3's own
+        // and never builds this scene, so a phone is as it was.
         val page = LocalPageBack.current
         val toList = rememberPageBack(enabled = detail != null, fallback = onBack)
         ListDetailPaneScaffold(
@@ -196,12 +203,14 @@ internal class ListDetailScene<T : Any>(
             focus = if (detail == null) PaneFocus.List else PaneFocus.Detail,
             onBack = onBack,
             list = {
-                CompositionLocalProvider(LocalPageBack provides if (detail != null) null else page) { list.Content() }
+                CompositionLocalProvider(LocalPageBack provides null) { list.Content() }
             },
             detail = {
                 Box(Modifier.fillMaxSize().paneBackMotion(back)) {
-                    CompositionLocalProvider(LocalPageBack provides toList) {
-                        detail?.Content() ?: placeholder?.invoke()
+                    if (detail != null) {
+                        CompositionLocalProvider(LocalPageBack provides toList) { detail.Content() }
+                    } else {
+                        CompositionLocalProvider(LocalPageBack provides page) { placeholder?.invoke() }
                     }
                 }
             },

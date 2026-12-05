@@ -48,6 +48,12 @@ On `main`, and in the next release.
   Android's back under another name, which nobody expects of it on a desktop.
   Back is the bar's back button, the keys and mouse button above, and the
   browser's. [Migrating](migrating.md#057-to-058) has what to check.
+- **A list beside its detail pane never has a `pageBack()`.** On two panes,
+  `rememberListDetailSceneStrategy`'s list reads null whether a detail or the
+  placeholder is beside it, and the placeholder now reads the back from the
+  list, so an app can give it a top bar with a back button. Until now the list
+  had the back while the placeholder showed, and the placeholder had none. On
+  one pane nothing changes.
 
 ---
 

@@ -38,6 +38,20 @@ TopBar { +"Stop 2104" }
 TopBar(onBack = pageBack()) { +"Stop 2104" }
 ```
 
+- **A list on two panes has no `pageBack()`.** Beside its placeholder, a list
+  that is not the root of the stack used to read the page's back, and a back
+  button in its own bar showed. It reads null now, and the placeholder reads
+  that back instead. Move the button to the placeholder's bar.
+
+```kotlin
+// 0.5.7: the list's own bar had the back while nothing was picked.
+entry<Stops>(metadata = listPane { Text("Pick a stop") }) {
+    Column { TopBar(onBack = pageBack()) { +"Stops" }; StopList() }
+}
+// 0.5.8: the pane beside the list has it, the placeholder as well as a detail.
+entry<Stops>(metadata = listPane { TopBar(onBack = pageBack()) { +"Stops" } }) { StopList() }
+```
+
 - **A key handler of your own for Escape still comes first.** A component
   that handles Escape while it has focus, as a menu, a select and a drag do,
   keeps it; the host sees only an Escape nothing inside took.

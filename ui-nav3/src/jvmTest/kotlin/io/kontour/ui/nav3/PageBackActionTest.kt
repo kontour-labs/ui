@@ -87,7 +87,7 @@ class PageBackActionTest {
                         ),
                         sceneDecoratorStrategies = listOf(rememberPageTransitionStrategy()),
                         entryProvider = entryProvider {
-                            entry<Stops>(metadata = listPane()) { Page("stops") }
+                            entry<Stops>(metadata = listPane(detailPlaceholder = { Page("placeholder") })) { Page("stops") }
                             entry<Stop> { stopContent() }
                             entry<Detail>(metadata = detailPane()) { Page(it.name) }
                         },
@@ -187,15 +187,46 @@ class PageBackActionTest {
         assertNull(backOf("stops"), "the list, at the root, offered a back")
     }
 
-    /** The control: a list with pages behind it keeps their back while it is alone. */
+    /**
+     * A list with a page behind it, alone on two panes with its placeholder
+     * beside it: the placeholder has the back, and the list does not. The
+     * trailing pane is where the bar with a back button goes, beside a detail
+     * or beside nothing. Until 0.5.8 the list kept the page's back here, and
+     * the placeholder had none to give its bar.
+     */
     @Test
-    fun aListWithPagesBehindItKeepsTheirBack() = runDesktopComposeUiTest(width = 1000, height = 700) {
+    fun thePlaceholderHasTheListsBackAndTheListHasNone() = runDesktopComposeUiTest(width = 1000, height = 700) {
         val back = Back()
         val backStack = mutableStateListOf<Any>(Stop, Stops)
         setContent { Display(back, backStack, twoPane = true) }
         waitForIdle()
 
-        press(assertNotNull(backOf("stops"), "a list with a page behind it had no back"))
+        assertNull(backOf("stops"), "the list offered a back with the placeholder beside it")
+        press(assertNotNull(backOf("placeholder"), "the placeholder had no back, with a page behind the list"))
+        assertEquals(listOf<Any>(Stop), backStack.toList())
+    }
+
+    /** At the root, there is nowhere to go back to: neither pane offers it. */
+    @Test
+    fun atTheRootNeitherPaneHasABack() = runDesktopComposeUiTest(width = 1000, height = 700) {
+        val back = Back()
+        val backStack = mutableStateListOf<Any>(Stops)
+        setContent { Display(back, backStack, twoPane = true) }
+        waitForIdle()
+
+        assertNull(backOf("stops"))
+        assertNull(backOf("placeholder"), "the placeholder offered a back at the root")
+    }
+
+    /** On a phone the list is a page of its own again, and keeps the back of the page behind it. */
+    @Test
+    fun onOnePaneTheListKeepsItsBack() = runDesktopComposeUiTest(width = 400, height = 800) {
+        val back = Back()
+        val backStack = mutableStateListOf<Any>(Stop, Stops)
+        setContent { Display(back, backStack, twoPane = false) }
+        waitForIdle()
+
+        press(assertNotNull(backOf("stops"), "on one pane the list lost its back"))
         assertEquals(listOf<Any>(Stop), backStack.toList())
     }
 }
