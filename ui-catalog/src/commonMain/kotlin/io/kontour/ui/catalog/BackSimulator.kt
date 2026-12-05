@@ -32,7 +32,7 @@ import kotlinx.coroutines.launch
 
 /**
  * A back gesture played by hand, into the same dispatcher a real one arrives
- * at — for the desktop and the web, which have Escape and nothing to drag.
+ * at — for the desktop and the web, which have keys and nothing to drag.
  *
  * A `NavigationEventInput` like the platform's own, so what it drives is
  * exactly what the Android gesture or iOS's edge pan would: the same handler
@@ -118,7 +118,7 @@ internal fun BackSimulator(input: ScrubberInput, modifier: Modifier = Modifier) 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
         Text(
             if (input.armed || input.inProgress) {
-                "Back reaches something in the frame. Escape is back on a keyboard."
+                "Back reaches something in the frame. On a keyboard it is ⌘[ or Alt+←."
             } else {
                 "Nothing in the frame answers back now: it would go past it, to the gallery."
             },

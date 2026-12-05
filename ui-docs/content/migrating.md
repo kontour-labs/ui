@@ -15,6 +15,35 @@ from the version the app is on.
 
 ---
 
+## 0.5.7 to 0.5.8
+
+Nothing to change in a call. The rest behaves differently, under **Check**.
+
+### Check
+
+- **Escape no longer goes back.** On the desktop, the web and an iPad with a
+  keyboard, Escape closes the topmost overlay that may be dismissed and nothing
+  else: with nothing open it no longer pops a `NavDisplay`'s page or closes a
+  pane's detail, and a sheet with a stack of pages in it closes whole. Back is
+  ⌘[ on a Mac, Alt+← on Windows and Linux, a mouse's back button, and a
+  visible back button. A screen that a desktop user left with Escape needs a
+  back button in its `TopBar` (`onBack`), which a phone needed anyway. A test
+  that went back by pressing Escape sends the back shortcut or completes a
+  back on the window's dispatcher instead.
+
+```kotlin
+// 0.5.7: Escape popped the page, so this screen had no button.
+TopBar { +"Stop 2104" }
+// 0.5.8: Escape only dismisses, so the way back is a button, as on a phone.
+TopBar(onBack = pageBack()) { +"Stop 2104" }
+```
+
+- **A key handler of your own for Escape still comes first.** A component
+  that handles Escape while it has focus, as a menu, a select and a drag do,
+  keeps it; the host sees only an Escape nothing inside took.
+
+---
+
 ## 0.5.6 to 0.5.7
 
 **Compose Multiplatform 1.13 and Kotlin 2.4.21.** 0.5.7 is built against

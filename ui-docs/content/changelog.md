@@ -25,7 +25,29 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 ## Unreleased
 
-On `main`, and in the next release. Nothing yet.
+On `main`, and in the next release.
+
+### Added
+
+- **Back from the keyboard and the mouse on the desktop.** ⌘[ on a Mac and
+  Alt+← on Windows and Linux go back, as they do in Finder, Explorer and a
+  browser, and so does a mouse's back button, wherever it is pressed. ⌘[ goes
+  back on an iPad with a keyboard too. Each goes back in the same order as
+  Android's back gesture: the topmost overlay, a stack inside it, a pane, then
+  the page. A text field that uses a key itself (Alt+← moves by a word on a Mac)
+  keeps it. On the web the browser already does this through its history.
+
+### Changed
+
+- **Escape dismisses; it no longer goes back.** On the desktop, the web and
+  an iPad with a keyboard, Escape closes the topmost dialog, sheet or side
+  sheet that may be dismissed and does nothing else. With nothing open it no
+  longer pops the page or closes the detail of a `ListDetailPaneScaffold`, and
+  a sheet with a stack of pages in it closes whole rather than going back a
+  page. A dialog that has to be answered still stops it. Until now Escape was
+  Android's back under another name, which nobody expects of it on a desktop.
+  Back is the bar's back button, the keys and mouse button above, and the
+  browser's. [Migrating](migrating.md#057-to-058) has what to check.
 
 ---
 

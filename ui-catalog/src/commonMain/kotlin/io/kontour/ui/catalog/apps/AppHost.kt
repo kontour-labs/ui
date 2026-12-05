@@ -82,8 +82,9 @@ private const val AppOpenScale = 0.96f
  * inside the app is composed, so every handler the app registers — a page
  * stack, a pane, a sheet — answers before it while it has somewhere to go back
  * to, and only at the root does back reach it. That is what back does at the
- * root of a real app, too: it leaves it. Escape, and the leading-edge swipe
- * where the host has taken back over from the platform, arrive the same way.
+ * root of a real app, too: it leaves it. ⌘[ or Alt+←, a mouse's back button,
+ * and the leading-edge swipe where the host has taken back over from the
+ * platform, arrive the same way. Escape does not: it only dismisses.
  */
 @Composable
 internal fun AppHost(app: MiniApp, onLeave: () -> Unit) {

@@ -123,7 +123,7 @@ object PaneScaffoldDefaults {
  * and the last one's scroll position is not the new one's.
  *
  * @param onBack Called when back reaches the detail on one pane — the system
- *   back gesture, the edge swipe on iOS, Escape on the desktop — and should
+ *   back gesture, the edge swipe on iOS, ⌘[ or Alt+← on the desktop — and should
  *   clear the selection. The pane follows a gesture while it is under way, in
  *   the feel [io.kontour.ui.motion.LocalBackStyle] gives it, and finishes from
  *   wherever the hand let go. Not called on two panes, where there is nothing

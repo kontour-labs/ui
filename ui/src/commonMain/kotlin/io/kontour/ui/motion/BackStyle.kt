@@ -42,8 +42,8 @@ enum class BackStyle {
  * [BackStyle.Predictive] on Android, the desktop and the web, and
  * [BackStyle.Swipe] on iOS.
  *
- * The desktop and the web have no back gesture — Escape and the browser's button
- * complete at once — so there only a push or a pop is ever seen, and
+ * The desktop and the web have no back gesture — ⌘[ or Alt+←, a mouse's back
+ * button and the browser's complete at once — so there only a push or a pop is ever seen, and
  * `Predictive`'s is the shared axis every page in the library already moves on.
  */
 val LocalBackStyle: ProvidableCompositionLocal<BackStyle> = compositionLocalOf { platformBackStyle }

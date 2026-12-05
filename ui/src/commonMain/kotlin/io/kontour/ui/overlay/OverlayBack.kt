@@ -2,6 +2,7 @@ package io.kontour.ui.overlay
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
@@ -13,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
@@ -23,6 +25,7 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import io.kontour.ui.motion.endGesturesCutOffBy
 import io.kontour.ui.platform.libraryRelaysSystemBack
 import io.kontour.ui.platform.libraryTracksBackSwipe
+import io.kontour.ui.platform.platformBackIsEscapeKey
 
 /**
  * Where a back gesture aimed at one overlay has got to.
@@ -303,19 +306,29 @@ internal fun rememberOwnBackDispatcher(): NavigationEventDispatcherOwner {
 }
 
 /**
- * Escape as back, for a host that has taken back over from the platform, which
- * no longer hears it. Only when something would answer, so an Escape nothing
- * wants still reaches whatever is outside.
+ * A key that goes back, or dismisses, through the tree it is added to — only
+ * when something there would answer, so a key nothing wants still reaches
+ * whatever is outside.
+ *
+ * Two of them at the outermost host: one on the back tree, for ⌘[, Alt+← and a
+ * mouse's back button, and one on the escape tree, for Escape. See
+ * [LocalEscapeDispatcherOwner].
  */
 internal class KeyBackInput : NavigationEventInput() {
-    private var armed = false
+    var armed = false
+        private set
+
+    /** Told whenever [armed] changes. */
+    var onArmedChanged: ((Boolean) -> Unit)? = null
 
     override fun onHasEnabledHandlersChanged(hasEnabledHandlers: Boolean) {
         armed = hasEnabledHandlers
+        onArmedChanged?.invoke(hasEnabledHandlers)
     }
 
     override fun onRemoved() {
         armed = false
+        onArmedChanged?.invoke(false)
     }
 
     /** Goes back, if anything would; says whether it did. */
@@ -323,5 +336,117 @@ internal class KeyBackInput : NavigationEventInput() {
         if (!armed) return false
         dispatchOnBackCompleted()
         return true
+    }
+}
+
+/**
+ * Where Escape goes: a tree beside the back tree that holds the overlays'
+ * handlers and nothing else, or null outside every [OverlayHost].
+ *
+ * **Escape dismisses; it does not navigate.** It closes the topmost overlay
+ * that takes back — a dialog, a sheet, a side sheet — and never pops a page,
+ * closes a pane or goes back in a stack inside a sheet: a sheet with a stack
+ * in it is closed whole, as Escape cancels a sheet on a Mac. Until 0.5.8 it
+ * went down the whole back tree, as Android's back does, and with nothing open
+ * it popped the page — reported as *"having it act in the same way as
+ * android's back all the time is unintuitive"*. Back itself is the bar's
+ * button, ⌘[ or Alt+←, a mouse's back button and the browser's.
+ *
+ * The tree mirrors the back tree's shape, dispatcher for dispatcher: each host
+ * hangs its page and each of its entries under the one above, enabled as their
+ * back dispatchers are, so an Escape reaches the entry back would reach, and a
+ * host nested inside an entry answers before the entry, while it has something
+ * open. 2026-12-05 for 0.5.8.
+ */
+internal val LocalEscapeDispatcherOwner = compositionLocalOf<NavigationEventDispatcherOwner?> { null }
+
+/** The info every overlay's Escape handler reports. */
+private object OverlayEscapeInfo : NavigationEventInfo()
+
+/**
+ * One entry's Escape: [onEscape], which dismisses the entry if it may be
+ * dismissed and otherwise does nothing — an Escape still stops at a dialog
+ * that has to be answered, rather than going on to whatever is beneath it.
+ */
+internal class EscapeHandler(
+    private val onEscape: () -> Unit,
+) : NavigationEventHandler<NavigationEventInfo>(OverlayEscapeInfo, true) {
+    override fun onBackCompleted() = onEscape()
+}
+
+/**
+ * The platform's back, handed into the host's own tree as it comes, except an
+ * Escape, which goes to the overlays alone.
+ *
+ * For the desktop and the web, where Compose turns an Escape that nothing took
+ * into the platform's back. A focused Escape is the host's already, by its key
+ * handler; this is the one that arrives with nothing focused — after a tap on
+ * the page's ground, or in a dialog with nothing in it to focus — which Compose
+ * never shows the tree. Everything else is passed on unchanged and at once, a
+ * gesture's every event included, so back behaves as it did when the tree hung
+ * off the platform's dispatcher directly.
+ */
+private class PlatformBackRelay(
+    private val into: DirectNavigationEventInput,
+    private val escape: KeyBackInput,
+) : NavigationEventHandler<NavigationEventInfo>(PlatformRelayInfo, false) {
+    override fun onBackStarted(event: NavigationEvent) = into.backStarted(event)
+
+    override fun onBackProgressed(event: NavigationEvent) = into.backProgressed(event)
+
+    override fun onBackCancelled() = into.backCancelled()
+
+    override fun onBackCompleted() {
+        if (platformBackIsEscapeKey()) escape.press() else into.backCompleted()
+    }
+
+    private object PlatformRelayInfo : NavigationEventInfo()
+}
+
+/**
+ * Relays [platform]'s back into [into], and its Escape into [escape], for as
+ * long as this is composed: see [PlatformBackRelay]. Enabled while either tree
+ * has something that would answer, so with nothing to go back to or dismiss
+ * the platform keeps its back.
+ */
+@Composable
+internal fun RelayPlatformBack(
+    platform: NavigationEventDispatcher,
+    into: NavigationEventDispatcher,
+    escape: KeyBackInput,
+    back: KeyBackInput,
+) {
+    val input = remember(into) { DirectNavigationEventInput() }
+    val relay = remember(input, escape) { PlatformBackRelay(input, escape) }
+    DisposableEffect(into, input) {
+        into.addInput(input)
+        onDispose { into.removeInput(input) }
+    }
+    // The relay is what the platform's dispatcher sees, so it reports what
+    // the tree behind it would reach — the overlay, the pane, the stack — as
+    // the tree did when it hung off the platform's dispatcher directly. The
+    // gallery's Back page reads it, and so would anything above the host.
+    LaunchedEffect(into, relay) {
+        into.history.collect { history ->
+            val merged = history.mergedHistory
+            val at = history.currentIndex
+            relay.setInfo(
+                merged.getOrNull(at) ?: relay.currentInfo,
+                merged.take(at.coerceAtLeast(0)),
+                if (at >= 0) merged.drop(at + 1) else emptyList(),
+            )
+        }
+    }
+    DisposableEffect(platform, relay, back, escape) {
+        val arm = { _: Boolean -> relay.isBackEnabled = back.armed || escape.armed }
+        back.onArmedChanged = arm
+        escape.onArmedChanged = arm
+        arm(false)
+        platform.addHandler(relay)
+        onDispose {
+            back.onArmedChanged = null
+            escape.onArmedChanged = null
+            relay.remove()
+        }
     }
 }

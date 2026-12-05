@@ -45,6 +45,8 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.isBackPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.SubcomposeLayout
@@ -65,6 +67,9 @@ import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import io.kontour.ui.platform.WarnIfWindowPansForKeyboard
+import io.kontour.ui.platform.isBackShortcut
+import io.kontour.ui.platform.mouseBackButtonGoesBack
+import io.kontour.ui.platform.platformBackIncludesEscape
 import io.kontour.ui.components.text.TextContextMenuHost
 import io.kontour.ui.foundation.ScrimLayer
 import io.kontour.ui.input.clearFocusOnTap
@@ -558,6 +563,8 @@ private fun EntryHost(
     takesBack: Boolean,
     /** Told which entry the focus is in, so a modal is not taken out of its own. */
     opened: OpenedModals,
+    /** The host's Escape dispatcher, which this entry's hangs under. See [LocalEscapeDispatcherOwner]. */
+    escapeParent: NavigationEventDispatcherOwner?,
 ) {
     val motion = Theme.motion
     val leaving = state.isLeaving(entry.key)
@@ -600,6 +607,15 @@ private fun EntryHost(
         onCommit = { state.dismissForBack(entry) },
     )
     RegisterBackHandler(backOwner, backHandler)
+
+    // Escape, for this entry alone, beside its back: it dismisses the entry if
+    // it may be dismissed and stops here if not, and reaches nothing inside it
+    // but another host's overlays — not a stack, so a sheet with pages in it
+    // closes whole. See [LocalEscapeDispatcherOwner].
+    val escapeOwner = rememberChildBackDispatcher(enabled = takesBack && !going, parent = escapeParent)
+    val latestEntry by rememberUpdatedState(entry)
+    val escapeHandler = remember { EscapeHandler { state.dismissForBack(latestEntry) } }
+    RegisterBackHandler(escapeOwner, escapeHandler)
 
     // A gesture runs the entry's own appearance backwards — the scale and fade
     // it arrived with, or its slide — so it leaves by the animation it already
@@ -791,7 +807,7 @@ private fun EntryHost(
             LocalOverlayBack provides back,
             LocalOverlayLayer provides index + 1,
         ) {
-            ComposedOnMeasure(entry.content, backOwner)
+            ComposedOnMeasure(entry.content, backOwner, escapeOwner)
         }
     }
 }
@@ -854,20 +870,27 @@ private fun EntryHost(
  * the subcomposition, and are as they were. `OverlayHostIntrinsicsTest`.
  */
 @Composable
-private fun ComposedOnMeasure(content: @Composable () -> Unit, backOwner: NavigationEventDispatcherOwner?) {
+private fun ComposedOnMeasure(
+    content: @Composable () -> Unit,
+    backOwner: NavigationEventDispatcherOwner?,
+    escapeOwner: NavigationEventDispatcherOwner?,
+) {
     // Read in the subcomposition, so a new entry under the same key, or a new
     // dispatcher, recomposes it in the same frame, as the host would have.
     val latestContent = rememberUpdatedState(content)
     val latestBack = rememberUpdatedState(backOwner)
+    val latestEscape = rememberUpdatedState(escapeOwner)
     // One lambda for the life of the entry: `subcompose` composes again
     // whenever it is handed a different one.
     val composed: @Composable () -> Unit = remember {
         @Composable {
             val back = latestBack.value
-            if (back != null) {
-                CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides back) { latestContent.value() }
-            } else {
-                latestContent.value()
+            CompositionLocalProvider(LocalEscapeDispatcherOwner provides latestEscape.value) {
+                if (back != null) {
+                    CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides back) { latestContent.value() }
+                } else {
+                    latestContent.value()
+                }
             }
         }
     }
@@ -1179,18 +1202,45 @@ fun OverlayHost(
     // rather than under the platform's, and tracks the swipe itself: see
     // `libraryTracksBackSwipe`. On Android it builds one too, and relays the
     // system's gesture into it, so a released gesture finishes at the finger's
-    // speed: see `SystemBackRelay`. Elsewhere the tree hangs off the
-    // platform's, as Escape and the browser's back arrive there.
+    // speed: see `SystemBackRelay`. On the desktop and the web it builds one
+    // as well, and passes the platform's back into it unchanged, except for an
+    // Escape, which Compose makes a back there and which goes to the overlays
+    // alone: see `RelayPlatformBack`. A host inside another hangs its tree off
+    // the outer one's.
+    //
+    // **Escape has a tree of its own**, the same shape, holding only the
+    // overlays: it dismisses, and never navigates. See
+    // [LocalEscapeDispatcherOwner].
     val platformBack = LocalNavigationEventDispatcherOwner.current
+    val outerEscape = LocalEscapeDispatcherOwner.current
+    val outermost = outerEscape == null
     val tracksSwipe = LocalTakesBackSwipe.current
     val relays = LocalRelaysSystemBack.current && !tracksSwipe && platformBack != null
-    val ownBack = if (tracksSwipe || relays) rememberOwnBackDispatcher() else null
+    val relaysPlatform = outermost && platformBackIncludesEscape && !tracksSwipe && !relays
+    val ownBack = if (tracksSwipe || relays || relaysPlatform) rememberOwnBackDispatcher() else null
     val backRoot = ownBack ?: platformBack
     if (relays && ownBack != null) {
         RelaySystemBack(platform = platformBack.navigationEventDispatcher, into = ownBack.navigationEventDispatcher)
     }
+    val ownEscape = if (outermost) rememberOwnBackDispatcher() else null
+    val escapeRoot = outerEscape ?: ownEscape
+    // The keys that reach the trees from the outermost host: Escape into the
+    // overlays' tree, and ⌘[, Alt+← and a mouse's back button into the back
+    // tree, where it is the host's own. Each only while something there would
+    // answer.
+    val escapeKeys = if (ownEscape != null) rememberKeyInput(ownEscape) else null
+    val backKeys = if (outermost && ownBack != null) rememberKeyInput(ownBack) else null
+    if (relaysPlatform && platformBack != null && ownBack != null && escapeKeys != null && backKeys != null) {
+        RelayPlatformBack(
+            platform = platformBack.navigationEventDispatcher,
+            into = ownBack.navigationEventDispatcher,
+            escape = escapeKeys,
+            back = backKeys,
+        )
+    }
     val backTarget = state.backTarget
     val pageBack = rememberChildBackDispatcher(enabled = backTarget == null, parent = backRoot)
+    val pageEscape = rememberChildBackDispatcher(enabled = backTarget == null, parent = escapeRoot)
 
     // What is being dragged in here, drawn over everything — the overlays as
     // well, so a card can be carried out of a sheet. The page behind a dimmed
@@ -1208,6 +1258,7 @@ fun OverlayHost(
         LocalDragHost provides drags,
         LocalTakesBackSwipe provides false,
         LocalRelaysSystemBack provides false,
+        LocalEscapeDispatcherOwner provides pageEscape,
         *(if (ownBack != null) arrayOf(LocalNavigationEventDispatcherOwner provides ownBack) else emptyArray()),
     ) {
         val direction = LocalLayoutDirection.current
@@ -1225,7 +1276,8 @@ fun OverlayHost(
                 // to a swipe row that lets go at one of those too.
                 .reportsPresses()
                 .reportsScrolls()
-                .then(if (ownBack != null && tracksSwipe) Modifier.edgeSwipeBack(ownBack.navigationEventDispatcher) else Modifier),
+                .then(if (ownBack != null && tracksSwipe) Modifier.edgeSwipeBack(ownBack.navigationEventDispatcher) else Modifier)
+                .then(if (escapeKeys != null) Modifier.backKeys(escape = escapeKeys, back = backKeys) else Modifier),
         ) {
             // Under the app, and only for its first few frames. See [OverlayRehearsal].
             OverlayRehearsal()
@@ -1346,6 +1398,7 @@ fun OverlayHost(
                             .map { it.key },
                         takesBack = entry === backTarget,
                         opened = opened,
+                        escapeParent = escapeRoot,
                     )
                 }
             }
@@ -1397,8 +1450,8 @@ private class OpenedModals {
 }
 
 /**
- * The back swipe from the leading edge, and Escape, for a host that has taken
- * back over from the platform.
+ * The back swipe from the leading edge, for a host that has taken back over
+ * from the platform.
  *
  * UIKit's edge pan, in the library's hands: a pan that starts within
  * [EdgePanWidth] of the leading edge and heads for the trailing one. It looks
@@ -1421,16 +1474,54 @@ private fun Modifier.edgeSwipeBack(dispatcher: NavigationEventDispatcher): Modif
         )
     }
     val swipe = rememberSwipeBackInput(dispatcher)
-    val keys = remember { KeyBackInput() }
-    DisposableEffect(dispatcher, keys) {
-        dispatcher.addInput(keys)
-        onDispose { dispatcher.removeInput(keys) }
-    }
-    return this
-        .swipeBack(pan, swipe)
-        // After everything focused inside has had the key and left it.
-        .onKeyEvent { event ->
-            event.key == Key.Escape && event.type == KeyEventType.KeyDown && keys.press()
-        }
+    return this.swipeBack(pan, swipe)
 }
+
+/** A [KeyBackInput] on [owner]'s dispatcher, for as long as this is composed. */
+@Composable
+private fun rememberKeyInput(owner: NavigationEventDispatcherOwner): KeyBackInput {
+    val input = remember(owner) { KeyBackInput() }
+    DisposableEffect(owner, input) {
+        owner.navigationEventDispatcher.addInput(input)
+        onDispose { owner.navigationEventDispatcher.removeInput(input) }
+    }
+    return input
+}
+
+/**
+ * The outermost host's keys, after everything focused inside has had them and
+ * left them: Escape dismisses the topmost overlay that takes back, and this
+ * platform's back shortcut — ⌘[, or Alt+← — goes back. On the desktop, a
+ * mouse's back button goes back too, wherever it is pressed.
+ *
+ * Escape is said to have been taken only when an overlay was there to take
+ * it, so one nothing wants still reaches the window. On the desktop and the
+ * web that is Compose's own back, which `RelayPlatformBack` sends to the
+ * overlays too, so it is never a way to pop a page.
+ */
+private fun Modifier.backKeys(escape: KeyBackInput, back: KeyBackInput?): Modifier = this
+    .onKeyEvent { event ->
+        when {
+            event.type != KeyEventType.KeyDown -> false
+            event.key == Key.Escape -> escape.press()
+            back != null && isBackShortcut(event) -> back.press()
+            else -> false
+        }
+    }
+    .then(
+        if (back != null && mouseBackButtonGoesBack) {
+            Modifier.pointerInput(back) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        if (event.type == PointerEventType.Press && event.buttons.isBackPressed && back.press()) {
+                            event.changes.forEach { it.consume() }
+                        }
+                    }
+                }
+            }
+        } else {
+            Modifier
+        },
+    )
 

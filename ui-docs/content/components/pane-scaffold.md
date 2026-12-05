@@ -82,7 +82,7 @@ take it to its minimum and to the other pane's.
 
 Under 840dp there is one pane, on a portrait tablet as on a phone, and `onBack` is what returns from the
 detail to the list. The scaffold calls it for back itself — the system gesture,
-iOS's edge swipe, Escape — and the detail follows a gesture while it runs, so
+iOS's edge swipe, ⌘[ or Alt+← — and the detail follows a gesture while it runs, so
 the list is uncovered under the hand. Call it from any visible back button too:
 a phone user who opened a detail and cannot get back to the list is stuck.
 

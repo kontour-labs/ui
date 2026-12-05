@@ -294,8 +294,9 @@ wins. A `transitionSpec` passed to `NavDisplay` itself does not, for decorated
 pages, so pass one or the other.
 
 **Back goes to the innermost thing that can take it**, and it is the same order
-on every platform — the Android back gesture, iOS's edge swipe, Escape on the
-desktop and the web:
+on every platform — the Android back gesture, iOS's edge swipe, ⌘[ on a Mac
+and an iPad, Alt+← on Windows and Linux, a mouse's back button, and whatever
+an app wires the browser's back to:
 
 1. the topmost overlay that takes back — a dialog, a sheet. On Android it closes
    by its own exit animation; on iOS back closes only a side sheet, swiped
@@ -307,6 +308,10 @@ desktop and the web:
    does not change and `NavDisplay` would not animate it;
 4. `NavDisplay`, which pops the page;
 5. the platform.
+
+Escape is not back. It closes the topmost overlay that may be dismissed and
+stops there: it never pops a page, closes a pane or goes back in a stack inside
+a sheet. See [Overlays](overlays.md#back-and-dismissal).
 
 ### A back button from the page
 

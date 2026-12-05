@@ -21,7 +21,8 @@ import io.kontour.icons.tabler.outline.Messages
  * that can take it.
  *
  * Each takes the whole window while it runs (see [AppTakeover]) and leaves by
- * back at its root, by its own leave button, or by Escape.
+ * back at its root, by its own leave button, or by ⌘[ or Alt+←. Not by
+ * Escape, which only dismisses.
  *
  * @property components What a reader will find inside, for the Apps page's
  *   card: the components this app is the best demo of, not every one it uses.

@@ -328,13 +328,25 @@ open, which a dialog, open for one decision, can afford.
 ### Back and dismissal
 
 The host answers back itself: the Android back gesture, iOS's edge swipe,
-Escape on the desktop and the web all reach the topmost entry that takes it,
-and nothing beneath it. With nothing open, back goes past the host to whatever
+and ⌘[, Alt+← or a mouse's back button on the desktop all reach the topmost
+entry that takes it, and nothing beneath it. With nothing open, back goes past the host to whatever
 is behind it — a navigation stack, the platform. On iOS the outermost host
 tracks the edge swipe itself rather than taking the platform's, so a released
 swipe carries on at the finger's speed, and a swipe from the very edge goes
 back even over a control that pans sideways — see
 [Navigation 3](navigation3.md#back-and-how-pages-move).
+
+**Escape dismisses; it does not go back.** It reaches the same entry back
+would, and closes it if it may be dismissed, on every platform with a keyboard
+— but it goes no further than the overlays. With nothing open it does nothing,
+and a stack inside a sheet does not take it: the sheet closes whole, as Escape
+cancels a sheet on a Mac. A dialog that has to be answered stops it, as it
+stops back. Until 0.5.8 Escape was back under another name, and with nothing
+open it popped the page, which nobody expects of it on a desktop. The host
+hears an Escape after anything focused inside has had it, so a menu, a select
+or a drag that uses Escape itself keeps it; on the desktop and the web, where
+Compose makes an Escape nothing took into a back, the host sends that one to
+the overlays too.
 
 An entry takes back when it has `dismissOnBack = true`, or when it dims the page
 with `ScrimStyle.Dimmed`. It then keeps back from going any further — to the
@@ -360,8 +372,9 @@ dismissed:
   It closes if it would come to rest past half its width, coasting on at the
   speed it was let go at, as a page's swipe back does; otherwise it slides
   back. A drawer on the
-  left closes by its own drag left, and the edge swipe leaves it alone. A key
-  closes a side sheet too.
+  left closes by its own drag left, and the edge swipe leaves it alone. ⌘[
+  closes a side sheet too, and Escape closes whatever may be dismissed, as it
+  does everywhere.
 
   Everything else stays as it always was there: a bottom sheet is dragged down,
   a dialog is answered and a menu is tapped away, and the edge swipe does
