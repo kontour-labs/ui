@@ -197,7 +197,6 @@ kotlin {
             api(libs.compose.foundation)
             api(libs.compose.ui)
             implementation(libs.compose.components.resources)
-            implementation(libs.compose.uiToolingPreview)
 
             // Also `api`: the date/time components take LocalDate and LocalTime.
             api(libs.kotlinx.datetime)

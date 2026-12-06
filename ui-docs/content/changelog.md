@@ -65,6 +65,12 @@ On `main`, and in the next release.
   list, so an app can give it a top bar with a back button. Until now the list
   had the back while the placeholder showed, and the placeholder had none. On
   one pane nothing changes.
+- **`:ui` no longer depends on `ui-tooling-preview`.** It never used it: it
+  has no previews of its own, and nothing of it reached a web or iOS app,
+  which keep only the code they reach. It was still on every Android and
+  desktop app's runtime classpath for nothing. An app with previews of its
+  own declares it itself, as it already had to, since it was never on an
+  app's compile classpath.
 
 ---
 
