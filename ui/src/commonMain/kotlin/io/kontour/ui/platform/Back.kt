@@ -1,5 +1,6 @@
 package io.kontour.ui.platform
 
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.input.key.KeyEvent
 import io.kontour.ui.motion.BackStyle
 
@@ -79,3 +80,39 @@ internal expect fun isBackShortcut(event: KeyEvent): Boolean
  * it for its history.
  */
 internal expect val mouseBackButtonGoesBack: Boolean
+
+/**
+ * This platform's back shortcut, heard while nothing in the window has focus:
+ * [onBack], which says whether anything went back. The desktop only.
+ *
+ * A key reaches the tree only through what has focus, and on the desktop that
+ * is usually nothing — a click on a row or a button does not take focus, and
+ * a press on the page's ground clears it — so ⌘[ went nowhere. Reported on the
+ * first try, 2026-12-06: *"command + [ doesn't seem to do anything"*. The
+ * outermost host's own key handler still takes the shortcut when something is
+ * focused; this is for the rest.
+ */
+@Composable
+internal expect fun UnfocusedBackShortcut(onBack: () -> Boolean)
+
+/**
+ * Whether the outermost host turns a finger's swipe from the leading edge
+ * into back where the platform has no back gesture of its own: true on the
+ * desktop. A finger only — a mouse dragged from the edge is a drag, as on any
+ * desktop — and as on iOS, with the page following the finger.
+ *
+ * Asked for 2026-12-06 for 0.5.8, as *"it should act in the same way that
+ * iphones and ipads handle it, since there's no dedicated back gesture on
+ * windows or touchscreen macs"*. **It needs Compose to report a finger as
+ * touch**, which Compose's desktop window does not yet do: AWT has no touch
+ * events, Windows turns a finger into mouse messages before Java sees them,
+ * and every pointer arrives as `PointerType.Mouse`. JetBrains'
+ * compose-multiplatform-core#3218 reads `WM_POINTER` and reports fingers as
+ * `Touch` behind `-Dcompose.windows.nativeTouch=true`; with that, or a bridge
+ * of an app's own, this works as it stands.
+ *
+ * False on the web, where a phone's browser and system have an edge swipe of
+ * their own; on Android, whose back gesture is the system's; and on iOS, whose
+ * host tracks the swipe already ([libraryTracksBackSwipe]).
+ */
+internal expect val touchEdgeSwipeGoesBack: Boolean

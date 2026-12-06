@@ -35,7 +35,15 @@ On `main`, and in the next release.
   back on an iPad with a keyboard too. Each goes back in the same order as
   Android's back gesture: the topmost overlay, a stack inside it, a pane, then
   the page. A text field that uses a key itself (Alt+← moves by a word on a Mac)
-  keeps it. On the web the browser already does this through its history.
+  keeps it, and nothing needs focus for them. On the web the browser already
+  does this through its history.
+- **A finger's swipe from the leading edge goes back in a desktop app**, as on
+  an iPad, with the page following the finger; a mouse dragged from the edge
+  is still a drag. Windows and a touchscreen Mac have no back gesture of their
+  own. It waits on Compose: its desktop window reports every finger as a mouse
+  for now, and JetBrains' native touch support for Windows
+  ([compose-multiplatform-core#3218](https://github.com/JetBrains/compose-multiplatform-core/pull/3218))
+  is not yet released. Once a finger arrives as touch, it works.
 
 ### Changed
 

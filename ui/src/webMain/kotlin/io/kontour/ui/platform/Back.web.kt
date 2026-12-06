@@ -1,5 +1,6 @@
 package io.kontour.ui.platform
 
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.input.key.KeyEvent
 import io.kontour.ui.motion.BackStyle
 import kotlin.js.ExperimentalWasmJsInterop
@@ -33,3 +34,10 @@ internal actual fun isBackShortcut(event: KeyEvent): Boolean = false
 
 /** The browser takes a mouse's back button for its history. */
 internal actual val mouseBackButtonGoesBack: Boolean = false
+
+/** The browser takes the keys for its history. */
+@Composable
+internal actual fun UnfocusedBackShortcut(onBack: () -> Boolean) = Unit
+
+/** A phone's browser and system swipe from the edge themselves. */
+internal actual val touchEdgeSwipeGoesBack: Boolean = false

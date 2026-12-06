@@ -299,9 +299,10 @@ wins. A `transitionSpec` passed to `NavDisplay` itself does not, for decorated
 pages, so pass one or the other.
 
 **Back goes to the innermost thing that can take it**, and it is the same order
-on every platform — the Android back gesture, iOS's edge swipe, ⌘[ on a Mac
-and an iPad, Alt+← on Windows and Linux, a mouse's back button, and whatever
-an app wires the browser's back to:
+on every platform — the Android back gesture, iOS's edge swipe and a finger's
+from the leading edge of a desktop app, ⌘[ on a Mac and an iPad, Alt+← on
+Windows and Linux, a mouse's back button, and whatever an app wires the
+browser's back to:
 
 1. the topmost overlay that takes back — a dialog, a sheet. On Android it closes
    by its own exit animation; on iOS back closes only a side sheet, swiped

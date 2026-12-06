@@ -1,5 +1,6 @@
 package io.kontour.ui.platform
 
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.input.key.KeyEvent
 import io.kontour.ui.motion.BackStyle
 
@@ -21,3 +22,10 @@ internal actual fun isBackShortcut(event: KeyEvent): Boolean = false
 
 /** The system turns a mouse's back button into back itself. */
 internal actual val mouseBackButtonGoesBack: Boolean = false
+
+/** The system turns the keys into back itself. */
+@Composable
+internal actual fun UnfocusedBackShortcut(onBack: () -> Boolean) = Unit
+
+/** The system has the back gesture. */
+internal actual val touchEdgeSwipeGoesBack: Boolean = false

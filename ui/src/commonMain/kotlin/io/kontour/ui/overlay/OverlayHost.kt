@@ -66,10 +66,12 @@ import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import io.kontour.ui.platform.UnfocusedBackShortcut
 import io.kontour.ui.platform.WarnIfWindowPansForKeyboard
 import io.kontour.ui.platform.isBackShortcut
 import io.kontour.ui.platform.mouseBackButtonGoesBack
 import io.kontour.ui.platform.platformBackIncludesEscape
+import io.kontour.ui.platform.touchEdgeSwipeGoesBack
 import io.kontour.ui.components.text.TextContextMenuHost
 import io.kontour.ui.foundation.ScrimLayer
 import io.kontour.ui.input.clearFocusOnTap
@@ -1238,6 +1240,7 @@ fun OverlayHost(
             back = backKeys,
         )
     }
+    if (backKeys != null) UnfocusedBackShortcut { backKeys.press() }
     val backTarget = state.backTarget
     val pageBack = rememberChildBackDispatcher(enabled = backTarget == null, parent = backRoot)
     val pageEscape = rememberChildBackDispatcher(enabled = backTarget == null, parent = escapeRoot)
@@ -1276,7 +1279,15 @@ fun OverlayHost(
                 // to a swipe row that lets go at one of those too.
                 .reportsPresses()
                 .reportsScrolls()
-                .then(if (ownBack != null && tracksSwipe) Modifier.edgeSwipeBack(ownBack.navigationEventDispatcher) else Modifier)
+                // The edge swipe: iOS's, and the desktop's for a finger, which has
+                // no back gesture of its own. See `touchEdgeSwipeGoesBack`.
+                .then(
+                    if (ownBack != null && (tracksSwipe || (relaysPlatform && touchEdgeSwipeGoesBack))) {
+                        Modifier.edgeSwipeBack(ownBack.navigationEventDispatcher)
+                    } else {
+                        Modifier
+                    },
+                )
                 .then(if (escapeKeys != null) Modifier.backKeys(escape = escapeKeys, back = backKeys) else Modifier),
         ) {
             // Under the app, and only for its first few frames. See [OverlayRehearsal].
