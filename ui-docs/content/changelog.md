@@ -38,6 +38,11 @@ On `main`, and in the next release.
   placeholder read null on two panes: another row replaces the detail, and the
   system's back, a key or a gesture still closes it first. One pane is
   unchanged. [Migrating](migrating.md#058-to-059) has the before and after.
+- **The main content keeps its back while a supporting pane is open beside
+  it.** Its `pageBack()` read null while the pane was open, so opening the pane
+  took away the back button at the page's leading edge, the same fault as the
+  list's above. Pressed, it now leaves the page, the pane with it. The pane's own
+  back, and the system's, still close only the pane.
 
 ---
 

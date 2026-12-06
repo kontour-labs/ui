@@ -129,6 +129,11 @@ push the helper to open it. On a wide window it arrives beside the main content,
 in the same scene — the main pane does not move. On a narrow one it rises in a
 sheet over the page, and the page underneath stays exactly as it was.
 
+The main content keeps its `pageBack()` while the pane is open beside it, so
+the back button at the page's leading edge stays where it is: pressed, it
+leaves the page, the pane with it. The pane's own `pageBack()` closes only the
+pane, and so does the system's back.
+
 **Every way out pops exactly one entry.** Dragging the sheet down, tapping the
 scrim, and back — which reaches the sheet before the page, through the overlay
 host — all close the sheet, and the sheet asks the back stack to pop once it has.
@@ -362,10 +367,11 @@ away, while the page beneath is already on screen. A back button shown while
 dragged off.
 
 Pressed, it goes back the way the system's back does, through the same
-handlers: a page that asks before it discards changes is asked, a detail beside
-its list leaves its pane, and a page leaves with its pop animation. A page still
-on screen as it leaves does nothing when pressed. The pages, the detail and the
-supporting pane all provide it, a sheet's supporting pane included; a host of
+handlers: a page that asks before it discards changes is asked, a supporting
+pane closes, and a page leaves with its pop animation, taking any detail or
+supporting pane beside it. A page still
+on screen as it leaves does nothing when pressed. The pages, the list, the
+main content and the supporting pane all provide it, a sheet's supporting pane included; a host of
 your own provides it with `LocalPageBack provides rememberPageBack(canGoBack, onBack)`.
 
 **Without Navigation 3.** The same motion is there for an app that runs its own

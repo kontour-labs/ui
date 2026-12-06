@@ -119,11 +119,11 @@ internal class SupportingPaneSceneStrategy<T : Any>(
 
         if (twoPane) {
             if (top.isMain) {
-                return SupportingPaneScene(top, null, entries.dropLast(1), supportingWeight, resizable, showDivider, onBack)
+                return SupportingPaneScene(top, null, entries.dropLast(1), mainDepth = entries.size - 1, supportingWeight, resizable, showDivider, onBack)
             }
             if (!top.isSupporting) return null
             val main = entries.getOrNull(entries.lastIndex - 1)?.takeIf { it.isMain } ?: return null
-            return SupportingPaneScene(main, top, entries.dropLast(1), supportingWeight, resizable, showDivider, onBack)
+            return SupportingPaneScene(main, top, entries.dropLast(1), mainDepth = entries.size - 2, supportingWeight, resizable, showDivider, onBack)
         }
 
         // Narrow, and only over the main content it supports: a supporting pane
@@ -153,6 +153,8 @@ internal class SupportingPaneScene<T : Any>(
     private val main: NavEntry<T>,
     private val supporting: NavEntry<T>?,
     override val previousEntries: List<NavEntry<T>>,
+    /** How many entries are behind the main one: none at the root. */
+    private val mainDepth: Int,
     private val supportingWeight: Float,
     private val resizable: Boolean,
     private val showDivider: Boolean,
@@ -177,14 +179,31 @@ internal class SupportingPaneScene<T : Any>(
         // The pane follows a back gesture towards its edge, then closes the way
         // it always has, from the pose the hand left it in; opening again
         // starts from rest.
-        val back = rememberSceneBack(enabled = supporting != null, runOut = false, onBack = onBack)
+        // A press of the main content's back with the pane open is let through
+        // the handler below, which closes the pane and leaves the page with it.
+        val leavingPage = remember { LeavingPage() }
+        val back = rememberSceneBack(enabled = supporting != null, runOut = false) {
+            if (leavingPage.now) {
+                onBack()
+                onBack()
+            } else {
+                onBack()
+            }
+        }
         LaunchedEffect(supporting != null) { if (supporting != null) back.reset() }
         // `pageBack()`: back from the supporting pane closes it, through the
-        // handler above. The main content has nowhere to go while the pane is
-        // open beside it — back closes the pane — and the page's own back
-        // otherwise.
+        // handler above. **The main content keeps the page's back while the
+        // pane is open**, so the arrow at the page's leading edge stays where it
+        // is, and pressed it leaves the page, the pane with it. Until 0.5.9 it
+        // read null while the pane was open, and opening the pane took the
+        // arrow away; the list beside a detail had the same fault, raised
+        // 2026-12-06 from an admin dashboard, and both were put right together.
         val page = LocalPageBack.current
         val closePane = rememberPageBack(enabled = supporting != null, fallback = onBack)
+        // The page's own back is set whenever the scene has entries behind it,
+        // which with the pane open includes the main entry: the main content's
+        // is set only when there is a page behind that.
+        val mainBack = rememberLeavingBack(page?.takeIf { mainDepth > 0 }, leavingPage)
         val pane: @Composable () -> Unit = {
             Box(Modifier.fillMaxSize().paneBackMotion(back)) {
                 CompositionLocalProvider(LocalPageBack provides closePane) { leaving.value?.Content() }
@@ -193,7 +212,7 @@ internal class SupportingPaneScene<T : Any>(
 
         SupportingPaneScaffold(
             main = {
-                CompositionLocalProvider(LocalPageBack provides if (supporting != null) null else page) { main.Content() }
+                CompositionLocalProvider(LocalPageBack provides mainBack) { main.Content() }
             },
             supporting = pane,
             supportingVisible = supporting != null,

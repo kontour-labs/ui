@@ -131,8 +131,8 @@ class SceneStrategyTest {
     @Test
     fun aSupportingSceneIsEqualWhenOnlyTheCallbacksChanged() {
         assertEquals(
-            SupportingPaneScene(main, supporting, listOf(main), PaneScaffoldDefaults.SupportingWeight, resizable = false, showDivider = true, onBack = {}),
-            SupportingPaneScene(main, supporting, listOf(main), PaneScaffoldDefaults.SupportingWeight, resizable = false, showDivider = true, onBack = { println("a new lambda") }),
+            SupportingPaneScene(main, supporting, listOf(main), mainDepth = 0, supportingWeight = PaneScaffoldDefaults.SupportingWeight, resizable = false, showDivider = true, onBack = {}),
+            SupportingPaneScene(main, supporting, listOf(main), mainDepth = 0, supportingWeight = PaneScaffoldDefaults.SupportingWeight, resizable = false, showDivider = true, onBack = { println("a new lambda") }),
         )
         val handle = SheetHandle()
         assertEquals(

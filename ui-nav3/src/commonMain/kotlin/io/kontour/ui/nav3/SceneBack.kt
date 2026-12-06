@@ -203,3 +203,36 @@ internal fun Modifier.paneBackMotion(back: SceneBackState): Modifier {
 
 /** How long a let-go or abandoned pane takes to finish its travel. */
 private const val SettleMillis = 200
+
+/**
+ * Set for the length of a press of the leading pane's back — the list beside a
+ * detail, the main content beside a supporting pane — which leaves the page
+ * rather than closing the pane beside it.
+ */
+internal class LeavingPage {
+    var now = false
+}
+
+/**
+ * The leading pane's `pageBack()` in a scene that answers back itself while a
+ * pane is open beside it: [page] dispatched, with [leaving] set for the length
+ * of the press.
+ *
+ * Dispatched, so a handler of the app's own is still asked first; the flag only
+ * tells the scene's handler, if it is the one that takes it, to pop the page
+ * rather than the pane. Null when [page] is.
+ */
+@Composable
+internal fun rememberLeavingBack(page: (() -> Unit)?, leaving: LeavingPage): (() -> Unit)? =
+    remember(page, leaving) {
+        page?.let { pageBack ->
+            {
+                leaving.now = true
+                try {
+                    pageBack()
+                } finally {
+                    leaving.now = false
+                }
+            }
+        }
+    }

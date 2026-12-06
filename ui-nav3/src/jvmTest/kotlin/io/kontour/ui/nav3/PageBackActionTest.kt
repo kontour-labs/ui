@@ -48,6 +48,8 @@ class PageBackActionTest {
     private object Stop
     private data class Detail(val name: String)
     private object Asking
+    private object Run
+    private object Conditions
 
     private class Back {
         val dispatcher = NavigationEventDispatcher()
@@ -86,6 +88,7 @@ class PageBackActionTest {
                         onBack = { backStack.removeLastOrNull() },
                         sceneStrategies = listOf(
                             ListDetailSceneStrategy(twoPane = twoPane, 0.4f, resizable = false, showDivider = true),
+                            SupportingPaneSceneStrategy(twoPane = twoPane, 0.35f, resizable = false, showDivider = true),
                         ),
                         sceneDecoratorStrategies = listOf(rememberPageTransitionStrategy()),
                         entryProvider = entryProvider {
@@ -93,6 +96,8 @@ class PageBackActionTest {
                             entry<Stop> { stopContent() }
                             entry<Detail>(metadata = detailPane()) { Page(it.name) }
                             entry<Asking>(metadata = detailPane()) { askingContent() }
+                            entry<Run>(metadata = mainPane()) { Page("run") }
+                            entry<Conditions>(metadata = supportingPane()) { Page("conditions") }
                         },
                     )
                 }
@@ -278,6 +283,60 @@ class PageBackActionTest {
 
         // Asked and declined, the next press of the system's back is the
         // detail's again, not a leftover leave of the page.
+    }
+
+    /**
+     * The main content keeps the page's back while a supporting pane is open
+     * beside it, and pressed it leaves the page, the pane with it. Until 0.5.9
+     * it read null while the pane was open, and opening the pane took the
+     * arrow at the page's leading edge away.
+     */
+    @Test
+    fun besideASupportingPane_theMainContentKeepsItsBack() = runDesktopComposeUiTest(width = 1000, height = 700) {
+        val back = Back()
+        val backStack = mutableStateListOf<Any>(Stop, Run, Conditions)
+        setContent { Display(back, backStack, twoPane = true) }
+        waitForIdle()
+
+        press(assertNotNull(backOf("run"), "the main content lost its back with the pane open"))
+        assertEquals(listOf<Any>(Stop), backStack.toList(), "the main content's back did not leave the page")
+    }
+
+    /** The supporting pane's own back closes it, and only it. */
+    @Test
+    fun theSupportingPanesBackClosesOnlyThePane() = runDesktopComposeUiTest(width = 1000, height = 700) {
+        val back = Back()
+        val backStack = mutableStateListOf<Any>(Stop, Run, Conditions)
+        setContent { Display(back, backStack, twoPane = true) }
+        waitForIdle()
+
+        press(assertNotNull(backOf("conditions"), "the supporting pane had no back"))
+        assertEquals(listOf<Any>(Stop, Run), backStack.toList())
+        assertNotNull(backOf("run"), "the main content, alone again, had no back")
+    }
+
+    /** The system's back closes the pane first. */
+    @Test
+    fun theSystemsBackClosesTheSupportingPaneFirst() = runDesktopComposeUiTest(width = 1000, height = 700) {
+        val back = Back()
+        val backStack = mutableStateListOf<Any>(Stop, Run, Conditions)
+        setContent { Display(back, backStack, twoPane = true) }
+        waitForIdle()
+
+        runOnUiThread { back.input.backCompleted() }
+        waitForIdle()
+        assertEquals(listOf<Any>(Stop, Run), backStack.toList())
+    }
+
+    /** At the root the main content has no back, with the pane open or not. */
+    @Test
+    fun atTheRootTheMainContentHasNoBackBesideItsPane() = runDesktopComposeUiTest(width = 1000, height = 700) {
+        val back = Back()
+        val backStack = mutableStateListOf<Any>(Run, Conditions)
+        setContent { Display(back, backStack, twoPane = true) }
+        waitForIdle()
+
+        assertNull(backOf("run"), "the main content, at the root, offered a back")
     }
 
     /** On a phone the list is a page of its own again, and keeps the back of the page behind it. */

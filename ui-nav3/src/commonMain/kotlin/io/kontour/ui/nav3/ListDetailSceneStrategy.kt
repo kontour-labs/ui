@@ -161,11 +161,6 @@ internal data class PaneLayout(
     val showDivider: Boolean,
 )
 
-/** Set for the length of a press of the list's back, which leaves the page rather than the detail. */
-private class LeavingPage {
-    var now = false
-}
-
 /**
  * The list and, if there is one, its detail.
  *
@@ -226,21 +221,7 @@ internal class ListDetailScene<T : Any>(
         // The page's own back is set whenever the scene has entries behind it,
         // which with a detail open includes the list: the list's is set only
         // when there is a page behind the list.
-        val listBack: (() -> Unit)? = remember(page, leaving) {
-            page?.takeIf { listDepth > 0 }?.let { pageBack ->
-                {
-                    // Dispatched, so a handler of the app's own is still asked
-                    // first; the flag only says what the scene's handler, if it
-                    // is the one that takes it, should pop.
-                    leaving.now = true
-                    try {
-                        pageBack()
-                    } finally {
-                        leaving.now = false
-                    }
-                }
-            }
-        }
+        val listBack = rememberLeavingBack(page?.takeIf { listDepth > 0 }, leaving)
         ListDetailPaneScaffold(
             // Irrelevant on two panes, which is the only way this scene exists;
             // stated so the reader does not have to know that.

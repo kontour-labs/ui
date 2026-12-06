@@ -44,6 +44,12 @@ entry<Stops>(metadata = listPane { Text("Pick a stop") }) {
   replaces it, and the system's back still closes it. On one pane it is as it
   was.
 
+- **The main content beside a supporting pane keeps its back.** It read null
+  while the pane was open; it now has the page's back, which leaves the page and
+  closes the pane with it. A bar that hid its back button while the pane was
+  open now shows it throughout. The pane's own back closes only the pane, as
+  before.
+
 ---
 
 ## 0.5.7 to 0.5.8
