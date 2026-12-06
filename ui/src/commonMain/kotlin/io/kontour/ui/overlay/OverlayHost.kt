@@ -67,6 +67,7 @@ import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import io.kontour.ui.platform.UnfocusedBackShortcut
+import io.kontour.ui.platform.UnhandledEscape
 import io.kontour.ui.platform.WarnIfWindowPansForKeyboard
 import io.kontour.ui.platform.isBackShortcut
 import io.kontour.ui.platform.mouseBackButtonGoesBack
@@ -1241,6 +1242,7 @@ fun OverlayHost(
         )
     }
     if (backKeys != null) UnfocusedBackShortcut { backKeys.press() }
+    if (escapeKeys != null) UnhandledEscape { escapeKeys.press() }
     val backTarget = state.backTarget
     val pageBack = rememberChildBackDispatcher(enabled = backTarget == null, parent = backRoot)
     val pageEscape = rememberChildBackDispatcher(enabled = backTarget == null, parent = escapeRoot)

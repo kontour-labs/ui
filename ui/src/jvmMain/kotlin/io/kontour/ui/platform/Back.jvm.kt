@@ -93,3 +93,7 @@ private fun isBackShortcut(event: AwtKeyEvent): Boolean {
 
 /** A finger from the leading edge, once Compose reports it as touch. */
 internal actual val touchEdgeSwipeGoesBack: Boolean = true
+
+/** Escape never becomes back here except through `RelayPlatformBack`, which sends it to the overlays. */
+@Composable
+internal actual fun UnhandledEscape(onEscape: () -> Unit) = Unit

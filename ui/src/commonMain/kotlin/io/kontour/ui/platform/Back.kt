@@ -116,3 +116,23 @@ internal expect fun UnfocusedBackShortcut(onBack: () -> Boolean)
  * host tracks the swipe already ([libraryTracksBackSwipe]).
  */
 internal expect val touchEdgeSwipeGoesBack: Boolean
+
+/**
+ * An Escape that nothing in the window took, heard wherever focus is, given to
+ * [onEscape] and kept from becoming back. Android only.
+ *
+ * Some Android builds make an Escape the app leaves unhandled into a back key
+ * (`fallback BACK` for it in `Generic.kcm`), and that back popped the page,
+ * which is what 0.5.8 stopped Escape doing everywhere else. AOSP has dropped
+ * that fallback and put it back since; Android 37.2's map has `base: none`,
+ * and a maker's may not. Done 2026-12-06 for 0.5.8, asked for as *"Yes, do
+ * Android"*. On a build without the fallback it still matters: with nothing
+ * focused, an Escape over a dialog reached nothing at all, and now closes it.
+ * A plain Escape only: Alt or Meta with it is the system's Home, and Ctrl its
+ * menu.
+ *
+ * The desktop and the web catch it on its way to their back instead, in
+ * `RelayPlatformBack`, and iOS never makes Escape a back.
+ */
+@Composable
+internal expect fun UnhandledEscape(onEscape: () -> Unit)

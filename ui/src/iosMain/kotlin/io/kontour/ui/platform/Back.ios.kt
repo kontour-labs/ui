@@ -123,3 +123,7 @@ private class BackShortcutRecogniser(private val onBack: () -> Boolean) : UIGest
 
 /** The host tracks the edge swipe already. */
 internal actual val touchEdgeSwipeGoesBack: Boolean = false
+
+/** UIKit never makes an Escape a back. */
+@Composable
+internal actual fun UnhandledEscape(onEscape: () -> Unit) = Unit

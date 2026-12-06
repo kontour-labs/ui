@@ -21,11 +21,12 @@ Nothing to change in a call. The rest behaves differently, under **Check**.
 
 ### Check
 
-- **Escape no longer goes back.** On the desktop, the web and an iPad with a
-  keyboard, Escape closes the topmost overlay that may be dismissed and nothing
-  else: with nothing open it no longer pops a `NavDisplay`'s page or closes a
-  pane's detail, and a sheet with a stack of pages in it closes whole. Back is
-  ⌘[ on a Mac, Alt+← on Windows and Linux, a mouse's back button, and a
+- **Escape no longer goes back.** On the desktop, the web, and an iPad or an
+  Android device with a keyboard, Escape closes the topmost overlay that may
+  be dismissed and nothing else: with nothing open it no longer pops a
+  `NavDisplay`'s page or closes a pane's detail, and a sheet with a stack of
+  pages in it closes whole. Back is ⌘[ on a Mac, Alt+← on Windows and Linux,
+  Android's own Meta+← and Meta+Backspace, a mouse's back button, and a
   visible back button. A screen that a desktop user left with Escape needs a
   back button in its `TopBar` (`onBack`), which a phone needed anyway. A test
   that went back by pressing Escape sends the back shortcut or completes a

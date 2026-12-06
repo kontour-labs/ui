@@ -47,15 +47,18 @@ On `main`, and in the next release.
 
 ### Changed
 
-- **Escape dismisses; it no longer goes back.** On the desktop, the web and
-  an iPad with a keyboard, Escape closes the topmost dialog, sheet or side
-  sheet that may be dismissed and does nothing else. With nothing open it no
-  longer pops the page or closes the detail of a `ListDetailPaneScaffold`, and
-  a sheet with a stack of pages in it closes whole rather than going back a
-  page. A dialog that has to be answered still stops it. Until now Escape was
-  Android's back under another name, which nobody expects of it on a desktop.
-  Back is the bar's back button, the keys and mouse button above, and the
-  browser's. [Migrating](migrating.md#057-to-058) has what to check.
+- **Escape dismisses; it no longer goes back.** On the desktop, the web, an
+  iPad with a keyboard and an Android tablet or phone with one, Escape closes
+  the topmost dialog, sheet or side sheet that may be dismissed and does
+  nothing else. With nothing open it no longer pops the page or closes the
+  detail of a `ListDetailPaneScaffold`, and a sheet with a stack of pages in
+  it closes whole rather than going back a page. A dialog that has to be
+  answered still stops it. Until now Escape was Android's back under another
+  name, which nobody expects of it on a desktop; on Android builds whose key
+  map makes Escape a back, the outermost `OverlayHost` now takes every Escape
+  the app leaves, so it can't. Back is the bar's back button, the keys and
+  mouse button above, and the browser's. [Migrating](migrating.md#057-to-058)
+  has what to check.
 - **A list beside its detail pane never has a `pageBack()`.** On two panes,
   `rememberListDetailSceneStrategy`'s list reads null whether a detail or the
   placeholder is beside it, and the placeholder now reads the back from the

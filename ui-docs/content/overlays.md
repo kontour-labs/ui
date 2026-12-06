@@ -346,7 +346,8 @@ open it popped the page, which nobody expects of it on a desktop. The host
 hears an Escape after anything focused inside has had it, so a menu, a select
 or a drag that uses Escape itself keeps it; on the desktop and the web, where
 Compose makes an Escape nothing took into a back, the host sends that one to
-the overlays too.
+the overlays too, and on Android, where some builds' key maps make it a back, the
+host takes it before the system can.
 
 An entry takes back when it has `dismissOnBack = true`, or when it dims the page
 with `ScrimStyle.Dimmed`. It then keeps back from going any further — to the

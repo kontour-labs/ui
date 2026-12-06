@@ -41,3 +41,7 @@ internal actual fun UnfocusedBackShortcut(onBack: () -> Boolean) = Unit
 
 /** A phone's browser and system swipe from the edge themselves. */
 internal actual val touchEdgeSwipeGoesBack: Boolean = false
+
+/** Escape never becomes back here except through `RelayPlatformBack`, which sends it to the overlays. */
+@Composable
+internal actual fun UnhandledEscape(onEscape: () -> Unit) = Unit
