@@ -25,7 +25,17 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 ## Unreleased
 
-On `main`, and in the next release.
+On `main`, and in the next release. Nothing yet.
+
+---
+
+## 0.5.9 — 6 December 2026
+
+A patch for 0.5.8's back button on two panes. The back that leaves a page stays
+at its leading edge, in the list's bar beside a detail and in the main
+content's bar beside a supporting pane, rather than moving to the pane beside
+it or going away while that pane is open.
+[Migrating](migrating.md#058-to-059) has what to check.
 
 ### Changed
 
