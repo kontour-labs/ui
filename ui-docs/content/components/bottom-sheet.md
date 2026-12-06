@@ -359,14 +359,49 @@ BottomSheet(state = sheet, scrollExpands = false) { padding ->
   pull down and back up in one gesture brings the sheet back rather than
   scrolling the list. A drag that scrolled the list to its top stops there.
 - **Up past the list's end is the end.** The sheet does not open from there.
+- **On its way open, a finger on the list is the list's.** Swipe the sheet
+  open from its list and scroll straight away: the list scrolls, and the sheet
+  goes on to where it was heading. A finger on the handle or on a part pinned to
+  the top still catches it, as does one on anything inside that doesn't take
+  the drag, once it moves; so does any finger on its way down to its lowest size
+  or away, where the sheet is all that shows. Until 0.5.8 every finger on a
+  moving sheet caught it, so the list couldn't be scrolled until the sheet had
+  landed, slow end and all.
 - **Give the content its `padding`.** A sheet's content is laid out as tall as
   the sheet goes and slid down, so at half the foot of a list is under the
   screen. Off, the padding grows at its foot by as much as is under the screen,
   measured as the sheet comes to rest, and given to a list's `contentPadding` it
-  lets the last rows come up. It is for a list that fills the sheet.
+  lets the last rows come up. It is for a list that fills the sheet. Only at
+  rest, so a moving sheet doesn't lay its list out again on every frame.
+
+**Something floating at the sheet's foot takes `atVisibleFoot`.** A button
+placed with the padding sits where the foot was when the sheet last rested, so
+while the sheet moves it is left behind, and it jumps when the sheet settles.
+`Modifier.atVisibleFoot(state)` draws it where the foot is now, on every frame,
+by moving its layer, so nothing is laid out again: dragged by the handle or the
+list, thrown, or moved in code.
+
+```kotlin
+BottomSheet(state = sheet, scrollExpands = false) { padding ->
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(contentPadding = padding) { items(stops) { StopRow(it) } }
+        FloatingActionButton(
+            onClick = ::addStop,
+            icon = Icons.Plus,
+            contentDescription = "Add a stop",
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(bottom = padding.calculateBottomPadding())
+                .atVisibleFoot(sheet),
+        )
+    }
+}
+```
 
 UIKit's name for it is `prefersScrollingExpandsWhenScrolledToEdge`. The
-gallery's bottom sheet has a *List scrolls in place* knob.
+gallery's bottom sheet has a *List scrolls in place* knob, with a button at the
+foot: flick the sheet from collapsed to half and scroll the board while it
+lands.
 
 ## `presentation` — a drawer out of the screen, or a panel over it
 

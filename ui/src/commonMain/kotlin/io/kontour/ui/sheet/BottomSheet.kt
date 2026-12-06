@@ -811,15 +811,27 @@ fun BottomSheet(
     // How much of the content is under the screen, as the sheet last rested:
     // read only at rest, so a drag does not lay the content out again on
     // every frame. See `scrollExpands`.
-    var restingBelow by remember(state) { mutableFloatStateOf(0f) }
+    //
+    // **Moved by its content counts as moving.** A list pulling the sheet is
+    // neither a settle nor a drag of the handle, so until 0.5.8 the padding
+    // followed it on every frame and the content was laid out again on each,
+    // which is the cost this rule exists to avoid. Raised 2026-12-06 from
+    // Anyways' stop board.
+    //
+    // Kept on the state, so `atVisibleFoot` draws from the same figure the
+    // padding was laid out with.
     if (!scrollExpands) {
         LaunchedEffect(state) {
             snapshotFlow {
-                if (state.isMoving || state.draggedByHand) null else (state.sheetHeight - state.visibleHeight).coerceAtLeast(0f)
-            }.collect { below -> if (below != null) restingBelow = below }
+                if (state.isMoving || state.draggedByHand || state.movedByContent) null else state.liveBelow()
+            }.collect { below -> if (below != null) state.paddedBelow = below }
         }
+    } else {
+        SideEffect { state.paddedBelow = 0f }
     }
-    val roomBelow = if (scrollExpands) 0.dp else with(density) { restingBelow.toDp() }
+    val paddedBelow = if (scrollExpands) 0f else state.paddedBelow
+    SideEffect { state.composedBelow = paddedBelow }
+    val roomBelow = with(density) { paddedBelow.toDp() }
 
     // **Where it was thrown.** A throw of the sheet itself lands at the detent
     // nearest where it would carry the sheet (see `SheetProjectionSeconds`), and
@@ -1716,6 +1728,10 @@ private fun BoxScope.SheetSurface(
                 // The sheet's height, placed under the slot top: the surface clips what hangs below.
                 val cover = veil.firstOrNull()?.measure(Constraints.fixed(sheet.width, sheet.height))
                 val handle = pins.handleHeight
+                // Where a finger catches a moving sheet whatever is under it:
+                // the handle's band, or a top part, which starts at the top and
+                // carries the band as its own padding. See `sheetDrag`.
+                state.grabBand = maxOf(handle, topBlock?.height ?: 0).toFloat()
                 // Sized as the slots rest at that detent, not as they are now. A
                 // morphing sheet's bottom part grows by the safe area as the sheet
                 // becomes an edge sheet, and a detent that grew with it moved
@@ -2147,6 +2163,54 @@ interface SheetContentScope : ColumnScope {
         pin: SheetPartPin = SheetPartPin.None,
         content: @Composable ColumnScope.() -> Unit,
     )
+}
+
+/**
+ * Draws this element where the foot of what the sheet [state] shows is now,
+ * on every frame, rather than where it was when the sheet last rested.
+ *
+ * For something floating at the sheet's visible foot, placed with the
+ * content's bottom padding — a floating action button over a list:
+ *
+ * ```kotlin
+ * BottomSheet(state, scrollExpands = false) { padding ->
+ *     Box(Modifier.fillMaxSize()) {
+ *         LazyColumn(contentPadding = padding) { stops(board) }
+ *         FloatingActionButton(
+ *             onClick = ::addStop,
+ *             icon = Icons.Plus,
+ *             contentDescription = "Add a stop",
+ *             modifier = Modifier
+ *                 .align(Alignment.BottomEnd)
+ *                 .padding(bottom = padding.calculateBottomPadding())
+ *                 .atVisibleFoot(state),
+ *         )
+ *     }
+ * }
+ * ```
+ *
+ * **Why the padding alone is not enough.** With `scrollExpands = false` the
+ * padding makes room for the part of the sheet that is under the screen, so
+ * a list's last row can be scrolled into view at every detent — but only as
+ * the sheet last rested, so that a moving sheet does not lay its content out
+ * again on every frame. Something placed with it sat where the foot had
+ * been until the sheet settled, and then jumped. Reported 2026-12-06 from
+ * Anyways' stop board, whose button did exactly that.
+ *
+ * This moves the element in its layer by the difference between the two,
+ * so nothing is measured or placed again as the sheet moves: dragged by its
+ * handle or by its content, thrown, or moved in code. It never puts the
+ * element below the screen, since what the sheet shows never is. With
+ * `scrollExpands` on, the padding has no such room, and this lifts the
+ * element by the part under the screen instead.
+ *
+ * A modifier that takes the state rather than one of [SheetContentScope]'s:
+ * the scope is a layout scope, and its members cannot be reached from inside
+ * the `Box` such a button sits in.
+ */
+fun Modifier.atVisibleFoot(state: SheetState): Modifier = graphicsLayer {
+    // In the layer, so the sheet's movement redraws it and lays nothing out.
+    translationY = state.composedBelow - state.liveBelow()
 }
 
 /**

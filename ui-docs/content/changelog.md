@@ -45,6 +45,14 @@ On `main`, and in the next release.
   ([compose-multiplatform-core#3218](https://github.com/JetBrains/compose-multiplatform-core/pull/3218))
   is not yet released. Once a finger arrives as touch, it works.
 
+- **`Modifier.atVisibleFoot(state)` keeps something at a sheet's visible
+  foot while it moves.** A button placed with a `scrollExpands = false`
+  sheet's bottom padding sat where the foot was when the sheet last rested, and
+  jumped when it settled; this draws it where the foot is on every frame, in
+  its layer, so nothing is laid out again. [Bottom
+  sheet](components/bottom-sheet.md#scrollexpands--a-list-that-scrolls-where-it-is)
+  has a floating action button example.
+
 ### Changed
 
 - **Escape dismisses; it no longer goes back.** On the desktop, the web, an
@@ -71,6 +79,18 @@ On `main`, and in the next release.
   desktop app's runtime classpath for nothing. An app with previews of its
   own declares it itself, as it already had to, since it was never on an
   app's compile classpath.
+- **A `scrollExpands = false` sheet on its way open leaves a finger on its
+  list to the list.** Swiped open from its list, the sheet can be scrolled
+  straight away, and goes on to where it was heading; until now every finger on
+  a moving sheet caught it, and the list waited out the whole landing. The
+  handle, a part pinned to the top, and anything that doesn't take the drag
+  still catch it, as does any finger while it goes down to its lowest size or
+  away.
+- **A `scrollExpands = false` sheet's padding waits while its list pulls it.**
+  The room at the padding's foot was read whenever the sheet was neither
+  settling nor dragged by its handle, so while a list pulled the sheet the
+  content was laid out again on every frame. It now waits for the sheet to rest
+  however it moves.
 
 ---
 

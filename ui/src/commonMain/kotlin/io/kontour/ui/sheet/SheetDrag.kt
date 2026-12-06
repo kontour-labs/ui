@@ -162,7 +162,19 @@ internal fun Modifier.sheetDrag(
             // own slop. The sheet stays where the finger stopped it, so what is
             // being swiped does not slide under the finger, and once the finger
             // lifts it goes on to the detent it was on its way to.
-            val caught = state.isMoving
+            //
+            // **Except over a list that scrolls where it is.** Off
+            // `scrollExpands`, on its way open to a detent above its lowest, a
+            // finger on the content is left to it, judged as on a settled sheet:
+            // the down not consumed, the main pass, the whole slop. A list under
+            // it takes a drag up or down as it would at rest, and the sheet goes
+            // on landing; anything else inside that does not take the drag
+            // leaves it to this one at the slop, which catches the sheet then.
+            // The handle and a part pinned to the top still catch it at once.
+            // See [SheetState.landsUnderContent].
+            val leftToLand = state.landsUnderContent() && down.position.y >= state.grabBand
+            state.leftToLand = leftToLand
+            val caught = state.isMoving && !leftToLand
             val aimed = if (caught) anchored.targetValue else null
             val pass = if (caught) PointerEventPass.Initial else PointerEventPass.Main
             val catchSlop = viewConfiguration.touchSlop * if (down.type == PointerType.Mouse) MouseSlopRatio else CatchSlop
@@ -184,6 +196,8 @@ internal fun Modifier.sheetDrag(
                     tracker.addPosition(change.uptimeMillis, Offset(0f, total.y))
                     if (abs(total.y) >= slop) {
                         change.consume()
+                        // Nothing inside took it: the sheet's from here.
+                        state.leftToLand = false
                         travelled = total.y
                         overSlop = total.y - sign(total.y) * slop
                         break

@@ -1434,6 +1434,73 @@ class SheetState internal constructor(
     }
 
     /**
+     * Whether a finger that lands on the content while the sheet is on its way
+     * leaves it to get there: off [scrollExpands], on the way to an open detent
+     * above the lowest one, where a list in it scrolls where it is.
+     *
+     * Asked for 2026-12-06 for 0.5.8 from Anyways' stop board, a list in a
+     * `scrollExpands = false` sheet over a map: swiped open from its list, the
+     * sheet could not be scrolled until it had landed, spring's slow tail and
+     * all, because every finger on a moving sheet was a catch (see `sheetDrag`).
+     * Now such a finger is judged as on a settled sheet, and a list under it
+     * takes a drag as it would at rest. On the way to the lowest detent or away,
+     * the sheet is all that shows and a finger on it still catches it.
+     */
+    internal fun landsUnderContent(): Boolean {
+        if (scrollExpands || !isMoving) return false
+        val target = anchoredState.targetValue
+        if (target == SheetDetent.Hidden) return false
+        val to = anchoredState.anchors.positionOf(target)
+        val lowest = lowestAnchored(allowedDetents)
+        return !to.isNaN() && !lowest.isNaN() && to < lowest - 0.5f
+    }
+
+    /**
+     * Set by `sheetDrag` when the finger now on the sheet landed on its content
+     * and left the sheet to land ([landsUnderContent]); cleared when the sheet's
+     * own drag takes the finger after all, and by the next finger.
+     */
+    internal var leftToLand: Boolean = false
+
+    /**
+     * Whether the sheet is landing on its own under a finger on its content:
+     * see [leftToLand]. The content's scroll and fling leave it alone until it
+     * has landed: a pull at a list's top would fight the animation for the
+     * offset, and a list let go would throw the sheet at the list's speed.
+     */
+    private fun landingOnItsOwn(): Boolean = leftToLand && isMoving
+
+    /**
+     * How far down from the sheet's top a finger is on its handle or a part
+     * pinned to its top, in pixels: there a finger always catches a moving
+     * sheet, as nothing in that band scrolls. Written by the sheet's layout.
+     */
+    internal var grabBand: Float = 0f
+
+    /**
+     * How much room the content's padding gives at its foot for the part of
+     * the sheet under the screen, in pixels, as the sheet last rested: see
+     * `BottomSheet`'s `scrollExpands`. 0 when [scrollExpands] is on.
+     */
+    internal var paddedBelow: Float by mutableFloatStateOf(0f)
+
+    /**
+     * [paddedBelow] as the content was last composed with it, which is what its
+     * padding was laid out with: written once that composition is applied.
+     * `atVisibleFoot` reads this one. Reading [paddedBelow] instead, a button
+     * jumped by a detent's difference for the one frame between the sheet
+     * landing and its content being laid out for where it landed.
+     */
+    internal var composedBelow: Float by mutableFloatStateOf(0f)
+
+    /**
+     * How much of the sheet is under the screen now, in pixels: what
+     * [paddedBelow] is at rest, on every frame. Reads the sheet's position, so
+     * a layer that asks is drawn again as the sheet moves.
+     */
+    internal fun liveBelow(): Float = (sheetHeight - visibleHeight).coerceAtLeast(0f)
+
+    /**
      * The finger on the sheet, for a release the platform reports as no throw at
      * all (see [SheetFinger]), and for whether one is on it at all.
      *
@@ -1883,6 +1950,11 @@ class SheetState internal constructor(
                 // sheet took them first — a wheel over a half-height sheet's
                 // list opened the sheet to full height before the list moved.
                 if (scrollsInPlace) return Offset.Zero
+                // Landing on its own under the finger: the content's. See [leftToLand].
+                if (landingOnItsOwn()) {
+                    offeredToChild = delta
+                    return Offset.Zero
+                }
                 // A stretch the finger opened closes before anything else moves.
                 val paid = payBackOvershoot(delta)
                 val offered = delta - paid
@@ -1917,6 +1989,8 @@ class SheetState internal constructor(
                 // was offered and what it declined, which is how the sheet knows
                 // whose gesture this is when the fling arrives. See `onPostFling`.
                 if (offeredToChild != offered) listScrolled = true
+                // Landing on its own: nothing of the drag moves it. See [leftToLand].
+                if (landingOnItsOwn()) return Offset.Zero
                 // Up past the end of a list scrolling where it is: the end, not
                 // the sheet's. It stays put, as UIKit's does with the same
                 // setting. See [scrollExpands].
@@ -1955,6 +2029,8 @@ class SheetState internal constructor(
                 // A swipe across a sheet that was moving: the sheet's own drag
                 // sends it on. See [caughtAcross].
                 if (caughtAcross) return Velocity.Zero
+                // Landing on its own: the release is the list's. See [leftToLand].
+                if (landingOnItsOwn()) return Velocity.Zero
                 // **The sheet was moving under the finger when it let go**, so
                 // the release is the sheet's, whatever the list did earlier in
                 // the gesture. UIKit's rule: once a scroll view at its top has
@@ -2052,6 +2128,9 @@ class SheetState internal constructor(
                 listScrolled = false
                 sheetTookThisGesture = false
                 if (caughtAcross) return Velocity.Zero
+                // Landing on its own, and left to: settling it now would start
+                // its landing over. See [leftToLand].
+                if (landingOnItsOwn()) return Velocity.Zero
                 // A wheel's or a thumb's moved the content and not the sheet:
                 // nothing to settle, and only a stretch, were there one, to let go.
                 if (flingsInPlace()) {

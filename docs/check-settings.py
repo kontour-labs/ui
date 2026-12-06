@@ -366,6 +366,8 @@ MOVEMENT_ALLOWED = {
     "Scrollbar.kt:Scrollbar": "the thumb follows the scroll the reader is making",
     "BottomSheet.kt:BottomSheet": "places the sheet at the offset its state holds; the "
     "animations that move that offset are what this rule checks",
+    "BottomSheet.kt:atVisibleFoot": "keeps an element at the foot the sheet shows, which "
+    "moves only as the sheet does; the sheet's own moves are what this rule checks",
     # The backdrop behind a modal recedes by a few percent.
     "Backdrop.kt:backdropFit": "fits the page into the backdrop's frame; static at rest",
     "Backdrop.kt:overlayBackdrop": "the page receding behind a modal; gated at its call site",

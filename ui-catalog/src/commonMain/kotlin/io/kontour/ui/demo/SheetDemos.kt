@@ -64,10 +64,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import io.kontour.icons.tabler.Tabler
 import io.kontour.icons.tabler.outline.CurrentLocation
+import io.kontour.icons.tabler.outline.Plus
 import io.kontour.icons.tabler.outline.Star
 import io.kontour.ui.components.action.Button
 import io.kontour.ui.components.action.ButtonSize
 import io.kontour.ui.components.action.ButtonVariant
+import io.kontour.ui.components.action.FloatingActionButton
 import io.kontour.ui.components.action.IconButton
 import io.kontour.ui.foundation.GroupPosition
 import io.kontour.ui.foundation.Surface
@@ -86,6 +88,7 @@ import io.kontour.ui.sheet.SheetHeaderStyle
 import io.kontour.ui.sheet.SheetPresentation
 import io.kontour.ui.sheet.SheetSide
 import io.kontour.ui.sheet.SideSheet
+import io.kontour.ui.sheet.atVisibleFoot
 import io.kontour.ui.sheet.rememberSheetState
 import io.kontour.ui.sheet.sheetPeekAnchor
 import io.kontour.ui.theme.Theme
@@ -253,6 +256,12 @@ private val sheetNoFade = Knob.Flag("No fade under it")
 /**
  * The list scrolls where it is above the sheet's lowest size, rather than the
  * sheet opening first: `scrollExpands = false`.
+ *
+ * Two things to try with it, both from Anyways' stop board for 0.5.8. Flick
+ * the sheet from collapsed to half and scroll the board while it is still
+ * landing: the board scrolls and the sheet lands. And watch the button at the
+ * sheet's foot, which `atVisibleFoot` keeps there however the sheet moves,
+ * where the padding alone left it behind until the sheet settled.
  */
 private val sheetScrollsInPlace = Knob.Flag("List scrolls in place")
 
@@ -343,43 +352,58 @@ internal val BottomSheetDemo = ComponentDemo(
             // than the sheet at every size, and the parts are still the sheet's,
             // named through its scope.
             val sheetParts = this
-            Column(Modifier.pageScroll(barPadding = PaddingValues()).padding(padding)) {
-                // Always there: it is what the peek detent is peeking *at*.
-                sheetParts.part {
-                    SheetHeader(
-                        modifier = Modifier.sheetPeekAnchor(),
-                        actions = {
-                            IconButton(
-                                icon = Tabler.Outline.Star,
-                                contentDescription = "Add to favourites",
-                                onClick = { echo("Favourited") },
-                            )
-                        },
-                    ) {
-                        +"Perth Underground"
-                        supporting { +"Zone 1 · Trains and buses" }
+            val inPlace = this@ComponentDemo[sheetScrollsInPlace]
+            Box(Modifier.fillMaxSize()) {
+                Column(Modifier.pageScroll(barPadding = PaddingValues()).padding(padding)) {
+                    // Always there: it is what the peek detent is peeking *at*.
+                    sheetParts.part {
+                        SheetHeader(
+                            modifier = Modifier.sheetPeekAnchor(),
+                            actions = {
+                                IconButton(
+                                    icon = Tabler.Outline.Star,
+                                    contentDescription = "Add to favourites",
+                                    onClick = { echo("Favourited") },
+                                )
+                            },
+                        ) {
+                            +"Perth Underground"
+                            supporting { +"Zone 1 · Trains and buses" }
+                        }
+                    }
+                    // And the board, below it. The peek is anchored to the header, so
+                    // the board starts exactly at the sheet's edge — it is drawn, off
+                    // the bottom of the window, and a drag uncovers it at the speed of
+                    // the finger rather than announcing itself at a detent. `from` says
+                    // which size it belongs to, which is what keeps a screen reader out
+                    // of it until the sheet is that size.
+                    sheetParts.part(from = SheetDetent.Half) {
+                        Column {
+                            Banner(
+                                tone = Tone.Warning,
+                                modifier = Modifier.padding(
+                                    start = BottomSheetDefaults.ContentPadding,
+                                    end = BottomSheetDefaults.ContentPadding,
+                                    bottom = Theme.spacing.sm,
+                                ),
+                            ) {
+                                +"Mandurah line trains are running up to 3 minutes late."
+                            }
+                            Departures(onPick = ::echo)
+                        }
                     }
                 }
-                // And the board, below it. The peek is anchored to the header, so
-                // the board starts exactly at the sheet's edge — it is drawn, off
-                // the bottom of the window, and a drag uncovers it at the speed of
-                // the finger rather than announcing itself at a detent. `from` says
-                // which size it belongs to, which is what keeps a screen reader out
-                // of it until the sheet is that size.
-                sheetParts.part(from = SheetDetent.Half) {
-                    Column {
-                        Banner(
-                            tone = Tone.Warning,
-                            modifier = Modifier.padding(
-                                start = BottomSheetDefaults.ContentPadding,
-                                end = BottomSheetDefaults.ContentPadding,
-                                bottom = Theme.spacing.sm,
-                            ),
-                        ) {
-                            +"Mandurah line trains are running up to 3 minutes late."
-                        }
-                        Departures(onPick = ::echo)
-                    }
+                // At the foot of what the sheet shows, on every frame: see the knob.
+                if (inPlace) {
+                    FloatingActionButton(
+                        onClick = { echo("Add a stop") },
+                        icon = Tabler.Outline.Plus,
+                        contentDescription = "Add a stop",
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(end = BottomSheetDefaults.ContentPadding, bottom = padding.calculateBottomPadding() + Theme.spacing.md)
+                            .atVisibleFoot(sheet),
+                    )
                 }
             }
         }
