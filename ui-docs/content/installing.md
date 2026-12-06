@@ -86,7 +86,7 @@ One version for all four, in the version catalog:
 ```toml
 # gradle/libs.versions.toml
 [versions]
-kontour = "0.5.7"
+kontour = "0.5.8"
 
 [libraries]
 kontour-ui = { module = "io.kontour:ui", version.ref = "kontour" }
@@ -111,7 +111,7 @@ kotlin {
 ```
 
 Without a catalog, the same thing is
-`implementation("io.kontour:ui:0.5.7")`, and so on.
+`implementation("io.kontour:ui:0.5.8")`, and so on.
 
 ### In a Jetpack Compose app
 
@@ -127,8 +127,8 @@ plugins {
 }
 
 dependencies {
-    implementation("io.kontour:ui:0.5.7")
-    implementation("io.kontour:tabler-icons-outline:3.52.0") // to draw Tabler's icons yourself
+    implementation("io.kontour:ui:0.5.8")
+    implementation("io.kontour:tabler-icons-outline:3.54.0") // to draw Tabler's icons yourself
 }
 ```
 

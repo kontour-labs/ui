@@ -25,7 +25,19 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 ## Unreleased
 
-On `main`, and in the next release.
+On `main`, and in the next release. Nothing yet.
+
+---
+
+## 0.5.8 — 6 December 2026
+
+Escape and back, each doing what it does on its own platform. Escape closes
+the topmost dialog or sheet and never goes back, while ⌘[, Alt+← and a mouse's
+back button go back on the desktop, ⌘[ on an iPad, and a list beside its detail
+no longer offers a back of its own. A sheet that opens partway over a map lets
+its list be scrolled while it is still landing, and keeps a button at its foot
+as it moves. `:ui` drops a dependency it never used.
+[Migrating](migrating.md#057-to-058) has what to check.
 
 ### Added
 
@@ -44,7 +56,6 @@ On `main`, and in the next release.
   for now, and JetBrains' native touch support for Windows
   ([compose-multiplatform-core#3218](https://github.com/JetBrains/compose-multiplatform-core/pull/3218))
   is not yet released. Once a finger arrives as touch, it works.
-
 - **`Modifier.atVisibleFoot(state)` keeps something at a sheet's visible
   foot while it moves.** A button placed with a `scrollExpands = false`
   sheet's bottom padding sat where the foot was when the sheet last rested, and
