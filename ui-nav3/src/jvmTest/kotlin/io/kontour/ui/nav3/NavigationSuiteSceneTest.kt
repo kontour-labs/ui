@@ -311,9 +311,12 @@ class NavigationSuiteSceneTest {
         onNodeWithTag("home", useUnmergedTree = true).assertExists()
         onNodeWithTag("stop", useUnmergedTree = true).assertExists()
         assertNotNull(bar(), "no bar round a list and its detail")
-        assertNull(seen["home"], "the list offered a back with its detail beside it")
+        assertNull(seen["home"], "the list, at the root, offered a back")
+        // On two panes the detail has no back button: another row replaces it.
+        // Since 0.5.9; the system's back still closes it.
+        assertNull(seen["stop"], "the detail offered a back on two panes")
 
-        runOnUiThread { assertNotNull(seen["stop"])() }
+        runOnUiThread { back.input.backCompleted() }
         waitForIdle()
         assertEquals(listOf<Any>(Home), backStack.toList())
         assertNotNull(bar())

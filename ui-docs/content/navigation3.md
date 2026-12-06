@@ -60,10 +60,29 @@ gave `listPane`. On a narrow window the strategy steps aside, and Navigation 3's
 own single pane shows the top entry alone — the whole of "one pane on a phone",
 with no code of its own.
 
-On two panes the bar with a back button belongs in the trailing pane, beside a
-detail or beside nothing, so the list's `pageBack()` is null there and the
-placeholder's goes back from the list. A list that is not the root of the stack
-puts its back button on the placeholder: `listPane { TopBar(onBack = pageBack()) { +"Stops" } }`.
+**On two panes the back button is the list's.** The back that leaves the page
+goes at its leading edge, in the list's own bar, whatever is beside it, as in a
+split view on an iPad or a Mac. With a detail open it leaves the page all the
+same, and the detail goes with it. The detail and the placeholder have no
+`pageBack()` on two panes: another row replaces the detail, and the system's
+back, a key or a gesture, still closes it first. On one pane each is a page of
+its own, the detail's back returns to the list, and the list's to the page
+before it.
+
+```kotlin
+entry<Stops>(metadata = listPane { Text("Pick a stop") }) {
+    Column {
+        TopBar(onBack = pageBack()) { +"Stops" } // null at the root of the stack
+        StopList()
+    }
+}
+entry<StopDetail>(metadata = detailPane()) { stop ->
+    Column {
+        TopBar(onBack = pageBack()) { +stop.name } // null on two panes
+        Departures(stop)
+    }
+}
+```
 
 **Picking another detail is not a new scene.** The scene is keyed on the list's
 entry, so moving from one stop to the next changes what is *inside* one scene,
@@ -331,9 +350,9 @@ entry<StopDetail>(metadata = detailPane()) { stop ->
 ```
 
 `pageBack()` is going back from the page it is read in, or null when back would
-not leave it: null at the root of the stack, and null in a list on two panes,
-where the pane beside it has the back — the detail's back to the list, or the
-placeholder's back from it. The page under a back gesture is built from
+not leave it: null at the root of the stack, and null in a detail or a
+placeholder on two panes, where the list beside it has the back that leaves the
+page. The page under a back gesture is built from
 the entries behind the one leaving, so it reads null for the whole gesture.
 
 **Not the back stack's size.** `NavDisplay` pops only once a gesture has

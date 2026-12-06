@@ -47,6 +47,7 @@ class PageBackActionTest {
     private object Stops
     private object Stop
     private data class Detail(val name: String)
+    private object Asking
 
     private class Back {
         val dispatcher = NavigationEventDispatcher()
@@ -72,6 +73,7 @@ class PageBackActionTest {
         backStack: SnapshotStateList<Any>,
         twoPane: Boolean = false,
         stopContent: @Composable () -> Unit = { Page("stop") },
+        askingContent: @Composable () -> Unit = { Page("asking") },
     ) {
         CompositionLocalProvider(
             LocalNavigationEventDispatcherOwner provides back.owner,
@@ -90,6 +92,7 @@ class PageBackActionTest {
                             entry<Stops>(metadata = listPane(detailPlaceholder = { Page("placeholder") })) { Page("stops") }
                             entry<Stop> { stopContent() }
                             entry<Detail>(metadata = detailPane()) { Page(it.name) }
+                            entry<Asking>(metadata = detailPane()) { askingContent() }
                         },
                     )
                 }
@@ -171,51 +174,110 @@ class PageBackActionTest {
     private object Ask : NavigationEventInfo()
 
     /**
-     * Beside its list, a detail goes back to the list, and the list has no back
-     * of its own while the detail is there: back would take the detail.
+     * On two panes the list has the page's back and the panes beside it have
+     * none: the back that leaves the page goes at its leading edge, in the
+     * list's bar. In 0.5.8 the placeholder had it and the list did not, which
+     * put the arrow in the middle of an admin dashboard's window, over "Pick a
+     * post", belonging to nothing.
      */
     @Test
-    fun onTwoPanesTheDetailHasTheBackAndTheListDoesNot() = runDesktopComposeUiTest(width = 1000, height = 700) {
-        val back = Back()
-        val backStack = mutableStateListOf<Any>(Stops, Detail("Perth Busport"))
-        setContent { Display(back, backStack, twoPane = true) }
-        waitForIdle()
-
-        assertNull(backOf("stops"), "the list offered a back with a detail beside it")
-        press(assertNotNull(backOf("Perth Busport"), "the detail had no back"))
-        assertEquals(listOf<Any>(Stops), backStack.toList())
-        assertNull(backOf("stops"), "the list, at the root, offered a back")
-    }
-
-    /**
-     * A list with a page behind it, alone on two panes with its placeholder
-     * beside it: the placeholder has the back, and the list does not. The
-     * trailing pane is where the bar with a back button goes, beside a detail
-     * or beside nothing. Until 0.5.8 the list kept the page's back here, and
-     * the placeholder had none to give its bar.
-     */
-    @Test
-    fun thePlaceholderHasTheListsBackAndTheListHasNone() = runDesktopComposeUiTest(width = 1000, height = 700) {
+    fun beside_thePlaceholder_theListHasTheBack() = runDesktopComposeUiTest(width = 1000, height = 700) {
         val back = Back()
         val backStack = mutableStateListOf<Any>(Stop, Stops)
         setContent { Display(back, backStack, twoPane = true) }
         waitForIdle()
 
-        assertNull(backOf("stops"), "the list offered a back with the placeholder beside it")
-        press(assertNotNull(backOf("placeholder"), "the placeholder had no back, with a page behind the list"))
+        assertNull(backOf("placeholder"), "the placeholder offered a back")
+        press(assertNotNull(backOf("stops"), "the list had no back, with a page behind it"))
         assertEquals(listOf<Any>(Stop), backStack.toList())
     }
 
-    /** At the root, there is nowhere to go back to: neither pane offers it. */
+    /**
+     * With a detail open the list's back still leaves the page, and takes the
+     * detail with it. The detail has none: another row replaces it.
+     */
     @Test
-    fun atTheRootNeitherPaneHasABack() = runDesktopComposeUiTest(width = 1000, height = 700) {
+    fun besideADetail_theListsBackLeavesThePage() = runDesktopComposeUiTest(width = 1000, height = 700) {
+        val back = Back()
+        val backStack = mutableStateListOf<Any>(Stop, Stops, Detail("Perth Busport"))
+        setContent { Display(back, backStack, twoPane = true) }
+        waitForIdle()
+
+        assertNull(backOf("Perth Busport"), "the detail offered a back on two panes")
+        press(assertNotNull(backOf("stops"), "the list had no back with a detail beside it"))
+        assertEquals(listOf<Any>(Stop), backStack.toList(), "the list's back did not leave the page")
+    }
+
+    /** Every detail stacked beside the list goes with it. */
+    @Test
+    fun theListsBackTakesEveryDetailStackedBesideIt() = runDesktopComposeUiTest(width = 1000, height = 700) {
+        val back = Back()
+        val backStack = mutableStateListOf<Any>(Stop, Stops, Detail("Perth Busport"), Detail("Elizabeth Quay"))
+        setContent { Display(back, backStack, twoPane = true) }
+        waitForIdle()
+
+        press(assertNotNull(backOf("stops")))
+        assertEquals(listOf<Any>(Stop), backStack.toList())
+    }
+
+    /** The system's back, unlike the list's button, still closes the detail first. */
+    @Test
+    fun theSystemsBackStillClosesTheDetailFirst() = runDesktopComposeUiTest(width = 1000, height = 700) {
+        val back = Back()
+        val backStack = mutableStateListOf<Any>(Stop, Stops, Detail("Perth Busport"))
+        setContent { Display(back, backStack, twoPane = true) }
+        waitForIdle()
+
+        runOnUiThread { back.input.backCompleted() }
+        waitForIdle()
+        assertEquals(listOf<Any>(Stop, Stops), backStack.toList())
+    }
+
+    /** At the root, there is nowhere to go back to: no pane offers it, with a detail open or not. */
+    @Test
+    fun atTheRootNoPaneHasABack() = runDesktopComposeUiTest(width = 1000, height = 700) {
         val back = Back()
         val backStack = mutableStateListOf<Any>(Stops)
         setContent { Display(back, backStack, twoPane = true) }
         waitForIdle()
-
         assertNull(backOf("stops"))
         assertNull(backOf("placeholder"), "the placeholder offered a back at the root")
+
+        runOnUiThread { backStack.add(Detail("Perth Busport")) }
+        waitForIdle()
+        assertNull(backOf("stops"), "the list at the root offered a back with a detail beside it")
+        assertNull(backOf("Perth Busport"), "the detail offered a back on two panes")
+    }
+
+    /** A handler the detail registered, asking before it is left, is still asked first. */
+    @Test
+    fun aHandlerInTheDetailIsAskedBeforeTheListsBackLeaves() = runDesktopComposeUiTest(width = 1000, height = 700) {
+        val back = Back()
+        val backStack = mutableStateListOf<Any>(Stop, Stops, Asking)
+        var asked = 0
+        setContent {
+            Display(back, backStack, twoPane = true, askingContent = {
+                val owner = LocalNavigationEventDispatcherOwner.current
+                DisposableEffect(owner) {
+                    val handler = object : NavigationEventHandler<NavigationEventInfo>(Ask, true) {
+                        override fun onBackCompleted() {
+                            asked++
+                        }
+                    }
+                    owner?.navigationEventDispatcher?.addHandler(handler)
+                    onDispose { handler.remove() }
+                }
+                Page("asking")
+            })
+        }
+        waitForIdle()
+
+        press(assertNotNull(backOf("stops")))
+        assertEquals(1, asked, "the detail's own handler was not asked")
+        assertEquals(listOf<Any>(Stop, Stops, Asking), backStack.toList(), "the page left without the detail's say")
+
+        // Asked and declined, the next press of the system's back is the
+        // detail's again, not a leftover leave of the page.
     }
 
     /** On a phone the list is a page of its own again, and keeps the back of the page behind it. */

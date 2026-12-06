@@ -15,7 +15,6 @@ import io.kontour.ui.adaptive.LocalWindowSizeClass
 import io.kontour.ui.adaptive.PaneFocus
 import io.kontour.ui.adaptive.PaneScaffoldDefaults
 import io.kontour.ui.motion.LocalPageBack
-import io.kontour.ui.motion.rememberPageBack
 
 /**
  * A list beside its detail when the window has room, and Navigation 3's own
@@ -72,9 +71,8 @@ fun <T : Any> rememberListDetailSceneStrategy(
  *
  * @param detailPlaceholder What stands in the detail pane when the list is on
  *   top of the stack and there is room for two — "Pick a stop" rather than an
- *   empty half of the window. Nothing, when null. Its `pageBack()` goes back
- *   from the list, and the list's own is null, so a top bar with a back button
- *   goes here: `TopBar(onBack = pageBack()) { +"Stops" }`.
+ *   empty half of the window. Nothing, when null. It has no `pageBack()`:
+ *   the back that leaves the page is the list's, in the list's own bar.
  */
 fun listPane(detailPlaceholder: (@Composable () -> Unit)? = null): Map<String, Any> =
     mapOf(ListPaneKey to ListPaneRole(detailPlaceholder))
@@ -128,6 +126,7 @@ internal class ListDetailSceneStrategy<T : Any>(
                 detail = null,
                 placeholder = role.placeholder,
                 previousEntries = entries.dropLast(1),
+                listDepth = entries.size - 1,
                 layout = layout,
                 onBack = onBack,
             )
@@ -146,6 +145,7 @@ internal class ListDetailSceneStrategy<T : Any>(
             detail = top,
             placeholder = (list.metadata[ListPaneKey] as ListPaneRole).placeholder,
             previousEntries = entries.dropLast(1),
+            listDepth = listAt,
             layout = layout,
             onBack = onBack,
         )
@@ -161,6 +161,11 @@ internal data class PaneLayout(
     val showDivider: Boolean,
 )
 
+/** Set for the length of a press of the list's back, which leaves the page rather than the detail. */
+private class LeavingPage {
+    var now = false
+}
+
 /**
  * The list and, if there is one, its detail.
  *
@@ -174,6 +179,11 @@ internal class ListDetailScene<T : Any>(
     private val detail: NavEntry<T>?,
     private val placeholder: (@Composable () -> Unit)?,
     override val previousEntries: List<NavEntry<T>>,
+    /**
+     * How many entries are behind the list: none at the root. Leaving the page
+     * pops everything above that, the list and every detail stacked over it.
+     */
+    private val listDepth: Int,
     private val layout: PaneLayout,
     private val onBack: () -> Unit,
 ) : Scene<T> {
@@ -183,34 +193,66 @@ internal class ListDetailScene<T : Any>(
     override val entries: List<NavEntry<T>> = listOfNotNull(list, detail)
 
     override val content: @Composable () -> Unit = {
+        // A press of the list's back with a detail beside it is let through
+        // the handler below, which pops the detail and the list together.
+        val leaving = remember { LeavingPage() }
         // Back from a detail stays inside the detail pane: the list does not
         // move, and the key of this scene does not change, so `NavDisplay`
         // would not animate it. The scene answers first while it has a detail.
-        val back = rememberSceneBack(enabled = detail != null, onBack = onBack)
-        // `pageBack()`: back from the detail pops it, through the handler above.
-        // **The list never has one on two panes**, whether a detail or the
-        // placeholder is beside it: the trailing pane is where the top bar with
-        // a back button goes, so the back from the list — the page's own —
-        // is the placeholder's. Until 0.5.8 the list kept the page's back
-        // while the placeholder showed, and an app that put its bar on the
-        // placeholder had no back to give it. One pane is Navigation 3's own
-        // and never builds this scene, so a phone is as it was.
+        val back = rememberSceneBack(enabled = detail != null) {
+            if (leaving.now) {
+                // The whole stack is what is behind the top entry and the top
+                // entry; all of it above what is behind the list goes.
+                repeat(previousEntries.size + 1 - listDepth) { onBack() }
+            } else {
+                onBack()
+            }
+        }
+        // `pageBack()`: **on two panes the list has the page's back, and the
+        // pane beside it has none.** The back that leaves the page goes at the
+        // page's leading edge, in the list's bar, whatever is beside it, as it
+        // does in a split view on an iPad or a Mac. With a detail open it
+        // leaves the page all the same, the detail with it. The detail is
+        // replaced by picking another row, and the system's back, a key or a
+        // gesture, still closes it first.
+        //
+        // 0.5.8 had it the other way, from a brief that put the bar with the
+        // back in the trailing pane: the list read null and the placeholder
+        // the page's back. In an admin dashboard, News beside "Pick a post",
+        // that put the arrow in the middle of the window, belonging to
+        // nothing. Changed 2026-12-06 for 0.5.9. One pane is Navigation 3's
+        // own and never builds this scene, so a phone is as it was.
         val page = LocalPageBack.current
-        val toList = rememberPageBack(enabled = detail != null, fallback = onBack)
+        // The page's own back is set whenever the scene has entries behind it,
+        // which with a detail open includes the list: the list's is set only
+        // when there is a page behind the list.
+        val listBack: (() -> Unit)? = remember(page, leaving) {
+            page?.takeIf { listDepth > 0 }?.let { pageBack ->
+                {
+                    // Dispatched, so a handler of the app's own is still asked
+                    // first; the flag only says what the scene's handler, if it
+                    // is the one that takes it, should pop.
+                    leaving.now = true
+                    try {
+                        pageBack()
+                    } finally {
+                        leaving.now = false
+                    }
+                }
+            }
+        }
         ListDetailPaneScaffold(
             // Irrelevant on two panes, which is the only way this scene exists;
             // stated so the reader does not have to know that.
             focus = if (detail == null) PaneFocus.List else PaneFocus.Detail,
             onBack = onBack,
             list = {
-                CompositionLocalProvider(LocalPageBack provides null) { list.Content() }
+                CompositionLocalProvider(LocalPageBack provides listBack) { list.Content() }
             },
             detail = {
                 Box(Modifier.fillMaxSize().paneBackMotion(back)) {
-                    if (detail != null) {
-                        CompositionLocalProvider(LocalPageBack provides toList) { detail.Content() }
-                    } else {
-                        CompositionLocalProvider(LocalPageBack provides page) { placeholder?.invoke() }
+                    CompositionLocalProvider(LocalPageBack provides null) {
+                        if (detail != null) detail.Content() else placeholder?.invoke()
                     }
                 }
             },

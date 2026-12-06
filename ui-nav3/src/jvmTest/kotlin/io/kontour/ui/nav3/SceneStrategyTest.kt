@@ -72,9 +72,9 @@ class SceneStrategyTest {
     @Test
     fun aSceneIsEqualToTheOneBeforeItWhenOnlyTheCallbacksChanged() {
         val layout = PaneLayout(0.4f, resizable = false, showDivider = true)
-        val before = ListDetailScene(list, perth, placeholder = null, listOf(list), layout, onBack = {})
+        val before = ListDetailScene(list, perth, placeholder = null, listOf(list), listDepth = 0, layout = layout, onBack = {})
         val after = ListDetailScene(
-            list, perth, placeholder = { println("a new placeholder") }, listOf(list), layout,
+            list, perth, placeholder = { println("a new placeholder") }, listOf(list), listDepth = 0, layout = layout,
             onBack = { println("a new lambda") },
         )
         assertEquals(before, after, "a fresh onBack made a new scene, so every recomposition would be one")

@@ -25,7 +25,19 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 ## Unreleased
 
-On `main`, and in the next release. Nothing yet.
+On `main`, and in the next release.
+
+### Changed
+
+- **On two panes the list has the back again, and the detail and placeholder
+  have none.** 0.5.8 moved the page's back from a list to the placeholder beside
+  it, which put the arrow in the middle of the window, belonging to nothing. A
+  list with a page behind it now reads `pageBack()` on two panes whatever is
+  beside it, and with a detail open it leaves the page and the detail with it,
+  as the back in a split view's list does on an iPad or a Mac. A detail and the
+  placeholder read null on two panes: another row replaces the detail, and the
+  system's back, a key or a gesture still closes it first. One pane is
+  unchanged. [Migrating](migrating.md#058-to-059) has the before and after.
 
 ---
 

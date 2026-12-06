@@ -15,6 +15,37 @@ from the version the app is on.
 
 ---
 
+## 0.5.8 to 0.5.9
+
+Nothing to change in a call. The rest behaves differently, under **Check**.
+
+### Check
+
+- **On two panes the list has the back again, and the pane beside it has
+  none.** 0.5.8 gave the page's back to the placeholder and none to the list,
+  which put a back arrow in the middle of the window, above "Pick a post",
+  belonging to nothing. Now a list with a page behind it has `pageBack()` on
+  two panes, whatever is beside it, and with a detail open it leaves the page,
+  the detail with it. The detail's and the placeholder's read null on two
+  panes. A placeholder that was given a bar for its back in 0.5.8 goes back to
+  what it was, and the list's own bar has the button.
+
+```kotlin
+// 0.5.8: the placeholder held the back, away from the page's leading edge.
+entry<Stops>(metadata = listPane { Column { TopBar(onBack = pageBack()) {}; Text("Pick a stop") } }) { StopList() }
+// 0.5.9: the list's bar has it, as on one pane.
+entry<Stops>(metadata = listPane { Text("Pick a stop") }) {
+    Column { TopBar(onBack = pageBack()) { +"Stops" }; StopList() }
+}
+```
+
+- **A detail's back button is gone on two panes.** A detail that drew
+  `TopBar(onBack = pageBack())` shows no arrow beside its list; another row
+  replaces it, and the system's back still closes it. On one pane it is as it
+  was.
+
+---
+
 ## 0.5.7 to 0.5.8
 
 Nothing to change in a call. The rest behaves differently, under **Check**.
