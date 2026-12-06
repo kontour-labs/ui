@@ -30,6 +30,55 @@ scrolls away with the content; and before `fadingEdges`, or the fade takes it
 too. `Scrollbar(state)` is the same bar as a component of its own, for a bar that
 is not on the scroller's edge.
 
+**The page's side margin goes inside the scroller, never round it.** The bar is
+drawn over the scroller's own trailing edge, on top of whatever is there. So
+let the scroller run to the edge of the screen, or of its pane, and give the rows
+their margin inside it: a lazy list's `contentPadding`, or a `padding` after a
+`Column`'s `verticalScroll`. The bar then sits in the margin, clear of the rows.
+A `padding` before the `scrollbar`, or on a `Box` round the list, moves the
+scroller's edge in to the rows' edge, and the bar is drawn over the rows:
+
+```kotlin
+val list = rememberScrollbarListState()
+
+// This: the list is as wide as the screen, and the margin is inside it.
+LazyColumn(
+    Modifier.fillMaxSize().scrollbar(list),
+    state = list,
+    contentPadding = PaddingValues(horizontal = Theme.spacing.md),
+) { items(stops) { StopRow(it) } }
+
+// Not this: the margin is outside the list, so the list's edge is the rows'
+// edge, and the bar is drawn over the rows.
+LazyColumn(
+    Modifier.fillMaxSize().padding(horizontal = Theme.spacing.md).scrollbar(list),
+    state = list,
+) { items(stops) { StopRow(it) } }
+
+// A scrolled Column: the margin after the scroll, so it is inside the content.
+val scroll = rememberScrollState()
+Column(
+    Modifier
+        .fillMaxSize()
+        .scrollbar(scroll)
+        .verticalScroll(scroll)
+        .padding(horizontal = Theme.spacing.md),
+) { Screen() }
+```
+
+A margin of `Theme.spacing.md` is room enough: the thumb sits `xxs` in from the
+edge and is at most 10dp wide, under a mouse that is over it. A list whose
+padding comes from a scaffold adds the margin to it rather than replacing it,
+`contentPadding = PaddingValues(start = padding.calculateStartPadding(direction) + Theme.spacing.md, …)`,
+and passes the scaffold's own padding to `scrollbar(contentPadding = …)`, as
+under **Clear of bars over the list** below. A row that should run edge to edge,
+a full-width banner, gives up the margin and has the bar over it, as it would
+in any app.
+
+`Scrollbar` beside its list is the same: placed with `align(Alignment.CenterEnd)`
+in a `Box`, it is drawn over whatever is at the `Box`'s end, so the list in it
+keeps its margin inside its own `contentPadding` too.
+
 It reads any scroller foundation ships — `ScrollState`, lazy lists, grids and
 staggered grids, pagers — from the position they report; a grid's used to draw
 nothing at all.

@@ -185,6 +185,10 @@ object ScrollbarDefaults {
  * }
  * ```
  *
+ * It is drawn over whatever is at the `Box`'s end, so the list keeps its side
+ * margin inside its own `contentPadding`, as under [Modifier.scrollbar], and
+ * the bar sits in the margin rather than over the rows.
+ *
  * Either way it reads any [ScrollableState] that can say where it is — a
  * `ScrollState`, a lazy list, grid or staggered grid, a pager — across or down
  * as [orientation] says.
@@ -436,6 +440,32 @@ fun Scrollbar(
  * modifier after the scroll is inside the scrolled content, and the bar would
  * scroll away with it. And **before `fadingEdges`**, or the fade takes the bar
  * with the content it fades.
+ *
+ * **The page's side margin goes inside the scroller, never round it.** The bar
+ * is drawn over the scroller's own trailing edge, on top of whatever is there,
+ * so let the scroller run to the edge of the screen and give the rows their
+ * margin in its `contentPadding`, or in a `padding` after a `Column`'s
+ * `verticalScroll`. The bar then sits in the margin. A `padding` before this
+ * modifier, or on a `Box` round the list, brings the scroller's edge in to the
+ * rows' edge, and the bar is drawn over the rows:
+ *
+ * ```kotlin
+ * // This: the margin is inside the list, and the bar is in it.
+ * LazyColumn(
+ *     Modifier.fillMaxSize().scrollbar(listState),
+ *     state = listState,
+ *     contentPadding = PaddingValues(horizontal = Theme.spacing.md),
+ * ) { … }
+ *
+ * // Not this: the list's edge is the rows' edge, and the bar is over the rows.
+ * LazyColumn(
+ *     Modifier.fillMaxSize().padding(horizontal = Theme.spacing.md).scrollbar(listState),
+ *     state = listState,
+ * ) { … }
+ * ```
+ *
+ * `Theme.spacing.md` is room enough: the thumb sits `xxs` in from the edge and
+ * is at most [ScrollbarDefaults.HoveredThickness] wide.
  *
  * Drawn and shown exactly as [Scrollbar] is — see it for the table. With a mouse
  * it is dragged from a strip [ScrollbarDefaults.HoveredThickness] wide at the
