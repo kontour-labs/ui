@@ -57,6 +57,15 @@ entry<Stops>(metadata = listPane { TopBar(onBack = pageBack()) { +"Stops" } }) {
   that handles Escape while it has focus, as a menu, a select and a drag do,
   keeps it; the host sees only an Escape nothing inside took.
 
+- **A `scrollExpands = false` sheet landing open doesn't stop under a finger
+  on its list.** On its way to an open size above its lowest, a finger on the
+  list scrolls the list and the sheet goes on landing. The handle and a part
+  pinned to the top still catch it, as does anything that doesn't scroll once
+  the finger moves. A test that stopped a landing sheet by pressing on its
+  list presses on the handle instead. A button placed at the sheet's foot with
+  its padding can take `Modifier.atVisibleFoot(state)`, so it no longer jumps
+  when the sheet settles.
+
 ---
 
 ## 0.5.6 to 0.5.7
