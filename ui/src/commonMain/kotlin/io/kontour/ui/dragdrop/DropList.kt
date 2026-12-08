@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.kontour.ui.theme.Theme
-import kotlin.math.abs
 
 /**
  * A lazy list that takes drops at a position, and whose items can be carried —
@@ -192,8 +191,33 @@ class DropListState<T : Any> internal constructor(
     internal val carriedHome: Boolean
         get() = host?.session?.takeIf { it.fromList === this }?.phase == DragPhase.Returning
 
-    /** Where the gap is, counted without the carried item. */
-    internal var gapIndex: Int? by mutableStateOf(null)
+    /**
+     * Where the gap is, counted without the carried item.
+     *
+     * **Moving it keeps the list where it is by index, not by key.** A lazy
+     * list keeps its scroll on the key of its first visible item, so when that
+     * item moved — the carried one, picked up from the top of a scrolled list,
+     * now in its place further down — the list scrolled after it. Under a
+     * pointer still over the list that moved the gap on again, and the list
+     * again: a row picked up at the top of a list scrolled to row 10 and
+     * carried 130px down took it to row 31. Reported for 0.5.9 as items that
+     * *"stop following the mouse properly when dragging in a scrolling list"*,
+     * with *"a bit of jumping and lagging"*. `DragScrolledListTest`.
+     */
+    internal var gapIndex: Int?
+        get() = gapState
+        set(value) {
+            if (value == gapState) return
+            holdScroll()
+            gapState = value
+        }
+    private var gapState: Int? by mutableStateOf(null)
+
+    /** Asks the list to keep its first visible place by index through the next change in its items' order. */
+    private fun holdScroll() {
+        if (listState.layoutInfo.totalItemsCount == 0) return
+        listState.requestScrollToItem(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
+    }
 
     /** How long the gap is along the list, in pixels: the carried thing's size. */
     internal var gapSize: Int by mutableIntStateOf(0)
@@ -419,9 +443,23 @@ class DropListState<T : Any> internal constructor(
             // Only between two places both worked out by the edges: the first
             // as a thing boards the list comes from its middle, and the edges
             // correcting that is not a trade to hold it to.
+            //
+            // **Come back, toward the place it left**, not a fifth of itself
+            // either way. Measured as a distance, going on *past* where it
+            // traded counted as coming back. With neighbours longer than the
+            // thing — a tab carried into a strip of fewer, wider tabs — the
+            // two edges' thresholds overlap, so a hand still moving the same
+            // way took the place back, then the next, then back: a tab carried
+            // onto a second strip traded four times on one smooth move, and
+            // settled wherever the last trade left it. Found for 0.5.10 in
+            // `DocumentTabsDragTest`, once the gap at a list's start was no
+            // longer scrolled out of sight.
             index = index.coerceIn(0, count)
             val back = leftPlace
-            if (rode && index == back && abs(start - leftAt) < size * BackShare) index = gap
+            if (rode && back != null && index == back) {
+                val returned = if (back < gap) leftAt - start else start - leftAt
+                if (returned < size * BackShare) index = gap
+            }
             if (index != gap) {
                 leftPlace = if (rode) gap else null
                 leftAt = start
@@ -601,8 +639,9 @@ private val InsertionLine = 2.dp
 fun <T : Any> LazyListScope.dragItems(
     state: DropListState<T>,
     contentType: (T) -> Any? = { null },
+    start: DragStart = DragStart.Auto,
     itemContent: @Composable DragItemScope.(index: Int, item: T) -> Unit,
-) = dragItems(state, DragItemOptions.Plain, contentType, itemContent)
+) = dragItems(state, if (start == DragStart.Auto) DragItemOptions.Plain else DragItemOptions(start = start), contentType, itemContent)
 
 /**
  * How a component built on a drop list wants its items: what [dragItems] does
@@ -618,12 +657,15 @@ fun <T : Any> LazyListScope.dragItems(
  *   frame.
  * @property before Emits whatever comes before the item with this key, and at
  *   the end, `null`: what is leaving the list, still drawn where it was.
+ * @property start How a press on the item itself becomes a pick-up: see
+ *   [dragItems]' own.
  */
 internal class DragItemOptions(
     val movesOnItem: Boolean = true,
     val shape: Shape? = null,
     val slides: Boolean = true,
     val before: (LazyListScope.(key: Any?) -> Unit)? = null,
+    val start: DragStart = DragStart.Auto,
 ) {
     companion object {
         val Plain = DragItemOptions()
@@ -784,7 +826,7 @@ private fun <T : Any> LazyItemScope.DragItem(
                 handle = handle,
                 spec = scope::spec,
                 enabled = state.canDrag(item),
-                start = DragStart.Auto,
+                start = options.start,
                 interactionSource = null,
                 // A handle offers them inside the row a reader lands on, and an
                 // item that offers them itself does so beside its own actions.

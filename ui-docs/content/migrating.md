@@ -15,6 +15,34 @@ from the version the app is on.
 
 ---
 
+## 0.5.9 to 0.5.10
+
+**`dragItems` and `ReorderableItem` have a new parameter**, `start`. A call
+that passes the item's content as a trailing lambda compiles as it is. A
+library of your own built against 0.5.9 is rebuilt against 0.5.10.
+
+To make a mouse hold before it picks up a row that is also clicked:
+
+```kotlin
+// 0.5.9: a mouse picked the row up a few dp into any press.
+dragItems(sidebar) { _, page -> SidebarRow(page, onClick = { open(page) }) }
+// 0.5.10: it holds first, as a finger does.
+dragItems(sidebar, start = DragStart.LongPress) { _, page -> SidebarRow(page, onClick = { open(page) }) }
+```
+
+### Check
+
+- **A reorderable list scrolls at its ends.** A row held near the top or
+  bottom of a `LazyColumn` of `ReorderableItem`s scrolls it, as a drop list
+  does. A screen that scrolled the list itself during a reorder, to get round
+  there being none, can stop.
+- **A drop list or reorderable list stays where it is scrolled while a row
+  moves in it.** Picking up the first row on the screen no longer scrolls the
+  list, and room made at the first place on the screen is now seen there,
+  where it was scrolled just out of sight.
+
+---
+
 ## 0.5.8 to 0.5.9
 
 Nothing to change in a call. The rest behaves differently, under **Check**.
@@ -119,6 +147,16 @@ android {
     }
 }
 ```
+
+**Move every place that pins the plugins**, not only the version catalog: the
+Kotlin and Compose Gradle plugins are often pinned again in `buildSrc` or a
+`build-logic` build, as dependencies of its own `build.gradle.kts`, and those
+win over the catalog for every module that applies a convention plugin. Left
+on the old versions, the build still configures, and what it fails on says
+nothing about versions: `Res` is not generated, so `Res.string` and
+`Res.drawable` are unresolved, and a web build fails to link with
+`wasmMemoryInternal` missing. Search the whole build for the old version
+numbers before anything else.
 
 Nothing to change in a call that names its arguments. `PullToRefresh` grows
 `pullsWithMouse` and `refreshLabel`, defaulted: a call passing its content by

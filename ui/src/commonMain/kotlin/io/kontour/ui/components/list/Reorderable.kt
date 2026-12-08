@@ -8,6 +8,7 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListItemInfo
 import androidx.compose.foundation.lazy.LazyListState
@@ -38,6 +39,18 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.LocalPinnableContainer
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameMillis
+import io.kontour.ui.dragdrop.AutoScrollEdge
+import io.kontour.ui.dragdrop.DragStart
+import io.kontour.ui.dragdrop.AutoScrollMaxSpeed
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
@@ -103,9 +116,32 @@ class ReorderableState internal constructor(
     var draggingIndex: Int? by mutableStateOf(null)
         private set
 
-    internal var dragOffset by mutableFloatStateOf(0f)
+    /**
+     * Where the lifted row's start is, **in the list's viewport**: along it from
+     * where its items start, as [LazyListItemInfo.offset] counts. `null` while
+     * nothing is lifted.
+     *
+     * Kept against the viewport, not against the row's own place, which is what
+     * keeps the row under the pointer while the list scrolls beneath it. It was
+     * an offset from the row's place, so a wheel turned while a row was held
+     * carried the row off with the list — and a list that moved its first
+     * visible item to follow the row's key, which a reorder at the top of a
+     * scrolled list did, threw the row a whole place each crossing.
+     * `DragScrolledListTest`, for 0.5.10.
+     */
+    private var draggedTop: Float? by mutableStateOf(null)
+
+    /** The lifted row's length along the list, from when it was lifted. */
+    private var draggedSize = 0
 
     private var draggingKey: Any? = null
+
+    /**
+     * The layout a move was made against, until the list has laid the move
+     * out: another crossing judged against it would see the rows where they
+     * were before the move.
+     */
+    private var movedIn: Any? = null
 
     /**
      * The rows in the list that can be reordered, as each [ReorderableItem]
@@ -151,9 +187,13 @@ class ReorderableState internal constructor(
      * driven from a keyboard affordance an app wanted to add. Pair with [stop].
      */
     fun start(index: Int) {
+        val item = itemAt(index)
+        armed = false
         draggingIndex = index
-        draggingKey = itemAt(index)?.key
-        dragOffset = 0f
+        draggingKey = item?.key
+        draggedTop = item?.offset?.toFloat()
+        draggedSize = item?.size ?: 0
+        movedIn = null
     }
 
     /**
@@ -165,25 +205,42 @@ class ReorderableState internal constructor(
      * feel; the pickup and the drop are the ones they can already see.
      */
     fun drag(delta: Float) {
-        val index = draggingIndex ?: return
-        dragOffset += delta
+        if (draggingIndex == null) return
+        draggedTop = (draggedTop ?: return) + delta
+        settle()
+    }
 
-        val dragged = itemAt(index) ?: return
-        val draggedCentre = dragged.offset + dragOffset + dragged.size / 2f
+    /**
+     * Moves the lifted row to the place under it, if that is another row's:
+     * after the pointer moved it, and after the list scrolled under it.
+     */
+    internal fun settle() {
+        val index = draggingIndex ?: return
+        val top = draggedTop ?: return
+        val info = listState.layoutInfo
+        // Not until the last move is laid out.
+        if (info === movedIn) return
+        // Held past either end of the list, the row goes to the first or last
+        // place on the screen, and the list's scrolling takes it from there.
+        val draggedCentre = (top + draggedSize / 2f)
+            .coerceIn(info.viewportStartOffset.toFloat(), (info.viewportEndOffset - 1).toFloat().coerceAtLeast(info.viewportStartOffset.toFloat()))
 
         // The row the dragged one is now sitting over: a row, not a header or a
         // footer the list holds besides them.
-        val target = listState.layoutInfo.visibleItemsInfo.firstOrNull { candidate ->
+        val target = info.visibleItemsInfo.firstOrNull { candidate ->
             candidate.index != index &&
+                candidate.key != draggingKey &&
                 isRow(candidate.index) &&
                 draggedCentre >= candidate.offset &&
                 draggedCentre <= candidate.offset + candidate.size
         } ?: return
 
+        // By index, not by key: see `DropListState.gapIndex`. A lazy list keeps
+        // its first visible item's key where it is, and that item is often the
+        // one moving.
+        listState.requestScrollToItem(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
         onMove(index, target.index)
-        // The list has reordered underneath us; the dragged row is now where
-        // the target was, so the visual offset shrinks by the distance moved.
-        dragOffset -= (target.offset - dragged.offset)
+        movedIn = info
         draggingIndex = target.index
         onReorder()
     }
@@ -192,11 +249,59 @@ class ReorderableState internal constructor(
     fun stop() {
         draggingIndex = null
         draggingKey = null
-        dragOffset = 0f
+        draggedTop = null
+        movedIn = null
     }
 
-    internal fun offsetFor(index: Int): Float =
-        if (index == draggingIndex) dragOffset else 0f
+    /**
+     * How far the row at [index] is drawn from its place: the lifted one, from
+     * its place as the list last laid it out to where it is held; any other,
+     * nowhere. Read where it is drawn, so a scroll moves it back under the
+     * pointer on the frame the list moves.
+     */
+    internal fun offsetFor(index: Int): Float {
+        if (index != draggingIndex) return 0f
+        val top = draggedTop ?: return 0f
+        val key = draggingKey
+        val placed = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == key } ?: return 0f
+        return top - placed.offset
+    }
+
+    /**
+     * How far one frame of a lifted row held near an end scrolls the list, in
+     * pixels, toward the end for positive: nothing until the row has been
+     * somewhere other than an end, and then faster the further into it, as a
+     * drop list's does. See [Modifier.dragAutoScroll][io.kontour.ui.dragdrop.dragAutoScroll].
+     */
+    internal fun edgeStep(edge: Float, maxSpeed: Float, frameSeconds: Float): Float {
+        val top = draggedTop ?: return 0f
+        val info = listState.layoutInfo
+        val start = info.viewportStartOffset.toFloat() + info.beforeContentPadding
+        val end = info.viewportEndOffset.toFloat() - info.afterContentPadding
+        val centre = top + draggedSize / 2f
+        val zone = minOf(edge, (end - start) / 3f)
+        if (zone <= 0f) return 0f
+        val towardEnd = end - centre < zone
+        val towardStart = centre - start < zone
+        if (!towardEnd && !towardStart) {
+            armed = true
+            return 0f
+        }
+        if (!armed) return 0f
+        val depth = (if (towardEnd) zone - (end - centre) else zone - (centre - start)) / zone
+        val speed = maxSpeed * depth.coerceIn(0f, 1f).let { it * it }
+        val step = speed * frameSeconds
+        return if (towardEnd) step else -step
+    }
+
+    /** Whether the lifted row has been anywhere but an end, this drag: see [edgeStep]. */
+    internal var armed = false
+
+    /** Whether a row is lifted, as a frame loop reads it. */
+    internal val lifted: Boolean get() = draggedTop != null
+
+    /** Where the lifted row is held, for a frame loop waiting for it to move. */
+    internal val heldAt: Float? get() = draggedTop
 
     private fun itemAt(index: Int): LazyListItemInfo? =
         listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
@@ -237,7 +342,7 @@ fun rememberReorderableState(
     // is never rate-limited: a crossing the hand did not feel is a row the eye
     // has to go looking for.
     val crossings = rememberDetentTicker(FeedbackIntent.Snap)
-    return remember(listState, crossings) {
+    val state = remember(listState, crossings) {
         var crossed = 0
         ReorderableState(
             listState = listState,
@@ -248,6 +353,49 @@ fun rememberReorderableState(
                 crossings.at(crossed)
             },
         )
+    }
+    val density = LocalDensity.current
+    LaunchedEffect(state, density) { state.follow(edge = with(density) { AutoScrollEdge.toPx() }, maxSpeed = with(density) { AutoScrollMaxSpeed.toPx() }) }
+    return state
+}
+
+/**
+ * While a row is lifted: moves it to the place under it whenever the list
+ * moves under it, and scrolls the list while it is held near either end.
+ *
+ * **A list that scrolls is a list a row can be carried along.** There was no
+ * scrolling here at all, so a row went only as far as the rows on the screen
+ * when it was lifted, and a wheel turned to take it further carried the row off
+ * with the list. Asks for frames only while a row is in an end and the list
+ * still has somewhere to go, as a drop list's scrolling does: a row held still
+ * in the middle leaves the clock alone.
+ */
+private suspend fun ReorderableState.follow(edge: Float, maxSpeed: Float) {
+    snapshotFlow { lifted }.collectLatest { lifted ->
+        if (!lifted) return@collectLatest
+        coroutineScope {
+            launch { snapshotFlow { listState.layoutInfo }.collect { settle() } }
+            while (true) {
+                snapshotFlow { edgeStep(edge, maxSpeed, 1f) != 0f }.first { it }
+                var last = -1L
+                var moving = true
+                while (moving) {
+                    withFrameMillis { now ->
+                        if (last >= 0) {
+                            val step = edgeStep(edge, maxSpeed, (now - last) / 1000f)
+                            moving = step != 0f && listState.dispatchRawDelta(step) != 0f
+                        }
+                        last = now
+                    }
+                }
+                // At the list's end, still held in its edge: nothing more until
+                // the row moves.
+                if (edgeStep(edge, maxSpeed, 1f) != 0f) {
+                    val at = heldAt
+                    snapshotFlow { heldAt }.first { it != at }
+                }
+            }
+        }
     }
 }
 
@@ -278,12 +426,14 @@ enum class ReorderHandleSide { Start, End }
  *
  * With a [handleIcon], from the handle, immediately. Without one, from a **long
  * press** on the row — on touch. A mouse gets neither: it presses and drags,
- * because that is what a mouse does, and holding a button still for half a
- * second to pick up a row is a gesture nobody has ever tried. Dragging a lazy
- * list with a mouse is not a thing desktops do, so there is nothing for an
- * immediate drag to fight with there. On the row it goes a few dp first, and
- * mostly up or down, so a click on the row is still a click and a drag sideways
- * still reaches [SwipeActions] inside it.
+ * because that is what a mouse does. Dragging a lazy list with a mouse is not a
+ * thing desktops do, so there is nothing for an immediate drag to fight with
+ * there. On the row it goes a few dp first, and mostly up or down, so a click
+ * on the row is still a click and a drag sideways still reaches [SwipeActions]
+ * inside it. [start] changes that, for the row and not its handle.
+ *
+ * Held near either end of a list that scrolls, the row scrolls it, and stays
+ * under the pointer while it does — or while a wheel scrolls it.
  *
  * The dragged row lifts — scaled slightly, shadowed, and above its neighbours —
  * because a row that moves without lifting reads as the list glitching rather
@@ -321,6 +471,13 @@ enum class ReorderHandleSide { Start, End }
  *
  *   The handle takes no label. It used to take one, and the label reached
  *   nothing — see [ReorderGrip].
+ * @param start How a press on the row, away from its handle, becomes a
+ *   pick-up. [DragStart.Auto], the default, holds a finger for a long press and
+ *   lets a mouse go a few dp up or down. [DragStart.LongPress] holds a mouse as
+ *   well: for rows that are also clicked, where a click with a little movement
+ *   in it should never move one. [DragStart.Immediate] takes any pointer on its
+ *   first movement up or down, a finger included, which then cannot scroll the
+ *   list from the row. The handle picks up at once whatever this says.
  */
 @Composable
 fun LazyItemScope.ReorderableItem(
@@ -332,6 +489,7 @@ fun LazyItemScope.ReorderableItem(
     shape: Shape? = null,
     handleIcon: ImageVector? = null,
     handleSide: ReorderHandleSide = ReorderHandleSide.End,
+    start: DragStart = DragStart.Auto,
     moveUpLabel: String = Theme.strings.moveUp,
     moveDownLabel: String = Theme.strings.moveDown,
     content: @Composable () -> Unit,
@@ -407,6 +565,16 @@ fun LazyItemScope.ReorderableItem(
         onDispose { state.unregister(row) }
     }
 
+    // Kept composed while lifted, as a carried drop-list item is: a wheel turned
+    // under a held row could scroll its place out of the list's window before
+    // the row was moved to the place under the pointer, and a row taken out of
+    // composition takes its gesture with it.
+    val pinnable = LocalPinnableContainer.current
+    DisposableEffect(dragging, pinnable) {
+        val pinned = if (dragging) pinnable?.pin() else null
+        onDispose { pinned?.release() }
+    }
+
     val lift by animateFloatAsState(
         targetValue = if (dragging) 1f else 0f,
         animationSpec = motion.springOrTween(motion.springSnappy),
@@ -426,7 +594,14 @@ fun LazyItemScope.ReorderableItem(
     // `rememberCurrentModality`. The first finger on a row after a mouse was
     // read as the mouse, picked the row up at once, and took the list's scroll.
     val currentModality = rememberCurrentModality()
-    val pointerImmediate = { !currentModality().needsLargeTargets }
+    val currentStart by rememberUpdatedState(start)
+    val pointerImmediate = {
+        when (currentStart) {
+            DragStart.Auto -> !currentModality().needsLargeTargets
+            DragStart.Immediate -> true
+            DragStart.LongPress -> false
+        }
+    }
 
     val rowDrags = Modifier.reorderDrag(
         state = state,
@@ -435,7 +610,9 @@ fun LazyItemScope.ReorderableItem(
         currentIndex = { currentIndex },
         landing = landing,
         longPressed = longPressed,
-        decidesForMouse = true,
+        // A mouse held to lift a row goes the way a finger does, and a mouse's
+        // move decides nothing.
+        decidesForMouse = { currentStart != DragStart.LongPress },
     )
 
     val handleDrags = Modifier.reorderDrag(
@@ -445,7 +622,7 @@ fun LazyItemScope.ReorderableItem(
         currentIndex = { currentIndex },
         landing = landing,
         longPressed = longPressed,
-        decidesForMouse = false,
+        decidesForMouse = { false },
     )
 
     Box(
@@ -466,8 +643,16 @@ fun LazyItemScope.ReorderableItem(
                 }
             )
             .zIndex(if (dragging) 1f else 0f)
+            // **Placed, not drawn, where it is held.** The offset is the held
+            // position less the row's place in the list's last layout, and a
+            // layer's block reads that layout a frame late: the list writes it
+            // as it measures, and a layer hears of the write only on the next
+            // frame. So on every crossing the row was drawn a whole place low
+            // for a frame, which is the flicker of a carry along a scrolling
+            // list. Placement runs after the list has measured, in the same
+            // pass. By the current index, which a crossing has just changed.
+            .offset { IntOffset(0, state.offsetFor(currentIndex).roundToInt()) }
             .graphicsLayer {
-                translationY = state.offsetFor(index)
                 // A small lift, not a large one. The row is still in the list.
                 //
                 // On the row rather than on the card below, so the grip travels
@@ -727,7 +912,7 @@ private fun Modifier.reorderDrag(
     currentIndex: () -> Int,
     landing: LandingFeedback,
     longPressed: () -> Unit,
-    decidesForMouse: Boolean,
+    decidesForMouse: () -> Boolean,
 ): Modifier = if (!enabled) {
     this
 } else {
@@ -747,7 +932,8 @@ private fun Modifier.reorderDrag(
     // and the note there says so in as many words. A gesture node must not be
     // keyed on anything that changes *during* a gesture; what changes gets read
     // when the gesture asks for it.
-    this.pointerInput(state) {
+    var own: LayoutCoordinates? = null
+    this.onGloballyPositioned { own = it }.pointerInput(state) {
         // Whether *this* node is the one holding the row.
         //
         // The row and its handle are two of these over overlapping areas, and
@@ -792,7 +978,15 @@ private fun Modifier.reorderDrag(
             if (owned) {
                 change.consume()
                 val before = state.draggingIndex
-                state.drag(amount.y)
+                // **In the root's pixels, not this node's.** The node is inside
+                // the lifted row's 2% scale, so a pointer's move read here was
+                // 2% short, and a row carried down a long list fell steadily
+                // behind the pointer: 6px over 320. Reported for 0.5.6 as lag
+                // on fast drags. `DragScrolledListTest`.
+                val scale = own?.takeIf { it.isAttached }
+                    ?.let { (it.localToRoot(Offset(0f, 1f)) - it.localToRoot(Offset.Zero)).y }
+                    ?.takeIf { it > 0f } ?: 1f
+                state.drag(amount.y * scale)
                 if (state.draggingIndex != before) crossed = true
             }
         }

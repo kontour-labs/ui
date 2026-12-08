@@ -99,7 +99,7 @@ internal const val MouseDecisionShare = 0.4f
  * @param onPutDown The pointer let go.
  * @param onCancel Something else took the pointer, or it went away.
  * @param decidesForMouse For a whole row with things of its own inside it — a
- *   click, a swipe — rather than a dedicated grip: a mouse travels
+ *   click, a swipe — rather than a dedicated grip, asked at the press: a mouse travels
  *   [MouseDecisionShare] of the touch slop first, mostly along [axis], before
  *   this takes it, as a swipe decides its direction. At a mouse's own slop, an
  *   eighth of a dp, a pixel's jitter in a click picked the row up and lost the
@@ -141,7 +141,7 @@ internal suspend fun PointerInputScope.detectPickUp(
     onPutDown: () -> Unit,
     onCancel: () -> Unit,
     exclusive: Boolean = false,
-    decidesForMouse: Boolean = false,
+    decidesForMouse: () -> Boolean = { false },
     onHeld: () -> Unit = {},
     takes: () -> Boolean = { true },
     claimsStrays: Boolean = browserTakesUnclaimedTouchMoves,
@@ -181,7 +181,7 @@ internal suspend fun PointerInputScope.detectPickUp(
         // not by the input last used, which a touch before it left reading
         // `Touch`: a mouse then waited for a hold, dragged straight past it,
         // and picked nothing up.
-        if (decidesForMouse && down.type == PointerType.Mouse) {
+        if (down.type == PointerType.Mouse && decidesForMouse()) {
             val decideAt = viewConfiguration.touchSlop * MouseDecisionShare
             val decided = awaitMouseDecision(down.id, axis, decideAt) ?: return@awaitEachGesture
             val gathered = decided.position - down.position

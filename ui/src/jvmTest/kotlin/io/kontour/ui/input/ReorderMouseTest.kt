@@ -83,7 +83,7 @@ class ReorderMouseTest {
 
             val state = checkNotNull(reorder)
             assertEquals(0, state.draggingIndex, "the row was never picked up by a 40px mouse drag")
-            val offset = state.dragOffset
+            val offset = state.offsetFor(0)
             assertTrue(
                 abs(offset - 40f) <= 1f,
                 "the mouse moved 40px and the row moved ${offset}px — it trails the pointer by " +

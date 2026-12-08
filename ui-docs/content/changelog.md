@@ -25,7 +25,44 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 ## Unreleased
 
-On `main`, and in the next release. Nothing yet.
+On `main`, and in the next release.
+
+### Breaking
+
+[Migrating](migrating.md#059-to-0510) has the before and after.
+
+- **`dragItems` has a new parameter**, `start`, defaulted, after `contentType`
+  and before the item's content, and **`ReorderableItem` has one**, `start`,
+  defaulted, after `handleSide`: anything built against 0.5.9 recompiles, and
+  every call that passes its content as a trailing lambda compiles as it is.
+
+### Added
+
+- **A mouse can be made to hold before it picks a row up.**
+  `dragItems(state, start = DragStart.LongPress)` and
+  `ReorderableItem(…, start = DragStart.LongPress)` wait for a hold from a
+  mouse as well as a finger, as `Modifier.dragSource` could already be told
+  to. For rows that are also clicked, a sidebar's, where a click with a little
+  movement in it should never move one. A grip still picks up at once.
+- **A reorderable list scrolls when a row is held near either end**, as a drop
+  list does, so a row can be carried past the rows that were on the screen.
+
+### Fixed
+
+- **A row carried along a scrolled list stays under the pointer.** A lazy list
+  keeps its scroll on its first visible item, and that was the item being
+  carried when it was picked up from the top of a scrolled list: the list
+  scrolled after it, and the place under the pointer moved on again. A card
+  carried 320px down a drop list at row 10 took it to row 31. Drop lists and
+  `ReorderableItem` keep the list where it is while their rows move.
+- **A reorderable row no longer falls behind the pointer.** It read the
+  pointer inside its own 2% lift and lagged by 2% of every move, 6px over
+  320; a wheel turned while it was held carried it off with the list; and on
+  each frame it crossed another row it was drawn a whole place low.
+- **A tab carried into a strip of wider tabs takes one place.** Moving on
+  past where it had traded counted as coming back, so a tab carried onto a
+  second strip took the place before a neighbour, then after, then before, on
+  one smooth move.
 
 ---
 

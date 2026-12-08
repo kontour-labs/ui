@@ -1572,7 +1572,7 @@ public final class io/kontour/ui/components/list/ReorderHandleSide : java/lang/E
 }
 
 public final class io/kontour/ui/components/list/ReorderableKt {
-	public static final fun ReorderableItem (Landroidx/compose/foundation/lazy/LazyItemScope;Lio/kontour/ui/components/list/ReorderableState;ILandroidx/compose/ui/Modifier;ZILandroidx/compose/ui/graphics/Shape;Landroidx/compose/ui/graphics/vector/ImageVector;Lio/kontour/ui/components/list/ReorderHandleSide;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
+	public static final fun ReorderableItem (Landroidx/compose/foundation/lazy/LazyItemScope;Lio/kontour/ui/components/list/ReorderableState;ILandroidx/compose/ui/Modifier;ZILandroidx/compose/ui/graphics/Shape;Landroidx/compose/ui/graphics/vector/ImageVector;Lio/kontour/ui/components/list/ReorderHandleSide;Lio/kontour/ui/dragdrop/DragStart;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
 	public static final fun rememberReorderableState (Landroidx/compose/foundation/lazy/LazyListState;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)Lio/kontour/ui/components/list/ReorderableState;
 }
 
@@ -2233,8 +2233,8 @@ public final class io/kontour/ui/dragdrop/DropEvent {
 }
 
 public final class io/kontour/ui/dragdrop/DropListKt {
-	public static final fun dragItems (Landroidx/compose/foundation/lazy/LazyListScope;Lio/kontour/ui/dragdrop/DropListState;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function5;)V
-	public static synthetic fun dragItems$default (Landroidx/compose/foundation/lazy/LazyListScope;Lio/kontour/ui/dragdrop/DropListState;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function5;ILjava/lang/Object;)V
+	public static final fun dragItems (Landroidx/compose/foundation/lazy/LazyListScope;Lio/kontour/ui/dragdrop/DropListState;Lkotlin/jvm/functions/Function1;Lio/kontour/ui/dragdrop/DragStart;Lkotlin/jvm/functions/Function5;)V
+	public static synthetic fun dragItems$default (Landroidx/compose/foundation/lazy/LazyListScope;Lio/kontour/ui/dragdrop/DropListState;Lkotlin/jvm/functions/Function1;Lio/kontour/ui/dragdrop/DragStart;Lkotlin/jvm/functions/Function5;ILjava/lang/Object;)V
 	public static final fun dropList (Landroidx/compose/ui/Modifier;Lio/kontour/ui/dragdrop/DropListState;Z)Landroidx/compose/ui/Modifier;
 	public static synthetic fun dropList$default (Landroidx/compose/ui/Modifier;Lio/kontour/ui/dragdrop/DropListState;ZILjava/lang/Object;)Landroidx/compose/ui/Modifier;
 	public static final fun rememberDropListState (Landroidx/compose/foundation/lazy/LazyListState;Lio/kontour/ui/dragdrop/DragType;Ljava/util/List;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/graphics/Shape;Lio/kontour/ui/dragdrop/ExternalDrops;Landroidx/compose/runtime/Composer;III)Lio/kontour/ui/dragdrop/DropListState;

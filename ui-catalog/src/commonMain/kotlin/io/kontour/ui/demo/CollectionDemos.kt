@@ -84,6 +84,7 @@ import io.kontour.ui.components.list.LoadMoreStatus
 import io.kontour.ui.components.list.PullToRefresh
 import io.kontour.ui.components.list.ReorderHandleSide
 import io.kontour.ui.components.list.ReorderableItem
+import io.kontour.ui.dragdrop.DragStart
 import io.kontour.ui.components.list.Scrollbar
 import io.kontour.ui.components.list.SwipeAction
 import io.kontour.ui.components.list.SwipeActions
@@ -506,14 +507,22 @@ private val reorderHandles = Knob.Flag("Drag handles")
 private val reorderHandleSide =
     Knob.Choice("Handle side", ReorderHandleSide.entries.toList(), ReorderHandleSide.End)
 
+/**
+ * How a press on the row becomes a pick-up. New in 0.5.10, for rows that are
+ * also clicked: `LongPress` makes a mouse hold as a finger does, so the reader
+ * can feel the difference with whatever they are holding.
+ */
+private val reorderStart = Knob.Choice("Start", DragStart.entries.toList(), DragStart.Auto)
+
 internal val ReorderableItemDemo = ComponentDemo(
     slug = "reorderable-item",
-    knobs = listOf(reorderHandles, reorderHandleSide),
+    knobs = listOf(reorderHandles, reorderHandleSide, reorderStart),
 ) {
     // Read out here rather than inside `itemsIndexed`, where `this` is the
     // `LazyItemScope` and the `DemoScope` has no label to reach back to.
     val handle = if (this[reorderHandles]) Tabler.Outline.GripVertical else null
     val handleAt = this[reorderHandleSide]
+    val start = this[reorderStart]
     var order by remember { mutableStateOf(stops.map { it.first }) }
     val listState = rememberLazyListState()
     val state = rememberReorderableState(listState) { from, to ->
@@ -537,6 +546,7 @@ internal val ReorderableItemDemo = ComponentDemo(
                     itemCount = order.size,
                     handleIcon = handle,
                     handleSide = handleAt,
+                    start = start,
                 ) {
                     ListItem(position = GroupPosition.of(index, order.size)) {
                         +name
