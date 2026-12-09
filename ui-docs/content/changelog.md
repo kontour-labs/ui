@@ -63,6 +63,10 @@ On `main`, and in the next release.
 - **On a phone's browser, Paste and Cut from its menu work at the caret.**
   Since 0.5.7 a paste went in at the very start of the text, wherever the
   caret was, and a cut took nothing out.
+- **On an iPhone or an iPad, a tap in a focused field puts the caret where
+  the finger was again**, not a word on where Safari puts its own. 0.5.4's
+  fix watched for Compose setting the caret in a way Compose 1.13 no longer
+  does, so from 0.5.7 the browser's caret won, and typing went in there.
 - **A row carried along a scrolled list stays under the pointer.** A lazy list
   keeps its scroll on its first visible item, and that was the item being
   carried when it was picked up from the top of a scrolled list: the list

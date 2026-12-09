@@ -222,6 +222,7 @@ private object BrowserTextOverlay {
                 Res.getUri("font/jetbrains_mono_bold.ttf"),
             )
             installStyle(found)
+            installFieldSelection()
             installEdits(found) { kind, inserted, start, end -> owner?.edit(kind, inserted, start, end) }
             relaySelectionChanges(found, TypingQuiet)
             tapsPlaceComposeCaret(found)
@@ -374,39 +375,12 @@ private fun listenForEdits(host: JsAny, onEdit: (String, String, Int, Int) -> Un
                 kind = 'delete';
             }
             if (kind === null) return;
-            var start = input.selectionStart, end = input.selectionEnd;
-            if (typeof start !== 'number') {
-                // Since Compose 1.13 the element is a contenteditable, which
-                // has no selectionStart: read as 0, every paste from the menu
-                // went in at the very start of the text and a cut took nothing.
-                // Its selection is the page's, read here through the shadow
-                // root as Compose reads it. 2026-12-09, 0.5.10.
-                var range = null, page = window.getSelection(), root = input.getRootNode();
-                if (page && page.getComposedRanges) {
-                    var ranges;
-                    try { ranges = page.getComposedRanges({ shadowRoots: [root] }); } catch (x) { ranges = page.getComposedRanges(root); }
-                    range = ranges.length ? ranges[0] : null;
-                } else if (root.getSelection) {
-                    var own = root.getSelection();
-                    range = own && own.rangeCount ? own.getRangeAt(0) : null;
-                } else if (page && page.rangeCount) {
-                    range = page.getRangeAt(0);
-                }
-                var offset = function (container, at) {
-                    var nodes = input.childNodes, chars = 0;
-                    if (container === input) {
-                        for (var i = 0; i < at && i < nodes.length; i++) chars += (nodes[i].textContent || '').length;
-                        return chars;
-                    }
-                    for (var j = 0; j < nodes.length; j++) {
-                        if (nodes[j] === container || nodes[j].contains(container)) return chars + at;
-                        chars += (nodes[j].textContent || '').length;
-                    }
-                    return 0;
-                };
-                start = range ? offset(range.startContainer, range.startOffset) : 0;
-                end = range ? offset(range.endContainer, range.endOffset) : start;
-            }
+            // The element's own selection, read from the page's: since
+            // Compose 1.13 it is a contenteditable, with no selectionStart,
+            // and read as 0 every paste from the menu went in at the very
+            // start of the text and a cut took nothing. 2026-12-09, 0.5.10.
+            var at = window.__kontourFieldSelection(input) || [0, 0];
+            var start = at[0], end = at[1];
             if (kind === 'delete' && t === 'deleteContentForward' && start === end) end = start + 1;
             if (e.cancelable) e.preventDefault();
             onEdit(kind, text, start, end);
@@ -415,29 +389,32 @@ private fun listenForEdits(host: JsAny, onEdit: (String, String, Int, Int) -> Un
 )
 
 /**
- * **Where the browser puts the caret, told to Compose.** A tap in the field
- * places the browser's caret under the finger, and so does dragging on an
- * iPhone's space bar, and Compose follows it by listening for `selectionchange`
- * on the document. Safari 27, on a Mac and on an iPhone, fires that event at
- * the input instead, and it is not composed, so it stops at the shadow root the
- * input is in and the document never hears it. Compose's caret stayed where it
- * was, the reader's typing went in there, and the browser drew its caret where
- * the finger had been. Found on an iPhone on 27.2 in November 2026 and fixed in
- * 0.5.4.
- *
- * Passed on to the document for Compose's own listener to read the input's
- * selection. Safari and Firefox fire it at the input, which is what is heard
- * here; Chrome fires it at the document instead when the input is in a shadow
- * root, so there it is not heard here and not passed on twice.
+ * **Where the browser puts the caret, and when Compose is not to follow it.** A
+ * tap in the field places the browser's caret under the finger, and so does
+ * dragging on an iPhone's space bar, and Compose follows the browser's caret by
+ * listening for `selectionchange`: on the document, and since Compose 1.13 on
+ * the element it types through as well, where Safari and Firefox fire it.
+ * Until 0.5.10 this passed the element's event on to the document, which Safari
+ * 27 did not do itself (found on an iPhone on 27.2 in November 2026, fixed in
+ * 0.5.4); Compose now hears it there without that.
  *
  * **Not while the reader types.** Every letter typed moves the browser's caret
  * too, and the event for it can arrive before Compose has taken the letter in:
- * passed on then, Compose was moved to a caret past the end of its own text and
- * dropped what came next. Typing "and keeps on running" quickly into a field
- * on an iPhone gave "andrunning". A key, an edit or a composition in the last
- * [TypingQuiet] milliseconds holds the relay off, and Compose places its own
- * caret as it types, as it always has. A tap or a drag on the space bar is
- * nowhere near a keystroke, and goes through.
+ * followed then, Compose was moved to a caret past the end of its own text and
+ * dropped what came next. Typing "and keeps on running" quickly into a field on
+ * an iPhone gave "andrunning". A key, an edit or a composition in the last
+ * [TypingQuiet] milliseconds keeps the event from Compose, which places its own
+ * caret as it types. A tap or a drag on the space bar is nowhere near a
+ * keystroke, and goes through.
+ *
+ * **Nor just after a tap**, which Compose has placed the caret for itself (see
+ * [tapsPlaceComposeCaret]): the browser's own move from the same tap is undone
+ * rather than followed.
+ *
+ * Heard on the shadow root for an event fired at the element, and on the
+ * window, first of all, for one fired at the document: Chrome fires it at the
+ * document, and so does every browser for a contenteditable, which the element
+ * is since Compose 1.13.
  */
 private fun relaySelectionChanges(host: JsAny, quiet: Int): Unit = js(
     """{
@@ -447,48 +424,102 @@ private fun relaySelectionChanges(host: JsAny, quiet: Int): Unit = js(
         ['keydown', 'beforeinput', 'input', 'compositionstart', 'compositionupdate', 'compositionend'].forEach(function (type) {
             root.addEventListener(type, function (e) { if (isField(e.target)) lastEdit = performance.now(); }, true);
         });
-        root.addEventListener('selectionchange', function (e) {
-            var input = e.target;
-            if (!isField(input)) return;
-            if (performance.now() - lastEdit < quiet) return;
-            // Just after a tap Compose has placed the caret itself (see
-            // tapsPlaceComposeCaret), and the browser's own move from the same
-            // tap is undone rather than passed on.
+        function judge(e, input) {
+            if (!isField(input) || !host.hasAttribute('data-kontour-text')) return;
+            if (performance.now() - lastEdit < quiet) { e.stopImmediatePropagation(); return; }
             var hold = host.__kontourTapHold;
-            if (hold && performance.now() < hold.until) {
-                var want = input.__kontourComposeSelection;
-                if (want && (input.selectionStart !== want[0] || input.selectionEnd !== want[1])) {
-                    input.__kontourRestoring = true;
-                    input.setSelectionRange(want[0], want[1]);
-                    input.__kontourRestoring = false;
-                }
-                return;
-            }
-            document.dispatchEvent(new Event('selectionchange'));
-        }, true);
-        // What Compose last set the input's selection to: the selection a tap's
-        // own browser move is undone back to. And, just after a double tap,
-        // nothing Compose sets that differs from the browser's: see
-        // `tapsPlaceComposeCaret`.
-        if (!window.__kontourSelectionWatch) {
-            window.__kontourSelectionWatch = true;
-            var original = HTMLInputElement.prototype.setSelectionRange;
-            HTMLInputElement.prototype.setSelectionRange = function (a, b) {
-                if (!this.__kontourRestoring && this.classList && this.classList.contains('compose-backing-field')) {
-                    this.__kontourComposeSelection = [a, b];
-                    if (this.__kontourBrowserSelects > performance.now() && (a !== this.selectionStart || b !== this.selectionEnd)) return;
-                }
-                return original.apply(this, arguments);
-            };
-            var area = HTMLTextAreaElement.prototype.setSelectionRange;
-            HTMLTextAreaElement.prototype.setSelectionRange = function (a, b) {
-                if (!this.__kontourRestoring && this.classList && this.classList.contains('compose-backing-field')) {
-                    this.__kontourComposeSelection = [a, b];
-                    if (this.__kontourBrowserSelects > performance.now() && (a !== this.selectionStart || b !== this.selectionEnd)) return;
-                }
-                return area.apply(this, arguments);
-            };
+            if (!hold || performance.now() >= hold.until) return;
+            e.stopImmediatePropagation();
+            var want = input.__kontourComposeSelection;
+            var now = window.__kontourFieldSelection(input);
+            if (want && (!now || now[0] !== want[0] || now[1] !== want[1])) window.__kontourSelectField(input, want[0], want[1]);
         }
+        root.addEventListener('selectionchange', function (e) { judge(e, e.target); }, true);
+        window.addEventListener('selectionchange', function (e) {
+            if (e.target === document) judge(e, root.activeElement);
+        }, true);
+    }"""
+)
+
+/**
+ * The page's helpers for the selection in the element Compose types through,
+ * once a page. Since Compose 1.13 that element is a contenteditable, with no
+ * `selectionStart` or `setSelectionRange` of its own; its selection is the
+ * page's, in the shadow root it is in.
+ *
+ * `__kontourFieldSelection(input)` is the selection as offsets in its text, or
+ * null where it is not in the element. `__kontourSelectField(input, a, b)`
+ * puts it there, as Compose would, without being taken for one of Compose's
+ * own.
+ *
+ * And what Compose last set it to, kept on the element: the selection a tap's
+ * own browser move is undone back to (see [relaySelectionChanges]). Compose sets
+ * it with `Selection.setBaseAndExtent`, which is watched for it; until 0.5.10
+ * this watched `setSelectionRange`, which Compose 1.13 stopped calling, so from
+ * 0.5.7 a tap's caret went where the browser put it, a word late on an iPhone.
+ * Just after a double tap, nothing Compose sets that differs from the browser's
+ * selection is let through: see [tapsPlaceComposeCaret].
+ */
+internal fun installFieldSelection(): Unit = js(
+    """{
+        if (window.__kontourFieldSelection) return;
+        function isField(e) { return !!(e && e.classList && e.classList.contains('compose-backing-field')); }
+        function fieldOf(n) { for (var e = n; e && e.nodeType !== 11; e = e.parentNode) if (isField(e)) return e; return null; }
+        // Characters before (container, at), in the element's text.
+        function offset(input, container, at) {
+            var nodes = input.childNodes, chars = 0;
+            if (container === input) {
+                for (var i = 0; i < at && i < nodes.length; i++) chars += (nodes[i].textContent || '').length;
+                return chars;
+            }
+            for (var j = 0; j < nodes.length; j++) {
+                if (nodes[j] === container || nodes[j].contains(container)) return chars + at;
+                chars += (nodes[j].textContent || '').length;
+            }
+            return -1;
+        }
+        window.__kontourFieldSelection = function (input) {
+            if (typeof input.selectionStart === 'number') return [input.selectionStart, input.selectionEnd];
+            var range = null, page = window.getSelection(), root = input.getRootNode();
+            if (page && page.getComposedRanges) {
+                var ranges;
+                try { ranges = page.getComposedRanges({ shadowRoots: [root] }); } catch (x) { ranges = page.getComposedRanges(root); }
+                range = ranges.length ? ranges[0] : null;
+            } else if (root.getSelection) {
+                var own = root.getSelection();
+                range = own && own.rangeCount ? own.getRangeAt(0) : null;
+            } else if (page && page.rangeCount) {
+                range = page.getRangeAt(0);
+            }
+            if (!range) return null;
+            var a = offset(input, range.startContainer, range.startOffset);
+            var b = offset(input, range.endContainer, range.endOffset);
+            return (a < 0 || b < 0) ? null : [a, b];
+        };
+        var set = Selection.prototype.setBaseAndExtent;
+        window.__kontourSelectField = function (input, a, b) {
+            if (typeof input.setSelectionRange === 'function') { input.__kontourRestoring = true; try { input.setSelectionRange(a, b); } finally { input.__kontourRestoring = false; } return; }
+            var page = window.getSelection();
+            if (!page) return;
+            var node = input.firstChild || input;
+            var max = node.nodeType === 3 ? node.length : node.childNodes.length;
+            input.__kontourRestoring = true;
+            try { set.call(page, node, Math.min(a, max), node, Math.min(b, max)); } finally { input.__kontourRestoring = false; }
+        };
+        Selection.prototype.setBaseAndExtent = function (an, ao, fn, fo) {
+            var input = fieldOf(an);
+            if (input && input === fieldOf(fn) && !input.__kontourRestoring) {
+                var a = offset(input, an, ao), b = offset(input, fn, fo);
+                if (a >= 0 && b >= 0) {
+                    input.__kontourComposeSelection = [Math.min(a, b), Math.max(a, b)];
+                    if (input.__kontourBrowserSelects > performance.now()) {
+                        var now = window.__kontourFieldSelection(input);
+                        if (!now || now[0] !== Math.min(a, b) || now[1] !== Math.max(a, b)) return;
+                    }
+                }
+            }
+            return set.call(this, an, ao, fn, fo);
+        };
     }"""
 )
 
@@ -567,22 +598,6 @@ private fun tapsPlaceComposeCaret(host: JsAny): Unit = js(
                 send('pointerup', e, e.clientX, e.clientY);
             }, true);
         });
-        // The browser's own move from the tap reaches Compose by the document as
-        // well as by the input: stopped on the window, ahead of Compose's own
-        // listener on the document, and the input put back to Compose's caret.
-        window.addEventListener('selectionchange', function (e) {
-            var hold = host.__kontourTapHold;
-            if (!hold || performance.now() >= hold.until) return;
-            var input = root.activeElement;
-            if (!isField(input)) return;
-            e.stopImmediatePropagation();
-            var want = input.__kontourComposeSelection;
-            if (want && (input.selectionStart !== want[0] || input.selectionEnd !== want[1])) {
-                input.__kontourRestoring = true;
-                input.setSelectionRange(want[0], want[1]);
-                input.__kontourRestoring = false;
-            }
-        }, true);
         root.addEventListener('touchend', function (e) {
             if (!isField(e.target) || !host.hasAttribute('data-kontour-text') || !start) return;
             var tap = start.tap;

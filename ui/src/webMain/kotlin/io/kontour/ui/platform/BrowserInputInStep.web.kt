@@ -91,9 +91,14 @@ private fun guardBackingSelection(): Unit = js(
         if (window.__kontourSelectionGuard || typeof Selection === 'undefined') return;
         window.__kontourSelectionGuard = true;
         var original = Selection.prototype.setBaseAndExtent;
+        // Any node in the element, not only its text: emptied by the
+        // reader, Chrome leaves a <br> in it, and Compose put its caret in
+        // that, at an offset the <br> has no child for.
         function inField(n) {
-            var e = n && (n.nodeType === 3 ? n.parentNode : n);
-            return !!(e && e.classList && e.classList.contains('compose-backing-field'));
+            for (var e = n; e && e.nodeType !== 11; e = e.parentNode) {
+                if (e.classList && e.classList.contains('compose-backing-field')) return true;
+            }
+            return false;
         }
         function fit(n, o) {
             var max = n.nodeType === 3 ? n.length : n.childNodes.length;

@@ -367,6 +367,7 @@ internal actual fun InstallKeyboardPrimer() {
         val primer = primerInput()
         document.body?.appendChild(primer)
         letHandedTapsThrough()
+        installFieldSelection()
         watchComposeFocus()
 
         // Capturing, and on the touch's *end*: the last moment WebKit counts as the
@@ -471,10 +472,14 @@ private fun composeInput(event: Event): HTMLElement? {
  * box the input is for the moment*, which is somewhere else in the text; so
  * Compose's is put back once WebKit's click has been and gone. Then the input
  * goes back to where it was, which `browserText` lays over the field.
+ *
+ * Read and put back through the page's selection (see `installFieldSelection`):
+ * since Compose 1.13 the input is a contenteditable, whose `selectionStart`
+ * is undefined, and from 0.5.7 to 0.5.9 the caret was never put back.
  */
 private fun handTapToInput(event: Event, input: HTMLElement, x: Double, y: Double): Unit = js(
     """{
-        var start = input.selectionStart, end = input.selectionEnd, style = input.style, saved = style.cssText;
+        var at = window.__kontourFieldSelection ? window.__kontourFieldSelection(input) : null, style = input.style, saved = style.cssText;
         window.__kontourHandedTap = event;
         var place = { position: 'fixed', left: (x - 30) + 'px', top: (y - 15) + 'px', width: '60px', height: '30px',
             'z-index': '2147483647', 'pointer-events': 'auto', 'font-size': '16px', 'clip-path': 'none' };
@@ -485,7 +490,7 @@ private fun handTapToInput(event: Event, input: HTMLElement, x: Double, y: Doubl
             done = true;
             style.cssText = saved;
             if (window.__kontourHandedTap === event) window.__kontourHandedTap = null;
-            try { if (start != null) input.setSelectionRange(start, end); } catch (e) {}
+            try { if (at) window.__kontourSelectField(input, at[0], at[1]); } catch (e) {}
         }
         input.addEventListener('click', function () { setTimeout(restore, 0); }, { once: true });
         setTimeout(restore, 400);
