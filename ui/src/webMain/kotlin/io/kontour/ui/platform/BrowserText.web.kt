@@ -375,6 +375,38 @@ private fun listenForEdits(host: JsAny, onEdit: (String, String, Int, Int) -> Un
             }
             if (kind === null) return;
             var start = input.selectionStart, end = input.selectionEnd;
+            if (typeof start !== 'number') {
+                // Since Compose 1.13 the element is a contenteditable, which
+                // has no selectionStart: read as 0, every paste from the menu
+                // went in at the very start of the text and a cut took nothing.
+                // Its selection is the page's, read here through the shadow
+                // root as Compose reads it. 2026-12-09, 0.5.10.
+                var range = null, page = window.getSelection(), root = input.getRootNode();
+                if (page && page.getComposedRanges) {
+                    var ranges;
+                    try { ranges = page.getComposedRanges({ shadowRoots: [root] }); } catch (x) { ranges = page.getComposedRanges(root); }
+                    range = ranges.length ? ranges[0] : null;
+                } else if (root.getSelection) {
+                    var own = root.getSelection();
+                    range = own && own.rangeCount ? own.getRangeAt(0) : null;
+                } else if (page && page.rangeCount) {
+                    range = page.getRangeAt(0);
+                }
+                var offset = function (container, at) {
+                    var nodes = input.childNodes, chars = 0;
+                    if (container === input) {
+                        for (var i = 0; i < at && i < nodes.length; i++) chars += (nodes[i].textContent || '').length;
+                        return chars;
+                    }
+                    for (var j = 0; j < nodes.length; j++) {
+                        if (nodes[j] === container || nodes[j].contains(container)) return chars + at;
+                        chars += (nodes[j].textContent || '').length;
+                    }
+                    return 0;
+                };
+                start = range ? offset(range.startContainer, range.startOffset) : 0;
+                end = range ? offset(range.endContainer, range.endOffset) : start;
+            }
             if (kind === 'delete' && t === 'deleteContentForward' && start === end) end = start + 1;
             if (e.cancelable) e.preventDefault();
             onEdit(kind, text, start, end);

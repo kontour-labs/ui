@@ -75,6 +75,7 @@ import androidx.compose.ui.platform.TextToolbarStatus
 import androidx.compose.ui.text.TextRange
 import io.kontour.ui.platform.BrowserFace
 import io.kontour.ui.platform.BrowserText
+import io.kontour.ui.platform.browserInputInStep
 import io.kontour.ui.platform.browserText
 import io.kontour.ui.platform.textTouchesGoToTheBrowser
 import io.kontour.ui.theme.jetBrainsMonoFontFamily
@@ -427,6 +428,11 @@ internal fun TextFieldImpl(
                         .onPlaced { aim.input = it }
                         .then(if (routed) Modifier.tapPlacesCaret(state, browser, requester) else Modifier)
                         .browserText(browser)
+                        // Compose 1.13's element in a browser, kept holding the
+                        // field's text when its filter refuses an edit: without
+                        // it, a refused letter froze the page. See
+                        // `browserInputInStep`.
+                        .browserInputInStep(state)
                         // The requester belongs on the input itself, not on the
                         // frame — focusing the frame would put the caret
                         // nowhere. Always present now rather than only with a

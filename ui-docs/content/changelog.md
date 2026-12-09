@@ -49,6 +49,20 @@ On `main`, and in the next release.
 
 ### Fixed
 
+- **Typing in a browser no longer freezes the page.** Since Compose 1.13
+  (Kontour 0.5.7) the browser edits the element a field types through
+  itself, and an edit the field refused, a letter in a `NumberField` or a
+  character past `limit`, stayed in that element unseen. Later keystrokes
+  landed a character or two out, and once the caret was put past the
+  element's end Compose threw inside its frame and the page stopped drawing:
+  select all in a number field, type a letter and press → did it every time.
+  `TextField` and every field built on it set the element back to the
+  field's text after a refused edit, and a caret put past its end is kept
+  inside it, so a field of an app's own costs a caret out rather than the
+  page.
+- **On a phone's browser, Paste and Cut from its menu work at the caret.**
+  Since 0.5.7 a paste went in at the very start of the text, wherever the
+  caret was, and a cut took nothing out.
 - **A row carried along a scrolled list stays under the pointer.** A lazy list
   keeps its scroll on its first visible item, and that was the item being
   carried when it was picked up from the top of a scrolled list: the list
