@@ -88,6 +88,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -915,7 +916,13 @@ fun BottomSheet(
             }
             // Where the sheet's foot is shown, for a scrollbar inside it: see
             // `SheetState.hiddenBelow`.
-            .onPlaced { state.containerCoordinates = it }
+            .onPlaced {
+                state.containerCoordinates = it
+                // For the top corners, which square off only at the top of the
+                // screen: see `TopMeeting`.
+                val top = it.positionInWindow().y
+                if (top != state.containerTopInWindow) state.containerTopInWindow = top
+            }
     ) {
         Box(
             modifier = modifier
@@ -1525,10 +1532,33 @@ private fun BoxScope.SheetSurface(
     val morphing = remember(shape, expandedShape, state, morph) {
         MorphingShape(shape, expandedShape) { if (morph == null) 0f else edgeness(state, morph) }
     }
-    val drawnShape = when (stage) {
+    val morphedShape = when (stage) {
         MorphStage.Floating -> shape
         MorphStage.Edge -> expandedShape
         MorphStage.Between -> morphing
+    }
+    // Top corners that flatten as the sheet meets the top of its container, so a
+    // sheet narrower than the window meets it square: see [TopMeeting]. The reach
+    // is the roundest top corner the sheet will have, the same for the whole of
+    // its life, so the corners start to flatten at one place however it got there.
+    val maxWidth = BottomSheetDefaults.MaxWidth
+    val reach = remember(shape, expandedShape, morph, density, maxWidth) {
+        val side = with(density) { maxWidth.toPx() }
+        topCornerReach(listOfNotNull(shape, expandedShape.takeIf { morph != null }), Size(side, side), density)
+    }
+    val meeting = remember(state, floating, floatInsets, morph, density, reach) {
+        derivedStateOf {
+            if (!reachesTheScreensTop(state, floating, morph)) {
+                TopMeeting.Apart
+            } else {
+                topMeeting(sheetTop(state, floating, floatInsets, density, morph).toFloat(), reach)
+            }
+        }
+    }
+    val drawnShape = remember(morphedShape, reach, meeting, state, floating, floatInsets, morph, density) {
+        MeetingTopShape(morphedShape, reach, meeting) {
+            sheetTop(state, floating, floatInsets, density, morph).toFloat()
+        }
     }
     // The room the parts near the top corners keep from them, for the roundest
     // corners this sheet will have: see [SheetCornerRoom].
@@ -1647,6 +1677,8 @@ private fun BoxScope.SheetSurface(
             .then(edgeShape.watching),
         shape = drawnShape,
         borderShape = edgeShape,
+        // Without the flattening: see [MeetingTopShape].
+        shadowShape = morphedShape,
         containerColour = containerColour,
         contentColour = contentColour,
         border = contrastEdge(),
@@ -2744,6 +2776,28 @@ private fun edgeness(state: SheetState, morph: SheetEdgeMorph?): Float {
     return state.edgeMorphFraction(morph, raw.toFloat())
 }
 
+/**
+ * Whether the sheet's top comes to rest on the top edge of the screen: its box
+ * starts there, and its highest detent is the top of the box, as an edge sheet
+ * — a floating one only if it has become one by then. Only such a sheet squares
+ * its top corners off as it arrives. One that stops short of the edge, or whose
+ * box starts further down the screen, keeps them round all the way: corners
+ * flattening against nothing, in the middle of the screen, look like a mistake.
+ * See `TopMeeting`.
+ */
+private fun reachesTheScreensTop(state: SheetState, floating: Boolean, morph: SheetEdgeMorph?): Boolean {
+    val container = state.containerTopInWindow
+    if (container.isNaN() || container > EdgeSlack) return false
+    val highest = state.highestRestingOffset
+    if (highest.isNaN() || highest > EdgeSlack) return false
+    // A floating sheet keeps a margin above it unless it has become an edge
+    // sheet by its highest rest.
+    return !floating || (morph != null && state.edgeMorphFraction(morph, highest) >= 1f)
+}
+
+/** Within this of an edge, in pixels, a sheet or its box is on it: placed a fraction short still is. */
+private const val EdgeSlack = 0.5f
+
 /** Where a sheet is in its morph, as far as composition needs to know. */
 private enum class MorphStage { Floating, Between, Edge }
 
@@ -2755,9 +2809,11 @@ private class MorphingShape(
     private val from: Shape,
     private val to: Shape,
     private val fraction: () -> Float,
-) : Shape, ClipProxied {
+) : Shape, ClipProxied, MovingShape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline =
-        morphShape(from, to, fraction()).createOutline(size, layoutDirection, density)
+        now().createOutline(size, layoutDirection, density)
+
+    override fun now(): Shape = morphShape(from, to, fraction())
 
     // The same morph between the two ends' clip proxies: a rounded rectangle the
     // whole way, which is what keeps the clip of a sheet the size of the window

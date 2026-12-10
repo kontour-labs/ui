@@ -437,6 +437,13 @@ class SheetState internal constructor(
     internal val lowestRestingOffset: Float get() = lowestAnchored(detents)
 
     /**
+     * The offset of the highest detent the sheet can rest at: where its top is
+     * when it is as far up as it goes, short of being stretched. `NaN` before
+     * there are anchors. See [lowestRestingOffset].
+     */
+    internal val highestRestingOffset: Float get() = highestAnchored(detents)
+
+    /**
      * How far through [morph] a floating sheet is with its top edge at [raw]: 0 at
      * or below `morph.from`, 1 at or above `morph.until`, and linear between.
      *
@@ -1762,6 +1769,15 @@ class SheetState internal constructor(
      * sheet is laid out in. Live, as [sheetCoordinates] is.
      */
     internal var containerCoordinates: LayoutCoordinates? = null
+
+    /**
+     * How far the top of the box the sheet is laid out in is below the top of
+     * the window, in pixels: whether a sheet at the top of that box is at the
+     * top of the screen, which is where its top corners square off (see
+     * `TopMeeting`). Written where the box is placed, and only when it moves,
+     * which a sheet moving inside it does not do. `NaN` until then.
+     */
+    internal var containerTopInWindow by mutableFloatStateOf(Float.NaN)
 
     /**
      * How much of a scroller inside the sheet, laid out at [coordinates], hangs

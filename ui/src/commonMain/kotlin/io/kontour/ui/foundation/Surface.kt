@@ -146,7 +146,9 @@ internal fun PassThroughSurface(
 /**
  * A [Surface] whose border follows [borderShape] rather than its [shape]: a
  * sheet's, whose edge is not drawn along the window's. See
- * [io.kontour.ui.sheet.FlushShape].
+ * [io.kontour.ui.sheet.FlushShape]. And whose shadow follows [shadowShape], which
+ * for a sheet is its shape without the top corners flattened as it meets the top
+ * of the window: see [io.kontour.ui.sheet.MeetingTopShape].
  */
 @Composable
 internal fun EdgedSurface(
@@ -157,10 +159,12 @@ internal fun EdgedSurface(
     contentColour: Color,
     border: BorderStroke?,
     shadow: Shadow,
+    shadowShape: Shape = shape,
     content: @Composable () -> Unit,
 ) = SurfaceBox(
     modifier, shape, containerColour, contentColour, border, shadow,
     contentAlignment = Alignment.TopStart, propagateMinConstraints = false, Presses.Stopped, content, borderShape,
+    shadowShape,
 )
 
 /** What a surface does with a press nothing in it took. */
@@ -188,6 +192,7 @@ private fun SurfaceBox(
     presses: Presses,
     content: @Composable () -> Unit,
     borderShape: Shape = shape,
+    shadowShape: Shape = shape,
 ) {
     // Remembered, and this is the one line in this file that is about the frame
     // rate rather than about what a surface is.
@@ -215,7 +220,7 @@ private fun SurfaceBox(
     // unchanged elevated surface asks its shape for an outline across fourteen
     // recompositions, and the answer has to be none. Inline this call again and
     // it reports 28 — fourteen frames times the two layers of `Elevation.low`.
-    val raised = remember(shadow, shape) { Modifier.elevation(shadow, shape.clipProxy()) }
+    val raised = remember(shadow, shadowShape) { Modifier.elevation(shadow, shadowShape.clipProxy()) }
     // **The clip, on Skia's fast path.** A squircle is a generic path, and a
     // path clip is masked where a rounded rectangle's is worked out: on iOS,
     // which draws the scene again whenever anything on it moves, every clipped

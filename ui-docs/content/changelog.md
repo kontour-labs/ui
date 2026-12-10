@@ -49,6 +49,14 @@ On `main`, and in the next release.
 
 ### Changed
 
+- **A bottom sheet meets the top of the screen square.** Its top corners
+  flatten over the last corner's height of its travel and are square once it
+  reaches the top, so a sheet narrower than the window, on a tablet or a
+  desktop, no longer shows the page through two notches either side of it.
+  Only a sheet that comes to rest on the screen's top edge does it: one that
+  stops short of it, or sits in a box lower down the screen, keeps its
+  corners round. They follow the sheet, under a finger or a spring, and
+  moving them composes nothing.
 - **Squircle corners take less working out.** A corner with room on both its
   edges needs no trigonometry at all, and one that is clamped needs a sine
   and a cosine a side, where every corner took about eleven. The curve is the
