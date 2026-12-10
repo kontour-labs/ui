@@ -15,11 +15,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import kotlin.math.PI
-import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
-import kotlin.math.tan
 
 /**
  * A rectangle whose corners curve *continuously* rather than as circular arcs.
@@ -130,12 +128,17 @@ class SquircleShape(
         val bottomRight = if (ltr) bottomEnd else bottomStart
         val bottomLeft = if (ltr) bottomStart else bottomEnd
 
-        roundRectOrNull(size, topLeft, topRight, bottomRight, bottomLeft)?.let { return Outline.Rounded(it) }
-
+        // The path cache first: a hit needs neither the corners nor the
+        // shortcut, and a size that was a rounded rectangle never made an entry.
         val cached = SquirclePaths.find(size, topLeft, topRight, bottomRight, bottomLeft, smoothing)
         if (cached != null) return Outline.Generic(cached)
 
-        val path = buildPath(size, topLeft, topRight, bottomRight, bottomLeft)
+        // Worked out once and handed to both: the shortcut and the path used to
+        // build the four corners each.
+        val corners = corners(size, topLeft, topRight, bottomRight, bottomLeft)
+        roundRectOrNull(size, corners)?.let { return Outline.Rounded(it) }
+
+        val path = buildPath(corners)
         SquirclePaths.put(size, topLeft, topRight, bottomRight, bottomLeft, smoothing, path)
         return Outline.Generic(path)
     }
@@ -153,14 +156,7 @@ class SquircleShape(
      * masked, and on iOS, where the scene is drawn again whenever anything moves,
      * that mask is rebuilt with it. Every avatar in a scrolling list paid it.
      */
-    private fun roundRectOrNull(
-        size: Size,
-        topLeft: Float,
-        topRight: Float,
-        bottomRight: Float,
-        bottomLeft: Float,
-    ): RoundRect? {
-        val corners = corners(size, topLeft, topRight, bottomRight, bottomLeft)
+    private fun roundRectOrNull(size: Size, corners: List<Corner>): RoundRect? {
         for (corner in corners) {
             val radius = drawnRadius(corner)
             if (radius <= 0f) continue
@@ -204,14 +200,7 @@ class SquircleShape(
     private fun drawnRadius(corner: Corner): Float =
         min(corner.radius, min(corner.budgetIn, corner.budgetOut)).coerceAtLeast(0f)
 
-    private fun buildPath(
-        size: Size,
-        topLeft: Float,
-        topRight: Float,
-        bottomRight: Float,
-        bottomLeft: Float,
-    ): Path {
-        val corners = corners(size, topLeft, topRight, bottomRight, bottomLeft)
+    private fun buildPath(corners: List<Corner>): Path {
         val path = Path()
         val geometry = geometryOf(corners)
 
@@ -260,15 +249,31 @@ class SquircleShape(
         return Array(4) { geometry(corners[it]) }.also { SquircleCorners.put(tl, tr, br, bl, smoothing, it) }
     }
 
-    /** One corner's curve, worked out. */
+    /**
+     * One corner's curve, worked out.
+     *
+     * **With no trigonometry of its own.** Where the arc starts is a quarter turn
+     * per corner — the edges are the axes, so the direction back along the
+     * outgoing edge is one of four, and was an `atan2` of a unit vector along an
+     * axis — plus the incoming side's share of the quarter. Where it ends is the
+     * outgoing side's arc endpoint, which [side] has already worked out in the
+     * edge's own axes: the direction from the centre is `u cos h − v sin h` for
+     * that side's half-angle `h`. It was a cosine and a sine of the angle the
+     * arc swept to, which is the same point reached the long way round.
+     */
     private fun geometry(corner: Corner): CornerGeometry {
         SquircleCornerCount.computed++
         val param = params(corner)
         if (param.radius <= 0f) return CornerGeometry.Square
+        val u = corner.incoming
         val v = corner.outgoing
-        val sweepStart = atan2(-v.y.toDouble(), -v.x.toDouble()) * RAD + param.arcStartDegrees
-        val arcEndAngle = (sweepStart + param.arcDegrees) * DEG
-        return CornerGeometry(param, sweepStart.toFloat(), cos(arcEndAngle).toFloat(), sin(arcEndAngle).toFloat())
+        val away = param.outgoing
+        return CornerGeometry(
+            param,
+            sweepStart = corner.sweepBase + param.arcStartDegrees,
+            endCos = u.x * away.cos - v.x * away.sin,
+            endSin = u.y * away.cos - v.y * away.sin,
+        )
     }
 
     /**
@@ -301,19 +306,19 @@ class SquircleShape(
         return listOf(
             Corner(
                 Offset(0f, 0f), Offset(0f, -1f), Offset(1f, 0f), tl,
-                share(tl, bl, h), share(tl, tr, w),
+                share(tl, bl, h), share(tl, tr, w), sweepBase = -180f,
             ),
             Corner(
                 Offset(w, 0f), Offset(1f, 0f), Offset(0f, 1f), tr,
-                share(tr, tl, w), share(tr, br, h),
+                share(tr, tl, w), share(tr, br, h), sweepBase = -90f,
             ),
             Corner(
                 Offset(w, h), Offset(0f, 1f), Offset(-1f, 0f), br,
-                share(br, tr, h), share(br, bl, w),
+                share(br, tr, h), share(br, bl, w), sweepBase = 0f,
             ),
             Corner(
                 Offset(0f, h), Offset(-1f, 0f), Offset(0f, -1f), bl,
-                share(bl, br, w), share(bl, tl, h),
+                share(bl, br, w), share(bl, tl, h), sweepBase = 90f,
             ),
         )
     }
@@ -423,14 +428,39 @@ class SquircleShape(
      * to the edges exactly then and not otherwise.
      */
     private fun side(radius: Float, s: Float, budget: Float): CornerSide {
-        val half = 45f * s
-        val projection = radius * (1f - sin(half * DEG).toFloat())
-        val offset = radius * (1f - cos(half * DEG).toFloat())
-        val c = radius * tan(half / 2f * DEG).toFloat() * cos(half * DEG).toFloat()
+        val angle = halfAngle(s)
+        val sinH = angle.sin
+        val cosH = angle.cos
+        val projection = radius * (1f - sinH)
+        val offset = radius * (1f - cosH)
+        // `tan(h/2) cos h`, with the half-angle tangent as `sin h / (1 + cos h)`:
+        // the same number from the sine and cosine already in hand, where it was
+        // a tangent and a second cosine of its own.
+        val c = radius * (sinH / (1f + cosH)) * cosH
         val p = min((1f + s) * radius, budget)
         val b = ((p - projection - c) / 3f).coerceAtLeast(0f)
-        return CornerSide(a = 2f * b, b = b, c = c, offset = offset, p = p, projection = projection)
+        return CornerSide(a = 2f * b, b = b, c = c, offset = offset, p = p, projection = projection, sin = sinH, cos = cosH)
     }
+
+    /**
+     * The sine and cosine of a side's half-angle, `45 s` degrees.
+     *
+     * **Worked out once per shape, not once per side.** A side smooths by the
+     * shape's own [smoothing] unless its edge is too short for it, and an edge is
+     * that short only where a corner nearly fills it — so almost every side of
+     * almost every path asks for the same two numbers. Kept on the shape the
+     * first time they are asked for, rather than when it is made, because a
+     * shape is made on every frame of a morph and most are only ever looked up.
+     * No smoothing at all is exact without asking. Anything else is worked out.
+     */
+    private fun halfAngle(s: Float): HalfAngle {
+        if (s == 0f) return HalfAngle.Zero
+        if (s != smoothing) return HalfAngle.of(s)
+        return ownHalfAngle ?: HalfAngle.of(s).also { ownHalfAngle = it }
+    }
+
+    /** [halfAngle] of [smoothing]. Immutable once written, so a race only works it out twice. */
+    private var ownHalfAngle: HalfAngle? = null
 
     private fun appendCorner(path: Path, corner: Corner, geometry: CornerGeometry) {
         val param = geometry.params
@@ -620,7 +650,6 @@ internal fun CornerBasedShape.cornerReaches(
 }
 
 private const val DEG = PI / 180.0
-private const val RAD = 180.0 / PI
 
 private class Corner(
     val point: Offset,
@@ -631,7 +660,24 @@ private class Corner(
     val budgetIn: Float,
     /** Its share of the edge it leaves along. */
     val budgetOut: Float,
+    /**
+     * The angle, in degrees, of the direction back along [outgoing]: where this
+     * corner's arc is measured from. One of four, since the edges are the axes.
+     */
+    val sweepBase: Float,
 )
+
+/** The sine and cosine of a side's half-angle, `45 s` degrees: see `SquircleShape.halfAngle`. */
+private class HalfAngle(val sin: Float, val cos: Float) {
+    companion object {
+        val Zero = HalfAngle(0f, 1f)
+
+        fun of(s: Float): HalfAngle {
+            val radians = 45.0 * s * DEG
+            return HalfAngle(sin(radians).toFloat(), cos(radians).toFloat())
+        }
+    }
+}
 
 /**
  * One half of a corner: the reach along its edge, and the cubic that gets there.
@@ -645,6 +691,8 @@ private class Corner(
  * @param p Total reach along the edge, from the corner point.
  * @param projection Where the arc's endpoint sits along the edge, from the
  *   corner point. `p - projection` is what the blend spends.
+ * @param sin The sine of the side's half-angle, which [projection] is made from.
+ * @param cos Its cosine, which [offset] is made from.
  */
 private class CornerSide(
     val a: Float,
@@ -653,9 +701,13 @@ private class CornerSide(
     val offset: Float,
     val p: Float,
     val projection: Float,
+    /** The sine of the side's half-angle: where the arc ends, along the edge. */
+    val sin: Float,
+    /** Its cosine: where the arc ends, off the edge. */
+    val cos: Float,
 ) {
     companion object {
-        val None = CornerSide(0f, 0f, 0f, 0f, 0f, 0f)
+        val None = CornerSide(0f, 0f, 0f, 0f, 0f, 0f, 0f, 1f)
     }
 }
 

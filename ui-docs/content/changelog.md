@@ -47,6 +47,13 @@ On `main`, and in the next release.
 - **A reorderable list scrolls when a row is held near either end**, as a drop
   list does, so a row can be carried past the rows that were on the screen.
 
+### Changed
+
+- **Squircle corners take less working out.** A corner with room on both its
+  edges needs no trigonometry at all, and one that is clamped needs a sine
+  and a cosine a side, where every corner took about eleven. The curve is the
+  same to within a ten-thousandth of a pixel.
+
 ### Fixed
 
 - **Typing in a browser no longer freezes the page.** Since Compose 1.13
