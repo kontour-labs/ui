@@ -40,6 +40,10 @@ dragItems(sidebar, start = DragStart.LongPress) { _, page -> SidebarRow(page, on
   moves in it.** Picking up the first row on the screen no longer scrolls the
   list, and room made at the first place on the screen is now seen there,
   where it was scrolled just out of sight.
+- **A bottom sheet's top corners square at the top of the screen.** Only a
+  sheet whose box starts at the window's top and whose highest detent is that
+  top does it. A screen that covered the notches beside an open sheet itself
+  can stop.
 
 ---
 

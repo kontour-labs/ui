@@ -25,7 +25,19 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 ## Unreleased
 
-On `main`, and in the next release.
+On `main`, and in the next release. Nothing yet.
+
+---
+
+## 0.5.10 — 10 December 2026
+
+Dragging and typing on the web, and a sheet that meets the top of the screen.
+Rows carried along a scrolled list stay under the pointer, and a mouse can be
+made to hold before it picks one up. A field in a browser no longer freezes the
+page after a refused keystroke, and Paste, Cut and the caret work again on a
+phone's browser. A bottom sheet resting on the screen's top edge squares its top
+corners as it arrives. [Migrating](migrating.md#059-to-0510) has the one break
+and what to check.
 
 ### Breaking
 
