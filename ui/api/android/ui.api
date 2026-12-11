@@ -3615,14 +3615,14 @@ public final class io/kontour/ui/nav/NavRailKt {
 public abstract interface class io/kontour/ui/nav/NavScope {
 	public abstract fun divider (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)V
 	public abstract fun group (ZLkotlin/jvm/functions/Function1;Ljava/lang/Object;Landroidx/compose/ui/graphics/vector/ImageVector;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLandroidx/compose/foundation/interaction/MutableInteractionSource;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
-	public abstract fun item (ZLkotlin/jvm/functions/Function0;Ljava/lang/Object;Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/Modifier;ZLandroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+	public abstract fun item (ZLkotlin/jvm/functions/Function0;Ljava/lang/Object;Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/Modifier;ZLandroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 	public abstract fun section (Ljava/lang/String;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;I)V
 }
 
 public final class io/kontour/ui/nav/NavScope$ComposeDefaultImpls {
 	public static final fun divider$default (Landroidx/compose/ui/Modifier;Lio/kontour/ui/nav/NavScope;Landroidx/compose/runtime/Composer;II)V
 	public static final fun group$default (ZLkotlin/jvm/functions/Function1;Ljava/lang/Object;Landroidx/compose/ui/graphics/vector/ImageVector;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLandroidx/compose/foundation/interaction/MutableInteractionSource;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Lio/kontour/ui/nav/NavScope;Landroidx/compose/runtime/Composer;III)V
-	public static final fun item$default (ZLkotlin/jvm/functions/Function0;Ljava/lang/Object;Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/Modifier;ZLandroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lio/kontour/ui/nav/NavScope;Landroidx/compose/runtime/Composer;III)V
+	public static final fun item$default (ZLkotlin/jvm/functions/Function0;Ljava/lang/Object;Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/Modifier;ZLandroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lio/kontour/ui/nav/NavScope;Landroidx/compose/runtime/Composer;III)V
 	public static final fun section$default (Ljava/lang/String;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function3;Lio/kontour/ui/nav/NavScope;Landroidx/compose/runtime/Composer;II)V
 }
 

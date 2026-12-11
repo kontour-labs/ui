@@ -90,6 +90,13 @@ sealed interface NavScope {
      *   when a single word does not say where the destination goes.
      * @param badge Drawn on the icon's corner: `{ Badge(count = 3) }`, or
      *   `{ Badge() }` for a dot. Part of what the destination announces.
+     * @param trailing Drawn at the end of the row where there is one: a rail
+     *   wide enough for labels, and a group's menu. A word belongs here rather
+     *   than on the icon, `{ Tag(tone = Tone.Warning) { +"Waiting" } }`, and a
+     *   count that should be read as one, a cart's. Not drawn in a bar or a
+     *   collapsed rail, so pair it with a [badge] dot where it matters there:
+     *   an item can have both. Read after the label, "The Prado, Waiting", and
+     *   the label ellipsises before it is cut.
      * @param label `+"Stops"`. Required.
      */
     @Composable
@@ -104,6 +111,7 @@ sealed interface NavScope {
         contentDescription: String? = null,
         interactionSource: MutableInteractionSource? = null,
         badge: (@Composable () -> Unit)? = null,
+        trailing: (@Composable () -> Unit)? = null,
         label: NavLabelScope.() -> Unit,
     )
 

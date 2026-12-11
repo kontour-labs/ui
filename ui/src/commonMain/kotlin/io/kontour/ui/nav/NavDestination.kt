@@ -447,7 +447,15 @@ internal fun NavDestination(
                 if (!hasGlyph && badge != null) badge()
                 if (trailing != null) {
                     if (labelFade != null) {
-                        if (labelDrawn) Box(Modifier.graphicsLayer { alpha = labelFade() }) { trailing() }
+                        // Fading in with the label, and like it not read until
+                        // the rail is wide enough to call the row by its name.
+                        if (labelDrawn) {
+                            Box(
+                                Modifier
+                                    .graphicsLayer { alpha = labelFade() }
+                                    .then(if (showLabel) Modifier else Modifier.clearAndSetSemantics {}),
+                            ) { trailing() }
+                        }
                     } else if (showLabel) {
                         trailing()
                     }

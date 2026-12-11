@@ -106,6 +106,8 @@ import io.kontour.ui.nav.rememberTopBarCollapseState
 import io.kontour.ui.nav.topBarCollapse
 import io.kontour.ui.components.list.ListItem
 import io.kontour.ui.components.list.listSection
+import io.kontour.ui.components.display.Tag
+import io.kontour.ui.theme.Tone
 
 /**
  * A bordered box a navigation surface can fill.
@@ -159,7 +161,13 @@ private fun NavScope.destinations(here: String, onChange: (String) -> Unit, coun
 private fun NavScope.tree(here: String, onChange: (String) -> Unit, groupOpen: Boolean, onGroupOpen: (Boolean) -> Unit) {
     item(here == "home", { onChange("home") }, key = "home", icon = Tabler.Outline.Home) { +"Home" }
     section("Travel") {
-        item(here == "map", { onChange("map") }, key = "map", icon = Tabler.Outline.Map) { +"Map" }
+        // A word at the row's end where the rail is wide, and the dot on the
+        // icon saying the same where it is not.
+        item(
+            here == "map", { onChange("map") }, key = "map", icon = Tabler.Outline.Map,
+            badge = { Badge() },
+            trailing = { Tag(tone = Tone.Warning) { +"Delays" } },
+        ) { +"Map" }
         group(
             expanded = groupOpen,
             onExpandedChange = onGroupOpen,

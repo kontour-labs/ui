@@ -36,10 +36,14 @@ internal class NavMenuScope(
         contentDescription: String?,
         interactionSource: MutableInteractionSource?,
         badge: (@Composable () -> Unit)?,
+        trailing: (@Composable () -> Unit)?,
         label: NavLabelScope.() -> Unit,
     ) {
-        emitter().let { if (it !== this) return it.item(selected, onClick, key, icon, modifier, enabled, selectedIcon, contentDescription, interactionSource, badge, label) }
+        emitter().let { if (it !== this) return it.item(selected, onClick, key, icon, modifier, enabled, selectedIcon, contentDescription, interactionSource, badge, trailing, label) }
         val text = navLabel(label)
+        // Named apart from the parameter, which would shadow the row scope's
+        // own `trailing { }` inside the content below.
+        val end = trailing
         MenuItem(
             onClick = {
                 dismiss()
@@ -53,7 +57,12 @@ internal class NavMenuScope(
             +text
             val glyph = if (selected) selectedIcon ?: icon else icon
             if (glyph != null) leading { +glyph }
-            if (badge != null) trailing { badge() }
+            // A menu row has the room a wide rail's has, so it ends in the
+            // word rather than the dot, as the rail does.
+            when {
+                end != null -> trailing { end() }
+                badge != null -> trailing { badge() }
+            }
         }
     }
 
@@ -119,9 +128,10 @@ internal class NavProbeScope(private val selection: NavGroupSelection) : NavScop
         contentDescription: String?,
         interactionSource: MutableInteractionSource?,
         badge: (@Composable () -> Unit)?,
+        trailing: (@Composable () -> Unit)?,
         label: NavLabelScope.() -> Unit,
     ) {
-        emitter().let { if (it !== this) return it.item(selected, onClick, key, icon, modifier, enabled, selectedIcon, contentDescription, interactionSource, badge, label) }
+        emitter().let { if (it !== this) return it.item(selected, onClick, key, icon, modifier, enabled, selectedIcon, contentDescription, interactionSource, badge, trailing, label) }
         selection.Report(key, selected)
     }
 

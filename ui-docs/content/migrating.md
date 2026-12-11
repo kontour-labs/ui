@@ -17,9 +17,9 @@ from the version the app is on.
 
 ## 0.5.10 to 0.5.11
 
-**`HorizontalDivider` has a new parameter.** Calls that name their arguments
-compile as they are. A library of your own built against 0.5.10 is rebuilt
-against 0.5.11.
+**`NavScope.item` and `HorizontalDivider` have new parameters.** Calls that name
+their arguments, or pass a destination's label as a trailing lambda, compile as
+they are. A library of your own built against 0.5.10 is rebuilt against 0.5.11.
 
 A divider's thickness passed by position is named:
 

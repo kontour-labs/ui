@@ -529,9 +529,10 @@ private class RailScope(
         contentDescription: String?,
         interactionSource: MutableInteractionSource?,
         badge: (@Composable () -> Unit)?,
+        trailing: (@Composable () -> Unit)?,
         label: NavLabelScope.() -> Unit,
     ) {
-        emitter().let { if (it !== this) return it.item(selected, onClick, key, icon, modifier, enabled, selectedIcon, contentDescription, interactionSource, badge, label) }
+        emitter().let { if (it !== this) return it.item(selected, onClick, key, icon, modifier, enabled, selectedIcon, contentDescription, interactionSource, badge, trailing, label) }
         val text = navLabel(label)
         ClaimNavKey(keys, key)
         val after = afterClick
@@ -575,6 +576,7 @@ private class RailScope(
             contentDescription = contentDescription,
             badge = badge,
             interactionSource = interactionSource,
+            trailing = trailing,
             labelFade = reveal.fade,
             labelDrawn = reveal.labels,
             initialFade = reveal.initial,

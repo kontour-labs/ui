@@ -67,6 +67,21 @@ which is nearly always right and not something the component can know.
 `badge` is a slot, `{ Badge(count = 3) }` or `{ Badge() }` for a dot, drawn on the
 icon's corner and announced as part of the destination.
 
+`trailing` is a slot at the end of the row, for a word or a count that reads
+better beside the label than on the icon: a car awaiting another owner's
+answer, a cart's count. It is drawn only where there is a row, a rail wide
+enough for labels and a group's menu, and fades in with the label as a rail
+widens. A bar or a collapsed rail leaves it out, so give the item a `badge` dot
+as well when the state matters there too.
+
+```kotlin
+item(here == "prado", { open("prado") }, key = "prado", icon = Tabler.Outline.Car,
+    badge = { Badge() },
+    trailing = { Tag(tone = Tone.Warning) { +"Waiting" } }) { +"The Prado" }
+```
+
+The label ellipsises before the slot is cut.
+
 **`more { }` is for destinations a bar has no room for**: in a bar, a group with
 the library's three dots and the theme's "More" that opens a menu of them; in a
 rail, which has room, they are drawn in line where `more` is written. See
@@ -102,6 +117,10 @@ Destinations are `Role.Tab` inside a `selectableGroup()`, so a screen reader
 announces "2 of 4" rather than four unrelated buttons. A label hidden by the
 surface is the destination's description; `contentDescription` replaces it where a
 word does not say where the destination goes.
+
+A `trailing` slot is read after the label, "The Prado, Waiting". While a rail is
+too narrow to show the label it is hidden from a screen reader along with the
+row's label, and the `badge` speaks for it.
 
 A group is a `Role.Button`: as a disclosure it says whether it is expanded, and in
 a bar or a narrow rail it opens a menu. It is not a destination and does not claim

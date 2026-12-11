@@ -850,9 +850,10 @@ private class BarScope(
         contentDescription: String?,
         interactionSource: MutableInteractionSource?,
         badge: (@Composable () -> Unit)?,
+        trailing: (@Composable () -> Unit)?,
         label: NavLabelScope.() -> Unit,
     ) {
-        emitter().let { if (it !== this) return it.item(selected, onClick, key, icon, modifier, enabled, selectedIcon, contentDescription, interactionSource, badge, label) }
+        emitter().let { if (it !== this) return it.item(selected, onClick, key, icon, modifier, enabled, selectedIcon, contentDescription, interactionSource, badge, trailing, label) }
         val text = navLabel(label)
         ClaimNavKey(keys, key)
         val target = remember(drag) { DragTarget() }

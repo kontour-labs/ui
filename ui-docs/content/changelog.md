@@ -26,19 +26,28 @@ The version an app is on is the `kontour` entry in its version catalog. See
 ## Unreleased
 
 On `main`, and in the next release. What the GTurbo app's mock-ups needed that
-the library didn't have: "or" in a divider, and toasts that stand above a page's
-own bar of buttons. [Migrating](migrating.md#0510-to-0511) has the breaks.
+the library didn't have: a word at the end of a wide rail's row, "or" in a
+divider, and toasts that stand above a page's own bar of buttons.
+[Migrating](migrating.md#0510-to-0511) has the breaks.
 
 ### Breaking
 
 [Migrating](migrating.md#0510-to-0511) has the before and after.
 
+- **`NavScope.item` has a new parameter**, `trailing`, defaulted, after
+  `badge` and before the label. A call that passes the label as a trailing
+  lambda compiles as it is.
 - **`HorizontalDivider` has a new parameter**, `label`, straight after
   `modifier`. A call that passes `thickness` second by position no longer
   compiles.
 
 ### Added
 
+- **A word at the end of a rail's row.** `item(…, trailing = { Tag(…) })` is
+  drawn at the end of the row in a rail wide enough for labels and in a
+  group's menu, fading in with the label, and is read after it: "The Prado,
+  Waiting". A bar or a collapsed rail leaves it out, so pair it with a `badge`
+  dot where the state matters there.
 - **A labelled divider.** `HorizontalDivider(label = "or")` sets the word in
   the middle of the rule, in `labelSmall` and `contentSubtle`, put in capitals
   by the style so a translation keeps its own case. It is cleared from the
