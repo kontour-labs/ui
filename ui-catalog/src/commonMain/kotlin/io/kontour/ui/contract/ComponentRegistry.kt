@@ -127,6 +127,7 @@ import io.kontour.ui.components.action.VerticalToolbar
 import io.kontour.ui.components.datetime.CalendarMonth
 import io.kontour.ui.components.datetime.DatePicker
 import io.kontour.ui.components.datetime.DateRangePicker
+import io.kontour.ui.components.datetime.MultiDatePicker
 import io.kontour.ui.components.datetime.DateTimePicker
 import io.kontour.ui.components.datetime.RelativeTimeText
 import io.kontour.ui.components.datetime.DateField
@@ -3014,6 +3015,28 @@ val componentRegistry: List<ComponentSpec> = buildList {
                 start = SpecimenDate,
                 end = LocalDate(2026, 6, 24),
                 onRangeChange = { _, _ -> onActivate() },
+                today = SpecimenToday,
+                modifier = modifier.widthIn(max = SpecimenGridWidth),
+                enabled = enabled,
+            )
+        }
+    )
+
+    add(
+        ComponentSpec(
+            name = "MultiDatePicker",
+            // Its days are its controls, the one picked standing for the rest.
+            role = Role.Button,
+            control = ControlLocator.ClickableLabelled("18"),
+            renderHeight = 410,
+            // As the other pickers: seven columns of numbers that don't shrink.
+            minWidth = 200,
+        ) { modifier, enabled, onActivate ->
+            // Two neighbours and one apart, so the picture shows chosen
+            // neighbours as two circles rather than a band.
+            MultiDatePicker(
+                values = setOf(SpecimenDate, LocalDate(2026, 6, 19), LocalDate(2026, 6, 24)),
+                onValuesChange = { onActivate() },
                 today = SpecimenToday,
                 modifier = modifier.widthIn(max = SpecimenGridWidth),
                 enabled = enabled,

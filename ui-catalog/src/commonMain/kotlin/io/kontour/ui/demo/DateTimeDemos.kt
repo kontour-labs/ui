@@ -51,6 +51,8 @@ import io.kontour.ui.components.datetime.FieldPicker
 import io.kontour.ui.components.datetime.DayDecoration
 import io.kontour.ui.components.datetime.DateTimeField
 import io.kontour.ui.components.datetime.DateRangePicker
+import io.kontour.ui.components.datetime.MultiDatePicker
+import io.kontour.ui.components.datetime.MultiDateField
 import io.kontour.ui.components.datetime.DateTimePicker
 import io.kontour.ui.components.datetime.RelativeTimeText
 import io.kontour.ui.components.datetime.TimeField
@@ -160,6 +162,24 @@ internal val DateRangePickerDemo = ComponentDemo(slug = "date-range-picker", kno
     )
 }
 
+private val mostFive = Knob.Flag("Up to 5")
+
+internal val MultiDatePickerDemo = ComponentDemo(slug = "multi-date-picker", knobs = listOf(fares, keepColours, mostFive)) {
+    val decorationFor = demoDecorations(this[fares], this[keepColours])
+    // Two neighbours, so the picture shows them as two days and not a stay.
+    var suits by remember { mutableStateOf(setOf(LocalDate(2026, 6, 15), LocalDate(2026, 6, 16), LocalDate(2026, 6, 25))) }
+    MultiDatePicker(
+        values = suits,
+        onValuesChange = { suits = it },
+        today = Today,
+        isDateSelectable = { it >= Today && it.dayOfWeek != DayOfWeek.SUNDAY },
+        maxSelected = if (this[mostFive]) 5 else null,
+        modifier = Modifier.fillMaxWidth().wrapContentWidth(),
+        chooserIcon = Tabler.Outline.ChevronDown,
+        decorationFor = decorationFor,
+    )
+}
+
 internal val CalendarMonthDemo = ComponentDemo(slug = "calendar-month") {
     var picked by remember { mutableStateOf(LocalDate(2026, 6, 18)) }
     CalendarMonth(
@@ -257,13 +277,18 @@ private val dateFieldEmpty = Knob.Flag("Starts empty", initial = false)
 /** How the date is written, from "14/03/2026" to the weekday spelled out. */
 private val dateFieldStyle = Knob.Choice("Style", DateStyle.entries.toList(), DateStyle.Medium)
 
-internal val DateFieldDemo = ComponentDemo(slug = "date-field", knobs = listOf(dateFieldEmpty, dateFieldStyle)) {
+/** Whether a phone's sheet for several days ends in Done rather than a close: `FieldPicker`'s `done`. */
+private val severalDone = Knob.Flag("Done on a phone", initial = true)
+
+internal val DateFieldDemo = ComponentDemo(slug = "date-field", knobs = listOf(dateFieldEmpty, dateFieldStyle, severalDone)) {
     val empty = this[dateFieldEmpty]
     val style = this[dateFieldStyle]
     var date by remember(empty) { mutableStateOf<LocalDate?>(if (empty) null else LocalDate(2026, 3, 14)) }
     var publishAt by remember { mutableStateOf(LocalDateTime(LocalDate(2026, 3, 14), LocalTime(9, 30))) }
     var pickingDate by remember { mutableStateOf(false) }
     var pickingPublish by remember { mutableStateOf(false) }
+    var suits by remember(empty) { mutableStateOf(if (empty) emptySet() else setOf(LocalDate(2026, 6, 15), LocalDate(2026, 6, 16))) }
+    var pickingSuits by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
         DateField(
             value = date,
@@ -278,6 +303,12 @@ internal val DateFieldDemo = ComponentDemo(slug = "date-field", knobs = listOf(d
             label = "Publish at",
             modifier = Modifier.fillMaxWidth(),
         )
+        MultiDateField(
+            values = suits,
+            onClick = { pickingSuits = true },
+            label = "Days that suit",
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
     // Both open the same way: a sheet on a phone, a dialog on anything wider.
     FieldPicker(visible = pickingDate, onDismissRequest = { pickingDate = false }, title = "Post date") {
@@ -286,6 +317,16 @@ internal val DateFieldDemo = ComponentDemo(slug = "date-field", knobs = listOf(d
             // A date is picked at one tap, so the picker goes with it.
             onValueChange = { date = it; pickingDate = false },
             today = Today,
+            chooserIcon = Tabler.Outline.ChevronDown,
+        )
+    }
+    // Several taps, so it stays open, and on a phone ends in Done.
+    FieldPicker(visible = pickingSuits, onDismissRequest = { pickingSuits = false }, title = "Days that suit", done = this[severalDone]) {
+        MultiDatePicker(
+            values = suits,
+            onValuesChange = { suits = it },
+            today = Today,
+            isDateSelectable = { it >= Today },
             chooserIcon = Tabler.Outline.ChevronDown,
         )
     }
@@ -598,6 +639,7 @@ internal val dateTimeDemos = listOf(
     EventCalendarDemo,
     DatePickerDemo,
     DateRangePickerDemo,
+    MultiDatePickerDemo,
     DateTimePickerDemo,
     CalendarMonthDemo,
     TimePickerDemo,

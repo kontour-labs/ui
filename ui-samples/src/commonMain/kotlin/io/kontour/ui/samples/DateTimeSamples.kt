@@ -38,6 +38,8 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlin.time.Duration.Companion.minutes
+import io.kontour.ui.components.datetime.MultiDateField
+import io.kontour.ui.components.datetime.MultiDatePicker
 
 @Composable
 fun DatePickerBasics() {
@@ -65,6 +67,37 @@ fun DateRangePickerBasics() {
         onRangeChange = { from, to -> start = from; end = to },
         today = LocalDate(2026, 6, 12),
     )
+}
+
+@Composable
+fun MultiDatePickerBasics() {
+    val today = LocalDate(2026, 12, 11)
+    val full = remember { setOf(LocalDate(2026, 12, 17)) }
+    var suits by remember { mutableStateOf(emptySet<LocalDate>()) }
+
+    // Every day that suits; the workshop calls to settle on one of them.
+    MultiDatePicker(
+        values = suits,
+        onValuesChange = { suits = it },
+        today = today,
+        // Nothing past, not a Sunday, and not a day that is already full.
+        isDateSelectable = { it >= today && it.dayOfWeek != DayOfWeek.SUNDAY && it !in full },
+        decorationFor = { if (it in full) DayDecoration(text = "Full") else null },
+        maxSelected = 5,
+    )
+}
+
+@Composable
+fun MultiDateFieldBasics() {
+    var suits by remember { mutableStateOf(emptySet<LocalDate>()) }
+    var picking by remember { mutableStateOf(false) }
+
+    MultiDateField(values = suits, onClick = { picking = true }, label = "Days that suit")
+
+    // Several taps, so the picker stays open, and a phone's sheet ends in Done.
+    FieldPicker(visible = picking, onDismissRequest = { picking = false }, title = "Days that suit", done = true) {
+        MultiDatePicker(values = suits, onValuesChange = { suits = it }, today = LocalDate(2026, 12, 11))
+    }
 }
 
 @Composable

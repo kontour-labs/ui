@@ -169,7 +169,7 @@ class DisabledQuietnessTest {
          */
         val PartlyDisabled = setOf(
             "NavBar", "NavRail", "DropdownMenu", "TagGroup", "CommandPalette",
-            "DatePicker", "DateRangePicker", "DateTimePicker", "EventCalendar", "IndexScroller",
+            "DatePicker", "DateRangePicker", "MultiDatePicker", "DateTimePicker", "EventCalendar", "IndexScroller",
         )
     }
 }

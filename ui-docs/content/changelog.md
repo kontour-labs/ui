@@ -26,9 +26,10 @@ The version an app is on is the `kontour` entry in its version catalog. See
 ## Unreleased
 
 On `main`, and in the next release. What the GTurbo app's mock-ups needed that
-the library didn't have: a word at the end of a wide rail's row, an icon in a
-chart's event pin, "or" in a divider, and toasts that stand above a page's own
-bar of buttons. [Migrating](migrating.md#0510-to-0511) has the breaks.
+the library didn't have: a picker for several separate days, a word at the end
+of a wide rail's row, an icon in a chart's event pin, "or" in a divider, and
+toasts that stand above a page's own bar of buttons.
+[Migrating](migrating.md#0510-to-0511) has the breaks.
 
 ### Breaking
 
@@ -43,9 +44,25 @@ bar of buttons. [Migrating](migrating.md#0510-to-0511) has the breaks.
 - **`HorizontalDivider` has a new parameter**, `label`, straight after
   `modifier`. A call that passes `thickness` second by position no longer
   compiles.
+- **`FieldPicker` has a new parameter**, `done`, defaulted, after `modifier`.
+  A call that passes the picker as a trailing lambda compiles as it is.
 
 ### Added
 
+- **`MultiDatePicker`, for several separate days.** A `DatePicker`'s header,
+  weeks and decorations, holding a set: a tap toggles a day, every chosen day
+  is its own circle even beside another, and `maxSelected` stops the rest
+  taking taps once it is reached. A line under the weeks says what is chosen,
+  "2 days chosen: Mon 14 and Tue 15 Dec", and why no more can be. For a
+  booking's "which days suit you?", where the days are alternatives and a
+  range would read as a stay.
+- **`MultiDateField`**, its closed form for a form, writing the days as a
+  list and "and 2 more" when they don't fit on its line.
+- **`FieldPicker(done = true)`** ends a phone's sheet in Done rather than a
+  close button, for a picker that takes several taps and stays open between
+  them.
+- **`Theme.strings.daysChosen`, `noDaysChosen`, `upToDays` and `countMore`**,
+  the words those say.
 - **A word at the end of a rail's row.** `item(…, trailing = { Tag(…) })` is
   drawn at the end of the row in a rail wide enough for labels and in a
   group's menu, fading in with the label, and is read after it: "The Prado,

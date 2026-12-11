@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import io.kontour.ui.adaptive.LocalWindowSizeClass
+import io.kontour.ui.components.action.TextButton
 import io.kontour.ui.adaptive.WindowWidthClass
 import io.kontour.ui.overlay.Dialog
 import io.kontour.ui.sheet.ModalBottomSheet
@@ -42,6 +43,10 @@ import io.kontour.ui.theme.Theme
  * that is done at one tap — a date — can close itself, as above.
  *
  * @param title What is being picked: the field's label, usually.
+ * @param done Whether a phone's sheet ends in Done rather than a close button,
+ *   for a picker that takes more than one tap and stays open between them: a
+ *   [MultiDatePicker]. A close would read as throwing the taps away; Done says
+ *   they are kept. A dialog has Done either way.
  * @param content The picker, centred.
  */
 @Composable
@@ -50,11 +55,21 @@ fun FieldPicker(
     onDismissRequest: () -> Unit,
     title: String,
     modifier: Modifier = Modifier,
+    done: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (LocalWindowSizeClass.current.width == WindowWidthClass.Compact) {
         ModalBottomSheet(visible = visible, onDismissRequest = onDismissRequest, modifier = modifier) { padding ->
-            SheetHeader { +title }
+            // Added 2026-12-11 for 0.5.11's MultiDatePicker, the first picker
+            // here that takes several taps.
+            if (done) {
+                SheetHeader(
+                    onClose = null,
+                    actions = { TextButton(onClick = onDismissRequest) { +Theme.strings.done } },
+                ) { +title }
+            } else {
+                SheetHeader { +title }
+            }
             Column(
                 Modifier.fillMaxWidth().padding(padding),
                 horizontalAlignment = Alignment.CenterHorizontally,

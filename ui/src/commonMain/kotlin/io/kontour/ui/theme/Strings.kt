@@ -491,6 +491,26 @@ data class Strings(
      * refresh button's label. Added for 0.5.7, at the end.
      */
     val refresh: String = "Refresh",
+    /**
+     * A multiple-date picker's line under its weeks, the days chosen so far:
+     * "2 days chosen: Mon 14 and Tue 15 Dec". [days] is the days already
+     * written as a list. Never said for none: see [noDaysChosen]. Added for
+     * 0.5.11, at the end, as are the three after it.
+     */
+    val daysChosen: (count: Quantity, days: String) -> String = { count, days ->
+        count.select(one = "${count.formatted} day chosen: $days", other = "${count.formatted} days chosen: $days")
+    },
+    /** Why a multiple-date picker's other days can't be chosen once it has its most: "Up to 5 days". */
+    val upToDays: (count: Quantity) -> String = { count ->
+        count.select(one = "Up to ${count.formatted} day", other = "Up to ${count.formatted} days")
+    },
+    /** The end of a list cut short to fit, as a list's last item: "Mon 14, Tue 15 and 2 more". */
+    val countMore: (count: Quantity) -> String = { count -> "${count.formatted} more" },
+    /**
+     * The same line before any day is chosen. Its own string rather than
+     * [daysChosen]'s zero, which most languages' plural forms don't have.
+     */
+    val noDaysChosen: String = "No days chosen",
 ) {
     companion object {
         /**
@@ -537,6 +557,10 @@ data class Strings(
         pullToRefresh = lookup.text("pullToRefresh") ?: fallback.pullToRefresh,
         releaseToRefresh = lookup.text("releaseToRefresh") ?: fallback.releaseToRefresh,
         refresh = lookup.text("refresh") ?: fallback.refresh,
+        daysChosen = { count, days -> lookup.phrase("daysChosen", count, count.formatted, days) ?: fallback.daysChosen(count, days) },
+        upToDays = { count -> lookup.phrase("upToDays", count, count.formatted) ?: fallback.upToDays(count) },
+        countMore = { count -> lookup.phrase("countMore", count, count.formatted) ?: fallback.countMore(count) },
+        noDaysChosen = lookup.text("noDaysChosen") ?: fallback.noDaysChosen,
         expanded = lookup.text("expanded") ?: fallback.expanded,
         collapsed = lookup.text("collapsed") ?: fallback.collapsed,
         previous = lookup.text("previous") ?: fallback.previous,
@@ -799,6 +823,10 @@ internal fun Strings.mapped(transform: (String) -> String): Strings = Strings(
     pullToRefresh = transform(pullToRefresh),
     releaseToRefresh = transform(releaseToRefresh),
     refresh = transform(refresh),
+    daysChosen = { a0, a1 -> transform(daysChosen(a0, a1)) },
+    upToDays = { a0 -> transform(upToDays(a0)) },
+    countMore = { a0 -> transform(countMore(a0)) },
+    noDaysChosen = transform(noDaysChosen),
     expanded = transform(expanded),
     collapsed = transform(collapsed),
     previous = transform(previous),

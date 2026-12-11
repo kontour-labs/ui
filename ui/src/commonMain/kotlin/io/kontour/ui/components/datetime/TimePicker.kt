@@ -15,6 +15,8 @@ import io.kontour.ui.components.text.TextFieldDefaults
 import io.kontour.ui.motion.enterOrFade
 import io.kontour.ui.motion.exitOrFade
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.rememberTextMeasurer
 import io.kontour.ui.locale.TimePart
 import io.kontour.ui.locale.HourCycle
@@ -631,6 +633,12 @@ internal fun PickerField(
     placeholder: String? = null,
     supporting: String? = null,
     errorMessage: String? = null,
+    /**
+     * Shorter ways of writing [text], longest first, for when it doesn't fit
+     * on the field's line: the first that does is drawn. A screen reader hears
+     * [text] whole either way. A [MultiDateField]'s "and 2 more".
+     */
+    shorter: List<String> = emptyList(),
 ) {
     val interactions = interactionSource ?: remember { MutableInteractionSource() }
     val shape = Theme.shapes.field
@@ -687,21 +695,45 @@ internal fun PickerField(
             },
             contentAlignment = Alignment.CenterStart,
         ) {
-            Text(
-                text = shown,
-                style = Theme.typography.bodyLarge,
-                colour = when {
-                    !enabled -> Theme.colours.contentDisabled
-                    // Nothing chosen yet reads as a placeholder does in a text
-                    // field, so an empty date is not mistaken for one.
-                    text == null -> Theme.colours.contentSubtle
-                    else -> Theme.colours.content
-                },
-                modifier = Modifier.padding(
-                    horizontal = Theme.spacing.sm,
-                    vertical = Theme.spacing.sm,
-                ),
-            )
+            val style = Theme.typography.bodyLarge
+            val pad = Theme.spacing.sm
+            val colour = when {
+                !enabled -> Theme.colours.contentDisabled
+                // Nothing chosen yet reads as a placeholder does in a text
+                // field, so an empty date is not mistaken for one.
+                text == null -> Theme.colours.contentSubtle
+                else -> Theme.colours.content
+            }
+            if (shorter.isEmpty() || text == null) {
+                Text(
+                    text = shown,
+                    style = style,
+                    colour = colour,
+                    modifier = Modifier.padding(horizontal = pad, vertical = pad),
+                )
+            } else {
+                // The longest way of writing it that fits on one line, measured
+                // against the room inside the field's padding.
+                val measurer = rememberTextMeasurer()
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val room = constraints.maxWidth - with(LocalDensity.current) { (pad * 2).roundToPx() }
+                    val fits = remember(text, shorter, room, style, measurer) {
+                        (listOf(text) + shorter).firstOrNull { candidate ->
+                            measurer.measure(candidate, style, maxLines = 1, softWrap = false).size.width <= room
+                        } ?: shorter.last()
+                    }
+                    Text(
+                        text = fits,
+                        style = style,
+                        colour = colour,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        // The field's state is the whole of [text]; this is
+                        // only how much of it there was room to draw.
+                        modifier = Modifier.padding(horizontal = pad, vertical = pad).clearAndSetSemantics {},
+                    )
+                }
+            }
         }
         // The same slot a text field has: one line, the error in place of the
         // supporting text, opening and closing in place.

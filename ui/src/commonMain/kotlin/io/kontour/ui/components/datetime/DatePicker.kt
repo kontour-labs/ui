@@ -775,7 +775,7 @@ private fun <T> Drum(
 private const val YearsEitherSide = 120
 
 @Composable
-private fun CalendarFrame(
+internal fun CalendarFrame(
     modifier: Modifier,
     navigation: CalendarNavigationState,
     formats: LocaleFormats,

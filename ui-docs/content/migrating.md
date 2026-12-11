@@ -17,10 +17,10 @@ from the version the app is on.
 
 ## 0.5.10 to 0.5.11
 
-**`NavScope.item`, `ChartScope.rule` and `HorizontalDivider` have new
-parameters.** Calls that name their arguments, or pass a destination's label as
-a trailing lambda, compile as they are. A library of your own built against
-0.5.10 is rebuilt against 0.5.11.
+**`NavScope.item`, `ChartScope.rule`, `HorizontalDivider` and `FieldPicker` have
+new parameters.** Calls that name their arguments, or pass a destination's label
+or a field's picker as a trailing lambda, compile as they are. A library of your
+own built against 0.5.10 is rebuilt against 0.5.11.
 
 A rule's style passed by position is named:
 
@@ -51,6 +51,16 @@ Row(verticalAlignment = Alignment.CenterVertically) {
 }
 // 0.5.11
 HorizontalDivider(label = "or")
+```
+
+A booking's "which days suit?", built from `CalendarMonth` with a header of
+its own, can be a `MultiDatePicker`:
+
+```kotlin
+// 0.5.10: the grid alone, with no month title, arrows or today button
+CalendarMonth(month = shown, isSelected = { it in suits }, onSelectedChange = { day -> suits = if (day in suits) suits - day else suits + day })
+// 0.5.11
+MultiDatePicker(values = suits, onValuesChange = { suits = it }, today = today)
 ```
 
 ### Check

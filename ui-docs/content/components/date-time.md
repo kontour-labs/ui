@@ -7,6 +7,7 @@
 | [`CalendarMonth`](calendar-month.md) | Building your own picker | A picker, unless you need the grid |
 | [`DatePicker`](date-picker.md) | One date | — |
 | [`DateRangePicker`](date-range-picker.md) | A start and an end | Two `DatePicker`s |
+| [`MultiDatePicker`](multi-date-picker.md) | Several separate days, any of which suits; `MultiDateField` for a form | A `DateRangePicker`, whose neighbouring days read as a stay |
 | [`TimePicker`](time-picker.md) | An hour and a minute | — |
 | [`DateTimePicker`](date-time-picker.md) | A day and a time, as one value | A `DatePicker` and a `TimePicker` kept in step by hand |
 | [`TimeField`](time-field.md) | The tappable field that opens a time picker | — |
