@@ -20,6 +20,9 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.Row
+import io.kontour.ui.adaptive.Scaffold
+import io.kontour.ui.foundation.Text
 import io.kontour.ui.nav.NavBar
 import io.kontour.ui.nav.NavBarStyle
 import io.kontour.ui.theme.KontourTheme
@@ -154,5 +157,50 @@ class ToastNavBarTest {
         waitForIdle()
         val after = onAllNodesWithText("Saved to favourites").fetchSemanticsNodes().first().boundsInRoot.bottom
         assertTrue(after > over + 40f, "with the bar gone the toast stayed up at ${after}px, from ${over}px")
+    }
+
+    /**
+     * A page's own bar of buttons, in a scaffold's `bottomBar`: the "Check out"
+     * and "Start a drive" a pushed page pins at its foot. It didn't count before
+     * 0.5.11, and a toast landed on the buttons.
+     */
+    @Test
+    fun aToastStandsAboveAScaffoldsBottomBar() = runComposeUiTest {
+        setContent {
+            KontourTheme(reduceMotion = true) {
+                OverlayHost(Modifier.fillMaxSize()) {
+                    Scaffold(
+                        bottomBar = {
+                            Row(Modifier.fillMaxWidth().height(72.dp).testTag("bar")) { Text("Check out") }
+                        },
+                    ) { }
+                    ToastHost(toasts)
+                }
+            }
+        }
+        waitForIdle()
+        mainClock.autoAdvance = false
+        val bottom = toastBottom()
+        assertTrue(bottom <= barTop(), "the toast's foot at ${bottom}px is over the scaffold's bottom bar, whose top is at ${barTop()}px")
+    }
+
+    /** A foot pinned some other way, a sheet's footer or a pane's, says so itself. */
+    @Test
+    fun aBarOfYourOwnIsClearedWithToastClearance() = runComposeUiTest {
+        setContent {
+            KontourTheme(reduceMotion = true) {
+                OverlayHost(Modifier.fillMaxSize()) {
+                    Column(Modifier.fillMaxSize()) {
+                        Box(Modifier.weight(1f))
+                        Row(Modifier.fillMaxWidth().height(72.dp).toastClearance().testTag("bar")) { Text("Next: the build") }
+                    }
+                    ToastHost(toasts)
+                }
+            }
+        }
+        waitForIdle()
+        mainClock.autoAdvance = false
+        val bottom = toastBottom()
+        assertTrue(bottom <= barTop(), "the toast's foot at ${bottom}px is over the bar, whose top is at ${barTop()}px")
     }
 }

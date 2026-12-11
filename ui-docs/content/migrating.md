@@ -15,6 +15,20 @@ from the version the app is on.
 
 ---
 
+## 0.5.10 to 0.5.11
+
+Nothing to change in a call. The rest behaves differently, under **Check**.
+
+### Check
+
+- **A bottom toast stands above a `Scaffold`'s `bottomBar`.** A page that
+  moved its toasts to `ToastPosition.Top`, or padded them with
+  `windowInsets`, to keep them off its bar of buttons can go back to the
+  default. A foot pinned outside a `bottomBar` gets the same with
+  `Modifier.toastClearance()`.
+
+---
+
 ## 0.5.9 to 0.5.10
 
 **`dragItems` and `ReorderableItem` have a new parameter**, `start`. A call

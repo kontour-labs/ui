@@ -343,7 +343,7 @@ class OverlayHostState {
      * The bars along the foot of the window, by whoever reported them, as their
      * top and bottom edges in root pixels: what a bottom [ToastHost] keeps
      * clear of. A [io.kontour.ui.nav.NavBar] reports its own while it is on
-     * screen, and takes it back when it goes. See [clearedByToasts].
+     * screen, and takes it back when it goes. See [toastClearance].
      */
     internal val bottomBars = mutableStateMapOf<Any, BarEdges>()
 
@@ -1037,19 +1037,34 @@ internal data class BarEdges(val top: Float, val bottom: Float)
 
 /**
  * Tells the [OverlayHost] this is a bar along the foot of the window, which a
- * bottom toast stack stands clear of: *"can we make it so toasts clear the
- * navbar (if applicable)?"* A navigation bar is a component, not an inset, so
- * nothing in the window's insets says where it is; the bar does, every time
- * it is placed, and takes it back when it leaves.
+ * bottom [ToastHost]'s stack stands clear of, 8dp above it, rather than over
+ * the buttons on it.
+ *
+ * ```kotlin
+ * Row(Modifier.fillMaxWidth().toastClearance()) {
+ *     Button(onClick = ::checkOut) { +"Check out" }
+ * }
+ * ```
+ *
+ * A [io.kontour.ui.nav.NavBar] and a [io.kontour.ui.adaptive.Scaffold]'s
+ * `bottomBar` do this already. This is for a foot pinned some other way: a
+ * sheet's footer, a bar at the foot of a pane. The stack stands above whichever
+ * is highest of the bars that report themselves, the keyboard and the gesture
+ * bar, never the two added together.
  *
  * Its own place in the window, measured, rather than its height: a floating
  * bar stands above the gesture bar, a docked one runs under it, and a bar
  * sliding away with its page moves with every frame. Only a bar near the foot
- * counts — see [ToastHost] — so one drawn mid-page, in a showcase, does not
- * lift the toasts.
+ * counts, so one drawn mid-page, in a showcase, does not lift the toasts. A bar
+ * that goes takes its report with it, and the stack moves back down rather than
+ * jumping.
+ *
+ * Asked for in the first place as *"can we make it so toasts clear the navbar
+ * (if applicable)?"*, and public since 0.5.11, when the GTurbo app's pages with
+ * their main action pinned at the foot had toasts landing on the buttons.
  */
 @Composable
-internal fun Modifier.clearedByToasts(): Modifier {
+fun Modifier.toastClearance(): Modifier {
     val host = LocalOverlayHostOrNull.current ?: return this
     val key = remember { Any() }
     DisposableEffect(host, key) { onDispose { host.bottomBars.remove(key) } }

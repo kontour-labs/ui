@@ -25,7 +25,20 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 ## Unreleased
 
-On `main`, and in the next release. Nothing yet.
+On `main`, and in the next release. What the GTurbo app's mock-ups needed that
+the library didn't have: toasts that stand above a page's own bar of buttons.
+
+### Added
+
+- **`Modifier.toastClearance()`**, for a foot pinned some other way than a
+  scaffold's bottom bar, a sheet's footer or a pane's: a bottom toast stack
+  stands above it as it does above a `NavBar`.
+
+### Changed
+
+- **A bottom toast stands above a `Scaffold`'s `bottomBar`**, 8dp clear of it,
+  as it does above a `NavBar`, or above the keyboard where that is higher. It
+  landed on the bar's buttons before.
 
 ---
 

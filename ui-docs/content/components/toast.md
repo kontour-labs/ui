@@ -1,6 +1,6 @@
 # `Toast`
 
-*Also on this page: `ToastHost`, `ToastCountdown`.*
+*Also on this page: `ToastHost`, `ToastCountdown`, `Modifier.toastClearance`.*
 
 Confirmation of something the user just did. Raised through a
 `ToastHostState`, drawn by a `ToastHost`.
@@ -175,11 +175,22 @@ only the *edge* decides which way the stack recedes, slides in and is swiped awa
 A top-right position would have to answer whether it recedes up or right, and every
 answer to that is arbitrary; the edge and the corner along it are two questions.
 
-**A bottom stack stands above the navigation bar.** A `NavBar` along the foot of
-the window tells the host where it is, and the stack stands a little above its
-top — or above the keyboard and the gesture bar, whichever is higher; the two are
-never added. A page that covers the bar, or a bar that goes, brings the stack back
+**A bottom stack stands above the navigation bar, and a page's own bar.** A
+`NavBar` along the foot of the window tells the host where it is, and so does a
+`Scaffold`'s `bottomBar`, the bar of buttons a page pins at its foot: "Check
+out", "Start a drive". The stack stands a little above the highest of them, or
+above the keyboard and the gesture bar if that is higher; the two are never
+added. A page that covers the bar, or a bar that goes, brings the stack back
 down, moving rather than jumping. A bar drawn partway down a page does not count.
+
+A foot pinned some other way, a sheet's footer or a bar at the foot of a pane,
+says so with `Modifier.toastClearance()`:
+
+```kotlin
+Row(Modifier.fillMaxWidth().toastClearance()) {
+    Button(onClick = ::checkOut) { +"Check out" }
+}
+```
 
 **8dp off its edge.** A toast stands 8dp off the window's top or foot, inside its
 insets, and 8dp above a navigation bar. It was the 16dp ring each card is drawn

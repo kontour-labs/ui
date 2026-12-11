@@ -61,7 +61,7 @@ import io.kontour.ui.foundation.SelectionIndicatorBox
 import io.kontour.ui.foundation.BarSurface
 import io.kontour.ui.foundation.SurfaceDefaults
 import io.kontour.ui.foundation.rememberSelectionIndicatorState
-import io.kontour.ui.overlay.clearedByToasts
+import io.kontour.ui.overlay.toastClearance
 import io.kontour.ui.overlay.AnchoredDropdownMenu
 import io.kontour.ui.overlay.OverlaySide
 import io.kontour.ui.overlay.anchorBounds
@@ -597,7 +597,7 @@ private fun BarGround(
     // shape: just off the rounded ends is still the page. See [BarSurface].
     BarSurface(
         // Where it is, for a bottom toast stack to stand above it.
-        modifier = modifier.clearedByToasts(),
+        modifier = modifier.toastClearance(),
         shape = shape,
         containerColour = colours.container,
         contentColour = contentColour,

@@ -826,11 +826,11 @@ fun ToastHost(
      * a confirmation of what the user just typed, hidden behind the keyboard they
      * typed it with, is the one place it is guaranteed not to be read.
      *
-     * A [io.kontour.ui.nav.NavBar] along the foot of the window is cleared as
-     * well, though it is a component and not an inset: the bar reports where it
-     * is, and a bottom stack stands a little above it, or above these insets,
-     * whichever is higher. A bar of your own can pass a
-     * `WindowInsets(bottom = barHeight)` union here.
+     * A [io.kontour.ui.nav.NavBar] or a [io.kontour.ui.adaptive.Scaffold]'s
+     * `bottomBar` along the foot of the window is cleared as well, though each
+     * is a component and not an inset: the bar reports where it is, and a
+     * bottom stack stands a little above it, or above these insets, whichever
+     * is higher. A bar of your own reports itself with [toastClearance].
      *
      * Follows [position] by default, which is the whole reason that parameter is
      * an enum: a top-anchored stack needs the status bar and the cutout, and
@@ -893,7 +893,7 @@ fun ToastHost(
  * navigation bar there: *"can we make it so toasts clear the navbar (if
  * applicable)?"*
  *
- * From the bars that report themselves to the host ([clearedByToasts]), and
+ * From the bars that report themselves to the host ([toastClearance]), and
  * only those near the foot — within [BarReach] of it, which takes a floating
  * bar over the gesture bar and leaves out one drawn mid-page. The stack then
  * stands on the bar's top as it would on the window's foot, the same

@@ -3975,6 +3975,7 @@ public final class io/kontour/ui/overlay/OverlayHostKt {
 public final class io/kontour/ui/overlay/OverlayHostState {
 	public static final field $stable I
 	public fun <init> ()V
+	public static final fun toastClearance (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)Landroidx/compose/ui/Modifier;
 	public final fun dismissTop ()Z
 	public final fun getCanDismissOnBack ()Z
 	public final fun getVisible ()Ljava/util/List;

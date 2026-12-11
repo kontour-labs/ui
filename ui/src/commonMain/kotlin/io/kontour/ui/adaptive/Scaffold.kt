@@ -1,5 +1,6 @@
 package io.kontour.ui.adaptive
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,6 +21,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.kontour.ui.input.clearFocusOnTap
 import io.kontour.ui.foundation.Surface
+import io.kontour.ui.overlay.toastClearance
 import io.kontour.ui.theme.Theme
 
 /** Which corner a [Scaffold]'s floating action button sits in. */
@@ -61,6 +63,10 @@ object ScaffoldDefaults {
  * **It clears the bars, not the [floatingActionButton]**, which floats over the
  * content. A list under one adds the button's height and [ScaffoldDefaults.FabMargin]
  * to the foot of its content padding, or its last row ends under the button.
+ *
+ * **A bottom [io.kontour.ui.overlay.ToastHost] stands above the [bottomBar]**,
+ * as it does above a [io.kontour.ui.nav.NavBar], so a bar of buttons pinned at
+ * the foot is not covered by the toast its own button raised.
  *
  * Anything drawn edge to edge behind the bars is the app's business: this hands
  * out measurements, it does not paint.
@@ -107,7 +113,16 @@ fun Scaffold(
     val currentFab by rememberUpdatedState(floatingActionButton)
     val currentContent by rememberUpdatedState(content)
     val topSlot: @Composable () -> Unit = remember { { currentTop?.invoke() } }
-    val bottomSlot: @Composable () -> Unit = remember { { currentBottom?.invoke() } }
+    // The bottom bar tells the toasts where it is, as a NavBar does, so a
+    // toast raised on a page with its main action pinned at the foot stands
+    // above the buttons rather than on them. Added 2026-12-11 for 0.5.11: the
+    // GTurbo app's "Check out" and "Start a drive" had toasts landing on them,
+    // and one page moved its toasts to the top to get out of the way.
+    val bottomSlot: @Composable () -> Unit = remember {
+        {
+            currentBottom?.let { bar -> Box(Modifier.toastClearance()) { bar() } }
+        }
+    }
     val fabSlot: @Composable () -> Unit = remember { { currentFab?.invoke() } }
     val contentSlot: @Composable () -> Unit = remember(padding) { { currentContent(padding) } }
 
