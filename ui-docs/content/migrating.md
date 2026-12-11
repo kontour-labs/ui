@@ -17,7 +17,31 @@ from the version the app is on.
 
 ## 0.5.10 to 0.5.11
 
-Nothing to change in a call. The rest behaves differently, under **Check**.
+**`HorizontalDivider` has a new parameter.** Calls that name their arguments
+compile as they are. A library of your own built against 0.5.10 is rebuilt
+against 0.5.11.
+
+A divider's thickness passed by position is named:
+
+```kotlin
+// 0.5.10
+HorizontalDivider(Modifier, 2.dp)
+// 0.5.11: `label` is second now
+HorizontalDivider(Modifier, thickness = 2.dp)
+```
+
+A divider and a `Text` between two dividers, for "or", can be one divider:
+
+```kotlin
+// 0.5.10
+Row(verticalAlignment = Alignment.CenterVertically) {
+    HorizontalDivider(Modifier.weight(1f))
+    Text("OR")
+    HorizontalDivider(Modifier.weight(1f))
+}
+// 0.5.11
+HorizontalDivider(label = "or")
+```
 
 ### Check
 

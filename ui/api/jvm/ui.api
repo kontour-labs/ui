@@ -2368,7 +2368,7 @@ public abstract interface class io/kontour/ui/foundation/ContentScope {
 }
 
 public final class io/kontour/ui/foundation/DividerKt {
-	public static final fun HorizontalDivider-orn9Ti0 (Landroidx/compose/ui/Modifier;FJFFLandroidx/compose/runtime/Composer;II)V
+	public static final fun HorizontalDivider-kaKMkso (Landroidx/compose/ui/Modifier;Ljava/lang/String;FJFFLandroidx/compose/runtime/Composer;II)V
 	public static final fun VerticalDivider-orn9Ti0 (Landroidx/compose/ui/Modifier;FJFFLandroidx/compose/runtime/Composer;II)V
 }
 

@@ -208,6 +208,15 @@ fun DividerBasics() {
 }
 
 @Composable
+fun DividerLabelled() {
+    Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.md)) {
+        Button(onClick = {}) { +"Choose from your cars" }
+        HorizontalDivider(label = "or")
+        Button(onClick = {}) { +"Enter a make, model and year" }
+    }
+}
+
+@Composable
 fun ScrimBasics() {
     var open by remember { mutableStateOf(false) }
 

@@ -26,10 +26,23 @@ The version an app is on is the `kontour` entry in its version catalog. See
 ## Unreleased
 
 On `main`, and in the next release. What the GTurbo app's mock-ups needed that
-the library didn't have: toasts that stand above a page's own bar of buttons.
+the library didn't have: "or" in a divider, and toasts that stand above a page's
+own bar of buttons. [Migrating](migrating.md#0510-to-0511) has the breaks.
+
+### Breaking
+
+[Migrating](migrating.md#0510-to-0511) has the before and after.
+
+- **`HorizontalDivider` has a new parameter**, `label`, straight after
+  `modifier`. A call that passes `thickness` second by position no longer
+  compiles.
 
 ### Added
 
+- **A labelled divider.** `HorizontalDivider(label = "or")` sets the word in
+  the middle of the rule, in `labelSmall` and `contentSubtle`, put in capitals
+  by the style so a translation keeps its own case. It is cleared from the
+  accessibility tree, as the rule is.
 - **`Modifier.toastClearance()`**, for a foot pinned some other way than a
   scaffold's bottom bar, a sheet's footer or a pane's: a bottom toast stack
   stands above it as it does above a `NavBar`.

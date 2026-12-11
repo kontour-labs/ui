@@ -137,6 +137,8 @@ internal val DividerDemo = ComponentDemo(slug = "divider") {
         Text("Above", style = Theme.typography.bodyMedium)
         HorizontalDivider()
         Text("Below", style = Theme.typography.bodyMedium)
+        HorizontalDivider(label = "or")
+        Text("Instead", style = Theme.typography.bodyMedium)
         Row(
             modifier = Modifier.height(40.dp),
             horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
