@@ -34,6 +34,9 @@ import io.kontour.ui.components.action.ButtonSize
 import io.kontour.ui.components.action.ButtonVariant
 import io.kontour.ui.foundation.Text
 import io.kontour.ui.theme.Theme
+import io.kontour.ui.theme.Tone
+import io.kontour.icons.tabler.Tabler
+import io.kontour.icons.tabler.outline.AlertTriangle
 import kotlin.math.abs
 
 /** What the chart demo draws, one kind of mark at a time and a mix. */
@@ -357,7 +360,9 @@ internal val ChartDemo = ComponentDemo(
                     region(xStart = "Apr", xEnd = "May", label = "Holidays")
                     rule(x = "Feb", label = "Launch")
                     rule(x = "Jun", label = "v1.2")
-                    rule(x = "Jul", label = "Outage")
+                    // An icon in place of the word, in the warning's colour,
+                    // as a map beside the chart would pin the same event.
+                    rule(x = "Jul", label = "Outage", icon = Tabler.Outline.AlertTriangle, tone = Tone.Warning)
                 }
             }
         }

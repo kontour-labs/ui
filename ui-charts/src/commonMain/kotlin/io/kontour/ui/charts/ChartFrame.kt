@@ -18,8 +18,11 @@ internal class AxisLabel(val value: Double, val layout: TextLayoutResult)
 /**
  * A rule up the plot's label, in a pin above the plot: [row] 0 sits on the
  * plot, and a pin that would touch one already in a row goes up a row.
+ *
+ * It holds the label's [layout], or for a rule with an icon `null` and the
+ * icon's side as its [width], which is what the pin is laid out round.
  */
-internal class RulePin(val layout: TextLayoutResult, val row: Int)
+internal class RulePin(val layout: TextLayoutResult?, val row: Int, val width: Float = layout?.size?.width?.toFloat() ?: 0f)
 
 /**
  * Where the plot goes once its labels are measured, and which labels there is
@@ -227,16 +230,24 @@ internal fun layOutFrame(
     val pinPad = gap / 2
     val across = Mapper(blankFrame(width, height, Rect(left, 0f, right, 1f), rtl, gap, xAtBottom, yAtStart), x, y)
     var pinHeight = 0f
+    // An icon is a square as tall as a line of the labels, so an icon's pin
+    // and a word's are one height and stack in the same rows.
+    val iconSide by lazy { measure("0", labelStyle).size.height.toFloat() }
     val pinsByRule = chart.rules.map { rule ->
         val value = rule.x
         val label = rule.label
-        if (value == null || rule.y != null || label.isNullOrBlank()) return@map null
-        measure(label, labelStyle, (plotWidth / 3).toInt()) to value
+        if (value == null || rule.y != null) return@map null
+        when {
+            rule.icon != null -> RulePin(null, -1, iconSide) to value
+            label.isNullOrBlank() -> null
+            else -> RulePin(measure(label, labelStyle, (plotWidth / 3).toInt()), -1) to value
+        }
     }
     val spans = pinsByRule.map { pin ->
-        pin?.let { (layout, value) ->
-            pinHeight = max(pinHeight, layout.size.height + pinPad)
-            val pinWidth = layout.size.width + pinPad * 2
+        pin?.let { (content, value) ->
+            val contentHeight = content.layout?.size?.height?.toFloat() ?: content.width
+            pinHeight = max(pinHeight, contentHeight + pinPad)
+            val pinWidth = content.width + pinPad * 2
             val start = pinStart(across.px(value), pinWidth, left, width)
             start to start + pinWidth
         }
@@ -256,7 +267,7 @@ internal fun layOutFrame(
     val ruleLabels = chart.rules.map { rule ->
         if (rule.y == null) null else rule.label?.takeIf { it.isNotBlank() }?.let { measure(it, labelStyle, (plot.width / 2).toInt()) }
     }
-    val rulePins = pinsByRule.mapIndexed { index, pin -> pin?.let { RulePin(it.first, rows[index]) } }
+    val rulePins = pinsByRule.mapIndexed { index, pin -> pin?.let { RulePin(it.first.layout, rows[index], it.first.width) } }
     val frame = blankFrame(width, height, plot, rtl, gap, xAtBottom, yAtStart)
     val mapper = Mapper(frame, x, y, yEnd)
     // A label that says what changed since the one before, a date or a year,

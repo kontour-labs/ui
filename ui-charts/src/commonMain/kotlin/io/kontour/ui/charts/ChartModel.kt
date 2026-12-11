@@ -1,5 +1,8 @@
 package io.kontour.ui.charts
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import io.kontour.ui.theme.Tone
+
 /**
  * What a chart's content recorded, in the chart's own units: a number is
  * itself, a date its epoch day, and a category its index along its axis.
@@ -92,6 +95,9 @@ internal class Rule(
     val style: SeriesStyle?,
     /** Its [y] measured against the chart's end axis: recorded in [ChartScope.onEndAxis]. */
     val onEnd: Boolean = false,
+    /** Drawn in its pin in place of the [label], which it is then spoken as. */
+    val icon: ImageVector? = null,
+    val tone: Tone? = null,
 )
 
 /**
@@ -173,7 +179,7 @@ internal class ChartRecorder<X : Any, Y : Any>(
             upAxis = yAxis
         }
         for (i in marksFrom until marks.size) marks[i] = marks[i].onEndAxis()
-        for (i in rulesFrom until rules.size) rules[i].let { rules[i] = Rule(it.x, it.y, it.label, it.style, onEnd = true) }
+        for (i in rulesFrom until rules.size) rules[i].let { rules[i] = Rule(it.x, it.y, it.label, it.style, onEnd = true, icon = it.icon, tone = it.tone) }
         for (i in regionsFrom until regions.size) {
             regions[i].let { regions[i] = Region(it.xStart, it.xEnd, it.yStart, it.yEnd, it.label, it.style, onEnd = true) }
         }
@@ -486,12 +492,14 @@ internal class ChartRecorder<X : Any, Y : Any>(
         regions += Region(across(xStart), across(xEnd), up(yStart), up(yEnd), label, style)
     }
 
-    override fun rule(x: X?, y: Y?, label: String?, style: SeriesStyle?) {
+    override fun rule(x: X?, y: Y?, label: String?, icon: ImageVector?, style: SeriesStyle?, tone: Tone?) {
         rules += Rule(
             x = x?.let { xOf(it) }?.takeUnless { it.isNaN() },
             y = y?.let { yOf(it) }?.takeUnless { it.isNaN() },
             label = label,
             style = style,
+            icon = icon,
+            tone = tone,
         )
     }
 }

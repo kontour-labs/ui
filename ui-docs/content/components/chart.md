@@ -229,6 +229,16 @@ Chart(
   pins that would touch stand one on another, so a run of events close together
   keeps every label. With a `y` it is a target or an average, its label at its
   end on the page's ground so it reads over the marks it crosses.
+- An event's pin can show an `icon` instead of its label, for events that a map
+  or a list beside the chart marks with the same glyphs: the reader matches one
+  pin to the other. The `label` is still what a screen reader hears, so give it
+  one. `tone` colours the rule's line and its pin in the theme's status
+  colours.
+
+```kotlin
+rule(x = peakBoostAt, label = "Peak boost, 24.6 psi", icon = Tabler.Outline.Bolt)
+rule(x = faultAt, label = "P0299, turbo underboost", icon = Tabler.Outline.AlertTriangle, tone = Tone.Warning)
+```
 
 Regions and rules are references, not data: each is said after the chart's
 summary by its label and where it is ("Capacity, 800"; "School holidays, 13 Oct

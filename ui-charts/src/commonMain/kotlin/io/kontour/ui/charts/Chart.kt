@@ -17,6 +17,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
@@ -43,6 +44,8 @@ import io.kontour.ui.foundation.ContentScope
 import io.kontour.ui.interaction.FeedbackIntent
 import io.kontour.ui.interaction.rememberDetentTicker
 import io.kontour.ui.theme.Theme
+import io.kontour.ui.theme.Tone
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -480,7 +483,18 @@ private fun <X : Any, Y : Any> ChartPlot(
     // ink and the page itself stands out more from the cell's shade.
     val inks = Theme.colours.content to Theme.colours.background
     val highContrast = highContrast()
-    val config = remember(colours, patterns, density, sizing, shapes, patternWeight, inks, highContrast) {
+    // A rule's tone in the theme's status colours, the solid a line is drawn
+    // in. Neutral is the axis's own, as a rule with no tone is.
+    val scheme = Theme.colours
+    val tones = mapOf(
+        Tone.Neutral to colours.axis,
+        Tone.Info to scheme.info.solid,
+        Tone.Accent to scheme.accent.solid,
+        Tone.Success to scheme.success.solid,
+        Tone.Warning to scheme.warning.solid,
+        Tone.Danger to scheme.danger.solid,
+    )
+    val config = remember(colours, patterns, density, sizing, shapes, patternWeight, inks, highContrast, tones) {
         with(density) {
             DrawConfig(
                 colours = colours,
@@ -496,9 +510,16 @@ private fun <X : Any, Y : Any> ChartPlot(
                 cellGap = ChartDefaults.SectorGap.toPx(),
                 cellInks = inks,
                 highContrast = highContrast,
+                tones = tones,
             )
         }
     }
+    // A painter for each icon the rules pin, made here because a painter is
+    // made in composition, and keyed on the icon so one moved between rules
+    // keeps its painter.
+    val icons = chart.rules.mapNotNull { it.icon }.distinct()
+    val painters = icons.associateWith { icon -> key(icon) { rememberVectorPainter(icon) } }
+    SideEffect { config.ruleIcons = painters }
 
     val interactive = (selection != null || rangeSelection != null) && enabled && chart.places.isNotEmpty()
     val selectedX = selection?.x

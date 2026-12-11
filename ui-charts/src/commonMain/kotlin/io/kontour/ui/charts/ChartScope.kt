@@ -2,6 +2,8 @@ package io.kontour.ui.charts
 
 import androidx.compose.foundation.layout.LayoutScopeMarker
 import androidx.compose.runtime.Stable
+import androidx.compose.ui.graphics.vector.ImageVector
+import io.kontour.ui.theme.Tone
 
 /**
  * The marks a [Chart] is made of, in the order they are drawn: a later mark
@@ -271,12 +273,26 @@ interface ChartScope<X : Any, Y : Any> {
      * On a [normalised][ChartStacking.Normalised] chart the value axis is
      * shares, and so is a rule along it: `rule(y = 0.5)` is the halfway line.
      * One past the end of an axis is not drawn.
+     *
+     * ```kotlin
+     * rule(x = peakBoostAt, label = "Peak boost, 24.6 psi", icon = Tabler.Outline.Bolt)
+     * rule(x = faultAt, label = "P0299, turbo underboost", icon = Tabler.Outline.AlertTriangle, tone = Tone.Warning)
+     * ```
+     *
+     * @param icon For a rule up the plot, its pin shows this instead of the
+     *   [label], for events a map or a list beside the chart marks with the
+     *   same glyphs. The label is still what a screen reader hears, so give one.
+     * @param tone Colours the rule's line and its pin with the theme's status
+     *   colours: [Tone.Warning] for a fault. `null` draws it in the axis's
+     *   colour, or [style]'s where that gives one.
      */
     fun rule(
         x: X? = null,
         y: Y? = null,
         label: String? = null,
+        icon: ImageVector? = null,
         style: SeriesStyle? = null,
+        tone: Tone? = null,
     )
 
     /**

@@ -25,6 +25,11 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.ImageVector
+import io.kontour.ui.theme.Tone
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Density
@@ -57,7 +62,16 @@ internal class DrawConfig(
     highContrast: Boolean = false,
     /** How a series' line ends: the theme's line ends, round unless it asks otherwise. */
     val lineCap: StrokeCap = StrokeCap.Round,
+    /** Each status tone's colour, for a rule given a [Rule.tone]: its solid, which a line is drawn in. */
+    val tones: Map<Tone, Color> = emptyMap(),
 ) {
+    /**
+     * The painters for the rules' icons, remembered by the chart as its rules
+     * change and handed over before each frame is drawn: a painter is made in
+     * composition, and the drawing is not.
+     */
+    var ruleIcons: Map<ImageVector, Painter> = emptyMap()
+
     /** The squircles a bar's end, a rectangle and a region are cut from, made once. */
     val corners = Corners(cornerShape)
 
@@ -413,8 +427,11 @@ internal fun DrawScope.drawChart(
     // come after the marks, below.
     val inset = frame.gap / 2
     val pins = mutableListOf<Triple<Rect, RulePin, Color>>()
+    val pinIcons = mutableListOf<ImageVector?>()
     chart.rules.forEachIndexed { index, rule ->
-        val colour = rule.style?.colour?.takeIf { it != Color.Unspecified } ?: colours.axis
+        val colour = rule.tone?.let { config.tones[it] }
+            ?: rule.style?.colour?.takeIf { it != Color.Unspecified }
+            ?: colours.axis
         val effect = config.ruleEffect(rule.style?.line ?: LinePattern.Dashed)
         val stroke = config.hairline * 1.5f
         rule.y?.let { value ->
@@ -425,13 +442,14 @@ internal fun DrawScope.drawChart(
             val x = m.px(value)
             drawLine(colour, Offset(x, plot.top), Offset(x, plot.bottom), stroke, pathEffect = effect)
             frame.rulePins.getOrNull(index)?.let { pin ->
-                val width = pin.layout.size.width + inset * 2
+                val width = pin.width + inset * 2
                 val bottom = plot.top - inset - pin.row * (frame.pinHeight + inset)
                 val left = pinStart(x, width, plot.left, frame.width)
                 val rect = Rect(left, bottom - frame.pinHeight, left + width, bottom)
                 // Its stem, from the pin to the plot.
                 drawLine(colour, Offset(x, rect.bottom), Offset(x, plot.top), stroke, pathEffect = effect)
                 pins += Triple(rect, pin, colour)
+                pinIcons += rule.icon
             }
         }
     }
@@ -586,13 +604,23 @@ internal fun DrawScope.drawChart(
         drawPath(backing, colours.ground, alpha = 0.85f)
         drawText(label, colours.label, at)
     }
-    pins.forEach { (rect, pin, colour) ->
+    pins.forEachIndexed { index, (rect, pin, colour) ->
         val capsule = config.singleShape()
         addShape(capsule, rect, config.pinShape)
         drawPath(capsule, colours.ground)
         // Edged in its rule's colour, so a pin is told by the line it heads.
         drawPath(capsule, colour, style = Stroke(config.hairline))
-        drawText(pin.layout, colours.label, Offset(rect.left + inset, rect.top + (rect.height - pin.layout.size.height) / 2))
+        val layout = pin.layout
+        if (layout != null) {
+            drawText(layout, colours.label, Offset(rect.left + inset, rect.top + (rect.height - layout.size.height) / 2))
+        } else {
+            // An icon in its rule's colour, as the same event's pin on a map
+            // beside the chart is: the glyph is what matches the two.
+            val painter = pinIcons.getOrNull(index)?.let { config.ruleIcons[it] } ?: return@forEachIndexed
+            translate(rect.left + inset, rect.top + (rect.height - pin.width) / 2) {
+                with(painter) { draw(Size(pin.width, pin.width), colorFilter = ColorFilter.tint(colour)) }
+            }
+        }
     }
 
     // The selection: a line through the selected place, unless it is washed
