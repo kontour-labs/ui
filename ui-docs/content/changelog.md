@@ -25,11 +25,17 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 ## Unreleased
 
-On `main`, and in the next release. What the GTurbo app's mock-ups needed that
-the library didn't have: a picker for several separate days, a word at the end
-of a wide rail's row, an icon in a chart's event pin, "or" in a divider, and
-toasts that stand above a page's own bar of buttons. And a mouse's wheel over
-a sheet opens it only past the end of what it scrolled.
+On `main`, and in the next release. Nothing yet.
+
+---
+
+## 0.5.11 — 12 December 2026
+
+What the GTurbo app's mock-ups needed that the library didn't have: a picker
+for several separate days, a word at the end of a wide rail's row, an icon in a
+chart's event pin, "or" in a divider, and toasts that stand above a page's own
+bar of buttons. And a mouse's wheel over a sheet opens it only past the end of
+what it scrolled, and the icons are Tabler 3.57.0.
 [Migrating](migrating.md#0510-to-0511) has the breaks.
 
 ### Breaking
