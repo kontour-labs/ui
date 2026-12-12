@@ -25,7 +25,18 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 ## Unreleased
 
-On `main`, and in the next release.
+On `main`, and in the next release. Nothing yet.
+
+---
+
+## 0.5.12 — 12 December 2026
+
+A sheet's content to its top edge, and a steadier drag. With
+`dragHandleFloats` the handle floats over the content, so a hero's picture runs
+to the sheet's edge and, at full height, under the status bar, with its back
+button and title clear of both. And a stepped slider, a range slider and a
+rating hold their step under a trembling finger.
+[Migrating](migrating.md#0511-to-0512) has the break.
 
 ### Breaking
 

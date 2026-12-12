@@ -49,7 +49,7 @@ dependencyResolutionManagement {
 ```toml
 # gradle/libs.versions.toml
 [versions]
-kontour = "0.5.11"
+kontour = "0.5.12"
 
 [libraries]
 kontour-ui = { module = "io.kontour:ui", version.ref = "kontour" }
