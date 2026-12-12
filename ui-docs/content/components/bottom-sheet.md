@@ -614,6 +614,57 @@ offset, so aligning it to the bottom as well counts its height twice, and it wou
 override `alignment` besides. The sheet fills whatever it is put in; that is all it
 needs from you.
 
+## `dragHandleFloats` — content to the sheet's edge, under the handle
+
+```kotlin
+BottomSheet(state, dragHandleFloats = true) { padding ->
+    val list = rememberLazyListState()
+    val collapse = rememberTopBarCollapseState(list)
+    Box {
+        LazyColumn(
+            state = list,
+            modifier = Modifier.topBarCollapse(collapse),
+            contentPadding = PaddingValues(top = collapse.openHeight, bottom = padding.calculateBottomPadding()),
+        ) {
+            stopRows()
+        }
+        TopBar(
+            style = TopBarStyle.Hero,
+            onBack = { back() },
+            image = { StopPhoto(Modifier.fillMaxSize()) },
+            collapseState = collapse,
+        ) {
+            +"Kings Park"
+        }
+    }
+}
+```
+
+The handle sits in a band of the sheet's colour above the content, which is
+right for a list and wrong for a picture: a hero in a sheet stopped a band short
+of the sheet's edge, and at full height, where the sheet holds its content below
+the status bar, a status bar short of the screen's top as well. With
+`dragHandleFloats = true` the content runs to the sheet's top edge and the
+handle is drawn over it, where it always was.
+
+**The content is told how far the handle and the status bar reach**, in the top
+of the padding it is handed, as it is told the bottom inset. A list padded by it
+starts below the handle as before, and under the status bar at full height it
+starts below that too. A picture that ignores it runs under both.
+
+**A `TopBar` or a `SheetHeader` at the top of the content keeps clear of both on
+its own.** A bar's default `windowInsets` is the handle's row in such a sheet,
+and the part of the status bar the sheet is under, rather than the status bar
+alone: a hero's back button and title stay below the handle and the status bar,
+and its picture runs under them to the sheet's edge, as it runs under the
+status bar at the top of a screen. The handle is the sheet's, drawn over the
+picture: still the one a finger catches and a screen reader finds.
+
+**Nothing else moves.** The handle is laid out where it was, so the detents,
+the parts pinned to the top and the bottom, and a peek measured from the
+content rest where they did. Added for 0.5.12, asked for by an app that drew
+its hero up into the band by hand.
+
 ---
 
 ## Accessibility

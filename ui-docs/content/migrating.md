@@ -15,6 +15,46 @@ from the version the app is on.
 
 ---
 
+## 0.5.11 to 0.5.12
+
+**`BottomSheet` and `ModalBottomSheet` have a new parameter**,
+`dragHandleFloats`, straight after `dragHandle`. Calls that name their
+arguments, or pass the content as a trailing lambda, compile as they are. A
+library of your own built against 0.5.11 is rebuilt against 0.5.12.
+
+A hero drawn up into the handle's band by hand, with its own handle drawn over
+it, is the sheet's to do now:
+
+```kotlin
+// 0.5.11: the page lifted into the band, the hero told the band is its status bar
+BottomSheet(state) { padding ->
+    Box(Modifier.offset(y = -lift)) {
+        TopBar(
+            style = TopBarStyle.Hero,
+            image = { StopPhoto(Modifier.fillMaxSize()) },
+            windowInsets = WindowInsets(top = band),
+        ) { +"Kings Park" }
+        DragHandle(Modifier.align(Alignment.TopCenter), state = null)
+    }
+}
+// 0.5.12
+BottomSheet(state, dragHandleFloats = true) { padding ->
+    TopBar(
+        style = TopBarStyle.Hero,
+        image = { StopPhoto(Modifier.fillMaxSize()) },
+    ) { +"Kings Park" }
+}
+```
+
+**Check**
+
+- **A stepped slider or a rating keeps its step a little longer under a
+  drag.** A drag now crosses to the next step 4dp past the halfway point
+  between the two, not at it. A test that drags exactly to a halfway point
+  and expects the next step drags a little further.
+
+---
+
 ## 0.5.10 to 0.5.11
 
 **`NavScope.item`, `ChartScope.rule`, `HorizontalDivider` and `FieldPicker` have

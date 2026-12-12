@@ -2342,6 +2342,14 @@ val LocalSheetState = staticCompositionLocalOf<SheetState?> { null }
 internal val LocalSheetBand = staticCompositionLocalOf { false }
 
 /**
+ * Inside a sheet whose handle floats over its content, `dragHandleFloats`: how
+ * far down the content's top the handle and the status bar reach, live. A bar
+ * at the top of the content keeps clear of it as it would of the status bar
+ * ([io.kontour.ui.nav.TopBarDefaults.windowInsets]); null elsewhere.
+ */
+internal val LocalSheetTopRoom = staticCompositionLocalOf<androidx.compose.foundation.layout.WindowInsets?> { null }
+
+/**
  * The widest the sheet below gets, where it is not [BottomSheetDefaults.MaxWidth]:
  * what a [ModalBottomSheet] hands the sheet it draws, [BottomSheetDefaults.ModalMaxWidth].
  * A local rather than a parameter, because `BottomSheet` is public and the cap is

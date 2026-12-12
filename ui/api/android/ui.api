@@ -3741,6 +3741,7 @@ public final class io/kontour/ui/nav/TopBarDefaults {
 	public final fun getHeight (Landroidx/compose/runtime/Composer;I)F
 	public final fun getHeroHeight (Landroidx/compose/runtime/Composer;I)F
 	public final fun getLargeHeight (Landroidx/compose/runtime/Composer;I)F
+	public final fun getWindowInsets (Landroidx/compose/runtime/Composer;I)Landroidx/compose/foundation/layout/WindowInsets;
 }
 
 public final class io/kontour/ui/nav/TopBarKt {
@@ -4167,8 +4168,8 @@ public final class io/kontour/ui/sheet/BottomSheetDefaults {
 }
 
 public final class io/kontour/ui/sheet/BottomSheetKt {
-	public static final fun BottomSheet-_Umv8rU (Lio/kontour/ui/sheet/SheetState;Landroidx/compose/ui/Modifier;Lio/kontour/ui/sheet/SheetPresentation;Lio/kontour/ui/sheet/SheetEdgeMorph;Lio/kontour/ui/overlay/OverlayAlignment;Lio/kontour/ui/overlay/OverlayAlignment;Landroidx/compose/ui/graphics/Shape;Landroidx/compose/ui/graphics/Shape;JJZLjava/lang/String;ZZZLkotlin/jvm/functions/Function2;Landroidx/compose/foundation/layout/WindowInsets;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;III)V
-	public static final fun ModalBottomSheet-hyR3mQA (ZLkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lio/kontour/ui/sheet/SheetState;Lio/kontour/ui/sheet/SheetPresentation;Lio/kontour/ui/sheet/SheetEdgeMorph;Lio/kontour/ui/overlay/OverlayAlignment;Landroidx/compose/ui/graphics/Shape;Landroidx/compose/ui/graphics/Shape;JJLio/kontour/ui/overlay/ScrimStyle;ZLjava/lang/String;Ljava/lang/String;ZZZLkotlin/jvm/functions/Function2;Landroidx/compose/foundation/layout/WindowInsets;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;IIII)V
+	public static final fun BottomSheet-YL572_w (Lio/kontour/ui/sheet/SheetState;Landroidx/compose/ui/Modifier;Lio/kontour/ui/sheet/SheetPresentation;Lio/kontour/ui/sheet/SheetEdgeMorph;Lio/kontour/ui/overlay/OverlayAlignment;Lio/kontour/ui/overlay/OverlayAlignment;Landroidx/compose/ui/graphics/Shape;Landroidx/compose/ui/graphics/Shape;JJZLjava/lang/String;ZZZLkotlin/jvm/functions/Function2;ZLandroidx/compose/foundation/layout/WindowInsets;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;III)V
+	public static final fun ModalBottomSheet-YO99zf4 (ZLkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lio/kontour/ui/sheet/SheetState;Lio/kontour/ui/sheet/SheetPresentation;Lio/kontour/ui/sheet/SheetEdgeMorph;Lio/kontour/ui/overlay/OverlayAlignment;Landroidx/compose/ui/graphics/Shape;Landroidx/compose/ui/graphics/Shape;JJLio/kontour/ui/overlay/ScrimStyle;ZLjava/lang/String;Ljava/lang/String;ZZZLkotlin/jvm/functions/Function2;ZLandroidx/compose/foundation/layout/WindowInsets;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;IIII)V
 	public static final fun atVisibleFoot (Landroidx/compose/ui/Modifier;Lio/kontour/ui/sheet/SheetState;)Landroidx/compose/ui/Modifier;
 }
 

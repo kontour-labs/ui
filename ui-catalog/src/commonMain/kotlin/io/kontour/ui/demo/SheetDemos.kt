@@ -25,6 +25,7 @@ import io.kontour.ui.catalog.apps.transit.stops
 import io.kontour.ui.catalog.pageScroll
 import io.kontour.ui.components.display.Banner
 import io.kontour.ui.components.list.ListSection
+import io.kontour.ui.components.list.listSection
 import io.kontour.ui.components.selection.ChipGroup
 import io.kontour.ui.components.selection.FilterChip
 import io.kontour.ui.components.selection.SegmentedControl
@@ -40,6 +41,11 @@ import androidx.compose.runtime.key
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.LazyColumn
+import io.kontour.ui.nav.topBarCollapse
+import io.kontour.ui.nav.rememberTopBarCollapseState
+import io.kontour.ui.nav.TopBarStyle
+import io.kontour.ui.nav.TopBar
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -265,12 +271,23 @@ private val sheetNoFade = Knob.Flag("No fade under it")
  */
 private val sheetScrollsInPlace = Knob.Flag("List scrolls in place")
 
+/**
+ * The stop's page with a hero over its departures, and the handle floating over
+ * the picture rather than in a band above it: `dragHandleFloats`. Asked for
+ * 0.5.12 by the Anyways app, whose event pages open in a sheet. The picture runs
+ * to the sheet's edge, and at full height under the status bar; the back
+ * button and the title keep clear of both, and the bar collapses as the
+ * departures go up under it. The search bar knob does nothing with it.
+ */
+private val sheetHero = Knob.Flag("Hero under the handle")
+
 internal val BottomSheetDemo = ComponentDemo(
     slug = "bottom-sheet",
-    knobs = listOf(sheetPresentation, sheetEdgeMorph, sheetAlignment, sheetControlsAlignment, sheetSearchBar, sheetNoFade, sheetScrollsInPlace),
+    knobs = listOf(sheetPresentation, sheetEdgeMorph, sheetAlignment, sheetControlsAlignment, sheetSearchBar, sheetNoFade, sheetScrollsInPlace, sheetHero),
 ) {
     val presentation = this[sheetPresentation]
-    val searchBar = this[sheetSearchBar]
+    val hero = this[sheetHero]
+    val searchBar = if (hero) SheetPartPin.None else this[sheetSearchBar]
     val search = searchBar != SheetPartPin.None
     // Where it rests collapsed: the header, or the search field.
     val collapsed = if (search) SheetDetent.parts() else SheetDetent.peek(140.dp)
@@ -307,7 +324,39 @@ internal val BottomSheetDemo = ComponentDemo(
             },
             scrollExpands = !this@ComponentDemo[sheetScrollsInPlace],
             fadeUnder = !this@ComponentDemo[sheetNoFade],
+            dragHandleFloats = hero,
         ) { padding ->
+            if (hero) {
+                // Drawn over its list, which pads its top by the bar's height
+                // open and its foot by the sheet's: the bar leaves the room
+                // for the handle and the status bar itself.
+                val list = rememberLazyListState()
+                val follow = rememberTopBarCollapseState(list)
+                Box(Modifier.fillMaxSize()) {
+                    LazyColumn(
+                        state = list,
+                        modifier = Modifier.fillMaxSize().topBarCollapse(follow),
+                        contentPadding = PaddingValues(top = follow.openHeight, bottom = padding.calculateBottomPadding()),
+                    ) {
+                        listSection(List(12) { it }) { index, position ->
+                            ListItem(position = position) {
+                                +"Departure ${index + 1}"
+                                supporting { +"${4 + index * 6} min · Joondalup" }
+                            }
+                        }
+                    }
+                    TopBar(
+                        style = TopBarStyle.Hero,
+                        onBack = { echo("Back") },
+                        image = { DuskPicture() },
+                        collapseState = follow,
+                    ) {
+                        +"Perth Underground"
+                        supporting { +"Zone 1 · Trains and buses" }
+                    }
+                }
+                return@BottomSheet
+            }
             if (search) {
                 val field: @Composable ColumnScope.() -> Unit = {
                     SearchField(

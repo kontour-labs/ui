@@ -583,6 +583,12 @@ private val Skies = listOf(
 )
 
 /**
+ * The dusk over the river, for a hero in another demo: the bottom sheet's.
+ */
+@Composable
+internal fun DuskPicture() = DuskOverTheRiver()
+
+/**
  * A dusk over the river, drawn: a sky pale at the top and deep at the foot, a
  * low sun, and a city's edge along the bottom — so the fade under a hero's
  * title has something busy to soften, the way a photograph would. Or another

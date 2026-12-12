@@ -205,6 +205,13 @@ page whose picture is sometimes missing keeps its shape. `expandedHeight` works
 on `Large` too, as the least it opens to, with the title resting at the foot of
 the extra; `Small` and `Centred` ignore it, and only `Hero` draws an `image`.
 
+**In a sheet**, give the sheet `dragHandleFloats = true`, and the hero at the
+top of its content runs to the sheet's edge under the handle, and under the
+status bar at full height, with its controls and title clear of both: see
+[the bottom sheet](bottom-sheet.md#draghandlefloats--content-to-the-sheets-edge-under-the-handle).
+Without it the hero starts below the handle's band, and its default
+`windowInsets` is the status bar.
+
 ### Content fading under the bar
 
 `fadeUnder = true` lets content pass *under* the bar fading out, rather than

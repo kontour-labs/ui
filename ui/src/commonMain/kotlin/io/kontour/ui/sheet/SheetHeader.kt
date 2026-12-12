@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -510,7 +511,12 @@ fun SheetHeader(
     val start = (if (leads) Theme.spacing.xs else inset) + room.start
     val end = Theme.spacing.xs + room.end
     val banded = LocalSheetBand.current
-    val top = if (banded) 0.dp else inset + room.top
+    // Under a handle that floats over the content, the header keeps clear of
+    // it, and of the status bar at full height, as it would of a band: see
+    // `BottomSheet`'s `dragHandleFloats`.
+    val reach = LocalSheetTopRoom.current
+    val top = if (banded || reach != null) 0.dp else inset + room.top
+    val clear = if (reach != null) Modifier.windowInsetsPadding(reach) else Modifier
     val controls = actions != null || onClose != null || leads
     val icon = Theme.sizing.iconLarge
     // What is drawn, as against what is laid out: a 48dp button is a 24dp icon
@@ -520,7 +526,7 @@ fun SheetHeader(
 
     when {
         style != SheetHeaderStyle.Large -> CentredBar(
-            modifier = modifier
+            modifier = modifier.then(clear)
                 .fillMaxWidth()
                 .uniformInset(inset, top) { bar ->
                     val visual = maxOf(drawn.title, drawn.leading, if (controls) icon.roundToPx() else 0)
@@ -570,7 +576,7 @@ fun SheetHeader(
         // It shared the controls' line for a while when nothing led it, and was
         // put back: the title on a line of its own is what the style is for.
         else -> Column(
-            modifier = modifier
+            modifier = modifier.then(clear)
                 .fillMaxWidth()
                 .uniformInset(inset, top) {
                     // Above: the controls' row, whose buttons are icons with

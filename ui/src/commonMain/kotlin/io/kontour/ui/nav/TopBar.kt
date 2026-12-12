@@ -30,6 +30,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.WindowInsets
+import io.kontour.ui.sheet.LocalSheetTopRoom
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -191,6 +192,20 @@ object TopBarDefaults {
     /** A [TopBarStyle.Hero] bar open: its picture's height, the status bar included. */
     val HeroHeight: Dp
         @Composable @ReadOnlyComposable get() = Theme.componentDefaults.topBarHeroHeight
+
+    /**
+     * What a bar's content keeps clear of: the status bar and the display
+     * cutout, `WindowInsets.topEdges`.
+     *
+     * In a sheet whose handle floats over its content (`BottomSheet`'s
+     * `dragHandleFloats`), the handle's row instead, and the status bar once
+     * the sheet's top is under it: so a bar at the top of the content has its
+     * controls and title clear of both, and a [TopBarStyle.Hero] bar's picture
+     * runs under them to the sheet's edge, as it runs under the status bar at
+     * the top of a screen. Added for 0.5.12.
+     */
+    val windowInsets: WindowInsets
+        @Composable get() = LocalSheetTopRoom.current ?: WindowInsets.topEdges
 }
 
 /**
@@ -278,10 +293,13 @@ fun TopBar(
     collapseState: TopBarCollapseState? = null,
     /**
      * What the bar's *content* keeps clear of. The status bar and the display
-     * cutout by default; pass `WindowInsets(0)` when something above has already
-     * accounted for them, or when this bar is not at the top of the window.
+     * cutout by default, or in a sheet whose handle floats over its content the
+     * handle and the part of the status bar the sheet is under: see
+     * [TopBarDefaults.windowInsets]. Pass `WindowInsets(0)` when something above
+     * has already accounted for them, or when this bar is not at the top of the
+     * window.
      */
-    windowInsets: WindowInsets = WindowInsets.topEdges,
+    windowInsets: WindowInsets = TopBarDefaults.windowInsets,
     /**
      * The bar's title, and its subtitle. `+` fills the title.
      *

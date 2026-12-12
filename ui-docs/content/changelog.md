@@ -27,6 +27,28 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 On `main`, and in the next release.
 
+### Breaking
+
+[Migrating](migrating.md#0511-to-0512) has the before and after.
+
+- **`BottomSheet` and `ModalBottomSheet` have a new parameter**,
+  `dragHandleFloats`, defaulted, after `dragHandle`. A call that names its
+  arguments, or passes the content as a trailing lambda, compiles as it is.
+
+### Added
+
+- **`BottomSheet(dragHandleFloats = true)` and `ModalBottomSheet`'s: the
+  content runs to the sheet's edge, under the handle.** The handle is drawn
+  over the content rather than in a band above it, and at full height the
+  content runs under the status bar too. It is told how far both reach in the
+  top of its padding, so a list still starts below them, and a hero's picture
+  can reach the sheet's edge.
+- **`TopBarDefaults.windowInsets`, what a `TopBar` keeps clear of by
+  default.** The status bar, as before, or in a sheet whose handle floats the
+  handle's row and the part of the status bar the sheet is under, so a hero at
+  the top of the sheet has its back button and title clear of both while its
+  picture runs under them. A `SheetHeader` there keeps clear of them too.
+
 ### Fixed
 
 - **A stepped `Slider`, a stepped `RangeSlider` and a `Rating` hold their

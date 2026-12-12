@@ -85,6 +85,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
@@ -547,6 +548,20 @@ fun BottomSheet(
      */
     fadeUnder: Boolean = true,
     dragHandle: (@Composable () -> Unit)? = { DragHandle(state = state) },
+    /**
+     * Whether the handle floats over the content rather than sitting in a band
+     * above it, so the content reaches the sheet's top edge: a hero's picture,
+     * a map, anything full-bleed. The content is laid out from the sheet's top
+     * and handed the handle's room in its padding, `PaddingValues`'s top, as
+     * it is handed the bottom inset, and so is the status bar's once the sheet
+     * is under it: a list padded by it starts below the handle, and a picture
+     * that ignores it runs under the handle and, at full height, under the
+     * status bar. A [SheetHeader] and a [TopBar][io.kontour.ui.nav.TopBar] at
+     * the top of the content keep clear of both on their own. The handle is
+     * where it always was, and the sheet moves and rests as it did. Added for
+     * 0.5.12.
+     */
+    dragHandleFloats: Boolean = false,
     /**
      * What the sheet's *chrome* keeps clear of, and what its content is **told
      * about**. The status bar, the gesture bar, the cutout and the keyboard, so
@@ -1015,6 +1030,7 @@ fun BottomSheet(
                 dragHandle = dragHandle.takeIf {
                     draggable && (dismissible || state.detents.count { it.id != SheetDetent.Hidden.id } > 1)
                 },
+                dragHandleFloats = dragHandleFloats,
                 density = density,
                 fadeUnder = fadeUnder,
                 settleSpec = settleSpec,
@@ -1222,6 +1238,8 @@ fun ModalBottomSheet(
      */
     recedes: Boolean = true,
     dragHandle: (@Composable () -> Unit)? = { DragHandle(state = state) },
+    /** See [BottomSheet]. Added for 0.5.12. */
+    dragHandleFloats: Boolean = false,
     /** See [BottomSheet]. Every edge, so the handle clears the status bar. */
     windowInsets: WindowInsets = WindowInsets.allEdges,
     /**
@@ -1253,6 +1271,7 @@ fun ModalBottomSheet(
     val latestContentColour by rememberUpdatedState(contentColour)
     val latestPaneTitle by rememberUpdatedState(paneTitle)
     val latestDragHandle by rememberUpdatedState(dragHandle)
+    val latestDragHandleFloats by rememberUpdatedState(dragHandleFloats)
     val latestDraggable by rememberUpdatedState(draggable)
     val latestFadeUnder by rememberUpdatedState(fadeUnder)
     // Declared and then dropped on the floor until now: the inner sheet was never
@@ -1414,6 +1433,7 @@ fun ModalBottomSheet(
                                 dismissible = canDismiss,
                                 fadeUnder = latestFadeUnder,
                                 dragHandle = latestDragHandle,
+                                dragHandleFloats = latestDragHandleFloats,
                                 windowInsets = latestWindowInsets,
                                 content = body,
                             )
@@ -1501,6 +1521,7 @@ private fun BoxScope.SheetSurface(
     containerColour: Color,
     contentColour: Color,
     dragHandle: (@Composable () -> Unit)?,
+    dragHandleFloats: Boolean,
     density: Density,
     fadeUnder: Boolean,
     settleSpec: FiniteAnimationSpec<Float>,
@@ -1726,7 +1747,7 @@ private fun BoxScope.SheetSurface(
             // read that in the same pass: see [SheetSlots].
             Layout(
                 contents = listOf(
-                    { SheetColumn(state, floating, floatInsets, morph, windowInsets, density, dragHandle, pins, room, padding, slots, content) },
+                    { SheetColumn(state, floating, floatInsets, morph, windowInsets, density, dragHandle, dragHandleFloats, pins, room, padding, slots, content) },
                     // Over the content as the sheet collapses to its parts, so
                     // what was round them fades out of the way: collapsed, the
                     // sheet is its handle and its parts, and nothing that
@@ -1899,6 +1920,7 @@ private fun SheetColumn(
     windowInsets: WindowInsets,
     density: Density,
     dragHandle: (@Composable () -> Unit)?,
+    dragHandleFloats: Boolean,
     pins: SheetPins,
     room: SheetCornerRoom,
     padding: PaddingValues,
@@ -2089,6 +2111,9 @@ private fun SheetColumn(
             // header-and-footer detent counts it.
             Box(
                 Modifier
+                    // Drawn over the content that reaches up under it: see
+                    // `dragHandleFloats`. Where it is laid out is the same.
+                    .then(if (dragHandleFloats) Modifier.zIndex(1f) else Modifier)
                     .fillMaxWidth()
                     .heightIn(min = BottomSheetDefaults.ContentPadding)
                     .layout { measurable, constraints ->
@@ -2104,8 +2129,32 @@ private fun SheetColumn(
         }
         // A header knows the band above it is its top padding, and how much
         // further in the corners want it.
-        CompositionLocalProvider(LocalSheetBand provides (dragHandle != null), LocalSheetCornerRoom provides room) {
-            SheetParts(this, state, slots).content(padding)
+        if (!dragHandleFloats) {
+            CompositionLocalProvider(LocalSheetBand provides (dragHandle != null), LocalSheetCornerRoom provides room) {
+                SheetParts(this, state, slots).content(padding)
+            }
+        } else {
+            // **The content under the handle**, `dragHandleFloats`: laid out
+            // from the sheet's top, by reaching up past the handle's band and
+            // the status bar's shift, and told how far in its padding. The
+            // column, the handle and everything measured from them stay where
+            // they were, so the detents, the parts and the peek don't move.
+            //
+            // How far is read in layout, as the shift itself is: it changes
+            // only while the sheet's top crosses the status bar.
+            val reach = remember(state, windowInsets, floating, floatInsets, morph) {
+                SheetReach(pins, state, windowInsets, floating, floatInsets, morph)
+            }
+            val handed = remember(padding, reach, density) { ReachPadding(padding, reach, density) }
+            Column(Modifier.fillMaxWidth().reachUp(reach)) {
+                CompositionLocalProvider(
+                    LocalSheetBand provides false,
+                    LocalSheetCornerRoom provides room,
+                    LocalSheetTopRoom provides reach,
+                ) {
+                    SheetParts(this, state, slots).content(handed)
+                }
+            }
         }
     }
 }
@@ -3252,6 +3301,60 @@ private fun Density.sheetContentCeiling(
  * no longer sat as high as it had.
  */
 internal fun Density.sheetTopShift(inset: Int, top: Int): Int = (inset - top).coerceIn(0, inset.coerceAtLeast(0))
+
+/**
+ * How far a sheet's content reaches up past its handle and the status bar, for
+ * `dragHandleFloats`: the handle's band, and the part of the top inset the
+ * sheet is under. A [WindowInsets] with only a top, so a bar at the top of the
+ * content can keep clear of it as it would of the status bar: see
+ * [LocalSheetTopRoom].
+ */
+@Stable
+internal class SheetReach(
+    private val pins: SheetPins,
+    private val state: SheetState,
+    private val insets: WindowInsets,
+    private val floating: Boolean,
+    private val floatInsets: WindowInsets,
+    private val morph: SheetEdgeMorph?,
+) : WindowInsets {
+    override fun getTop(density: Density): Int = with(density) {
+        pins.handleHeight + sheetTopShift(insets.getTop(this), sheetTop(state, floating, floatInsets, this, morph))
+    }
+    override fun getBottom(density: Density): Int = 0
+    override fun getLeft(density: Density, layoutDirection: LayoutDirection): Int = 0
+    override fun getRight(density: Density, layoutDirection: LayoutDirection): Int = 0
+}
+
+/** The content's padding with [reach] added to its top. Read where it is used. */
+@Stable
+private class ReachPadding(
+    private val padding: PaddingValues,
+    private val reach: SheetReach,
+    private val density: Density,
+) : PaddingValues {
+    override fun calculateLeftPadding(layoutDirection: LayoutDirection): Dp = padding.calculateLeftPadding(layoutDirection)
+    override fun calculateTopPadding(): Dp =
+        padding.calculateTopPadding() + with(density) { reach.getTop(this).toDp() }
+    override fun calculateRightPadding(layoutDirection: LayoutDirection): Dp = padding.calculateRightPadding(layoutDirection)
+    override fun calculateBottomPadding(): Dp = padding.calculateBottomPadding()
+}
+
+/**
+ * Laid out [reach] taller and placed that much higher, so it starts at the
+ * sheet's top. Reported [reach] shorter, so the column, and the sheet's height
+ * measured from it, are what they would have been.
+ */
+private fun Modifier.reachUp(reach: SheetReach): Modifier = layout { measurable, constraints ->
+    val up = reach.getTop(this).coerceAtLeast(0)
+    val placeable = measurable.measure(
+        constraints.copy(
+            minHeight = constraints.minHeight + up,
+            maxHeight = if (constraints.hasBoundedHeight) constraints.maxHeight + up else constraints.maxHeight,
+        )
+    )
+    layout(placeable.width, (placeable.height - up).coerceAtLeast(0)) { placeable.place(0, -up) }
+}
 
 /** [sheetTopShift] for a sheet at the very top of the window. */
 internal fun Density.fullTopShift(inset: Int): Int = sheetTopShift(inset, 0)
