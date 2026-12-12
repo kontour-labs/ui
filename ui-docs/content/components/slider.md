@@ -119,6 +119,12 @@ long as the finger stays against it — trembling there included; backing off
 properly and pushing again reports again.
 It is the one report a thumb under a finger cannot make for itself.
 
+**A drag holds its step under a trembling finger.** It crosses to the next
+step 4dp past the halfway point between the two, not at it, so a finger
+wobbling a pixel or two at the halfway point no longer flips the value across
+it and back, ticking each time. A press still lands on the step nearest it.
+Added for 0.5.12.
+
 **Pass `stateDescription`.** Without it the announcement is a bare percentage,
 which is rarely what the number means.
 

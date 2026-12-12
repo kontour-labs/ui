@@ -91,6 +91,12 @@ range: a continuous one has nothing to mark, and the parameter draws nothing.
 Reach for it when the steps are the point — whole hours, a fare band — and leave
 it off when they are only there to keep the value tidy.
 
+**On a stepped range, a drag holds its step under a trembling finger.** It crosses to the next
+step 4dp past the halfway point between the two, not at it, so a finger
+wobbling a pixel or two at the halfway point no longer flips the value across
+it and back, ticking each time. A press still moves the nearer thumb to the step nearest it.
+Added for 0.5.12.
+
 ---
 
 ## What it refuses

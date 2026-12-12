@@ -85,7 +85,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.zIndex
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
@@ -1927,6 +1926,10 @@ private fun SheetColumn(
     slots: SheetSlots,
     content: @Composable SheetContentScope.(PaddingValues) -> Unit,
 ) {
+    // The handle's drawing, when it floats over the content: recorded where
+    // it is laid out, and drawn by the column after the content. See
+    // `dragHandleFloats` below.
+    val handleLayer = if (dragHandleFloats && dragHandle != null) rememberGraphicsLayer() else null
     // Inside the surface: the sheet's own colour still runs to the
     // bottom of the window, so the gesture bar sits on the sheet rather
     // than on a strip of whatever is behind it.
@@ -2099,6 +2102,20 @@ private fun SheetColumn(
                         .consumeWindowInsets(windowInsets.only(WindowInsetsSides.Horizontal))
                 }
             )
+            // The floating handle, over the content: drawn here, after it,
+            // in the space the handle was laid out in. Not `zIndex`, which
+            // moved the handle after the content in the semantics tree, so a
+            // screen reader that reads in the tree's order found it last.
+            .then(
+                if (handleLayer != null) {
+                    Modifier.drawWithContent {
+                        drawContent()
+                        drawLayer(handleLayer)
+                    }
+                } else {
+                    Modifier
+                }
+            )
     ) {
         if (dragHandle != null) {
             // The band the handle sits in is the content's top padding: the
@@ -2111,9 +2128,16 @@ private fun SheetColumn(
             // header-and-footer detent counts it.
             Box(
                 Modifier
-                    // Drawn over the content that reaches up under it: see
-                    // `dragHandleFloats`. Where it is laid out is the same.
-                    .then(if (dragHandleFloats) Modifier.zIndex(1f) else Modifier)
+                    // Drawn over the content that reaches up under it, by
+                    // the column: see `dragHandleFloats`. Laid out, read and
+                    // pressed where it always was.
+                    .then(
+                        if (handleLayer != null) {
+                            Modifier.drawWithContent { handleLayer.record { this@drawWithContent.drawContent() } }
+                        } else {
+                            Modifier
+                        }
+                    )
                     .fillMaxWidth()
                     .heightIn(min = BottomSheetDefaults.ContentPadding)
                     .layout { measurable, constraints ->

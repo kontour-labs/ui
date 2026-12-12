@@ -685,6 +685,10 @@ from a screen reader's rotor rather than only by dragging, and it is a Tab stop
 whose arrows step the detent and whose Home and End go to the tallest and the
 shortest.
 
+A handle that floats over the content, `dragHandleFloats`, is drawn after the
+content but stays first in the sheet's reading order: a screen reader reaches it
+before what is under it, as it does with the handle in its band.
+
 At [high contrast](../accessibility.md#what-high-actually-changes) the sheet
 takes an edge in the scheme's `outline`, since its raised ground is otherwise
 barely distinct from the page; nothing else about it changes.

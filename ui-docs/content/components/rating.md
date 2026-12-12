@@ -39,6 +39,11 @@ on a half mark — the left half of a mark is `.5`, the right half is whole. Off
 default, because a rating that starts emitting `3.5` to callers who expected `4`
 is a change of contract rather than a nicety.
 
+**A drag holds its mark under a trembling finger.** It crosses to the next mark,
+or half mark, 4dp past the halfway point between the two, not at it, so a
+finger wobbling at the boundary no longer flips the score across it and back,
+ticking each time. A tap still gives the mark it lands on. Added for 0.5.12.
+
 **A score can be taken back to zero.** Tap the score already given and it clears —
 decided when the finger lifts, so a drag that starts there still drags — or carry
 a drag off the start of the row. `allowZero = false` keeps the lowest score at one
