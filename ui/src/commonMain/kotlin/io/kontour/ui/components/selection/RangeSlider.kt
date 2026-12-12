@@ -51,6 +51,8 @@ import io.kontour.ui.input.pointerCursor
 import io.kontour.ui.interaction.rememberRubberBand
 import io.kontour.ui.interaction.rememberDetentTicker
 import io.kontour.ui.interaction.horizontalDragsOwning
+import io.kontour.ui.interaction.BoundaryHysteresis
+import io.kontour.ui.interaction.stickyStep
 import io.kontour.ui.theme.cornerRadius
 import io.kontour.ui.theme.Theme
 import kotlin.math.abs
@@ -459,6 +461,30 @@ fun RangeSlider(
         return sliderValueAt(valueRange, snapped)
     }
 
+    // Measured once, outside the gesture box, so [snapHeld] can ask for the track.
+    val reachPx = with(density) { SliderThumbReach.toPx() }
+    val hysteresisPx = with(density) { BoundaryHysteresis.toPx() }
+
+    /**
+     * [snap], for a thumb a finger may be carrying: a carried thumb keeps the
+     * step it is on until the finger is [BoundaryHysteresis] past the halfway
+     * point to the next. See `Slider`'s `emit`, where the reason is: rounded
+     * with no give, a finger trembling at that point flipped the value across
+     * and back with each wobble, a tick each time the rate floor let one by.
+     *
+     * The step it keeps to is the one this gesture last emitted for the thumb,
+     * which is on the grid, so rounding it is exact.
+     */
+    fun snapHeld(thumb: Thumb, raw: Float): Float {
+        if (steps <= 0 || span == 0f || !carried(thumb)) return snap(raw)
+        val stepCount = steps + 1
+        val now = emitted ?: value
+        val on = (fractionOf(if (thumb == Thumb.Start) now.start else now.endInclusive) * stepCount).roundToInt()
+        val trackPx = (boxWidth[0] - reachPx * 2f).coerceAtLeast(1f)
+        val index = stickyStep(raw, on, stepCount, hysteresisPx / trackPx * stepCount)
+        return sliderValueAt(valueRange, index.toFloat() / stepCount)
+    }
+
     /**
      * The detent tick, if a **drag** just crossed one.
      *
@@ -521,7 +547,7 @@ fun RangeSlider(
      * fingers on anything do.
      */
     fun emit(thumb: Thumb, rawFraction: Float) {
-        val next = snap(rawFraction)
+        val next = snapHeld(thumb, rawFraction)
         tick(thumb, next)
         val current = emitted ?: value
         val updated = when (thumb) {
@@ -840,8 +866,8 @@ fun RangeSlider(
             if (carried(Thumb.Start)) startHold.drag = s
             if (carried(Thumb.End)) endHold.drag = e
         }
-        var start = snap(s)
-        var end = snap(e)
+        var start = snapHeld(Thumb.Start, s)
+        var end = snapHeld(Thumb.End, e)
         // Snapped to the nearest notch each, the two can round towards each
         // other by one; the gap is on the grid, so moving either back by it
         // lands on a notch.

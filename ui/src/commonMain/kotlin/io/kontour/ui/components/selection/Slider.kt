@@ -55,6 +55,8 @@ import io.kontour.ui.interaction.rememberDetentTicker
 import io.kontour.ui.interaction.rememberDragTexture
 import io.kontour.ui.interaction.rememberEndStopLatch
 import io.kontour.ui.interaction.horizontalDragOwning
+import io.kontour.ui.interaction.BoundaryHysteresis
+import io.kontour.ui.interaction.stickyStep
 import io.kontour.ui.theme.cornerRadius
 import io.kontour.ui.theme.Theme
 import kotlin.math.abs
@@ -377,6 +379,12 @@ fun Slider(
      */
     var carrying by remember { mutableStateOf(false) }
 
+    /**
+     * The step this gesture last emitted, which a drag keeps to until the finger
+     * is properly past the boundary: see [emit]. Read only by the gesture.
+     */
+    val heldStep = remember { IntArray(1) }
+
     fun snap(raw: Float): Float {
         val clamped = raw.coerceIn(0f, 1f)
         if (steps <= 0) return sliderValueAt(valueRange, clamped)
@@ -415,7 +423,7 @@ fun Slider(
      *
      * It is the detent, pulled part of the way toward the finger by
      * [SliderDefaults.DetentPull]. The finger can be at most half a step past a
-     * detent before [snap] moves on, so the thumb strains a little further from
+     * detent, and [BoundaryHysteresis] more, before [emit] moves on, so the thumb strains a little further from
      * the notch the longer the drag is held there, and lets go when it goes.
      * Pulling *all* the way would just be a continuous slider that reports
      * quantised values, which is the thing detents exist not to be.
@@ -503,13 +511,22 @@ fun Slider(
      * movement would fire a tick for the detent the finger is already standing
      * on.
      */
-    fun emit(newFraction: Float) {
-        val next = snap(newFraction)
+    fun emit(newFraction: Float, give: Float = 0f) {
+        var next = snap(newFraction)
         // Not on a zero-width range, which `require` allows: the index is a
         // division by the range, and `roundToInt` throws on the `NaN` that makes.
         // A tap on a `5f..5f` slider took the frame down with it.
         if (steps > 0 && range > 0f) {
-            val index = ((next - valueRange.start) / range * (steps + 1)).roundToInt().toFloat()
+            val stepCount = steps + 1
+            // **A drag keeps its step until it is [give] past the halfway point
+            // to the next.** Rounded with no give, a finger trembling at that
+            // point flipped the value across it and back with each wobble, and
+            // each flip was a tick the rate floor sometimes hid and sometimes,
+            // on a slow enough frame, did not. See `stickyStep`. A press lands
+            // where it lands, so only a carried drag has the give.
+            val index = stickyStep(newFraction, if (carrying) heldStep[0] else -1, stepCount, give * stepCount)
+            heldStep[0] = index
+            next = sliderValueAt(valueRange, index.toFloat() / stepCount)
             // Through the shared ticker rather than the hand-rolled guard this
             // used to keep. `DetentTicker` already described itself as the thing
             // six components including this one had drifted apart from, which
@@ -601,6 +618,7 @@ fun Slider(
          * the track by the same amount, so nothing moved on screen.
          */
         val insetPx = with(density) { SliderThumbReach.toPx() }
+        val hysteresisPx = with(density) { BoundaryHysteresis.toPx() }
         // Asked when the gesture needs it, from the width the box last laid out at.
         fun trackPx(): Float = (boxWidth[0] - insetPx * 2f).coerceAtLeast(1f)
 
@@ -673,7 +691,7 @@ fun Slider(
                         // Emitted first and always. A press at the very end of
                         // the track has to answer before anything is pulled, or
                         // the last pixel of the slider stops reporting.
-                        emit(dragFraction)
+                        emit(dragFraction, give = hysteresisPx / widthPx)
                         if (steps <= 0) texture.at(dragFraction)
                         // On the unclamped position, so it reports under reduced
                         // motion as well, where the band is switched off.

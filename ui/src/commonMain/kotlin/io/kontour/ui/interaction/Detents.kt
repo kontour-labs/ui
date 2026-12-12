@@ -210,6 +210,21 @@ internal fun stickyStretch(position: Float, current: Int, count: Int, margin: Fl
 }
 
 /**
+ * Which of a stepped track's `stepCount + 1` detents [fraction] is nearest,
+ * keeping to [current] until the fraction is [margin] steps past the halfway
+ * point to the next: [stickyStretch], for stretches centred on the detents rather
+ * than starting at them. A [current] of -1 gives no give, and is plain rounding.
+ *
+ * The slider and the range slider rounded with no give, and a finger trembling
+ * at a halfway point flipped the value to the next step and back with each
+ * wobble. Found in December 2026 as a flake in `TremblingDragHapticsTest`: the
+ * tick rate floor had been hiding the second tick of each flip, and on a slow
+ * runner the flips came further apart than the floor and were felt.
+ */
+internal fun stickyStep(fraction: Float, current: Int, stepCount: Int, margin: Float): Int =
+    stickyStretch(fraction.coerceIn(0f, 1f) * stepCount + 0.5f, current, stepCount + 1, margin)
+
+/**
  * What [pick] says is at [at], keeping to [current] while it is within [margin]
  * of somewhere [pick] says is [current]: [stickyStretch]'s give, for a lookup
  * that is not a row of equal stretches, as an index rail whose dots stand for a

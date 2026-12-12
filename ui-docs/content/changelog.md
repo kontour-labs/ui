@@ -25,7 +25,18 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 ## Unreleased
 
-On `main`, and in the next release. Nothing yet.
+On `main`, and in the next release.
+
+### Fixed
+
+- **A stepped `Slider`, a stepped `RangeSlider` and a `Rating` hold their
+  step under a trembling finger.** Each rounded the finger to the nearest
+  step with no give, so a finger wobbling a pixel or two at the halfway point
+  between two steps flipped the value across it and back, and the caller's
+  `onValueChange` heard every flip. The tick's rate floor hid most of the
+  second ticks, but not when the flips came more than 80ms apart. A drag now
+  keeps its step until the finger is 4dp past the halfway point, as the
+  segmented control already did. A press still lands on the step nearest it.
 
 ---
 

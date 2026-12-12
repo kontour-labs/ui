@@ -36,6 +36,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -45,6 +46,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import io.kontour.ui.interaction.rememberDetentTicker
+import io.kontour.ui.interaction.BoundaryHysteresis
+import io.kontour.ui.interaction.stickyPick
 import io.kontour.ui.interaction.rememberTapFeedback
 import io.kontour.ui.a11y.minimumTouchTarget
 import io.kontour.ui.foundation.Icon
@@ -60,6 +63,7 @@ import io.kontour.ui.input.pointerCursor
 import io.kontour.ui.theme.Theme
 import kotlin.math.abs
 import kotlin.math.ceil
+import kotlin.math.roundToInt
 
 /**
  * A score out of [count], as a row of marks.
@@ -209,10 +213,25 @@ fun Rating(
     // lifted without a drag, takes it back to zero. See `allowZero`.
     var pressedOnScore = false
 
-    fun setFromX(x: Float, press: Boolean) {
-        if (markWidth.all { it <= 0f }) return
+    /**
+     * The score this gesture last set, in half marks, which a drag keeps to
+     * until the finger is [BoundaryHysteresis] past the boundary: `-1` between
+     * gestures.
+     *
+     * A finger trembling where one mark meets the next flipped the score across
+     * and back with each wobble, a tick every time the rate floor let one by.
+     * Found in December 2026 with the stepped slider's, in
+     * `TremblingDragHapticsTest`, which passed only while its frames came quickly
+     * enough for the floor to hide the second tick of each flip.
+     */
+    var heldDetent = -1
+    val givePx = with(LocalDensity.current) { BoundaryHysteresis.toPx() }
+
+    /** The score a press at [x] gives, or `null` before the marks are laid out. */
+    fun scoreAt(x: Float): Float? {
+        if (markWidth.all { it <= 0f }) return null
         val nearest = markLeft.indices.minByOrNull { abs(markLeft[it] + markWidth[it] / 2f - x) }
-            ?: return
+            ?: return null
         // Already the mark's own index, in either direction. [markLeft] is kept
         // per mark, at wherever the row placed that mark, so in right to left
         // mark 0 is measured at the right-hand end and the nearest one is
@@ -231,7 +250,7 @@ fun Rating(
         } else {
             x < markLeft[0]
         }
-        val next = when {
+        return when {
             allowZero && offStart -> 0f
             !allowHalf -> (index + 1).toFloat()
             // The left half of a mark is the half mark. Mirrored in RTL, where
@@ -239,8 +258,17 @@ fun Rating(
             (if (isRtl) 1f - within else within) < 0.5f -> index + 0.5f
             else -> (index + 1).toFloat()
         }
+    }
+
+    fun setFromX(x: Float, press: Boolean) {
         // Indexed in half marks, so a half is its own detent where there are halves.
-        val detent = next * 2f
+        fun detentAt(at: Float): Int = scoreAt(at)?.let { (it * 2f).roundToInt() } ?: -1
+        // A press lands where it lands; only a drag has the give.
+        val detentIndex = if (press) detentAt(x) else stickyPick(heldDetent, x, givePx, ::detentAt)
+        if (detentIndex < 0) return
+        heldDetent = detentIndex
+        val next = detentIndex / 2f
+        val detent = detentIndex.toFloat()
         if (press) {
             // The press arms the ticker on the value it lands on — a drag that
             // starts there has crossed nothing yet — and answers with a tap if it
@@ -325,6 +353,7 @@ fun Rating(
                                     currentChange(0f)
                                 }
                                 pressedOnScore = false
+                                heldDetent = -1
                                 ticker.reset()
                                 currentFinished?.invoke()
                             }
