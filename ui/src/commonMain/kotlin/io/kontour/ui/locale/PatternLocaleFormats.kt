@@ -27,7 +27,7 @@ internal class PatternLocaleFormats(
     override val locale: Locale,
     private val data: LocaleData,
     override val conventions: DateTimeConventions,
-) : LocaleFormats {
+) : LocaleFormats, ShortDays {
 
     override val symbols: NumberSymbols get() = data.symbols
 
@@ -108,6 +108,22 @@ internal class PatternLocaleFormats(
         write(data.datePatternsFor(conventions.dateOrder)[style.ordinal], date = date, time = null)
 
     override fun monthAndYear(date: LocalDate): String = write(data.monthYearPattern, date = date, time = null)
+
+    private val shortDays: ShortDayPatterns =
+        data.shortDayPatterns?.get(conventions.dateOrder)?.let(::ShortDayPatterns)
+            ?: ShortDayPatterns.fromFull(data.datePatternsFor(conventions.dateOrder)[DateStyle.Full.ordinal])
+
+    override fun shortDay(date: LocalDate, month: Boolean, year: Boolean): String = write(
+        when {
+            year -> shortDays.year
+            month -> shortDays.month
+            else -> shortDays.day
+        },
+        date = date,
+        time = null,
+    )
+
+    override val monthBeforeDay: Boolean get() = shortDays.monthFirst
 
     override fun time(time: LocalTime): String = write(timePattern, date = null, time = time)
 

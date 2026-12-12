@@ -91,10 +91,24 @@ say nothing about a range, because they aren't one.
 
 The total isn't read inside the grid: it is in the line under the weeks, "2
 days chosen: Mon 14 and Tue 15 Dec", which a screen reader reaches after the
-last week. When `maxSelected` is reached, the reason is in that line too, not
-only implied by the days that stopped taking taps.
+last week. That line is a polite live region, so it is also read after each
+tap, and when `maxSelected` is reached it says why on a line of its own, "Up to
+5 days", rather than leaving the reason to the days that stopped taking taps.
 
 At high contrast the chosen days are `primary` fills with the enhanced scheme's
 ink, and today's ring thickens with the tier. Under reduced motion a chosen
 day's fill grows in without its overshoot, and the arrows, the today button and
 the chooser jump to their month rather than scrolling there.
+
+## In other languages
+
+The days are written in the locale's own order and words, from its date
+patterns: "Mon 14 and Tue 15 Dec" in British English, "Mon, Dec 14 and Tue, 15"
+in American, "Mo., 14. und Di., 15. Dez." in German, "12月14日月、15日火" in
+Japanese. The month is written once for each run of days in it, on the first
+day where the locale puts the month first and on the last where it puts it
+after, and the year joins it only when the days go into more than one.
+
+The words around them are `Theme.strings`: `daysChosen`, `noDaysChosen`,
+`upToDays` and `countMore` ("and 2 more"), each a plural, with "No days chosen"
+apart from the count because most languages' plurals have no case for none.

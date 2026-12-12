@@ -95,4 +95,18 @@ class JvmLocaleFormatsTest {
     fun theSameLocaleIsBuiltOnce() {
         assertTrue(LocaleFormats.of(Locale("fr-FR")) === LocaleFormats.of(Locale("fr-FR")))
     }
+
+    /**
+     * A run of days written short in the platform's own patterns, as a
+     * `MultiDatePicker` writes them: each language's order and words, the month
+     * once a run. Added for 0.5.11, when they were English's order everywhere.
+     */
+    @Test
+    fun aRunOfDaysIsWrittenInTheLanguagesOwnOrder() {
+        val days = listOf(kotlinx.datetime.LocalDate(2026, 12, 14), kotlinx.datetime.LocalDate(2026, 12, 15))
+        fun run(tag: String) = io.kontour.ui.components.datetime.dayNames(days, LocaleFormats.of(Locale(tag)))
+        assertEquals(listOf("Mo., 14.", "Di., 15. Dez."), run("de"))
+        assertEquals(listOf("12月14日月", "15日火"), run("ja"))
+        assertEquals(listOf("lun. 14", "mar. 15 déc."), run("fr"))
+    }
 }

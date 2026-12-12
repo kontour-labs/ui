@@ -53,11 +53,13 @@ toasts that stand above a page's own bar of buttons.
   weeks and decorations, holding a set: a tap toggles a day, every chosen day
   is its own circle even beside another, and `maxSelected` stops the rest
   taking taps once it is reached. A line under the weeks says what is chosen,
-  "2 days chosen: Mon 14 and Tue 15 Dec", and why no more can be. For a
-  booking's "which days suit you?", where the days are alternatives and a
-  range would read as a stay.
+  "2 days chosen: Mon 14 and Tue 15 Dec", and why no more can be, and a screen
+  reader hears it after each tap. For a booking's "which days suit you?",
+  where the days are alternatives and a range would read as a stay.
 - **`MultiDateField`**, its closed form for a form, writing the days as a
-  list and "and 2 more" when they don't fit on its line.
+  list and "and 2 more" when they don't fit on its line. Both write the days
+  in the locale's own order and words, "Mon, Dec 14" in American English and
+  "12月14日月" in Japanese, from its date patterns.
 - **`FieldPicker(done = true)`** ends a phone's sheet in Done rather than a
   close button, for a picker that takes several taps and stays open between
   them.

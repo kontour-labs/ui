@@ -50,6 +50,13 @@ private val EnglishDatePatterns = mapOf(
     DateOrder.YearMonthDay to listOf("y-MM-dd", "y MMM d", "y MMMM d", "EEEE, y MMMM d"),
 )
 
+/** CLDR's `MMMEd` with a year, for each order: "Mon 14 Dec 2026", "Mon, Dec 14, 2026". */
+private val EnglishShortDayPatterns = mapOf(
+    DateOrder.DayMonthYear to "EEE d MMM y",
+    DateOrder.MonthDayYear to "EEE, MMM d, y",
+    DateOrder.YearMonthDay to "EEE, y MMM d",
+)
+
 /**
  * `now`, `in 5 min`, `5 min ago` — a departure board's English, short enough to
  * sit beside a stop's name. Also what a platform with no relative-time
@@ -92,6 +99,7 @@ private fun english(american: Boolean) = LocaleData(
     datePatterns = EnglishDatePatterns.getValue(if (american) DateOrder.MonthDayYear else DateOrder.DayMonthYear),
     datePatternsByOrder = EnglishDatePatterns,
     monthYearPattern = "MMMM y",
+    shortDayPatterns = EnglishShortDayPatterns,
     twelveHourPattern = "h:mm a",
     twentyFourHourPattern = "HH:mm",
     dateTimePattern = "{1}, {0}",

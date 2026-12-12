@@ -146,7 +146,7 @@ class MultiDatePickerTest {
             writeDays(listOf(LocalDate(2026, 11, 30), LocalDate(2026, 12, 1), LocalDate(2026, 12, 2)), english),
         )
         val american = LocaleFormats.english(DateTimeConventions(dateOrder = DateOrder.MonthDayYear))
-        assertEquals("Mon Dec 14 and Tue 15", writeDays(listOf(monday, tuesday), american))
+        assertEquals("Mon, Dec 14 and Tue, 15", writeDays(listOf(monday, tuesday), american))
         assertEquals("", writeDays(emptyList(), english))
     }
 

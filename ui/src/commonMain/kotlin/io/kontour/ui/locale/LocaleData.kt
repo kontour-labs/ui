@@ -35,6 +35,12 @@ internal class LocaleData(
     val datePatternsByOrder: Map<DateOrder, List<String>>? = null,
     /** A month with its year: `MMMM y`, `y年M月`. */
     val monthYearPattern: String,
+    /**
+     * A day written short with its weekday and year, for each [DateOrder]:
+     * `EEE d MMM y`. `null`, as a platform's data has it, makes one from the
+     * full date pattern instead. See [ShortDayPatterns].
+     */
+    val shortDayPatterns: Map<DateOrder, String>? = null,
     /** The locale's time on a twelve-hour clock: `h:mm a`, `a h:mm`, `aK:mm`. */
     val twelveHourPattern: String,
     /** The locale's time on a twenty-four-hour clock: `HH:mm`, `H.mm`. */
@@ -71,6 +77,7 @@ internal class LocaleData(
         datePatterns = datePatterns,
         datePatternsByOrder = datePatternsByOrder,
         monthYearPattern = monthYearPattern,
+        shortDayPatterns = shortDayPatterns,
         twelveHourPattern = twelveHourPattern,
         twentyFourHourPattern = twentyFourHourPattern,
         dateTimePattern = dateTimePattern,
@@ -92,6 +99,7 @@ internal class LocaleData(
         datePatterns = datePatterns,
         datePatternsByOrder = datePatternsByOrder,
         monthYearPattern = monthYearPattern,
+        shortDayPatterns = shortDayPatterns,
         twelveHourPattern = twelveHourPattern,
         twentyFourHourPattern = twentyFourHourPattern,
         dateTimePattern = dateTimePattern,

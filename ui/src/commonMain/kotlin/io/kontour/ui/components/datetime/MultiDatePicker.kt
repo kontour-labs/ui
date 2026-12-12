@@ -8,11 +8,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.graphics.vector.ImageVector
 import io.kontour.ui.foundation.Text
-import io.kontour.ui.locale.DateOrder
 import io.kontour.ui.locale.LocaleFormats
-import io.kontour.ui.locale.NameWidth
+import io.kontour.ui.locale.monthBeforeDay
+import io.kontour.ui.locale.shortDay
 import io.kontour.ui.theme.Strings
 import io.kontour.ui.theme.Theme
 import kotlinx.datetime.DayOfWeek
@@ -139,11 +142,18 @@ fun MultiDatePicker(
         } else {
             strings.daysChosen(formats.quantity(values.size), writeDays(values.sorted(), formats))
         }
+        // The limit on a line of its own rather than joined on with ". ", which
+        // is English's way of ending a sentence and not every language's. A
+        // polite live region, so a screen reader hears the count after each
+        // tap, and hears why the other days went unavailable when they did.
         Text(
-            if (full) "$chosen. ${strings.upToDays(formats.quantity(maxSelected))}" else chosen,
+            if (full) chosen + "\n" + strings.upToDays(formats.quantity(maxSelected)) else chosen,
             style = Theme.typography.bodySmall,
             colour = if (enabled) Theme.colours.contentMuted else Theme.colours.contentDisabled,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = Theme.spacing.sm),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Theme.spacing.sm)
+                .semantics { liveRegion = LiveRegionMode.Polite },
         )
     }
 }
@@ -223,28 +233,19 @@ internal fun writeDays(days: List<LocalDate>, formats: LocaleFormats): String =
     if (days.isEmpty()) "" else formats.list(dayNames(days, formats))
 
 /**
- * Each of [days], sorted, as its weekday and number, with the month written
- * once for each run of days in it: after the run's last day where the day comes
- * before the month, "Mon 14 and Tue 15 Dec", and before its first where the
- * month comes first, "Mon Dec 14 and Tue 15". The year is written too, once a
- * run, when the days go into more than one.
+ * Each of [days], sorted, as its weekday and day, with the month written once
+ * for each run of days in it, in the locale's order: after the run's last day
+ * where the day comes first, "Mon 14 and Tue 15 Dec", and on its first where
+ * the month does, "Mon, Dec 14 and Tue, 15", "12月14日月、15日火". The year is
+ * written too, once a run, when the days go into more than one.
  */
 internal fun dayNames(days: List<LocalDate>, formats: LocaleFormats): List<String> {
-    val monthFirst = formats.conventions.dateOrder != DateOrder.DayMonthYear
+    val monthFirst = formats.monthBeforeDay
     val years = days.map { it.year }.distinct().size > 1
-    fun monthOf(day: LocalDate): String {
-        val month = formats.monthName(day.month, NameWidth.Abbreviated, standalone = false)
-        return if (years) "$month ${formats.digits(day.year.toLong())}" else month
-    }
     return days.mapIndexed { index, day ->
-        val weekday = formats.weekdayName(day.dayOfWeek, NameWidth.Abbreviated, standalone = false)
-        val number = formats.integer(day.day)
         val runStarts = index == 0 || days[index - 1].month != day.month || days[index - 1].year != day.year
         val runEnds = index == days.lastIndex || days[index + 1].month != day.month || days[index + 1].year != day.year
-        when {
-            monthFirst && runStarts -> "$weekday ${monthOf(day)} $number"
-            !monthFirst && runEnds -> "$weekday $number ${monthOf(day)}"
-            else -> "$weekday $number"
-        }
+        val month = if (monthFirst) runStarts else runEnds
+        formats.shortDay(day, month = month, year = month && years)
     }
 }

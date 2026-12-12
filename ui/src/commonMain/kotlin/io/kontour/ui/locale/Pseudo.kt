@@ -101,7 +101,7 @@ private val Accents: Map<Char, Char> = run {
     plain.zip(accented).toMap()
 }
 
-private class PseudoFormats(private val base: LocaleFormats, private val mode: PseudoLocale) : LocaleFormats by base {
+private class PseudoFormats(private val base: LocaleFormats, private val mode: PseudoLocale) : LocaleFormats by base, ShortDays {
     private fun words(text: String) = pseudoLocalise(text, mode)
 
     /** Western digits to Arabic-Indic under [PseudoLocale.Bidi]; everything else as it is. */
@@ -128,6 +128,8 @@ private class PseudoFormats(private val base: LocaleFormats, private val mode: P
     override fun dayPeriod(time: LocalTime) = words(base.dayPeriod(time))
     override fun date(date: LocalDate, style: DateStyle) = words(number(base.date(date, style)))
     override fun monthAndYear(date: LocalDate) = words(number(base.monthAndYear(date)))
+    override fun shortDay(date: LocalDate, month: Boolean, year: Boolean) = words(number(base.shortDay(date, month, year)))
+    override val monthBeforeDay: Boolean get() = base.monthBeforeDay
     override fun time(time: LocalTime) = words(number(base.time(time)))
     override fun dateTime(date: LocalDate, time: LocalTime) = words(number(base.dateTime(date, time)))
     override fun relativeTime(value: Long, unit: RelativeUnit) = words(number(base.relativeTime(value, unit)))
