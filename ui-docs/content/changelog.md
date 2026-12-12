@@ -85,6 +85,7 @@ a sheet opens it only past the end of what it scrolled.
 
 ### Changed
 
+- **The icons are Tabler 3.57.0**, from 3.54.0: `io.kontour:tabler-icons-outline` and `-filled`, which the library's own icons are drawn from.
 - **A mouse's wheel over a sheet opens it only past the end of what it
   scrolled.** A turn of the wheel over a short list in a half-height sheet
   opened the sheet a detent, onto nothing, because the list's box runs below
