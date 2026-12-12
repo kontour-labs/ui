@@ -493,7 +493,7 @@ data class Strings(
     val refresh: String = "Refresh",
     /**
      * A multiple-date picker's line under its weeks, the days chosen so far:
-     * "2 days chosen: Mon 14 and Tue 15 Dec". [days] is the days already
+     * "2 days chosen: Mon 14 and Tue 15 Dec". `days` is the days already
      * written as a list. Never said for none: see [noDaysChosen]. Added for
      * 0.5.11, at the end, as are the three after it.
      */
