@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -83,6 +84,7 @@ class SheetWheelTest {
         direction: LayoutDirection = LayoutDirection.Ltr,
         reduceMotion: Boolean = false,
         ownFling: Boolean = false,
+        body: (@Composable () -> Unit)? = null,
         test: Run.() -> Unit,
     ) {
         lateinit var state: SheetState
@@ -112,7 +114,7 @@ class SheetWheelTest {
                         state = state,
                         containerColour = Color.White,
                     ) {
-                        when (content) {
+                        if (body != null) body() else when (content) {
                             Content.Lazy -> {
                                 val scrolled = rememberLazyListState().also { lazy = it }
                                 LaunchedEffect(end) { if (end) scrolled.scrollToItem(Rows - 1) }
@@ -233,13 +235,49 @@ class SheetWheelTest {
     @Test
     fun aWheelPastTheEndOpensTheSheetToShowTheRest() {
         for (content in Content.entries) sheet(content) {
-            toEnd()
-            scene.frames(30)
-            assertEquals(SheetDetent.Half, state.currentDetent, "$content: scrolled to its end in code, the sheet moved")
-            wheel(2, down = true)
+            // To the end by the wheel, which is what says the reader has been
+            // reading it: see `sheetWheel`.
+            var notches = 0
+            while (state.currentDetent == SheetDetent.Half && notches < 120) {
+                wheel(1, down = true)
+                notches++
+            }
             scene.frames(90)
             assertEquals(SheetDetent.Expanded, state.currentDetent, "$content: a wheel past the end left the sheet at ${state.currentDetent}")
             assertTrue(list().bottom <= Height + 1f, "$content: opened, the list's foot is still off the screen at ${list().bottom}")
+        }
+    }
+
+    /**
+     * A list filling the sheet with three rows in it, all of them on the screen
+     * at `Half`: there is nothing below to show, and the wheel leaves the sheet
+     * where it is. Asked for 0.5.11, from a web app whose sheets opened at
+     * every turn of the wheel over a few rows.
+     */
+    @Test
+    fun aWheelOverAShortListLeavesTheSheetWhereItIs() {
+        sheet(body = {
+            LazyColumn(Modifier.fillMaxSize()) { items(3) { Box(Modifier.fillMaxWidth().height(RowDp.dp)) } }
+        }) {
+            val top = state.offset
+            wheel(6, down = true)
+            scene.frames(90)
+            assertEquals(SheetDetent.Half, state.currentDetent, "a wheel over three rows opened the sheet to ${state.currentDetent}")
+            assertEquals(top, state.offset, 0.5f, "a wheel over three rows moved the sheet from $top to ${state.offset}")
+        }
+    }
+
+    /**
+     * Content shorter than the sheet's full height that doesn't scroll, a form,
+     * is as tall as what it holds: cut off at `Half`, the wheel opens the sheet
+     * to show the rest of it, as it always has.
+     */
+    @Test
+    fun aWheelOverAFormCutOffAtHalfOpensTheSheet() {
+        sheet(body = { Box(Modifier.fillMaxWidth().height(330.dp)) }) {
+            wheel(2, down = true)
+            scene.frames(90)
+            assertEquals(SheetDetent.Expanded, state.currentDetent, "a wheel over a form cut off at half left the sheet at ${state.currentDetent}")
         }
     }
 

@@ -70,6 +70,11 @@ MultiDatePicker(values = suits, onValuesChange = { suits = it }, today = today)
   `windowInsets`, to keep them off its bar of buttons can go back to the
   default. A foot pinned outside a `bottomBar` gets the same with
   `Modifier.toastClearance()`.
+- **A mouse's wheel leaves a short list's sheet where it is.** It opens a
+  sheet only past the end of a list it has scrolled, or over a form the screen
+  cuts off. A list in a half-height sheet that fits without scrolling but runs
+  under the screen is opened by a drag now, not the wheel; a test that turned
+  the wheel over one to open its sheet drags instead.
 
 ---
 

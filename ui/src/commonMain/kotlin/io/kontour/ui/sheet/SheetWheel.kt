@@ -35,6 +35,23 @@ import kotlinx.coroutines.launch
  *   first nothing else would ever show it. A notch up at the content's top
  *   does nothing: a wheel neither closes a sheet nor drops it.
  *
+ * **Past the end of something it scrolled.** Content that fills the sheet, a
+ * list as tall as the sheet goes, is a window tall at every detent, so at
+ * `Half` its box ran on below the screen however few rows it held, and a turn
+ * of the wheel over three of them opened the sheet onto nothing. Asked
+ * 2026-12-12 for 0.5.11, of the Anyways web app: *"scrolling down in sheets
+ * (with a mouse) causes them to expand. is that intentional? i don't know how i
+ * feel about it."* The sheet can't see where the rows in such content end:
+ * Compose keeps the way through a layout's children to itself, and a list too
+ * short to scroll tells the sheet nothing when the wheel turns over it. So
+ * content that fills the sheet opens it only once it has been scrolled down
+ * from its top ([SheetState.contentScrolled]): a reader at the end of a long
+ * list who turns on is asking for more. Content shorter than the sheet's full
+ * height, a form, is as tall as what it holds, and opens it whenever it is cut
+ * off, as before. What that gives up: a list that fits without scrolling but
+ * whose last rows are under the screen at `Half` is opened by a drag, not the
+ * wheel.
+ *
  * A trackpad on Android, and on an iPad since Compose 1.13, pans rather than
  * scrolls — `PanStart`, `PanMove`, `PanEnd`, with no press — and a pan reaches
  * the connection as a finger's drag does, so it is told as a wheel is, and its
@@ -60,6 +77,9 @@ internal fun Modifier.sheetWheel(state: SheetState): Modifier = pointerInput(sta
                 val change = after.changes.firstOrNull() ?: continue
                 if (change.isConsumed) continue
                 val delta = if (after.type == PointerEventType.Scroll) change.scrollDelta else change.panOffset
+                // Up, and nothing in the sheet took it: the content is at its
+                // top, whatever was counted on the way there.
+                if (delta.y < 0f) state.contentScrolled = 0f
                 // Down the screen, and mostly so: a carousel's sideways scroll
                 // is the carousel's, consumed or not.
                 if (delta.y <= 0f || abs(delta.y) < abs(delta.x)) continue
@@ -71,6 +91,9 @@ internal fun Modifier.sheetWheel(state: SheetState): Modifier = pointerInput(sta
                 }
                 val above = state.detentAbove() ?: continue
                 if (!state.cutOff()) continue
+                // Content filling the sheet, never scrolled: its box is not
+                // where its rows end. See above.
+                if (state.fillsTheSheet && state.contentScrolled < 0.5f) continue
                 change.consume()
                 launch { state.animateTo(above) }
             }

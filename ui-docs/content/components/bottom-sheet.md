@@ -374,6 +374,16 @@ BottomSheet(state = sheet, scrollExpands = false) { padding ->
   lets the last rows come up. It is for a list that fills the sheet. Only at
   rest, so a moving sheet doesn't lay its list out again on every frame.
 
+**A mouse's wheel or a trackpad scrolls the content and leaves the sheet
+where it is**, whatever `scrollExpands` says: the finger's rule is for a
+finger. A wheel opens the sheet a detent only when it is carried on past the
+end of a list it has scrolled, so a reader at the foot of a long list sees the
+rest, or over content shorter than the sheet's full height, a form, that the
+screen cuts off. A list too short to scroll leaves the sheet alone, as does a
+turn of the wheel up: a wheel never closes a sheet or drops it. A list that
+fits without scrolling but runs under the screen at `Half` is opened by a drag,
+because the sheet can't see where the rows in a list that fills it end.
+
 **Something floating at the sheet's foot takes `atVisibleFoot`.** A button
 placed with the padding sits where the foot was when the sheet last rested, so
 while the sheet moves it is left behind, and it jumps when the sheet settles.

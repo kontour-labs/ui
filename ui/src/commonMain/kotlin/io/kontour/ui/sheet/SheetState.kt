@@ -1765,6 +1765,26 @@ class SheetState internal constructor(
     internal fun cutOff(): Boolean = sheetHeight > visibleHeight + 0.5f
 
     /**
+     * Whether the content took all the room [contentCeiling] gives it: a list or a box
+     * filling the sheet, whose height is the sheet's and says nothing about
+     * where what is in it ends. Content shorter than that is as tall as what
+     * it holds, and [cutOff] is the truth about it. See `sheetWheel`.
+     */
+    internal val fillsTheSheet: Boolean
+        get() = !contentCeiling.isNaN() && sheetHeight >= contentCeiling - 0.5f
+
+    /**
+     * How far down from its top the content has been scrolled, in pixels, as
+     * the scrollers in it have reported through [nestedScrollConnection]: by a
+     * finger, a wheel or a fling, not by code. Back to 0 when a wheel turned up
+     * finds the content already at its top. Not exact, and needn't be: what a
+     * wheel past the content's end asks is only whether the content was ever
+     * scrolled at all, which a list too short to scroll never is. See
+     * `sheetWheel`.
+     */
+    internal var contentScrolled: Float = 0f
+
+    /**
      * Where the sheet's content is in the window, for [hiddenBelow]: the box the
      * sheet is laid out in. Live, as [sheetCoordinates] is.
      */
@@ -1993,6 +2013,9 @@ class SheetState internal constructor(
                 available: Offset,
                 source: NestedScrollSource,
             ): Offset {
+                // Down the content is towards its end, which a scroll reports
+                // as negative: see [contentScrolled].
+                contentScrolled = (contentScrolled - consumed.y).coerceAtLeast(0f)
                 // Dragging down and the list had nothing left to give: the sheet
                 // takes the remainder and starts to close.
                 if (source != NestedScrollSource.UserInput) return Offset.Zero

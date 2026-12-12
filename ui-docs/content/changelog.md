@@ -28,7 +28,8 @@ The version an app is on is the `kontour` entry in its version catalog. See
 On `main`, and in the next release. What the GTurbo app's mock-ups needed that
 the library didn't have: a picker for several separate days, a word at the end
 of a wide rail's row, an icon in a chart's event pin, "or" in a divider, and
-toasts that stand above a page's own bar of buttons.
+toasts that stand above a page's own bar of buttons. And a mouse's wheel over
+a sheet opens it only past the end of what it scrolled.
 [Migrating](migrating.md#0510-to-0511) has the breaks.
 
 ### Breaking
@@ -84,6 +85,12 @@ toasts that stand above a page's own bar of buttons.
 
 ### Changed
 
+- **A mouse's wheel over a sheet opens it only past the end of what it
+  scrolled.** A turn of the wheel over a short list in a half-height sheet
+  opened the sheet a detent, onto nothing, because the list's box runs below
+  the screen however few rows it holds. A wheel now opens the sheet only when
+  it carries on past the end of a list it has scrolled, or over content shorter
+  than the sheet that the screen cuts off, as a form.
 - **A bottom toast stands above a `Scaffold`'s `bottomBar`**, 8dp clear of it,
   as it does above a `NavBar`, or above the keyboard where that is higher. It
   landed on the bar's buttons before.
