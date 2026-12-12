@@ -15,6 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 import io.kontour.ui.theme.Theme
 
@@ -52,9 +54,9 @@ import io.kontour.ui.theme.Theme
  * @param label A word set in the middle of the rule, in `labelSmall` and
  *   [io.kontour.ui.theme.ColourScheme.contentSubtle]. It is put in capitals by
  *   [io.kontour.ui.locale.LocaleFormats.uppercase] rather than by the string,
- *   so a translation is written in its own case. It is decoration, like the
- *   rule: the two groups either side are the content, and a screen reader
- *   moving from one to the other needs no "or" to know they are two.
+ *   so a translation is written in its own case. A screen reader reads it as it
+ *   was written, "or", where the capitals could be spelt out letter by letter;
+ *   the rules either side stay silent.
  * @param startIndent Inset from the leading edge, for aligning the rule with
  *   text rather than with the container. Respects RTL.
  */
@@ -81,11 +83,13 @@ fun HorizontalDivider(
     }
     // Added 2026-12-11 for 0.5.11, for the GTurbo app's car chooser: two
     // dividers and a Text between them was every app's hand-built version.
-    // `clearAndSetSemantics`, not the bare rule's empty `semantics`: the Text
-    // inside would otherwise be read out on its own.
+    // The word is read, as any text on the screen is: a label such as "Older"
+    // says where a reader is. It is read as it was passed, not as drawn, since
+    // a screen reader can spell capitals out as letters. Cleared and set on the
+    // row so the rules stay silent and the word is one stop.
     Row(
         modifier
-            .clearAndSetSemantics { }
+            .clearAndSetSemantics { text = AnnotatedString(label) }
             .fillMaxWidth()
             .padding(start = startIndent, end = endIndent),
         horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm),

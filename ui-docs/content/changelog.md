@@ -74,8 +74,8 @@ toasts that stand above a page's own bar of buttons.
   `tone` colours a rule's line and pin in the theme's status colours.
 - **A labelled divider.** `HorizontalDivider(label = "or")` sets the word in
   the middle of the rule, in `labelSmall` and `contentSubtle`, put in capitals
-  by the style so a translation keeps its own case. It is cleared from the
-  accessibility tree, as the rule is.
+  by the style so a translation keeps its own case. A screen reader reads the
+  word as it was passed, and the rules stay silent.
 - **`Modifier.toastClearance()`**, for a foot pinned some other way than a
   scaffold's bottom bar, a sheet's footer or a pane's: a bottom toast stack
   stands above it as it does above a `NavBar`.

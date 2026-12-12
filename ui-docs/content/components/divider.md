@@ -51,9 +51,9 @@ Both dividers carry `Modifier.semantics { }`, which clears them from the
 accessibility tree entirely. A rule is presentational, and a screen reader
 stopping on one is noise.
 
-A labelled divider is cleared the same way, word and all. The two groups either
-side are what a reader moves between; the "or" is how they look apart, as the
-rule is, and is not read.
+A labelled divider's rules are cleared the same way, and its word is read, once,
+as you passed it: "or", not the "O R" a screen reader can make of the capitals
+it is drawn in.
 
 If a divider is doing something a reader needs to know about — separating two
 *groups* rather than two rows — the grouping is what should be expressed, with a
