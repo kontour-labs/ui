@@ -571,6 +571,16 @@ BottomSheet(
 ) { … }
 ```
 
+**A sheet narrower than the window meets its top square.** Pulled up to the
+top of the window, its rounded corners would leave two notches of page showing
+either side of it, so they flatten over the last corner's height of its travel
+and are square once it is there, and round again as it comes down, under the
+finger. Only a sheet that comes to rest on the window's top edge does it: one
+whose highest detent stops short, or whose box starts lower down the window,
+keeps its corners round. Since 0.5.10. **Don't square the corners yourself** with
+a `shape` of your own: the sheet flattens the corners its shape has, and a shape
+with square ones is square at every height, dragged down or not.
+
 **The cap is older than the parameter, and did not work until the parameter
 arrived.** The width was always meant to stop at a cap; the sheet was built as
 `fillMaxWidth()` and then `widthIn(max = …)`, and `fillMaxWidth` fixes the

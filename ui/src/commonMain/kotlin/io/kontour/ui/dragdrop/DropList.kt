@@ -630,6 +630,14 @@ private val InsertionLine = 2.dp
  * [DragItemScope.dragHandle] picks it up at once. The neighbours slide aside as
  * the gap moves.
  *
+ * @param start How a press on the item itself becomes a pick-up.
+ *   [DragStart.Auto], the default, holds a finger and takes a mouse's drag at
+ *   once. [DragStart.LongPress] holds a mouse as well: for items that are also
+ *   clicked, a sidebar's, where a click with a little movement in it should
+ *   never move one. [DragStart.Immediate] takes any pointer on its first
+ *   movement, a finger included, which then cannot scroll the list from the
+ *   item. A [DragItemScope.dragHandle] picks up at once whatever this says.
+ *
  * A carried item over its own list **is** the gap: it keeps its full size,
  * unseen, at the place it would land, so the list makes exactly the room the
  * item will take. Carried anywhere else, its place folds away — and the folded

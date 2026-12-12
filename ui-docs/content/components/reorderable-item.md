@@ -64,6 +64,17 @@ It did not used to. Turning the grip on took the whole row's gesture away with
 it, on the reasoning that a handle is what you asked for — which is not how any
 platform's own editable list behaves, and not what a reader reaches for first.
 
+**A mouse picks a row up as soon as it moves**, a few dp up or down, because a
+mouse has no scroll for the drag to steal. On rows that are also clicked, a
+sidebar's pages, pass `start = DragStart.LongPress` and a mouse holds first, as
+a finger does, so a click with a little movement in it opens the page rather
+than moving it. The grip picks up at once whatever `start` says.
+
+**A row held near either end of the list scrolls it**, as a card in a drop list
+does, so a row can be carried past the rows that were on the screen. Faster the
+deeper it is into the last 64dp, and not at all for a row picked up beside an
+edge until it has been somewhere else first.
+
 `handleSide` puts the grip at either end; the trailing end by default, since the
 leading end is usually where a row's own icon or avatar is.
 

@@ -87,6 +87,12 @@ scroll until it has held still for a moment, as a reorderable row's is: the hold
 forgives about a fingertip's wander. A press on the item's `dragHandle()` picks
 it up at once, as does a mouse anywhere on it.
 
+**Items that are also clicked can make a mouse hold too.** A sidebar's pages
+open on a click, and a click with a little movement in it should open the page,
+not move it. `dragItems(sidebar, start = DragStart.LongPress)` makes a mouse hold
+before it picks an item up, as a finger does; a handle still picks up at once.
+`DragStart.Immediate` goes the other way, for items with no scroll to steal.
+
 **A card held near the end of a list scrolls it**, faster the deeper into the
 last 64dp it is, and building up over the first moments there, so passing through on the way somewhere does not throw the list.
 A card picked up beside an edge does not scroll its list until it has been
