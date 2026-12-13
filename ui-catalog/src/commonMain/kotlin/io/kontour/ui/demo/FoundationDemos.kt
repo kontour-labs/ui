@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,7 +19,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.kontour.icons.tabler.Tabler
 import io.kontour.icons.tabler.outline.Bus
 import io.kontour.icons.tabler.outline.Star
@@ -89,6 +93,31 @@ internal val TextDemo = ComponentDemo(slug = "text") {
             },
             style = Theme.typography.bodyMedium,
         )
+        // autoSize: the same name in the same style twice, in a box too narrow
+        // for it. The first ellipsises; the second shrinks until it fits, down
+        // to its smallest, and keeps the style's weight and colour.
+        val title = Theme.typography.titleMedium
+        for (shrinks in listOf(false, true)) {
+            Box(
+                Modifier
+                    .width(176.dp)
+                    .clip(Theme.shapes.small)
+                    .background(Theme.colours.surfaceSunken)
+                    .padding(Theme.spacing.sm),
+            ) {
+                Text(
+                    "Claisebrook Station",
+                    style = title,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    autoSize = if (shrinks) {
+                        TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = title.fontSize, stepSize = 0.5.sp)
+                    } else {
+                        null
+                    },
+                )
+            }
+        }
     }
 }
 

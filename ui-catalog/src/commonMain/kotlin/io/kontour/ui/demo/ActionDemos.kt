@@ -401,6 +401,7 @@ internal val ToolbarDemo = ComponentDemo(slug = "toolbar") {
 private val pressableEnabled = Knob.Flag("Enabled", initial = true)
 private val pressableLong = Knob.Flag("Long press", initial = true)
 private val pressableShrinks = Knob.Flag("Shrinks", initial = true)
+private val pressableShows = Knob.Flag("Shows press", initial = true)
 
 /**
  * Two tiles of the demo's own making, pressed as the library's buttons are.
@@ -409,14 +410,17 @@ private val pressableShrinks = Knob.Flag("Shrinks", initial = true)
  * point is a thing the library does not ship. Two, so a reader can see that the
  * wash stays in each one's shape and that a long press on one pins that one.
  * "Shrinks" off is `pressScale = 1f`, what a large surface should use.
+ * "Shows press" off is `showsPress = false`: no wash and no shrink, and with
+ * the keyboard the focus ring still shows where the tile is.
  */
 internal val PressableDemo = ComponentDemo(
     slug = "modifier-pressable",
-    knobs = listOf(pressableEnabled, pressableLong, pressableShrinks),
+    knobs = listOf(pressableEnabled, pressableLong, pressableShrinks, pressableShows),
 ) {
     val enabled = this[pressableEnabled]
     val long = this[pressableLong]
     val shrinks = this[pressableShrinks]
+    val shows = this[pressableShows]
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
         verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
@@ -431,6 +435,7 @@ internal val PressableDemo = ComponentDemo(
                         onLongClick = if (long) ({ echo("Pinned $name") }) else null,
                         onLongClickLabel = "Pin",
                         pressScale = if (shrinks) IndicationDefaults.PressScale else 1f,
+                        showsPress = shows,
                     )
                     .clip(Theme.shapes.container)
                     .background(Theme.colours.surfaceSunken)

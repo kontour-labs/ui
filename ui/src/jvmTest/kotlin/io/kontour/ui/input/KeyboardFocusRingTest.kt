@@ -42,6 +42,7 @@ import io.kontour.ui.components.datetime.TimeField
 import io.kontour.ui.components.display.Card
 import io.kontour.ui.components.selection.ColourPicker
 import io.kontour.ui.foundation.Text
+import io.kontour.ui.interaction.pressable
 import io.kontour.ui.overlay.MenuItem
 import io.kontour.ui.theme.KontourTheme
 import io.kontour.ui.theme.Theme
@@ -86,6 +87,16 @@ class KeyboardFocusRingTest {
     @Test
     fun aClickableCardShowsWhereTheKeyboardIs() = ringAppears({ onNodeWithText("Perth Busport") }) {
         Card(onClick = {}) { Text("Perth Busport") }
+    }
+
+    /**
+     * `pressable(showsPress = false)` drops the press's wash and shrink, and
+     * the focus ring is not part of either: a quiet tile still says where the
+     * keyboard is. Added with `showsPress` for 0.5.13.
+     */
+    @Test
+    fun aQuietPressableStillShowsWhereTheKeyboardIs() = ringAppears({ onNodeWithText("Claisebrook") }) {
+        Box(Modifier.pressable(onClick = {}, showsPress = false).padding(12.dp)) { Text("Claisebrook") }
     }
 
     @Test
