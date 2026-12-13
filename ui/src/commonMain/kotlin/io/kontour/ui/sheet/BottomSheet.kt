@@ -62,6 +62,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.movableContentWithReceiverOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -1930,6 +1931,26 @@ private fun SheetColumn(
     // it is laid out, and drawn by the column after the content. See
     // `dragHandleFloats` below.
     val handleLayer = if (dragHandleFloats && dragHandle != null) rememberGraphicsLayer() else null
+    // **The content, as one piece that moves rather than two calls**, so that
+    // `dragHandleFloats` changing while the sheet is up keeps everything it
+    // remembers. Called in two places below, one for each mode's layout, it
+    // was composed again from nothing on every change: Anyways floats the
+    // handle only while a page with a picture is on top, and every such page
+    // coming or going rebuilt the whole navigation in the sheet, its
+    // view models and its scroll positions with it. Reported for 0.5.13.
+    //
+    // Not one call in one wrapper for both: in its band the content's parts
+    // are direct children of this column, so a `weight` in them means what it
+    // says (see [SheetParts]), and a wrapper would have moved them a level
+    // down. Each mode keeps its own layout; the content moves between them.
+    val latestState by rememberUpdatedState(state)
+    val latestSlots by rememberUpdatedState(slots)
+    val latestContent by rememberUpdatedState(content)
+    val sheetContent = remember {
+        movableContentWithReceiverOf<ColumnScope, PaddingValues> { handed ->
+            SheetParts(this, latestState, latestSlots).latestContent(handed)
+        }
+    }
     // Inside the surface: the sheet's own colour still runs to the
     // bottom of the window, so the gesture bar sits on the sheet rather
     // than on a strip of whatever is behind it.
@@ -2155,7 +2176,7 @@ private fun SheetColumn(
         // further in the corners want it.
         if (!dragHandleFloats) {
             CompositionLocalProvider(LocalSheetBand provides (dragHandle != null), LocalSheetCornerRoom provides room) {
-                SheetParts(this, state, slots).content(padding)
+                sheetContent(padding)
             }
         } else {
             // **The content under the handle**, `dragHandleFloats`: laid out
@@ -2176,7 +2197,7 @@ private fun SheetColumn(
                     LocalSheetCornerRoom provides room,
                     LocalSheetTopRoom provides reach,
                 ) {
-                    SheetParts(this, state, slots).content(handed)
+                    sheetContent(handed)
                 }
             }
         }

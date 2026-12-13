@@ -25,7 +25,18 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 ## Unreleased
 
-On `main`, and in the next release. Nothing yet.
+On `main`, and in the next release.
+
+### Fixed
+
+- **A sheet's content keeps its state when `dragHandleFloats` changes.**
+  [`BottomSheet`](components/bottom-sheet.md) and `ModalBottomSheet` composed
+  their content again from nothing whenever `dragHandleFloats` changed while
+  the sheet was up, so everything it remembered was lost: saved values, scroll
+  positions, a navigation's view models. An app that floats the handle only
+  under a page with a picture rebuilt every page in the sheet each time one
+  came or went. The content now moves between the two layouts whole, and each
+  layout is as it was.
 
 ---
 
