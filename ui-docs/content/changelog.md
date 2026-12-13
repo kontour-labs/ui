@@ -27,6 +27,22 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 On `main`, and in the next release.
 
+### Breaking
+
+[Migrating](migrating.md#0512-to-0513) has the before and after.
+
+- **`Text` has a new parameter**, `autoSize`, defaulted, after `minLines`. A
+  call that names its arguments compiles as it is.
+
+### Added
+
+- **`Text(autoSize = …)` shrinks a line to fit its room.** Compose's own
+  `TextAutoSize`, so `TextAutoSize.StepBased(minFontSize, maxFontSize,
+  stepSize)` tries sizes from the largest down until the text fits; the rest
+  of the style stays. For a figure in a fixed box, or a small window's title,
+  without dropping to `BasicText` and losing the theme's colour and
+  redaction. [Text](components/text.md#autosize--a-line-that-shrinks-to-fit).
+
 ### Fixed
 
 - **A scroll the content makes for itself never moves the sheet.** What a

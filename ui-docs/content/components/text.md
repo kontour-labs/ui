@@ -36,6 +36,40 @@ Colour comes from `LocalContentColour`, which [`Surface`](surface.md) sets. That
 chain is the reason a component can be dropped on a dark card and stay legible
 without every child being told where it is.
 
+## `autoSize` — a line that shrinks to fit
+
+**For text whose room is fixed and whose words are not**: a figure in a box of
+its own size, a small window's title, a stop's name on a narrow card. Compose's
+`TextAutoSize`, so `StepBased` tries sizes from its largest down, a step at a
+time, until the text fits in `maxLines` and its bounds, and stops at its
+smallest, where `overflow` takes over.
+
+```kotlin
+Text(
+    stopName,
+    style = Theme.typography.titleSmall,
+    maxLines = 2,
+    overflow = TextOverflow.Ellipsis,
+    autoSize = TextAutoSize.StepBased(
+        minFontSize = 11.sp,
+        maxFontSize = Theme.typography.titleSmall.fontSize,
+        stepSize = 0.5.sp,
+    ),
+)
+```
+
+Give it the style's own size as its largest, as above, and a line keeps its
+role and its size wherever it fits, and shrinks only where it must. Everything
+else about the style stays: the weight, the line height's proportion, the
+colour from `LocalContentColour`, and a redacted line's shape.
+
+Use it sparingly. Text that shrinks is text a reader at a large font scale
+asked to be larger, so keep the smallest close to the style and let the
+container grow where it can. Not for a string with gradients across its words,
+which keeps its style's size. Added for 0.5.13.
+
+---
+
 ## Rich text
 
 `richText { }` builds the `AnnotatedString`, and every verb in it draws from the

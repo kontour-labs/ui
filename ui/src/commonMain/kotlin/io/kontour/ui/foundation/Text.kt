@@ -4,6 +4,7 @@ import io.kontour.ui.theme.cornerPx
 import io.kontour.ui.theme.clipProxy
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.runtime.Composable
@@ -70,6 +71,28 @@ import io.kontour.ui.theme.Theme
  * @param maxLines Text beyond this is truncated per [overflow]. Be careful
  *   pairing a low value with a fixed height: at 200% font scale the text grows
  *   and the container must be allowed to grow with it.
+ * @param autoSize How the text shrinks to fit, or grows to fill, the room it
+ *   is given, or `null` for its style's size whatever the room. Compose's own,
+ *   so `TextAutoSize.StepBased(minFontSize, maxFontSize, stepSize)` tries sizes
+ *   from the largest down until the text fits in [maxLines] and the bounds.
+ *   Everything else about [style] stays: give it the style's size as its
+ *   largest, and a line keeps its role and shrinks only when it must. A
+ *   fixed-size box's figure, a picture-in-picture window's title. Added for
+ *   0.5.13.
+ *
+ *   ```kotlin
+ *   Text(
+ *       title,
+ *       style = Theme.typography.titleSmall,
+ *       maxLines = 2,
+ *       overflow = TextOverflow.Ellipsis,
+ *       autoSize = TextAutoSize.StepBased(
+ *           minFontSize = 11.sp,
+ *           maxFontSize = Theme.typography.titleSmall.fontSize,
+ *           stepSize = 0.5.sp,
+ *       ),
+ *   )
+ *   ```
  * @param onTextLayout Called with the layout result. For measuring, not for
  *   reacting to content — it fires during layout.
  */
@@ -90,6 +113,7 @@ fun Text(
     softWrap: Boolean = true,
     maxLines: Int = Int.MAX_VALUE,
     minLines: Int = 1,
+    autoSize: TextAutoSize? = null,
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
     style: TextStyle = LocalTextStyle.current,
 ) {
@@ -120,6 +144,7 @@ fun Text(
             maxLines = maxLines,
             minLines = minLines,
             color = moving,
+            autoSize = autoSize,
         )
     }
 }
@@ -138,6 +163,8 @@ fun Text(
  *   in [text], by its id — a key cap, a badge, anything that has to wrap with the
  *   words around it. Icons put in with [RichTextScope.icon] need nothing here:
  *   this draws them. An entry here with the same id wins.
+ * @param autoSize As the [String] overload's. Not for a string with gradients
+ *   across its words, which keeps its style's size.
  */
 @Composable
 fun Text(
@@ -156,6 +183,7 @@ fun Text(
     softWrap: Boolean = true,
     maxLines: Int = Int.MAX_VALUE,
     minLines: Int = 1,
+    autoSize: TextAutoSize? = null,
     inlineContent: Map<String, InlineTextContent> = emptyMap(),
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
     style: TextStyle = LocalTextStyle.current,
@@ -292,6 +320,9 @@ fun Text(
             minLines = minLines,
             inlineContent = content,
             color = moving,
+            // Not with gradients across words: they are laid out at the
+            // style's size, and would lie off the words at any other.
+            autoSize = if (gradients.isEmpty()) autoSize else null,
         )
     }
 }
