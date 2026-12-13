@@ -33,6 +33,8 @@ On `main`, and in the next release.
 
 - **`Text` has a new parameter**, `autoSize`, defaulted, after `minLines`. A
   call that names its arguments compiles as it is.
+- **`Modifier.pressable` has a new parameter**, `showsPress`, defaulted, after
+  `pressScale`. A call that names its arguments compiles as it is.
 
 ### Added
 
@@ -42,6 +44,12 @@ On `main`, and in the next release.
   of the style stays. For a figure in a fixed box, or a small window's title,
   without dropping to `BasicText` and losing the theme's colour and
   redaction. [Text](components/text.md#autosize--a-line-that-shrinks-to-fit).
+- **`pressable(showsPress = false)`: a tap with no pressed look.** No wash,
+  no shrink and no hover wash, and everything else `pressable` gives: the
+  focus ring, the pointer, the role and the labels, the target and the long
+  press. For a picture that opens or a card that closes, which an app made
+  with a bare `clickable` and the rest put back by hand.
+  [`Modifier.pressable`](components/modifier-pressable.md).
 
 ### Fixed
 

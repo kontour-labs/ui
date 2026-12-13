@@ -65,6 +65,13 @@ import io.kontour.ui.theme.Theme
  *   "More options". Without one it is announced as a bare long press.
  * @param pressScale How far it shrinks under a press. `1f` for anything large —
  *   a card, a whole row — where the surface moving reads as a flinch.
+ * @param showsPress Whether a press shows: the wash, the shrink and the hover
+ *   wash. Off for something drawn whose press would be a flinch rather than an
+ *   answer — a picture that opens, a card that closes, one carriage of a train
+ *   on a diagram — where what it opens is the answer. Everything else stays:
+ *   the focus ring, the pointer, the role and the labels, the target and the
+ *   long press. Added for 0.5.13, for an app that kept a quiet `clickable` of
+ *   its own with all of that put back by hand.
  * @param minimumTouchTarget Whether it reserves the 48dp target. Off only where
  *   something around it already does, or where reserved room would stand small
  *   things apart by gaps nobody drew — chips in a wrapping row. Off, a touch
@@ -86,6 +93,7 @@ fun Modifier.pressable(
     onLongClickLabel: String? = null,
     onDoubleClick: (() -> Unit)? = null,
     pressScale: Float = IndicationDefaults.PressScale,
+    showsPress: Boolean = true,
     minimumTouchTarget: Boolean = true,
     selected: Boolean? = null,
     interactionSource: MutableInteractionSource? = null,
@@ -104,7 +112,7 @@ fun Modifier.pressable(
         .pointerCursor(enabled = enabled)
         .combinedClickable(
             interactionSource = interactions,
-            indication = kontourIndication(shape, pressScale),
+            indication = if (showsPress) kontourIndication(shape, pressScale) else null,
             enabled = enabled,
             onClickLabel = onClickLabel,
             role = role,

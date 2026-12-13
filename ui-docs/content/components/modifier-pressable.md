@@ -43,7 +43,9 @@ A `clickable` gets you a press and nothing else. This gets you:
 **Put it first**, before the `clip` and the ground. What comes after it is what
 it presses: the shrink takes the ground with the content, and the wash is drawn
 over both in `shape`. A `clip` before it cuts off the focus ring, which is drawn
-just outside.
+just outside. That can't be helped from inside the modifier: a clip earlier in
+the chain bounds everything drawn after it, the ring included, so the order is
+the fix.
 
 **Pass the shape it is clipped to.** The wash and the ring follow `shape`; left
 at the default they are the library's container corners, and a tile with other
@@ -56,6 +58,27 @@ would be a double buzz.
 **Large things should not shrink.** `pressScale = 1f` keeps the wash and drops
 the shrink — right for a card or a whole row, where the surface moving reads as
 a flinch rather than a press.
+
+**Some things should show no press at all.** `showsPress = false` drops the
+wash, the shrink and the hover wash, and keeps everything else: the focus ring,
+the pointer, the role and the labels, the target and the long press. For
+something drawn whose press would be a flinch rather than an answer — a picture
+that opens, a card that closes, one carriage on a diagram of a train — where
+what it opens is the answer. With `minimumTouchTarget = false` where it is
+small and close to its neighbours. Added for 0.5.13.
+
+```kotlin
+TrainUnit(
+    unit,
+    Modifier.pressable(
+        onClick = { show(unit) },
+        shape = Theme.shapes.small,
+        onClickLabel = unit.name,
+        showsPress = false,
+        minimumTouchTarget = false,
+    ),
+)
+```
 
 `onDoubleClick` is there too. A double tap delays every single tap by the time
 it waits for the second, so give one only where the double tap is worth that.
