@@ -1165,8 +1165,8 @@ class SheetState internal constructor(
     suspend fun hide() = animateTo(SheetDetent.Hidden)
 
     /**
-     * Moves the sheet [progress] of the way towards [towards], by its own
-     * offset, as a drag would: for a back gesture an app handles itself.
+     * Moves the sheet [progress] of [travel] of the way towards [towards], by
+     * its own offset, as a drag would: for a back gesture an app handles itself.
      *
      * Call it from the app's back handler with each frame of the gesture's
      * progress, 0 to 1. Where the sheet was at the first call is where the
@@ -1178,7 +1178,9 @@ class SheetState internal constructor(
      *
      * Short of [towards], always: a sheet that reached its anchor would settle
      * there, and settling, at a detent or hidden, is something the gesture has
-     * not done yet.
+     * not done yet. [travel] is how far short: by default nearly there, so the
+     * gesture is the move; a third previews it, for a sheet whose going away
+     * should not look done before the gesture commits.
      *
      * ```kotlin
      * // Back lowers an expanded sheet to half, and the sheet follows the gesture.
@@ -1201,13 +1203,17 @@ class SheetState internal constructor(
      * translation of its own, so the sheet never moved and its corners stayed
      * square while it slid away from the top of the screen.
      */
-    suspend fun followBack(towards: SheetDetent, progress: Float) {
+    suspend fun followBack(
+        towards: SheetDetent,
+        progress: Float,
+        travel: Float = BottomSheetDefaults.BackTravel,
+    ) {
         if (towards !in allowedDetents) return
         val target = offsetOf(towards)
         if (backFrom.isNaN()) backFrom = anchoredState.offset
         val from = backFrom
         if (from.isNaN() || target.isNaN()) return
-        val to = from + (target - from) * (progress.coerceIn(0f, 1f) * BackTravel)
+        val to = from + (target - from) * (progress.coerceIn(0f, 1f) * travel.coerceIn(0f, 1f))
         anchoredState.anchoredDrag { dragTo(to) }
     }
 
@@ -2600,6 +2606,3 @@ internal val SheetHandleFlickVelocity: Dp = 300.dp
  * deliberate throw is six thousand and more, and still closes the sheet in one.
  */
 internal val SheetSkipVelocity: Dp = 5000.dp
-
-/** How much of the way to hidden a whole back gesture takes a sheet: nearly all. */
-private const val BackTravel = 0.95f

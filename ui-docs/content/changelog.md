@@ -56,7 +56,8 @@ gesture moves a sheet as a modal's does.
   offset, towards the detent back takes it to. Its top corners, its morph and
   what rides its edge follow too, where an app that moved the sheet with a
   `graphicsLayer` of its own kept them as they were: a sheet square at the top
-  of the screen slid down square.
+  of the screen slid down square. `travel` says how far the whole gesture
+  takes it, nearly all the way by default.
   [BottomSheet](components/bottom-sheet.md#back--a-sheet-that-follows-the-gesture).
 
 - **`Text(autoSize = …)` shrinks a line to fit its room.** Compose's own

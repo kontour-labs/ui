@@ -704,7 +704,10 @@ follows the sheet follows the gesture: top corners square at the top of the
 screen round as it comes down, a floating sheet's morph runs back, and what
 rides its edge goes with it. It stops short of the detent, so nothing settles
 until the gesture is let go; then `animateTo` or `hide` finishes from where it
-is. `cancelBack` puts an abandoned gesture's sheet back. Added for 0.5.13,
+is. `cancelBack` puts an abandoned gesture's sheet back. `travel` says how far
+the whole gesture takes it: `BottomSheetDefaults.BackTravel`, nearly all the
+way, so the gesture is the move, or a third to preview it, for a sheet whose
+going away should not look done before the gesture commits. Added for 0.5.13,
 asked for by an app that moved its sheet under back with a translation of its
 own, whose corners stayed square as it slid away from the top.
 

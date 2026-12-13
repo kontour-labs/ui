@@ -151,5 +151,12 @@ class SheetCornersBackTest {
         runOnIdle { scope.launch { state.followBack(SheetDetent.Half, 0.5f) } }
         waitForIdle()
         assertEquals(half * 0.5f * 0.95f, state.offset, 2f, "a second gesture began from the first one's start")
+
+        // A shorter travel previews the move: the whole gesture goes a third of the way.
+        runOnIdle { scope.launch { state.cancelBack() } }
+        waitForIdle()
+        runOnIdle { scope.launch { state.followBack(SheetDetent.Half, 1f, travel = 1f / 3) } }
+        waitForIdle()
+        assertEquals(half / 3, state.offset, 2f, "a travel of a third did not stop a third of the way")
     }
 }

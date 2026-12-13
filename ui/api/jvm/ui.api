@@ -4159,6 +4159,7 @@ public final class io/kontour/ui/platform/Accessibility_jvmKt {
 
 public final class io/kontour/ui/sheet/BottomSheetDefaults {
 	public static final field $stable I
+	public static final field BackTravel F
 	public static final field INSTANCE Lio/kontour/ui/sheet/BottomSheetDefaults;
 	public final fun getActionsGap-D9Ej5fM ()F
 	public final fun getContentPadding (Landroidx/compose/runtime/Composer;I)F
@@ -4275,7 +4276,8 @@ public final class io/kontour/ui/sheet/SheetState {
 	public final fun animateTo (Lio/kontour/ui/sheet/SheetDetent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun cancelBack (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun expand (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public final fun followBack (Lio/kontour/ui/sheet/SheetDetent;FLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun followBack (Lio/kontour/ui/sheet/SheetDetent;FFLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun followBack$default (Lio/kontour/ui/sheet/SheetState;Lio/kontour/ui/sheet/SheetDetent;FFLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun getCurrentDetent ()Lio/kontour/ui/sheet/SheetDetent;
 	public final fun getDetents ()Ljava/util/List;
 	public final fun getDraggedByHand ()Z

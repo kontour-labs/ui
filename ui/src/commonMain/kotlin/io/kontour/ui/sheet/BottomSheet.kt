@@ -259,6 +259,15 @@ object BottomSheetDefaults {
     )
 
     /**
+     * How much of the way to its detent a whole back gesture takes a sheet:
+     * nearly all, so the gesture is the move and letting go only finishes it.
+     * A [ModalBottomSheet]'s, and [SheetState.followBack]'s default. Less, such
+     * as a third, previews the move instead, for a sheet whose going away should
+     * not look done before the gesture commits.
+     */
+    const val BackTravel: Float = 0.95f
+
+    /**
      * The corners for a presentation, floored at the device's own.
      *
      * `Theme.shapes.sheet` has square bottom corners, which is right against the
