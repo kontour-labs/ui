@@ -456,7 +456,7 @@ val Feedback: FeedbackDispatcher
 /**
  * The [HapticsLevel] the theme was given, for haptics an app plays itself.
  *
- * [KontourTheme]'s `hapticsLevel` filters the library's own feedback, which goes
+ * [KontourTheme][io.kontour.ui.theme.KontourTheme]'s `hapticsLevel` filters the library's own feedback, which goes
  * through [LocalFeedback]. A haptic the app plays on its own, through
  * [LocalHaptics] or the platform's, never passes that filter, so it reads the
  * level here and decides for itself: a rumble that only reports progress, say,
@@ -469,7 +469,7 @@ val Feedback: FeedbackDispatcher
  * if (level >= HapticsLevel.Standard) haptics?.play(HapticEffect.Primitive.LowTick(strength = 0.4f))
  * ```
  *
- * Provided by [KontourTheme]. Added for 0.5.13, for an app that kept a copy of
+ * Provided by [KontourTheme][io.kontour.ui.theme.KontourTheme]. Added for 0.5.13, for an app that kept a copy of
  * its own beside the theme's because there was no way to read the theme's.
  */
 val LocalHapticsLevel = staticCompositionLocalOf { HapticsLevel.Standard }
