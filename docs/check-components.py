@@ -1123,7 +1123,13 @@ MAX_SILENT_FOCUS_TRAPS = 0
 # diagonal join leans across a tag's height. Facts about how the group is cut
 # rather than dials a brand turns. Its seam and its inner corner are a button
 # group's, and read from there rather than written again.
-MAX_DEFAULTS_LITERALS = 110
+#
+# **111**, raised 2026-12-13 for 0.5.13: `BottomSheetDefaults.BackTravel`, the
+# 0.95 of the way to its detent a whole back gesture takes a sheet, which had
+# been a private constant of the modal's and is now `SheetState.followBack`'s
+# default, where an app can read it. A fact about how a sheet answers back
+# rather than a dial a brand turns.
+MAX_DEFAULTS_LITERALS = 111
 
 # Every field on `ComponentDefaults` is read by something.
 #
