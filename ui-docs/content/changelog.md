@@ -25,7 +25,18 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 ## Unreleased
 
-On `main`, and in the next release.
+On `main`, and in the next release. Nothing yet.
+
+---
+
+## 0.5.13 — 13 December 2026
+
+Sheets that keep what they hold, and three things apps made for themselves. A
+scroll a sheet's content makes for itself no longer moves or closes the sheet,
+and changing `dragHandleFloats` while a sheet is up keeps its content's state.
+`Text` shrinks a line to fit, `pressable` taps without a pressed look, and the
+theme's haptics level is there for an app's own haptics.
+[Migrating](migrating.md#0512-to-0513) has the break.
 
 ### Breaking
 
