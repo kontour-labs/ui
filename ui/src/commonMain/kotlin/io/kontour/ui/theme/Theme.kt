@@ -27,6 +27,7 @@ import io.kontour.ui.input.rememberInputModalityState
 import io.kontour.ui.input.trackInputModality
 import io.kontour.ui.interaction.FeedbackDispatcher
 import io.kontour.ui.interaction.HapticsLevel
+import io.kontour.ui.interaction.LocalHapticsLevel
 import io.kontour.ui.interaction.HoverWatch
 import io.kontour.ui.interaction.LocalHoverWatch
 import io.kontour.ui.interaction.watchHover
@@ -451,6 +452,7 @@ fun KontourTheme(
         // repaint on every frame of a fade. `TextField` draws the same pair.
         LocalTextSelectionColors provides remember(colours) { colours.textSelectionColours() },
         LocalFeedback provides feedback,
+        LocalHapticsLevel provides hapticsLevel,
         // One floor per theme, so every light haptic under it shares a rate
         // limit. A floor per component is a floor per component, and a hand does
         // not feel components.

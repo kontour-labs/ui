@@ -50,6 +50,10 @@ On `main`, and in the next release.
   press. For a picture that opens or a card that closes, which an app made
   with a bare `clickable` and the rest put back by hand.
   [`Modifier.pressable`](components/modifier-pressable.md).
+- **`LocalHapticsLevel`: the theme's haptics level, for an app's own
+  haptics.** `KontourTheme`'s `hapticsLevel` filters the library's feedback, and
+  a haptic the app plays itself never passed that filter or could read the
+  level, so an app kept a copy. [Theming](theming.md#physical-feedback).
 
 ### Fixed
 

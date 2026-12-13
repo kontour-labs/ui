@@ -454,6 +454,27 @@ val Feedback: FeedbackDispatcher
     @Composable @ReadOnlyComposable get() = LocalFeedback.current
 
 /**
+ * The [HapticsLevel] the theme was given, for haptics an app plays itself.
+ *
+ * [KontourTheme]'s `hapticsLevel` filters the library's own feedback, which goes
+ * through [LocalFeedback]. A haptic the app plays on its own, through
+ * [LocalHaptics] or the platform's, never passes that filter, so it reads the
+ * level here and decides for itself: a rumble that only reports progress, say,
+ * plays from [HapticsLevel.Standard], as the library's progress does.
+ *
+ * ```kotlin
+ * val level = LocalHapticsLevel.current
+ * val haptics = LocalHaptics.current
+ * // A step of progress, which the library's own levels drop below Standard.
+ * if (level >= HapticsLevel.Standard) haptics?.play(HapticEffect.Primitive.LowTick(strength = 0.4f))
+ * ```
+ *
+ * Provided by [KontourTheme]. Added for 0.5.13, for an app that kept a copy of
+ * its own beside the theme's because there was no way to read the theme's.
+ */
+val LocalHapticsLevel = staticCompositionLocalOf { HapticsLevel.Standard }
+
+/**
  * The theme's dispatcher: each intent's [FeedbackIntent.defaultEffect], played on
  * [player], if [level] allows it.
  *

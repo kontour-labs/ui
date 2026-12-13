@@ -272,6 +272,19 @@ Four levels, and **`Standard` is the default**:
 | `Standard` | Everything a control does under a finger: taps, detents, thresholds, outcomes. |
 | `Full` | Every intent, `KeyPress` included. |
 
+**The app's own haptics read the level from `LocalHapticsLevel`.** The level
+filters what goes through the dispatcher; a haptic an app plays itself, through
+`LocalHaptics` or the platform's, never passes it. So it asks, and follows the
+same rule the library does: outcomes from `Reduced`, progress from `Standard`.
+
+```kotlin
+val level = LocalHapticsLevel.current
+val haptics = LocalHaptics.current
+if (level >= HapticsLevel.Standard) haptics?.play(HapticEffect.Primitive.LowTick(strength = 0.4f))
+```
+
+Added for 0.5.13. Before it an app kept a copy of the level beside the theme's.
+
 `KeyPress` is what separates the top two, and it earns the split by being the one
 intent **nothing in the library performs**: it is the only decorative one, which
 is what a level above the default is for. Everything else a reader can feel is on
