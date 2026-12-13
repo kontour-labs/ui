@@ -336,6 +336,13 @@ to the top of a list dragged the sheet down, or shut it, in the same movement.
 **A fling never moves the sheet.** One that reaches the top of the list stops
 there, and its speed goes nowhere.
 
+**Nor does a scroll the content makes for itself.** `bringIntoView`, a focus
+moving to a row out of sight, `animateScrollTo`, a keyboard's arrows: whatever
+of it the list cannot scroll stops at the list's end. Until 0.5.13 the rest of
+a `bringIntoView` went on to the sheet as a drag's would, and a click that
+focused a row near the top of a paywall on the web closed the paywall. Only a
+finger on the sheet drags it.
+
 ---
 
 ## `scrollExpands` — a list that scrolls where it is

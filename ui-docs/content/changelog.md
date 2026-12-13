@@ -29,6 +29,13 @@ On `main`, and in the next release.
 
 ### Fixed
 
+- **A scroll the content makes for itself never moves the sheet.** What a
+  list in a [`BottomSheet`](components/bottom-sheet.md) could not scroll of a
+  `bringIntoView` went on to the sheet as a drag's would, and could close it:
+  clicking a plan in a paywall on the web focused it, focus brought it into
+  view, and the paywall shut. Compose hands that scroll on as user input, so
+  the sheet now moves for its content only while a finger is on it. A
+  keyboard's scroll is the content's alone too.
 - **A sheet's content keeps its state when `dragHandleFloats` changes.**
   [`BottomSheet`](components/bottom-sheet.md) and `ModalBottomSheet` composed
   their content again from nothing whenever `dragHandleFloats` changed while

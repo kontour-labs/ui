@@ -1844,7 +1844,16 @@ class SheetState internal constructor(
      * opened the sheet to full height before the list moved at all. The thumb
      * says so round its dispatch, with [thumbScrolling].
      */
-    private val scrollsInPlace: Boolean get() = finger.wheeling || ThumbScrolls.inProgress
+    private val scrollsInPlace: Boolean get() = finger.wheeling || ThumbScrolls.inProgress || !finger.pressed
+
+    // **`!finger.pressed`: a scroll no finger is making is the content's
+    // alone**, added for 0.5.13. Compose hands a `bringIntoView`'s scroll to
+    // the parents as `UserInput`, the same as a drag's, so what a list could
+    // not scroll of it went on to the sheet and moved it as a drag would, to
+    // hidden if it was enough. Reported from Anyways: clicking a plan in its
+    // paywall on the web focused it, focus brought it into view, and the
+    // paywall closed. A keyboard's scroll comes the same way. A fling's comes
+    // as `SideEffect`, which was never the sheet's; only a finger drags it.
 
     /**
      * Whether the fling the content is handing on is one the sheet leaves
