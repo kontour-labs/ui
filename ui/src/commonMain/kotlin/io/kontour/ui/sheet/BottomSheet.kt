@@ -3443,17 +3443,15 @@ private fun offsetOrHidden(state: SheetState): Int {
 @Composable
 private fun FollowBack(state: SheetState, back: OverlayBackState, stillWanted: () -> Boolean) {
     LaunchedEffect(state, back) {
-        var from = Float.NaN
         snapshotFlow { if (back.following) back.progress else null }.collect { progress ->
             if (progress == null) {
-                from = Float.NaN
+                state.endBack()
                 return@collect
             }
-            if (from.isNaN()) from = state.offset
             // Refused — something else is moving the sheet — is not the end of
             // following: the next frame of the gesture tries again.
             try {
-                state.followBack(from, progress)
+                state.followBack(SheetDetent.Hidden, progress)
             } catch (caught: CancellationException) {
                 currentCoroutineContext().ensureActive()
             }

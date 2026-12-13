@@ -34,8 +34,9 @@ On `main`, and in the next release. Nothing yet.
 Sheets that keep what they hold, and three things apps made for themselves. A
 scroll a sheet's content makes for itself no longer moves or closes the sheet,
 and changing `dragHandleFloats` while a sheet is up keeps its content's state.
-`Text` shrinks a line to fit, `pressable` taps without a pressed look, and the
-theme's haptics level is there for an app's own haptics.
+`Text` shrinks a line to fit, `pressable` taps without a pressed look, the
+theme's haptics level is there for an app's own haptics, and an app's own back
+gesture moves a sheet as a modal's does.
 [Migrating](migrating.md#0512-to-0513) has the break.
 
 ### Breaking
@@ -48,6 +49,15 @@ theme's haptics level is there for an app's own haptics.
   `pressScale`. A call that names its arguments compiles as it is.
 
 ### Added
+
+- **`SheetState.followBack` and `cancelBack`: a sheet that follows an app's
+  own back gesture.** A `ModalBottomSheet` follows predictive back by itself; a
+  `BottomSheet` now follows the app's back handler the same way, by its own
+  offset, towards the detent back takes it to. Its top corners, its morph and
+  what rides its edge follow too, where an app that moved the sheet with a
+  `graphicsLayer` of its own kept them as they were: a sheet square at the top
+  of the screen slid down square.
+  [BottomSheet](components/bottom-sheet.md#back--a-sheet-that-follows-the-gesture).
 
 - **`Text(autoSize = …)` shrinks a line to fit its room.** Compose's own
   `TextAutoSize`, so `TextAutoSize.StepBased(minFontSize, maxFontSize,

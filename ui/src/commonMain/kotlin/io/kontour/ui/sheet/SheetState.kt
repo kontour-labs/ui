@@ -1006,6 +1006,7 @@ class SheetState internal constructor(
      * either way, and the setting is about movement nobody's hand is making.
      */
     suspend fun animateTo(detent: SheetDetent) {
+        backFrom = Float.NaN
         if (detent !in allowedDetents) return
         if (!hasAnchors) {
             pendingSnap = false
@@ -1078,6 +1079,7 @@ class SheetState internal constructor(
 
     /** Jumps to [detent] with no animation. For restoring state, not for interaction. */
     suspend fun snapTo(detent: SheetDetent) {
+        backFrom = Float.NaN
         if (detent !in allowedDetents) return
         if (!hasAnchors) {
             // Delivered as a snap: see [pendingSnap].
@@ -1163,19 +1165,71 @@ class SheetState internal constructor(
     suspend fun hide() = animateTo(SheetDetent.Hidden)
 
     /**
-     * Moves the sheet [fraction] of the way from [from] towards hidden, as a
-     * drag would — for a modal's back gesture, which runs the sheet's own way
-     * out rather than a motion of its own.
+     * Moves the sheet [progress] of the way towards [towards], by its own
+     * offset, as a drag would: for a back gesture an app handles itself.
      *
-     * Short of hidden, always: a sheet that reached its hidden anchor would
-     * settle there, and settling hidden is a dismissal the gesture has not made
-     * yet. Letting go is what hides it, by [hide], from wherever this left it.
+     * Call it from the app's back handler with each frame of the gesture's
+     * progress, 0 to 1. Where the sheet was at the first call is where the
+     * gesture is measured from. Everything that follows the sheet follows the
+     * gesture too: its top corners, its morph, its scrim and whatever rides its
+     * edge. Abandoned, [cancelBack] puts the sheet back where it was. Let go,
+     * the app finishes the move, with `animateTo(towards)` or [hide], from
+     * wherever this left it.
+     *
+     * Short of [towards], always: a sheet that reached its anchor would settle
+     * there, and settling, at a detent or hidden, is something the gesture has
+     * not done yet.
+     *
+     * ```kotlin
+     * // Back lowers an expanded sheet to half, and the sheet follows the gesture.
+     * val back = rememberNavigationEventState(NavigationEventInfo.None)
+     * NavigationBackHandler(
+     *     state = back,
+     *     isBackEnabled = sheet.currentDetent == SheetDetent.Expanded,
+     *     onBackCancelled = { scope.launch { sheet.cancelBack() } },
+     *     onBackCompleted = { scope.launch { sheet.animateTo(SheetDetent.Half) } },
+     * )
+     * LaunchedEffect(back) {
+     *     snapshotFlow { (back.transitionState as? NavigationEventTransitionState.InProgress)?.latestEvent?.progress }
+     *         .filterNotNull()
+     *         .collect { sheet.followBack(SheetDetent.Half, it) }
+     * }
+     * ```
+     *
+     * A [ModalBottomSheet] does this by itself, towards hidden. Added for
+     * 0.5.13: Anyways moved its sheets under back with a `graphicsLayer`
+     * translation of its own, so the sheet never moved and its corners stayed
+     * square while it slid away from the top of the screen.
      */
-    internal suspend fun followBack(from: Float, fraction: Float) {
-        val hidden = offsetOf(SheetDetent.Hidden)
-        if (from.isNaN() || hidden.isNaN()) return
-        val to = from + (hidden - from) * (fraction.coerceIn(0f, 1f) * BackTravel)
+    suspend fun followBack(towards: SheetDetent, progress: Float) {
+        if (towards !in allowedDetents) return
+        val target = offsetOf(towards)
+        if (backFrom.isNaN()) backFrom = anchoredState.offset
+        val from = backFrom
+        if (from.isNaN() || target.isNaN()) return
+        val to = from + (target - from) * (progress.coerceIn(0f, 1f) * BackTravel)
         anchoredState.anchoredDrag { dragTo(to) }
+    }
+
+    /**
+     * Puts the sheet back where it was when [followBack] began: for a back
+     * gesture that was abandoned. Animated, as a released drag settles.
+     */
+    suspend fun cancelBack() {
+        backFrom = Float.NaN
+        animateTo(currentDetent)
+    }
+
+    /**
+     * Where the back gesture being followed began, or `NaN` between gestures.
+     * Cleared by [cancelBack] and by every move that comes after a gesture:
+     * [animateTo], [snapTo], and the modal's own end of following.
+     */
+    private var backFrom = Float.NaN
+
+    /** The gesture [followBack] was following is over, whatever came of it. */
+    internal fun endBack() {
+        backFrom = Float.NaN
     }
 
     /**

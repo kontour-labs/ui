@@ -3266,7 +3266,9 @@ final class io.kontour.ui.sheet/SheetState { // io.kontour.ui.sheet/SheetState|n
         final fun <get-draggedByHand>(): kotlin/Boolean // io.kontour.ui.sheet/SheetState.draggedByHand.<get-draggedByHand>|<get-draggedByHand>(){}[0]
 
     final suspend fun animateTo(io.kontour.ui.sheet/SheetDetent) // io.kontour.ui.sheet/SheetState.animateTo|animateTo(io.kontour.ui.sheet.SheetDetent){}[0]
+    final suspend fun cancelBack() // io.kontour.ui.sheet/SheetState.cancelBack|cancelBack(){}[0]
     final suspend fun expand() // io.kontour.ui.sheet/SheetState.expand|expand(){}[0]
+    final suspend fun followBack(io.kontour.ui.sheet/SheetDetent, kotlin/Float) // io.kontour.ui.sheet/SheetState.followBack|followBack(io.kontour.ui.sheet.SheetDetent;kotlin.Float){}[0]
     final suspend fun hide() // io.kontour.ui.sheet/SheetState.hide|hide(){}[0]
     final suspend fun partialExpand() // io.kontour.ui.sheet/SheetState.partialExpand|partialExpand(){}[0]
     final suspend fun show() // io.kontour.ui.sheet/SheetState.show|show(){}[0]

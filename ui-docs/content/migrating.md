@@ -52,6 +52,12 @@ Modifier
 // 0.5.13
 Modifier.pressable(onClick = open, shape = shape, showsPress = false, minimumTouchTarget = false)
 
+// 0.5.12: a sheet moved under back by a translation of its own
+Modifier.graphicsLayer { translationY = progress * 0.33f * sheet.visibleHeight }
+// 0.5.13: by its own offset, so its corners and its edge follow
+LaunchedEffect(progress) { sheet.followBack(SheetDetent.Hidden, progress) }
+// and onBackCancelled = { scope.launch { sheet.cancelBack() } }
+
 // 0.5.12: a copy of the haptics level, provided beside the theme's
 CompositionLocalProvider(AppHapticsLevel provides level) { … }
 // 0.5.13: the theme's own

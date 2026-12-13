@@ -674,6 +674,42 @@ its hero up into the band by hand.
 
 ---
 
+## Back — a sheet that follows the gesture
+
+A [`ModalBottomSheet`](modal-bottom-sheet.md) follows a predictive back gesture
+by itself, towards hidden. A `BottomSheet` has no back of its own, since what
+back means beside one is the app's to say: put the sheet away, lower it a size,
+or leave it and go back a page. **The app's own back handler moves it with
+`SheetState.followBack`**, a frame of the gesture at a time, towards the detent
+back takes it to:
+
+```kotlin
+// Back lowers an expanded sheet to half, and the sheet follows the gesture.
+val back = rememberNavigationEventState(NavigationEventInfo.None)
+NavigationBackHandler(
+    state = back,
+    isBackEnabled = sheet.currentDetent == SheetDetent.Expanded,
+    onBackCancelled = { scope.launch { sheet.cancelBack() } },
+    onBackCompleted = { scope.launch { sheet.animateTo(SheetDetent.Half) } },
+)
+LaunchedEffect(back) {
+    snapshotFlow { (back.transitionState as? NavigationEventTransitionState.InProgress)?.latestEvent?.progress }
+        .filterNotNull()
+        .collect { sheet.followBack(SheetDetent.Half, it) }
+}
+```
+
+It moves the sheet by its own offset, as a drag does, so everything that
+follows the sheet follows the gesture: top corners square at the top of the
+screen round as it comes down, a floating sheet's morph runs back, and what
+rides its edge goes with it. It stops short of the detent, so nothing settles
+until the gesture is let go; then `animateTo` or `hide` finishes from where it
+is. `cancelBack` puts an abandoned gesture's sheet back. Added for 0.5.13,
+asked for by an app that moved its sheet under back with a translation of its
+own, whose corners stayed square as it slid away from the top.
+
+---
+
 ## Accessibility
 
 Pass **`paneTitle`**. The sheet sets it as pane semantics, which is how a screen
