@@ -53,7 +53,7 @@ class SheetContrastEdgeTest {
 
     private class Shot(val image: BufferedImage, val outline: Int, val ground: Int)
 
-    private fun shoot(presentation: SheetPresentation, detent: SheetDetent): Shot {
+    private fun shoot(presentation: SheetPresentation, detent: SheetDetent, dragHandleFloats: Boolean = false): Shot {
         var outline = 0
         var ground = 0
         val image = Scene(width = Width, height = Height, density = 2f, reduceMotion = true) {
@@ -72,6 +72,7 @@ class SheetContrastEdgeTest {
                             state = state,
                             presentation = presentation,
                             windowInsets = WindowInsets(0),
+                            dragHandleFloats = dragHandleFloats,
                         ) { padding: PaddingValues ->
                             part(pin = SheetPartPin.Top) { SheetHeader(onClose = {}) { +"Stops" } }
                             part(pin = SheetPartPin.Bottom) { SearchField(query, placeholder = "Search stops") }
@@ -108,8 +109,21 @@ class SheetContrastEdgeTest {
     }
 
     @Test
-    fun aSheetCollapsedToItsPartsHasNoBarBetweenThem() {
-        val shot = shoot(SheetPresentation.Floating, SheetDetent.parts())
+    fun aSheetCollapsedToItsPartsHasNoBarBetweenThem() = collapsedToItsParts(dragHandleFloats = false)
+
+    /**
+     * And under a floating handle. A floating sheet measured before its bottom
+     * part had a height stayed a handle and a header tall, its search field out
+     * of sight, unless something else happened to measure it again. Something
+     * did until the content moved into a column of its own for 0.5.13, which
+     * the test above caught; `placedAt` makes sure of it, and this keeps both
+     * of the content's modes honest.
+     */
+    @Test
+    fun underAFloatingHandleASheetCollapsedToItsPartsShowsThemAll() = collapsedToItsParts(dragHandleFloats = true)
+
+    private fun collapsedToItsParts(dragHandleFloats: Boolean) {
+        val shot = shoot(SheetPresentation.Floating, SheetDetent.parts(), dragHandleFloats)
         // The sheet's top: the first row down the middle that is its ground.
         val top = (0 until Height).first { near(shot.image.getRGB(Width / 2, it), shot.ground) }
         // And its foot, a floating sheet's own edge: the last such row.

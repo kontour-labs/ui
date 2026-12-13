@@ -62,7 +62,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.movableContentWithReceiverOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -1595,6 +1594,16 @@ private fun BoxScope.SheetSurface(
     // reads it, so a height that moved under the measure measures again. A
     // layout pass, not a recomposition, and only when the anchors change.
     val placedTall = remember(state) { mutableFloatStateOf(Float.NaN) }
+    // **The same for a floating sheet, by where it was placed.** Its height is
+    // read from the sheet's offset, which the anchors set under the same
+    // measure move as well: a floating sheet collapsed to a top and a bottom
+    // part was measured before the bottom one had a height, and stayed a
+    // handle and a header tall, its search field below it out of sight, unless
+    // something else measured it again. Found for 0.5.13, when the sheet's
+    // content moved into a column of its own and took away the second pass
+    // that had been doing so. An `Int`, never `NaN`,
+    // so writing the same place again asks nothing.
+    val placedAt = remember(state) { mutableIntStateOf(Int.MIN_VALUE) }
     // A floating sheet's shadow is drawn behind it in pieces that never change
     // size, rather than by the surface, which does: see [FloatingShadow].
     // The floating shape, not the morphing one: a blur of 6 to 28dp under a corner
@@ -1674,6 +1683,8 @@ private fun BoxScope.SheetSurface(
                     // window and changes every frame. The saving below is not
                     // available to it, and the `graphicsLayer` on its content
                     // is what keeps that from reaching the caller's content.
+                    // Read so a move after this measure measures again: see `placedAt`.
+                    placedAt.intValue
                     floatingSurfaceHeight(state, floatInsets, this, window, morph)
                 } else {
                     // Read so a change after this measure measures again: see `placedTall`.
@@ -1693,6 +1704,7 @@ private fun BoxScope.SheetSurface(
                 state.measurePeek()
                 state.updateAnchors(density)
                 placedTall.floatValue = state.surfaceHeight
+                if (floating) placedAt.intValue = offsetOrHidden(state)
             }
             // Its edge, on the sides that face the page: see [FlushShape].
             .then(edgeShape.watching),
@@ -1931,26 +1943,6 @@ private fun SheetColumn(
     // it is laid out, and drawn by the column after the content. See
     // `dragHandleFloats` below.
     val handleLayer = if (dragHandleFloats && dragHandle != null) rememberGraphicsLayer() else null
-    // **The content, as one piece that moves rather than two calls**, so that
-    // `dragHandleFloats` changing while the sheet is up keeps everything it
-    // remembers. Called in two places below, one for each mode's layout, it
-    // was composed again from nothing on every change: Anyways floats the
-    // handle only while a page with a picture is on top, and every such page
-    // coming or going rebuilt the whole navigation in the sheet, its
-    // view models and its scroll positions with it. Reported for 0.5.13.
-    //
-    // Not one call in one wrapper for both: in its band the content's parts
-    // are direct children of this column, so a `weight` in them means what it
-    // says (see [SheetParts]), and a wrapper would have moved them a level
-    // down. Each mode keeps its own layout; the content moves between them.
-    val latestState by rememberUpdatedState(state)
-    val latestSlots by rememberUpdatedState(slots)
-    val latestContent by rememberUpdatedState(content)
-    val sheetContent = remember {
-        movableContentWithReceiverOf<ColumnScope, PaddingValues> { handed ->
-            SheetParts(this, latestState, latestSlots).latestContent(handed)
-        }
-    }
     // Inside the surface: the sheet's own colour still runs to the
     // bottom of the window, so the gesture bar sits on the sheet rather
     // than on a strip of whatever is behind it.
@@ -2172,33 +2164,45 @@ private fun SheetColumn(
         } else {
             pins.handleHeight = 0
         }
-        // A header knows the band above it is its top padding, and how much
-        // further in the corners want it.
-        if (!dragHandleFloats) {
-            CompositionLocalProvider(LocalSheetBand provides (dragHandle != null), LocalSheetCornerRoom provides room) {
-                sheetContent(padding)
-            }
-        } else {
-            // **The content under the handle**, `dragHandleFloats`: laid out
-            // from the sheet's top, by reaching up past the handle's band and
-            // the status bar's shift, and told how far in its padding. The
-            // column, the handle and everything measured from them stay where
-            // they were, so the detents, the parts and the peek don't move.
-            //
-            // How far is read in layout, as the shift itself is: it changes
-            // only while the sheet's top crosses the status bar.
-            val reach = remember(state, windowInsets, floating, floatInsets, morph) {
-                SheetReach(pins, state, windowInsets, floating, floatInsets, morph)
-            }
-            val handed = remember(padding, reach, density) { ReachPadding(padding, reach, density) }
-            Column(Modifier.fillMaxWidth().reachUp(reach)) {
-                CompositionLocalProvider(
-                    LocalSheetBand provides false,
-                    LocalSheetCornerRoom provides room,
-                    LocalSheetTopRoom provides reach,
-                ) {
-                    sheetContent(handed)
-                }
+        // **One call for the content, in one place, in both modes**, so that
+        // `dragHandleFloats` changing while the sheet is up keeps everything
+        // it remembers. Called in a different place for each mode, it was
+        // composed again from nothing on every change: Anyways floats the
+        // handle only while a page with a picture is on top, and every such
+        // page coming or going rebuilt the whole navigation in the sheet, its
+        // view models and its scroll positions with it. Reported for 0.5.13.
+        // Moved between two places as movable content instead, it outlived
+        // what was round it when it went: Compose disposes a piece nobody
+        // took up after the frame, and a page's back handler let go of a
+        // dispatcher that was already gone.
+        //
+        // The wrapper changes nothing in the band. The content's parts are
+        // a level down from this column now, but a plain column as this
+        // one's last child is measured with whatever room is left, bounded
+        // or not, which is what this column gives a `weight` in them; see
+        // [SheetParts].
+        //
+        // **Under a floating handle**, `dragHandleFloats`, it is laid out
+        // from the sheet's top, by reaching up past the handle's band and the
+        // status bar's shift, and told how far in its padding. The column,
+        // the handle and everything measured from them stay where they were,
+        // so the detents, the parts and the peek don't move. How far is read
+        // in layout, as the shift itself is: it changes only while the
+        // sheet's top crosses the status bar.
+        val reach = remember(state, windowInsets, floating, floatInsets, morph) {
+            SheetReach(pins, state, windowInsets, floating, floatInsets, morph)
+        }
+        val handed = remember(padding, reach, density) { ReachPadding(padding, reach, density) }
+        Column(Modifier.fillMaxWidth().then(if (dragHandleFloats) Modifier.reachUp(reach) else Modifier)) {
+            // A header knows the band above it is its top padding, and how
+            // much further in the corners want it; under a floating handle,
+            // what to keep clear of instead.
+            CompositionLocalProvider(
+                LocalSheetBand provides (!dragHandleFloats && dragHandle != null),
+                LocalSheetCornerRoom provides room,
+                LocalSheetTopRoom provides (if (dragHandleFloats) reach else null),
+            ) {
+                SheetParts(this, state, slots).content(if (dragHandleFloats) handed else padding)
             }
         }
     }
@@ -2374,7 +2378,11 @@ enum class SheetPartPin {
  * [SheetContentScope] over a real column, with a real sheet to ask.
  *
  * The column is delegated to rather than wrapped, so a part is a direct child of
- * the sheet's own `Column` and `weight` inside one means what it says.
+ * the content's `Column` and `weight` inside one means what it says. That
+ * column is the last child of the sheet's own, which measures it with whatever
+ * room is left: the room a `weight` is a share of. Since 0.5.13, when the
+ * content moved into it so as to have one place in both of `dragHandleFloats`'
+ * modes; until then the parts were children of the sheet's column itself.
  */
 private class SheetParts(
     column: ColumnScope,

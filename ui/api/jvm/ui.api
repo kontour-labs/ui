@@ -2723,8 +2723,8 @@ public final class io/kontour/ui/foundation/SystemIcons$Companion {
 }
 
 public final class io/kontour/ui/foundation/TextKt {
-	public static final fun Text--4IGK_g (Ljava/lang/String;Landroidx/compose/ui/Modifier;JJLandroidx/compose/ui/text/font/FontStyle;Landroidx/compose/ui/text/font/FontWeight;Landroidx/compose/ui/text/font/FontFamily;JLandroidx/compose/ui/text/style/TextDecoration;Landroidx/compose/ui/text/style/TextAlign;JIZIILkotlin/jvm/functions/Function1;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/runtime/Composer;III)V
-	public static final fun Text-IbK3jfQ (Landroidx/compose/ui/text/AnnotatedString;Landroidx/compose/ui/Modifier;JJLandroidx/compose/ui/text/font/FontStyle;Landroidx/compose/ui/text/font/FontWeight;Landroidx/compose/ui/text/font/FontFamily;JLandroidx/compose/ui/text/style/TextDecoration;Landroidx/compose/ui/text/style/TextAlign;JIZIILjava/util/Map;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/runtime/Composer;III)V
+	public static final fun Text-IbK3jfQ (Ljava/lang/String;Landroidx/compose/ui/Modifier;JJLandroidx/compose/ui/text/font/FontStyle;Landroidx/compose/ui/text/font/FontWeight;Landroidx/compose/ui/text/font/FontFamily;JLandroidx/compose/ui/text/style/TextDecoration;Landroidx/compose/ui/text/style/TextAlign;JIZIILandroidx/compose/foundation/text/TextAutoSize;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/runtime/Composer;III)V
+	public static final fun Text-edWjEy0 (Landroidx/compose/ui/text/AnnotatedString;Landroidx/compose/ui/Modifier;JJLandroidx/compose/ui/text/font/FontStyle;Landroidx/compose/ui/text/font/FontWeight;Landroidx/compose/ui/text/font/FontFamily;JLandroidx/compose/ui/text/style/TextDecoration;Landroidx/compose/ui/text/style/TextAlign;JIZIILandroidx/compose/foundation/text/TextAutoSize;Ljava/util/Map;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/text/TextStyle;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class io/kontour/ui/input/Cursor : java/lang/Enum {
@@ -2897,6 +2897,7 @@ public final class io/kontour/ui/interaction/FeedbackKt {
 	public static final fun getFeedback (Landroidx/compose/runtime/Composer;I)Lio/kontour/ui/interaction/FeedbackDispatcher;
 	public static final fun getFeel (Lio/kontour/ui/interaction/FeedbackIntent;)Lio/kontour/ui/interaction/FeedbackFeel;
 	public static final fun getLocalFeedback ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+	public static final fun getLocalHapticsLevel ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 	public static final fun rememberTapFeedback (Landroidx/compose/runtime/Composer;I)Lio/kontour/ui/interaction/TapFeedback;
 	public static final fun rememberToggleFeedback (Landroidx/compose/runtime/Composer;I)Lio/kontour/ui/interaction/ToggleFeedback;
 }
@@ -2944,7 +2945,7 @@ public final class io/kontour/ui/interaction/KontourIndication : androidx/compos
 }
 
 public final class io/kontour/ui/interaction/PressableKt {
-	public static final fun pressable-zXro-P8 (Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/graphics/Shape;ZLandroidx/compose/ui/semantics/Role;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Ljava/lang/String;Lkotlin/jvm/functions/Function0;FZLjava/lang/Boolean;Landroidx/compose/foundation/interaction/MutableInteractionSource;Landroidx/compose/runtime/Composer;III)Landroidx/compose/ui/Modifier;
+	public static final fun pressable-jm0XzEQ (Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/graphics/Shape;ZLandroidx/compose/ui/semantics/Role;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Ljava/lang/String;Lkotlin/jvm/functions/Function0;FZZLjava/lang/Boolean;Landroidx/compose/foundation/interaction/MutableInteractionSource;Landroidx/compose/runtime/Composer;III)Landroidx/compose/ui/Modifier;
 }
 
 public final class io/kontour/ui/interaction/RowInteractionKt {

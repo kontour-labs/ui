@@ -15,6 +15,61 @@ from the version the app is on.
 
 ---
 
+## 0.5.12 to 0.5.13
+
+**`Text` and `Modifier.pressable` each have a new parameter**: `autoSize`
+after `Text`'s `minLines`, and `showsPress` after `pressable`'s `pressScale`,
+both defaulted. Calls that name their arguments compile as they are. A library
+of your own built against 0.5.12 is rebuilt against 0.5.13.
+
+What an app did for itself, each is the library's to do now:
+
+```kotlin
+// 0.5.12: BasicText, to shrink a line, with the colour put back by hand
+BasicText(
+    title,
+    style = Theme.typography.titleSmall.copy(color = ink),
+    maxLines = 2,
+    autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = 14.sp, stepSize = 0.5.sp),
+)
+// 0.5.13
+Text(
+    title,
+    style = Theme.typography.titleSmall,
+    maxLines = 2,
+    autoSize = TextAutoSize.StepBased(
+        minFontSize = 11.sp,
+        maxFontSize = Theme.typography.titleSmall.fontSize,
+        stepSize = 0.5.sp,
+    ),
+)
+
+// 0.5.12: a quiet tap, with what pressable gives put back by hand
+Modifier
+    .focusRing(interactions, shape)
+    .pointerCursor()
+    .clickable(interactionSource = interactions, indication = null, role = Role.Button, onClick = open)
+// 0.5.13
+Modifier.pressable(onClick = open, shape = shape, showsPress = false, minimumTouchTarget = false)
+
+// 0.5.12: a copy of the haptics level, provided beside the theme's
+CompositionLocalProvider(AppHapticsLevel provides level) { … }
+// 0.5.13: the theme's own
+val level = LocalHapticsLevel.current
+```
+
+**Check**
+
+- **A scroll the content makes for itself no longer moves a sheet.** What a
+  list cannot scroll of a `bringIntoView` stops at the list's end instead of
+  dragging the sheet. An app that limited its own bring-into-view to keep a
+  sheet open can drop that; one that relied on a keyboard's scroll moving the
+  sheet moves it with `animateTo`.
+- **Changing `dragHandleFloats` while a sheet is up keeps its content.** An app
+  that held its pages in a `movableContentOf` to survive the change can drop it.
+
+---
+
 ## 0.5.11 to 0.5.12
 
 **`BottomSheet` and `ModalBottomSheet` have a new parameter**,

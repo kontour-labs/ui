@@ -53,6 +53,16 @@ it. The header now gives that slack back, reaching up into the band where nothin
 is drawn — and the button keeps all 48dp of its target, since the header is on top
 of the band.
 
+**Inside the content's own scrolling list, that reach is cut off.** A list clips
+what it draws at its top edge, which is the band's foot, so the top 12dp of a
+pressed or toggled button's wash goes missing there. Put the header above the
+list, in the sheet's column, where it draws into the band as it should. Or, for
+a header that scrolls away with the page, lay the list out 12dp taller, placed
+12dp higher, with as much more top padding, so it starts in the band and the
+header sits where it was. Under a [floating handle](bottom-sheet.md#draghandlefloats--content-to-the-sheets-edge-under-the-handle)
+the content already starts at the sheet's edge and keeps clear of the handle
+itself, so nothing is cut off.
+
 Outside a sheet with a handle it has the inset above as well as below.
 
 **On a display whose corners are rounder than the sheet's, it moves in along
