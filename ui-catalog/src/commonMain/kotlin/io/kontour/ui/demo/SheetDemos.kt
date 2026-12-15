@@ -246,8 +246,9 @@ private val sheetControlsAlignment =
  * Where the floating controls go once the sheet is at full height and the row
  * would ride off the top: `atFullHeight`, for 0.5.14. `Split` is the whiteboard
  * it was asked for with, the stop's status into the top of the sheet and the
- * buttons to its foot; `Beside` stands them down the sheet's side where the
- * window is wide enough, and sends them to the foot where it isn't.
+ * buttons to its foot; `Top` and `Bottom` send both groups to one place;
+ * `Beside` stands them down the sheet's side where the window is wide enough,
+ * and sends them to the foot where it isn't.
  */
 private val sheetControlsAtFull =
     Knob.Choice("At full height", ControlsAtFull.entries.toList(), ControlsAtFull.RidesOff) { it.label }
@@ -255,6 +256,8 @@ private val sheetControlsAtFull =
 private enum class ControlsAtFull(val label: String) {
     RidesOff("Rides off"),
     Split("Split"),
+    Top("Top"),
+    Bottom("Bottom"),
     Beside("Beside"),
 }
 
@@ -341,17 +344,23 @@ internal val BottomSheetDemo = ComponentDemo(
                         variant = ButtonVariant.Secondary,
                     )
                     else -> {
-                        val buttons = if (atFull == ControlsAtFull.Split) {
-                            FloatingControlPlacement.Bottom
-                        } else {
-                            FloatingControlPlacement.beside()
+                        // Split sends the status to the top and the buttons to
+                        // the foot; the others send both to one place, to see
+                        // each placement on its own.
+                        val status = when (atFull) {
+                            ControlsAtFull.Split, ControlsAtFull.Top -> FloatingControlPlacement.Top
+                            ControlsAtFull.Bottom -> FloatingControlPlacement.Bottom
+                            else -> FloatingControlPlacement.beside()
+                        }
+                        val buttons = when (atFull) {
+                            ControlsAtFull.Top -> FloatingControlPlacement.Top
+                            ControlsAtFull.Split, ControlsAtFull.Bottom -> FloatingControlPlacement.Bottom
+                            else -> FloatingControlPlacement.beside()
                         }
                         // The status: what the sheet is showing, so into its top.
                         Button(
                             onClick = { echo("Live") },
-                            modifier = Modifier.atFullHeight(
-                                if (atFull == ControlsAtFull.Split) FloatingControlPlacement.Top else buttons,
-                            ),
+                            modifier = Modifier.atFullHeight(status),
                             variant = ButtonVariant.Secondary,
                             size = ButtonSize.Small,
                         ) { +"Live · 2 min" }
