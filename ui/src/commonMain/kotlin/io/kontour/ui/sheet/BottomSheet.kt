@@ -729,13 +729,10 @@ fun BottomSheet(
             FloatingControlsGeometry(
                 sheetTop = { sheetTop(state, floating, floatInsets, this, morph) },
                 safeTop = { insets.getTop(this) },
-                floatTop = {
-                    if (floating) (floatInsets.getTop(this) * (1f - edgeness(state, morph))).roundToInt() else 0
-                },
                 lift = { if (floating) floatingLift(state, floatInsets, this, morph) else 0 },
             )
         }
-        DockBeside(controlsRoom, motion.reduceMotion, density)
+        FollowFullHeight(controlsRoom, motion.reduceMotion, density, motion.slow, motion.standard)
     }
 
     // Critically damped. A sheet that bounces on arrival looks unweighted, and
@@ -2977,7 +2974,7 @@ internal fun floatingLift(
  * is one. See [SheetEdgeMorph]. Read from the raw offset, like the lift, and in
  * whichever phase asks — layout for the geometry, composition for the shape.
  */
-internal fun edgeness(state: SheetState, morph: SheetEdgeMorph?): Float {
+private fun edgeness(state: SheetState, morph: SheetEdgeMorph?): Float {
     if (morph == null) return 0f
     val raw = offsetOrHidden(state) - state.drawnOvershoot.roundToInt()
     return state.edgeMorphFraction(morph, raw.toFloat())

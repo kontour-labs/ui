@@ -685,20 +685,24 @@ move as one. `Top` and `Bottom` keep their place across the row, so the
 whiteboard this was asked for with, a status at the start going into the top
 and the buttons at the end going to the foot, is one placement each.
 
-**When is where, not which detent.** The move starts as the row meets the top
-of the safe area and is finished once the row would be all behind it, so it
-goes under the finger and comes back the same way, and a sheet whose highest
-detent stops short of the top never moves its controls at all. `beside` is
-timed instead, because it travels further than the drag that sets it off; it
-goes as the row starts to leave, and comes back once the row is clear of the
-top again by a little more, so a sheet resting right there doesn't flicker.
+**When is where; how long is a time.** The move starts as the row starts to
+leave the top of the safe area, and goes back once the row is clear of the top
+again by a little more, so a sheet resting right there doesn't flicker. A sheet
+whose highest detent stops short of the top never moves its controls at all.
+Once started, the move takes the same time however fast the sheet got there,
+the theme's `slow` on its `standard` curve: a fling to the top crosses the
+row's own height in a frame or two, and a move that followed the sheet across
+it would snap. `Bottom` goes round like a belt, up out of the top of the screen
+as far as it comes up from the foot, on the same curve. `beside` travels
+further, one control after another.
 
 **The sheet makes room.** `Top` pushes the content down by the control's
 height and a gap, under the handle's band, so a `SheetHeader` or a pinned top
 part sits under it with nothing to do. `Bottom` adds its height and a gap to
 the bottom of the padding the content is handed, as the safe area is: give it
-to a list's `contentPadding` and the last row scrolls up from behind it. Both
-grow with the move. Under a floating handle the top room is in the padding
+to a list's `contentPadding` and the last row scrolls up from behind it. Both grow with the
+move, so the content slides down under a `Top` control as it comes in, and
+never back up while it does. Under a floating handle the top room is in the padding
 too.
 
 **The same control, moved.** Nothing is composed twice, so a control keeps
@@ -707,9 +711,9 @@ drawn a second time while it leaves the top and comes up from the foot; the
 copy is a picture, with no semantics and no touch. In the reading order the
 controls come before the sheet's content wherever they are drawn, which is
 where they were while they rode above it: a screen reader finds them in the
-same place however the sheet was dragged. Under reduced motion `beside` fades
-out of the row and into the column instead of travelling; `Top` and `Bottom`
-move only as far as the sheet does.
+same place however the sheet was dragged. Under reduced motion none of
+them travels: each fades out where it rode and in where it goes, and the room
+is made at once, halfway through.
 
 ## `dragHandleFloats` — content to the sheet's edge, under the handle
 

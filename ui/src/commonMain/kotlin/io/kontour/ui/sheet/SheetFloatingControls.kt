@@ -1,6 +1,7 @@
 package io.kontour.ui.sheet
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
@@ -51,12 +52,13 @@ import kotlinx.coroutines.launch
  * isn't given one [RidesOff], which is what every floating control did before
  * 0.5.14.
  *
- * **When it moves is where it is, not a detent.** The move starts as the row's
- * top meets the top of the safe area and is done once the row would be
- * entirely behind it, so a sheet whose highest detent stops short of the top
- * keeps its controls where they always were, and one dragged up and down
- * between moves them under the finger and puts them back the same way. Only
- * [beside] is timed instead: it goes further than a finger's worth of travel.
+ * **When it moves is where the sheet is; how long is a time.** The move starts
+ * as the row starts to leave the top of the safe area, and goes back once the
+ * row is clear of it again by a little more, so a sheet whose highest detent
+ * stops short of the top keeps its controls where they always were, and one
+ * resting right there doesn't flicker. Once started it takes the theme's
+ * `slow`, however fast the sheet got there: a fling crosses the row's own
+ * height in a frame or two, and a move that followed the sheet would snap.
  *
  * ```kotlin
  * BottomSheet(
@@ -80,7 +82,7 @@ import kotlinx.coroutines.launch
  * it without the caller doing anything. [Bottom] adds its height and a gap to
  * the bottom of the `PaddingValues` the content is handed, as the safe area
  * is: give it to a list's `contentPadding` and its last rows scroll up from
- * behind it. Both grow with the move, so nothing jumps as it happens.
+ * behind it. Both grow with the move, so the content slides rather than jumps.
  */
 @Immutable
 class FloatingControlPlacement private constructor(
@@ -192,8 +194,6 @@ internal class FloatingControlsScopeImpl(
 internal class FloatingControlsGeometry(
     val sheetTop: Density.() -> Int,
     val safeTop: Density.() -> Int,
-    /** The highest a floating sheet's top goes, while it floats. */
-    val floatTop: Density.() -> Int,
     /** How far a floating sheet's foot stands off the window's. */
     val lift: Density.() -> Int,
 )
@@ -244,29 +244,19 @@ internal class FloatingControlsRoom(private val state: SheetState, private val g
     fun gapPx(density: Density): Int = with(density) { gap.roundToPx() }
 
     /**
-     * How far the row has gone off the top: 0 while it is all below the top of
-     * the safe area, 1 once it would be all behind it. A derived state, so a
-     * drag anywhere below the top tells nobody anything.
+     * How far the controls going into the sheet, to its top or its foot, have
+     * gone: 0 riding the row, 1 in their places. Timed, not read off where the
+     * sheet is. Until 0.5.14's first build it followed the sheet across the
+     * row's own height, which a fling crosses in a frame or two, so the
+     * controls snapped from the top to the foot, and the room they make grew
+     * while the sheet was still rising, which shook it.
      */
-    val leaving: Float by derivedStateOf {
-        val g = geometry
-        val h = rowHeight
-        if (g == null || h <= 0 || state.anchoredState.offset.isNaN()) {
-            0f
-        } else {
-            with(density) {
-                val gapPx = gap.roundToPx()
-                val safe = g.safeTop(this)
-                val start = safe + gapPx + h
-                val end = max(safe + gapPx, g.floatTop(this))
-                val top = g.sheetTop(this)
-                if (start <= end) {
-                    if (top <= end) 1f else 0f
-                } else {
-                    ((start - top).toFloat() / (start - end)).coerceIn(0f, 1f)
-                }
-            }
-        }
+    val arrive = Animatable(0f)
+
+    /** [arrive], as the room the sheet makes follows it: all at once, halfway, under reduced motion. */
+    private fun share(): Float {
+        val q = arrive.value
+        return if (reduceMotion) (if (q >= 0.5f) 1f else 0f) else q
     }
 
     /** The row's top in the container, riding the sheet's top edge. */
@@ -279,14 +269,14 @@ internal class FloatingControlsRoom(private val state: SheetState, private val g
     fun topRoom(density: Density): Int {
         val tallest = tops.values.maxOrNull() ?: return 0
         if (tallest <= 0) return 0
-        return ((tallest + gapPx(density)) * leaving).roundToInt()
+        return ((tallest + gapPx(density)) * share()).roundToInt()
     }
 
     /** What [FloatingControlPlacement.Bottom] takes off the bottom of the sheet's content, now. */
     fun bottomRoom(density: Density): Int {
         val tallest = bottoms.values.maxOrNull() ?: return 0
         if (tallest <= 0) return 0
-        return ((tallest + gapPx(density)) * leaving).roundToInt()
+        return ((tallest + gapPx(density)) * share()).roundToInt()
     }
 
     /** Whether the widest of the controls going beside fits there, and on which side. */
@@ -325,36 +315,45 @@ internal const val BesideMillis = 520
 private const val BesideShare = 0.55f
 
 /**
- * Whether the controls going beside the sheet are there, run while they are:
+ * Whether the controls that move are in their places, run while they are:
  * there once the row starts to leave the top, and back once it has a little
  * more than its own height under the top again, so a sheet resting right there
  * doesn't flicker between the two.
+ *
+ * Both moves are timed rather than following the sheet. `beside` travels
+ * further than the drag that sets it off; `Top` and `Bottom` would otherwise
+ * happen within the row's own height of the sheet's travel, which a fling
+ * crosses in a frame or two.
  */
 @Composable
-internal fun DockBeside(room: FloatingControlsRoom, reduceMotion: Boolean, density: Density) {
+internal fun FollowFullHeight(
+    room: FloatingControlsRoom,
+    reduceMotion: Boolean,
+    density: Density,
+    arriveMillis: Int,
+    arriveEasing: Easing,
+) {
     room.reduceMotion = reduceMotion
-    LaunchedEffect(room, density) {
-        var docked = false
+    LaunchedEffect(room, density, arriveMillis, arriveEasing) {
+        var there = false
         val back = with(density) { SideStack.toPx() }
         snapshotFlow {
             val g = room.geometry
-            if (g == null || room.sides.isEmpty()) {
-                null
-            } else {
-                room.rowTop(density) - g.safeTop(density)
-            }
+            if (g == null || room.rowHeight <= 0) null else room.rowTop(density) - g.safeTop(density)
         }.collect { above ->
             val want = when {
                 above == null -> false
-                !docked && above < 0 -> true
-                docked && above > back -> false
-                else -> docked
+                !there && above < 0 -> true
+                there && above > back -> false
+                else -> there
             }
-            if (want != docked) {
-                docked = want
-                // Its own coroutine, so the flow goes on listening while it
-                // runs: a sheet let down again mid-move turns it round.
-                launch { room.dock.animateTo(if (want) 1f else 0f, tween(BesideMillis)) }
+            if (want != there) {
+                there = want
+                val to = if (want) 1f else 0f
+                // Their own coroutines, so the flow goes on listening while
+                // they run: a sheet let down again mid-move turns them round.
+                launch { room.dock.animateTo(to, tween(BesideMillis)) }
+                launch { room.arrive.animateTo(to, tween(arriveMillis, easing = arriveEasing)) }
             }
         }
     }
@@ -454,40 +453,62 @@ private class FullHeightNode(
             ghostShown = false
             val at = inRow
             if (at.isSpecified() && kind != FloatingControlPlacement.Kind.RidesOff) {
-                val p = room.leaving
+                val q = room.arrive.value
+                val fade = room.reduceMotion
                 val rowTop = room.rowTop(this@measure)
                 // Where it is now, riding, in the container.
                 val y = rowTop + at.y
                 when (kind) {
                     FloatingControlPlacement.Kind.Top -> {
-                        // Down into the top of the sheet, under its handle and
-                        // the status bar, from the top of the safe area.
+                        // Held at the top of the safe area as the row leaves,
+                        // then down into the top of the sheet, under its
+                        // handle and the status bar.
                         val g = room.geometry
-                        if (g != null && p > 0f) {
+                        if (g != null) {
                             val top = g.sheetTop(this@measure)
-                            val inside = top + this@measure.sheetTopShift(g.safeTop(this@measure), top) + (room.pins?.handleHeight ?: 0)
-                            val stopped = max(y, g.safeTop(this@measure).toFloat())
-                            val to = stopped + (inside - stopped) * p
+                            val safe = g.safeTop(this@measure)
+                            val inside = top + this@measure.sheetTopShift(safe, top) + (room.pins?.handleHeight ?: 0)
+                            val stopped = max(y, safe.toFloat())
+                            val to = when {
+                                q <= 0f -> stopped
+                                // Under reduced motion it fades out where it
+                                // was and in where it goes, and doesn't travel.
+                                fade -> if (q < 0.5f) stopped else inside.toFloat()
+                                else -> stopped + (inside - stopped) * q
+                            }
+                            if (fade && q > 0f) alpha = if (q < 0.5f) 1f - q * 2f else q * 2f - 1f
                             dy = to - y
                         }
                     }
                     FloatingControlPlacement.Kind.Bottom -> {
                         val g = room.geometry
-                        if (g != null && p > 0f) {
+                        if (g != null && q > 0f) {
                             val window = room.containerHeight()
                             val padding = room.basePadding?.calculateBottomPadding()?.roundToPx() ?: 0
                             val foot = window - g.lift(this@measure) - padding - room.gapPx(this@measure) - height
-                            val coming = window + (foot - window) * p
-                            // The control itself is whichever of the two is
-                            // more on the screen; the other is the copy.
-                            if (p >= 0.5f) {
-                                dy = coming - y
-                                ghostY = -dy
+                            if (fade) {
+                                // Out where it rides, in at the foot.
+                                if (q >= 0.5f) dy = foot - y
+                                alpha = if (q < 0.5f) 1f - q * 2f else q * 2f - 1f
                             } else {
-                                ghostY = coming - y
+                                // A belt round the sheet: up out of the top as
+                                // much as it comes up from the foot, on the
+                                // same curve, so one reads as the other.
+                                val gone = min(y, -height.toFloat())
+                                val leaving = y + (gone - y) * q
+                                val coming = window + (foot - window) * q
+                                // The control itself is whichever of the two is
+                                // further along; the other is the copy.
+                                if (q >= 0.5f) {
+                                    dy = coming - y
+                                    ghostY = leaving - coming
+                                } else {
+                                    dy = leaving - y
+                                    ghostY = coming - leaving
+                                }
+                                ghostX = 0f
+                                ghostShown = q < 1f
                             }
-                            ghostX = 0f
-                            ghostShown = true
                         }
                     }
                     FloatingControlPlacement.Kind.Beside -> {

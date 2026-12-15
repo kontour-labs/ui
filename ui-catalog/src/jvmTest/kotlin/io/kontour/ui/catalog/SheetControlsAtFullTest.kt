@@ -188,9 +188,51 @@ class SheetControlsAtFullTest {
         assertEquals(faded.buttons, moved.buttons)
     }
 
+    /** A sheet resting with the row only part-way off the top still sends its controls all the way. */
     @Test
-    fun partWayOffTheTopTheyAreBetween() {
-        settle(PhoneDp, SheetDetent.height("near", NearDp.dp), FloatingControlPlacement.Top, FloatingControlPlacement.Bottom, "phone-near")
+    fun partWayOffTheTopTheyStillGoAllTheWay() {
+        val near = settle(PhoneDp, SheetDetent.height("near", NearDp.dp), FloatingControlPlacement.Top, FloatingControlPlacement.Bottom, "phone-near")
+        assertTrue(near.status.bottom <= near.header.top, "the status stopped part-way: ${near.status} over ${near.header}")
+        val foot = HeightDp * D - GestureDp * D
+        assertTrue(near.buttons.bottom >= foot - 40 * D, "the buttons stopped part-way: ${near.buttons}")
+    }
+
+    /**
+     * The move is timed, not read off the sheet: a sheet that reaches the top
+     * at once, as a fling nearly does, still has its buttons travel up from
+     * the foot over many frames, where they used to jump there in one. And the
+     * room the sheet makes only ever grows on the way, so its header goes one
+     * way, down, and never shakes.
+     */
+    @Test
+    fun aSheetThatArrivesAtOnceStillMovesItsControlsOverTime() {
+        val b = Bounds()
+        val scene = Scene(width = PhoneDp * D, height = HeightDp * D, density = D.toFloat(), reduceMotion = false) {
+            OverlayHost(Modifier.fillMaxSize()) {
+                val state = rememberSheetState(
+                    detents = listOf(SheetDetent.Hidden, SheetDetent.Half, SheetDetent.Full),
+                    initialDetent = SheetDetent.Half,
+                )
+                LaunchedEffect(Unit) { state.snapTo(SheetDetent.Full) }
+                Sheet(state, FloatingControlPlacement.Top, FloatingControlPlacement.Bottom, b, SheetPresentation.Edge, OverlayAlignment.Centre)
+            }
+        }
+        val buttons = mutableListOf<Float>()
+        val headers = mutableListOf<Float>()
+        scene.use {
+            repeat(60) { _ ->
+                it.frame()
+                buttons += b.buttons.top
+                headers += b.header.top
+            }
+        }
+        val first = buttons.first()
+        val last = buttons.last()
+        val between = buttons.filter { it != first && it != last }.distinct()
+        assertTrue(between.size >= 8, "the buttons got to the foot in ${between.size + 1} frames: $buttons")
+        val start = headers.indexOfFirst { it != headers.first() }.coerceAtLeast(1)
+        val steps = headers.drop(start - 1).zipWithNext { a, c -> c - a }
+        assertTrue(steps.all { it >= -0.5f }, "the header went back up as the controls came in: $headers")
     }
 
     @Test
