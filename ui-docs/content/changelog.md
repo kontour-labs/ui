@@ -48,16 +48,21 @@ On `main`, and in the next release.
   the bottom of the screen as it leaves the top, or beside the sheet where the
   screen has room (`beside()`), as map apps dock their controls on a tablet.
   `beside` also says where the group goes on a phone. A group with
-  no placement rides off as before. The sheet makes room for what comes into
-  it, screen readers keep reading the controls first, and under reduced motion
-  the moves are fades. See
+  no placement rides off as before. Each move takes the same time however fast
+  the sheet got to the top, so a fling doesn't snap them there. The sheet makes
+  room for what comes into it, screen readers keep reading the controls first,
+  and under reduced motion the moves are fades. See
   [Bottom sheet](components/bottom-sheet.md#floating-controls-at-full-height).
 - **`Scrubber`: a timeline a person drags through.** A bar of coloured
   `ScrubberSegment`s with tick lines and a playhead, for scrubbing a recorded
-  day, a track or a replay. It fits its whole range, or with `visibleSpan`
-  scrolls under a fixed playhead and flings. Page keys and the screen reader's
-  actions move a segment at a time, and it ticks as the playhead crosses one.
-  See [Scrubber](components/scrubber.md).
+  day, a track or a replay. It scrolls under a still playhead by default, a
+  quarter of the range across, and moves as the library's scrollers do:
+  thrown, it carries on with the platform's fling, and it fades into an edge
+  it goes on past. `visibleSpan = null` fits the whole range instead, and moves
+  as a slider does. With `steps` the value lands on a step, and the playhead
+  settles onto it on the slider's spring when let go, or a throw lands on one.
+  Page keys and the screen reader's actions move a segment at a time, and it
+  ticks as the playhead crosses one. See [Scrubber](components/scrubber.md).
 - **`Strings.nextSegment` and `previousSegment`**, the scrubber's actions, at
   the end of `Strings`. A `Strings(…)` that names its arguments compiles as it
   is.

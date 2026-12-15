@@ -973,14 +973,28 @@ val componentRegistry: List<ComponentSpec> = buildList {
 
     add(
         // Dragged, as a slider is. Its segments are drawn and named, so the
-        // specimen has some, and a playhead in one of them.
+        // specimen has some, and a playhead in one of them. It scrolls by
+        // default, so the plain render is the track running on past both
+        // edges, faded into them.
         ComponentSpec(
             "Scrubber",
             role = null,
             activatedByClick = false,
             states = listOf(
-                // The track scrolling under a still playhead, its end in view.
-                RenderState("scrolling") { modifier ->
+                // The whole range fitted to the width, the playhead along it.
+                RenderState("fitted") { modifier ->
+                    Scrubber(
+                        value = 0.4f,
+                        onValueChange = {},
+                        segments = ScrubberSpecimenSegments,
+                        ticks = listOf(0.25f, 0.5f, 0.75f),
+                        visibleSpan = null,
+                        modifier = modifier,
+                    )
+                },
+                // Scrolled to near the start: the range's rounded end in view,
+                // and the track faded only into the edge it goes on past.
+                RenderState("at the start") { modifier ->
                     Scrubber(
                         value = 0.1f,
                         onValueChange = {},

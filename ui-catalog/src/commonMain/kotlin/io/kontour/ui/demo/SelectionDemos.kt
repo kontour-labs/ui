@@ -48,6 +48,7 @@ import io.kontour.ui.components.selection.SelectionRow
 import io.kontour.ui.foundation.GroupPosition
 import io.kontour.ui.components.selection.Slider
 import io.kontour.ui.components.selection.Scrubber
+import io.kontour.ui.components.selection.ScrubberDefaults
 import io.kontour.ui.components.selection.ScrubberSegment
 import io.kontour.ui.components.selection.Stepper
 import io.kontour.ui.components.selection.Switch
@@ -375,17 +376,20 @@ internal val SliderDemo = ComponentDemo(
 }
 
 /**
- * A day on the hill, as a tracking app replays it: runs in red, lifts in grey between them, and a line across the band each hour.
- * `Scrolls` gives it an hour's window, so the band runs on under a still
- * playhead and is dragged and thrown through.
+ * A day on the hill, as a tracking app replays it: runs in red, lifts in grey
+ * between them, and a line across the band each hour. It scrolls by default,
+ * an hour and a half of the six across the width, dragged and thrown through
+ * under a still playhead; `Fits the range` shows the whole day instead, and
+ * `Five-minute steps` lands it on a step when it is let go.
  */
-private val scrubberScrolls = Knob.Flag("Scrolls")
+private val scrubberFits = Knob.Flag("Fits the range")
+private val scrubberSteps = Knob.Flag("Five-minute steps")
 private val scrubberTicks = Knob.Flag("Hour lines", initial = true)
 private val scrubberEnabled = Knob.Flag("Enabled", initial = true)
 
 internal val ScrubberDemo = ComponentDemo(
     slug = "scrubber",
-    knobs = listOf(scrubberScrolls, scrubberTicks, scrubberEnabled),
+    knobs = listOf(scrubberFits, scrubberSteps, scrubberTicks, scrubberEnabled),
 ) {
     // Minutes after 9am, across six hours.
     var at by remember { mutableStateOf(42f) }
@@ -416,7 +420,9 @@ internal val ScrubberDemo = ComponentDemo(
             valueRange = 0f..360f,
             segments = segments,
             ticks = if (this@ComponentDemo[scrubberTicks]) listOf(60f, 120f, 180f, 240f, 300f) else emptyList(),
-            visibleSpan = if (this@ComponentDemo[scrubberScrolls]) 60f else null,
+            // Six hours in five-minute steps: 72 of them, 71 between the ends.
+            steps = if (this@ComponentDemo[scrubberSteps]) 71 else 0,
+            visibleSpan = if (this@ComponentDemo[scrubberFits]) null else ScrubberDefaults.visibleSpan(0f..360f),
             contentDescription = "Replay",
             stateDescription = ::clock,
             enabled = this@ComponentDemo[scrubberEnabled],

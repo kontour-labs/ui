@@ -28,15 +28,25 @@ track is the content: which stretch was a climb and which a descent, where the
 hours or the kilometres fall. So the band is drawn, the parts are named, and
 dragging from one into the next is felt.
 
-**Two ways to drag it.** By default the whole range fits the width and the
-playhead moves along it as a slider's thumb does: a press anywhere puts it
-there, and it follows the finger. Give it a `visibleSpan` shorter than the
-range and the band is wider than the scrubber: the playhead stays in the
-middle and the reader drags the timeline under it, and throws it, as a video
-editor's is. That is for a range too long to point into with a finger, an
-hour's recording on a phone. A tap on it goes to what was tapped. The band
-stops where the range does, so its ends show where the timeline starts and
-stops.
+**It scrolls, by default.** A quarter of the range is across the width, the
+playhead stays in the middle, and the reader drags the timeline under it, as a
+video editor's is. It is a scroller and moves as the library's others do:
+thrown, it carries on with the platform's own fling and slows as a list does; a
+finger put down on it stops it; a tap travels to what was tapped. Where the
+timeline goes on past an edge it fades into it, as a list's rows do, and where
+the range ends the band ends, rounded, so its ends show where the timeline
+starts and stops. `visibleSpan` says how much of the range the width shows.
+
+**Or it fits.** With `visibleSpan = null` the whole range fits the width and the
+playhead moves along it as a slider's thumb does: a press brings it to the
+finger, and it goes where it is dragged. For a short range, or a wide screen.
+
+**Steps.** `steps`, as a slider's, is the number of stops between the ends: six
+hours in five-minute steps is `steps = 71`. The playhead is carried freely
+under the finger and the value reported is the step under it; let go, it
+settles onto that step on the slider's spring. A throw lands on a step too, the
+one nearest where it would have stopped, as a [wheel picker](wheel-picker.md)
+lands on a row. Without steps it is continuous, and stops where it is let go.
 
 **Segments** are a start, an end, a colour and a label. A segment given no
 colour is the theme's accent; two that meet are drawn a hair apart so they read
@@ -45,8 +55,8 @@ are only drawn: they are not stops.
 
 **Felt at each boundary.** Dragging across from one part into the next is a
 `Tick`, as a stepped slider's steps are, and running into either end is a
-`Limit`. A press that lands the playhead somewhere crosses nothing, and a
-throw lands silently.
+`Limit`. A throw ticks at the boundaries it carries across, as a finger
+would. A press that lands the playhead somewhere crosses nothing.
 
 **In the theme's shapes.** The band is the theme's `small` shape, and the
 segments are capsules. The playhead is in the content's colour, ringed in the
@@ -60,8 +70,8 @@ start is drawn as nothing and announced as nothing.
 
 ## Accessibility
 
-It is adjustable, as a slider is: swiping up and down moves it a hundredth of
-the range, and `setProgress` sets it. `stateDescription` turns the value into
+It is adjustable, as a slider is: swiping up and down moves it a step, or a
+hundredth of the range without steps, and `setProgress` sets it. `stateDescription` turns the value into
 words, and the label of the segment the playhead is in follows it, joined as
 `Theme.strings.sentences` joins sentences: "12 minutes. Climb". Without
 `stateDescription` a screen reader says a bare percentage, so pass it.
@@ -73,17 +83,19 @@ actions, *Next segment* and *Previous segment* (`Theme.strings.nextSegment` and
 this one or the one before: how a reader who can't see the band gets from one
 climb to the next.
 
-From a keyboard the arrows move it a hundredth, Home and End go to either end,
+From a keyboard the arrows move it a step, or a hundredth, Home and End go to either end,
 and Page Down and Page Up go a segment on and back where there are labelled
 segments, and a tenth otherwise.
 
 Disabled, it says so and offers no actions, and its segments are all drawn in
 the disabled grey, whatever their colours. At high contrast the hour lines and
-the ring round the playhead thicken with the tier. Under reduced motion a
-throw of a scrolling band stops where the finger let go.
+the ring round the playhead thicken with the tier, and nothing fades into an
+edge. Under reduced motion a tap, a key and the settle onto a step take the
+theme's fast tween rather than a spring, as a slider's thumb does; a throw is the
+reader's own and still carries on, as a list's does.
 
 ## In a right-to-left layout
 
 The timeline runs from the right, as a slider's track does: the start is at the
 right-hand end, a press near the left is late in the range, and on a scrolling
-band a drag to the right goes later.
+band a drag or a throw to the right goes later.

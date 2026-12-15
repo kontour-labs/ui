@@ -1826,10 +1826,11 @@ public final class io/kontour/ui/components/selection/ScrubberDefaults {
 	public static final field INSTANCE Lio/kontour/ui/components/selection/ScrubberDefaults;
 	public final fun colours-oq7We08 (JJJJJJJJLandroidx/compose/runtime/Composer;II)Lio/kontour/ui/components/selection/ScrubberColours;
 	public final fun getHeight-D9Ej5fM ()F
+	public final fun visibleSpan (Lkotlin/ranges/ClosedFloatingPointRange;)F
 }
 
 public final class io/kontour/ui/components/selection/ScrubberKt {
-	public static final fun Scrubber (FLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLkotlin/ranges/ClosedFloatingPointRange;Ljava/util/List;Ljava/util/List;Ljava/lang/Float;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lio/kontour/ui/components/selection/ScrubberColours;Landroidx/compose/foundation/interaction/MutableInteractionSource;Landroidx/compose/runtime/Composer;III)V
+	public static final fun Scrubber (FLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLkotlin/ranges/ClosedFloatingPointRange;ILjava/util/List;Ljava/util/List;Ljava/lang/Float;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Lio/kontour/ui/components/selection/ScrubberColours;Landroidx/compose/foundation/interaction/MutableInteractionSource;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class io/kontour/ui/components/selection/ScrubberSegment {

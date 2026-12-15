@@ -1,25 +1,43 @@
 package io.kontour.ui.components.selection
 
-import androidx.compose.animation.core.AnimationState
-import androidx.compose.animation.core.animateDecay
-import androidx.compose.animation.core.exponentialDecay
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.rememberSplineBasedDecay
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.rememberScrollableState
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.gestures.scrollable
+import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
+import androidx.compose.foundation.gestures.snapping.snapFlingBehavior
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.key.Key
@@ -27,6 +45,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -51,8 +70,11 @@ import io.kontour.ui.input.pointerCursor
 import io.kontour.ui.interaction.horizontalDragOwning
 import io.kontour.ui.interaction.rememberDetentTicker
 import io.kontour.ui.interaction.rememberEndStopLatch
+import io.kontour.ui.motion.ScrollDefaults
 import io.kontour.ui.theme.Theme
 import io.kontour.ui.theme.cornerRadius
+import kotlin.math.ceil
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -115,41 +137,55 @@ class ScrubberSegment(
  * playhead is a line across it rather than a handle on it, and dragging across
  * from one part into the next is felt.
  *
- * ### Fitting the range, or scrolling through it
+ * ### Scrolling through the range, or fitting it
  *
- * By default the whole range fits the width and the playhead moves along it,
- * as a slider's thumb does: a press anywhere puts it there. Given a
- * [visibleSpan] shorter than the range, the track is wider than the scrubber
- * and the playhead stays in the middle while the reader drags the timeline
- * under it, and throws it, as a video editor's does — for a range too long
- * to point at with a finger, an hour's recording on a phone. A tap there moves
- * the playhead to what was tapped.
+ * **By default the timeline scrolls**, a quarter of the range across the
+ * width: the playhead stays in the middle and the timeline is dragged under
+ * it, as a video editor's is. It is a scroller, and moves as the library's
+ * others do: thrown, it carries on with the platform's own fling and slows as
+ * a list does, a finger put down on it stops it, and a tap goes to what was
+ * tapped. Its ends fade where the timeline goes on past them, as a scrolling
+ * list's do. [visibleSpan] says how much of the range the width shows.
+ *
+ * **`visibleSpan = null` fits the whole range** to the width, and the playhead
+ * moves along it as a slider's thumb does: a press brings it to the finger, and
+ * it goes where it is dragged. For a short range, or a wide screen.
+ *
+ * ### Steps
+ *
+ * With [steps], the value only ever lands on one: the playhead is carried
+ * freely under the finger, the value reported is the step under it, and let go
+ * it settles onto that step on the slider's spring. A throw lands on a step
+ * too, the one nearest where it would have stopped, as a wheel picker's does.
+ * Without, it is continuous and stops where it is let go.
  *
  * ### For a screen reader
  *
- * An adjustable control, as a slider is: swiping up and down moves it a
- * hundredth of the range, and [stateDescription] says the value, followed by
- * the label of the segment the playhead is in. Where segments are labelled,
- * two actions go to the start of the next one and of the one before, which is
- * how a reader who can't see the track gets from one run to the next. The
- * arrow keys do what swiping does; Page Up and Page Down go a segment at a
- * time where there are segments, and a tenth otherwise; Home and End go to
- * either end.
+ * An adjustable control, as a slider is: swiping up and down moves it a step,
+ * or a hundredth of the range without steps, and [stateDescription] says the
+ * value, followed by the label of the segment the playhead is in. Where
+ * segments are labelled, two actions go to the start of the next one and of the
+ * one before, which is how a reader who can't see the track gets from one run
+ * to the next. The arrow keys do what swiping does; Page Up and Page Down go a
+ * segment at a time where there are segments, and a tenth otherwise; Home and
+ * End go to either end.
  *
  * @param valueRange The whole timeline. The start has to be at or below the end.
+ * @param steps Number of stops *between* the ends, as a [Slider]'s: `0`, the
+ *   default, is continuous. Six hours in five-minute steps is `steps = 71`.
  * @param segments Its parts, in any order. Where two overlap the later one is
  *   drawn over the earlier and said instead of it.
  * @param ticks Lines across the track at these values: the hours, the
  *   kilometres. Drawn only; they aren't stops.
- * @param visibleSpan How much of the range the width shows, which makes the
- *   track scroll under a still playhead. `null`, or anything at least as long as
- *   the range, fits the whole of it.
+ * @param visibleSpan How much of the range the width shows, the track scrolling
+ *   under a still playhead: a quarter of it by default. `null`, or anything at
+ *   least as long as the range, fits the whole of it to the width.
  * @param contentDescription What the scrubber is of, when nothing beside it says.
  * @param stateDescription Turns the value into words: a time, a distance.
  *   Without it a screen reader says a bare percentage. Strongly recommended.
- * @param onValueChangeFinished Called when a drag, a throw, a tap or a key has
- *   finished moving it: for loading what is at the new position once, rather
- *   than on every frame.
+ * @param onValueChangeFinished Called once a drag, a throw, a tap or a key has
+ *   finished moving it, the settle onto a step included: for loading what is at
+ *   the new position once, rather than on every frame.
  */
 @Composable
 fun Scrubber(
@@ -158,9 +194,10 @@ fun Scrubber(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
+    steps: Int = 0,
     segments: List<ScrubberSegment> = emptyList(),
     ticks: List<Float> = emptyList(),
-    visibleSpan: Float? = null,
+    visibleSpan: Float? = ScrubberDefaults.visibleSpan(valueRange),
     contentDescription: String? = null,
     stateDescription: ((Float) -> String)? = null,
     onValueChangeFinished: (() -> Unit)? = null,
@@ -170,6 +207,7 @@ fun Scrubber(
     require(valueRange.start <= valueRange.endInclusive) {
         "Scrubber was given an inverted valueRange (${valueRange.start}..${valueRange.endInclusive})."
     }
+    require(steps >= 0) { "Scrubber was given $steps steps; it takes 0 or more." }
     val interactions = interactionSource ?: remember { MutableInteractionSource() }
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
@@ -185,6 +223,8 @@ fun Scrubber(
     // The lines across the band and the ring round the playhead thicken at
     // high contrast, as every hairline in the library does.
     val hairline = Theme.sizing.borderWidth
+    // Nothing fades at high contrast, as a list's edges don't.
+    val fades = !highContrast()
     val range = valueRange.endInclusive - valueRange.start
     // Scrolling only when the window is shorter than the range: a span as long
     // as it, or longer, is the range fitting the width.
@@ -203,8 +243,8 @@ fun Scrubber(
     }
     val labelled = remember(ordered) { ordered.filter { it.label != null } }
 
-    // One tick for each part boundary dragged across, as a stepped slider has
-    // for its steps, and one at either end.
+    // One tick for each part boundary carried across, by a finger or a throw,
+    // and one at either end.
     val ticker = rememberDetentTicker()
     val endStop = rememberEndStopLatch()
     fun boundaryIndex(at: Float): Int {
@@ -215,11 +255,33 @@ fun Scrubber(
 
     fun clamp(v: Float) = v.coerceIn(valueRange.start, valueRange.endInclusive)
 
-    // A throw of a scrolling track, carried on after the finger lifts.
-    val flingJob = remember { arrayOfNulls<Job>(1) }
-    fun stopFling() {
-        flingJob[0]?.cancel()
-        flingJob[0] = null
+    /** [v] on a step: the nearest, or with [up] the first at or after it, for a segment's start. */
+    fun stepped(v: Float, up: Boolean = false): Float {
+        val c = clamp(v)
+        if (steps <= 0 || range == 0f) return c
+        val stepCount = steps + 1
+        val along = (c - valueRange.start) / range * stepCount
+        val index = if (up) ceil(along - 1e-4f) else along.roundToInt().toFloat()
+        return sliderValueAt(valueRange, index / stepCount)
+    }
+
+    // **What is drawn is the value, except while the scrubber is moving it.**
+    // A drag, a throw, a settle onto a step and a tap's travel each draw where
+    // they have got to, which is the finger's place or between two steps, and
+    // report the step under it; at rest the caller's value is drawn, so a
+    // value the app moves, playing a recording, is shown exactly as it is.
+    var shown by remember { mutableFloatStateOf(value) }
+    var moving by remember { mutableStateOf(false) }
+    fun drawnNow(): Float = if (moving) shown else currentValue
+
+    // What was last reported, so a frame that moves the playhead within a
+    // step reports nothing. Skipped only when the app has it too: a value the
+    // app has moved on from since is reported again.
+    val reported = remember { FloatArray(1) { Float.NaN } }
+    fun report(v: Float) {
+        if (v == reported[0] && v == currentValue) return
+        reported[0] = v
+        currentOnValueChange(v)
     }
 
     // The box's width in pixels, written by its layout and read by the gesture.
@@ -234,21 +296,10 @@ fun Scrubber(
     fun valueAt(x: Float): Float {
         if (scrolls) {
             val fromCentre = x - width[0] / 2f
-            return clamp(currentValue + (if (rtl) -fromCentre else fromCentre) * perPx())
+            return clamp(drawnNow() + (if (rtl) -fromCentre else fromCentre) * perPx())
         }
         val along = ((x - insetPx) / trackPx()).coerceIn(0f, 1f)
         return sliderValueAt(valueRange, if (rtl) 1f - along else along)
-    }
-
-    // What a drag carries, between pointer events: the finger's own place in
-    // the range, so no delta is lost to a caller that hasn't recomposed yet.
-    val held = remember { FloatArray(2) } // [0]: where the drag is; [1]: 1 once it has moved
-    val pressX = remember { FloatArray(1) }
-
-    fun emit(next: Float) {
-        val v = clamp(next)
-        if (held[1] > 0f) ticker.at(boundaryIndex(v))
-        currentOnValueChange(v)
     }
 
     fun announcement(v: Float): String? {
@@ -269,17 +320,216 @@ fun Scrubber(
         return labelled.lastOrNull { it.start < v - range * 1e-6f }?.start
     }
 
+    // The slider's spring, for a settle onto a step and a tap's or a key's
+    // travel: a tween under reduced motion, as the slider's is.
+    val settleSpec = motion.springOrTween<Float>(motion.springSnappy)
+
+    // ---- Scrolling: a scroller, as the library's others are ----------------
+
+    // A finger's or a throw's pixels, into the range: the timeline goes the
+    // way the finger does, so the value goes the other way.
+    fun valueForPx(px: Float): Float = (if (rtl) px else -px) * perPx()
+    fun pxForValue(by: Float): Float {
+        val per = perPx()
+        if (per <= 0f) return 0f
+        return (if (rtl) by else -by) / per
+    }
+
+    val scrollable = rememberScrollableState { px ->
+        if (!scrolls || perPx() <= 0f) return@rememberScrollableState 0f
+        if (!moving) {
+            // A scroll starting: from what is drawn, which is the value.
+            shown = currentValue
+            moving = true
+            reported[0] = Float.NaN
+            ticker.reset()
+            ticker.at(boundaryIndex(shown))
+            endStop.arm()
+        }
+        val before = shown
+        val wanted = before + valueForPx(px)
+        val next = clamp(wanted)
+        shown = next
+        endStop.at(if (range == 0f) 0f else (wanted - valueRange.start) / range)
+        if (next != before) {
+            ticker.at(boundaryIndex(next))
+            report(stepped(next))
+        }
+        // What the timeline had room for: a throw into an end stops there.
+        pxForValue(next - before)
+    }
+
+    // **A stepped throw lands on a step**: the decay to where it would have
+    // stopped, then a stiff, critically damped spring onto the step nearest
+    // that, as `WheelPicker` lands on a row. Continuous, the platform's own
+    // fling, or iOS's through `ScrollDefaults`, as every list in the library.
+    val decay = rememberSplineBasedDecay<Float>()
+    val snapSpring = remember(motion) {
+        spring(dampingRatio = 1f, stiffness = motion.springSnappy.stiffness, visibilityThreshold = 0.5f)
+    }
+    val stepFling = remember(decay, snapSpring, steps, valueRange, span, rtl) {
+        snapFlingBehavior(
+            snapLayoutInfoProvider = object : SnapLayoutInfoProvider {
+                override fun calculateApproachOffset(velocity: Float, decayOffset: Float): Float {
+                    val from = drawnNow()
+                    return pxForValue(stepped(from + valueForPx(decayOffset)) - from)
+                }
+
+                override fun calculateSnapOffset(velocity: Float): Float {
+                    val from = drawnNow()
+                    return pxForValue(stepped(from) - from)
+                }
+            },
+            decayAnimationSpec = decay,
+            snapAnimationSpec = snapSpring,
+        )
+    }
+    val freeFling = ScrollDefaults.flingBehavior()
+
+    // A scroll that has stopped: settled onto a step if a finger stopped a
+    // throw between two, and then finished.
+    LaunchedEffect(scrollable, steps) {
+        snapshotFlow { scrollable.isScrollInProgress }.collect { going ->
+            if (going || !moving || !scrolls) return@collect
+            val at = shown
+            val onto = stepped(at)
+            val by = pxForValue(onto - at)
+            if (kotlin.math.abs(by) >= 0.5f) {
+                launch { scrollable.animateScrollBy(by, settleSpec) }
+                return@collect
+            }
+            // Under half a pixel is placed, not travelled: travelling it
+            // would only be rounding, settled again and again.
+            shown = onto
+            report(onto)
+            moving = false
+            ticker.reset()
+            endStop.reset()
+            currentFinished?.invoke()
+        }
+    }
+
+    // ---- Fitted: a slider ---------------------------------------------------
+
+    // The fitted playhead's travel to a tap, a key's target or a step: the
+    // value is reported at once, and the drawing follows on the spring.
+    val settleJob = remember { arrayOfNulls<Job>(1) }
+    val settleRun = remember { IntArray(1) }
+    fun settleTo(to: Float, finishes: Boolean) {
+        settleJob[0]?.cancel()
+        val from = drawnNow()
+        report(to)
+        if (from == to) {
+            moving = false
+            if (finishes) currentFinished?.invoke()
+            return
+        }
+        shown = from
+        moving = true
+        val run = ++settleRun[0]
+        settleJob[0] = scope.launch {
+            try {
+                animate(from, to, animationSpec = settleSpec) { v, _ -> shown = clamp(v) }
+            } finally {
+                // Only the settle still running hands the drawing back.
+                if (run == settleRun[0]) {
+                    moving = false
+                    if (finishes) currentFinished?.invoke()
+                }
+            }
+        }
+    }
+    fun stopSettling() {
+        settleRun[0]++
+        settleJob[0]?.cancel()
+        settleJob[0] = null
+    }
+
+    /** Where a tap, a key or an action sends it: travelled to, in either mode. */
+    fun goTo(target: Float) {
+        val to = clamp(target)
+        if (scrolls) {
+            val by = pxForValue(to - drawnNow())
+            scope.launch {
+                if (motion.reduceMotion) scrollable.scrollBy(by) else scrollable.animateScrollBy(by, settleSpec)
+            }
+        } else {
+            settleTo(to, finishes = true)
+        }
+    }
+
+    // What a fitted drag carries between pointer events: the finger's own place
+    // in the range, so no delta is lost to a caller that hasn't recomposed yet.
+    val held = remember { FloatArray(1) }
+
+    val gesture = if (scrolls) {
+        Modifier
+            .scrollable(
+                state = scrollable,
+                orientation = Orientation.Horizontal,
+                enabled = enabled,
+                flingBehavior = if (steps > 0) stepFling else freeFling,
+                interactionSource = interactions,
+            )
+            // A tap goes to what was tapped. A finger put down on a throw
+            // stops it, which the scroller does on its own.
+            .pointerInput(enabled, scrolls) {
+                if (!enabled) return@pointerInput
+                detectTapGestures { at -> goTo(stepped(valueAt(at.x))) }
+            }
+    } else {
+        Modifier.horizontalDragOwning(
+            enabled = enabled,
+            interactionSource = interactions,
+            scope = scope,
+            onStart = { start ->
+                reported[0] = Float.NaN
+                ticker.reset()
+                endStop.arm()
+                // The playhead comes to the finger, as a slider's thumb does,
+                // on the same spring a tap brings it with.
+                held[0] = valueAt(start.x)
+                ticker.at(boundaryIndex(held[0]))
+                settleTo(stepped(held[0]), finishes = false)
+            },
+            onDelta = { delta ->
+                stopSettling()
+                val signed = if (rtl) -delta else delta
+                val raw = held[0] + signed * perPx()
+                held[0] = clamp(raw)
+                shown = held[0]
+                moving = true
+                endStop.at(if (range == 0f) 0f else (raw - valueRange.start) / range)
+                ticker.at(boundaryIndex(held[0]))
+                report(stepped(held[0]))
+            },
+            onEnd = {
+                endStop.reset()
+                ticker.reset()
+                // Onto the step, from wherever the finger left it.
+                if (settleJob[0]?.isActive == true && steps <= 0) {
+                    currentFinished?.invoke()
+                } else {
+                    settleTo(stepped(held[0]), finishes = true)
+                }
+            },
+        )
+    }
+
     Box(
         modifier = modifier
             .semantics {
                 if (!enabled) disabled()
                 if (contentDescription != null) this.contentDescription = contentDescription
-                progressBarRangeInfo = ProgressBarRangeInfo(current = value, range = valueRange)
+                progressBarRangeInfo = ProgressBarRangeInfo(current = value, range = valueRange, steps = steps)
                 announcement(value)?.let { this.stateDescription = it }
                 // Withheld when disabled, not just marked, as a slider's are.
+                // Said at once rather than travelled: an action's answer is
+                // the value it set.
                 if (enabled) {
                     setProgress { target ->
-                        currentOnValueChange(clamp(target))
+                        stopSettling()
+                        currentOnValueChange(stepped(target))
                         currentFinished?.invoke()
                         true
                     }
@@ -287,13 +537,15 @@ fun Scrubber(
                         customActions = listOf(
                             CustomAccessibilityAction(strings.nextSegment) {
                                 val to = nextSegmentFrom(currentValue) ?: return@CustomAccessibilityAction false
-                                currentOnValueChange(to)
+                                stopSettling()
+                                currentOnValueChange(stepped(to, up = true))
                                 currentFinished?.invoke()
                                 true
                             },
                             CustomAccessibilityAction(strings.previousSegment) {
                                 val to = previousSegmentFrom(currentValue) ?: return@CustomAccessibilityAction false
-                                currentOnValueChange(to)
+                                stopSettling()
+                                currentOnValueChange(stepped(to, up = true))
                                 currentFinished?.invoke()
                                 true
                             },
@@ -303,18 +555,17 @@ fun Scrubber(
             }
             .onKeyEvent { event ->
                 if (!enabled || event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                val from = currentValue
                 val next = when {
-                    labelled.isNotEmpty() && event.key == Key.PageDown -> nextSegmentFrom(value)
-                    labelled.isNotEmpty() && event.key == Key.PageUp -> previousSegmentFrom(value)
+                    labelled.isNotEmpty() && event.key == Key.PageDown -> nextSegmentFrom(from)?.let { stepped(it, up = true) }
+                    labelled.isNotEmpty() && event.key == Key.PageUp -> previousSegmentFrom(from)?.let { stepped(it, up = true) }
                     // Page Up is later on a slider, and earlier here: a
                     // timeline reads as a document does, the next part below.
-                    event.key == Key.PageUp -> sliderKeyTarget(Key.PageDown, value, valueRange, valueRange, 0, rtl)
-                    event.key == Key.PageDown -> sliderKeyTarget(Key.PageUp, value, valueRange, valueRange, 0, rtl)
-                    else -> sliderKeyTarget(event.key, value, valueRange, valueRange, 0, rtl)
+                    event.key == Key.PageUp -> sliderKeyTarget(Key.PageDown, from, valueRange, valueRange, steps, rtl)
+                    event.key == Key.PageDown -> sliderKeyTarget(Key.PageUp, from, valueRange, valueRange, steps, rtl)
+                    else -> sliderKeyTarget(event.key, from, valueRange, valueRange, steps, rtl)
                 } ?: return@onKeyEvent false
-                stopFling()
-                currentOnValueChange(clamp(next))
-                currentFinished?.invoke()
+                goTo(next)
                 true
             }
             .focusable(enabled, interactions)
@@ -324,65 +575,7 @@ fun Scrubber(
             .height(ScrubberDefaults.Height)
             .onSizeChanged { width[0] = it.width }
             .pointerCursor(enabled = enabled)
-            .horizontalDragOwning(
-                enabled = enabled,
-                interactionSource = interactions,
-                scope = scope,
-                onStart = { start ->
-                    stopFling()
-                    held[1] = 0f
-                    pressX[0] = start.x
-                    ticker.reset()
-                    endStop.arm()
-                    if (scrolls) {
-                        held[0] = currentValue
-                    } else {
-                        // The playhead comes to the finger, as a slider's thumb does.
-                        held[0] = valueAt(start.x)
-                        ticker.at(boundaryIndex(held[0]))
-                        currentOnValueChange(held[0])
-                    }
-                },
-                onDelta = { delta ->
-                    val signed = if (rtl) -delta else delta
-                    if (held[1] == 0f) ticker.at(boundaryIndex(held[0]))
-                    held[1] = 1f
-                    // A scrolling track moves under the playhead, so the
-                    // value goes the other way to the finger.
-                    val raw = held[0] + (if (scrolls) -signed else signed) * perPx()
-                    held[0] = clamp(raw)
-                    endStop.at(if (range == 0f) 0f else (raw - valueRange.start) / range)
-                    emit(held[0])
-                },
-                onRelease = { velocity ->
-                    if (!scrolls || held[1] == 0f || motion.reduceMotion) return@horizontalDragOwning
-                    val signed = if (rtl) -velocity else velocity
-                    val start = held[0]
-                    val per = perPx()
-                    flingJob[0] = scope.launch {
-                        var last = 0f
-                        AnimationState(0f, -signed).animateDecay(exponentialDecay()) {
-                            val v = clamp(start + value * per)
-                            if (v != clamp(start + last * per)) emit(v)
-                            last = value
-                            if (v == valueRange.start || v == valueRange.endInclusive) cancelAnimation()
-                        }
-                        currentFinished?.invoke()
-                    }
-                },
-                onEnd = {
-                    // A tap on a scrolling track goes to what was tapped.
-                    if (scrolls && held[1] == 0f) {
-                        currentOnValueChange(valueAt(pressX[0]))
-                    }
-                    held[1] = 0f
-                    endStop.reset()
-                    if (flingJob[0] == null) {
-                        ticker.reset()
-                        currentFinished?.invoke()
-                    }
-                },
-            )
+            .then(gesture)
             .drawWithCache {
                 val ground = colours.track(enabled)
                 // The lines go quiet with the rest of it when it is disabled.
@@ -396,36 +589,37 @@ fun Scrubber(
                 val capWidth = ScrubberPlayheadReach.toPx() * 2f
                 val capHeight = ScrubberPlayheadCap.toPx()
                 val ringWidth = hairline.toPx()
+                val fadePx = ScrubberEdgeFade.toPx().coerceAtMost(size.width * 0.4f)
                 val groundRadius = groundShape.cornerRadius(size, this)
-                val segmentRadius = androidx.compose.ui.geometry.CornerRadius(segmentHeight / 2f)
+                val segmentRadius = CornerRadius(segmentHeight / 2f)
                 val segmentColour = colours.segment(enabled)
                 val disabled = colours.segment(false)
+                val layerPaint = Paint()
                 onDrawBehind {
                     val w = size.width
                     val h = size.height
                     val centreY = h / 2f
-                    // Where a value is drawn across the box.
-                    val v = value
+                    // Read here, in the draw pass: a frame of a drag or a
+                    // throw redraws, and recomposes nothing.
+                    val v = drawnNow()
                     val perPxNow = (span ?: range) / (if (scrolls) w.coerceAtLeast(1f) else (w - capWidth).coerceAtLeast(1f))
-                    fun x(at: Float): Float {
-                        val along = if (scrolls) {
-                            w / 2f + (at - v) / perPxNow * (if (rtl) -1f else 1f)
-                        } else {
-                            val f = if (range == 0f) 0f else (at - valueRange.start) / range
-                            capWidth / 2f + (w - capWidth) * (if (rtl) 1f - f else f)
-                        }
-                        return along
+                    fun x(at: Float): Float = if (scrolls) {
+                        w / 2f + (at - v) / perPxNow * (if (rtl) -1f else 1f)
+                    } else {
+                        val f = if (range == 0f) 0f else (at - valueRange.start) / range
+                        capWidth / 2f + (w - capWidth) * (if (rtl) 1f - f else f)
                     }
                     val groundLeft = if (scrolls) 0f else capWidth / 2f
                     val groundRight = if (scrolls) w else w - capWidth / 2f
                     // A scrolling track's ground is only as long as the range,
                     // so its ends show where the timeline starts and stops.
-                    val runLeft = if (scrolls) minOf(x(valueRange.start), x(valueRange.endInclusive)).coerceAtLeast(0f) else groundLeft
-                    val runRight = if (scrolls) maxOf(x(valueRange.start), x(valueRange.endInclusive)).coerceAtMost(w) else groundRight
+                    val firstX = minOf(x(valueRange.start), x(valueRange.endInclusive))
+                    val lastX = maxOf(x(valueRange.start), x(valueRange.endInclusive))
+                    val runLeft = if (scrolls) firstX.coerceAtLeast(0f) else groundLeft
+                    val runRight = if (scrolls) lastX.coerceAtMost(w) else groundRight
                     // Only an end of the range is rounded. Where the timeline
                     // goes on past the edge, the ground runs out of the box
-                    // square, as text does out of a scrolling field, and a tick
-                    // at the edge is drawn on it rather than past a corner.
+                    // square, as text does out of a scrolling field.
                     val reach = groundRadius.x * 2f
                     val drawnLeft = if (scrolls && runLeft <= 0f) -reach else runLeft
                     val drawnRight = if (scrolls && runRight >= w) w + reach else runRight
@@ -442,13 +636,21 @@ fun Scrubber(
                                 brush = edge.brush,
                                 topLeft = Offset(drawnLeft + stroke / 2f, stroke / 2f),
                                 size = Size((drawnRight - drawnLeft - stroke).coerceAtLeast(0f), h - stroke),
-                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(
-                                    (groundRadius.x - stroke / 2f).coerceAtLeast(0f),
-                                ),
+                                cornerRadius = CornerRadius((groundRadius.x - stroke / 2f).coerceAtLeast(0f)),
                                 style = Stroke(stroke),
                             )
                         }
                     }
+                    // **What goes on past an edge fades into it**, as a
+                    // scrolling list's rows do, rather than being cut off
+                    // there. Cut, a segment sliding out shrank against the edge
+                    // as if squeezed, and one coming in grew. Each side fades
+                    // by as much of the fade's length as there is timeline
+                    // past it, so the fade goes as the range's end comes in.
+                    val fadeBefore = if (scrolls && fades) ((0f - firstX) / fadePx).coerceIn(0f, 1f) else 0f
+                    val fadeAfter = if (scrolls && fades) ((lastX - w) / fadePx).coerceIn(0f, 1f) else 0f
+                    val layered = fadeBefore > 0f || fadeAfter > 0f
+                    if (layered) drawContext.canvas.saveLayer(Rect(0f, 0f, w, h), layerPaint)
                     clipRect(runLeft, 0f, runRight, h) {
                         for (t in ticks) {
                             if (t < valueRange.start || t > valueRange.endInclusive) continue
@@ -476,12 +678,41 @@ fun Scrubber(
                             )
                         }
                     }
+                    if (layered) {
+                        if (fadeBefore > 0f) {
+                            drawRect(
+                                brush = Brush.horizontalGradient(
+                                    0f to Color.Black.copy(alpha = fadeBefore),
+                                    1f to Color.Transparent,
+                                    startX = 0f,
+                                    endX = fadePx,
+                                ),
+                                topLeft = Offset.Zero,
+                                size = Size(fadePx, h),
+                                blendMode = BlendMode.DstOut,
+                            )
+                        }
+                        if (fadeAfter > 0f) {
+                            drawRect(
+                                brush = Brush.horizontalGradient(
+                                    0f to Color.Transparent,
+                                    1f to Color.Black.copy(alpha = fadeAfter),
+                                    startX = w - fadePx,
+                                    endX = w,
+                                ),
+                                topLeft = Offset(w - fadePx, 0f),
+                                size = Size(fadePx, h),
+                                blendMode = BlendMode.DstOut,
+                            )
+                        }
+                        drawContext.canvas.restore()
+                    }
                     // The playhead: a line across the band, capped at both ends,
                     // ringed in the page's colour so it stands off what it is over.
                     val px = x(v.coerceIn(valueRange.start, valueRange.endInclusive))
                     fun headShape(colour: Color, grow: Float) {
                         drawRect(colour, Offset(px - headWidth / 2f - grow, 0f), Size(headWidth + grow * 2f, h))
-                        val capRadius = androidx.compose.ui.geometry.CornerRadius(capHeight / 2f + grow)
+                        val capRadius = CornerRadius(capHeight / 2f + grow)
                         drawRoundRect(colour, Offset(px - capWidth / 2f - grow, -grow), Size(capWidth + grow * 2f, capHeight + grow * 2f), capRadius)
                         drawRoundRect(colour, Offset(px - capWidth / 2f - grow, h - capHeight - grow), Size(capWidth + grow * 2f, capHeight + grow * 2f), capRadius)
                     }
@@ -566,6 +797,14 @@ object ScrubberDefaults {
 
     /** How tall the band is: a slider's, so the two line up in a form. */
     val Height: Dp = SliderHeight
+
+    /**
+     * How much of [valueRange] a scrolling scrubber shows across its width by
+     * default: a quarter of it. An hour of a four-hour recording, enough to
+     * see the parts either side of the playhead and still point at one.
+     */
+    fun visibleSpan(valueRange: ClosedFloatingPointRange<Float>): Float =
+        (valueRange.endInclusive - valueRange.start) * ScrubberVisibleShare
 }
 
 // The shape of the drawing, not dimensions a caller sets: here rather than on
@@ -589,3 +828,9 @@ internal val ScrubberPlayheadReach = 6.dp
 
 /** How tall the caps at either end of the playhead are. */
 internal val ScrubberPlayheadCap = 4.dp
+
+/** The share of the range a scrolling scrubber shows by default. */
+internal const val ScrubberVisibleShare = 0.25f
+
+/** How far a scrolling timeline fades into an edge it goes on past: a list's. */
+internal val ScrubberEdgeFade = 24.dp
