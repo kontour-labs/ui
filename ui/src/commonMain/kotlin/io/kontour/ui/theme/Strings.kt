@@ -511,6 +511,14 @@ data class Strings(
      * [daysChosen]'s zero, which most languages' plural forms don't have.
      */
     val noDaysChosen: String = "No days chosen",
+    /**
+     * A [Scrubber][io.kontour.ui.components.selection.Scrubber]'s action to
+     * the start of its next labelled part. Added for 0.5.14, at the end, as is
+     * the one after it.
+     */
+    val nextSegment: String = "Next segment",
+    /** And to the start of the part it is in, or of the one before. */
+    val previousSegment: String = "Previous segment",
 ) {
     companion object {
         /**
@@ -625,6 +633,8 @@ data class Strings(
         year = lookup.text("year") ?: fallback.year,
         previousMonth = lookup.text("previousMonth") ?: fallback.previousMonth,
         nextMonth = lookup.text("nextMonth") ?: fallback.nextMonth,
+        nextSegment = lookup.text("nextSegment") ?: fallback.nextSegment,
+        previousSegment = lookup.text("previousSegment") ?: fallback.previousSegment,
         returnToToday = lookup.text("returnToToday") ?: fallback.returnToToday,
         now = lookup.text("now") ?: fallback.now,
         zoomIn = lookup.text("zoomIn") ?: fallback.zoomIn,
@@ -888,6 +898,8 @@ internal fun Strings.mapped(transform: (String) -> String): Strings = Strings(
     year = transform(year),
     previousMonth = transform(previousMonth),
     nextMonth = transform(nextMonth),
+    nextSegment = transform(nextSegment),
+    previousSegment = transform(previousSegment),
     returnToToday = transform(returnToToday),
     now = transform(now),
     zoomIn = transform(zoomIn),

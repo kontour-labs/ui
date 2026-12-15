@@ -29,6 +29,8 @@ import io.kontour.ui.components.display.TagGroupDefaults
 import io.kontour.ui.components.display.TagJoin
 import io.kontour.ui.components.selection.ColourSwatchPicker
 import io.kontour.ui.components.selection.Knob
+import io.kontour.ui.components.selection.Scrubber
+import io.kontour.ui.components.selection.ScrubberSegment
 import io.kontour.ui.components.datetime.ActivityCalendar
 import io.kontour.ui.components.datetime.ActivityMark
 import io.kontour.ui.components.display.BranchTimeline
@@ -963,6 +965,41 @@ val componentRegistry: List<ComponentSpec> = buildList {
             Slider(
                 value = 0.5f,
                 onValueChange = {},
+                modifier = modifier,
+                enabled = enabled,
+            )
+        }
+    )
+
+    add(
+        // Dragged, as a slider is. Its segments are drawn and named, so the
+        // specimen has some, and a playhead in one of them.
+        ComponentSpec(
+            "Scrubber",
+            role = null,
+            activatedByClick = false,
+            states = listOf(
+                // The track scrolling under a still playhead, its end in view.
+                RenderState("scrolling") { modifier ->
+                    Scrubber(
+                        value = 0.1f,
+                        onValueChange = {},
+                        segments = ScrubberSpecimenSegments,
+                        ticks = listOf(0.25f, 0.5f, 0.75f),
+                        visibleSpan = 0.3f,
+                        modifier = modifier,
+                    )
+                },
+                RenderState("disabled") { modifier ->
+                    Scrubber(value = 0.4f, onValueChange = {}, segments = ScrubberSpecimenSegments, modifier = modifier, enabled = false)
+                },
+            ),
+        ) { modifier, enabled, _ ->
+            Scrubber(
+                value = 0.4f,
+                onValueChange = {},
+                segments = ScrubberSpecimenSegments,
+                ticks = listOf(0.25f, 0.5f, 0.75f),
                 modifier = modifier,
                 enabled = enabled,
             )
@@ -3932,3 +3969,10 @@ private fun rememberHeldDown(): MutableInteractionSource {
 
 /** What the document tabs specimen's strips carry. */
 private val SpecimenDocument = DragType<String>("specimenDocument")
+
+/** A run, a lift and a run, for the scrubber's specimen. */
+private val ScrubberSpecimenSegments = listOf(
+    ScrubberSegment(0.05f, 0.3f, label = "Run 1"),
+    ScrubberSegment(0.32f, 0.5f, Color(0xFF8A8F98), label = "Lift"),
+    ScrubberSegment(0.52f, 0.8f, label = "Run 2"),
+)

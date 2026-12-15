@@ -25,7 +25,42 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 ## Unreleased
 
-On `main`, and in the next release. Nothing yet.
+On `main`, and in the next release.
+[Migrating](migrating.md#0513-to-0514) has the break.
+
+### Breaking
+
+[Migrating](migrating.md#0513-to-0514) has the before and after.
+
+- **`BottomSheet`'s `floatingControls` runs in a `FloatingControlsScope`**,
+  not a bare `RowScope`. The scope is still a `RowScope`, so the slot's code
+  compiles as it is. A slot kept in a value of its own type,
+  `RowScope.() -> Unit`, takes the new type. A library of your own built
+  against 0.5.13 is rebuilt against 0.5.14.
+
+### Added
+
+- **Floating controls that move when the sheet is full.** Where a sheet's
+  floating controls would go off the top of the screen, `Modifier.atFullHeight`
+  on a group of them says where that group goes instead, with a
+  `FloatingControlPlacement`: into the top of the sheet (`Top`), sliding down a
+  little, to the foot of the sheet above its content (`Bottom`), coming up from
+  the bottom of the screen as it leaves the top, or beside the sheet where the
+  screen has room (`beside()`), as map apps dock their controls on a tablet.
+  `beside` also says where the group goes on a phone. A group with
+  no placement rides off as before. The sheet makes room for what comes into
+  it, screen readers keep reading the controls first, and under reduced motion
+  the moves are fades. See
+  [Bottom sheet](components/bottom-sheet.md#floating-controls-at-full-height).
+- **`Scrubber`: a timeline a person drags through.** A bar of coloured
+  `ScrubberSegment`s with tick lines and a playhead, for scrubbing a recorded
+  day, a track or a replay. It fits its whole range, or with `visibleSpan`
+  scrolls under a fixed playhead and flings. Page keys and the screen reader's
+  actions move a segment at a time, and it ticks as the playhead crosses one.
+  See [Scrubber](components/scrubber.md).
+- **`Strings.nextSegment` and `previousSegment`**, the scrubber's actions, at
+  the end of `Strings`. A `Strings(…)` that names its arguments compiles as it
+  is.
 
 ---
 

@@ -98,6 +98,7 @@ import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -614,8 +615,16 @@ fun BottomSheet(
      * over a sheet that was no longer there.
      *
      * Above the sheet's end by default; [floatingControlsAlignment] moves them.
+     *
+     * **At full height they would ride off the top of the window**, which is
+     * what each does unless told otherwise. Given
+     * [atFullHeight][FloatingControlsScope.atFullHeight], a control goes into
+     * the top of the sheet, to its foot or beside it instead, and the sheet
+     * makes room for it. See [FloatingControlPlacement]. Since 0.5.14, when
+     * the slot's scope became [FloatingControlsScope], a [RowScope] with that
+     * one addition.
      */
-    floatingControls: (@Composable RowScope.() -> Unit)? = null,
+    floatingControls: (@Composable FloatingControlsScope.() -> Unit)? = null,
     /**
      * The sheet's content, and the safe area under it.
      *
@@ -661,6 +670,9 @@ fun BottomSheet(
     state.motion = motion
     val actionsGap = BottomSheetDefaults.ActionsGap
     val floating = presentation == SheetPresentation.Floating
+    // What the floating controls and the sheet share, for the controls that
+    // come onto it at full height: see [FloatingControlPlacement].
+    val controlsRoom = if (floatingControls != null) remember(state, actionsGap) { FloatingControlsRoom(state, actionsGap) } else null
     // Only a floating sheet has anything to morph out of. An edge sheet is what the
     // morph arrives at, so for one this is null and every floating branch below is
     // untouched.
@@ -707,6 +719,23 @@ fun BottomSheet(
         rememberFloatingMargin(insets, Theme.componentDefaults.sheetFloatingInset)
     } else {
         insets
+    }
+
+    if (controlsRoom != null) {
+        controlsRoom.density = density
+        // Read in layout, by the controls and by the sheet's content, from the
+        // same functions the sheet is placed by, so the two cannot disagree.
+        controlsRoom.geometry = remember(state, floating, floatInsets, insets, morph) {
+            FloatingControlsGeometry(
+                sheetTop = { sheetTop(state, floating, floatInsets, this, morph) },
+                safeTop = { insets.getTop(this) },
+                floatTop = {
+                    if (floating) (floatInsets.getTop(this) * (1f - edgeness(state, morph))).roundToInt() else 0
+                },
+                lift = { if (floating) floatingLift(state, floatInsets, this, morph) else 0 },
+            )
+        }
+        DockBeside(controlsRoom, motion.reduceMotion, density)
     }
 
     // Critically damped. A sheet that bounces on arrival looks unweighted, and
@@ -1041,6 +1070,7 @@ fun BottomSheet(
                 dragHandleFloats = dragHandleFloats,
                 density = density,
                 fadeUnder = fadeUnder,
+                controls = controlsRoom,
                 settleSpec = settleSpec,
                 // Provided around the content rather than the whole sheet: the
                 // sheet's own `anchoredDraggable` is handed its effect directly
@@ -1061,7 +1091,7 @@ fun BottomSheet(
         // Not composed at all once the sheet has settled hidden. Alpha alone
         // would not do: a node at zero alpha is still hit-tested, so the
         // controls went on swallowing taps aimed at the page behind them.
-        if (floatingControls != null && state.isVisible) {
+        if (floatingControls != null && controlsRoom != null && state.isVisible) {
             var actionsHeight by remember { mutableIntStateOf(0) }
             Row(
                 modifier = Modifier
@@ -1073,7 +1103,10 @@ fun BottomSheet(
                     .align(alignment.atBottomEdge)
                     .widthIn(max = widest)
                     .fillMaxWidth()
-                    .onSizeChanged { actionsHeight = it.height }
+                    .onSizeChanged {
+                        actionsHeight = it.height
+                        controlsRoom.rowHeight = it.height
+                    }
                     // The sheet's own offset, less this row's height and a gap,
                     // so it rides the top edge wherever the drag leaves it.
                     // Placed after the sheet so it draws over the surface's
@@ -1107,11 +1140,38 @@ fun BottomSheet(
                             Modifier.windowInsetsPadding(floatInsets.only(WindowInsetsSides.Horizontal))
                         }
                     )
-                    .padding(horizontal = Theme.spacing.md),
+                    // The sheet's sides, for the controls that go beside it.
+                    .onPlaced { coordinates ->
+                        val container = coordinates.parentLayoutCoordinates?.takeIf { it.isAttached } ?: return@onPlaced
+                        val left = container.localPositionOf(coordinates, Offset.Zero).x
+                        controlsRoom.sheetLeft = left
+                        controlsRoom.sheetRight = left + coordinates.size.width
+                        controlsRoom.containerWidth = container.size.width.toFloat()
+                    }
+                    .padding(horizontal = Theme.spacing.md)
+                    // Where each control finds its place in the row.
+                    .onPlaced { coordinates ->
+                        controlsRoom.rowCoordinates = coordinates
+                        val container = coordinates.parentLayoutCoordinates?.takeIf { it.isAttached } ?: return@onPlaced
+                        val left = container.localPositionOf(coordinates, Offset.Zero).x
+                        if (left != controlsRoom.rowLeft) controlsRoom.rowLeft = left
+                    }
+                    // Before the sheet's content in the reading order, wherever
+                    // a control is drawn: above it, in its top, at its foot or
+                    // beside it. A control that moved through the order as the
+                    // sheet was dragged would be lost to a screen reader each
+                    // time; geometry put the row first while it rode above the
+                    // sheet, and this keeps it there.
+                    .semantics {
+                        isTraversalGroup = true
+                        traversalIndex = -1f
+                    },
                 horizontalArrangement = floatingControlsAlignment.asArrangement,
                 verticalAlignment = Alignment.Bottom,
-                content = floatingControls,
-            )
+            ) {
+                val scope = remember(this, controlsRoom) { FloatingControlsScopeImpl(this, controlsRoom) }
+                scope.floatingControls()
+            }
         }
     }
 }
@@ -1533,6 +1593,7 @@ private fun BoxScope.SheetSurface(
     density: Density,
     fadeUnder: Boolean,
     settleSpec: FiniteAnimationSpec<Float>,
+    controls: FloatingControlsRoom? = null,
     content: @Composable SheetContentScope.(PaddingValues) -> Unit,
 ) {
     state.surfaceCompositions++
@@ -1752,6 +1813,12 @@ private fun BoxScope.SheetSurface(
             // parts pinned to the top and the bottom take, so a list's rows
             // scroll out from behind them.
             val padding = remember(safeArea, pins) { SlotPadding(safeArea, pins) }
+            // Where the controls that come onto the sheet stand: on top of
+            // this, and under the handle.
+            if (controls != null) {
+                controls.basePadding = padding
+                controls.pins = pins
+            }
             val contentInset = BottomSheetDefaults.ContentPadding
             // How much of a pinned part's high-contrast line is drawn: see [slotGround].
             val ruled = remember(state) { { 1f - state.partsCollapseFraction() } }
@@ -1768,7 +1835,7 @@ private fun BoxScope.SheetSurface(
             // read that in the same pass: see [SheetSlots].
             Layout(
                 contents = listOf(
-                    { SheetColumn(state, floating, floatInsets, morph, windowInsets, density, dragHandle, dragHandleFloats, pins, room, padding, slots, content) },
+                    { SheetColumn(state, floating, floatInsets, morph, windowInsets, density, dragHandle, dragHandleFloats, pins, room, padding, slots, controls, content) },
                     // Over the content as the sheet collapses to its parts, so
                     // what was round them fades out of the way: collapsed, the
                     // sheet is its handle and its parts, and nothing that
@@ -1834,7 +1901,10 @@ private fun BoxScope.SheetSurface(
                     // Where the content starts: under the handle, and under the
                     // status bar while the sheet is (see [sheetTopInset]).
                     val topEdge = sheetTop(state, floating, floatInsets, this@Layout, morph)
-                    val contentTop = sheetTopShift(windowInsets.getTop(this@Layout), topEdge) + handle
+                    // And under the room the floating controls that came
+                    // into the top of the sheet take: see [FloatingControlPlacement.Top].
+                    val contentTop = sheetTopShift(windowInsets.getTop(this@Layout), topEdge) + handle +
+                        (controls?.topRoom(this@Layout) ?: 0)
                     // Under the handle and the top part: where a collapsed part
                     // comes to rest, and where a pinned part's room ends.
                     val slotTop = contentTop + (topBlock?.height ?: 0)
@@ -1946,6 +2016,7 @@ private fun SheetColumn(
     room: SheetCornerRoom,
     padding: PaddingValues,
     slots: SheetSlots,
+    controls: FloatingControlsRoom?,
     content: @Composable SheetContentScope.(PaddingValues) -> Unit,
 ) {
     // The handle's drawing, when it floats over the content: recorded where
@@ -2173,6 +2244,19 @@ private fun SheetColumn(
         } else {
             pins.handleHeight = 0
         }
+        // The room floating controls take as they come into the top of the
+        // sheet: under the handle's band, so the band, the detents measured
+        // from it and the handle stay where they were, and everything under
+        // it moves down. Read in layout, and grown with the move, so nothing
+        // jumps as they arrive. Under a floating handle the content reaches up
+        // past this, so it is in the content's padding there instead.
+        if (controls != null && !dragHandleFloats) {
+            Spacer(
+                Modifier.fillMaxWidth().layout { _, constraints ->
+                    layout(constraints.minWidth, controls.topRoom(this)) {}
+                }
+            )
+        }
         // **One call for the content, in one place, in both modes**, so that
         // `dragHandleFloats` changing while the sheet is up keeps everything
         // it remembers. Called in a different place for each mode, it was
@@ -2202,6 +2286,18 @@ private fun SheetColumn(
             SheetReach(pins, state, windowInsets, floating, floatInsets, morph)
         }
         val handed = remember(padding, reach, density) { ReachPadding(padding, reach, density) }
+        // And the room the floating controls take, at the foot, and at the top
+        // under a floating handle: see [FloatingControlPlacement].
+        val given = when {
+            controls == null -> if (dragHandleFloats) handed else padding
+            dragHandleFloats -> remember(handed, controls, density) { ControlsPadding(handed, controls, density, top = true) }
+            else -> remember(padding, controls, density) { ControlsPadding(padding, controls, density, top = false) }
+        }
+        val topRoom = when {
+            !dragHandleFloats -> null
+            controls == null -> reach
+            else -> remember(reach, controls) { ControlsTopInsets(reach, controls) }
+        }
         Column(Modifier.fillMaxWidth().then(if (dragHandleFloats) Modifier.reachUp(reach) else Modifier)) {
             // A header knows the band above it is its top padding, and how
             // much further in the corners want it; under a floating handle,
@@ -2209,9 +2305,9 @@ private fun SheetColumn(
             CompositionLocalProvider(
                 LocalSheetBand provides (!dragHandleFloats && dragHandle != null),
                 LocalSheetCornerRoom provides room,
-                LocalSheetTopRoom provides (if (dragHandleFloats) reach else null),
+                LocalSheetTopRoom provides topRoom,
             ) {
-                SheetParts(this, state, slots).content(if (dragHandleFloats) handed else padding)
+                SheetParts(this, state, slots).content(given)
             }
         }
     }
@@ -2744,7 +2840,7 @@ private fun FooterBlock(
  * because that movement is the reader's own, and where it settles after the
  * finger lifts is the spec's business, which `springOrTween` already shortens.
  */
-private fun sheetTop(
+internal fun sheetTop(
     state: SheetState,
     floating: Boolean,
     floatInsets: WindowInsets,
@@ -2855,7 +2951,7 @@ private fun floatingSurfaceHeight(
  * subtracts this — and a lift derived from a position that already has the lift
  * in it is a loop, not a fraction.
  */
-private fun floatingLift(
+internal fun floatingLift(
     state: SheetState,
     floatInsets: WindowInsets,
     density: Density,
@@ -2881,7 +2977,7 @@ private fun floatingLift(
  * is one. See [SheetEdgeMorph]. Read from the raw offset, like the lift, and in
  * whichever phase asks — layout for the geometry, composition for the shape.
  */
-private fun edgeness(state: SheetState, morph: SheetEdgeMorph?): Float {
+internal fun edgeness(state: SheetState, morph: SheetEdgeMorph?): Float {
     if (morph == null) return 0f
     val raw = offsetOrHidden(state) - state.drawnOvershoot.roundToInt()
     return state.edgeMorphFraction(morph, raw.toFloat())

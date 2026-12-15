@@ -1,0 +1,585 @@
+package io.kontour.ui.sheet
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.ui.node.LayoutAwareModifierNode
+import androidx.compose.ui.node.LayoutModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.invalidateDraw
+import androidx.compose.ui.node.invalidateMeasurement
+import androidx.compose.ui.platform.InspectorInfo
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import kotlin.math.max
+import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
+
+/**
+ * Where one of a [BottomSheet]'s `floatingControls` goes once the sheet is so
+ * tall that riding its top edge would take the control off the top of the
+ * window.
+ *
+ * Given to a control with [FloatingControlsScope.atFullHeight]. A control that
+ * isn't given one [RidesOff], which is what every floating control did before
+ * 0.5.14.
+ *
+ * **When it moves is where it is, not a detent.** The move starts as the row's
+ * top meets the top of the safe area and is done once the row would be
+ * entirely behind it, so a sheet whose highest detent stops short of the top
+ * keeps its controls where they always were, and one dragged up and down
+ * between moves them under the finger and puts them back the same way. Only
+ * [beside] is timed instead: it goes further than a finger's worth of travel.
+ *
+ * ```kotlin
+ * BottomSheet(
+ *     state = sheet,
+ *     floatingControls = {
+ *         // Into the top of the full sheet, above its header.
+ *         StatusPill(Modifier.atFullHeight(FloatingControlPlacement.Top))
+ *         Spacer(Modifier.weight(1f))
+ *         // Up from the foot of the screen as the row leaves the top.
+ *         Row(Modifier.atFullHeight(FloatingControlPlacement.Bottom)) {
+ *             LayersButton()
+ *             RecentreButton()
+ *         }
+ *     },
+ * ) { padding -> LazyColumn(contentPadding = padding) { … } }
+ * ```
+ *
+ * **The sheet makes room for a control that comes onto it.** [Top] pushes the
+ * sheet's content down by the control's height and a gap, the drag handle's
+ * band staying where it is, so a [SheetHeader] or a pinned top part sits under
+ * it without the caller doing anything. [Bottom] adds its height and a gap to
+ * the bottom of the `PaddingValues` the content is handed, as the safe area
+ * is: give it to a list's `contentPadding` and its last rows scroll up from
+ * behind it. Both grow with the move, so nothing jumps as it happens.
+ */
+@Immutable
+class FloatingControlPlacement private constructor(
+    internal val kind: Kind,
+    internal val otherwise: FloatingControlPlacement?,
+) {
+    internal enum class Kind { RidesOff, Top, Bottom, Beside }
+
+    override fun equals(other: Any?): Boolean =
+        other is FloatingControlPlacement && other.kind == kind && other.otherwise == otherwise
+
+    override fun hashCode(): Int = kind.hashCode() * 31 + (otherwise?.hashCode() ?: 0)
+
+    companion object {
+        /**
+         * Rides the sheet's top edge off the top of the window, as every
+         * floating control did before there was a choice. For a control that
+         * means nothing once the sheet covers what is behind it: a recentre
+         * on a map the sheet now hides.
+         */
+        val RidesOff = FloatingControlPlacement(Kind.RidesOff, null)
+
+        /**
+         * Stops at the top of the safe area and slides down into the top of
+         * the sheet, under its drag handle, where it stays while the sheet is
+         * full. Keeps its place across the row. For something that says what
+         * the sheet is showing: a status, a mode, a back.
+         */
+        val Top = FloatingControlPlacement(Kind.Top, null)
+
+        /**
+         * Floats at the foot of the sheet, over its content, coming up from the
+         * bottom of the screen while it leaves the top. Keeps its place across
+         * the row. For what the reader still wants at hand while reading the
+         * full sheet: play, share, the next one.
+         *
+         * Over a part pinned to the sheet's bottom, not on it.
+         */
+        val Bottom = FloatingControlPlacement(Kind.Bottom, null)
+
+        /**
+         * Goes out of the sheet's side once the row reaches the top, and stands
+         * down the outside of the sheet's edge from the top of the window:
+         * the controls one after another, the one nearest that side first and
+         * at the top. On the side with more room, which is the page's side of
+         * a sheet aligned to the window's start or end.
+         *
+         * Only where there is room beside the sheet for the widest of them and
+         * a margin either side, which is a sheet narrower than its window:
+         * a tablet, a desktop, a phone on its side. Where there isn't, it goes
+         * to [otherwise], so one choice covers a phone and a tablet.
+         *
+         * Timed rather than under the finger: it travels further than the drag
+         * that sets it off. Under reduced motion it fades out of the row and
+         * into its place instead.
+         *
+         * @param otherwise Where it goes when there is no room beside the
+         *   sheet: [RidesOff], [Top] or [Bottom].
+         */
+        fun beside(otherwise: FloatingControlPlacement = Bottom): FloatingControlPlacement {
+            require(otherwise.kind != Kind.Beside) { "beside's otherwise has to be RidesOff, Top or Bottom" }
+            return FloatingControlPlacement(Kind.Beside, otherwise)
+        }
+    }
+}
+
+/**
+ * The scope a [BottomSheet]'s `floatingControls` are built in: the row's own
+ * [RowScope], plus [atFullHeight].
+ *
+ * Everything a `Row` offers is here unchanged — `weight`, `align` — so the
+ * controls written before there was a choice of where they go compile and
+ * behave as they did.
+ */
+@Stable
+interface FloatingControlsScope : RowScope {
+
+    /**
+     * Where this control goes once the sheet is so tall the row would leave the
+     * top of the window. See [FloatingControlPlacement].
+     *
+     * On one of the row's children: a group of buttons that go together is a
+     * `Row` given this, and its buttons move as one. A control given none
+     * [rides off][FloatingControlPlacement.RidesOff].
+     *
+     * **It stays the same control wherever it goes.** It is moved, not drawn
+     * again somewhere else, so it keeps its state, its focus and the place in
+     * the reading order it has above the sheet: before the sheet's content,
+     * wherever it is drawn. A screen reader finds the controls where it always
+     * found them, which a control moving across the screen as a sheet is
+     * dragged would otherwise take from it.
+     */
+    fun Modifier.atFullHeight(placement: FloatingControlPlacement): Modifier
+}
+
+internal class FloatingControlsScopeImpl(
+    private val row: RowScope,
+    private val room: FloatingControlsRoom,
+) : FloatingControlsScope, RowScope by row {
+    override fun Modifier.atFullHeight(placement: FloatingControlPlacement): Modifier =
+        this.then(FullHeightElement(placement, room))
+}
+
+/**
+ * The sheet's geometry, as the controls need it: read in layout, from the
+ * functions the sheet itself is placed by.
+ */
+@Stable
+internal class FloatingControlsGeometry(
+    val sheetTop: Density.() -> Int,
+    val safeTop: Density.() -> Int,
+    /** The highest a floating sheet's top goes, while it floats. */
+    val floatTop: Density.() -> Int,
+    /** How far a floating sheet's foot stands off the window's. */
+    val lift: Density.() -> Int,
+)
+
+/**
+ * What the floating controls and the sheet under them share: where the row is,
+ * how far it has gone off the top, and how much room the controls that come
+ * onto the sheet take there.
+ */
+@Stable
+internal class FloatingControlsRoom(private val state: SheetState, private val gap: Dp) {
+    var geometry by mutableStateOf<FloatingControlsGeometry?>(null)
+    var density: Density = Density(1f)
+
+    /** The row's height: what it would take to clear the top. */
+    var rowHeight by mutableIntStateOf(0)
+
+    /** The row's start in the container, after its own padding. */
+    var rowLeft by mutableFloatStateOf(0f)
+
+    /** The sheet's sides in the container, and the container's width. */
+    var sheetLeft by mutableFloatStateOf(0f)
+    var sheetRight by mutableFloatStateOf(0f)
+    var containerWidth by mutableFloatStateOf(0f)
+
+    /** The row's own coordinates, which each control finds its place in. */
+    var rowCoordinates: LayoutCoordinates? = null
+
+    /** The sheet's content's padding before the controls' room: where [FloatingControlPlacement.Bottom] stands. */
+    var basePadding: PaddingValues? = null
+
+    /** The drag handle's band, for where [FloatingControlPlacement.Top] goes. */
+    var pins: SheetPins? = null
+
+    /** How far the controls beside the sheet have gone there: 0 in the row, 1 down the side. */
+    val dock = Animatable(0f)
+    var reduceMotion = false
+
+    /** Each control's height, by where it goes, for the room the sheet makes. */
+    val tops = mutableStateMapOf<Any, Int>()
+    val bottoms = mutableStateMapOf<Any, Int>()
+
+    /** Each control going beside the sheet: its place across the row, and its size. */
+    val sides = mutableStateMapOf<Any, Side>()
+
+    data class Side(val x: Float, val width: Int, val height: Int)
+
+    fun gapPx(density: Density): Int = with(density) { gap.roundToPx() }
+
+    /**
+     * How far the row has gone off the top: 0 while it is all below the top of
+     * the safe area, 1 once it would be all behind it. A derived state, so a
+     * drag anywhere below the top tells nobody anything.
+     */
+    val leaving: Float by derivedStateOf {
+        val g = geometry
+        val h = rowHeight
+        if (g == null || h <= 0 || state.anchoredState.offset.isNaN()) {
+            0f
+        } else {
+            with(density) {
+                val gapPx = gap.roundToPx()
+                val safe = g.safeTop(this)
+                val start = safe + gapPx + h
+                val end = max(safe + gapPx, g.floatTop(this))
+                val top = g.sheetTop(this)
+                if (start <= end) {
+                    if (top <= end) 1f else 0f
+                } else {
+                    ((start - top).toFloat() / (start - end)).coerceIn(0f, 1f)
+                }
+            }
+        }
+    }
+
+    /** The row's top in the container, riding the sheet's top edge. */
+    fun rowTop(density: Density): Int {
+        val g = geometry ?: return 0
+        return g.sheetTop(density) - gapPx(density) - rowHeight
+    }
+
+    /** What [FloatingControlPlacement.Top] takes off the top of the sheet's content, now. */
+    fun topRoom(density: Density): Int {
+        val tallest = tops.values.maxOrNull() ?: return 0
+        if (tallest <= 0) return 0
+        return ((tallest + gapPx(density)) * leaving).roundToInt()
+    }
+
+    /** What [FloatingControlPlacement.Bottom] takes off the bottom of the sheet's content, now. */
+    fun bottomRoom(density: Density): Int {
+        val tallest = bottoms.values.maxOrNull() ?: return 0
+        if (tallest <= 0) return 0
+        return ((tallest + gapPx(density)) * leaving).roundToInt()
+    }
+
+    /** Whether the widest of the controls going beside fits there, and on which side. */
+    fun besideFits(density: Density, width: Int): Boolean {
+        if (containerWidth <= 0f) return false
+        val margin = with(density) { SideMargin.toPx() }
+        val widest = max(width, sides.values.maxOfOrNull { it.width } ?: 0)
+        return roomBeside() >= widest + margin * 2
+    }
+
+    private fun roomBeside(): Float = max(containerWidth - sheetRight, sheetLeft)
+
+    /** The side with more room: the page's side of an aligned sheet. */
+    fun besideToRight(): Boolean = containerWidth - sheetRight >= sheetLeft
+
+    /** The container's height: the window's foot, for an edge sheet. */
+    fun containerHeight(): Int = state.containerHeight.roundToInt()
+
+    fun forget(key: Any) {
+        tops.remove(key)
+        bottoms.remove(key)
+        sides.remove(key)
+    }
+}
+
+/** Between the sheet's side and a control standing beside it, and between it and the window's top. */
+internal val SideMargin = 16.dp
+
+/** Between two controls stacked beside the sheet. */
+internal val SideStack = 8.dp
+
+/** How long the controls take to go beside the sheet, all of them, one after another. */
+internal const val BesideMillis = 520
+
+/** The share of that each control takes; the rest is how far behind the one before it each starts. */
+private const val BesideShare = 0.55f
+
+/**
+ * Whether the controls going beside the sheet are there, run while they are:
+ * there once the row starts to leave the top, and back once it has a little
+ * more than its own height under the top again, so a sheet resting right there
+ * doesn't flicker between the two.
+ */
+@Composable
+internal fun DockBeside(room: FloatingControlsRoom, reduceMotion: Boolean, density: Density) {
+    room.reduceMotion = reduceMotion
+    LaunchedEffect(room, density) {
+        var docked = false
+        val back = with(density) { SideStack.toPx() }
+        snapshotFlow {
+            val g = room.geometry
+            if (g == null || room.sides.isEmpty()) {
+                null
+            } else {
+                room.rowTop(density) - g.safeTop(density)
+            }
+        }.collect { above ->
+            val want = when {
+                above == null -> false
+                !docked && above < 0 -> true
+                docked && above > back -> false
+                else -> docked
+            }
+            if (want != docked) {
+                docked = want
+                // Its own coroutine, so the flow goes on listening while it
+                // runs: a sheet let down again mid-move turns it round.
+                launch { room.dock.animateTo(if (want) 1f else 0f, tween(BesideMillis)) }
+            }
+        }
+    }
+}
+
+private data class FullHeightElement(
+    val placement: FloatingControlPlacement,
+    val room: FloatingControlsRoom,
+) : ModifierNodeElement<FullHeightNode>() {
+    override fun create() = FullHeightNode(placement, room)
+    override fun update(node: FullHeightNode) {
+        if (node.placement != placement || node.room !== room) {
+            node.room.forget(node)
+            node.placement = placement
+            node.room = room
+            node.invalidateMeasurement()
+        }
+    }
+    override fun InspectorInfo.inspectableProperties() {
+        name = "atFullHeight"
+        properties["placement"] = placement
+    }
+}
+
+/**
+ * One control's move: measured where the row put it, then placed where its
+ * placement says, from the sheet's state in the placement pass — so a drag
+ * moves it without measuring anything. A [FloatingControlPlacement.Bottom]
+ * control is drawn a second time, as it leaves the top, while it comes up from
+ * the foot: the copy has no semantics and takes no input.
+ */
+private class FullHeightNode(
+    var placement: FloatingControlPlacement,
+    var room: FloatingControlsRoom,
+) : Modifier.Node(), LayoutModifierNode, LayoutAwareModifierNode, DrawModifierNode {
+
+    /** Where the row placed this, in the row: state, so learning it places it again. */
+    private var inRow by mutableStateOf(Offset.Unspecified)
+    private var width = 0
+    private var height = 0
+
+    /** Where the copy is drawn, from where the control is: worked out in placement, read in draw. */
+    private var ghostX = 0f
+    private var ghostY = 0f
+    private var ghostShown = false
+    private var hadGhost = false
+
+    override fun onDetach() {
+        room.forget(this)
+    }
+
+    override fun onPlaced(coordinates: LayoutCoordinates) {
+        val row = room.rowCoordinates ?: return
+        if (!row.isAttached || !coordinates.isAttached) return
+        val at = row.localPositionOf(coordinates, Offset.Zero)
+        if (at != inRow) inRow = at
+    }
+
+    /** What this does now: [FloatingControlPlacement.beside] with no room is its otherwise. */
+    private fun MeasureScope.resolved(width: Int): FloatingControlPlacement.Kind {
+        val p = placement
+        if (p.kind != FloatingControlPlacement.Kind.Beside) return p.kind
+        return if (room.besideFits(this, width)) {
+            FloatingControlPlacement.Kind.Beside
+        } else {
+            p.otherwise?.kind ?: FloatingControlPlacement.Kind.Bottom
+        }
+    }
+
+    override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
+        val placeable = measurable.measure(constraints)
+        width = placeable.width
+        height = placeable.height
+        val kind = resolved(placeable.width)
+        val key: Any = this@FullHeightNode
+        // Written only when they change, so a settled row writes nothing.
+        fun MutableMap<Any, Int>.report(on: Boolean) {
+            if (on) {
+                if (this[key] != placeable.height) this[key] = placeable.height
+            } else if (key in this) {
+                remove(key)
+            }
+        }
+        room.tops.report(kind == FloatingControlPlacement.Kind.Top)
+        room.bottoms.report(kind == FloatingControlPlacement.Kind.Bottom)
+        if (kind == FloatingControlPlacement.Kind.Beside) {
+            val x = inRow.takeIf { it.isSpecified() }?.x ?: 0f
+            val side = FloatingControlsRoom.Side(x, placeable.width, placeable.height)
+            if (room.sides[key] != side) room.sides[key] = side
+        } else if (key in room.sides) {
+            room.sides.remove(key)
+        }
+        return layout(placeable.width, placeable.height) {
+            var dx = 0f
+            var dy = 0f
+            var alpha = 1f
+            ghostShown = false
+            val at = inRow
+            if (at.isSpecified() && kind != FloatingControlPlacement.Kind.RidesOff) {
+                val p = room.leaving
+                val rowTop = room.rowTop(this@measure)
+                // Where it is now, riding, in the container.
+                val y = rowTop + at.y
+                when (kind) {
+                    FloatingControlPlacement.Kind.Top -> {
+                        // Down into the top of the sheet, under its handle and
+                        // the status bar, from the top of the safe area.
+                        val g = room.geometry
+                        if (g != null && p > 0f) {
+                            val top = g.sheetTop(this@measure)
+                            val inside = top + this@measure.sheetTopShift(g.safeTop(this@measure), top) + (room.pins?.handleHeight ?: 0)
+                            val stopped = max(y, g.safeTop(this@measure).toFloat())
+                            val to = stopped + (inside - stopped) * p
+                            dy = to - y
+                        }
+                    }
+                    FloatingControlPlacement.Kind.Bottom -> {
+                        val g = room.geometry
+                        if (g != null && p > 0f) {
+                            val window = room.containerHeight()
+                            val padding = room.basePadding?.calculateBottomPadding()?.roundToPx() ?: 0
+                            val foot = window - g.lift(this@measure) - padding - room.gapPx(this@measure) - height
+                            val coming = window + (foot - window) * p
+                            // The control itself is whichever of the two is
+                            // more on the screen; the other is the copy.
+                            if (p >= 0.5f) {
+                                dy = coming - y
+                                ghostY = -dy
+                            } else {
+                                ghostY = coming - y
+                            }
+                            ghostX = 0f
+                            ghostShown = true
+                        }
+                    }
+                    FloatingControlPlacement.Kind.Beside -> {
+                        val moved = beside(this@measure, at, y)
+                        if (moved != null) {
+                            dx = moved[0]
+                            dy = moved[1]
+                            alpha = moved[2]
+                        }
+                    }
+                    FloatingControlPlacement.Kind.RidesOff -> Unit
+                }
+            }
+            placeable.placeWithLayer(dx.roundToInt(), dy.roundToInt()) { this.alpha = alpha }
+            // The copy is drawn from what this pass worked out, so a pass that
+            // moved it draws again. Nothing to draw again for one that has none.
+            if (ghostShown || hadGhost) invalidateDraw()
+            hadGhost = ghostShown
+        }
+    }
+
+    /**
+     * Out of the side, then down to its place in the stack: x, y and alpha
+     * from where it rides. Staggered as Anyways' web app had it, the nearest
+     * the side first.
+     */
+    private fun beside(density: Density, at: Offset, y: Float): FloatArray? {
+        val progress = room.dock.value
+        if (progress <= 0f) return null
+        val key: Any = this@FullHeightNode
+        val toRight = room.besideToRight()
+        val order = room.sides.entries
+            .sortedBy { (_, side) -> if (toRight) -(side.x + side.width) else side.x }
+            .map { it.key }
+        val k = order.indexOf(key)
+        if (k < 0) return null
+        val margin = with(density) { SideMargin.toPx() }
+        val stack = with(density) { SideStack.toPx() }
+        val g = room.geometry ?: return null
+        var columnY = g.safeTop(density) + margin
+        for (i in 0 until k) columnY += (room.sides[order[i]]?.height ?: 0) + stack
+        val n = order.size
+        val share = if (n > 1) BesideShare else 1f
+        val step = if (n > 1) (1f - share) / (n - 1) else 0f
+        // Leaving last in, first out: the stagger runs from the far end on the way back.
+        val local = ((progress - k * step) / share).coerceIn(0f, 1f)
+        val fromX = room.rowLeft + at.x
+        val toX = if (toRight) room.sheetRight + margin else room.sheetLeft - margin - width
+        if (room.reduceMotion) {
+            // A fade out of the row and into the stack, in place of the move.
+            return if (local < 0.5f) {
+                floatArrayOf(0f, 0f, 1f - local * 2f)
+            } else {
+                floatArrayOf(toX - fromX, columnY - y, local * 2f - 1f)
+            }
+        }
+        val across = FastOutSlowInEasing.transform((local / 0.6f).coerceIn(0f, 1f))
+        val down = FastOutSlowInEasing.transform(((local - 0.4f) / 0.6f).coerceIn(0f, 1f))
+        return floatArrayOf((toX - fromX) * across, (columnY - y) * down, 1f)
+    }
+
+    override fun ContentDrawScope.draw() {
+        drawContent()
+        if (ghostShown) translate(ghostX, ghostY) { this@draw.drawContent() }
+    }
+}
+
+private fun Offset.isSpecified(): Boolean = this != Offset.Unspecified
+
+/** [this], with the controls' room at its foot and, under a floating handle, at its top. Read where it is used. */
+@Stable
+internal class ControlsPadding(
+    private val padding: PaddingValues,
+    private val room: FloatingControlsRoom,
+    private val density: Density,
+    private val top: Boolean,
+) : PaddingValues {
+    override fun calculateLeftPadding(layoutDirection: LayoutDirection): Dp = padding.calculateLeftPadding(layoutDirection)
+    override fun calculateTopPadding(): Dp = padding.calculateTopPadding() +
+        if (top) with(density) { room.topRoom(this).toDp() } else 0.dp
+    override fun calculateRightPadding(layoutDirection: LayoutDirection): Dp = padding.calculateRightPadding(layoutDirection)
+    override fun calculateBottomPadding(): Dp = padding.calculateBottomPadding() + with(density) { room.bottomRoom(this).toDp() }
+}
+
+/** [insets], with the controls' room on top: what a header under a floating handle keeps clear of. */
+@Stable
+internal class ControlsTopInsets(
+    private val insets: WindowInsets,
+    private val room: FloatingControlsRoom,
+) : WindowInsets {
+    override fun getTop(density: Density): Int = insets.getTop(density) + room.topRoom(density)
+    override fun getBottom(density: Density): Int = insets.getBottom(density)
+    override fun getLeft(density: Density, layoutDirection: LayoutDirection): Int = insets.getLeft(density, layoutDirection)
+    override fun getRight(density: Density, layoutDirection: LayoutDirection): Int = insets.getRight(density, layoutDirection)
+}

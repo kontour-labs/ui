@@ -47,6 +47,8 @@ import io.kontour.ui.components.selection.SegmentedControl
 import io.kontour.ui.components.selection.SelectionRow
 import io.kontour.ui.foundation.GroupPosition
 import io.kontour.ui.components.selection.Slider
+import io.kontour.ui.components.selection.Scrubber
+import io.kontour.ui.components.selection.ScrubberSegment
 import io.kontour.ui.components.selection.Stepper
 import io.kontour.ui.components.selection.Switch
 import io.kontour.ui.components.selection.TriStateCheckbox
@@ -372,6 +374,62 @@ internal val SliderDemo = ComponentDemo(
     }
 }
 
+/**
+ * A day on the hill, as a tracking app replays it: runs in red, lifts in grey between them, and a line across the band each hour.
+ * `Scrolls` gives it an hour's window, so the band runs on under a still
+ * playhead and is dragged and thrown through.
+ */
+private val scrubberScrolls = Knob.Flag("Scrolls")
+private val scrubberTicks = Knob.Flag("Hour lines", initial = true)
+private val scrubberEnabled = Knob.Flag("Enabled", initial = true)
+
+internal val ScrubberDemo = ComponentDemo(
+    slug = "scrubber",
+    knobs = listOf(scrubberScrolls, scrubberTicks, scrubberEnabled),
+) {
+    // Minutes after 9am, across six hours.
+    var at by remember { mutableStateOf(42f) }
+    val runs = Theme.colours.danger.solid
+    val lifts = Theme.colours.contentSubtle
+    val segments = remember(runs, lifts) {
+        buildList {
+            var t = 6f
+            var run = 1
+            while (t < 350f) {
+                add(ScrubberSegment(t, t + 9f, lifts, label = "Lift"))
+                add(ScrubberSegment(t + 10f, t + 16f + (run % 3) * 3f, runs, label = "Run $run"))
+                t += 30f + (run % 4) * 6f
+                run++
+            }
+        }
+    }
+    fun clock(minutes: Float): String {
+        val whole = minutes.roundToInt()
+        val h = 9 + whole / 60
+        val m = whole % 60
+        return "$h:${if (m < 10) "0" else ""}$m"
+    }
+    Column(Modifier.fillMaxWidth()) {
+        Scrubber(
+            value = at,
+            onValueChange = { at = it },
+            valueRange = 0f..360f,
+            segments = segments,
+            ticks = if (this@ComponentDemo[scrubberTicks]) listOf(60f, 120f, 180f, 240f, 300f) else emptyList(),
+            visibleSpan = if (this@ComponentDemo[scrubberScrolls]) 60f else null,
+            contentDescription = "Replay",
+            stateDescription = ::clock,
+            enabled = this@ComponentDemo[scrubberEnabled],
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            clock(at) + (segments.lastOrNull { at >= it.start && at <= it.end }?.label?.let { " · $it" } ?: ""),
+            style = Theme.typography.labelSmall,
+            colour = Theme.colours.contentMuted,
+        )
+    }
+}
+
 private val rangeSliderSteps = Knob.Flag("Stepped")
 private val rangeSliderTicks = Knob.Flag("Ticks", initial = true)
 private val rangeSliderEnabled = Knob.Flag("Enabled", initial = true)
@@ -633,6 +691,7 @@ internal val selectionDemos = listOf(
     SegmentedControlDemo,
     SliderDemo,
     RangeSliderDemo,
+    ScrubberDemo,
     StepperDemo,
     RatingDemo,
     ColourSwatchPickerDemo,

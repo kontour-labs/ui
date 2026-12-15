@@ -15,6 +15,26 @@ from the version the app is on.
 
 ---
 
+## 0.5.13 to 0.5.14
+
+**`BottomSheet`'s `floatingControls` runs in a `FloatingControlsScope`**, a
+`RowScope` that adds `Modifier.atFullHeight`. A slot written inline compiles as
+it is. One kept in a value names the new type:
+
+```kotlin
+// 0.5.13
+val controls: @Composable RowScope.() -> Unit = { MapButtons() }
+// 0.5.14
+val controls: @Composable FloatingControlsScope.() -> Unit = { MapButtons() }
+```
+
+A library of your own built against 0.5.13 is rebuilt against 0.5.14.
+
+**Check:** nothing moves on its own. Controls without `atFullHeight` ride off
+the top of the screen with the sheet, as they did.
+
+---
+
 ## 0.5.12 to 0.5.13
 
 **`Text` and `Modifier.pressable` each have a new parameter**: `autoSize`

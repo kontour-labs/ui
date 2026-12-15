@@ -621,6 +621,96 @@ offset, so aligning it to the bottom as well counts its height twice, and it wou
 override `alignment` besides. The sheet fills whatever it is put in; that is all it
 needs from you.
 
+## Floating controls at full height
+
+<!--sample:FloatingControlsAtFullHeight-->
+```kotlin
+val sheet = rememberSheetState(
+    detents = listOf(SheetDetent.Hidden, SheetDetent.Half, SheetDetent.Full),
+    initialDetent = SheetDetent.Half,
+)
+
+BottomSheet(
+    state = sheet,
+    floatingControls = {
+        // What the sheet is showing: into its top when it is full.
+        Button(
+            onClick = { openStop("Perth Underground") },
+            modifier = Modifier.atFullHeight(FloatingControlPlacement.Top),
+            variant = ButtonVariant.Secondary,
+        ) { +"Live · 2 min" }
+        Spacer(Modifier.weight(1f))
+        // Still at hand when it is full: beside the sheet where there is
+        // room, at its foot where there isn't.
+        Row(
+            modifier = Modifier.atFullHeight(FloatingControlPlacement.beside()),
+            horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
+        ) {
+            IconButton(
+                icon = Tabler.Outline.Stack2,
+                contentDescription = "Layers",
+                onClick = { openLayers() },
+                variant = ButtonVariant.Secondary,
+            )
+            IconButton(
+                icon = Tabler.Outline.CurrentLocation,
+                contentDescription = "Recentre",
+                onClick = { recentre() },
+                variant = ButtonVariant.Secondary,
+            )
+        }
+    },
+) { padding ->
+    // The padding grows at its foot by the buttons, once they are there,
+    // so the last stop scrolls up from behind them.
+    LazyColumn(contentPadding = padding) { stopRows() }
+}
+```
+
+Pulled to the top of the screen, a sheet takes its floating controls off the
+top with it. For a recentre on a map the sheet now covers that is right, and
+it is still what a control does unless told otherwise. For the rest,
+`Modifier.atFullHeight(…)` on one of the row's children says where it goes
+instead:
+
+| | Where | For |
+|---|---|---|
+| `FloatingControlPlacement.RidesOff` | Off the top with the sheet, as before 0.5.14 | What means nothing once the sheet covers what is behind it |
+| `FloatingControlPlacement.Top` | Stops at the top of the safe area and slides down into the top of the sheet, under its handle | What says what the sheet is showing: a status, a mode |
+| `FloatingControlPlacement.Bottom` | Comes up from the foot of the screen as it leaves the top, and floats at the foot of the sheet over its content | What the reader still wants at hand: play, share, the next one |
+| `FloatingControlPlacement.beside(otherwise)` | Out of the sheet's side, and down its outside edge from the top of the window, one after another | A sheet narrower than its window: a tablet, a desktop, a phone on its side. Where there's no room, `otherwise`, `Bottom` unless given |
+
+A group of buttons that go together is a `Row` given the placement, and they
+move as one. `Top` and `Bottom` keep their place across the row, so the
+whiteboard this was asked for with, a status at the start going into the top
+and the buttons at the end going to the foot, is one placement each.
+
+**When is where, not which detent.** The move starts as the row meets the top
+of the safe area and is finished once the row would be all behind it, so it
+goes under the finger and comes back the same way, and a sheet whose highest
+detent stops short of the top never moves its controls at all. `beside` is
+timed instead, because it travels further than the drag that sets it off; it
+goes as the row starts to leave, and comes back once the row is clear of the
+top again by a little more, so a sheet resting right there doesn't flicker.
+
+**The sheet makes room.** `Top` pushes the content down by the control's
+height and a gap, under the handle's band, so a `SheetHeader` or a pinned top
+part sits under it with nothing to do. `Bottom` adds its height and a gap to
+the bottom of the padding the content is handed, as the safe area is: give it
+to a list's `contentPadding` and the last row scrolls up from behind it. Both
+grow with the move. Under a floating handle the top room is in the padding
+too.
+
+**The same control, moved.** Nothing is composed twice, so a control keeps
+its state and focus, and it is tapped where it is drawn. A `Bottom` control is
+drawn a second time while it leaves the top and comes up from the foot; the
+copy is a picture, with no semantics and no touch. In the reading order the
+controls come before the sheet's content wherever they are drawn, which is
+where they were while they rode above it: a screen reader finds them in the
+same place however the sheet was dragged. Under reduced motion `beside` fades
+out of the row and into the column instead of travelling; `Top` and `Bottom`
+move only as far as the sheet does.
+
 ## `dragHandleFloats` — content to the sheet's edge, under the handle
 
 ```kotlin

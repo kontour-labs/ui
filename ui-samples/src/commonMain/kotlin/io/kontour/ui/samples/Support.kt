@@ -180,3 +180,12 @@ internal fun SubcomposeAsyncImage(
 ) {
     Box(modifier)
 }
+
+/** A recorded ride, for the scrubber's example: its length and its legs. */
+internal class Leg(val start: Float, val end: Float, val colour: androidx.compose.ui.graphics.Color, val name: String)
+internal object ride {
+    val seconds = 3_600f
+    val legs = listOf(Leg(0f, 900f, androidx.compose.ui.graphics.Color.Red, "Climb"), Leg(960f, 2_400f, androidx.compose.ui.graphics.Color.Blue, "Descent"))
+    val kilometreMarks = listOf(600f, 1_200f, 1_800f, 2_400f, 3_000f)
+}
+internal fun clock(seconds: Float): String = "${seconds.toInt() / 60} min"

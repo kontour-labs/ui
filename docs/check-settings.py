@@ -364,8 +364,6 @@ MOVEMENT_ALLOWED = {
     "TopBar.kt:HeroDots": "`CarouselState.animateScrollToPage` jumps under reduced motion, "
     "from the flag `rememberCarouselState` reads",
     "Scrollbar.kt:Scrollbar": "the thumb follows the scroll the reader is making",
-    "BottomSheet.kt:BottomSheet": "places the sheet at the offset its state holds; the "
-    "animations that move that offset are what this rule checks",
     "BottomSheet.kt:atVisibleFoot": "keeps an element at the foot the sheet shows, which "
     "moves only as the sheet does; the sheet's own moves are what this rule checks",
     # The backdrop behind a modal recedes by a few percent.

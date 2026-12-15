@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import io.kontour.icons.tabler.outline.Check
+import io.kontour.icons.tabler.outline.Stack2
 import io.kontour.icons.tabler.outline.Train
 import io.kontour.ui.catalog.apps.transit.DepartureListItem
 import io.kontour.ui.catalog.apps.transit.Mode
@@ -34,6 +35,7 @@ import io.kontour.ui.components.selection.Switch
 import io.kontour.ui.components.text.TextField
 import io.kontour.ui.theme.Tone
 import io.kontour.ui.sheet.SheetPartPin
+import io.kontour.ui.sheet.FloatingControlPlacement
 import io.kontour.ui.components.list.ListItem
 import io.kontour.ui.components.list.ListItemDefaults
 import io.kontour.ui.components.text.SearchField
@@ -241,6 +243,22 @@ private val sheetControlsAlignment =
     Knob.Choice("Controls", OverlayAlignment.entries.toList(), OverlayAlignment.End)
 
 /**
+ * Where the floating controls go once the sheet is at full height and the row
+ * would ride off the top: `atFullHeight`, for 0.5.14. `Split` is the whiteboard
+ * it was asked for with, the stop's status into the top of the sheet and the
+ * buttons to its foot; `Beside` stands them down the sheet's side where the
+ * window is wide enough, and sends them to the foot where it isn't.
+ */
+private val sheetControlsAtFull =
+    Knob.Choice("At full height", ControlsAtFull.entries.toList(), ControlsAtFull.RidesOff) { it.label }
+
+private enum class ControlsAtFull(val label: String) {
+    RidesOff("Rides off"),
+    Split("Split"),
+    Beside("Beside"),
+}
+
+/**
  * A search field pinned to the sheet, over a list of stops — and collapsed,
  * the sheet is only the field. `Bottom` keeps it at the foot as a navigation
  * bar is, `Top` under the handle as a maps app has it, and `Collapsed` at the
@@ -283,7 +301,7 @@ private val sheetHero = Knob.Flag("Hero under the handle")
 
 internal val BottomSheetDemo = ComponentDemo(
     slug = "bottom-sheet",
-    knobs = listOf(sheetPresentation, sheetEdgeMorph, sheetAlignment, sheetControlsAlignment, sheetSearchBar, sheetNoFade, sheetScrollsInPlace, sheetHero),
+    knobs = listOf(sheetPresentation, sheetEdgeMorph, sheetAlignment, sheetControlsAlignment, sheetControlsAtFull, sheetSearchBar, sheetNoFade, sheetScrollsInPlace, sheetHero),
 ) {
     val presentation = this[sheetPresentation]
     val hero = this[sheetHero]
@@ -315,12 +333,48 @@ internal val BottomSheetDemo = ComponentDemo(
             alignment = this@ComponentDemo[sheetAlignment],
             floatingControlsAlignment = this@ComponentDemo[sheetControlsAlignment],
             floatingControls = {
-                IconButton(
-                    icon = Tabler.Outline.CurrentLocation,
-                    contentDescription = "Recentre",
-                    onClick = { echo("Recentre") },
-                    variant = ButtonVariant.Secondary,
-                )
+                when (val atFull = this@ComponentDemo[sheetControlsAtFull]) {
+                    ControlsAtFull.RidesOff -> IconButton(
+                        icon = Tabler.Outline.CurrentLocation,
+                        contentDescription = "Recentre",
+                        onClick = { echo("Recentre") },
+                        variant = ButtonVariant.Secondary,
+                    )
+                    else -> {
+                        val buttons = if (atFull == ControlsAtFull.Split) {
+                            FloatingControlPlacement.Bottom
+                        } else {
+                            FloatingControlPlacement.beside()
+                        }
+                        // The status: what the sheet is showing, so into its top.
+                        Button(
+                            onClick = { echo("Live") },
+                            modifier = Modifier.atFullHeight(
+                                if (atFull == ControlsAtFull.Split) FloatingControlPlacement.Top else buttons,
+                            ),
+                            variant = ButtonVariant.Secondary,
+                            size = ButtonSize.Small,
+                        ) { +"Live · 2 min" }
+                        Spacer(Modifier.weight(1f))
+                        Row(
+                            modifier = Modifier.atFullHeight(buttons),
+                            horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
+                        ) {
+                            IconButton(
+                                icon = Tabler.Outline.Stack2,
+                                contentDescription = "Layers",
+                                onClick = { echo("Layers") },
+                                variant = ButtonVariant.Secondary,
+                            )
+                            IconButton(
+                                icon = Tabler.Outline.CurrentLocation,
+                                contentDescription = "Recentre",
+                                onClick = { echo("Recentre") },
+                                variant = ButtonVariant.Secondary,
+                            )
+                        }
+                    }
+                }
             },
             scrollExpands = !this@ComponentDemo[sheetScrollsInPlace],
             fadeUnder = !this@ComponentDemo[sheetNoFade],

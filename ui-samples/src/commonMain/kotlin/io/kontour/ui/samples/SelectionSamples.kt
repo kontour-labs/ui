@@ -32,6 +32,8 @@ import io.kontour.ui.components.selection.Rating
 import io.kontour.ui.components.selection.SegmentedControl
 import io.kontour.ui.components.selection.SelectionRow
 import io.kontour.ui.components.selection.Slider
+import io.kontour.ui.components.selection.Scrubber
+import io.kontour.ui.components.selection.ScrubberSegment
 import io.kontour.ui.components.selection.Stepper
 import io.kontour.ui.components.selection.Switch
 import io.kontour.ui.components.selection.TriStateCheckbox
@@ -211,6 +213,26 @@ fun SliderBasics() {
         // Without this the announcement is a bare percentage, which is not the
         // number the user is choosing.
         stateDescription = { "${it.roundToInt()} km/h" },
+    )
+}
+
+@Composable
+fun ScrubberBasics() {
+    // Seconds into a ride, and the ride's legs: what the map above replays.
+    var at by remember { mutableStateOf(0f) }
+
+    Scrubber(
+        value = at,
+        onValueChange = { at = it },
+        valueRange = 0f..ride.seconds,
+        segments = ride.legs.map { leg ->
+            // A colour for the eye, and a label for everyone else.
+            ScrubberSegment(leg.start, leg.end, leg.colour, label = leg.name)
+        },
+        // A line across the band at each kilometre.
+        ticks = ride.kilometreMarks,
+        contentDescription = "Replay",
+        stateDescription = { clock(it) },
     )
 }
 

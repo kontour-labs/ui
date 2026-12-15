@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -23,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import io.kontour.icons.tabler.Tabler
 import io.kontour.icons.tabler.outline.CurrentLocation
 import io.kontour.icons.tabler.outline.Star
+import io.kontour.icons.tabler.outline.Stack2
 import io.kontour.icons.tabler.outline.User
 import io.kontour.ui.components.action.Button
 import io.kontour.ui.components.action.ButtonVariant
@@ -31,6 +33,7 @@ import io.kontour.ui.foundation.Text
 import io.kontour.ui.sheet.BottomSheet
 import io.kontour.ui.sheet.BottomSheetDefaults
 import io.kontour.ui.sheet.DragHandle
+import io.kontour.ui.sheet.FloatingControlPlacement
 import io.kontour.ui.sheet.ModalBottomSheet
 import io.kontour.ui.sheet.ModalSideSheet
 import io.kontour.ui.sheet.SheetDetent
@@ -73,6 +76,50 @@ fun BottomSheetBasics() {
             supporting { +"Platform 2 · Joondalup line" }
         }
         Departures()
+    }
+}
+
+@Composable
+fun FloatingControlsAtFullHeight() {
+    val sheet = rememberSheetState(
+        detents = listOf(SheetDetent.Hidden, SheetDetent.Half, SheetDetent.Full),
+        initialDetent = SheetDetent.Half,
+    )
+
+    BottomSheet(
+        state = sheet,
+        floatingControls = {
+            // What the sheet is showing: into its top when it is full.
+            Button(
+                onClick = { openStop("Perth Underground") },
+                modifier = Modifier.atFullHeight(FloatingControlPlacement.Top),
+                variant = ButtonVariant.Secondary,
+            ) { +"Live · 2 min" }
+            Spacer(Modifier.weight(1f))
+            // Still at hand when it is full: beside the sheet where there is
+            // room, at its foot where there isn't.
+            Row(
+                modifier = Modifier.atFullHeight(FloatingControlPlacement.beside()),
+                horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
+            ) {
+                IconButton(
+                    icon = Tabler.Outline.Stack2,
+                    contentDescription = "Layers",
+                    onClick = { openLayers() },
+                    variant = ButtonVariant.Secondary,
+                )
+                IconButton(
+                    icon = Tabler.Outline.CurrentLocation,
+                    contentDescription = "Recentre",
+                    onClick = { recentre() },
+                    variant = ButtonVariant.Secondary,
+                )
+            }
+        },
+    ) { padding ->
+        // The padding grows at its foot by the buttons, once they are there,
+        // so the last stop scrolls up from behind them.
+        LazyColumn(contentPadding = padding) { stopRows() }
     }
 }
 
