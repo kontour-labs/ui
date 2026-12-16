@@ -732,7 +732,7 @@ fun BottomSheet(
                 lift = { if (floating) floatingLift(state, floatInsets, this, morph) else 0 },
             )
         }
-        FollowFullHeight(controlsRoom, motion.reduceMotion, density, motion.slow, motion.standard)
+        FollowFullHeight(controlsRoom, motion.reduceMotion, density, motion.slow, motion.standard) { state.heldShortOfTop }
     }
 
     // Critically damped. A sheet that bounces on arrival looks unweighted, and
@@ -2166,8 +2166,7 @@ private fun SheetColumn(
                         constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity)
                 }
                 val placeable = measurable.measure(room)
-                state.sheetHeight = placeable.height.toFloat()
-                state.updateAnchors(density)
+                state.measured(placeable.height.toFloat(), density, controls?.topRoom(this) ?: 0)
                 val height = placeable.height.coerceAtMost(constraints.maxHeight)
                 layout(placeable.width, height) { placeable.place(0, 0) }
             }
@@ -3532,7 +3531,9 @@ private fun offsetOrHidden(state: SheetState): Int {
     return if (offset.isNaN()) {
         state.containerHeight.roundToInt()
     } else {
-        offset.roundToInt()
+        // Above it by how far the place it is animating to has moved since it
+        // set out: see [SheetState.measured].
+        (offset - state.lift).roundToInt()
     }
 }
 

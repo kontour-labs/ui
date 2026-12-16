@@ -246,6 +246,20 @@ class SheetState internal constructor(
      * it was never the smallest — except for a sheet whose only detent is hidden,
      * which now reports that it cannot be stretched, which is true.
      */
+    /**
+     * A finger has the sheet somewhere short of its tallest detent. Floating
+     * controls wait for it to let go, or to reach the top, before making their
+     * room: made under a finger, the room carried the sheet the rest of the way
+     * up on its own. See [measured].
+     */
+    internal val heldShortOfTop: Boolean
+        get() {
+            if (!finger.pressed) return false
+            val top = highestAnchored(allowedDetents)
+            val offset = anchoredState.offset
+            return !top.isNaN() && !offset.isNaN() && offset > top + 0.5f
+        }
+
     private fun highestAnchored(detents: List<SheetDetent>): Float =
         extremeAnchored(detents, highest = true)
 
@@ -523,12 +537,82 @@ class SheetState internal constructor(
      * chrome padded down by `sheetTopInset`. No cycle: the content's room is a
      * constant, and nothing here feeds back into it.
      */
-    private fun resolvingHeight(): Float {
+    private fun resolvingHeight(height: Float = sheetHeight): Float {
         val ceiling = contentCeiling
         val top = fullHeightTop
-        if (ceiling.isNaN() || top.isNaN() || ceiling <= 0f) return sheetHeight
-        return if (sheetHeight >= ceiling - 0.5f) (containerHeight - top).coerceAtLeast(sheetHeight) else sheetHeight
+        if (ceiling.isNaN() || top.isNaN() || ceiling <= 0f) return height
+        return if (height >= ceiling - 0.5f) (containerHeight - top).coerceAtLeast(height) else height
     }
+
+    /**
+     * How far above its offset the sheet is drawn: how far the place it is
+     * animating to has moved since it set out, while the animation is still
+     * going. See [measured].
+     */
+    internal var lift by mutableFloatStateOf(0f)
+        private set
+
+    /**
+     * The sheet's content has been measured at [height]: what the detents are
+     * resolved against.
+     *
+     * **Not while the sheet is animating to one.** A detent that is the
+     * content's height moves when the content does, and moved under a running
+     * animation it is followed a frame late: the animation is started again
+     * from where it is on the next frame. In that frame the content had changed
+     * and the sheet had not moved for it, a jump. Floating controls coming into
+     * the top of a sheet that is landing at its content's height grow it every
+     * frame, and the sheet jumped as it landed, which read on a phone as a
+     * bounce. So the animation goes on to where it set out for, and the sheet
+     * is drawn [lift] above it, by however far that place has moved; when it
+     * stops, the detents take the new height and the lift goes, in the same
+     * pass, so nothing moves. Under a finger, and at rest, the detents follow
+     * at once, as they always have. Read in the measure pass, so the end of a
+     * move, and a finger coming down, measure again.
+     */
+    internal fun measured(height: Float, density: Density, topRoom: Int = 0) {
+        val roomMoved = topRoom - measuredTopRoom
+        measuredTopRoom = topRoom
+        // Moving on its own: a settle, a landing, a throw. Not under a finger,
+        // which Foundation also counts as animating once a detent has moved
+        // under it, and where holding the detents stopped the sheet short of
+        // the top and stretched it past there.
+        val onItsOwn = isMoving && !finger.pressed
+        if (onItsOwn && hasAnchors && sheetHeight > 0f && height != sheetHeight) {
+            val target = anchoredState.targetValue
+            val held = anchoredState.anchors.positionOf(target)
+            val now = detentOffset(
+                detent = target,
+                containerHeight = containerHeight,
+                sheetHeight = resolvingHeight(height),
+                peekHeight = peekHeight,
+                density = density,
+                slotsHeight = slotsHeight,
+            )
+            lift = if (held.isNaN() || now.isNaN()) 0f else held - now
+            return
+        }
+        sheetHeight = height
+        updateAnchors(density)
+        lift = 0f
+        // Room made at the top under a finger moves the sheet by as much, so
+        // what the finger is holding stays under it and the sheet's top edge
+        // is what moves. Left to push the content, a finger drawing the sheet
+        // down from the top saw the content thrown back up by the whole room
+        // as the controls left, and drawing it back up, pushed away again.
+        if (roomMoved != 0 && finger.pressed && hasAnchors) anchoredState.dispatchRawDelta(-roomMoved.toFloat())
+    }
+
+    /**
+     * The room floating controls made at the top of the content when it was
+     * last measured: see [measured]. Taken off the peek too, as [contentShift]
+     * is: the room is only ever made at full height, never at the peek, and
+     * counted, it moved the peek's anchor every frame it grew. Foundation
+     * starts a running animation again on every new set of anchors, so a sheet
+     * let go as the room was made stood still until it was made and then went
+     * the rest of the way, a snap. Not state, for [contentShift]'s reason.
+     */
+    private var measuredTopRoom = 0
 
     /**
      * The offset of the tallest resting detent, when **every** resting detent is
@@ -783,7 +867,7 @@ class SheetState internal constructor(
         val anchor = peekAnchorCoordinates ?: return
         if (!sheet.isAttached || !anchor.isAttached) return
         peekContentHeight =
-            sheet.localPositionOf(anchor, Offset(0f, anchor.size.height.toFloat())).y - contentShift
+            sheet.localPositionOf(anchor, Offset(0f, anchor.size.height.toFloat())).y - contentShift - measuredTopRoom
     }
 
     /**
@@ -1386,6 +1470,14 @@ class SheetState internal constructor(
             slotsHeight = slotsHeight,
         )
         if (positions.isEmpty()) return
+        // Nothing moved, so nothing to hand on. Foundation starts a running
+        // animation again on every new set of anchors, equal or not, from
+        // where the sheet is and with nothing of its speed: a sheet let go
+        // as floating controls made their room, which moves the peek's
+        // inputs every frame and none of its anchors, stood still until the
+        // room was made and then went the rest of the way, a snap.
+        val held = anchoredState.anchors
+        if (held.size == positions.size && positions.all { (detent, at) -> held.positionOf(detent) == at }) return
 
         val anchors = DraggableAnchors {
             positions.forEach { (detent, offset) -> detent at offset }

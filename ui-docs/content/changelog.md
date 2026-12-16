@@ -49,8 +49,7 @@ On `main`, and in the next release.
   screen has room (`beside()`), as map apps dock their controls on a tablet.
   `beside` also says where the group goes on a phone. A group with
   no placement rides off as before. Each move takes the same time however fast
-  the sheet got to the top, so a fling doesn't snap them there, and waits for
-  the sheet to land, so the room they make doesn't move it while it settles. The sheet makes
+  the sheet got to the top, so a fling doesn't snap them there. The sheet makes
   room for what comes into it, screen readers keep reading the controls first,
   and under reduced motion the moves are fades. See
   [Bottom sheet](components/bottom-sheet.md#floating-controls-at-full-height).
@@ -70,6 +69,18 @@ On `main`, and in the next release.
 
 ### Fixed
 
+- **A sheet whose content changes height while it animates no longer jumps.**
+  A detent that is the content's height moves with it, and an animation
+  followed a moved detent a frame late, so for that frame the content had
+  changed and the sheet hadn't moved for it. The sheet now finishes the
+  animation it started and is drawn lifted by however far the detent has
+  moved, and takes the new detent as it stops. Floating controls coming into
+  the top of a sheet landing at its content's height made it jump every time.
+- **A settling sheet no longer stands still while something it measures
+  changes.** Foundation starts a running animation again on every new set of
+  anchors, and the sheet handed it a new set whenever an input moved, though no
+  anchor had: a peek header nudged a pixel a frame held a let-go sheet where it
+  was until the nudging stopped, then it went the rest of the way at once.
 - **`ColourPicker`'s marker at either end of a strip** sits in the middle of
   the strip's rounded end. It stopped as far in as its own rings reached, a
   little short of the end's centre, so the ring and the end didn't share a
