@@ -997,7 +997,17 @@ fun BottomSheet(
                 .then(if (floating) Modifier.floatingSides(state, floatInsets, morph) else Modifier)
                 // Read in the layout phase, so neither the drag nor the stretch
                 // above the top detent ever recomposes the sheet's content.
-                .offset { IntOffset(0, sheetTop(state, floating, floatInsets, this, morph)) }
+                //
+                // And the room floating controls make, read here too though it
+                // isn't used: it is measured into the sheet's height, under
+                // this, and moves where the sheet rests, so this has to be
+                // placed again in the frame it changes. Not read here, the first
+                // frame of their move placed the sheet where it rested before
+                // and the content jumped down by that frame's room and back.
+                .offset {
+                    controlsRoom?.arrive?.value
+                    IntOffset(0, sheetTop(state, floating, floatInsets, this, morph))
+                }
                 // The fade that stands in for the slide under reduced motion;
                 // 1 at every other moment. See `SheetState.animateTo`.
                 .graphicsLayer { alpha = state.presence.value }

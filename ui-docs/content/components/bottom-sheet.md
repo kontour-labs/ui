@@ -692,9 +692,15 @@ whose highest detent stops short of the top never moves its controls at all.
 Once started, the move takes the same time however fast the sheet got there,
 the theme's `slow` on its `standard` curve: a fling to the top crosses the
 row's own height in a frame or two, and a move that followed the sheet across
-it would snap. `Bottom` goes round like a belt, up out of the top of the screen
-as far as it comes up from the foot, on the same curve. `beside` travels
-further, one control after another.
+it would snap. And it waits for the sheet to land: the room the controls make
+is part of the sheet's height, and a sheet sized to its content rests higher
+for it, so made while the sheet was still settling it moved where the sheet
+was settling to, and the sheet bounced at the top. Under a finger it goes on,
+and the content moves under the handle rather than the sheet under the finger.
+`Bottom` goes round like a belt, up out of the top of the screen as far as it
+comes up from the foot, on the same curve, the one leaving fading as it goes
+and the one coming fading in, so they read as one control handed round.
+`beside` travels further, one control after another.
 
 **The sheet makes room.** `Top` pushes the content down by the control's
 height and a gap, under the handle's band, so a `SheetHeader` or a pinned top

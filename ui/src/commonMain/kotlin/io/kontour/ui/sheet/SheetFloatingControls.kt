@@ -20,6 +20,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -38,9 +40,13 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
@@ -250,8 +256,20 @@ internal class FloatingControlsRoom(private val state: SheetState, private val g
      * row's own height, which a fling crosses in a frame or two, so the
      * controls snapped from the top to the foot, and the room they make grew
      * while the sheet was still rising, which shook it.
+     *
+     * **And it waits for the sheet to land.** The room it makes is part of the
+     * sheet's height, so where a sheet sized to its content comes to rest moves
+     * with it, and a resting place that moves under the sheet's own settle
+     * restarts that settle, every frame of the move: a sheet flung to the top
+     * bounced there, and a finger put on it then caught it somewhere else. So
+     * while the sheet is moving on its own it holds, and goes on once it has
+     * stopped. Under a finger it goes on: the finger holds the sheet, and the
+     * content moves under the handle, not the sheet under the finger.
      */
     val arrive = Animatable(0f)
+
+    /** Whether the sheet is settling or thrown: while it is, [arrive] holds. */
+    fun sheetMoving(): Boolean = state.isMoving
 
     /** [arrive], as the room the sheet makes follows it: all at once, halfway, under reduced motion. */
     private fun share(): Float {
@@ -336,6 +354,7 @@ internal fun FollowFullHeight(
     room.reduceMotion = reduceMotion
     LaunchedEffect(room, density, arriveMillis, arriveEasing) {
         var there = false
+        var arriving: Job? = null
         val back = with(density) { SideStack.toPx() }
         snapshotFlow {
             val g = room.geometry
@@ -353,9 +372,30 @@ internal fun FollowFullHeight(
                 // Their own coroutines, so the flow goes on listening while
                 // they run: a sheet let down again mid-move turns them round.
                 launch { room.dock.animateTo(to, tween(BesideMillis)) }
-                launch { room.arrive.animateTo(to, tween(arriveMillis, easing = arriveEasing)) }
+                arriving?.cancel()
+                arriving = launch { room.arriveWhenStill(to, arriveMillis, arriveEasing) }
             }
         }
+    }
+}
+
+/**
+ * Moves [FloatingControlsRoom.arrive] to [to] over what is left of [millis],
+ * only while the sheet is still: a settle or a throw that starts on the way
+ * holds it where it has got to, and it goes on once the sheet has landed. See
+ * [FloatingControlsRoom.arrive] for why.
+ */
+private suspend fun FloatingControlsRoom.arriveWhenStill(to: Float, millis: Int, easing: Easing) = coroutineScope {
+    while (arrive.value != to) {
+        snapshotFlow { sheetMoving() }.first { !it }
+        val left = (abs(to - arrive.value) * millis).roundToInt().coerceAtLeast(1)
+        val going = launch { arrive.animateTo(to, tween(left, easing = easing)) }
+        val watching = launch {
+            snapshotFlow { sheetMoving() }.first { it }
+            going.cancel()
+        }
+        going.join()
+        watching.cancel()
     }
 }
 
@@ -400,6 +440,15 @@ private class FullHeightNode(
     private var ghostY = 0f
     private var ghostShown = false
     private var hadGhost = false
+
+    /**
+     * How much of the control and of its copy shows while both are drawn: the
+     * one leaving the top fades as it goes and the one coming up from the foot
+     * fades in, so the belt reads as one control handed round rather than two.
+     */
+    private var ownAlpha = 1f
+    private var ghostAlpha = 1f
+    private val fadePaint = Paint()
 
     override fun onDetach() {
         room.forget(this)
@@ -451,6 +500,8 @@ private class FullHeightNode(
             var dy = 0f
             var alpha = 1f
             ghostShown = false
+            ownAlpha = 1f
+            ghostAlpha = 1f
             val at = inRow
             if (at.isSpecified() && kind != FloatingControlPlacement.Kind.RidesOff) {
                 val q = room.arrive.value
@@ -502,9 +553,13 @@ private class FullHeightNode(
                                 if (q >= 0.5f) {
                                     dy = coming - y
                                     ghostY = leaving - coming
+                                    ownAlpha = q
+                                    ghostAlpha = 1f - q
                                 } else {
                                     dy = leaving - y
                                     ghostY = coming - leaving
+                                    ownAlpha = 1f - q
+                                    ghostAlpha = q
                                 }
                                 ghostX = 0f
                                 ghostShown = q < 1f
@@ -571,8 +626,23 @@ private class FullHeightNode(
     }
 
     override fun ContentDrawScope.draw() {
-        drawContent()
-        if (ghostShown) translate(ghostX, ghostY) { this@draw.drawContent() }
+        if (!ghostShown) {
+            drawContent()
+            return
+        }
+        faded(ownAlpha) { drawContent() }
+        translate(ghostX, ghostY) { this@draw.faded(ghostAlpha) { this@draw.drawContent() } }
+    }
+
+    /** [block] at [alpha], in a layer of its own that reaches past the control to take its shadow. */
+    private inline fun ContentDrawScope.faded(alpha: Float, block: () -> Unit) {
+        if (alpha >= 1f) return block()
+        if (alpha <= 0f) return
+        val reach = size.height
+        fadePaint.alpha = alpha
+        drawContext.canvas.saveLayer(Rect(-reach, -reach, size.width + reach, size.height * 2f), fadePaint)
+        block()
+        drawContext.canvas.restore()
     }
 }
 

@@ -235,6 +235,81 @@ class SheetControlsAtFullTest {
         assertTrue(steps.all { it >= -0.5f }, "the header went back up as the controls came in: $headers")
     }
 
+    /**
+     * A sheet sized to its content that lands near the top, as the demo's stop
+     * board does, lands once and then makes the room: its content comes down
+     * and never goes back up. The room is part of the sheet's height, so it
+     * moves where the sheet rests; made while the sheet was still landing, it
+     * restarted the landing every frame and the sheet bounced at the top, and
+     * on the first frame of the move the sheet was placed where it rested
+     * before, a jump down and back.
+     */
+    @Test
+    fun aSheetSizedToItsContentLandsOnceAndThenMakesRoom() {
+        for (presentation in listOf(SheetPresentation.Edge, SheetPresentation.Floating)) {
+            for (contentDp in listOf(780, 790, 800)) {
+                var top = Float.NaN
+                var sheet: SheetState? = null
+                val scene = Scene(width = PhoneDp * D, height = HeightDp * D, density = D.toFloat(), reduceMotion = false) {
+                    OverlayHost(Modifier.fillMaxSize()) {
+                        val state = rememberSheetState(
+                            detents = listOf(SheetDetent.Hidden, SheetDetent.peek(140.dp), SheetDetent.Half, SheetDetent.Expanded),
+                            initialDetent = SheetDetent.Hidden,
+                        )
+                        sheet = state
+                        LaunchedEffect(Unit) { state.animateTo(SheetDetent.Expanded) }
+                        BottomSheet(
+                            state = state,
+                            presentation = presentation,
+                            windowInsets = WindowInsets(0.dp),
+                            floatingControls = {
+                                Box(Modifier.size(96.dp, 40.dp).atFullHeight(FloatingControlPlacement.Top).probeColour())
+                                Spacer(Modifier.weight(1f))
+                                Box(Modifier.size(88.dp, 40.dp).atFullHeight(FloatingControlPlacement.Top).probeColour())
+                            },
+                        ) { _ ->
+                            Box(Modifier.size(PhoneDp.dp, contentDp.dp).into { top = it.top })
+                        }
+                    }
+                }
+                val tops = mutableListOf<Float>()
+                // Where the content starts against where the sheet does: the
+                // handle, and then whatever room the controls have made. An edge
+                // sheet's only: a floating one's top is not its offset until
+                // it has become an edge sheet at the top.
+                val roomWhileLanding = mutableListOf<Float>()
+                var handle = Float.NaN
+                scene.use {
+                    repeat(120) { _ ->
+                        it.frame()
+                        tops += top
+                        val s = sheet!!
+                        val below = top - s.offset
+                        if (presentation == SheetPresentation.Edge && s.isMoving && top > 0f) {
+                            if (handle.isNaN()) handle = below
+                            roomWhileLanding += below - handle
+                        }
+                    }
+                }
+                assertTrue(
+                    roomWhileLanding.all { kotlin.math.abs(it) < 1f },
+                    "$presentation, ${contentDp}dp: the room was made while the sheet was still landing: $roomWhileLanding",
+                )
+                // The landing's lowest point, from the frames that placed it: a
+                // floating sheet's first frame reads nothing yet.
+                val placed = tops.map { if (it > 0f) it else Float.MAX_VALUE }
+                val landed = placed.indexOf(placed.min())
+                val after = tops.drop(landed)
+                val back = after.zipWithNext().firstOrNull { (a, b) -> b < a - 0.5f }
+                assertTrue(
+                    back == null,
+                    "$presentation, ${contentDp}dp: the content went back up after the sheet landed, $back, in $tops",
+                )
+                assertTrue(after.last() > after.first(), "$presentation, ${contentDp}dp: no room was made: $tops")
+            }
+        }
+    }
+
     @Test
     fun besideGoesOutOfTheSideOfANarrowSheet() {
         val b = settle(
