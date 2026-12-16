@@ -2,6 +2,7 @@ package io.kontour.ui.components.selection
 
 import androidx.compose.foundation.shape.CornerBasedShape
 import io.kontour.ui.theme.drawDot
+import io.kontour.ui.theme.cornerPx
 import io.kontour.ui.theme.cornerRadius
 import io.kontour.ui.theme.clipProxy
 import androidx.compose.foundation.Canvas
@@ -72,6 +73,7 @@ import io.kontour.ui.interaction.rememberDetentTicker
 import io.kontour.ui.input.focusRing
 import io.kontour.ui.locale.bidiIsolated
 import io.kontour.ui.theme.Theme
+import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
@@ -780,7 +782,12 @@ private fun Track(
             )
         }
         val along = fraction.coerceIn(0f, 1f)
-        cursor(Offset((if (rtl) 1f - along else along) * size.width, size.height / 2f), look)
+        // At either end the marker sits in the middle of the strip's rounded
+        // end, ring round curve. Stopped only as far in as its own rings
+        // reach, it stood a little off the end's centre, its outer ring past
+        // the strip, and a reader saw two circles that didn't share a middle.
+        val end = stripShape.cornerPx(size, this)
+        cursor(Offset((if (rtl) 1f - along else along) * size.width, size.height / 2f), look, inset = end)
     }
 }
 
@@ -822,12 +829,14 @@ private const val TrackPageStep = 0.1f
  * colour is underneath.
  *
  * Clamped inside the box rather than centred on the value at the edges, so the
- * marker is never half drawn off the side of the control it belongs to.
+ * marker is never half drawn off the side of the control it belongs to: as far
+ * in as its rings reach, or [inset], the radius of a strip's rounded ends, so
+ * at an end it shares the end's centre.
  */
-private fun DrawScope.cursor(at: Offset, look: CursorLook) {
+private fun DrawScope.cursor(at: Offset, look: CursorLook, inset: Float = 0f) {
     val radius = CursorRadius.toPx()
     val stroke = look.stroke.toPx()
-    val edge = radius + stroke
+    val edge = max(radius + stroke, inset)
     val centre = Offset(
         at.x.coerceIn(edge, (size.width - edge).coerceAtLeast(edge)),
         at.y.coerceIn(edge, (size.height - edge).coerceAtLeast(edge)),

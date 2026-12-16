@@ -49,7 +49,8 @@ On `main`, and in the next release.
   screen has room (`beside()`), as map apps dock their controls on a tablet.
   `beside` also says where the group goes on a phone. A group with
   no placement rides off as before. Each move takes the same time however fast
-  the sheet got to the top, so a fling doesn't snap them there. The sheet makes
+  the sheet got to the top, so a fling doesn't snap them there, and waits for
+  the sheet to land, so the room they make doesn't move it while it settles. The sheet makes
   room for what comes into it, screen readers keep reading the controls first,
   and under reduced motion the moves are fades. See
   [Bottom sheet](components/bottom-sheet.md#floating-controls-at-full-height).
@@ -66,6 +67,13 @@ On `main`, and in the next release.
 - **`Strings.nextSegment` and `previousSegment`**, the scrubber's actions, at
   the end of `Strings`. A `Strings(…)` that names its arguments compiles as it
   is.
+
+### Fixed
+
+- **`ColourPicker`'s marker at either end of a strip** sits in the middle of
+  the strip's rounded end. It stopped as far in as its own rings reached, a
+  little short of the end's centre, so the ring and the end didn't share a
+  middle and the outer ring stood past the strip.
 
 ---
 
