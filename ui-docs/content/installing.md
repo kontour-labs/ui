@@ -199,7 +199,11 @@ and figures, both bundled; there is nothing to add unless you reskin, which
 - **iOS.** Nothing is required. List the app's languages in
   `CFBundleLocalizations` so the system offers them; see
   [localisation](localisation.md).
-- **The web.** Nothing is required. For text in a script the bundled fonts do
+- **The web.** Nothing is required. The bundled fonts are downloads there, so
+  on a first visit `KontourTheme` shows nothing of the app until they are in,
+  rather than drawing its text in the browser's fallback face and moving it
+  all when they land; a page that wants something on screen sooner puts it in
+  the HTML around the canvas. For text in a script the bundled fonts do
   not cover, Compose fetches Noto from Google Fonts on its own, which a strict
   content security policy or an offline app will want to know;
   [localisation](localisation.md) has the preload helper. Two things in the

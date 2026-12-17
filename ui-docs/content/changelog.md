@@ -69,6 +69,14 @@ On `main`, and in the next release.
 
 ### Fixed
 
+- **On the web, text is in its own face from the first frame.** With nothing
+  in the browser's cache, an app laid out and drew every word in the browser's
+  fallback face, then measured it all again when Outfit arrived: text changed
+  face and whole columns moved by a few pixels a couple of seconds after the
+  page appeared, and a click aimed at a button as it moved missed. The
+  outermost `KontourTheme` now holds its content until the bundled faces are
+  in, Outfit's five weights and JetBrains Mono's two, which is a frame or two
+  once they are cached. Nothing waits off the web, where they load at once.
 - **A mouse's click on a button in a sheet is a click, though the mouse
   moved.** The sheet's drag took a mouse at an eighth of a dp of travel, and a
   click made with the mouse still moving goes further than that, so the sheet

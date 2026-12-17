@@ -46,6 +46,8 @@ import io.kontour.ui.motion.catchRestedFlicks
 import io.kontour.ui.platform.platformLosesRestedFlicks
 import io.kontour.ui.platform.platformGuardsHomeIndicator
 import io.kontour.ui.platform.browserTakesUnclaimedTouchMoves
+import io.kontour.ui.platform.LocalBundledFontsReadyOverride
+import io.kontour.ui.platform.rememberBundledFontsReady
 import io.kontour.ui.interaction.keepsHeldTouches
 import io.kontour.ui.input.guardHomeIndicator
 import io.kontour.ui.platform.platformPrefersHighContrast
@@ -528,7 +530,12 @@ private fun ThemeContent(alreadyTracking: Boolean, content: @Composable () -> Un
                     .then(if (platformGuardsHomeIndicator) Modifier.guardHomeIndicator() else Modifier)
                     .then(if (browserTakesUnclaimedTouchMoves) Modifier.keepsHeldTouches() else Modifier)
             ) {
-                content()
+                // Not a word until the bundled fonts are in, so the first frame
+                // of text is in its own face and nothing moves when they land:
+                // see `rememberBundledFontsReady`. Only the web ever waits. Once,
+                // at the outermost theme: a nested one is inside this already.
+                val fontsReady = LocalBundledFontsReadyOverride.current?.value ?: rememberBundledFontsReady()
+                if (fontsReady) content()
             }
         }
     }
