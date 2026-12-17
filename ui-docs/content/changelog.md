@@ -69,6 +69,15 @@ On `main`, and in the next release.
 
 ### Fixed
 
+- **A mouse's click on a button in a sheet is a click, though the mouse
+  moved.** The sheet's drag took a mouse at an eighth of a dp of travel, and a
+  click made with the mouse still moving goes further than that, so the sheet
+  took it as a drag and the button saw a cancel. On the web every button, row
+  and back arrow in a sheet needed the mouse stopped dead, or a second click.
+  A press that something inside the sheet takes is now never the sheet's drag
+  for a mouse, and a trackpad's click, which a browser reports as a mouse's,
+  with it. A mouse still drags the sheet from its handle, its header's ground
+  and anything that takes no click. A finger is unchanged.
 - **A sheet whose content changes height while it animates no longer jumps.**
   A detent that is the content's height moves with it, and an animation
   followed a moved detent a frame late, so for that frame the content had

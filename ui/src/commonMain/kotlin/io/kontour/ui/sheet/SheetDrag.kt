@@ -118,6 +118,24 @@ internal fun Modifier.sheetDrag(
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
             state.caughtAcross = false
+            // **A mouse's click on something inside is that thing's**, however
+            // the mouse moves before it comes up. By this pass whatever takes a
+            // click under the pointer (a button, a row, a back arrow) has
+            // consumed the down, and the sheet never takes that press as a drag:
+            // on a settled sheet it is left alone, and on a moving one it is
+            // still caught, held where it is so the button stays under the
+            // pointer, but never taken. A mouse's slop is an eighth of a dp,
+            // Compose's own figure for its draggables, and a click made with the
+            // mouse still on its way goes further than that between down and up,
+            // so the sheet took it as a drag and the button saw a cancel. On the
+            // web every control in a sheet needed the mouse stopped dead, or a
+            // second click: *"if you dont wait long enough to stop moving it
+            // doesnt register a click"*, from Anyways' web on 2026-12-17, for
+            // 0.5.14. A mouse still drags the sheet from its handle, its header's
+            // ground and anywhere that takes no click, as a browser's page drags
+            // nothing a click lands on. A finger is unchanged, and still pulls
+            // the sheet from over a button.
+            val clicked = down.type == PointerType.Mouse && down.isConsumed
             val slop = viewConfiguration.touchSlop * if (down.type == PointerType.Mouse) MouseSlopRatio else SheetDragSlop
             // How far the pointer has gone, up or down, since it went down: the
             // throw is read from all of it, the slop included, as Compose's own
@@ -175,9 +193,10 @@ internal fun Modifier.sheetDrag(
             val leftToLand = state.landsUnderContent() && down.position.y >= state.grabBand
             state.leftToLand = leftToLand
             val caught = state.isMoving && !leftToLand
+            if (clicked && !caught) return@awaitEachGesture
             val aimed = if (caught) anchored.targetValue else null
             val pass = if (caught) PointerEventPass.Initial else PointerEventPass.Main
-            val catchSlop = viewConfiguration.touchSlop * if (down.type == PointerType.Mouse) MouseSlopRatio else CatchSlop
+            val catchSlop = if (clicked) Float.POSITIVE_INFINITY else viewConfiguration.touchSlop * if (down.type == PointerType.Mouse) MouseSlopRatio else CatchSlop
             var taken = !caught
             var letGo = false
             var held = Offset.Zero
