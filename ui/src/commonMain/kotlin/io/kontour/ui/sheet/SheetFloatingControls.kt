@@ -1,24 +1,23 @@
 package io.kontour.ui.sheet
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -40,10 +39,12 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.kontour.ui.theme.Theme
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
-import kotlinx.coroutines.launch
+import kotlin.math.sign
 
 /**
  * Where one of a [BottomSheet]'s `floatingControls` goes once the sheet is so
@@ -54,13 +55,11 @@ import kotlinx.coroutines.launch
  * isn't given one [RidesOff], which is what every floating control did before
  * 0.5.14.
  *
- * **When it moves is where the sheet is; how long is a time.** The move starts
- * as the row starts to leave the top of the safe area, and goes back once the
- * row is clear of it again by a little more, so a sheet whose highest detent
- * stops short of the top keeps its controls where they always were, and one
- * resting right there doesn't flicker. Once started it takes the theme's
- * `slow`, however fast the sheet got there: a fling crosses the row's own
- * height in a frame or two, and a move that followed the sheet would snap.
+ * **It moves with the sheet.** The move is the last stretch of the sheet's way
+ * to the first detent at which the row can't fit above it, the row's height
+ * and a gap: with the finger in a drag, on the sheet's own curve in a fling
+ * or a settle, and not at all while it is still. A sheet whose highest detent
+ * stops short of the top keeps its controls where they always were.
  *
  * ```kotlin
  * BottomSheet(
@@ -127,18 +126,25 @@ class FloatingControlPlacement private constructor(
 
         /**
          * Goes out of the sheet's side once the row reaches the top, and stands
-         * down the outside of the sheet's edge from the top of the window:
-         * the controls one after another, the one nearest that side first and
-         * at the top. On the side with more room, which is the page's side of
-         * a sheet aligned to the window's start or end.
+         * down the outside of the sheet's edge from the top of the window. On
+         * the side with more room, which is the page's side of a sheet aligned
+         * to the window's start or end.
+         *
+         * **They go as a belt**: along the row's line, round the corner and
+         * down the edge, the one nearest the side first, so it ends at the
+         * foot of the stack and the one furthest from it at the top, and no
+         * two ever overlap. A `Row` given this goes as one control; to stand
+         * a group's buttons one under another, give each its own, in a
+         * [ControlGroup].
          *
          * Only where there is room beside the sheet for the widest of them and
          * a margin either side, which is a sheet narrower than its window:
          * a tablet, a desktop, a phone on its side. Where there isn't, it goes
          * to [otherwise], so one choice covers a phone and a tablet.
          *
-         * Timed rather than under the finger: it travels further than the drag
-         * that sets it off. Under reduced motion it fades out of the row and
+         * It moves with the sheet over the same stretch as [Top], every
+         * control starting at once and the last landing when a `Top` control
+         * beside it does. Under reduced motion it fades out of the row and
          * into its place instead.
          *
          * @param otherwise Where it goes when there is no room beside the
@@ -167,7 +173,9 @@ interface FloatingControlsScope : RowScope {
      * top of the window. See [FloatingControlPlacement].
      *
      * On one of the row's children: a group of buttons that go together is a
-     * `Row` given this, and its buttons move as one. A control given none
+     * `Row` given this, and its buttons move as one. Or on the buttons of a
+     * [ControlGroup], which move as one too except beside the sheet, where
+     * they stand one under another. A control given none
      * [rides off][FloatingControlPlacement.RidesOff].
      *
      * **It stays the same control wherever it goes.** It is moved, not drawn
@@ -182,10 +190,47 @@ interface FloatingControlsScope : RowScope {
 
 internal class FloatingControlsScopeImpl(
     private val row: RowScope,
-    private val room: FloatingControlsRoom,
+    internal val room: FloatingControlsRoom,
 ) : FloatingControlsScope, RowScope by row {
     override fun Modifier.atFullHeight(placement: FloatingControlPlacement): Modifier =
         this.then(FullHeightElement(placement, room))
+}
+
+/**
+ * Controls side by side in the floating row, each of which can be given a
+ * place of its own with [atFullHeight][FloatingControlsScope.atFullHeight]: a
+ * `Row` whose children can say where they go.
+ *
+ * A `Row` given a placement moves as one, and beside the sheet it stands as
+ * one, across. Give its buttons their placements instead, in a group, and
+ * beside the sheet they stand down its edge one under another, while at the
+ * top or the foot they go together just as the `Row` would have:
+ *
+ * ```kotlin
+ * ControlGroup {
+ *     LayersButton(Modifier.atFullHeight(FloatingControlPlacement.beside()))
+ *     RecentreButton(Modifier.atFullHeight(FloatingControlPlacement.beside()))
+ * }
+ * ```
+ *
+ * A plain `Row` can't do this, as its children are given a `RowScope` and not
+ * the controls' own.
+ *
+ * @param horizontalArrangement Between the controls, a small gap by default.
+ * @param verticalAlignment Where a short control sits against a tall one.
+ */
+@Composable
+fun FloatingControlsScope.ControlGroup(
+    modifier: Modifier = Modifier,
+    horizontalArrangement: Arrangement.Horizontal = Arrangement.spacedBy(Theme.spacing.xs),
+    verticalAlignment: Alignment.Vertical = Alignment.Top,
+    content: @Composable FloatingControlsScope.() -> Unit,
+) {
+    val room = (this as FloatingControlsScopeImpl).room
+    Row(modifier = modifier, horizontalArrangement = horizontalArrangement, verticalAlignment = verticalAlignment) {
+        val scope = remember(this, room) { FloatingControlsScopeImpl(this, room) }
+        scope.content()
+    }
 }
 
 /**
@@ -195,6 +240,8 @@ internal class FloatingControlsScopeImpl(
 @Stable
 internal class FloatingControlsGeometry(
     val sheetTop: Density.() -> Int,
+    /** Where the sheet's top would be at another offset. */
+    val sheetTopAt: Density.(Int) -> Int,
     val safeTop: Density.() -> Int,
     /** How far a floating sheet's foot stands off the window's. */
     val lift: Density.() -> Int,
@@ -230,8 +277,6 @@ internal class FloatingControlsRoom(private val state: SheetState, private val g
     /** The drag handle's band, for where [FloatingControlPlacement.Top] goes. */
     var pins: SheetPins? = null
 
-    /** How far the controls beside the sheet have gone there: 0 in the row, 1 down the side. */
-    val dock = Animatable(0f)
     var reduceMotion = false
 
     /** Each control's height, by where it goes, for the room the sheet makes. */
@@ -241,41 +286,173 @@ internal class FloatingControlsRoom(private val state: SheetState, private val g
     /** Each control going beside the sheet: its place across the row, and its size. */
     val sides = mutableStateMapOf<Any, Side>()
 
-    data class Side(val x: Float, val width: Int, val height: Int)
+    data class Side(val x: Float, val y: Float, val width: Int, val height: Int)
+
+    /** Where one control going beside ends up, and when on the way it lands. */
+    class BeltPlan(val toX: Float, val columnY: Float, val end: Float)
+
+    private var beltKey: Any? = null
+    private var beltPlans: Map<Any, BeltPlan> = emptyMap()
+
+    /**
+     * The controls going beside, as a belt: out of the side along the row's
+     * line, round the corner and down the sheet's edge, each after the one in
+     * front, so the one nearest the side goes first and ends at the foot of
+     * the stack, and no two ever overlap.
+     *
+     * They all start together, as a belt does, and each lands a little after
+     * the one in front of it. Square buttons a gap apart can't round a square
+     * corner at one speed without the one behind clipping the one turning in
+     * front, which needs a button's height of room to go down into: so the
+     * one in front goes a little faster, by the least that clears it, found
+     * by trying the move a frame at a time. Worked out once for where
+     * everything is, not every frame.
+     *
+     * Until late in 0.5.14 they went across together and then down together,
+     * piling up in the column's corner on the way, and before that one after
+     * another the wrong way round, crossing.
+     */
+    fun belt(density: Density): Map<Any, BeltPlan> {
+        val g = geometry ?: return emptyMap()
+        val safe = g.safeTop(density).toFloat()
+        val toRight = besideToRight()
+        val all = sides.toMap()
+        val key = listOf(all, safe, sheetLeft, sheetRight, rowLeft, toRight, density.density)
+        if (key == beltKey) return beltPlans
+        val margin = with(density) { SideMargin.toPx() }
+        val stack = with(density) { SideStack.toPx() }
+        val hold = safe + with(density) { BesideHoldGap.toPx() }
+        // In front: the one nearest the side.
+        val order = all.entries
+            .sortedBy { (_, side) -> if (toRight) -(side.x + side.width) else side.x }
+        val n = order.size
+        val toX = FloatArray(n)
+        val columnY = FloatArray(n)
+        val fromX = FloatArray(n)
+        val fromY = FloatArray(n)
+        val top = order.minOfOrNull { it.value.y } ?: 0f
+        // Down the column from the top: the last on the belt first.
+        var y = safe + margin
+        for (i in n - 1 downTo 0) {
+            val side = order[i].value
+            columnY[i] = y
+            y += side.height + stack
+        }
+        for (i in 0 until n) {
+            val side = order[i].value
+            toX[i] = if (toRight) sheetRight + margin else sheetLeft - margin - side.width
+            fromX[i] = rowLeft + side.x
+            fromY[i] = hold + (side.y - top)
+        }
+        fun ends(spread: Float) = FloatArray(n) { i -> 1f - (n - 1 - i) * spread }
+        fun clear(end: FloatArray): Boolean {
+            for (frame in 1..BeltFrames) {
+                val t = frame.toFloat() / BeltFrames
+                val xs = FloatArray(n)
+                val ys = FloatArray(n)
+                for (i in 0 until n) {
+                    val (dx, dy) = alongTheBelt(toX[i] - fromX[i], columnY[i] - fromY[i], end[i], t)
+                    xs[i] = fromX[i] + dx
+                    ys[i] = fromY[i] + dy
+                }
+                for (i in 0 until n) for (j in i + 1 until n) {
+                    val a = order[i].value
+                    val b = order[j].value
+                    val apart = xs[i] + a.width <= xs[j] + 0.5f || xs[j] + b.width <= xs[i] + 0.5f ||
+                        ys[i] + a.height <= ys[j] + 0.5f || ys[j] + b.height <= ys[i] + 0.5f
+                    if (!apart) return false
+                }
+            }
+            return true
+        }
+        var end = ends(0f)
+        if (n > 1) {
+            var spread = 0f
+            while (!clear(end)) {
+                spread += BeltSpreadStep
+                val next = ends(spread)
+                if (next[0] < BeltFastest) break
+                end = next
+            }
+        }
+        beltPlans = order.indices.associate { i -> order[i].key to BeltPlan(toX[i], columnY[i], end[i]) }
+        beltKey = key
+        return beltPlans
+    }
 
     fun gapPx(density: Density): Int = with(density) { gap.roundToPx() }
 
+    /** The row's height and the gap under it: the last stretch of the sheet's way up, over which the controls go in. */
+    fun span(density: Density): Int = rowHeight + gapPx(density)
+
+    /**
+     * The lowest detent the sheet rests at with the row unable to fit above
+     * it, or null when it fits at every one: where the controls are all the
+     * way in. Read off where the detents are without the controls' room, so
+     * the room can't decide it, and a sheet that stops short of the top by
+     * the row's height never moves its controls.
+     */
+    private fun entry(density: Density): SheetDetent? {
+        val g = geometry ?: return null
+        if (rowHeight <= 0) return null
+        val offset = state.anchoredState.offset
+        if (offset.isNaN()) return null
+        // From the offset's space into the container's: a floating sheet's lift and the rest.
+        val shift = g.sheetTop(density) - offset
+        val limit = g.safeTop(density) + span(density) - shift
+        return state.restingWithoutRoom.entries
+            .filter { (_, at) -> at < limit }
+            .maxByOrNull { (_, at) -> at }
+            ?.key
+    }
+
     /**
      * How far the controls going into the sheet, to its top or its foot, have
-     * gone: 0 riding the row, 1 in their places. Timed, not read off where the
-     * sheet is. Until 0.5.14's first build it followed the sheet across the
-     * row's own height, which a fling crosses in a frame or two, so the
-     * controls snapped from the top to the foot, and the room they make grew
-     * while the sheet was still rising, which shook it.
+     * gone: 0 riding the row, 1 in their places. Read off where the sheet is,
+     * over the last [span] of its way to [entry], so they move with it: with
+     * the finger in a drag, with the sheet's own curve in a fling or a
+     * settle, and not at all while it is still.
      *
-     * It goes while the sheet lands, not after. Held until the sheet had
-     * stopped, for a build of 0.5.14, the control reached the top and sat on
-     * the sheet's header through the whole tail of the landing, and then the
-     * content was shoved down at once. What had looked like a bounce was the
-     * sheet placed a frame late as the room changed; the sheet's placement
-     * reads this now, so it is placed again in the frame the room changes.
+     * Timed for most of 0.5.14, on a fling's account: a fling crosses the
+     * row's height in a frame or two. It does, on the sheet's own curve, and
+     * the controls going with it are part of that move. The timer was the
+     * mistake: started when the row reached the top of the window, it went
+     * on after the sheet had stopped, and every attempt to fit it to a
+     * finger (holding it back, moving the sheet with it) made something else
+     * jump. Derived, so the content measures again only while it changes.
      */
-    val arrive = Animatable(0f)
+    val progress by derivedStateOf {
+        val density = this.density
+        val entry = entry(density) ?: return@derivedStateOf 0f
+        val at = state.anchoredState.anchors.positionOf(entry)
+        val offset = state.anchoredState.offset
+        if (at.isNaN() || offset.isNaN()) return@derivedStateOf 0f
+        (1f - (offset - at) / span(density)).coerceIn(0f, 1f)
+    }
+
+    /** Where the sheet's top will be at [entry], in the container: where the controls going in are heading. */
+    fun entryTop(density: Density): Int? {
+        val g = geometry ?: return null
+        val entry = entry(density) ?: return null
+        val at = state.anchoredState.anchors.positionOf(entry)
+        if (at.isNaN()) return null
+        return g.sheetTopAt(density, at.roundToInt())
+    }
+
+    /** The room [FloatingControlPlacement.Top] takes at its tallest detent: the tallest of them and the gap. */
+    fun fullTopRoom(density: Density): Int {
+        val tallest = tops.values.maxOrNull() ?: return 0
+        return if (tallest <= 0) 0 else tallest + gapPx(density)
+    }
 
     /**
-     * The row went past the top of the window under a finger, and its room is
-     * waiting for the finger: a [FloatingControlPlacement.Top] control rides
-     * on up out of sight with the sheet's edge instead of stopping at the top,
-     * where it sat on the sheet's header, and when the room comes it comes
-     * down into it from there. See `FollowFullHeight`.
+     * What the sheet's detents count for the room at the top: all of it, for
+     * a sheet the controls go into at any of its detents, whatever it is now. So a sheet sized to
+     * its content rests where the full room fits, and its detents don't move
+     * as the room grows on the way there: moved detents rebuilt every frame
+     * restart the sheet's own animation, which is what stood it still.
      */
-    var rodeOff by mutableStateOf(false)
-
-    /** [arrive], as the room the sheet makes follows it: all at once, halfway, under reduced motion. */
-    private fun share(): Float {
-        val q = arrive.value
-        return if (reduceMotion) (if (q >= 0.5f) 1f else 0f) else q
-    }
+    fun reservedTopRoom(density: Density): Int = if (entry(density) != null) fullTopRoom(density) else 0
 
     /** The row's top in the container, riding the sheet's top edge. */
     fun rowTop(density: Density): Int {
@@ -284,17 +461,13 @@ internal class FloatingControlsRoom(private val state: SheetState, private val g
     }
 
     /** What [FloatingControlPlacement.Top] takes off the top of the sheet's content, now. */
-    fun topRoom(density: Density): Int {
-        val tallest = tops.values.maxOrNull() ?: return 0
-        if (tallest <= 0) return 0
-        return ((tallest + gapPx(density)) * share()).roundToInt()
-    }
+    fun topRoom(density: Density): Int = (fullTopRoom(density) * progress).roundToInt()
 
     /** What [FloatingControlPlacement.Bottom] takes off the bottom of the sheet's content, now. */
     fun bottomRoom(density: Density): Int {
         val tallest = bottoms.values.maxOrNull() ?: return 0
         if (tallest <= 0) return 0
-        return ((tallest + gapPx(density)) * share()).roundToInt()
+        return ((tallest + gapPx(density)) * progress).roundToInt()
     }
 
     /** Whether the widest of the controls going beside fits there, and on which side. */
@@ -323,69 +496,31 @@ internal class FloatingControlsRoom(private val state: SheetState, private val g
 /** Between the sheet's side and a control standing beside it, and between it and the window's top. */
 internal val SideMargin = 16.dp
 
+/** Above a `beside` control held as the row leaves the top, before it goes to the side. */
+internal val BesideHoldGap = 4.dp
+
 /** Between two controls stacked beside the sheet. */
 internal val SideStack = 8.dp
 
-/** How long the controls take to go beside the sheet, all of them, one after another. */
-internal const val BesideMillis = 520
+/** How finely [FloatingControlsRoom.belt] tries the move for a clash, and how much faster it lets the one in front go each time. */
+private const val BeltFrames = 64
+private const val BeltSpreadStep = 0.02f
 
-/** The share of that each control takes; the rest is how far behind the one before it each starts. */
-private const val BesideShare = 0.55f
+/** The soonest the one in front may land: it doesn't dart off faster than this, whatever the one behind does. */
+private const val BeltFastest = 0.4f
 
 /**
- * Whether the controls that move are in their places, run while they are:
- * there once the row starts to leave the top, and back once it has a little
- * more than its own height under the top again, so a sheet resting right there
- * doesn't flicker between the two.
- *
- * Both moves are timed rather than following the sheet. `beside` travels
- * further than the drag that sets it off; `Top` and `Bottom` would otherwise
- * happen within the row's own height of the sheet's travel, which a fling
- * crosses in a frame or two.
+ * Where a control is along its belt at [t]: [across] along the row's line and
+ * then [down] the column, at one speed round the corner, landing at [end].
  */
-@Composable
-internal fun FollowFullHeight(
-    room: FloatingControlsRoom,
-    reduceMotion: Boolean,
-    density: Density,
-    arriveMillis: Int,
-    arriveEasing: Easing,
-    held: () -> Boolean = { false },
-) {
-    room.reduceMotion = reduceMotion
-    val heldNow by rememberUpdatedState(held)
-    LaunchedEffect(room, density, arriveMillis, arriveEasing) {
-        var there = false
-        val back = with(density) { SideStack.toPx() }
-        snapshotFlow {
-            val g = room.geometry
-            val above = if (g == null || room.rowHeight <= 0) null else room.rowTop(density) - g.safeTop(density)
-            above to heldNow()
-        }.collect { (above, held) ->
-            if (!there && above != null) {
-                if (above < 0 && held) room.rodeOff = true
-                if (above >= 0) room.rodeOff = false
-            }
-            val want = when {
-                above == null -> false
-                // Not under a finger that has the sheet short of its top: the
-                // room comes as the sheet is let go and settles, or when the
-                // finger takes it all the way.
-                !there && above < 0 -> !held
-                there && above > back -> false
-                else -> there
-            }
-            if (want != there) {
-                there = want
-                val to = if (want) 1f else 0f
-                // Their own coroutines, so the flow goes on listening while
-                // they run: a sheet let down again mid-move turns them round.
-                launch { room.dock.animateTo(to, tween(BesideMillis)) }
-                launch { room.arrive.animateTo(to, tween(arriveMillis, easing = arriveEasing)) }
-            }
-        }
-    }
+internal fun alongTheBelt(across: Float, down: Float, end: Float, t: Float): Pair<Float, Float> {
+    val h = abs(across)
+    val length = h + abs(down)
+    if (length <= 0f) return 0f to 0f
+    val u = length * FastOutSlowInEasing.transform((t / end).coerceIn(0f, 1f))
+    return if (u <= h) sign(across) * u to 0f else across to sign(down) * (u - h)
 }
+
 
 private data class FullHeightElement(
     val placement: FloatingControlPlacement,
@@ -483,7 +618,8 @@ private class FullHeightNode(
         room.bottoms.report(kind == FloatingControlPlacement.Kind.Bottom)
         if (kind == FloatingControlPlacement.Kind.Beside) {
             val x = inRow.takeIf { it.isSpecified() }?.x ?: 0f
-            val side = FloatingControlsRoom.Side(x, placeable.width, placeable.height)
+            val rowY = inRow.takeIf { it.isSpecified() }?.y ?: 0f
+            val side = FloatingControlsRoom.Side(x, rowY, placeable.width, placeable.height)
             if (room.sides[key] != side) room.sides[key] = side
         } else if (key in room.sides) {
             room.sides.remove(key)
@@ -497,7 +633,7 @@ private class FullHeightNode(
             ghostAlpha = 1f
             val at = inRow
             if (at.isSpecified() && kind != FloatingControlPlacement.Kind.RidesOff) {
-                val q = room.arrive.value
+                val q = room.progress
                 val fade = room.reduceMotion
                 val rowTop = room.rowTop(this@measure)
                 // Where it is now, riding, in the container.
@@ -509,10 +645,17 @@ private class FullHeightNode(
                         // handle and the status bar.
                         val g = room.geometry
                         if (g != null) {
-                            val top = g.sheetTop(this@measure)
+                            // Where it goes is where it will be once the sheet
+                            // has reached the first stop it goes in at, not
+                            // under the sheet's top as it is: following that,
+                            // it went below its place while the sheet was on
+                            // its way up, and came back up with it. Past that
+                            // stop, where the sheet goes on up, with the sheet.
+                            val now = g.sheetTop(this@measure)
+                            val top = room.entryTop(this@measure)?.let { min(it, now) } ?: now
                             val safe = g.safeTop(this@measure)
                             val inside = top + this@measure.sheetTopShift(safe, top) + (room.pins?.handleHeight ?: 0)
-                            val stopped = if (room.rodeOff) y else max(y, safe.toFloat())
+                            val stopped = max(y, safe.toFloat())
                             val to = when {
                                 q <= 0f -> stopped
                                 // Under reduced motion it fades out where it
@@ -575,43 +718,41 @@ private class FullHeightNode(
     }
 
     /**
-     * Out of the side, then down to its place in the stack: x, y and alpha
-     * from where it rides. Staggered as Anyways' web app had it, the nearest
-     * the side first.
+     * Out of the side, then down to its place in the stack, on the belt
+     * [FloatingControlsRoom.belt] works out: x, y and alpha from where it rides.
      */
     private fun beside(density: Density, at: Offset, y: Float): FloatArray? {
-        val progress = room.dock.value
-        if (progress <= 0f) return null
-        val key: Any = this@FullHeightNode
-        val toRight = room.besideToRight()
-        val order = room.sides.entries
-            .sortedBy { (_, side) -> if (toRight) -(side.x + side.width) else side.x }
-            .map { it.key }
-        val k = order.indexOf(key)
-        if (k < 0) return null
-        val margin = with(density) { SideMargin.toPx() }
-        val stack = with(density) { SideStack.toPx() }
         val g = room.geometry ?: return null
-        var columnY = g.safeTop(density) + margin
-        for (i in 0 until k) columnY += (room.sides[order[i]]?.height ?: 0) + stack
-        val n = order.size
-        val share = if (n > 1) BesideShare else 1f
-        val step = if (n > 1) (1f - share) / (n - 1) else 0f
-        // Leaving last in, first out: the stagger runs from the far end on the way back.
-        val local = ((progress - k * step) / share).coerceIn(0f, 1f)
+        // Held at the top of the safe area as the row leaves it, as `Top` is,
+        // and the move starts from there. Riding the sheet's edge until the
+        // move began, a sheet moved quickly to the top took the control
+        // off the screen with it, and it came back in from above.
+        val safe = g.safeTop(density).toFloat()
+        // A few dp short of it, so it never touches the window's edge as it
+        // turns: held at the edge itself, it read as stopped by it.
+        val from = max(y, safe + with(density) { BesideHoldGap.toPx() })
+        val held = from - y
+        // With the sheet, as `Top` and `Bottom` are, over the same stretch.
+        // Timed until late in 0.5.14, for going further than the drag that
+        // sets it off: beside a `Top` control, which went with the sheet and
+        // had landed before this one had got going.
+        val progress = room.progress
+        if (progress <= 0f) return if (held > 0f) floatArrayOf(0f, held, 1f) else null
+        val plan = room.belt(density)[this@FullHeightNode] ?: return null
+        val local = progress.coerceIn(0f, 1f)
         val fromX = room.rowLeft + at.x
-        val toX = if (toRight) room.sheetRight + margin else room.sheetLeft - margin - width
         if (room.reduceMotion) {
             // A fade out of the row and into the stack, in place of the move.
             return if (local < 0.5f) {
-                floatArrayOf(0f, 0f, 1f - local * 2f)
+                floatArrayOf(0f, held, 1f - local * 2f)
             } else {
-                floatArrayOf(toX - fromX, columnY - y, local * 2f - 1f)
+                floatArrayOf(plan.toX - fromX, plan.columnY - y, local * 2f - 1f)
             }
         }
-        val across = FastOutSlowInEasing.transform((local / 0.6f).coerceIn(0f, 1f))
-        val down = FastOutSlowInEasing.transform(((local - 0.4f) / 0.6f).coerceIn(0f, 1f))
-        return floatArrayOf((toX - fromX) * across, (columnY - y) * down, 1f)
+        val across = plan.toX - fromX
+        val down = plan.columnY - from
+        val (dx, dy) = alongTheBelt(across, down, plan.end, local)
+        return floatArrayOf(dx, held + dy, 1f)
     }
 
     override fun ContentDrawScope.draw() {

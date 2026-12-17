@@ -46,6 +46,7 @@ import io.kontour.ui.interaction.FeedbackIntent
 import io.kontour.ui.interaction.rememberDragTexture
 import io.kontour.ui.interaction.rememberEndStopLatch
 import io.kontour.ui.a11y.minimumTouchTarget
+import io.kontour.ui.input.Cursor
 import io.kontour.ui.input.focusRing
 import io.kontour.ui.input.pointerCursor
 import io.kontour.ui.interaction.rememberRubberBand
@@ -928,7 +929,9 @@ fun RangeSlider(
                     // vertical component of every change through to whatever is
                     // scrolling above it, so a finger that wanders off the track
                     // hands the gesture away mid-drag. See `horizontalDragOwning`.
-                    .pointerCursor(enabled = enabled)
+                    // An open hand over it and a closed one while held, as the
+                    // slider's.
+                    .pointerCursor(if (dragged || pressed) Cursor.Grabbing else Cursor.Grab, enabled = enabled)
                     // One drag per finger, so a finger on each thumb moves
                     // both. See `horizontalDragsOwning`.
                     .horizontalDragsOwning(

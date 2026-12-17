@@ -86,6 +86,7 @@ import io.kontour.ui.overlay.OverlayAlignment
 import io.kontour.ui.overlay.OverlayHost
 import io.kontour.ui.sheet.BottomSheet
 import io.kontour.ui.sheet.BottomSheetDefaults
+import io.kontour.ui.sheet.ControlGroup
 import io.kontour.ui.sheet.DragHandle
 import io.kontour.ui.sheet.ModalBottomSheet
 import io.kontour.ui.sheet.ModalSideSheet
@@ -246,9 +247,10 @@ private val sheetControlsAlignment =
  * Where the floating controls go once the sheet is at full height and the row
  * would ride off the top: `atFullHeight`, for 0.5.14. `Split` is the whiteboard
  * it was asked for with, the stop's status into the top of the sheet and the
- * buttons to its foot; `Top` and `Bottom` send both groups to one place;
- * `Beside` stands them down the sheet's side where the window is wide enough,
- * and sends them to the foot where it isn't.
+ * buttons to its foot; `Split, beside` sends the buttons down the sheet's side
+ * instead, and to the foot where there's no room; `Top` and `Bottom` send both
+ * groups to one place; `Beside` stands them down the sheet's side where the
+ * window is wide enough, and sends them to the foot where it isn't.
  */
 private val sheetControlsAtFull =
     Knob.Choice("At full height", ControlsAtFull.entries.toList(), ControlsAtFull.RidesOff) { it.label }
@@ -256,10 +258,18 @@ private val sheetControlsAtFull =
 private enum class ControlsAtFull(val label: String) {
     RidesOff("Rides off"),
     Split("Split"),
+    SplitBeside("Split, beside"),
     Top("Top"),
     Bottom("Bottom"),
     Beside("Beside"),
 }
+
+/**
+ * The buttons standing beside the sheet one under another, rather than as one
+ * row: each given its own placement in a `ControlGroup`, for 0.5.14. Does
+ * nothing until they go beside.
+ */
+private val sheetControlsStack = Knob.Flag("Buttons stack beside")
 
 /**
  * A search field pinned to the sheet, over a list of stops — and collapsed,
@@ -302,9 +312,27 @@ private val sheetScrollsInPlace = Knob.Flag("List scrolls in place")
  */
 private val sheetHero = Knob.Flag("Hero under the handle")
 
+@Composable
+private fun DemoScope.LayersButton(modifier: Modifier = Modifier) = IconButton(
+    icon = Tabler.Outline.Stack2,
+    contentDescription = "Layers",
+    onClick = { echo("Layers") },
+    modifier = modifier,
+    variant = ButtonVariant.Secondary,
+)
+
+@Composable
+private fun DemoScope.RecentreButton(modifier: Modifier = Modifier) = IconButton(
+    icon = Tabler.Outline.CurrentLocation,
+    contentDescription = "Recentre",
+    onClick = { echo("Recentre") },
+    modifier = modifier,
+    variant = ButtonVariant.Secondary,
+)
+
 internal val BottomSheetDemo = ComponentDemo(
     slug = "bottom-sheet",
-    knobs = listOf(sheetPresentation, sheetEdgeMorph, sheetAlignment, sheetControlsAlignment, sheetControlsAtFull, sheetSearchBar, sheetNoFade, sheetScrollsInPlace, sheetHero),
+    knobs = listOf(sheetPresentation, sheetEdgeMorph, sheetAlignment, sheetControlsAlignment, sheetControlsAtFull, sheetControlsStack, sheetSearchBar, sheetNoFade, sheetScrollsInPlace, sheetHero),
 ) {
     val presentation = this[sheetPresentation]
     val hero = this[sheetHero]
@@ -348,7 +376,7 @@ internal val BottomSheetDemo = ComponentDemo(
                         // the foot; the others send both to one place, to see
                         // each placement on its own.
                         val status = when (atFull) {
-                            ControlsAtFull.Split, ControlsAtFull.Top -> FloatingControlPlacement.Top
+                            ControlsAtFull.Split, ControlsAtFull.SplitBeside, ControlsAtFull.Top -> FloatingControlPlacement.Top
                             ControlsAtFull.Bottom -> FloatingControlPlacement.Bottom
                             else -> FloatingControlPlacement.beside()
                         }
@@ -365,22 +393,21 @@ internal val BottomSheetDemo = ComponentDemo(
                             size = ButtonSize.Small,
                         ) { +"Live · 2 min" }
                         Spacer(Modifier.weight(1f))
-                        Row(
-                            modifier = Modifier.atFullHeight(buttons),
-                            horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
-                        ) {
-                            IconButton(
-                                icon = Tabler.Outline.Stack2,
-                                contentDescription = "Layers",
-                                onClick = { echo("Layers") },
-                                variant = ButtonVariant.Secondary,
-                            )
-                            IconButton(
-                                icon = Tabler.Outline.CurrentLocation,
-                                contentDescription = "Recentre",
-                                onClick = { echo("Recentre") },
-                                variant = ButtonVariant.Secondary,
-                            )
+                        if (this@ComponentDemo[sheetControlsStack]) {
+                            // Each button with its own placement: together at
+                            // the top or the foot, one under another beside.
+                            ControlGroup {
+                                LayersButton(Modifier.atFullHeight(buttons))
+                                RecentreButton(Modifier.atFullHeight(buttons))
+                            }
+                        } else {
+                            Row(
+                                modifier = Modifier.atFullHeight(buttons),
+                                horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
+                            ) {
+                                LayersButton()
+                                RecentreButton()
+                            }
                         }
                     }
                 }

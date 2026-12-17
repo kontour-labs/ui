@@ -25,6 +25,7 @@ import io.kontour.ui.components.list.ListItem
 import io.kontour.ui.overlay.OverlayAlignment
 import io.kontour.ui.overlay.OverlayHost
 import io.kontour.ui.sheet.BottomSheet
+import io.kontour.ui.sheet.ControlGroup
 import io.kontour.ui.sheet.FloatingControlPlacement
 import io.kontour.ui.sheet.SheetDetent
 import io.kontour.ui.sheet.SheetHeader
@@ -56,6 +57,8 @@ class SheetControlsAtFullTest {
     private class Bounds {
         var status = Rect.Zero
         var buttons = Rect.Zero
+        var first = Rect.Zero
+        var second = Rect.Zero
         var header = Rect.Zero
         val taps = mutableListOf<String>()
     }
@@ -110,24 +113,43 @@ class SheetControlsAtFullTest {
         bounds: Bounds,
         presentation: SheetPresentation,
         alignment: OverlayAlignment,
+        windowInsets: WindowInsets = WindowInsets(top = StatusDp.dp, bottom = GestureDp.dp),
+        group: Boolean = false,
     ) {
         BottomSheet(
             state = state,
             presentation = presentation,
             alignment = alignment,
-            windowInsets = WindowInsets(top = StatusDp.dp, bottom = GestureDp.dp),
+            windowInsets = windowInsets,
             floatingControls = {
                 Box(
                     Modifier.size(96.dp, 40.dp).atFullHeight(status).into { bounds.status = it }
                         .clickable { bounds.taps += "status" }.probeColour()
                 )
                 Spacer(Modifier.weight(1f))
-                Row(
-                    Modifier.atFullHeight(buttons).into { bounds.buttons = it },
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Box(Modifier.size(40.dp).clickable { bounds.taps += "first" }.probeColour())
-                    Box(Modifier.size(40.dp).clickable { bounds.taps += "second" }.probeColour())
+                if (group) {
+                    // Each button with its own placement.
+                    ControlGroup(
+                        Modifier.into { bounds.buttons = it },
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Box(
+                            Modifier.size(40.dp).atFullHeight(buttons).into { bounds.first = it }
+                                .clickable { bounds.taps += "first" }.probeColour()
+                        )
+                        Box(
+                            Modifier.size(40.dp).atFullHeight(buttons).into { bounds.second = it }
+                                .clickable { bounds.taps += "second" }.probeColour()
+                        )
+                    }
+                } else {
+                    Row(
+                        Modifier.atFullHeight(buttons).into { bounds.buttons = it },
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Box(Modifier.size(40.dp).into { bounds.first = it }.clickable { bounds.taps += "first" }.probeColour())
+                        Box(Modifier.size(40.dp).into { bounds.second = it }.clickable { bounds.taps += "second" }.probeColour())
+                    }
                 }
             },
         ) { padding ->
@@ -201,50 +223,84 @@ class SheetControlsAtFullTest {
     }
 
     /**
-     * The move is timed, not read off the sheet: a sheet that reaches the top
-     * at once, as a fling nearly does, still has its buttons travel up from
-     * the foot over many frames, where they used to jump there in one. And the
-     * room the sheet makes only ever grows on the way, so its header goes one
-     * way, down, and never shakes.
+     * The controls move with the sheet and stop when it does. Timed for most
+     * of 0.5.14, they went on moving after the sheet had stopped, which read
+     * on a phone as the controls arriving late. Over the last of the sheet's
+     * way they go with its curve, a frame at a time rather than at once, and
+     * the header goes up with the sheet and then down by the status bar's
+     * inset only, once, without shaking. The status heads for where its place
+     * will be when the sheet stops, so it never dips below it on the way.
      */
     @Test
-    fun aSheetThatArrivesAtOnceStillMovesItsControlsOverTime() {
+    fun theControlsMoveWithTheSheetAndStopWhenItDoes() {
+        // With a status bar, whose inset pushes the status's place down as the
+        // sheet rises, and without one, as in a card, where nothing does.
+        for (presentation in listOf(SheetPresentation.Edge, SheetPresentation.Floating)) {
+            for (status in listOf(StatusDp, 0)) {
+                controlsMoveWithTheSheet(presentation, WindowInsets(top = status.dp, bottom = GestureDp.dp), "$presentation, ${status}dp status bar")
+            }
+        }
+    }
+
+    private fun controlsMoveWithTheSheet(presentation: SheetPresentation, insets: WindowInsets, case: String) {
         val b = Bounds()
+        var sheet: SheetState? = null
         val scene = Scene(width = PhoneDp * D, height = HeightDp * D, density = D.toFloat(), reduceMotion = false) {
             OverlayHost(Modifier.fillMaxSize()) {
                 val state = rememberSheetState(
                     detents = listOf(SheetDetent.Hidden, SheetDetent.Half, SheetDetent.Full),
                     initialDetent = SheetDetent.Half,
                 )
-                LaunchedEffect(Unit) { state.snapTo(SheetDetent.Full) }
-                Sheet(state, FloatingControlPlacement.Top, FloatingControlPlacement.Bottom, b, SheetPresentation.Edge, OverlayAlignment.Centre)
+                sheet = state
+                LaunchedEffect(Unit) {
+                    kotlinx.coroutines.delay(300)
+                    state.animateTo(SheetDetent.Full)
+                }
+                Sheet(state, FloatingControlPlacement.Top, FloatingControlPlacement.Bottom, b, presentation, OverlayAlignment.Centre, insets)
             }
         }
+        val offsets = mutableListOf<Float>()
         val buttons = mutableListOf<Float>()
+        val statuses = mutableListOf<Float>()
         val headers = mutableListOf<Float>()
         scene.use {
-            repeat(60) { _ ->
+            it.frames(10)
+            repeat(90) { _ ->
                 it.frame()
+                offsets += sheet!!.offset
                 buttons += b.buttons.top
+                statuses += b.status.top
                 headers += b.header.top
             }
         }
-        val first = buttons.first()
-        val last = buttons.last()
-        val between = buttons.filter { it != first && it != last }.distinct()
-        assertTrue(between.size >= 8, "the buttons got to the foot in ${between.size + 1} frames: $buttons")
-        val start = headers.indexOfFirst { it != headers.first() }.coerceAtLeast(1)
-        val steps = headers.drop(start - 1).zipWithNext { a, c -> c - a }
-        assertTrue(steps.all { it >= -0.5f }, "the header went back up as the controls came in: $headers")
+        val stopped = offsets.indexOfLast { o -> kotlin.math.abs(o - offsets.last()) >= 0.5f } + 1
+        assertTrue(stopped in 1 until 80, "$case: the sheet never got to the top and stopped: $offsets")
+        for ((name, seen) in listOf("buttons" to buttons, "status" to statuses, "header" to headers)) {
+            assertTrue(seen.drop(stopped).distinct().size == 1, "$case: the $name went on moving after the sheet stopped at frame $stopped: $seen")
+        }
+        // From the top of the window, the status only goes down into its
+        // place, never past it: it went below its place while the sheet was
+        // still rising, heading for under the sheet's top as it was then.
+        val fromTop = statuses.drop(statuses.indexOf(statuses.min()))
+        assertTrue(
+            fromTop.zipWithNext().all { (x, y) -> y >= x - 0.5f } && fromTop.all { it <= statuses.last() + 0.5f },
+            "$case: the status went below its place and came back up: $statuses",
+        )
+        val between = buttons.filter { it != buttons.first() && it != buttons.last() }.distinct()
+        assertTrue(between.size >= 2, "$case: the buttons jumped to the foot rather than moving with the sheet: $buttons")
+        val ways = headers.zipWithNext { x, y -> y - x }.filter { d -> kotlin.math.abs(d) >= 0.5f }.map { it > 0f }
+        assertTrue(ways.zipWithNext().count { (x, y) -> x != y } <= 1, "$case: the header shook as the sheet rose: $headers")
     }
 
     /**
      * A sheet sized to its content that lands near the top, as the demo's stop
-     * board does, lands and makes the room in one movement: its content goes
-     * up, and then only down. The room is part of the sheet's height, so it
-     * moves where the sheet is landing, and an animation follows a moved
-     * detent a frame late: the content jumped down and back as the sheet
-     * landed, which on a phone read as a bounce. See `SheetState.measured`.
+     * board does, lands and makes the room in one movement: its content only
+     * goes up, and the room is there when it stops. The room is part of the
+     * sheet's height; counted in its detents as it grew, it moved where the
+     * sheet was landing, and an animation follows a moved detent a frame late:
+     * the content jumped down and back as the sheet landed, which on a phone
+     * read as a bounce. The detents count all of it from the start. See
+     * `SheetState.measured`.
      */
     /**
      * A control going round to the foot fades in as it comes up: drawn over
@@ -292,11 +348,11 @@ class SheetControlsAtFullTest {
     }
 
     /**
-     * A finger holding the sheet just short of its top holds it there: the
-     * controls have reached the top of the window, but their room waits for
-     * the finger to let go. Made under the finger, it carried the sheet the
-     * last stretch up on its own, a snap. Let go, the sheet settles and the
-     * room comes as it does.
+     * A finger holding the sheet just short of its top holds it there, and
+     * everything on it: the controls are part-way in, as far as the sheet is.
+     * A room made on a timer under the finger carried the sheet the last
+     * stretch up on its own, a snap. Let go, the sheet settles, the room comes
+     * as it does, and the content stops when the sheet does.
      */
     @Test
     fun aSheetHeldShortOfItsTopStaysWhereTheFingerHasIt() {
@@ -338,10 +394,12 @@ class SheetControlsAtFullTest {
                 repeat(40) { _ -> it.frame(); seen += top }
                 assertTrue(seen.all { t -> kotlin.math.abs(t - held) < 0.5f }, "$presentation: the sheet moved under a still finger: $held, $seen")
                 it.release(Offset(x, y))
-                it.frames(120)
-                // The sheet settles up to its top, so without the room the
-                // content would end higher than it was held.
-                assertTrue(top > held + 5f, "$presentation: no room was made once the sheet was let go: $held, $top")
+                val offsets = mutableListOf<Float>()
+                val tops = mutableListOf<Float>()
+                repeat(120) { _ -> it.frame(); offsets += state.offset; tops += top }
+                val stopped = offsets.indexOfLast { o -> kotlin.math.abs(o - offsets.last()) >= 0.5f } + 1
+                assertTrue(offsets.last() < 1f, "$presentation: the sheet didn't settle at its top: $offsets")
+                assertTrue(tops.drop(stopped).distinct().size == 1, "$presentation: the content went on moving after the sheet stopped at frame $stopped: $tops")
             }
         }
     }
@@ -403,9 +461,11 @@ class SheetControlsAtFullTest {
      * A finger drawing the sheet slowly down from the top, and back up, keeps
      * hold of the content: it moves the way the finger does, never the other
      * way. The controls leave and come back as it goes, and the room they make
-     * is part of the sheet; left to itself it threw the content back up by the
-     * whole room as the finger went down, and on a phone a finger resting
-     * near that point saw the sheet bounce. See `SheetState.measured`.
+     * grows and shrinks with the sheet; over the row's height the room takes
+     * up what the sheet's edge moves, so the content stands still there while
+     * the edge follows the finger. Before the room followed the sheet, it threw
+     * the content back up by the whole room as the finger went down, and a
+     * finger resting near that point saw the sheet bounce.
      */
     @Test
     fun aFingerKeepsHoldOfTheContentAsTheRoomComesAndGoes() {
@@ -439,30 +499,27 @@ class SheetControlsAtFullTest {
                 it.frame()
                 repeat(60) { _ -> y -= 18f; it.move(Offset(x, y)); it.frame() }
                 it.frames(20)
-                // Two frames a step, slow enough for the room to move under it.
-                // Going up, the sheet reaches the top before the room is all
-                // made, and what is left comes down into the content: one turn,
-                // at the stop. Going down there is nothing to make.
-                fun slowly(step: Float, way: String, turns: Int) {
+                // Two frames a step, slowly through the stretch above the top
+                // and the room's span, and on far enough to see it follow.
+                fun slowly(step: Float, way: String) {
                     val seen = mutableListOf(top)
-                    repeat(120) { _ -> y += step; it.move(Offset(x, y)); it.frame(); it.frame(); seen += top }
-                    val ways = seen.zipWithNext { a, b -> b - a }.filter { d -> kotlin.math.abs(d) >= 0.5f }.map { d -> d > 0f }
-                    val turned = ways.zipWithNext().count { (a, b) -> a != b }
-                    assertTrue(turned <= turns, "$presentation: the content went back and forth under a finger going $way: $seen")
+                    repeat(180) { _ -> y += step; it.move(Offset(x, y)); it.frame(); it.frame(); seen += top }
+                    assertTrue(against(seen, down = step > 0f) <= Drift, "$presentation: the content went against a finger going $way: $seen")
                     assertTrue(kotlin.math.abs(seen.last() - seen.first()) > 200f, "$presentation: the content didn't follow the finger $way: $seen")
                 }
-                slowly(3f, "down", turns = 0)
-                slowly(-3f, "up", turns = 1)
+                slowly(3f, "down")
+                slowly(-3f, "up")
                 it.release(Offset(x, y))
             }
         }
     }
 
     @Test
-    fun aSheetSizedToItsContentLandsOnceAndThenMakesRoom() {
+    fun aSheetSizedToItsContentLandsInOneMovement() {
         for (presentation in listOf(SheetPresentation.Edge, SheetPresentation.Floating)) {
             for (contentDp in listOf(780, 790, 800)) {
                 var top = Float.NaN
+                var status = Rect.Zero
                 val scene = Scene(width = PhoneDp * D, height = HeightDp * D, density = D.toFloat(), reduceMotion = false) {
                     OverlayHost(Modifier.fillMaxSize()) {
                         val state = rememberSheetState(
@@ -475,7 +532,7 @@ class SheetControlsAtFullTest {
                             presentation = presentation,
                             windowInsets = WindowInsets(0.dp),
                             floatingControls = {
-                                Box(Modifier.size(96.dp, 40.dp).atFullHeight(FloatingControlPlacement.Top).probeColour())
+                                Box(Modifier.size(96.dp, 40.dp).atFullHeight(FloatingControlPlacement.Top).into { status = it }.probeColour())
                                 Spacer(Modifier.weight(1f))
                                 Box(Modifier.size(88.dp, 40.dp).atFullHeight(FloatingControlPlacement.Top).probeColour())
                             },
@@ -486,16 +543,206 @@ class SheetControlsAtFullTest {
                 }
                 val tops = mutableListOf<Float>()
                 scene.use { repeat(120) { _ -> it.frame(); tops += top } }
-                // Up as the sheet lands, then down as the room is made: one
-                // turn. A frame placed late is a turn and a turn back.
+                // Only up. A frame placed late is a step down and back.
                 val placed = tops.filter { it > 0f }
-                val ways = placed.zipWithNext { a, b -> b - a }.filter { kotlin.math.abs(it) >= 0.5f }.map { it > 0f }
-                val turns = ways.zipWithNext().count { (a, b) -> a != b }
-                assertTrue(turns <= 1, "$presentation, ${contentDp}dp: the content went back and forth as the sheet landed: $placed")
-                val after = placed.drop(placed.indexOf(placed.min()))
-                assertTrue(after.last() > after.first(), "$presentation, ${contentDp}dp: no room was made: $tops")
+                assertTrue(against(placed, down = false) <= Drift, "$presentation, ${contentDp}dp: the content went back down as the sheet landed: $placed")
+                assertTrue(status.bottom <= top, "$presentation, ${contentDp}dp: no room was made: $status over the content at $top")
             }
         }
+    }
+
+    /**
+     * Down the side as a belt leaves them: the one nearest the side goes
+     * first and ends at the foot, so the one furthest from it is on top. To
+     * the sheet's right that is the row's start on top, and to its left the
+     * row's end. In the row's reading order on both sides until late in
+     * 0.5.14, which a belt round the corner can't keep on the left.
+     */
+    @Test
+    fun besideStacksTheFurthestFromTheSideOnTop() {
+        for (alignment in listOf(OverlayAlignment.Start, OverlayAlignment.End)) {
+            val b = settle(
+                TabletDp, SheetDetent.Full, FloatingControlPlacement.beside(), FloatingControlPlacement.beside(), "tablet-order-$alignment",
+                alignment = alignment,
+            )
+            val (upper, lower) = if (alignment == OverlayAlignment.Start) b.status to b.buttons else b.buttons to b.status
+            assertTrue(upper.bottom <= lower.top, "$alignment: the one furthest from the side isn't at the top of the stack: $upper over $lower")
+        }
+    }
+
+    /**
+     * A sheet that gets to the top at once, as a quick throw nearly does,
+     * leaves its `beside` controls at the top of the safe area while they go
+     * to the side: never above it. They rode the sheet's edge off the screen
+     * until their timed move began, and came back in from above.
+     */
+    @Test
+    fun besideNeverGoesAboveTheSafeArea() {
+        val b = Bounds()
+        val scene = Scene(width = TabletDp * D, height = HeightDp * D, density = D.toFloat(), reduceMotion = false) {
+            OverlayHost(Modifier.fillMaxSize()) {
+                val state = rememberSheetState(
+                    detents = listOf(SheetDetent.Hidden, SheetDetent.Half, SheetDetent.Full),
+                    initialDetent = SheetDetent.Half,
+                )
+                LaunchedEffect(Unit) {
+                    kotlinx.coroutines.delay(300)
+                    state.snapTo(SheetDetent.Full)
+                }
+                Sheet(
+                    state, FloatingControlPlacement.beside(), FloatingControlPlacement.beside(), b,
+                    SheetPresentation.Edge, OverlayAlignment.End,
+                )
+            }
+        }
+        val tops = mutableListOf<Float>()
+        scene.use {
+            it.frames(10)
+            repeat(60) { _ -> it.frame(); tops += minOf(b.status.top, b.buttons.top) }
+        }
+        // And a little short of it, so it doesn't touch the edge as it turns.
+        val safe = (StatusDp + 4) * D
+        assertTrue(tops.all { it >= safe - 0.5f }, "a control beside the sheet went above the safe area and its gap: $tops")
+    }
+
+    /**
+     * Split, the status into the top and the buttons beside: the two land
+     * together, because both go with the sheet. `beside` was timed and
+     * started as the row left the top, so the status had landed before the
+     * buttons had got going.
+     */
+    @Test
+    fun besideLandsWithATopControlBesideIt() {
+        val b = Bounds()
+        val scene = Scene(width = TabletDp * D, height = HeightDp * D, density = D.toFloat(), reduceMotion = false) {
+            OverlayHost(Modifier.fillMaxSize()) {
+                val state = rememberSheetState(
+                    detents = listOf(SheetDetent.Hidden, SheetDetent.Half, SheetDetent.Full),
+                    initialDetent = SheetDetent.Half,
+                )
+                LaunchedEffect(Unit) {
+                    kotlinx.coroutines.delay(300)
+                    state.animateTo(SheetDetent.Full)
+                }
+                Sheet(
+                    state, FloatingControlPlacement.Top, FloatingControlPlacement.beside(), b,
+                    SheetPresentation.Edge, OverlayAlignment.End,
+                )
+            }
+        }
+        val status = mutableListOf<Rect>()
+        val buttons = mutableListOf<Rect>()
+        scene.use {
+            it.frames(10)
+            repeat(120) { _ -> it.frame(); status += b.status; buttons += b.buttons }
+        }
+        fun landed(seen: List<Rect>) = seen.indexOfLast { it != seen.last() } + 1
+        val statusLanded = landed(status)
+        val buttonsLanded = landed(buttons)
+        assertTrue(statusLanded > 0 && buttonsLanded > 0, "nothing moved: status $statusLanded, buttons $buttonsLanded")
+        assertTrue(
+            kotlin.math.abs(statusLanded - buttonsLanded) <= 2,
+            "the status landed at frame $statusLanded and the buttons beside it at $buttonsLanded",
+        )
+    }
+
+    /**
+     * Every control going beside starts at once and goes as a belt: along
+     * the row's line, round the corner and down the sheet's edge, and none is
+     * ever over another, a `ControlGroup`'s buttons each on their own
+     * included. Across together and then down together until late in 0.5.14,
+     * they piled up in the corner on the way; before that, one after another
+     * the wrong way round, they crossed; and for a day they cut the corner.
+     */
+    @Test
+    fun besideGoesAsABeltWithoutOverlapping() {
+        for (group in listOf(false, true)) for (alignment in listOf(OverlayAlignment.Start, OverlayAlignment.End)) {
+            val case = "$alignment${if (group) ", grouped" else ""}"
+            val b = Bounds()
+            val scene = Scene(width = TabletDp * D, height = HeightDp * D, density = D.toFloat(), reduceMotion = false) {
+                OverlayHost(Modifier.fillMaxSize()) {
+                    val state = rememberSheetState(
+                        detents = listOf(SheetDetent.Hidden, SheetDetent.Half, SheetDetent.Full),
+                        initialDetent = SheetDetent.Half,
+                    )
+                    LaunchedEffect(Unit) {
+                        kotlinx.coroutines.delay(300)
+                        state.animateTo(SheetDetent.Full)
+                    }
+                    Sheet(
+                        state, FloatingControlPlacement.beside(), FloatingControlPlacement.beside(), b,
+                        SheetPresentation.Edge, alignment, group = group,
+                    )
+                }
+            }
+            val seen = mapOf("status" to mutableListOf<Rect>(), "first" to mutableListOf(), "second" to mutableListOf())
+            scene.use {
+                it.frames(10)
+                repeat(120) { _ ->
+                    it.frame()
+                    seen.getValue("status") += b.status
+                    seen.getValue("first") += b.first
+                    seen.getValue("second") += b.second
+                }
+            }
+            val names = seen.keys.toList()
+            // Never one over another, by more than a rounding.
+            for (f in 0 until 120) for (i in names.indices) for (j in i + 1 until names.size) {
+                val a = seen.getValue(names[i])[f].deflate(0.5f)
+                val c = seen.getValue(names[j])[f].deflate(0.5f)
+                assertTrue(!a.overlaps(c), "$case: the ${names[i]} and the ${names[j]} overlap at frame $f: $a and $c")
+            }
+            // All at once.
+            val starts = names.map { n -> seen.getValue(n).let { r -> r.indexOfFirst { kotlin.math.abs(it.left - r.first().left) > 0.5f } } }
+            assertTrue(starts.all { it > 0 }, "$case: something didn't move: $starts")
+            assertTrue(starts.max() - starts.min() <= 1, "$case: they didn't start together: ${names.zip(starts)}")
+            // Each on an L: none of the way down before all of the way across.
+            for (n in names) {
+                val r = seen.getValue(n)
+                val from = r.indexOfFirst { kotlin.math.abs(it.left - r.first().left) > 0.5f } - 1
+                val start = r[from]
+                val end = r.last()
+                for (f in from until r.size) {
+                    val across = kotlin.math.abs(r[f].left - end.left) <= 0.5f
+                    val down = kotlin.math.abs(r[f].top - start.top) > 0.5f
+                    assertTrue(across || !down, "$case: the $n went down before it was across, at frame $f: ${r[f]}, from $start to $end")
+                }
+            }
+            if (group) {
+                assertTrue(
+                    seen.getValue("first").last().bottom <= seen.getValue("second").last().top ||
+                        seen.getValue("second").last().bottom <= seen.getValue("first").last().top,
+                    "$case: a group's buttons don't stand one under another: ${seen.getValue("first").last()} and ${seen.getValue("second").last()}",
+                )
+            }
+        }
+    }
+
+    /**
+     * A `ControlGroup`'s buttons, each given `Bottom`, go to the foot side by
+     * side, just as the `Row` they would otherwise be in does.
+     */
+    @Test
+    fun aGroupsButtonsGoTogetherAtTheFoot() {
+        val b = Bounds()
+        val scene = Scene(width = PhoneDp * D, height = HeightDp * D, density = D.toFloat(), reduceMotion = true) {
+            OverlayHost(Modifier.fillMaxSize()) {
+                val state = rememberSheetState(
+                    detents = listOf(SheetDetent.Hidden, SheetDetent.Half, SheetDetent.Full),
+                    initialDetent = SheetDetent.Hidden,
+                )
+                LaunchedEffect(Unit) { state.animateTo(SheetDetent.Full) }
+                Sheet(
+                    state, FloatingControlPlacement.Top, FloatingControlPlacement.Bottom, b,
+                    SheetPresentation.Edge, OverlayAlignment.Centre, group = true,
+                )
+            }
+        }
+        scene.use { it.frames(90) }
+        assertEquals(b.first.top, b.second.top, "the group's buttons aren't side by side: ${b.first} and ${b.second}")
+        assertEquals(8f * D, b.second.left - b.first.right, 0.5f, "the group's buttons aren't their gap apart: ${b.first} and ${b.second}")
+        val foot = HeightDp * D - GestureDp * D
+        assertTrue(b.first.bottom >= foot - 40 * D, "the group's buttons didn't go to the foot: ${b.first}")
     }
 
     @Test
@@ -542,7 +789,17 @@ class SheetControlsAtFullTest {
         }
     }
 
+    /** How far [seen] went the other way from [down], in all. */
+    private fun against(seen: List<Float>, down: Boolean): Float =
+        seen.zipWithNext { a, b -> b - a }.filter { d -> if (down) d < 0f else d > 0f }.sumOf { d -> kotlin.math.abs(d).toDouble() }.toFloat()
+
     private companion object {
+        /**
+         * What the content may give back to a floating sheet: its margin goes
+         * as it nears the top, which moves where it is drawn a little against
+         * the offset the controls' room follows. Two or three pixels, in all.
+         */
+        const val Drift = 4f
         const val D = 2
         const val PhoneDp = 390
         const val TabletDp = 1024

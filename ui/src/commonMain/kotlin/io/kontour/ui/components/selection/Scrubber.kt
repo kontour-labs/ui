@@ -2,9 +2,17 @@ package io.kontour.ui.components.selection
 
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.rememberSplineBasedDecay
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.MutatePriority
+import androidx.compose.foundation.gestures.FlingBehavior
+import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.horizontalDrag
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.rememberScrollableState
@@ -12,9 +20,12 @@ import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
 import androidx.compose.foundation.gestures.snapping.snapFlingBehavior
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -22,6 +33,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -45,19 +57,26 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -65,8 +84,10 @@ import io.kontour.ui.a11y.contrastEdge
 import io.kontour.ui.a11y.highContrast
 import io.kontour.ui.a11y.minimumTouchTarget
 import io.kontour.ui.a11y.trackAtTier
+import io.kontour.ui.input.Cursor
 import io.kontour.ui.input.focusRing
 import io.kontour.ui.input.pointerCursor
+import io.kontour.ui.interaction.FeedbackIntent
 import io.kontour.ui.interaction.horizontalDragOwning
 import io.kontour.ui.interaction.rememberDetentTicker
 import io.kontour.ui.interaction.rememberEndStopLatch
@@ -74,8 +95,11 @@ import io.kontour.ui.motion.ScrollDefaults
 import io.kontour.ui.theme.Theme
 import io.kontour.ui.theme.cornerRadius
 import kotlin.math.ceil
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 
 /**
@@ -159,6 +183,20 @@ class ScrubberSegment(
  * too, the one nearest where it would have stopped, as a wheel picker's does.
  * Without, it is continuous and stops where it is let go.
  *
+ * ### Pulled up, it slows
+ *
+ * **A drag pulled up off the band moves the playhead more slowly**, for a
+ * precise place in a long range, as a media player's scrubber does: half the
+ * speed once the finger is a little way above it, then a quarter, then a tenth.
+ * The timeline zooms in round the playhead by as much, so its parts spread out
+ * and go with the finger as they did, only finer; its bars stand taller, and
+ * finer ticks come in between the [ticks], halves, then quarters, then tenths,
+ * as a ruler's. Each change of speed clicks,
+ * firmer than a segment's tick, and a label over the playhead says which it
+ * is. Back down to the band, or let go, it zooms out to full speed again; let
+ * go while slowed, it stops where it is, without a throw. [fineScrubbing]
+ * turns it off.
+ *
  * ### For a screen reader
  *
  * An adjustable control, as a slider is: swiping up and down moves it a step,
@@ -180,6 +218,8 @@ class ScrubberSegment(
  * @param visibleSpan How much of the range the width shows, the track scrolling
  *   under a still playhead: a quarter of it by default. `null`, or anything at
  *   least as long as the range, fits the whole of it to the width.
+ * @param fineScrubbing Whether a drag slows as the finger is pulled up off
+ *   the band, for a precise place in a long range. On by default.
  * @param contentDescription What the scrubber is of, when nothing beside it says.
  * @param stateDescription Turns the value into words: a time, a distance.
  *   Without it a screen reader says a bare percentage. Strongly recommended.
@@ -198,6 +238,7 @@ fun Scrubber(
     segments: List<ScrubberSegment> = emptyList(),
     ticks: List<Float> = emptyList(),
     visibleSpan: Float? = ScrubberDefaults.visibleSpan(valueRange),
+    fineScrubbing: Boolean = true,
     contentDescription: String? = null,
     stateDescription: ((Float) -> String)? = null,
     onValueChangeFinished: (() -> Unit)? = null,
@@ -209,6 +250,7 @@ fun Scrubber(
     }
     require(steps >= 0) { "Scrubber was given $steps steps; it takes 0 or more." }
     val interactions = interactionSource ?: remember { MutableInteractionSource() }
+    val grabbed by interactions.collectIsDraggedAsState()
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -247,6 +289,31 @@ fun Scrubber(
     // and one at either end.
     val ticker = rememberDetentTicker()
     val endStop = rememberEndStopLatch()
+
+    // **How far the finger is pulled up off the band** says how fast a drag
+    // moves it: 0 at full speed, then each of [FineScrubbingRates] in turn.
+    // Watched rather than taken part in, so the drags below go on as they
+    // are, only slower. `fingerDown` is what shows the label: only while the
+    // finger is there, though the speed lasts until the drag has finished.
+    var tier by remember { mutableIntStateOf(0) }
+    var fingerDown by remember { mutableStateOf(false) }
+    // Whether the last drag was let go slowed: the throw after it is skipped.
+    // Kept apart from `tier`, which goes back to full speed as the finger or
+    // the mouse lets go, before the throw is started.
+    val letGoSlowed = remember { BooleanArray(1) }
+    // A firmer click than a segment's tick at each change of speed, up or
+    // down, so the hand can tell the two apart.
+    val tierTicker = rememberDetentTicker(FeedbackIntent.DragThreshold, back = FeedbackIntent.DragThresholdBack)
+    // **And the timeline zooms in by as much**, round the playhead: two,
+    // four, ten times. A scrolling timeline's speed is how much of the range
+    // its width shows, so zoomed it is slower on its own, and goes with the
+    // finger pixel for pixel as it always does, showing finer detail. A
+    // fitted one is magnified round its playhead while slowed. Back at full
+    // speed, or let go, it zooms out again.
+    val zoom by animateFloatAsState(
+        targetValue = if (fineScrubbing) FineScrubbingRates[tier] else 1f,
+        animationSpec = motion.springOrTween<Float>(motion.springSnappy),
+    )
     fun boundaryIndex(at: Float): Int {
         var n = 0
         for (b in boundaries) if (at >= b) n++ else break
@@ -289,8 +356,8 @@ fun Scrubber(
     val insetPx = with(density) { ScrubberPlayheadReach.toPx() }
     fun trackPx(): Float = (width[0] - insetPx * 2f).coerceAtLeast(1f)
 
-    /** Range units per pixel of the track. */
-    fun perPx(): Float = (span ?: range) / (if (scrolls) width[0].toFloat().coerceAtLeast(1f) else trackPx())
+    /** Range units per pixel of the track: fewer, zoomed in. */
+    fun perPx(): Float = (span ?: range) * zoom / (if (scrolls) width[0].toFloat().coerceAtLeast(1f) else trackPx())
 
     /** The value under [x], a position across the box. */
     fun valueAt(x: Float): Float {
@@ -385,6 +452,22 @@ fun Scrubber(
         )
     }
     val freeFling = ScrollDefaults.flingBehavior()
+    val baseFling = if (steps > 0) stepFling else freeFling
+    // A drag let go while slowed is let go where it is: a throw at full speed
+    // would undo the care, and at the slow speed it would barely move. Back to
+    // full speed here, once the drag is over, for the settle and what follows.
+    val fling = remember(baseFling) {
+        object : FlingBehavior {
+            override suspend fun ScrollScope.performFling(initialVelocity: Float): Float {
+                if (letGoSlowed[0] || tier > 0) {
+                    letGoSlowed[0] = false
+                    tier = 0
+                    return 0f
+                }
+                return with(baseFling) { performFling(initialVelocity) }
+            }
+        }
+    }
 
     // A scroll that has stopped: settled onto a step if a finger stopped a
     // throw between two, and then finished.
@@ -468,9 +551,45 @@ fun Scrubber(
                 state = scrollable,
                 orientation = Orientation.Horizontal,
                 enabled = enabled,
-                flingBehavior = if (steps > 0) stepFling else freeFling,
+                flingBehavior = fling,
                 interactionSource = interactions,
             )
+            // **A mouse drags it too.** Foundation's scroller leaves a mouse
+            // to its wheel and takes no drag from one, so on a desktop the
+            // timeline only moved with the wheel until 0.5.14's last days.
+            // The drag goes into the same scroll a finger's does, so it
+            // lands on a step and finishes the same way; let go, it stops
+            // where it is, as a mouse-dragged scrollbar does, without a throw.
+            .pointerInput(enabled, scrolls) {
+                if (!enabled) return@pointerInput
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    if (down.type != PointerType.Mouse) return@awaitEachGesture
+                    var over = 0f
+                    val drag = awaitHorizontalTouchSlopOrCancellation(down.id) { change, overSlop ->
+                        change.consume()
+                        over = overSlop
+                    } ?: return@awaitEachGesture
+                    val deltas = Channel<Float>(Channel.UNLIMITED)
+                    deltas.trySend(over)
+                    // Said as a drag, as the scroller says a finger's, for
+                    // the closed hand and anything else listening.
+                    val started = DragInteraction.Start()
+                    interactions.tryEmit(started)
+                    scope.launch {
+                        scrollable.scroll(MutatePriority.UserInput) { for (d in deltas) scrollBy(d) }
+                    }
+                    try {
+                        horizontalDrag(drag.id) { change ->
+                            deltas.trySend(change.positionChange().x)
+                            change.consume()
+                        }
+                    } finally {
+                        deltas.close()
+                        interactions.tryEmit(DragInteraction.Stop(started))
+                    }
+                }
+            }
             // A tap goes to what was tapped. A finger put down on a throw
             // stops it, which the scroller does on its own.
             .pointerInput(enabled, scrolls) {
@@ -506,6 +625,7 @@ fun Scrubber(
             onEnd = {
                 endStop.reset()
                 ticker.reset()
+                tier = 0
                 // Onto the step, from wherever the finger left it.
                 if (settleJob[0]?.isActive == true && steps <= 0) {
                     currentFinished?.invoke()
@@ -515,6 +635,57 @@ fun Scrubber(
             },
         )
     }
+
+    val pull = if (!fineScrubbing || !enabled) Modifier else Modifier.pointerInput(Unit) {
+        val start = FineScrubbingStart.toPx()
+        val step = FineScrubbingStep.toPx()
+        val slack = FineScrubbingSlack.toPx()
+        awaitPointerEventScope {
+            while (true) {
+                // The first pass, so a drag's move is already at the speed its
+                // finger asks for when the drag below reads it.
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                val finger = event.changes.firstOrNull { it.pressed }
+                if (finger == null) {
+                    // Let go: back to full speed and zoomed out. Until late in
+                    // 0.5.14 only a throw did this, so a mouse, which drags
+                    // without one, left the timeline zoomed in.
+                    if (fingerDown) {
+                        letGoSlowed[0] = tier > 0
+                        tier = 0
+                        fingerDown = false
+                    }
+                    continue
+                }
+                if (!fingerDown) {
+                    // A new press starts at full speed, whatever the last left.
+                    fingerDown = true
+                    letGoSlowed[0] = false
+                    tier = 0
+                    tierTicker.reset()
+                    tierTicker.at(0)
+                }
+                // Above the band's top, in pixels; nothing below it.
+                val above = -finger.position.y
+                var next = 0
+                for (i in 1 until FineScrubbingRates.size) {
+                    // Back down a tier only a little below its line, so a
+                    // finger resting on one doesn't flicker between the two.
+                    val line = start + step * (i - 1) - if (tier >= i) slack else 0f
+                    if (above >= line) next = i
+                }
+                if (next != tier) {
+                    tier = next
+                    tierTicker.at(next)
+                }
+            }
+        }
+    }
+    val tierLabels = listOf(null, strings.halfSpeedScrubbing, strings.quarterSpeedScrubbing, strings.fineScrubbing)
+    val shownLabel = if (fingerDown) tierLabels[tier] else null
+    val measurer = rememberTextMeasurer(cacheSize = FineScrubbingRates.size)
+    val labelStyle = Theme.typography.labelSmall.copy(color = Theme.colours.contentMuted)
+    val labelGap = with(density) { FineScrubbingLabelGap.toPx() }
 
     Box(
         modifier = modifier
@@ -574,7 +745,10 @@ fun Scrubber(
             .fillMaxWidth()
             .height(ScrubberDefaults.Height)
             .onSizeChanged { width[0] = it.width }
-            .pointerCursor(enabled = enabled)
+            // An open hand over it and a closed one while it is held, as the
+            // slider's: until 0.5.14, the pointing hand a button shows.
+            .pointerCursor(if (grabbed || fingerDown) Cursor.Grabbing else Cursor.Grab, enabled = enabled)
+            .then(pull)
             .then(gesture)
             .drawWithCache {
                 val ground = colours.track(enabled)
@@ -591,7 +765,9 @@ fun Scrubber(
                 val ringWidth = hairline.toPx()
                 val fadePx = ScrubberEdgeFade.toPx().coerceAtMost(size.width * 0.4f)
                 val groundRadius = groundShape.cornerRadius(size, this)
-                val segmentRadius = CornerRadius(segmentHeight / 2f)
+                // **Pulled up, the bars stand taller**, to twice their height,
+                // short of the room for the finer ticks above and below them.
+                val tallest = max(segmentHeight, min(segmentHeight * 2f, size.height - FineScrubbingBarMargin.toPx() * 2f))
                 val segmentColour = colours.segment(enabled)
                 val disabled = colours.segment(false)
                 val layerPaint = Paint()
@@ -602,12 +778,22 @@ fun Scrubber(
                     // Read here, in the draw pass: a frame of a drag or a
                     // throw redraws, and recomposes nothing.
                     val v = drawnNow()
-                    val perPxNow = (span ?: range) / (if (scrolls) w.coerceAtLeast(1f) else (w - capWidth).coerceAtLeast(1f))
+                    val zoomNow = zoom
+                    val pulled = ((1f - zoomNow) / (1f - FineScrubbingRates.last())).coerceIn(0f, 1f)
+                    val barHeight = segmentHeight + (tallest - segmentHeight) * pulled
+                    val barRadius = CornerRadius(barHeight / 2f)
+                    val perPxNow = (span ?: range) * (if (scrolls) zoomNow else 1f) /
+                        (if (scrolls) w.coerceAtLeast(1f) else (w - capWidth).coerceAtLeast(1f))
+                    fun fitted(at: Float): Float {
+                        val f = if (range == 0f) 0f else (at - valueRange.start) / range
+                        return capWidth / 2f + (w - capWidth) * (if (rtl) 1f - f else f)
+                    }
+                    val anchor = fitted(v.coerceIn(valueRange.start, valueRange.endInclusive))
                     fun x(at: Float): Float = if (scrolls) {
                         w / 2f + (at - v) / perPxNow * (if (rtl) -1f else 1f)
                     } else {
-                        val f = if (range == 0f) 0f else (at - valueRange.start) / range
-                        capWidth / 2f + (w - capWidth) * (if (rtl) 1f - f else f)
+                        // Magnified round the playhead while slowed.
+                        anchor + (fitted(at) - anchor) / zoomNow
                     }
                     val groundLeft = if (scrolls) 0f else capWidth / 2f
                     val groundRight = if (scrolls) w else w - capWidth / 2f
@@ -647,8 +833,8 @@ fun Scrubber(
                     // as if squeezed, and one coming in grew. Each side fades
                     // by as much of the fade's length as there is timeline
                     // past it, so the fade goes as the range's end comes in.
-                    val fadeBefore = if (scrolls && fades) ((0f - firstX) / fadePx).coerceIn(0f, 1f) else 0f
-                    val fadeAfter = if (scrolls && fades) ((lastX - w) / fadePx).coerceIn(0f, 1f) else 0f
+                    val fadeBefore = if ((scrolls || zoomNow < 1f) && fades) ((0f - firstX) / fadePx).coerceIn(0f, 1f) else 0f
+                    val fadeAfter = if ((scrolls || zoomNow < 1f) && fades) ((lastX - w) / fadePx).coerceIn(0f, 1f) else 0f
                     val layered = fadeBefore > 0f || fadeAfter > 0f
                     if (layered) drawContext.canvas.saveLayer(Rect(0f, 0f, w, h), layerPaint)
                     clipRect(runLeft, 0f, runRight, h) {
@@ -657,6 +843,39 @@ fun Scrubber(
                             val tx = x(t)
                             if (tx < runLeft - tickWidth || tx > runRight + tickWidth) continue
                             drawRect(tickColour, Offset(tx - tickWidth / 2f, 0f), Size(tickWidth, h))
+                        }
+                        // **And finer ticks come in between**, as a ruler's:
+                        // halves at half speed, then quarters, then tenths,
+                        // each fading in as the zoom reaches it, short, from
+                        // the band's top and bottom edges, clear of the bars.
+                        if (zoomNow < 1f && ticks.size >= 2) {
+                            val room = ((h - barHeight) / 2f).coerceAtLeast(0f)
+                            val sorted = ticks.filter { it >= valueRange.start && it <= valueRange.endInclusive }.sorted()
+                            for (level in 1 until FineScrubbingRates.size) {
+                                val coarser = FineScrubbingRates[level - 1]
+                                val rate = FineScrubbingRates[level]
+                                val alpha = ((coarser - zoomNow) / (coarser - rate)).coerceIn(0f, 1f)
+                                if (alpha <= 0f) break
+                                val parts = (1f / rate).roundToInt()
+                                val stub = room * (1f - 0.25f * (level - 1))
+                                if (stub < tickWidth) continue
+                                val colour = tickColour.copy(alpha = tickColour.alpha * alpha)
+                                for (k in 0 until sorted.size - 1) {
+                                    val a = sorted[k]
+                                    val b = sorted[k + 1]
+                                    for (j in 1 until parts) {
+                                        // Drawn once, at the coarsest level it is on.
+                                        val onCoarser = (1 until level).any { l ->
+                                            (j * (1f / FineScrubbingRates[l]).roundToInt()) % parts == 0
+                                        }
+                                        if (onCoarser) continue
+                                        val tx = x(a + (b - a) * j / parts)
+                                        if (tx < runLeft - tickWidth || tx > runRight + tickWidth) continue
+                                        drawRect(colour, Offset(tx - tickWidth / 2f, 0f), Size(tickWidth, stub))
+                                        drawRect(colour, Offset(tx - tickWidth / 2f, h - stub), Size(tickWidth, stub))
+                                    }
+                                }
+                            }
                         }
                         for (s in segments) {
                             if (s.end < s.start) continue
@@ -672,9 +891,9 @@ fun Scrubber(
                             }
                             drawRoundRect(
                                 color = c,
-                                topLeft = Offset(left, centreY - segmentHeight / 2f),
-                                size = Size(right - left, segmentHeight),
-                                cornerRadius = segmentRadius,
+                                topLeft = Offset(left, centreY - barHeight / 2f),
+                                size = Size(right - left, barHeight),
+                                cornerRadius = barRadius,
                             )
                         }
                     }
@@ -718,9 +937,19 @@ fun Scrubber(
                     }
                     headShape(ring, ringWidth)
                     headShape(head, 0f)
+                    // The speed over the playhead, while the finger is pulled up.
+                    if (shownLabel != null) {
+                        val text = measurer.measure(shownLabel, labelStyle)
+                        val lx = (px - text.size.width / 2f).coerceIn(0f, (w - text.size.width).coerceAtLeast(0f))
+                        drawText(text, topLeft = Offset(lx, -text.size.height - labelGap))
+                    }
                 }
             },
-    )
+    ) {
+        // The speed, said as it changes, for a reader who can't see the label.
+        // Always there, so the change is what is announced.
+        Box(Modifier.size(1.dp).semantics { liveRegion = LiveRegionMode.Polite; this.contentDescription = shownLabel ?: "" })
+    }
 }
 
 /** The colours a [Scrubber] draws in. See [ScrubberDefaults.colours]. */
@@ -831,6 +1060,27 @@ internal val ScrubberPlayheadCap = 4.dp
 
 /** The share of the range a scrolling scrubber shows by default. */
 internal const val ScrubberVisibleShare = 0.25f
+
+/**
+ * How fast a drag moves the playhead at each tier of a pull up off the band:
+ * full, half, a quarter and a tenth, a media player's four.
+ */
+internal val FineScrubbingRates = floatArrayOf(1f, 0.5f, 0.25f, 0.1f)
+
+/** How far above the band a finger goes before it slows to half. */
+internal val FineScrubbingStart = 48.dp
+
+/** How much further up each slower tier begins. */
+internal val FineScrubbingStep = 48.dp
+
+/** How far below a tier's line a finger goes back down before it speeds up again. */
+internal val FineScrubbingSlack = 8.dp
+
+/** Kept clear above and below the bars at their tallest, pulled all the way up, for the finer ticks. */
+internal val FineScrubbingBarMargin = 6.dp
+
+/** Between the speed's label and the top of the band. */
+internal val FineScrubbingLabelGap = 4.dp
 
 /** How far a scrolling timeline fades into an edge it goes on past: a list's. */
 internal val ScrubberEdgeFade = 24.dp

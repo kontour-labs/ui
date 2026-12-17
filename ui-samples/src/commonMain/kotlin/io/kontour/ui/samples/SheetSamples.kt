@@ -330,7 +330,7 @@ fun BottomSheetCollapsingSearch() {
         ) {
             // The head of the list, scrolling with it. Collapse the sheet and it
             // is carried to the top while the stops fade away — from wherever
-            // it had scrolled to, or in from above if it was out of view — and
+            // it had scrolled to, or fading in there if it was out of view — and
             // what was typed in it stays.
             item(key = "search") {
                 sheetParts.part(pin = SheetPartPin.Collapsed) {

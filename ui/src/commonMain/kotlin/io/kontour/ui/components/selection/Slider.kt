@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import io.kontour.ui.a11y.highContrast
 import io.kontour.ui.a11y.minimumTouchTarget
 import io.kontour.ui.a11y.trackAtTier
+import io.kontour.ui.input.Cursor
 import io.kontour.ui.input.focusRing
 import io.kontour.ui.input.pointerCursor
 import io.kontour.ui.interaction.rememberRubberBand
@@ -648,7 +649,10 @@ fun Slider(
                 //
                 // A tap falls out of the same gesture: pressing emits a value
                 // and letting go finishes, with no movement in between.
-                .pointerCursor(enabled = enabled)
+                // An open hand over it and a closed one while it is held, as
+                // anything picked up and moved shows: until 0.5.14, the
+                // pointing hand a button shows.
+                .pointerCursor(if (dragged || pressed) Cursor.Grabbing else Cursor.Grab, enabled = enabled)
                 .horizontalDragOwning(
                     enabled = enabled,
                     interactionSource = interactions,

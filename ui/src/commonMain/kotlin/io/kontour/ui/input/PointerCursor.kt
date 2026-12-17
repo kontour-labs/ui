@@ -42,7 +42,10 @@ enum class Cursor {
     /** A divider between two rows that is dragged up and down: a sheet's grip. */
     ResizeRow,
 
-    /** Something that can be picked up and moved: a scrollbar thumb, a reorder handle. */
+    /**
+     * Something that can be picked up and moved: a scrollbar thumb, a reorder
+     * handle, a slider, a scrubber, a knob.
+     */
     Grab,
 
     /** The same thing, while it is held. */

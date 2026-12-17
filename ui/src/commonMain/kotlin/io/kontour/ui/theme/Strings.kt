@@ -519,6 +519,16 @@ data class Strings(
     val nextSegment: String = "Next segment",
     /** And to the start of the part it is in, or of the one before. */
     val previousSegment: String = "Previous segment",
+    /**
+     * Over a [Scrubber][io.kontour.ui.components.selection.Scrubber]'s
+     * playhead while a drag pulled up off it moves at half speed, and said as
+     * it changes. Added for 0.5.14, at the end, as are the two after it.
+     */
+    val halfSpeedScrubbing: String = "Half speed",
+    /** The same, a little further up, at a quarter. */
+    val quarterSpeedScrubbing: String = "Quarter speed",
+    /** And further still, at the slowest. */
+    val fineScrubbing: String = "Fine scrubbing",
 ) {
     companion object {
         /**
@@ -635,6 +645,9 @@ data class Strings(
         nextMonth = lookup.text("nextMonth") ?: fallback.nextMonth,
         nextSegment = lookup.text("nextSegment") ?: fallback.nextSegment,
         previousSegment = lookup.text("previousSegment") ?: fallback.previousSegment,
+        halfSpeedScrubbing = lookup.text("halfSpeedScrubbing") ?: fallback.halfSpeedScrubbing,
+        quarterSpeedScrubbing = lookup.text("quarterSpeedScrubbing") ?: fallback.quarterSpeedScrubbing,
+        fineScrubbing = lookup.text("fineScrubbing") ?: fallback.fineScrubbing,
         returnToToday = lookup.text("returnToToday") ?: fallback.returnToToday,
         now = lookup.text("now") ?: fallback.now,
         zoomIn = lookup.text("zoomIn") ?: fallback.zoomIn,
@@ -900,6 +913,9 @@ internal fun Strings.mapped(transform: (String) -> String): Strings = Strings(
     nextMonth = transform(nextMonth),
     nextSegment = transform(nextSegment),
     previousSegment = transform(previousSegment),
+    halfSpeedScrubbing = transform(halfSpeedScrubbing),
+    quarterSpeedScrubbing = transform(quarterSpeedScrubbing),
+    fineScrubbing = transform(fineScrubbing),
     returnToToday = transform(returnToToday),
     now = transform(now),
     zoomIn = transform(zoomIn),

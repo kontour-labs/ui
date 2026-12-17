@@ -48,10 +48,14 @@ On `main`, and in the next release.
   the bottom of the screen as it leaves the top, or beside the sheet where the
   screen has room (`beside()`), as map apps dock their controls on a tablet.
   `beside` also says where the group goes on a phone. A group with
-  no placement rides off as before. Each move takes the same time however fast
-  the sheet got to the top, so a fling doesn't snap them there. The sheet makes
-  room for what comes into it, screen readers keep reading the controls first,
-  and under reduced motion the moves are fades. See
+  no placement rides off as before. `Top` and `Bottom` move with the sheet over
+  the last of its way up, under a finger or on its own curve, and stop when it
+  does, and so does `beside`, which stops at the top of the safe area before it
+  goes along a belt, out of the side and down it, the control nearest the
+  side first and at the foot, none ever over another. `ControlGroup` gives
+  each of a group's buttons its own placement, so beside the sheet they stand
+  one under another. The sheet makes room for what comes into it, screen readers keep
+  reading the controls first, and under reduced motion the moves are fades. See
   [Bottom sheet](components/bottom-sheet.md#floating-controls-at-full-height).
 - **`Scrubber`: a timeline a person drags through.** A bar of coloured
   `ScrubberSegment`s with tick lines and a playhead, for scrubbing a recorded
@@ -62,10 +66,28 @@ On `main`, and in the next release.
   as a slider does. With `steps` the value lands on a step, and the playhead
   settles onto it on the slider's spring when let go, or a throw lands on one.
   Page keys and the screen reader's actions move a segment at a time, and it
-  ticks as the playhead crosses one. See [Scrubber](components/scrubber.md).
-- **`Strings.nextSegment` and `previousSegment`**, the scrubber's actions, at
-  the end of `Strings`. A `Strings(…)` that names its arguments compiles as it
-  is.
+  ticks as the playhead crosses one. A drag pulled up off the band slows to
+  half, a quarter and a tenth, the timeline zooming in round the playhead by
+  as much, its bars standing taller and finer ticks coming in between its
+  own, with a label and a click at each speed (`fineScrubbing`, on by
+  default). A mouse drags it as a finger does. See
+  [Scrubber](components/scrubber.md).
+- **`Strings.nextSegment` and `previousSegment`**, the scrubber's actions, and
+  **`halfSpeedScrubbing`, `quarterSpeedScrubbing` and `fineScrubbing`**, its
+  speeds, at the end of `Strings`. A `Strings(…)` that names its arguments
+  compiles as it is.
+
+### Changed
+
+- **A slider, a range slider and a scrubber show the grab cursor**, open
+  over them and closed while held, as a scrollbar's thumb does, where they
+  showed the pointing hand a button shows; and a knob, which was open already,
+  closes while it is turned. On the web and Android it is the platform's own
+  grab; the desktop has none, and keeps the pointing hand.
+- **A collapsed part whose place has scrolled away fades in at the top** as
+  the sheet collapses to its parts, where it slid out from under the handle
+  from above, from nowhere the reader had seen it. Where its place is still in
+  view it is carried up from there as before.
 
 ### Fixed
 
@@ -86,13 +108,6 @@ On `main`, and in the next release.
   for a mouse, and a trackpad's click, which a browser reports as a mouse's,
   with it. A mouse still drags the sheet from its handle, its header's ground
   and anything that takes no click. A finger is unchanged.
-- **A sheet whose content changes height while it animates no longer jumps.**
-  A detent that is the content's height moves with it, and an animation
-  followed a moved detent a frame late, so for that frame the content had
-  changed and the sheet hadn't moved for it. The sheet now finishes the
-  animation it started and is drawn lifted by however far the detent has
-  moved, and takes the new detent as it stops. Floating controls coming into
-  the top of a sheet landing at its content's height made it jump every time.
 - **A settling sheet no longer stands still while something it measures
   changes.** Foundation starts a running animation again on every new set of
   anchors, and the sheet handed it a new set whenever an input moved, though no

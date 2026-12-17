@@ -28,6 +28,7 @@ import io.kontour.ui.motion.animateFloatAsState
 import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -245,6 +246,7 @@ internal fun KnobLayout(
     require(steps >= 0) { "Knob was given $steps steps; it takes zero or more." }
 
     val interactions = interactionSource ?: remember { MutableInteractionSource() }
+    val held by interactions.collectIsDraggedAsState()
     val scope = rememberCoroutineScope()
     val motion = Theme.motion
     val density = LocalDensity.current
@@ -446,7 +448,8 @@ internal fun KnobLayout(
                     val placeable = measurable.measure(constraints.constrain(Constraints.fixed(px, px)))
                     layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
                 }
-                .pointerCursor(Cursor.Grab, enabled = enabled)
+                // Closed while it is turned, as a slider's is while it is held.
+                .pointerCursor(if (held) Cursor.Grabbing else Cursor.Grab, enabled = enabled)
                 .freeDragOwning(
                     enabled = enabled,
                     interactionSource = interactions,

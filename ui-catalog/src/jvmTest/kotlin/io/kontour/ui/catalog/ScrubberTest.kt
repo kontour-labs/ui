@@ -11,6 +11,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -119,6 +121,19 @@ class ScrubberTest {
     }
 
     /** And a tap on it goes to what was tapped, not nowhere. */
+    /**
+     * And so does a mouse's drag. Foundation's scroller takes none from a
+     * mouse, so on a desktop it moved only with the wheel.
+     */
+    @Test
+    fun aMouseDragsAScrollingTrack() = harness(start = 50f, visibleSpan = 20f) {
+        val centre = Offset(WidthDp * D / 2f, (30 + 22) * D.toFloat())
+        val quarter = (WidthDp - PadDp * 2) * D / 4f
+        scene.drag(centre, centre - Offset(quarter, 0f), steps = 10, pointer = androidx.compose.ui.input.pointer.PointerType.Mouse)
+        scene.frames(2)
+        assertTrue(value > 53f && value < 58f, "a mouse dragged it a quarter of the width left, from 50 to $value")
+    }
+
     @Test
     fun tappingAScrollingTrackGoesToWhatWasTapped() = harness(start = 50f, visibleSpan = 20f) {
         val quarter = (WidthDp - PadDp * 2) * D / 4f
@@ -266,6 +281,109 @@ class ScrubberTest {
         assertFalse(SemanticsActions.SetProgress in config, "a disabled scrubber still offers setProgress")
         assertFalse(SemanticsActions.CustomActions in config, "a disabled scrubber still offers its segment actions")
         assertTrue(SemanticsProperties.Disabled in config)
+    }
+
+    /**
+     * A scrubber at the foot of a tall scene, with room above it to pull a
+     * finger up into: [block] is given its band's bounds.
+     */
+    private fun pulled(start: Float, visibleSpan: Float?, block: (Scene, androidx.compose.ui.geometry.Rect, () -> Float) -> Unit) {
+        var value by mutableStateOf(start)
+        var band = androidx.compose.ui.geometry.Rect.Zero
+        Scene(width = WidthDp * D, height = 400 * D, density = D.toFloat()) {
+            Box(Modifier.fillMaxSize().padding(horizontal = PadDp.dp)) {
+                Scrubber(
+                    value = value,
+                    onValueChange = { value = it },
+                    valueRange = 0f..100f,
+                    visibleSpan = visibleSpan,
+                    modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter).padding(bottom = 30.dp)
+                        .onGloballyPositioned { band = it.boundsInRoot() },
+                )
+            }
+        }.use { scene ->
+            scene.frames(4)
+            block(scene, band, { value })
+        }
+    }
+
+    /** Across, then up off the band, then across as far again: the second goes a quarter as far. */
+    private fun Scene.acrossUpAcross(from: Offset, by: Float, up: Float) {
+        press(from)
+        frame()
+        var at = from
+        repeat(10) { at += Offset(by / 10f, 0f); move(at); frame() }
+        repeat(10) { at -= Offset(0f, up / 10f); move(at); frame() }
+        // Held there while the timeline zooms in.
+        frames(30)
+        repeat(10) { at += Offset(by / 10f, 0f); move(at); frame() }
+        release(at)
+        frames(60)
+    }
+
+    /**
+     * **Pulled up, a drag slows**: ten points of the range across at the band,
+     * then the same pixels again a hundred and forty dp up, at a quarter of the
+     * speed. Let go there, it stops where it is rather than being thrown.
+     */
+    @Test
+    fun aScrollingDragPulledUpGoesAtAQuarter() = pulled(start = 50f, visibleSpan = 20f) { scene, band, value ->
+        val centre = band.center
+        // Half the width is half the 20 it shows: 10.
+        val half = band.width / 2f
+        scene.acrossUpAcross(centre, -half, 140f * D)
+        assertEquals(62.5f, value(), 0.6f, "at the band it went 10, then pulled up a quarter of that: from 50 to ${value()}")
+    }
+
+    @Test
+    fun aFittedDragPulledUpGoesAtAQuarter() = pulled(start = 0f, visibleSpan = null) { scene, band, value ->
+        // The press brings the playhead to the finger, at 40%.
+        val inset = 6f * D
+        val track = band.width - inset * 2
+        val from = Offset(band.left + inset + track * 0.4f, band.center.y)
+        scene.acrossUpAcross(from, track * 0.2f, 140f * D)
+        assertEquals(65f, value(), 0.6f, "40, a fifth across at the band, then a fifth at a quarter: got ${value()}")
+    }
+
+    /** Back down to the band, it is at full speed again. */
+    @Test
+    fun backDownItGoesAtFullSpeed() = pulled(start = 0f, visibleSpan = null) { scene, band, value ->
+        val inset = 6f * D
+        val track = band.width - inset * 2
+        var at = Offset(band.left + inset + track * 0.4f, band.center.y)
+        scene.press(at)
+        scene.frame()
+        repeat(10) { at -= Offset(0f, 14f * D); scene.move(at); scene.frame() }
+        repeat(10) { at += Offset(0f, 14f * D); scene.move(at); scene.frame() }
+        scene.frames(30)
+        repeat(10) { at += Offset(track * 0.02f, 0f); scene.move(at); scene.frame() }
+        scene.release(at)
+        scene.frames(60)
+        assertEquals(60f, value(), 0.6f, "up and back down, a fifth across should go a fifth: got ${value()}")
+    }
+
+    /**
+     * A mouse pulled up and let go zooms back out, as a finger does: a tap
+     * after it goes as far as it would have before. Only a throw zoomed it
+     * out until late in 0.5.14, and a mouse doesn't throw, so it stayed in.
+     */
+    @Test
+    fun aMouseLetGoPulledUpZoomsBackOut() = pulled(start = 50f, visibleSpan = 20f) { scene, band, value ->
+        val mouse = androidx.compose.ui.input.pointer.PointerType.Mouse
+        var at = band.center
+        scene.press(at, mouse)
+        scene.frame()
+        repeat(10) { at -= Offset(0f, 16f * D); scene.move(at, mouse); scene.frame() }
+        scene.frames(30)
+        scene.release(at, mouse)
+        scene.frames(60)
+        // A quarter of the width is a quarter of the 20 it shows.
+        val tap = band.center + Offset(band.width / 4f, 0f)
+        scene.press(tap)
+        scene.frame()
+        scene.release(tap)
+        scene.frames(60)
+        assertEquals(55f, value(), 0.6f, "a tap a quarter of the width along after the mouse let go went from 50 to ${value()}")
     }
 
     private companion object {

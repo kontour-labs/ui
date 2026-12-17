@@ -48,6 +48,23 @@ settles onto that step on the slider's spring. A throw lands on a step too, the
 one nearest where it would have stopped, as a [wheel picker](wheel-picker.md)
 lands on a row. Without steps it is continuous, and stops where it is let go.
 
+**Pull up to slow.** A drag pulled up off the band slows, for a precise place
+in a long range, as a media player's scrubber does: half the speed once the
+finger is 48dp above the band, a quarter at 96 and a tenth at 144. The timeline
+zooms in round the playhead by as much, so its parts spread apart and go with
+the finger as they did, only finer: a scrolling timeline shows less of the
+range across the width, and a fitted one is magnified round the playhead. The
+bars stand taller as it slows, up to twice their height, and finer ticks come
+in between the `ticks` from the band's edges, as a ruler's: halves at half
+speed, then quarters, then tenths, each fading in as the zoom reaches it. A
+label over the playhead says which speed it is, *Half speed*, *Quarter speed*
+or *Fine scrubbing* (`Theme.strings.halfSpeedScrubbing`,
+`quarterSpeedScrubbing` and `fineScrubbing`), and each change of speed is a
+`DragThreshold` click, firmer than a segment's tick, or `DragThresholdBack` on
+the way down. Back down to the band it zooms out to full speed; let go while
+slowed, it stops where it is rather than being thrown, and zooms out. It is on
+by default, and works with a mouse too; `fineScrubbing = false` turns it off.
+
 **Segments** are a start, an end, a colour and a label. A segment given no
 colour is the theme's accent; two that meet are drawn a hair apart so they read
 as two. **Ticks** are lines across the band, an hour or a kilometre apart, and
@@ -86,6 +103,9 @@ climb to the next.
 From a keyboard the arrows move it a step, or a hundredth, Home and End go to either end,
 and Page Down and Page Up go a segment on and back where there are labelled
 segments, and a tenth otherwise.
+
+The speed a drag pulled up off the band has slowed to is said as it changes,
+politely, in the words the label shows.
 
 Disabled, it says so and offers no actions, and its segments are all drawn in
 the disabled grey, whatever their colours. At high contrast the hour lines and

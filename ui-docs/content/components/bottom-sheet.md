@@ -1,5 +1,7 @@
 # `BottomSheet`
 
+*Also on this page: `ControlGroup`.*
+
 A panel from the bottom edge that shares the screen with whatever is behind it.
 The map stays usable; the sheet rests at a detent and is dragged between them.
 
@@ -284,7 +286,7 @@ BottomSheet(state = sheet) { padding ->
     ) {
         // The head of the list, scrolling with it. Collapse the sheet and it
         // is carried to the top while the stops fade away — from wherever
-        // it had scrolled to, or in from above if it was out of view — and
+        // it had scrolled to, or fading in there if it was out of view — and
         // what was typed in it stays.
         item(key = "search") {
             sheetParts.part(pin = SheetPartPin.Collapsed) {
@@ -304,7 +306,7 @@ BottomSheet(state = sheet) { padding ->
 collapses. Between the sheet's two lowest sizes it is carried from its place to
 the top, under the handle, while the rest of the content fades out of the way;
 collapsed, it is the whole of the sheet. Where it had scrolled out of view — or
-a lazy list had not composed it at all — it slides in from above instead. It is
+a lazy list had not composed it at all — it fades in at the top instead. It is
 the same field throughout, so what was typed in it stays, and the list keeps
 where it was scrolled to for when the sheet opens again.
 
@@ -678,37 +680,64 @@ instead:
 | `FloatingControlPlacement.RidesOff` | Off the top with the sheet, as before 0.5.14 | What means nothing once the sheet covers what is behind it |
 | `FloatingControlPlacement.Top` | Stops at the top of the safe area and slides down into the top of the sheet, under its handle | What says what the sheet is showing: a status, a mode |
 | `FloatingControlPlacement.Bottom` | Comes up from the foot of the screen as it leaves the top, and floats at the foot of the sheet over its content | What the reader still wants at hand: play, share, the next one |
-| `FloatingControlPlacement.beside(otherwise)` | Out of the sheet's side, and down its outside edge from the top of the window, one after another | A sheet narrower than its window: a tablet, a desktop, a phone on its side. Where there's no room, `otherwise`, `Bottom` unless given |
+| `FloatingControlPlacement.beside(otherwise)` | Stops at the top of the safe area, then along a belt out of the sheet's side and down its outside edge, the nearest the side first and at the foot | A sheet narrower than its window: a tablet, a desktop, a phone on its side. Where there's no room, `otherwise`, `Bottom` unless given |
 
 A group of buttons that go together is a `Row` given the placement, and they
-move as one. `Top` and `Bottom` keep their place across the row, so the
+move as one, beside the sheet too, where the row stands across. For them to
+stand down the sheet's edge one under another, put them in a `ControlGroup`
+and give each its own placement. At the top or the foot they go together just
+as the `Row` would:
+
+```kotlin
+ControlGroup {
+    IconButton(
+        icon = Tabler.Outline.Stack2,
+        contentDescription = "Layers",
+        onClick = { openLayers() },
+        modifier = Modifier.atFullHeight(FloatingControlPlacement.beside()),
+        variant = ButtonVariant.Secondary,
+    )
+    IconButton(
+        icon = Tabler.Outline.CurrentLocation,
+        contentDescription = "Recentre",
+        onClick = { recentre() },
+        modifier = Modifier.atFullHeight(FloatingControlPlacement.beside()),
+        variant = ButtonVariant.Secondary,
+    )
+}
+```
+ `Top` and `Bottom` keep their place across the row, so the
 whiteboard this was asked for with, a status at the start going into the top
 and the buttons at the end going to the foot, is one placement each.
 
-**When is where; how long is a time.** The move starts as the row starts to
-leave the top of the safe area, and goes back once the row is clear of the top
-again by a little more, so a sheet resting right there doesn't flicker. A sheet
-whose highest detent stops short of the top never moves its controls at all.
-Once started, the move takes the same time however fast the sheet got there,
-the theme's `slow` on its `standard` curve: a fling to the top crosses the
-row's own height in a frame or two, and a move that followed the sheet across
-it would snap. It goes as the sheet lands, so a control never sits on the
-sheet's header waiting for it, but not under a finger holding the sheet short
-of its top: there the room it makes would carry the sheet the rest of the way
-on its own, so it waits for the finger to let go or to take the sheet all the
-way. `Bottom` goes round like a belt, up out of the top of the screen as far as
-it comes up from the foot, on the same curve, the one leaving fading as it goes
+**Where the sheet is says where they are.** `Top` and `Bottom` move over the
+last stretch of the sheet's way up, the row's height and its gap, to the first
+detent at which the row would no longer fit above the sheet. They are part of
+the sheet's own movement: under a finger they go as far as the finger has
+taken the sheet and stop when it stops, and in a fling or a settle they go on
+the sheet's curve and arrive with it. Nothing moves after the sheet has
+stopped. A sheet whose detents all leave room for the row above it never moves
+its controls at all. `Bottom` goes round like a belt, up out of the top of the
+screen as far as it comes up from the foot, the one leaving fading as it goes
 and the one coming fading in, so they read as one control handed round.
-`beside` travels further, one control after another.
+`beside` moves over the same stretch as a belt: every control starts at once,
+along the row's line, round the corner and down the sheet's edge, the one
+nearest the side first, so it ends at the foot of the stack and the one
+furthest from it at the top. None ever goes over another: the one in front
+goes a little faster, by just enough that the one behind never clips it as it
+turns, and lands a little sooner. The last lands with a `Top` control beside
+it.
 
 **The sheet makes room.** `Top` pushes the content down by the control's
 height and a gap, under the handle's band, so a `SheetHeader` or a pinned top
 part sits under it with nothing to do. `Bottom` adds its height and a gap to
 the bottom of the padding the content is handed, as the safe area is: give it
 to a list's `contentPadding` and the last row scrolls up from behind it. Both grow with the
-move, so the content slides down under a `Top` control as it comes in, and
-never back up while it does. Under a floating handle the top room is in the padding
-too.
+move. A `Top` control's room grows as fast as the sheet's edge rises, so over
+that stretch the content stands still while the edge and the control move.
+The sheet's detents count all of the room from the start, so a sheet sized
+to its content lands once, at the height it ends at. Under a floating handle
+the top room is in the padding too.
 
 **The same control, moved.** Nothing is composed twice, so a control keeps
 its state and focus, and it is tapped where it is drawn. A `Bottom` control is
@@ -717,8 +746,8 @@ copy is a picture, with no semantics and no touch. In the reading order the
 controls come before the sheet's content wherever they are drawn, which is
 where they were while they rode above it: a screen reader finds them in the
 same place however the sheet was dragged. Under reduced motion none of
-them travels: each fades out where it rode and in where it goes, and the room
-is made at once, halfway through.
+them travels: each fades out where it rode and in where it goes, halfway
+through the stretch.
 
 ## `dragHandleFloats` — content to the sheet's edge, under the handle
 

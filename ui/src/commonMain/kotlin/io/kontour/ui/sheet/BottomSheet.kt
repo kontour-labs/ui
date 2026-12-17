@@ -728,11 +728,12 @@ fun BottomSheet(
         controlsRoom.geometry = remember(state, floating, floatInsets, insets, morph) {
             FloatingControlsGeometry(
                 sheetTop = { sheetTop(state, floating, floatInsets, this, morph) },
+                sheetTopAt = { at -> sheetTop(state, floating, floatInsets, this, morph, at) },
                 safeTop = { insets.getTop(this) },
                 lift = { if (floating) floatingLift(state, floatInsets, this, morph) else 0 },
             )
         }
-        FollowFullHeight(controlsRoom, motion.reduceMotion, density, motion.slow, motion.standard) { state.heldShortOfTop }
+        controlsRoom.reduceMotion = motion.reduceMotion
     }
 
     // Critically damped. A sheet that bounces on arrival looks unweighted, and
@@ -997,17 +998,7 @@ fun BottomSheet(
                 .then(if (floating) Modifier.floatingSides(state, floatInsets, morph) else Modifier)
                 // Read in the layout phase, so neither the drag nor the stretch
                 // above the top detent ever recomposes the sheet's content.
-                //
-                // And the room floating controls make, read here too though it
-                // isn't used: it is measured into the sheet's height, under
-                // this, and moves where the sheet rests, so this has to be
-                // placed again in the frame it changes. Not read here, the first
-                // frame of their move placed the sheet where it rested before
-                // and the content jumped down by that frame's room and back.
-                .offset {
-                    controlsRoom?.arrive?.value
-                    IntOffset(0, sheetTop(state, floating, floatInsets, this, morph))
-                }
+                .offset { IntOffset(0, sheetTop(state, floating, floatInsets, this, morph)) }
                 // The fade that stands in for the slide under reduced motion;
                 // 1 at every other moment. See `SheetState.animateTo`.
                 .graphicsLayer { alpha = state.presence.value }
@@ -1920,25 +1911,31 @@ private fun BoxScope.SheetSurface(
                     // sheet does moves without redrawing.
                     topBlock?.placeRelativeWithLayer(0, contentTop)
                     if (collapsedBlock != null) {
-                        // From its place in the content — or from just above the
-                        // top, where the content scrolled it off or never
-                        // composed it — to the top, as the sheet collapses to
-                        // its parts. Collapsed to a peek, or a half, the content
-                        // is still there round it, unveiled, and the part stays
-                        // in it: it slid up over the content it was part of.
+                        // From its place in the content to the top, as the sheet
+                        // collapses to its parts. Collapsed to a peek, or a half,
+                        // the content is still there round it, unveiled, and the
+                        // part stays in it: it slid up over the content it was
+                        // part of.
+                        //
+                        // Where the content has scrolled its place away, or never
+                        // composed it, it fades in at the top instead. Until
+                        // 0.5.14 it slid out from under the handle from just
+                        // above the top, and came in from nowhere the reader
+                        // had seen it.
                         val f = state.partsCollapseFraction()
                         val flow = slots.flowTop
-                        val from = if (flow.isNaN()) slotTop - collapsedBlock.height else flow.roundToInt()
+                        val away = flow.isNaN() || flow + collapsedBlock.height <= slotTop
+                        val from = if (away) slotTop else flow.roundToInt()
                         val y = (from + (slotTop - from) * f).roundToInt()
                         // Cut off above the top: in the content it scrolls under
-                        // the top part and the handle as the content does, and
-                        // coming from above it slides out from under them.
+                        // the top part and the handle as the content does.
                         val cut = (slotTop - y).toFloat()
                         collapsedBlock.placeRelativeWithLayer(0, y) {
                             if (cut > 0f) {
                                 clip = true
                                 this.shape = CutAbove(cut)
                             }
+                            if (away) alpha = f
                         }
                     }
                     if (bottomBlock != null) {
@@ -2166,7 +2163,12 @@ private fun SheetColumn(
                         constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity)
                 }
                 val placeable = measurable.measure(room)
-                state.measured(placeable.height.toFloat(), density, controls?.topRoom(this) ?: 0)
+                state.measured(
+                    height = placeable.height.toFloat(),
+                    density = density,
+                    topRoom = controls?.topRoom(this) ?: 0,
+                    reserve = { controls?.reservedTopRoom(this) ?: 0 },
+                )
                 val height = placeable.height.coerceAtMost(constraints.maxHeight)
                 layout(placeable.width, height) { placeable.place(0, 0) }
             }
@@ -2852,8 +2854,11 @@ internal fun sheetTop(
     floatInsets: WindowInsets,
     density: Density,
     morph: SheetEdgeMorph? = null,
+    // Where it would be at another offset, already less any overshoot: for
+    // floating controls heading for where the sheet is going to stop.
+    at: Int = offsetOrHidden(state) - state.drawnOvershoot.roundToInt(),
 ): Int {
-    val top = offsetOrHidden(state) - state.drawnOvershoot.roundToInt()
+    val top = at
     if (!floating) return top
     // Up by the bottom margin, so the sheet's *bottom* edge lands a margin off
     // the window's rather than on it. Doing this with a padding instead is the
@@ -2884,8 +2889,8 @@ internal fun sheetTop(
     // which may be the window's own top, and the status bar under it is
     // `sheetTopInset`'s to pad — so the floating margin up there gives
     // way at the same rate as the other three.
-    val kept = 1f - edgeness(state, morph)
-    return (top - floatingLift(state, floatInsets, density, morph))
+    val kept = 1f - edgeness(state, morph, at)
+    return (top - floatingLift(state, floatInsets, density, morph, at))
         .coerceAtLeast((floatInsets.getTop(density) * kept).roundToInt())
 }
 
@@ -2962,6 +2967,7 @@ internal fun floatingLift(
     floatInsets: WindowInsets,
     density: Density,
     morph: SheetEdgeMorph? = null,
+    at: Int = offsetOrHidden(state) - state.drawnOvershoot.roundToInt(),
 ): Int {
     val margin = floatInsets.getBottom(density)
     if (margin <= 0) return 0
@@ -2969,11 +2975,11 @@ internal fun floatingLift(
     // stands on the window's edge, and a floating one morphing into it lands there
     // at the rate it morphs. The two never overlap — the pay-back below is below
     // the lowest resting detent, and the morph is above the one under the top.
-    val kept = 1f - edgeness(state, morph)
+    val kept = 1f - edgeness(state, morph, at)
     val container = state.containerHeight
     val floor = state.lowestRestingOffset
     if (floor.isNaN() || container <= floor) return (margin * kept).roundToInt()
-    val raw = offsetOrHidden(state) - state.drawnOvershoot.roundToInt()
+    val raw = at
     val landed = ((container - raw) / (container - floor)).coerceIn(0f, 1f)
     return (margin * landed * kept).roundToInt()
 }
@@ -2983,10 +2989,13 @@ internal fun floatingLift(
  * is one. See [SheetEdgeMorph]. Read from the raw offset, like the lift, and in
  * whichever phase asks — layout for the geometry, composition for the shape.
  */
-private fun edgeness(state: SheetState, morph: SheetEdgeMorph?): Float {
+private fun edgeness(
+    state: SheetState,
+    morph: SheetEdgeMorph?,
+    at: Int = offsetOrHidden(state) - state.drawnOvershoot.roundToInt(),
+): Float {
     if (morph == null) return 0f
-    val raw = offsetOrHidden(state) - state.drawnOvershoot.roundToInt()
-    return state.edgeMorphFraction(morph, raw.toFloat())
+    return state.edgeMorphFraction(morph, at.toFloat())
 }
 
 /**
@@ -3531,9 +3540,7 @@ private fun offsetOrHidden(state: SheetState): Int {
     return if (offset.isNaN()) {
         state.containerHeight.roundToInt()
     } else {
-        // Above it by how far the place it is animating to has moved since it
-        // set out: see [SheetState.measured].
-        (offset - state.lift).roundToInt()
+        offset.roundToInt()
     }
 }
 

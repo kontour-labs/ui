@@ -91,7 +91,7 @@ class SheetPartPinTest {
     }
 
     @Test
-    fun aCollapsedPartScrolledAwayComesBackFromAboveAndKeepsItsState() {
+    fun aCollapsedPartScrolledAwayComesBackAtTheTopAndKeepsItsState() {
         runComposeUiTest {
             lateinit var sheet: SheetState
             var target by mutableStateOf(SheetDetent.Expanded)

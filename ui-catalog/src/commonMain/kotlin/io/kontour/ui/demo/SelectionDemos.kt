@@ -48,7 +48,6 @@ import io.kontour.ui.components.selection.SelectionRow
 import io.kontour.ui.foundation.GroupPosition
 import io.kontour.ui.components.selection.Slider
 import io.kontour.ui.components.selection.Scrubber
-import io.kontour.ui.components.selection.ScrubberDefaults
 import io.kontour.ui.components.selection.ScrubberSegment
 import io.kontour.ui.components.selection.Stepper
 import io.kontour.ui.components.selection.Switch
@@ -379,17 +378,27 @@ internal val SliderDemo = ComponentDemo(
  * A day on the hill, as a tracking app replays it: runs in red, lifts in grey
  * between them, and a line across the band each hour. It scrolls by default,
  * an hour and a half of the six across the width, dragged and thrown through
- * under a still playhead; `Fits the range` shows the whole day instead, and
- * `Five-minute steps` lands it on a step when it is let go.
+ * under a still playhead; `Across the width` shows more or less of the day,
+ * or fits the whole of it, and `Five-minute steps` lands it on a step when it
+ * is let go. `Pull up to slow` is fine scrubbing: drag, then pull the finger
+ * up off the band, and the timeline zooms in and slows, to half, a quarter and
+ * a tenth. The time under it is to the second, so the slower speeds show.
  */
-private val scrubberFits = Knob.Flag("Fits the range")
+private enum class ScrubberShows(val label: String, val minutes: Float?) {
+    HalfHour("30 minutes", 30f),
+    HourAndHalf("1½ hours", 90f),
+    ThreeHours("3 hours", 180f),
+    WholeDay("The whole day", null),
+}
+private val scrubberShows = Knob.Choice("Across the width", ScrubberShows.entries.toList(), ScrubberShows.HourAndHalf) { it.label }
+private val scrubberFine = Knob.Flag("Pull up to slow", initial = true)
 private val scrubberSteps = Knob.Flag("Five-minute steps")
 private val scrubberTicks = Knob.Flag("Hour lines", initial = true)
 private val scrubberEnabled = Knob.Flag("Enabled", initial = true)
 
 internal val ScrubberDemo = ComponentDemo(
     slug = "scrubber",
-    knobs = listOf(scrubberFits, scrubberSteps, scrubberTicks, scrubberEnabled),
+    knobs = listOf(scrubberShows, scrubberFine, scrubberSteps, scrubberTicks, scrubberEnabled),
 ) {
     // Minutes after 9am, across six hours.
     var at by remember { mutableStateOf(42f) }
@@ -413,6 +422,15 @@ internal val ScrubberDemo = ComponentDemo(
         val m = whole % 60
         return "$h:${if (m < 10) "0" else ""}$m"
     }
+    // To the second, for the readout under it: a tenth of the speed moves
+    // seconds at a time, which a clock in minutes wouldn't show.
+    fun clockToTheSecond(minutes: Float): String {
+        val whole = (minutes * 60f).roundToInt()
+        val h = 9 + whole / 3600
+        val m = whole / 60 % 60
+        val sec = whole % 60
+        return "$h:${if (m < 10) "0" else ""}$m:${if (sec < 10) "0" else ""}$sec"
+    }
     Column(Modifier.fillMaxWidth()) {
         Scrubber(
             value = at,
@@ -422,14 +440,15 @@ internal val ScrubberDemo = ComponentDemo(
             ticks = if (this@ComponentDemo[scrubberTicks]) listOf(60f, 120f, 180f, 240f, 300f) else emptyList(),
             // Six hours in five-minute steps: 72 of them, 71 between the ends.
             steps = if (this@ComponentDemo[scrubberSteps]) 71 else 0,
-            visibleSpan = if (this@ComponentDemo[scrubberFits]) null else ScrubberDefaults.visibleSpan(0f..360f),
+            visibleSpan = this@ComponentDemo[scrubberShows].minutes,
+            fineScrubbing = this@ComponentDemo[scrubberFine],
             contentDescription = "Replay",
             stateDescription = ::clock,
             enabled = this@ComponentDemo[scrubberEnabled],
             modifier = Modifier.fillMaxWidth(),
         )
         Text(
-            clock(at) + (segments.lastOrNull { at >= it.start && at <= it.end }?.label?.let { " · $it" } ?: ""),
+            clockToTheSecond(at) + (segments.lastOrNull { at >= it.start && at <= it.end }?.label?.let { " · $it" } ?: ""),
             style = Theme.typography.labelSmall,
             colour = Theme.colours.contentMuted,
         )
