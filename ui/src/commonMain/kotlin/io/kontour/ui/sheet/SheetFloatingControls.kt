@@ -778,7 +778,7 @@ private class FullHeightNode(
 
 private fun Offset.isSpecified(): Boolean = this != Offset.Unspecified
 
-/** [this], with the controls' room at its foot and, under a floating handle, at its top. Read where it is used. */
+/** [padding], with the controls' room at its foot and, under a floating handle, at its top. Read where it is used. */
 @Stable
 internal class ControlsPadding(
     private val padding: PaddingValues,
