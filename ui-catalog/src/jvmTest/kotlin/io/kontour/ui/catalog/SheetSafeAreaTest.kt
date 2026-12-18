@@ -12,6 +12,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -29,7 +32,6 @@ import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import kotlinx.coroutines.delay
 
 /**
  * A sheet's chrome against the status bar.
@@ -184,11 +186,18 @@ class SheetSafeAreaTest {
      * rose, so the content travelled down while the sheet's edge travelled up
      * the last stretch: *"when the sheet settles at the top of the screen, the
      * content dips just a bit. the handle doesn't sit as high as it used to"*.
+     *
+     * The rise starts on a frame, not after a `delay`. Until late in 0.5.14 it
+     * waited half a second of the wall clock, which the 120 frames are drawn
+     * in less than on a fast machine: on a Mac the sheet never rose, and on
+     * CI's runners it rose or not by how busy they were, and failed the
+     * 0.5.14 tag's run.
      */
     @Test
     fun theChromeDoesNotDipAsTheSheetArrives() {
         val tops = mutableListOf<Float>()
         var contentTop = Float.NaN
+        var rise by mutableStateOf(false)
         val scene = ImageComposeScene(width = 700, height = canvasHeight, density = Density(density)) {
             // Motion on, so the sheet slides up under the bar frame by frame.
             KontourTheme(darkTheme = false, reduceMotion = false) {
@@ -198,9 +207,8 @@ class SheetSafeAreaTest {
                             detents = listOf(SheetDetent.Hidden, SheetDetent.Half, SheetDetent.Full),
                             initialDetent = SheetDetent.Half,
                         )
-                        LaunchedEffect(Unit) {
-                            delay(500)
-                            sheet.animateTo(SheetDetent.Full)
+                        LaunchedEffect(rise) {
+                            if (rise) sheet.animateTo(SheetDetent.Full)
                         }
                         BottomSheet(
                             sheet,
@@ -218,6 +226,7 @@ class SheetSafeAreaTest {
         }
         try {
             repeat(120) { frame ->
+                if (frame == 30) rise = true
                 scene.render(16_000_000L * frame)
                 if (!contentTop.isNaN()) tops += contentTop
             }
