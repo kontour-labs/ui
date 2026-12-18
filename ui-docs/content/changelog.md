@@ -25,7 +25,19 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 ## Unreleased
 
-On `main`, and in the next release.
+On `main`, and in the next release. Nothing yet.
+
+---
+
+## 0.5.14 — 18 December 2026
+
+A sheet's floating controls that know where to go when it is full, and a
+timeline to drag through. Where a sheet at full height would carry its
+controls off the screen, `Modifier.atFullHeight` takes a group into the top of
+the sheet, to its foot, or beside it on a wide screen. `Scrubber` scrolls a
+recorded day under a still playhead, slowing as it is pulled up and, where an
+app asks, going faster pulled down. On the web, text is in its own face from
+the first frame.
 [Migrating](migrating.md#0513-to-0514) has the break, and the new strings.
 
 ### Breaking
