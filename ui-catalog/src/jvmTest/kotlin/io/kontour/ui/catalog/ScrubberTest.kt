@@ -1,6 +1,7 @@
 package io.kontour.ui.catalog
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -25,6 +26,9 @@ import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.kontour.ui.components.selection.Scrubber
+import io.kontour.ui.components.selection.ScrubberSpeeds
+import io.kontour.ui.components.selection.ScrubberSpeed
+import io.kontour.ui.components.selection.ScrubberDefaults
 import io.kontour.ui.components.selection.ScrubberSegment
 import io.kontour.ui.theme.KontourTheme
 import java.io.File
@@ -287,19 +291,46 @@ class ScrubberTest {
      * A scrubber at the foot of a tall scene, with room above it to pull a
      * finger up into: [block] is given its band's bounds.
      */
-    private fun pulled(start: Float, visibleSpan: Float?, block: (Scene, androidx.compose.ui.geometry.Rect, () -> Float) -> Unit) {
+    /** The page [pulled] puts the scrubber in, when it does: how far it has scrolled. */
+    private var page: androidx.compose.foundation.ScrollState? = null
+
+    private fun pulled(
+        start: Float,
+        visibleSpan: Float?,
+        inAScrollingPage: Boolean = false,
+        speeds: (@Composable () -> ScrubberSpeeds)? = null,
+        block: (Scene, androidx.compose.ui.geometry.Rect, () -> Float) -> Unit,
+    ) {
         var value by mutableStateOf(start)
         var band = androidx.compose.ui.geometry.Rect.Zero
         Scene(width = WidthDp * D, height = 400 * D, density = D.toFloat()) {
-            Box(Modifier.fillMaxSize().padding(horizontal = PadDp.dp)) {
+            val scrubber = @Composable { modifier: Modifier ->
                 Scrubber(
                     value = value,
                     onValueChange = { value = it },
                     valueRange = 0f..100f,
                     visibleSpan = visibleSpan,
-                    modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter).padding(bottom = 30.dp)
-                        .onGloballyPositioned { band = it.boundsInRoot() },
+                    speeds = speeds?.invoke() ?: ScrubberDefaults.speeds(),
+                    modifier = modifier.onGloballyPositioned { band = it.boundsInRoot() },
                 )
+            }
+            if (inAScrollingPage) {
+                // A page taller than the window with more of it below, as the
+                // gallery's demo is on a phone: a finger going up scrolls it on.
+                val scroll = androidx.compose.foundation.rememberScrollState()
+                page = scroll
+                androidx.compose.foundation.layout.Column(
+                    Modifier.fillMaxSize().verticalScroll(scroll)
+                        .padding(horizontal = PadDp.dp),
+                ) {
+                    androidx.compose.foundation.layout.Spacer(Modifier.padding(top = 300.dp))
+                    scrubber(Modifier)
+                    androidx.compose.foundation.layout.Spacer(Modifier.padding(top = 600.dp))
+                }
+            } else {
+                Box(Modifier.fillMaxSize().padding(horizontal = PadDp.dp)) {
+                    scrubber(Modifier.align(androidx.compose.ui.Alignment.BottomCenter).padding(bottom = 30.dp))
+                }
             }
         }.use { scene ->
             scene.frames(4)
@@ -307,8 +338,51 @@ class ScrubberTest {
         }
     }
 
+    /**
+     * **Pulled down, given faster speeds, a drag goes faster**: ten across
+     * at the band, then the same pixels a hundred dp below it, at four times.
+     */
+    @Test
+    fun givenFasterSpeedsPulledDownGoesAtFourTimes() = pulled(
+        start = 20f,
+        visibleSpan = 20f,
+        speeds = { ScrubberDefaults.speeds(faster = ScrubberDefaults.faster()) },
+    ) { scene, band, value ->
+        val half = band.width / 2f
+        // Up by a negative way is down; the finger going right takes the
+        // timeline back.
+        scene.acrossUpAcross(band.center, half / 4f, -(band.height / 2f + 100f * D))
+        assertEquals(20f - 2.5f - 10f, value(), 0.6f, "at the band it went back 2.5, then pulled down four times 2.5: from 20 to ${value()}")
+    }
+
+    /** Without faster speeds, which is the default, pulled down it goes as it did. */
+    @Test
+    fun byDefaultPulledDownGoesAtFullSpeed() = pulled(start = 20f, visibleSpan = 20f) { scene, band, value ->
+        val half = band.width / 2f
+        scene.acrossUpAcross(band.center, half / 4f, -(band.height / 2f + 100f * D), holdBeforeLettingGo = true)
+        assertEquals(15f, value(), 0.6f, "pulled down without faster speeds: from 20 to ${value()}")
+    }
+
+    /** An app's own speeds: a fifth from 30dp up. */
+    @Test
+    fun anAppsOwnSpeedsAreUsed() = pulled(
+        start = 50f,
+        visibleSpan = 20f,
+        speeds = { ScrubberDefaults.speeds(slower = listOf(ScrubberSpeed(0.2f, 30.dp, "A fifth"))) },
+    ) { scene, band, value ->
+        scene.acrossUpAcross(band.center, -band.width / 2f, 60f * D)
+        assertEquals(60f + 2f, value(), 0.6f, "10 at the band, then a fifth of 10: from 50 to ${value()}")
+    }
+
+    /** `ScrubberSpeeds.None`: one speed wherever the finger goes. */
+    @Test
+    fun noSpeedsIsOneSpeed() = pulled(start = 50f, visibleSpan = 20f, speeds = { ScrubberSpeeds.None }) { scene, band, value ->
+        scene.acrossUpAcross(band.center, -band.width / 2f, 140f * D, holdBeforeLettingGo = true)
+        assertEquals(70f, value(), 0.6f, "pulled up without speeds: from 50 to ${value()}")
+    }
+
     /** Across, then up off the band, then across as far again: the second goes a quarter as far. */
-    private fun Scene.acrossUpAcross(from: Offset, by: Float, up: Float) {
+    private fun Scene.acrossUpAcross(from: Offset, by: Float, up: Float, holdBeforeLettingGo: Boolean = false) {
         press(from)
         frame()
         var at = from
@@ -317,6 +391,8 @@ class ScrubberTest {
         // Held there while the timeline zooms in.
         frames(30)
         repeat(10) { at += Offset(by / 10f, 0f); move(at); frame() }
+        // Still a moment first, where it would be thrown at full speed.
+        if (holdBeforeLettingGo) frames(30)
         release(at)
         frames(60)
     }
@@ -343,6 +419,88 @@ class ScrubberTest {
         val from = Offset(band.left + inset + track * 0.4f, band.center.y)
         scene.acrossUpAcross(from, track * 0.2f, 140f * D)
         assertEquals(65f, value(), 0.6f, "40, a fifth across at the band, then a fifth at a quarter: got ${value()}")
+    }
+
+    /**
+     * In a page that scrolls, pulled up still slows rather than scrolling the
+     * page: the drag is the scrubber's once it has started across.
+     */
+    @Test
+    fun inAScrollingPagePulledUpStillSlows() = pulled(start = 50f, visibleSpan = 20f, inAScrollingPage = true) { scene, band, value ->
+        val centre = band.center
+        val half = band.width / 2f
+        scene.acrossUpAcross(centre, -half, 140f * D)
+        assertEquals(0, page!!.value, "the page scrolled under a pull up")
+        assertEquals(62.5f, value(), 0.6f, "in a scrolling page, pulled up a quarter as far: from 50 to ${value()}")
+    }
+
+    /**
+     * And pulled straight up first, before any of the way across: the page
+     * took that and scrolled, so on a phone the pull up only worked after a
+     * drag across, until late in 0.5.14.
+     */
+    @Test
+    fun inAScrollingPageStraightUpFirstStillSlows() = pulled(start = 50f, visibleSpan = 20f, inAScrollingPage = true) { scene, band, value ->
+        var at = band.center
+        scene.press(at)
+        scene.frame()
+        repeat(10) { at -= Offset(0f, 14f * D); scene.move(at); scene.frame() }
+        scene.frames(30)
+        repeat(10) { at -= Offset(band.width / 20f, 0f); scene.move(at); scene.frame() }
+        scene.release(at)
+        scene.frames(60)
+        assertEquals(0, page!!.value, "the page scrolled under a pull up")
+        assertEquals(52.5f, value(), 0.6f, "straight up and then half the width across, a quarter of 10: from 50 to ${value()}")
+    }
+
+    /**
+     * Given faster speeds, a finger put down on the band and drawn straight
+     * down is the scrubber's, as one drawn straight up is: the page stays,
+     * and across from there it goes at four times. Until late in 0.5.14 the
+     * page took it, and pulling down only worked after a pull up.
+     */
+    @Test
+    fun inAScrollingPageStraightDownFirstGoesFaster() = pulled(
+        start = 50f,
+        visibleSpan = 20f,
+        inAScrollingPage = true,
+        speeds = { ScrubberDefaults.speeds(faster = ScrubberDefaults.faster()) },
+    ) { scene, band, value ->
+        var at = band.center
+        scene.press(at)
+        scene.frame()
+        repeat(10) { at += Offset(0f, 13f * D); scene.move(at); scene.frame() }
+        scene.frames(30)
+        repeat(10) { at -= Offset(band.width / 80f, 0f); scene.move(at); scene.frame() }
+        scene.release(at)
+        scene.frames(60)
+        assertEquals(0, page!!.value, "the page scrolled under a pull down")
+        assertEquals(60f, value(), 0.6f, "straight down and then an eighth of the width across, four times 2.5: from 50 to ${value()}")
+    }
+
+    /**
+     * A finger put down on the scrubber and drawn downwards is still the
+     * page's, without faster speeds: only a drag the scrubber has taken,
+     * across or up, keeps every move from the page.
+     */
+    @Test
+    fun inAScrollingPageDownwardsStillScrollsThePage() = pulled(start = 50f, visibleSpan = 20f, inAScrollingPage = true) { scene, band, value ->
+        // Scrolled on a little first, so there is page above to come back to.
+        scene.press(Offset(band.center.x, 380f * D))
+        scene.frame()
+        repeat(10) { scene.move(Offset(band.center.x, (380f - 10f * (it + 1)) * D)); scene.frame() }
+        scene.release(Offset(band.center.x, 280f * D))
+        scene.frames(60)
+        val scrolled = page!!.value
+        assertTrue(scrolled > 50 * D, "the page didn't scroll on from below the scrubber: $scrolled")
+        var at = band.center - Offset(0f, scrolled.toFloat())
+        scene.press(at)
+        scene.frame()
+        repeat(10) { at += Offset(0f, 8f * D); scene.move(at); scene.frame() }
+        scene.release(at)
+        scene.frames(60)
+        assertTrue(page!!.value < scrolled - 40 * D, "drawn down from the scrubber, the page didn't scroll: $scrolled to ${page!!.value}")
+        assertEquals(50f, value(), 0.6f, "drawn down from the scrubber, it moved: ${value()}")
     }
 
     /** Back down to the band, it is at full speed again. */

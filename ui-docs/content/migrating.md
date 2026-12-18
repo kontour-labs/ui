@@ -30,6 +30,25 @@ val controls: @Composable FloatingControlsScope.() -> Unit = { MapButtons() }
 
 A library of your own built against 0.5.13 is rebuilt against 0.5.14.
 
+**`Strings` has seven new fields at its end**, for the new `Scrubber`, so a
+`Strings(…)` built by name or by position, or a `copy(…)`, needs nothing. An
+app that bridges its own resources with `Strings.from` gets their English until
+it adds them; `docs/export-strings.py` writes them out with the rest:
+
+| Key | English |
+|---|---|
+| `kontour_nextSegment` | Next segment |
+| `kontour_previousSegment` | Previous segment |
+| `kontour_halfSpeedScrubbing` | 0.5× |
+| `kontour_quarterSpeedScrubbing` | 0.25× |
+| `kontour_fineScrubbing` | 0.1× |
+| `kontour_doubleSpeedScrubbing` | 2× |
+| `kontour_quadrupleSpeedScrubbing` | 4× |
+
+The speeds are rates, as a media player's speed button shows one: a
+translation writes the number as its language writes a decimal, and keeps the
+multiplication sign, which a screen reader says as "times".
+
 **Check:** nothing moves on its own. Controls without `atFullHeight` ride off
 the top of the screen with the sheet, as they did.
 

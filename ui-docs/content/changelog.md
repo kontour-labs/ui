@@ -26,7 +26,7 @@ The version an app is on is the `kontour` entry in its version catalog. See
 ## Unreleased
 
 On `main`, and in the next release.
-[Migrating](migrating.md#0513-to-0514) has the break.
+[Migrating](migrating.md#0513-to-0514) has the break, and the new strings.
 
 ### Breaking
 
@@ -69,13 +69,17 @@ On `main`, and in the next release.
   ticks as the playhead crosses one. A drag pulled up off the band slows to
   half, a quarter and a tenth, the timeline zooming in round the playhead by
   as much, its bars standing taller and finer ticks coming in between its
-  own, with a label and a click at each speed (`fineScrubbing`, on by
-  default). A mouse drags it as a finger does. See
+  own, with a label and a click at each speed. `speeds` takes an app's own
+  (`ScrubberSpeed`, `ScrubberSpeeds`), and pulled down, given
+  `ScrubberDefaults.faster()`, it goes at twice and four times, the timeline
+  zooming out. A mouse drags it as a finger does. See
   [Scrubber](components/scrubber.md).
 - **`Strings.nextSegment` and `previousSegment`**, the scrubber's actions, and
-  **`halfSpeedScrubbing`, `quarterSpeedScrubbing` and `fineScrubbing`**, its
-  speeds, at the end of `Strings`. A `Strings(…)` that names its arguments
-  compiles as it is.
+  **`halfSpeedScrubbing`, `quarterSpeedScrubbing`, `fineScrubbing`,
+  `doubleSpeedScrubbing` and `quadrupleSpeedScrubbing`**, its speeds, labelled
+  as rates: *0.5×*, *0.25×*, *0.1×*, *2×* and *4×*. They are at the end of
+  `Strings`, so a `Strings(…)` or a `copy(…)` compiles as it is; a
+  `Strings.from` bridge has [seven keys to add](migrating.md#0513-to-0514).
 
 ### Changed
 
@@ -117,6 +121,10 @@ On `main`, and in the next release.
   the strip's rounded end. It stopped as far in as its own rings reached, a
   little short of the end's centre, so the ring and the end didn't share a
   middle and the outer ring stood past the strip.
+- **`ColourPicker`'s marker in the spectrum's area** keeps the rounded
+  corner's distance from the edges, so in a corner it shares the corner's
+  centre. The finger is read across the same inset square, so the marker stays
+  under it and every colour is still in reach.
 
 ---
 

@@ -44,6 +44,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
@@ -338,6 +339,17 @@ private fun SaturationValueArea(hsv: Hsv, onHsvChange: (Hsv) -> Unit, enabled: B
     var box by remember { mutableStateOf(Size.Zero) }
     var at by remember { mutableStateOf(Offset.Zero) }
     val strings = Theme.strings
+    // **The marker keeps a corner's distance from the edges**, so pushed into
+    // a corner it shares the rounded corner's centre, ring round curve, as the
+    // strips' marker shares their ends'. Clamped only as far in as its own
+    // rings, it stood in the corner off the curve's centre until late in
+    // 0.5.14. The finger is read across the same inset square, so the marker
+    // stays under it and every colour is still in reach.
+    val areaShape = Theme.shapes.small
+    val density = LocalDensity.current
+    val look = cursorLook()
+    val ringReach = with(density) { CursorRadius.toPx() + look.stroke.toPx() }
+    var inset by remember { mutableFloatStateOf(0f) }
     val pure = remember(hsv.hue) { Hsv(hsv.hue, 1f, 1f).toColour() }
     // White to the hue, kept until the hue moves — a drag across the square
     // changes saturation and value on every event and this not at all.
@@ -383,8 +395,8 @@ private fun SaturationValueArea(hsv: Hsv, onHsvChange: (Hsv) -> Unit, enabled: B
     fun report(position: Offset) {
         if (box.width <= 0f || box.height <= 0f) return
         at = position
-        val across = position.x / box.width
-        val down = position.y / box.height
+        val across = (position.x - inset) / (box.width - inset * 2f).coerceAtLeast(1f)
+        val down = (position.y - inset) / (box.height - inset * 2f).coerceAtLeast(1f)
         // The cursor's own path, clamped: pushing into a wall moves nothing, so it
         // grains nothing, and the wall has its own report.
         val cursor = Offset(position.x.coerceIn(0f, box.width), position.y.coerceIn(0f, box.height))
@@ -401,7 +413,6 @@ private fun SaturationValueArea(hsv: Hsv, onHsvChange: (Hsv) -> Unit, enabled: B
         )
     }
 
-    val look = cursorLook()
     val interactions = remember { MutableInteractionSource() }
     Canvas(
         Modifier
@@ -426,7 +437,10 @@ private fun SaturationValueArea(hsv: Hsv, onHsvChange: (Hsv) -> Unit, enabled: B
             // and writing it to state is a write from draw, which is the one
             // thing this repository's frame-rate comments keep coming back to:
             // it invalidates the node that is drawing, from inside its own draw.
-            .onSizeChanged { box = it.toSize() }
+            .onSizeChanged {
+                box = it.toSize()
+                inset = max(areaShape.cornerPx(box, density), ringReach)
+            }
             .freeDragOwning(
                 enabled = enabled,
                 interactionSource = null,
@@ -453,10 +467,11 @@ private fun SaturationValueArea(hsv: Hsv, onHsvChange: (Hsv) -> Unit, enabled: B
         drawRect(ValueShade)
         cursor(
             Offset(
-                hsv.saturation.coerceIn(0f, 1f) * size.width,
-                (1f - hsv.value.coerceIn(0f, 1f)) * size.height,
+                inset + hsv.saturation.coerceIn(0f, 1f) * (size.width - inset * 2f),
+                inset + (1f - hsv.value.coerceIn(0f, 1f)) * (size.height - inset * 2f),
             ),
             look,
+            inset = inset,
         )
     }
 }

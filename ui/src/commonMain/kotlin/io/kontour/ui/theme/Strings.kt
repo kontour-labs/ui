@@ -522,13 +522,24 @@ data class Strings(
     /**
      * Over a [Scrubber][io.kontour.ui.components.selection.Scrubber]'s
      * playhead while a drag pulled up off it moves at half speed, and said as
-     * it changes. Added for 0.5.14, at the end, as are the two after it.
+     * it changes. Added for 0.5.14, at the end, as are the two after it. A
+     * rate, as a media player's speed button says one: the multiplication
+     * sign rather than an x, so a screen reader says "times", and the number
+     * as the language writes a decimal.
      */
-    val halfSpeedScrubbing: String = "Half speed",
+    val halfSpeedScrubbing: String = "0.5×",
     /** The same, a little further up, at a quarter. */
-    val quarterSpeedScrubbing: String = "Quarter speed",
+    val quarterSpeedScrubbing: String = "0.25×",
     /** And further still, at the slowest. */
-    val fineScrubbing: String = "Fine scrubbing",
+    val fineScrubbing: String = "0.1×",
+    /**
+     * The same, pulled down off it to go faster, at twice the speed, where a
+     * scrubber is given faster speeds. Added for 0.5.14, at the end, as is
+     * the one after it.
+     */
+    val doubleSpeedScrubbing: String = "2×",
+    /** And further down, at four times. */
+    val quadrupleSpeedScrubbing: String = "4×",
 ) {
     companion object {
         /**
@@ -648,6 +659,8 @@ data class Strings(
         halfSpeedScrubbing = lookup.text("halfSpeedScrubbing") ?: fallback.halfSpeedScrubbing,
         quarterSpeedScrubbing = lookup.text("quarterSpeedScrubbing") ?: fallback.quarterSpeedScrubbing,
         fineScrubbing = lookup.text("fineScrubbing") ?: fallback.fineScrubbing,
+        doubleSpeedScrubbing = lookup.text("doubleSpeedScrubbing") ?: fallback.doubleSpeedScrubbing,
+        quadrupleSpeedScrubbing = lookup.text("quadrupleSpeedScrubbing") ?: fallback.quadrupleSpeedScrubbing,
         returnToToday = lookup.text("returnToToday") ?: fallback.returnToToday,
         now = lookup.text("now") ?: fallback.now,
         zoomIn = lookup.text("zoomIn") ?: fallback.zoomIn,
@@ -916,6 +929,8 @@ internal fun Strings.mapped(transform: (String) -> String): Strings = Strings(
     halfSpeedScrubbing = transform(halfSpeedScrubbing),
     quarterSpeedScrubbing = transform(quarterSpeedScrubbing),
     fineScrubbing = transform(fineScrubbing),
+    doubleSpeedScrubbing = transform(doubleSpeedScrubbing),
+    quadrupleSpeedScrubbing = transform(quadrupleSpeedScrubbing),
     returnToToday = transform(returnToToday),
     now = transform(now),
     zoomIn = transform(zoomIn),

@@ -57,13 +57,47 @@ range across the width, and a fitted one is magnified round the playhead. The
 bars stand taller as it slows, up to twice their height, and finer ticks come
 in between the `ticks` from the band's edges, as a ruler's: halves at half
 speed, then quarters, then tenths, each fading in as the zoom reaches it. A
-label over the playhead says which speed it is, *Half speed*, *Quarter speed*
-or *Fine scrubbing* (`Theme.strings.halfSpeedScrubbing`,
+label over the playhead says which speed it is, *0.5×*, *0.25×* or *0.1×*
+(`Theme.strings.halfSpeedScrubbing`,
 `quarterSpeedScrubbing` and `fineScrubbing`), and each change of speed is a
 `DragThreshold` click, firmer than a segment's tick, or `DragThresholdBack` on
 the way down. Back down to the band it zooms out to full speed; let go while
 slowed, it stops where it is rather than being thrown, and zooms out. It is on
-by default, and works with a mouse too; `fineScrubbing = false` turns it off.
+by default, and works with a mouse too.
+
+**Speeds of your own.** `speeds` says how fast a drag goes and where: each
+`ScrubberSpeed` is a rate, how far off the band it begins and its label.
+`ScrubberDefaults.slower()` is the three above; give your own list for others,
+or `ScrubberSpeeds.None` for one speed wherever the finger goes.
+
+```kotlin
+Scrubber(
+    value = position,
+    onValueChange = { position = it },
+    valueRange = 0f..run.seconds,
+    speeds = ScrubberDefaults.speeds(
+        slower = listOf(
+            ScrubberSpeed(0.5f, 32.dp, "0.5×"),
+            ScrubberSpeed(0.2f, 72.dp, "0.2×"),
+        ),
+    ),
+)
+```
+
+**Pull down to speed up.** Given faster speeds, a drag pulled down off the band
+goes faster, and the timeline zooms out by as much: `ScrubberDefaults.faster()`
+is twice the speed 48dp below the band and four times at 96 (*2×*, *4×*). It is off by default, because a finger drawn down from a
+timeline in a page is more often scrolling the page. Turned on, a drag that
+starts downwards from the band is the scrubber's, as one that starts upwards is
+with slower speeds, so a page under it scrolls from anywhere but the band.
+
+```kotlin
+Scrubber(
+    value = position,
+    onValueChange = { position = it },
+    speeds = ScrubberDefaults.speeds(faster = ScrubberDefaults.faster()),
+)
+```
 
 **Segments** are a start, an end, a colour and a label. A segment given no
 colour is the theme's accent; two that meet are drawn a hair apart so they read
@@ -104,8 +138,10 @@ From a keyboard the arrows move it a step, or a hundredth, Home and End go to ei
 and Page Down and Page Up go a segment on and back where there are labelled
 segments, and a tenth otherwise.
 
-The speed a drag pulled up off the band has slowed to is said as it changes,
-politely, in the words the label shows.
+The speed a drag pulled off the band goes at is said as it changes, politely,
+in the words the label shows: *0.5×* is read as "0.5 times", which is why the
+labels use the multiplication sign and not the letter x. Each change is also a
+click, for a reader who isn't listening for it.
 
 Disabled, it says so and offers no actions, and its segments are all drawn in
 the disabled grey, whatever their colours. At high contrast the hour lines and
@@ -119,3 +155,6 @@ reader's own and still carries on, as a list's does.
 The timeline runs from the right, as a slider's track does: the start is at the
 right-hand end, a press near the left is late in the range, and on a scrolling
 band a drag or a throw to the right goes later.
+
+Up and down don't mirror: pulled up is slower and pulled down faster in either
+direction, and the speed's label stands over the playhead wherever it is.

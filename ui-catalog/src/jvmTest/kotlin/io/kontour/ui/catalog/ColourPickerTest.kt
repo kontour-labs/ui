@@ -88,6 +88,40 @@ class ColourPickerTest {
     }
 
     /**
+     * The marker keeps a corner's distance, 16dp, from the area's edges, so in
+     * a corner it shares the rounded corner's centre, and the finger is read
+     * across the same inset square: a press a quarter of the way along it is a
+     * quarter's saturation, and one in the corner's centre is white. Until late
+     * in 0.5.14 the marker was clamped only as far in as its own rings, off the
+     * corner's centre.
+     */
+    @Test
+    fun theAreaIsReadInsideItsCorners() {
+        val left = 16f * 2f
+        val top = 16f * 2f
+        val inset = 16f * 2f
+        val inner = (320f - 32f) * 2f
+        val quarter = Offset(left + inset + inner / 4f, top + inset)
+        val seen = picker(Color(0xFF1E88E5)) {
+            press(quarter)
+            frame()
+            release(quarter)
+            frame()
+        }
+        val hsv = seen.last().toHsv()
+        assertTrue(abs(hsv.saturation - 0.25f) < 0.01f, "a quarter of the way along the inset square is ${hsv.saturation}, not 0.25")
+        assertTrue(abs(hsv.value - 1f) < 0.01f, "at the inset square's top the value is ${hsv.value}, not 1")
+        val corner = Offset(left + inset, top + inset)
+        val white = picker(Color(0xFF1E88E5)) {
+            press(corner)
+            frame()
+            release(corner)
+            frame()
+        }.last().toHsv()
+        assertTrue(white.saturation < 0.01f && white.value > 0.99f, "the corner's centre isn't white: $white")
+    }
+
+    /**
      * A press is a colour, without any travel.
      *
      * The area claims its drag on the **press** for this reason. With

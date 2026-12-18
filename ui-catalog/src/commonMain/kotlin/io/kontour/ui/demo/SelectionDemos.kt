@@ -48,6 +48,7 @@ import io.kontour.ui.components.selection.SelectionRow
 import io.kontour.ui.foundation.GroupPosition
 import io.kontour.ui.components.selection.Slider
 import io.kontour.ui.components.selection.Scrubber
+import io.kontour.ui.components.selection.ScrubberDefaults
 import io.kontour.ui.components.selection.ScrubberSegment
 import io.kontour.ui.components.selection.Stepper
 import io.kontour.ui.components.selection.Switch
@@ -392,13 +393,14 @@ private enum class ScrubberShows(val label: String, val minutes: Float?) {
 }
 private val scrubberShows = Knob.Choice("Across the width", ScrubberShows.entries.toList(), ScrubberShows.HourAndHalf) { it.label }
 private val scrubberFine = Knob.Flag("Pull up to slow", initial = true)
+private val scrubberFaster = Knob.Flag("Pull down to speed up")
 private val scrubberSteps = Knob.Flag("Five-minute steps")
 private val scrubberTicks = Knob.Flag("Hour lines", initial = true)
 private val scrubberEnabled = Knob.Flag("Enabled", initial = true)
 
 internal val ScrubberDemo = ComponentDemo(
     slug = "scrubber",
-    knobs = listOf(scrubberShows, scrubberFine, scrubberSteps, scrubberTicks, scrubberEnabled),
+    knobs = listOf(scrubberShows, scrubberFine, scrubberFaster, scrubberSteps, scrubberTicks, scrubberEnabled),
 ) {
     // Minutes after 9am, across six hours.
     var at by remember { mutableStateOf(42f) }
@@ -441,7 +443,10 @@ internal val ScrubberDemo = ComponentDemo(
             // Six hours in five-minute steps: 72 of them, 71 between the ends.
             steps = if (this@ComponentDemo[scrubberSteps]) 71 else 0,
             visibleSpan = this@ComponentDemo[scrubberShows].minutes,
-            fineScrubbing = this@ComponentDemo[scrubberFine],
+            speeds = ScrubberDefaults.speeds(
+                slower = if (this@ComponentDemo[scrubberFine]) ScrubberDefaults.slower() else emptyList(),
+                faster = if (this@ComponentDemo[scrubberFaster]) ScrubberDefaults.faster() else emptyList(),
+            ),
             contentDescription = "Replay",
             stateDescription = ::clock,
             enabled = this@ComponentDemo[scrubberEnabled],
