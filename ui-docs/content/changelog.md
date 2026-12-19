@@ -37,6 +37,13 @@ On `main`, and in the next release.
   on every other frame. The sheet now measures its content again whenever the
   control's room changes. Seen in Anyways' trip sheet, where the status and
   actions arrive with the page.
+- **A menu closing as its page goes leaves from where it was.** Choosing an
+  item that opens another page closed the menu as the old page went with the
+  navigation's transition. That transition clips the page, and the menu
+  jumped to the top left of the window to leave from there. An anchor
+  clipped entirely out of sight now keeps the last place it was seen, for
+  `DropdownMenu`, and for tooltips, popovers and anything else anchored with
+  `Modifier.anchorBounds`.
 
 ---
 

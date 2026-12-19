@@ -496,10 +496,34 @@ private fun Int.orContent(fallback: Int): Int =
  * coordinates, so an overlay can be anchored to it.
  *
  * Reports `null` once the node detaches, which is what stops a tooltip pointing
- * at a list item that has been scrolled away.
+ * at a list item that has been scrolled away. Reports nothing while the node
+ * is clipped entirely out of sight, so the last bounds it had stand, and an
+ * overlay closing as its page is taken away leaves from where it was.
  */
 fun Modifier.anchorBounds(onBounds: (Rect?) -> Unit): Modifier =
-    onGloballyPositioned { onBounds(if (it.isAttached) it.boundsInRoot() else null) }
+    onGloballyPositioned { it.reportVisibleBounds(onBounds) }
+
+/**
+ * Hands [onBounds] where this is in the root, or null once it detaches, and
+ * nothing at all while it has a size but none of it can be seen.
+ *
+ * A node clipped out of sight has bounds in the root of `Rect.Zero`, and until
+ * 0.5.15 that was taken for where it was. Reported from Anyways: choosing
+ * "view this route" from a route tag's menu closed the menu and opened the
+ * route, the stop page went with the navigation's transition, which clips it,
+ * and the menu jumped to the top left of the screen to leave from there.
+ *
+ * Not null in its place, which was tried first: an open menu would close as
+ * its anchor scrolled under a clip, and closed tooltips in a scrolling list
+ * recomposed each time a row went out of sight. A node with no size of its
+ * own is reported as before, where it is, since an anchor may be a point.
+ */
+internal fun LayoutCoordinates.reportVisibleBounds(onBounds: (Rect?) -> Unit) {
+    if (!isAttached) return onBounds(null)
+    val bounds = boundsInRoot()
+    val clippedAway = (bounds.width <= 0f || bounds.height <= 0f) && size.width > 0 && size.height > 0
+    if (!clippedAway) onBounds(bounds)
+}
 
 /**
  * Reads [bounds] in a scope of its own and hands the result to [content].
@@ -534,7 +558,7 @@ internal fun WithAnchor(bounds: () -> Rect?, content: @Composable (Rect?) -> Uni
 internal fun Modifier.parentBounds(onBounds: (Rect?) -> Unit): Modifier =
     onGloballyPositioned { coordinates ->
         val parent: LayoutCoordinates? = coordinates.parentLayoutCoordinates
-        onBounds(if (parent != null && parent.isAttached) parent.boundsInRoot() else null)
+        if (parent == null) onBounds(null) else parent.reportVisibleBounds(onBounds)
     }
 
 /**
