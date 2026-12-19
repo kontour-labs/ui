@@ -15,6 +15,22 @@ from the version the app is on.
 
 ---
 
+## 0.5.14 to 0.5.15
+
+**Nothing to change.** The API is the same, and an app built against 0.5.14
+builds against 0.5.15 as it is.
+
+**Check**
+
+- **An anchor clipped entirely out of sight reports nothing.**
+  `Modifier.anchorBounds`' callback is no longer called with `Rect.Zero` while
+  its node is clipped away, and the last bounds it reported stand. Code of
+  your own that took `Rect.Zero` for "out of sight" can't see that any more:
+  read the node's coordinates directly, or wait for the `null` that still
+  comes once it detaches.
+
+---
+
 ## 0.5.13 to 0.5.14
 
 **`BottomSheet`'s `floatingControls` runs in a `FloatingControlsScope`**, a

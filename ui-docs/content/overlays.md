@@ -682,7 +682,11 @@ screen. All of them are covered.
 ### Getting an anchor
 
 Two modifiers, both reporting `null` once the node detaches — which is what stops
-a tooltip pointing at a list item that has scrolled away.
+a tooltip pointing at a list item that has scrolled away. While the node is
+clipped entirely out of sight, they report nothing, and the last bounds stand.
+A page leaving under a navigation transition is clipped, and a menu closing as
+its page goes leaves from where it was rather than from the window's corner,
+which is where a clipped node's bounds put it before 0.5.15.
 
 | | |
 |---|---|

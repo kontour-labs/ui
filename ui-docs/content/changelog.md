@@ -25,7 +25,15 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 ## Unreleased
 
-On `main`, and in the next release.
+On `main`, and in the next release. Nothing yet.
+
+---
+
+## 0.5.15 — 19 December 2026
+
+Two fixes found in an app. A sheet's content now always moves down for a
+control going into its top. A menu closing as its page goes now leaves from
+where it was, not from the window's corner. Nothing in the API changed.
 
 ### Fixed
 
@@ -35,8 +43,8 @@ On `main`, and in the next release.
   height, but the content stayed where it was, under the control. Dragging
   the sheet down from there was hard, because it was thrown back to the top
   on every other frame. The sheet now measures its content again whenever the
-  control's room changes. Seen in Anyways' trip sheet, where the status and
-  actions arrive with the page.
+  control's room changes. Seen where the controls arrive with a page shown in
+  a sheet that is already up.
 - **A menu closing as its page goes leaves from where it was.** Choosing an
   item that opens another page closed the menu as the old page went with the
   navigation's transition. That transition clips the page, and the menu
