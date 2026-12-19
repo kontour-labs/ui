@@ -14,6 +14,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -786,6 +789,83 @@ class SheetControlsAtFullTest {
             scene.tap(b.status.center)
             scene.frames(4)
             assertEquals(listOf("status"), b.taps, "a control beside the sheet didn't answer a tap")
+        }
+    }
+
+    /**
+     * A row that is empty as the sheet opens, filled while it rests at Half,
+     * and only then raised: the content still moves down by the room, and a
+     * finger drawing it down from the top moves it the way the finger goes.
+     *
+     * The order Anyways' trip sheet does it in: its status and actions arrive
+     * with the page, after the sheet is up. On a Pixel, about one open in two,
+     * the spacer under the handle was measured only as the sheet opened and
+     * never again. The status went into the top of the sheet and sat over the
+     * header, and a drag down from the top was thrown back to it on every
+     * other frame. It never failed here, where the room's reads are always
+     * noticed. The room now has each layout that takes it measured again as
+     * it moves (`FloatingControlsRoom.keepFollowersCurrent`), and this holds
+     * the case in place. Reported for 0.5.15.
+     */
+    @Test
+    fun aRowFilledWhileTheSheetRestsStillMakesItsRoom() {
+        val b = Bounds()
+        var shown by mutableStateOf(false)
+        var up by mutableStateOf(false)
+        var sheet: SheetState? = null
+        val scene = Scene(width = PhoneDp * D, height = HeightDp * D, density = D.toFloat()) {
+            OverlayHost(Modifier.fillMaxSize()) {
+                val state = rememberSheetState(
+                    detents = listOf(SheetDetent.Hidden, SheetDetent.peek(96.dp), SheetDetent.Half, SheetDetent.Expanded),
+                    initialDetent = SheetDetent.Hidden,
+                )
+                sheet = state
+                LaunchedEffect(state) { state.animateTo(SheetDetent.Half) }
+                LaunchedEffect(up) { if (up) state.animateTo(SheetDetent.Expanded) }
+                BottomSheet(
+                    state = state,
+                    windowInsets = WindowInsets(top = StatusDp.dp, bottom = GestureDp.dp),
+                    floatingControls = {
+                        Row(Modifier.weight(1f).atFullHeight(FloatingControlPlacement.Top)) {
+                            if (shown) Box(Modifier.size(140.dp, 28.dp).probeColour().into { b.status = it })
+                        }
+                    },
+                ) { _ ->
+                    LazyColumn(state = rememberLazyListState()) {
+                        item { Box(Modifier.size(PhoneDp.dp, 64.dp).sheetPeekAnchor().into { b.header = it }) }
+                        items(40) { ListItem { +"Stop ${it + 1}" } }
+                    }
+                }
+            }
+        }
+        scene.use {
+            it.frames(60)
+            shown = true
+            it.frames(30)
+            up = true
+            it.frames(90)
+            val state = sheet!!
+            assertTrue(state.offset < 1f, "the sheet didn't reach its top: ${state.offset}")
+            assertTrue(
+                b.status.bottom <= b.header.top,
+                "the content didn't move down for the status that came while the sheet rested: status ${b.status}, header ${b.header}",
+            )
+            // Drawn down from the header, slowly, and held.
+            val x = PhoneDp * D / 2f
+            var y = b.header.center.y
+            it.press(Offset(x, y))
+            it.frame()
+            val seen = mutableListOf<Float>()
+            repeat(75) { _ ->
+                y += 4f
+                it.move(Offset(x, y))
+                it.frame()
+                seen += state.offset
+            }
+            it.frames(10)
+            assertTrue(state.offset > 150f, "the sheet didn't follow the finger down: ${state.offset}")
+            assertTrue(against(seen, down = true) <= Drift, "the sheet was thrown back up as the finger drew it down: $seen")
+            it.release(Offset(x, y))
         }
     }
 

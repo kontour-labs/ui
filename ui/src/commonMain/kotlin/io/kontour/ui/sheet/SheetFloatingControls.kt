@@ -463,6 +463,31 @@ internal class FloatingControlsRoom(private val state: SheetState, private val g
     /** What [FloatingControlPlacement.Top] takes off the top of the sheet's content, now. */
     fun topRoom(density: Density): Int = (fullTopRoom(density) * progress).roundToInt()
 
+    /** The layouts that take [topRoom] in their measure, each with the room it last took. See [followsRoom]. */
+    val followers = mutableSetOf<FollowsRoomNode>()
+
+    /**
+     * Has each layout that takes [topRoom] measure again if the room has moved
+     * since it last did. Called by the `Top` control as it is placed, which
+     * happens on every frame the room changes, because the control moves with
+     * it.
+     *
+     * Their own reads of the room should be enough, and they are, in every
+     * test and in the gallery. But in Anyways' trip sheet on a Pixel, about
+     * one open in two, the spacer under the handle was measured only while
+     * the sheet opened and never again. The room grew to its full 71px, the
+     * status went into the top of the sheet, and the content stayed where it
+     * was, under it. The sheet's measure lost the room as well, and a drag
+     * down from the top was thrown back to it on every other frame. Which
+     * read went unnoticed, and why only there, wasn't found. Reported for
+     * 0.5.15.
+     */
+    fun keepFollowersCurrent(density: Density) {
+        if (followers.isEmpty()) return
+        val now = topRoom(density)
+        for (follower in followers) if (follower.measuredAt != now) follower.invalidateMeasurement()
+    }
+
     /** What [FloatingControlPlacement.Bottom] takes off the bottom of the sheet's content, now. */
     fun bottomRoom(density: Density): Int {
         val tallest = bottoms.values.maxOrNull() ?: return 0
@@ -634,6 +659,7 @@ private class FullHeightNode(
             val at = inRow
             if (at.isSpecified() && kind != FloatingControlPlacement.Kind.RidesOff) {
                 val q = room.progress
+                if (kind == FloatingControlPlacement.Kind.Top) room.keepFollowersCurrent(this@measure)
                 val fade = room.reduceMotion
                 val rowTop = room.rowTop(this@measure)
                 // Where it is now, riding, in the container.
@@ -777,6 +803,52 @@ private class FullHeightNode(
 }
 
 private fun Offset.isSpecified(): Boolean = this != Offset.Unspecified
+
+/**
+ * A layout that takes [room]'s [FloatingControlsRoom.topRoom] in its measure:
+ * measured again whenever the room moves, whatever its own reads of the room
+ * say. See [FloatingControlsRoom.keepFollowersCurrent].
+ */
+internal fun Modifier.followsRoom(room: FloatingControlsRoom): Modifier = this then FollowsRoomElement(room)
+
+private data class FollowsRoomElement(val room: FloatingControlsRoom) : ModifierNodeElement<FollowsRoomNode>() {
+    override fun create() = FollowsRoomNode(room)
+
+    override fun update(node: FollowsRoomNode) {
+        if (node.room === room) return
+        node.room.followers.remove(node)
+        node.room = room
+        if (node.isAttached) room.followers.add(node)
+        node.invalidateMeasurement()
+    }
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "followsRoom"
+    }
+}
+
+internal class FollowsRoomNode(var room: FloatingControlsRoom) : Modifier.Node(), LayoutModifierNode {
+    /** The room this layout was last measured with, or -1 before its first measure. */
+    var measuredAt = -1
+        private set
+
+    override fun onAttach() {
+        room.followers.add(this)
+    }
+
+    override fun onDetach() {
+        room.followers.remove(this)
+        measuredAt = -1
+    }
+
+    override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
+        // Every modifier on the layout measures again with it, so what this
+        // reads here is what the layout's own measure is about to take.
+        measuredAt = room.topRoom(this)
+        val placeable = measurable.measure(constraints)
+        return layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    }
+}
 
 /** [padding], with the controls' room at its foot and, under a floating handle, at its top. Read where it is used. */
 @Stable

@@ -2093,6 +2093,7 @@ private fun SheetColumn(
             // Two measure passes are not the alternative: a `Measurable`
             // may be measured once. Nor are intrinsics — a `LazyColumn`
             // has none.
+            .then(if (controls != null) Modifier.followsRoom(controls) else Modifier)
             .layout { measurable, constraints ->
                 // A `maxHeight` of zero is not a measurement, it is
                 // the absence of one, and measuring the content against
@@ -2260,7 +2261,7 @@ private fun SheetColumn(
         // past this, so it is in the content's padding there instead.
         if (controls != null && !dragHandleFloats) {
             Spacer(
-                Modifier.fillMaxWidth().layout { _, constraints ->
+                Modifier.fillMaxWidth().followsRoom(controls).layout { _, constraints ->
                     layout(constraints.minWidth, controls.topRoom(this)) {}
                 }
             )

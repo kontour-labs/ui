@@ -25,7 +25,18 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 ## Unreleased
 
-On `main`, and in the next release. Nothing yet.
+On `main`, and in the next release.
+
+### Fixed
+
+- **A sheet's content always moves down for a control going into its top.**
+  On Android, about one open in two, a `FloatingControlPlacement.Top` control
+  that arrived after the sheet was up went into the top of the sheet at full
+  height, but the content stayed where it was, under the control. Dragging
+  the sheet down from there was hard, because it was thrown back to the top
+  on every other frame. The sheet now measures its content again whenever the
+  control's room changes. Seen in Anyways' trip sheet, where the status and
+  actions arrive with the page.
 
 ---
 
