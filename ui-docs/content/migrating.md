@@ -15,6 +15,27 @@ from the version the app is on.
 
 ---
 
+## 0.5.15 to 0.5.16
+
+**Nothing to change.** The API only gains `FloatingControlPlacement.top(scrolls)`,
+and an app built against 0.5.15 builds against 0.5.16 as it is.
+
+**Check**
+
+- **A `FloatingControlPlacement.Top` control scrolls with the sheet's content.**
+  At full height it goes up and out of sight as the content scrolls, and comes
+  back at the content's top. For a control that has to stay in sight while the
+  reader scrolls, a mode switch say, use `FloatingControlPlacement.top(scrolls =
+  false)`:
+
+  ```kotlin
+  Row(Modifier.atFullHeight(FloatingControlPlacement.top(scrolls = false))) {
+      Text("Live")
+  }
+  ```
+
+---
+
 ## 0.5.14 to 0.5.15
 
 **Nothing to change.** The API is the same, and an app built against 0.5.14

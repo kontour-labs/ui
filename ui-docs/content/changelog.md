@@ -25,7 +25,20 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 ## Unreleased
 
-On `main`, and in the next release.
+On `main`, and in the next release. Nothing yet.
+
+---
+
+## 0.5.16 — 20 December 2026
+
+A sheet's `Top` floating control scrolls with its content now, as the first
+thing in it, and can be told to stay where it was.
+
+### Added
+
+- `FloatingControlPlacement.top(scrolls)`: `top(scrolls = false)` keeps a
+  `Top` control in the top of the sheet while the content scrolls under it,
+  as every one did before.
 
 ### Changed
 
