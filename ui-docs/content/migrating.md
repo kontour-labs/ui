@@ -15,6 +15,26 @@ from the version the app is on.
 
 ---
 
+## 0.5.16 to 0.5.17
+
+**Nothing to change.** The API only gains `Modifier.floatingControlsRoom()`,
+and an app built against 0.5.16 builds against 0.5.17 as it is.
+
+**Check**
+
+- **A sheet with pages in it, and a `FloatingControlPlacement.Top` control.**
+  Every page still moves down as the control comes in. To have only the page
+  with the control move, give that page `Modifier.floatingControlsRoom()`:
+
+  ```kotlin
+  TripPage(Modifier.floatingControlsRoom())
+  ```
+
+  Once any page uses it, the sheet makes no room above its content itself, so
+  give it to every page that puts a control at the top.
+
+---
+
 ## 0.5.15 to 0.5.16
 
 **Nothing to change.** The API only gains `FloatingControlPlacement.top(scrolls)`,

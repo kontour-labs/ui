@@ -29,6 +29,24 @@ On `main`, and in the next release. Nothing yet.
 
 ---
 
+## 0.5.17 — 20 December 2026
+
+The room a sheet's `Top` floating control makes can belong to one page in the
+sheet, so pages without a control at the top stay put as one with it comes and
+goes.
+
+### Added
+
+- `Modifier.floatingControlsRoom()`: a page in a sheet takes the room a
+  `FloatingControlPlacement.Top` control makes as its own top padding, so the
+  room comes and goes with the page. The room was one space above all of the
+  sheet's content, so in a push, a pop or a predictive back between a page
+  with a control at the top and one without, the page without moved down as
+  the control came in and up as it left. While any layout in the sheet takes
+  the room, the sheet takes none itself.
+
+---
+
 ## 0.5.16 — 20 December 2026
 
 A sheet's `Top` floating control scrolls with its content now, as the first
