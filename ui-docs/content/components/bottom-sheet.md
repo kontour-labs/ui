@@ -752,6 +752,29 @@ stays in the top of the sheet while the content scrolls under it, a mode the
 reader changes while reading, give it `FloatingControlPlacement.top(scrolls =
 false)`.
 
+**In a navigation, each page takes its own room.** The room is one space
+above all of the sheet's content, so with pages in the sheet every page moves
+down as a `Top` control comes in, the page leaving as well as the one
+arriving: in a push, a pop or a predictive back between a page with a status
+and a page without one, the one without drops by the status's height and rises
+again. Give `Modifier.floatingControlsRoom()` to the outermost layout of each
+page that puts a control at the top, and the room is that page's top padding
+instead, sliding in and out with it. While any layout in the sheet takes it,
+the sheet takes none itself. It is the same room: it grows as the controls
+come in and collapses under the content's scroll.
+
+```kotlin
+BottomSheet(
+    state = sheet,
+    floatingControls = { StatusPill(Modifier.atFullHeight(FloatingControlPlacement.Top)) },
+) { padding ->
+    NavDisplay(backStack, entryProvider = entryProvider {
+        entry<Trip> { TripPage(Modifier.floatingControlsRoom(), padding) }
+        entry<Route> { RoutePage(padding) }
+    })
+}
+```
+
 **The same control, moved.** Nothing is composed twice, so a control keeps
 its state and focus, and it is tapped where it is drawn. A `Bottom` control is
 drawn a second time while it leaves the top and comes up from the foot; the

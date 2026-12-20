@@ -2269,8 +2269,9 @@ private fun SheetColumn(
             Spacer(
                 Modifier.fillMaxWidth().followsRoom(controls).layout { _, constraints ->
                     // Less what has collapsed under the content's scroll: see
-                    // [FloatingControlPlacement.Top].
-                    layout(constraints.minWidth, controls.shownTopRoom(this)) {}
+                    // [FloatingControlPlacement.Top]. None while the pages
+                    // take it themselves: see [floatingControlsRoom].
+                    layout(constraints.minWidth, controls.sheetTopRoom(this)) {}
                 }
             )
         }
@@ -2323,6 +2324,7 @@ private fun SheetColumn(
                 LocalSheetBand provides (!dragHandleFloats && dragHandle != null),
                 LocalSheetCornerRoom provides room,
                 LocalSheetTopRoom provides topRoom,
+                LocalFloatingControlsRoom provides controls,
             ) {
                 SheetParts(this, state, slots).content(given)
             }

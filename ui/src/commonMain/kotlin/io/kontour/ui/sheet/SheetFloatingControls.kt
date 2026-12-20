@@ -4,7 +4,12 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.SemanticsModifierNode
+import androidx.compose.ui.node.currentValueOf
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.node.invalidateSemantics
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.foundation.layout.Arrangement
@@ -515,6 +520,20 @@ internal class FloatingControlsRoom(private val state: SheetState, private val g
     fun shownTopRoom(density: Density): Int = (topRoom(density) - scrolledAway(density)).roundToInt().coerceAtLeast(0)
 
     /**
+     * How many layouts in the sheet take the room themselves, with
+     * [floatingControlsRoom]. While any does, the sheet takes none above its
+     * content: see [sheetTopRoom].
+     */
+    var pages by mutableIntStateOf(0)
+
+    /**
+     * The room the sheet itself takes above its content, or in its padding
+     * under a floating handle: [shownTopRoom], unless the pages take it with
+     * [floatingControlsRoom].
+     */
+    fun sheetTopRoom(density: Density): Int = if (pages > 0) 0 else shownTopRoom(density)
+
+    /**
      * Collapses the room by as much of an upward scroll ([dy] negative) as it
      * has, before the content scrolls: only with the sheet at its top, where
      * the controls are all the way in. Returns what it took.
@@ -537,7 +556,7 @@ internal class FloatingControlsRoom(private val state: SheetState, private val g
     }
 
     /** The layouts that take [topRoom] in their measure, each with the room it last took. See [followsRoom]. */
-    val followers = mutableSetOf<FollowsRoomNode>()
+    val followers = mutableSetOf<RoomFollower>()
 
     /**
      * Has each layout that takes [topRoom] measure again if the room has moved
@@ -560,7 +579,7 @@ internal class FloatingControlsRoom(private val state: SheetState, private val g
         val now = topRoom(density)
         val shown = shownTopRoom(density)
         for (follower in followers) {
-            if (follower.measuredAt != now || follower.shownAt != shown) follower.invalidateMeasurement()
+            if (follower.measuredAt != now || follower.shownAt != shown) follower.remeasure()
         }
     }
 
@@ -945,14 +964,25 @@ private data class FollowsRoomElement(val room: FloatingControlsRoom) : Modifier
     }
 }
 
-internal class FollowsRoomNode(var room: FloatingControlsRoom) : Modifier.Node(), LayoutModifierNode {
+/** A layout that takes the room in its measure: see [FloatingControlsRoom.keepFollowersCurrent]. */
+internal interface RoomFollower {
     /** The room this layout was last measured with, or -1 before its first measure. */
-    var measuredAt = -1
-        private set
+    val measuredAt: Int
 
     /** And the part of it not collapsed under the content's scroll. */
-    var shownAt = -1
+    val shownAt: Int
+
+    fun remeasure()
+}
+
+internal class FollowsRoomNode(var room: FloatingControlsRoom) : Modifier.Node(), LayoutModifierNode, RoomFollower {
+    override var measuredAt = -1
         private set
+
+    override var shownAt = -1
+        private set
+
+    override fun remeasure() = invalidateMeasurement()
 
     override fun onAttach() {
         room.followers.add(this)
@@ -984,7 +1014,7 @@ internal class ControlsPadding(
 ) : PaddingValues {
     override fun calculateLeftPadding(layoutDirection: LayoutDirection): Dp = padding.calculateLeftPadding(layoutDirection)
     override fun calculateTopPadding(): Dp = padding.calculateTopPadding() +
-        if (top) with(density) { room.shownTopRoom(this).toDp() } else 0.dp
+        if (top) with(density) { room.sheetTopRoom(this).toDp() } else 0.dp
     override fun calculateRightPadding(layoutDirection: LayoutDirection): Dp = padding.calculateRightPadding(layoutDirection)
     override fun calculateBottomPadding(): Dp = padding.calculateBottomPadding() + with(density) { room.bottomRoom(this).toDp() }
 }
@@ -995,8 +1025,102 @@ internal class ControlsTopInsets(
     private val insets: WindowInsets,
     private val room: FloatingControlsRoom,
 ) : WindowInsets {
-    override fun getTop(density: Density): Int = insets.getTop(density) + room.shownTopRoom(density)
+    override fun getTop(density: Density): Int = insets.getTop(density) + room.sheetTopRoom(density)
     override fun getBottom(density: Density): Int = insets.getBottom(density)
     override fun getLeft(density: Density, layoutDirection: LayoutDirection): Int = insets.getLeft(density, layoutDirection)
     override fun getRight(density: Density, layoutDirection: LayoutDirection): Int = insets.getRight(density, layoutDirection)
+}
+
+/** The room of the sheet the content is in, for [floatingControlsRoom]; null outside one with floating controls. */
+internal val LocalFloatingControlsRoom = staticCompositionLocalOf<FloatingControlsRoom?> { null }
+
+/**
+ * Takes the room a [FloatingControlPlacement.Top] control makes at the top of
+ * a [BottomSheet] for this layout alone, as top padding, so that it moves
+ * with the layout rather than with the whole of the sheet's content.
+ *
+ * Without it the room is one space above all the content, so every page in a
+ * navigation in the sheet moves down as a control comes in, the page leaving
+ * as well as the one arriving: in a push, a pop or a predictive back between
+ * a page with a status at the top and a page without one, the page without
+ * dropped by the status's height and rose again. Give it to the outermost
+ * layout of each page that puts a control at the top, and the room comes and
+ * goes with that page. Asked for by Anyways for 0.5.17.
+ *
+ * **While any layout in the sheet takes the room, the sheet takes none
+ * itself**, above its content or, under a floating handle, in the padding it
+ * hands the content. A page without it then has nothing taken off its top.
+ * The room is the one the sheet would have taken: it grows as the controls
+ * come in and collapses under the content's scroll. The floating controls
+ * stay where they were, in the sheet's top; which page's controls show is
+ * still the caller's to say.
+ *
+ * Outside a sheet with `floatingControls`, it does nothing.
+ *
+ * ```kotlin
+ * BottomSheet(
+ *     state = sheet,
+ *     floatingControls = { StatusPill(Modifier.atFullHeight(FloatingControlPlacement.Top)) },
+ * ) { padding ->
+ *     NavDisplay(backStack, entryProvider = entryProvider {
+ *         entry<Trip> { TripPage(Modifier.floatingControlsRoom(), padding) }
+ *         entry<Route> { RoutePage(padding) }
+ *     })
+ * }
+ * ```
+ */
+fun Modifier.floatingControlsRoom(): Modifier = this then FloatingControlsRoomElement
+
+private data object FloatingControlsRoomElement : ModifierNodeElement<PageRoomNode>() {
+    override fun create() = PageRoomNode()
+
+    override fun update(node: PageRoomNode) {}
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "floatingControlsRoom"
+    }
+}
+
+/** The room as one page's top padding: see [floatingControlsRoom]. */
+internal class PageRoomNode : Modifier.Node(), LayoutModifierNode, CompositionLocalConsumerModifierNode, RoomFollower {
+    private var room: FloatingControlsRoom? = null
+
+    override var measuredAt = -1
+        private set
+
+    override var shownAt = -1
+        private set
+
+    override fun remeasure() = invalidateMeasurement()
+
+    override fun onAttach() {
+        val room = currentValueOf(LocalFloatingControlsRoom) ?: return
+        this.room = room
+        room.followers.add(this)
+        room.pages++
+    }
+
+    override fun onDetach() {
+        room?.let {
+            it.followers.remove(this)
+            it.pages--
+        }
+        room = null
+        measuredAt = -1
+        shownAt = -1
+    }
+
+    override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
+        val room = room
+        if (room == null) {
+            val placeable = measurable.measure(constraints)
+            return layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+        }
+        measuredAt = room.topRoom(this)
+        val top = room.shownTopRoom(this)
+        shownAt = top
+        val placeable = measurable.measure(constraints.offset(vertical = -top))
+        val height = constraints.constrainHeight(placeable.height + top)
+        return layout(placeable.width, height) { placeable.place(0, top) }
+    }
 }

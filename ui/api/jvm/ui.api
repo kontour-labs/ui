@@ -4323,6 +4323,7 @@ public final class io/kontour/ui/sheet/SheetEdgeMorph$Companion {
 
 public final class io/kontour/ui/sheet/SheetFloatingControlsKt {
 	public static final fun ControlGroup (Lio/kontour/ui/sheet/FloatingControlsScope;Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/layout/Arrangement$Horizontal;Landroidx/compose/ui/Alignment$Vertical;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun floatingControlsRoom (Landroidx/compose/ui/Modifier;)Landroidx/compose/ui/Modifier;
 }
 
 public final class io/kontour/ui/sheet/SheetHeaderKt {
