@@ -3283,6 +3283,7 @@ final class io.kontour.ui.sheet/FloatingControlPlacement { // io.kontour.ui.shee
             final fun <get-Top>(): io.kontour.ui.sheet/FloatingControlPlacement // io.kontour.ui.sheet/FloatingControlPlacement.Companion.Top.<get-Top>|<get-Top>(){}[0]
 
         final fun beside(io.kontour.ui.sheet/FloatingControlPlacement = ...): io.kontour.ui.sheet/FloatingControlPlacement // io.kontour.ui.sheet/FloatingControlPlacement.Companion.beside|beside(io.kontour.ui.sheet.FloatingControlPlacement){}[0]
+        final fun top(kotlin/Boolean = ...): io.kontour.ui.sheet/FloatingControlPlacement // io.kontour.ui.sheet/FloatingControlPlacement.Companion.top|top(kotlin.Boolean){}[0]
     }
 }
 

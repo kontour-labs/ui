@@ -4264,6 +4264,8 @@ public final class io/kontour/ui/sheet/FloatingControlPlacement$Companion {
 	public final fun getBottom ()Lio/kontour/ui/sheet/FloatingControlPlacement;
 	public final fun getRidesOff ()Lio/kontour/ui/sheet/FloatingControlPlacement;
 	public final fun getTop ()Lio/kontour/ui/sheet/FloatingControlPlacement;
+	public final fun top (Z)Lio/kontour/ui/sheet/FloatingControlPlacement;
+	public static synthetic fun top$default (Lio/kontour/ui/sheet/FloatingControlPlacement$Companion;ZILjava/lang/Object;)Lio/kontour/ui/sheet/FloatingControlPlacement;
 }
 
 public abstract interface class io/kontour/ui/sheet/FloatingControlsScope : androidx/compose/foundation/layout/RowScope {

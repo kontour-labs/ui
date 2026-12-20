@@ -1921,6 +1921,14 @@ class SheetState internal constructor(
     internal var contentScrolled: Float = 0f
 
     /**
+     * The room the floating controls take at the top, which collapses under
+     * the content's scroll before the content moves and comes back once it is
+     * at its top again: see [FloatingControlPlacement.Top]. Null without
+     * floating controls.
+     */
+    internal var topRoomScroll: FloatingControlsRoom? = null
+
+    /**
      * Where the sheet's content is in the window, for [hiddenBelow]: the box the
      * sheet is laid out in. Live, as [sheetCoordinates] is.
      */
@@ -2124,6 +2132,19 @@ class SheetState internal constructor(
         object : NestedScrollConnection {
 
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                val sheet = sheetPreScroll(available, source).y
+                // **What the sheet left of a scroll up, the room at the top
+                // takes before the content moves**, the floating controls in
+                // it going up with the content: see [FloatingControlPlacement.Top].
+                // From every source, a fling's and a wheel's too, since it is
+                // the content's own scroll and not a move of the sheet's.
+                val rest = available.y - sheet
+                val room = topRoomScroll?.takeUp(rest) ?: 0f
+                if (room != 0f && source == NestedScrollSource.UserInput) offeredToChild -= room
+                return Offset(0f, sheet + room)
+            }
+
+            private fun sheetPreScroll(available: Offset, source: NestedScrollSource): Offset {
                 val delta = available.y
                 if (source != NestedScrollSource.UserInput) return Offset.Zero
                 // A wheel, a trackpad or a scrollbar's thumb: the content's
@@ -2161,6 +2182,14 @@ class SheetState internal constructor(
                 // Down the content is towards its end, which a scroll reports
                 // as negative: see [contentScrolled].
                 contentScrolled = (contentScrolled - consumed.y).coerceAtLeast(0f)
+                // **The room at the top comes back first**, from what the
+                // content had no use for at its top, before anything of it
+                // moves the sheet: see [FloatingControlPlacement.Top].
+                val back = topRoomScroll?.giveBack(available.y) ?: 0f
+                return Offset(0f, back + sheetPostScroll(available, back, source).y)
+            }
+
+            private fun sheetPostScroll(available: Offset, back: Float, source: NestedScrollSource): Offset {
                 // Dragging down and the list had nothing left to give: the sheet
                 // takes the remainder and starts to close.
                 if (source != NestedScrollSource.UserInput) return Offset.Zero
@@ -2168,11 +2197,12 @@ class SheetState internal constructor(
                 // sheet or drop it: it would be left between two detents with
                 // no release to settle it.
                 if (scrollsInPlace) return Offset.Zero
-                val offered = available.y
                 // **Did the list move?** The difference between what the child
                 // was offered and what it declined, which is how the sheet knows
                 // whose gesture this is when the fling arrives. See `onPostFling`.
-                if (offeredToChild != offered) listScrolled = true
+                if (offeredToChild != available.y) listScrolled = true
+                // Less the room that came back.
+                val offered = available.y - back
                 // Landing on its own: nothing of the drag moves it. See [leftToLand].
                 if (landingOnItsOwn()) return Offset.Zero
                 // Up past the end of a list scrolling where it is: the end, not

@@ -1,6 +1,12 @@
 package io.kontour.ui.sheet
 
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.node.SemanticsModifierNode
+import androidx.compose.ui.node.invalidateSemantics
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -89,13 +95,14 @@ import kotlin.math.sign
 class FloatingControlPlacement private constructor(
     internal val kind: Kind,
     internal val otherwise: FloatingControlPlacement?,
+    internal val scrolls: Boolean = true,
 ) {
     internal enum class Kind { RidesOff, Top, Bottom, Beside }
 
     override fun equals(other: Any?): Boolean =
-        other is FloatingControlPlacement && other.kind == kind && other.otherwise == otherwise
+        other is FloatingControlPlacement && other.kind == kind && other.otherwise == otherwise && other.scrolls == scrolls
 
-    override fun hashCode(): Int = kind.hashCode() * 31 + (otherwise?.hashCode() ?: 0)
+    override fun hashCode(): Int = (kind.hashCode() * 31 + (otherwise?.hashCode() ?: 0)) * 31 + scrolls.hashCode()
 
     companion object {
         /**
@@ -108,11 +115,25 @@ class FloatingControlPlacement private constructor(
 
         /**
          * Stops at the top of the safe area and slides down into the top of
-         * the sheet, under its drag handle, where it stays while the sheet is
-         * full. Keeps its place across the row. For something that says what
-         * the sheet is showing: a status, a mode, a back.
+         * the sheet, under its drag handle, as the first thing in it. Keeps its
+         * place across the row. For something that says what the sheet is
+         * showing: a status, a mode, a back.
+         *
+         * Once it is in, it scrolls with the sheet's content: up and out of
+         * sight as the content scrolls on, the room it took going with it as
+         * a collapsing top bar's does, and back as the content returns to its
+         * top. For one that stays in the top of the sheet while the content
+         * scrolls under it, see [top].
          */
         val Top = FloatingControlPlacement(Kind.Top, null)
+
+        /**
+         * [Top], which scrolls with the sheet's content once it is in, or with
+         * [scrolls] false, stays in the top of the sheet while the content
+         * scrolls under it.
+         */
+        fun top(scrolls: Boolean = true): FloatingControlPlacement =
+            if (scrolls) Top else FloatingControlPlacement(Kind.Top, null, scrolls = false)
 
         /**
          * Floats at the foot of the sheet, over its content, coming up from the
@@ -281,6 +302,17 @@ internal class FloatingControlsRoom(private val state: SheetState, private val g
 
     /** Each control's height, by where it goes, for the room the sheet makes. */
     val tops = mutableStateMapOf<Any, Int>()
+
+    /** The `Top` controls that stay put while the content scrolls, [FloatingControlPlacement.top] with `scrolls` false: what of the room can't collapse. */
+    val fixedTops = mutableStateMapOf<Any, Int>()
+
+    /**
+     * How much of the room at the top has collapsed under the content's
+     * scroll, in pixels: taken from the room before the content scrolls on,
+     * and given back once it is at its top again, as a collapsing top bar's
+     * height is. See [takeUp] and [giveBack].
+     */
+    var collapsed by mutableFloatStateOf(0f)
     val bottoms = mutableStateMapOf<Any, Int>()
 
     /** Each control going beside the sheet: its place across the row, and its size. */
@@ -463,6 +495,47 @@ internal class FloatingControlsRoom(private val state: SheetState, private val g
     /** What [FloatingControlPlacement.Top] takes off the top of the sheet's content, now. */
     fun topRoom(density: Density): Int = (fullTopRoom(density) * progress).roundToInt()
 
+    /** How much of the room the content's scroll can collapse: all of it, less what the controls that stay put need. */
+    fun collapsible(density: Density): Int {
+        val full = fullTopRoom(density)
+        if (full <= 0) return 0
+        val fixed = fixedTops.values.maxOrNull()?.takeIf { it > 0 }?.let { it + gapPx(density) } ?: 0
+        return (full - fixed).coerceAtLeast(0)
+    }
+
+    /**
+     * How far the controls that scroll have gone up with the content, and the
+     * room with them. Exact at the sheet's top, where the content scrolls, and
+     * in proportion on the way there, so a sheet moved down with its content
+     * scrolled brings them back to the row as it goes, without a jump.
+     */
+    fun scrolledAway(density: Density): Float = collapsed.coerceAtMost(collapsible(density).toFloat()) * progress
+
+    /** What [FloatingControlPlacement.Top] takes off the top of the sheet's content, now, less what has collapsed under the content's scroll. */
+    fun shownTopRoom(density: Density): Int = (topRoom(density) - scrolledAway(density)).roundToInt().coerceAtLeast(0)
+
+    /**
+     * Collapses the room by as much of an upward scroll ([dy] negative) as it
+     * has, before the content scrolls: only with the sheet at its top, where
+     * the controls are all the way in. Returns what it took.
+     */
+    fun takeUp(dy: Float): Float {
+        if (dy >= 0f || progress < 1f) return 0f
+        val left = collapsible(density) - collapsed
+        if (left <= 0f) return 0f
+        val take = min(-dy, left)
+        collapsed += take
+        return -take
+    }
+
+    /** Gives the room back from a downward scroll ([dy] positive) the content had no use for, at its top. Returns what it took. */
+    fun giveBack(dy: Float): Float {
+        if (dy <= 0f || collapsed <= 0f) return 0f
+        val take = min(dy, collapsed)
+        collapsed -= take
+        return take
+    }
+
     /** The layouts that take [topRoom] in their measure, each with the room it last took. See [followsRoom]. */
     val followers = mutableSetOf<FollowsRoomNode>()
 
@@ -485,7 +558,10 @@ internal class FloatingControlsRoom(private val state: SheetState, private val g
     fun keepFollowersCurrent(density: Density) {
         if (followers.isEmpty()) return
         val now = topRoom(density)
-        for (follower in followers) if (follower.measuredAt != now) follower.invalidateMeasurement()
+        val shown = shownTopRoom(density)
+        for (follower in followers) {
+            if (follower.measuredAt != now || follower.shownAt != shown) follower.invalidateMeasurement()
+        }
     }
 
     /** What [FloatingControlPlacement.Bottom] takes off the bottom of the sheet's content, now. */
@@ -513,6 +589,7 @@ internal class FloatingControlsRoom(private val state: SheetState, private val g
 
     fun forget(key: Any) {
         tops.remove(key)
+        fixedTops.remove(key)
         bottoms.remove(key)
         sides.remove(key)
     }
@@ -576,7 +653,20 @@ private data class FullHeightElement(
 private class FullHeightNode(
     var placement: FloatingControlPlacement,
     var room: FloatingControlsRoom,
-) : Modifier.Node(), LayoutModifierNode, LayoutAwareModifierNode, DrawModifierNode {
+) : Modifier.Node(), LayoutModifierNode, LayoutAwareModifierNode, DrawModifierNode, SemanticsModifierNode {
+
+    /**
+     * How much of a `Top` control has gone up with the content as it scrolls,
+     * clipped off where the content's top cuts the content. All of it, and a
+     * screen reader no longer finds it, as it wouldn't find a row scrolled
+     * out of a list, until the content brings it back.
+     */
+    private var gone = false
+    private val cut = TopCut()
+
+    override val shouldClearDescendantSemantics: Boolean get() = gone
+
+    override fun SemanticsPropertyReceiver.applySemantics() = Unit
 
     /** Where the row placed this, in the row: state, so learning it places it again. */
     private var inRow by mutableStateOf(Offset.Unspecified)
@@ -640,6 +730,7 @@ private class FullHeightNode(
             }
         }
         room.tops.report(kind == FloatingControlPlacement.Kind.Top)
+        room.fixedTops.report(kind == FloatingControlPlacement.Kind.Top && !placement.scrolls)
         room.bottoms.report(kind == FloatingControlPlacement.Kind.Bottom)
         if (kind == FloatingControlPlacement.Kind.Beside) {
             val x = inRow.takeIf { it.isSpecified() }?.x ?: 0f
@@ -653,6 +744,7 @@ private class FullHeightNode(
             var dx = 0f
             var dy = 0f
             var alpha = 1f
+            var scrolled = 0f
             ghostShown = false
             ownAlpha = 1f
             ghostAlpha = 1f
@@ -690,7 +782,10 @@ private class FullHeightNode(
                                 else -> stopped + (inside - stopped) * q
                             }
                             if (fade && q > 0f) alpha = if (q < 0.5f) 1f - q * 2f else q * 2f - 1f
-                            dy = to - y
+                            // Up with the content as it scrolls, by what the
+                            // room has given up to it.
+                            scrolled = if (placement.scrolls) room.scrolledAway(this@measure) else 0f
+                            dy = to - y - scrolled
                         }
                     }
                     FloatingControlPlacement.Kind.Bottom -> {
@@ -739,7 +834,22 @@ private class FullHeightNode(
                     FloatingControlPlacement.Kind.RidesOff -> Unit
                 }
             }
-            placeable.placeWithLayer(dx.roundToInt(), dy.roundToInt()) { this.alpha = alpha }
+            val cutOff = scrolled.coerceIn(0f, height.toFloat())
+            val nowGone = height > 0 && cutOff >= height
+            if (nowGone != gone) {
+                gone = nowGone
+                invalidateSemantics()
+            }
+            placeable.placeWithLayer(dx.roundToInt(), dy.roundToInt()) {
+                this.alpha = if (nowGone) 0f else alpha
+                if (cutOff > 0f) {
+                    cut.top = cutOff
+                    shape = cut
+                    clip = true
+                } else {
+                    clip = false
+                }
+            }
         }
     }
 
@@ -804,6 +914,14 @@ private class FullHeightNode(
 
 private fun Offset.isSpecified(): Boolean = this != Offset.Unspecified
 
+/** A rectangle with its top [top] pixels cut off, reaching well past the other three sides for a shadow. */
+private class TopCut : Shape {
+    var top = 0f
+
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline =
+        Outline.Rectangle(Rect(-size.width, top, size.width * 2f, size.height * 2f))
+}
+
 /**
  * A layout that takes [room]'s [FloatingControlsRoom.topRoom] in its measure:
  * measured again whenever the room moves, whatever its own reads of the room
@@ -832,6 +950,10 @@ internal class FollowsRoomNode(var room: FloatingControlsRoom) : Modifier.Node()
     var measuredAt = -1
         private set
 
+    /** And the part of it not collapsed under the content's scroll. */
+    var shownAt = -1
+        private set
+
     override fun onAttach() {
         room.followers.add(this)
     }
@@ -839,12 +961,14 @@ internal class FollowsRoomNode(var room: FloatingControlsRoom) : Modifier.Node()
     override fun onDetach() {
         room.followers.remove(this)
         measuredAt = -1
+        shownAt = -1
     }
 
     override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
         // Every modifier on the layout measures again with it, so what this
         // reads here is what the layout's own measure is about to take.
         measuredAt = room.topRoom(this)
+        shownAt = room.shownTopRoom(this)
         val placeable = measurable.measure(constraints)
         return layout(placeable.width, placeable.height) { placeable.place(0, 0) }
     }
@@ -860,7 +984,7 @@ internal class ControlsPadding(
 ) : PaddingValues {
     override fun calculateLeftPadding(layoutDirection: LayoutDirection): Dp = padding.calculateLeftPadding(layoutDirection)
     override fun calculateTopPadding(): Dp = padding.calculateTopPadding() +
-        if (top) with(density) { room.topRoom(this).toDp() } else 0.dp
+        if (top) with(density) { room.shownTopRoom(this).toDp() } else 0.dp
     override fun calculateRightPadding(layoutDirection: LayoutDirection): Dp = padding.calculateRightPadding(layoutDirection)
     override fun calculateBottomPadding(): Dp = padding.calculateBottomPadding() + with(density) { room.bottomRoom(this).toDp() }
 }
@@ -871,7 +995,7 @@ internal class ControlsTopInsets(
     private val insets: WindowInsets,
     private val room: FloatingControlsRoom,
 ) : WindowInsets {
-    override fun getTop(density: Density): Int = insets.getTop(density) + room.topRoom(density)
+    override fun getTop(density: Density): Int = insets.getTop(density) + room.shownTopRoom(density)
     override fun getBottom(density: Density): Int = insets.getBottom(density)
     override fun getLeft(density: Density, layoutDirection: LayoutDirection): Int = insets.getLeft(density, layoutDirection)
     override fun getRight(density: Density, layoutDirection: LayoutDirection): Int = insets.getRight(density, layoutDirection)

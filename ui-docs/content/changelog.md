@@ -25,7 +25,19 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 ## Unreleased
 
-On `main`, and in the next release. Nothing yet.
+On `main`, and in the next release.
+
+### Changed
+
+- **A `FloatingControlPlacement.Top` control scrolls with the sheet's
+  content.** It stayed in the top of the sheet while the content scrolled
+  under it, so a trip's status sat over the page with the trip's own header
+  gone from under it. Now, once it is in, its room collapses under the
+  content's scroll before the content moves, as a collapsing top bar does, and
+  the control goes up with it, cut off under the handle, and out of the reading
+  order once it is out of sight. Scrolled back to the top, it comes back before
+  a drag moves the sheet. `FloatingControlPlacement.top(scrolls = false)` keeps
+  it where it was.
 
 ---
 

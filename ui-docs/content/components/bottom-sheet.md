@@ -678,7 +678,7 @@ instead:
 | | Where | For |
 |---|---|---|
 | `FloatingControlPlacement.RidesOff` | Off the top with the sheet, as before 0.5.14 | What means nothing once the sheet covers what is behind it |
-| `FloatingControlPlacement.Top` | Stops at the top of the safe area and slides down into the top of the sheet, under its handle | What says what the sheet is showing: a status, a mode |
+| `FloatingControlPlacement.Top` | Stops at the top of the safe area and slides down into the top of the sheet, under its handle, then scrolls with the content. `top(scrolls = false)` keeps it there while the content scrolls under it | What says what the sheet is showing: a status, a mode |
 | `FloatingControlPlacement.Bottom` | Comes up from the foot of the screen as it leaves the top, and floats at the foot of the sheet over its content | What the reader still wants at hand: play, share, the next one |
 | `FloatingControlPlacement.beside(otherwise)` | Stops at the top of the safe area, then along a belt out of the sheet's side and down its outside edge, the nearest the side first and at the foot | A sheet narrower than its window: a tablet, a desktop, a phone on its side. Where there's no room, `otherwise`, `Bottom` unless given |
 
@@ -738,6 +738,19 @@ that stretch the content stands still while the edge and the control move.
 The sheet's detents count all of the room from the start, so a sheet sized
 to its content lands once, at the height it ends at. Under a floating handle
 the top room is in the padding too.
+
+**A `Top` control scrolls with the content.** Once it is in, the sheet's
+content scrolling up takes the control with it, as the first thing in the
+content: its room collapses first, as a collapsing top bar does, with the
+control going up by as much and cut off under the handle, and then the content
+scrolls. Scrolled back to the content's top, the room and the control come
+back before anything moves the sheet, so a drag down from there moves the
+sheet as it always did. Moved down with its content scrolled, the sheet brings
+the control back to the row as it goes. Out of sight, a screen reader no longer
+finds it, as it wouldn't find a row scrolled out of a list. For a control that
+stays in the top of the sheet while the content scrolls under it, a mode the
+reader changes while reading, give it `FloatingControlPlacement.top(scrolls =
+false)`.
 
 **The same control, moved.** Nothing is composed twice, so a control keeps
 its state and focus, and it is tapped where it is drawn. A `Bottom` control is

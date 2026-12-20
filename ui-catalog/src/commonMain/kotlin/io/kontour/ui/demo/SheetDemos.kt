@@ -272,6 +272,13 @@ private enum class ControlsAtFull(val label: String) {
 private val sheetControlsStack = Knob.Flag("Buttons stack beside")
 
 /**
+ * A `Top` control staying in the top of the sheet while the board scrolls
+ * under it, `FloatingControlPlacement.top(scrolls = false)`, as every one did
+ * before 0.5.16. Off, it scrolls with the board.
+ */
+private val sheetControlsStay = Knob.Flag("Top stays put")
+
+/**
  * A search field pinned to the sheet, over a list of stops — and collapsed,
  * the sheet is only the field. `Bottom` keeps it at the foot as a navigation
  * bar is, `Top` under the handle as a maps app has it, and `Collapsed` at the
@@ -332,7 +339,7 @@ private fun DemoScope.RecentreButton(modifier: Modifier = Modifier) = IconButton
 
 internal val BottomSheetDemo = ComponentDemo(
     slug = "bottom-sheet",
-    knobs = listOf(sheetPresentation, sheetEdgeMorph, sheetAlignment, sheetControlsAlignment, sheetControlsAtFull, sheetControlsStack, sheetSearchBar, sheetNoFade, sheetScrollsInPlace, sheetHero),
+    knobs = listOf(sheetPresentation, sheetEdgeMorph, sheetAlignment, sheetControlsAlignment, sheetControlsAtFull, sheetControlsStack, sheetControlsStay, sheetSearchBar, sheetNoFade, sheetScrollsInPlace, sheetHero),
 ) {
     val presentation = this[sheetPresentation]
     val hero = this[sheetHero]
@@ -375,13 +382,14 @@ internal val BottomSheetDemo = ComponentDemo(
                         // Split sends the status to the top and the buttons to
                         // the foot; the others send both to one place, to see
                         // each placement on its own.
+                        val top = FloatingControlPlacement.top(scrolls = !this@ComponentDemo[sheetControlsStay])
                         val status = when (atFull) {
-                            ControlsAtFull.Split, ControlsAtFull.SplitBeside, ControlsAtFull.Top -> FloatingControlPlacement.Top
+                            ControlsAtFull.Split, ControlsAtFull.SplitBeside, ControlsAtFull.Top -> top
                             ControlsAtFull.Bottom -> FloatingControlPlacement.Bottom
                             else -> FloatingControlPlacement.beside()
                         }
                         val buttons = when (atFull) {
-                            ControlsAtFull.Top -> FloatingControlPlacement.Top
+                            ControlsAtFull.Top -> top
                             ControlsAtFull.Split, ControlsAtFull.Bottom -> FloatingControlPlacement.Bottom
                             else -> FloatingControlPlacement.beside()
                         }

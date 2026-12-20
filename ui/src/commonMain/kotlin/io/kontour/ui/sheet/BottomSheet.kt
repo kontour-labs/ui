@@ -721,6 +721,12 @@ fun BottomSheet(
         insets
     }
 
+    // The room at the top collapses under the content's scroll before the
+    // content moves: see [FloatingControlPlacement.Top].
+    DisposableEffect(state, controlsRoom) {
+        state.topRoomScroll = controlsRoom
+        onDispose { if (state.topRoomScroll === controlsRoom) state.topRoomScroll = null }
+    }
     if (controlsRoom != null) {
         controlsRoom.density = density
         // Read in layout, by the controls and by the sheet's content, from the
@@ -2262,7 +2268,9 @@ private fun SheetColumn(
         if (controls != null && !dragHandleFloats) {
             Spacer(
                 Modifier.fillMaxWidth().followsRoom(controls).layout { _, constraints ->
-                    layout(constraints.minWidth, controls.topRoom(this)) {}
+                    // Less what has collapsed under the content's scroll: see
+                    // [FloatingControlPlacement.Top].
+                    layout(constraints.minWidth, controls.shownTopRoom(this)) {}
                 }
             )
         }
