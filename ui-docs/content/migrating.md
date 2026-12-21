@@ -15,6 +15,20 @@ from the version the app is on.
 
 ---
 
+## 0.5.17 to 0.5.18
+
+**Nothing to change.** The API is the same, and an app built against 0.5.17
+builds against 0.5.18 as it is.
+
+**Check**
+
+- **A `FloatingControlPlacement.Top` control over content that fits** no
+  longer goes up under a scroll. Over content that scrolls, the first step of
+  each drag up scrolls the content, and the control and its room go up from
+  the next.
+
+---
+
 ## 0.5.16 to 0.5.17
 
 **Nothing to change.** The API only gains `Modifier.floatingControlsRoom()`,

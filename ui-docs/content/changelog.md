@@ -29,6 +29,23 @@ On `main`, and in the next release. Nothing yet.
 
 ---
 
+## 0.5.18 — 21 December 2026
+
+A fix found in an app: a sheet's `Top` control stays put over content that
+fits.
+
+### Fixed
+
+- **A sheet's `Top` control no longer bounces over content that fits.** At
+  full height its room collapsed under any scroll up, whether the content
+  could scroll or not: the last of a fling that lifted the sheet to its top
+  took the room, and the page and its status jumped up into it, and a touch
+  drifting up at the top nudged everything up and back. Now the first scroll
+  up of a gesture goes to the content, and the room collapses only once the
+  content has scrolled.
+
+---
+
 ## 0.5.17 — 20 December 2026
 
 The room a sheet's `Top` floating control makes can belong to one page in the
