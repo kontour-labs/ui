@@ -733,8 +733,10 @@ height and a gap, under the handle's band, so a `SheetHeader` or a pinned top
 part sits under it with nothing to do. `Bottom` adds its height and a gap to
 the bottom of the padding the content is handed, as the safe area is: give it
 to a list's `contentPadding` and the last row scrolls up from behind it. Both grow with the
-move. A `Top` control's room grows as fast as the sheet's edge rises, so over
-that stretch the content stands still while the edge and the control move.
+move. A `Top` control's room grows as fast as the content's top would rise
+without it, so the content comes up with the sheet to its place and stands
+still there, while the edge goes on up under the status bar and the control
+slides in. It never moves against the sheet.
 The sheet's detents count all of the room from the start, so a sheet sized
 to its content lands once, at the height it ends at. Under a floating handle
 the top room is in the padding too.

@@ -851,7 +851,8 @@ class SheetState internal constructor(
         val anchor = peekAnchorCoordinates ?: return
         if (!sheet.isAttached || !anchor.isAttached) return
         peekContentHeight =
-            sheet.localPositionOf(anchor, Offset(0f, anchor.size.height.toFloat())).y - contentShift - measuredTopRoom
+            sheet.localPositionOf(anchor, Offset(0f, anchor.size.height.toFloat())).y - contentShift -
+                (topRoomScroll?.roomAbove(anchor) ?: measuredTopRoom)
     }
 
     /**

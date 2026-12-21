@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.SemanticsModifierNode
 import androidx.compose.ui.node.currentValueOf
+import androidx.compose.ui.node.requireLayoutCoordinates
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.offset
@@ -498,8 +499,37 @@ internal class FloatingControlsRoom(private val state: SheetState, private val g
         return g.sheetTop(density) - gapPx(density) - rowHeight
     }
 
-    /** What [FloatingControlPlacement.Top] takes off the top of the sheet's content, now. */
-    fun topRoom(density: Density): Int = (fullTopRoom(density) * progress).roundToInt()
+    /**
+     * What [FloatingControlPlacement.Top] takes off the top of the sheet's
+     * content, now: grown as the sheet comes up, so that **the content's top
+     * stands still while it grows**, and never moves against the sheet.
+     *
+     * Over the last stretch of the sheet's way up, the content's top is held
+     * under the status bar while the sheet's top goes on under it (see
+     * `sheetTopShift`). Until 0.5.19 the room grew over that same stretch, in
+     * step with [progress], so with nothing else moving the content it went
+     * down as the sheet came up and up as it went down: a fling to the top
+     * pushed a page's header down by the room's height while the sheet rose,
+     * and a drag down from the top lifted it, 1.45px of room to the pixel on
+     * a phone. Reported from Anyways on 0.5.18.
+     *
+     * Now it grows by exactly as much as the content's top would rise without
+     * it, from where that top will be at [entryTop] and the full room below
+     * it, so the content comes up with the sheet until it reaches its place
+     * under the room and stays there while the sheet goes on. The controls
+     * still slide in over the last [span], into a room already made.
+     */
+    fun topRoom(density: Density): Int {
+        val full = fullTopRoom(density)
+        if (full <= 0) return 0
+        val g = geometry ?: return 0
+        val entry = entryTop(density) ?: return 0
+        val inset = g.safeTop(density)
+        // Where the content's top is, and will be at the entry, without the room.
+        val held = max(entry, inset)
+        val now = max(g.sheetTop(density), inset)
+        return (held + full - now).coerceIn(0, full)
+    }
 
     /** How much of the room the content's scroll can collapse: all of it, less what the controls that stay put need. */
     fun collapsible(density: Density): Int {
@@ -526,6 +556,35 @@ internal class FloatingControlsRoom(private val state: SheetState, private val g
      * content: see [sheetTopRoom].
      */
     var pages by mutableIntStateOf(0)
+
+    /**
+     * The room above [anchor], a layout in the sheet's content: the sheet's
+     * own, above all of it, and that of a page that takes the room itself
+     * with [floatingControlsRoom], if [anchor] is in one. What a peek measured
+     * from [anchor] leaves out, so the peek stays a fact about the content.
+     *
+     * The peek used to leave out the whole room, as if it were always above
+     * the content. Since 0.5.17 it needn't be: in Anyways' detail sheet the
+     * peek's anchor stands beside the page's list, which takes the room, and
+     * has none above it. Leaving the room out of it anyway made the peek
+     * shrink by every pixel the room grew, so the anchors were rebuilt on
+     * every frame of the room's stretch, and a drag on the content, which
+     * nothing holds against a rebuild, was put back to the top each frame:
+     * the sheet twitched by each move of the finger and never followed it.
+     * Measured on a phone for 0.5.19.
+     */
+    fun roomAbove(anchor: LayoutCoordinates): Int {
+        var above = sheetTopRoom(density)
+        if (pages <= 0) return above
+        val taking = followers.mapNotNull { (it as? PageRoomNode)?.placed() }
+        var at: LayoutCoordinates? = anchor
+        while (at != null) {
+            val page = taking.firstOrNull { it.first === at }
+            if (page != null) return above + page.second
+            at = at.parentCoordinates
+        }
+        return above
+    }
 
     /**
      * The room the sheet itself takes above its content, or in its padding
@@ -1093,6 +1152,10 @@ internal class PageRoomNode : Modifier.Node(), LayoutModifierNode, CompositionLo
         private set
 
     override fun remeasure() = invalidateMeasurement()
+
+    /** Where this page is laid out, and the room it took there; null before it is. */
+    fun placed(): Pair<LayoutCoordinates, Int>? =
+        if (isAttached && shownAt >= 0) requireLayoutCoordinates() to shownAt else null
 
     override fun onAttach() {
         val room = currentValueOf(LocalFloatingControlsRoom) ?: return
