@@ -29,6 +29,33 @@ On `main`, and in the next release. Nothing yet.
 
 ---
 
+## 0.5.19 — 21 December 2026
+
+Two fixes found in an app, for a sheet with a `Top` floating control: a drag
+on its content follows the finger, and the content no longer moves against
+the sheet as the control's room opens.
+
+### Fixed
+
+- **A sheet's content no longer moves against the sheet as a `Top` control's
+  room grows.** Over the last stretch of the sheet's way up, the content is
+  held under the status bar while the sheet's edge goes on under it, and the
+  room grew over that same stretch. A fling to the top pushed a page's header
+  down while the sheet rose, and a drag down from the top lifted it, by the
+  room's height. Now the room grows as fast as the content's top would rise
+  without it: the content comes up with the sheet and stands still while the
+  room opens and the control slides in.
+- **A drag on a sheet's content follows the finger through a `Top` control's
+  room, with a peek.** A peek measured from a `sheetPeekAnchor()` left out
+  all of the room, as if it were always above the content, but since 0.5.17 a
+  page can take it with `floatingControlsRoom()`, and an anchor beside that
+  page has none above it. The peek changed with every pixel of the room, the
+  sheet's anchors with it, and a drag down from the top was put back to the
+  top on every frame: the sheet twitched under the finger instead of
+  following it. Now a peek leaves out only the room above its anchor.
+
+---
+
 ## 0.5.18 — 21 December 2026
 
 A fix found in an app: a sheet's `Top` control stays put over content that

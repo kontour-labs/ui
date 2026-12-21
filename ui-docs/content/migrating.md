@@ -15,6 +15,21 @@ from the version the app is on.
 
 ---
 
+## 0.5.18 to 0.5.19
+
+**Nothing to change.** The API is the same, and an app built against 0.5.18
+builds against 0.5.19 as it is.
+
+**Check**
+
+- **A sheet with a `FloatingControlPlacement.Top` control, on its way to the
+  top.** Its content now comes up with the sheet and stands still while the
+  control's room opens, where it used to move down by the room as the sheet
+  rose. Nothing that measures the content's place during the move needs to
+  allow for that any more.
+
+---
+
 ## 0.5.17 to 0.5.18
 
 **Nothing to change.** The API is the same, and an app built against 0.5.17
