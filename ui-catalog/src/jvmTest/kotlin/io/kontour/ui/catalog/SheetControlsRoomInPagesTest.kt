@@ -113,17 +113,20 @@ class SheetControlsRoomInPagesTest {
         val seen = Seen().apply { shown = true }
         Scene(width = 390 * D, height = 844 * D, density = D.toFloat()) { TwoPages(seen, scrolling = true) }.use { scene ->
             scene.frames(60)
-            val status = seen.status
-            val taker = seen.taker
             val other = seen.other
             val x = 100f * D
             var y = 600f * D
             scene.press(Offset(x, y)); scene.frame()
-            repeat(20) { y -= 4f; scene.move(Offset(x, y)); scene.frame() }
-            scene.release(Offset(x, y))
-            scene.frames(10)
+            // Past the touch slop: the first scroll up goes to the content,
+            // which says it scrolls on, and the room collapses from the next.
+            repeat(5) { y -= 4f; scene.move(Offset(x, y)); scene.frame() }
+            val status = seen.status
+            val taker = seen.taker
+            repeat(6) { y -= 4f; scene.move(Offset(x, y)); scene.frame() }
             assertTrue(status - seen.status > 15f, "the status didn't go up with the page's content: $status to ${seen.status}")
             assertEquals(taker - seen.taker, status - seen.status, 1f, "the page's content and the status didn't move together")
+            scene.release(Offset(x, y))
+            scene.frames(10)
             assertEquals(other, seen.other, 1f, "the page without the room moved under the other's scroll")
         }
     }

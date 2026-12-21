@@ -127,8 +127,9 @@ class FloatingControlPlacement private constructor(
          * Once it is in, it scrolls with the sheet's content: up and out of
          * sight as the content scrolls on, the room it took going with it as
          * a collapsing top bar's does, and back as the content returns to its
-         * top. For one that stays in the top of the sheet while the content
-         * scrolls under it, see [top].
+         * top. Only content that scrolls takes it up: over content that fits,
+         * a scroll up moves nothing. For one that stays in the top of the
+         * sheet while the content scrolls under it, see [top].
          */
         val Top = FloatingControlPlacement(Kind.Top, null)
 

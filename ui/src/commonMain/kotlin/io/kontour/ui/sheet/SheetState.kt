@@ -1657,6 +1657,7 @@ class SheetState internal constructor(
      */
     internal val finger = SheetFinger(onDown = {
         listScrolled = false
+        contentScrollsUp = null
         releasedBySheet = false
         sheetTookThisGesture = false
     })
@@ -1929,6 +1930,20 @@ class SheetState internal constructor(
     internal var topRoomScroll: FloatingControlsRoom? = null
 
     /**
+     * Whether the content scrolled on when it was last offered a scroll up in
+     * this gesture, or null before it has been. The room at the top collapses
+     * only once it has: see [nestedScrollConnection].
+     *
+     * Until 0.5.18 the room collapsed under any scroll up at full height,
+     * whether the content could scroll or not. On a trip whose stops fit with
+     * space to spare, the last of a fling that lifted the sheet to its top took
+     * the room, the page and its status jumped up into it, and dropped back as
+     * the next scroll down gave it back; a touch that drifted up and down
+     * nudged everything a few pixels and back. Reported from Anyways.
+     */
+    internal var contentScrollsUp: Boolean? = null
+
+    /**
      * Where the sheet's content is in the window, for [hiddenBelow]: the box the
      * sheet is laid out in. Live, as [sheetCoordinates] is.
      */
@@ -2138,8 +2153,15 @@ class SheetState internal constructor(
                 // it going up with the content: see [FloatingControlPlacement.Top].
                 // From every source, a fling's and a wheel's too, since it is
                 // the content's own scroll and not a move of the sheet's.
+                //
+                // **Only once the content has shown it scrolls on**: the first
+                // scroll up of a gesture goes to the content, and the room
+                // takes the ones after it only if the content took that one.
+                // Content that fits has nothing to bring up from below, and
+                // moving it up into the room only for it to drop back is a
+                // bounce. See [contentScrollsUp].
                 val rest = available.y - sheet
-                val room = topRoomScroll?.takeUp(rest) ?: 0f
+                val room = if (contentScrollsUp == true) topRoomScroll?.takeUp(rest) ?: 0f else 0f
                 if (room != 0f && source == NestedScrollSource.UserInput) offeredToChild -= room
                 return Offset(0f, sheet + room)
             }
@@ -2182,6 +2204,10 @@ class SheetState internal constructor(
                 // Down the content is towards its end, which a scroll reports
                 // as negative: see [contentScrolled].
                 contentScrolled = (contentScrolled - consumed.y).coerceAtLeast(0f)
+                // What the content was offered is what it took and what it
+                // left; offered a scroll up, whether it took any says whether
+                // the room may collapse for the rest of the gesture.
+                if (consumed.y + available.y < 0f) contentScrollsUp = consumed.y < 0f
                 // **The room at the top comes back first**, from what the
                 // content had no use for at its top, before anything of it
                 // moves the sheet: see [FloatingControlPlacement.Top].
@@ -2341,6 +2367,7 @@ class SheetState internal constructor(
                 // stopped — so this is the reliable place to forget it.
                 listScrolled = false
                 sheetTookThisGesture = false
+                contentScrollsUp = null
                 if (caughtAcross) return Velocity.Zero
                 // Landing on its own, and left to: settling it now would start
                 // its landing over. See [leftToLand].

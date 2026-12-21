@@ -743,7 +743,8 @@ the top room is in the padding too.
 content scrolling up takes the control with it, as the first thing in the
 content: its room collapses first, as a collapsing top bar does, with the
 control going up by as much and cut off under the handle, and then the content
-scrolls. Scrolled back to the content's top, the room and the control come
+scrolls. Content that fits, with nothing to bring up from below, leaves
+the control and the room where they are. Scrolled back to the content's top, the room and the control come
 back before anything moves the sheet, so a drag down from there moves the
 sheet as it always did. Moved down with its content scrolled, the sheet brings
 the control back to the row as it goes. Out of sight, a screen reader no longer
