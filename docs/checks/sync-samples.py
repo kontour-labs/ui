@@ -12,6 +12,7 @@ This is what keeps the copy honest:
 
     python3 docs/checks/sync-samples.py            # compare; non-zero if any drifted
     python3 docs/checks/sync-samples.py --write    # rewrite the pages from the source
+    python3 docs/checks/sync-samples.py --write docs/content/components/button.md    # only these
 
 Same shape as the screenshot harness, and for the same reason — a step that
 regenerates its own expectations every run checks nothing, so comparing is the
@@ -153,6 +154,7 @@ def blocks(lines: list[str]) -> list[tuple[str, str, int, int, int]]:
 
 def main() -> int:
     write = "--write" in sys.argv[1:]
+    only = [Path(each) for each in sys.argv[1:] if not each.startswith("-")]
     if not SAMPLES.is_dir():
         print(f"no sample sources at {SAMPLES} — run from the repository root", file=sys.stderr)
         return 2
@@ -164,7 +166,7 @@ def main() -> int:
     rewritten = 0
     total = 0
 
-    for path in sorted(PAGES.rglob("*.md")):
+    for path in only or sorted(PAGES.rglob("*.md")):
         lines = path.read_text(encoding="utf-8").split("\n")
         try:
             marked = blocks(lines)
@@ -194,13 +196,13 @@ def main() -> int:
             else:
                 stale.append(f"{path}:{marker_line + 1}: `{name}` has drifted from its source")
 
-        if write:
+        if write and "\n".join(lines) != path.read_text(encoding="utf-8"):
             path.write_text("\n".join(lines), encoding="utf-8")
 
     # A sample nobody shows is a sample nobody reads, kept compiling forever by
     # a build that has forgotten why. Cheap to catch here, and the only thing
     # that stops this module accumulating them.
-    for name, language in sorted(set(available) - shown):
+    for name, language in sorted(set(available) - shown if not only else ()):
         stale.append(f"{SAMPLES if language == 'kotlin' else SVELTE_SAMPLES}: `{name}` is compiled but no page shows it")
 
     if stale:
