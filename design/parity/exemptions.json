@@ -778,6 +778,41 @@
       "name": "providePageBack.back",
       "kind": "idiom",
       "reason": "Compose's `enabled` and `fallback` in one function."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "KontourKit",
+        "PageMotionKind"
+      ],
+      "kind": "idiom",
+      "reason": "`ui-kit` is to SvelteKit what `ui-nav3` is to Navigation 3: a component in the root layout, where Compose gives a `NavDisplay` its strategies."
+    },
+    {
+      "side": "svelte",
+      "name": "OverlayHistory",
+      "kind": "platform",
+      "reason": "Back in a browser is a step in its history, which an overlay has to be one of. In Compose an open overlay is asked before the page is."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "FormSubmission",
+        "FormSubmissionOptions",
+        "FormProblems"
+      ],
+      "kind": "platform",
+      "reason": "HTML's forms and SvelteKit's actions. Compose has neither."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "Appearance",
+        "AppearanceChoices",
+        "readAppearance"
+      ],
+      "kind": "platform",
+      "reason": "A server draws the page before the reader's browser has it, so a choice of dark or light has to reach it in a cookie. A Compose app passes its own setting to the theme."
     }
   ]
 }

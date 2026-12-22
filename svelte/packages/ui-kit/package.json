@@ -4,8 +4,8 @@
 	"description": "Kontour UI in a SvelteKit app: current destinations, overlays that Back closes, page transitions and forms.",
 	"license": "Apache-2.0",
 	"type": "module",
-	"svelte": "./dist/index.js",
-	"types": "./dist/index.d.ts",
+	"svelte": "./dist/src/index.js",
+	"types": "./dist/types/index.d.ts",
 	"files": [
 		"dist",
 		"!dist/**/*.test.*"
@@ -15,9 +15,9 @@
 	],
 	"exports": {
 		".": {
-			"types": "./dist/index.d.ts",
-			"svelte": "./dist/index.js",
-			"default": "./dist/index.js"
+			"types": "./dist/types/index.d.ts",
+			"svelte": "./dist/src/index.js",
+			"default": "./dist/src/index.js"
 		}
 	},
 	"scripts": {

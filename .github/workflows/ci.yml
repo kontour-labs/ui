@@ -596,7 +596,7 @@ jobs:
       - name: Test without a browser
         run: npm run test:unit
       - name: Build the packages
-        run: npm run build -w @kontour-labs/haptics -w @kontour-labs/ui
+        run: npm run build -w @kontour-labs/haptics -w @kontour-labs/ui -w @kontour-labs/ui-kit
       - name: Test in Chromium, WebKit and Firefox
         run: npm run test:browser
         env:

@@ -2627,7 +2627,63 @@
       ] }
     },
     "ui-kit": {
-
+      "Appearance": { "kind": "class", "in": "", "params": [
+        "choices?: AppearanceChoices = {}"
+      ], "properties": [
+        "choices: AppearanceChoices"
+      ] },
+      "Appearance.choose": { "kind": "function", "in": "", "params": [
+        "choices: AppearanceChoices"
+      ] },
+      "AppearanceChoices": { "kind": "interface", "in": "", "properties": [
+        "darkTheme?: boolean",
+        "contrast?: ContrastLevel",
+        "reduceMotion?: boolean"
+      ] },
+      "FormProblems": { "kind": "interface", "in": "", "properties": [
+        "errors?: Record<string, string | string[] | undefined>",
+        "message?: string",
+        "values?: Record<string, string | undefined>",
+        "form?: string"
+      ] },
+      "FormSubmission": { "kind": "class", "in": "", "params": [
+        "name?: string",
+        "reset?: boolean",
+        "onResult?: (result: ActionResult) => void"
+      ], "properties": [
+        "submitting: boolean",
+        "message: string | undefined",
+        "enhance: Attachment<HTMLFormElement>"
+      ] },
+      "FormSubmission.error": { "kind": "function", "in": "", "params": [
+        "field: string"
+      ] },
+      "FormSubmission.value": { "kind": "function", "in": "", "params": [
+        "field: string"
+      ] },
+      "FormSubmissionOptions": { "kind": "interface", "in": "", "properties": [
+        "name?: string",
+        "reset?: boolean",
+        "onResult?: (result: ActionResult) => void"
+      ] },
+      "KontourKit": { "kind": "component", "in": "", "params": [
+        "children: Snippet",
+        "pageMotion?: 'none' | ((navigation: OnNavigate, usual: PageMotionKind) => PageMotionKind)",
+        "backStyle?: 'predictive' | 'swipe' = 'predictive'",
+        "pageAbove?: (url: URL) => string | undefined"
+      ] },
+      "OverlayHistory": { "kind": "class", "in": "", "params": [
+        "name: string"
+      ], "properties": [
+        "name: string",
+        "visible: boolean"
+      ] },
+      "OverlayHistory.hide": { "kind": "function", "in": "", "params": [] },
+      "OverlayHistory.show": { "kind": "function", "in": "", "params": [] },
+      "PageMotionKind": { "kind": "enum", "in": "", "entries": ["push", "pop", "fade", "none"] },
+      "readAppearance": { "kind": "function", "in": "", "params": [
+        "cookies: { get: (name: string) => string | undefined }"
+      ] }
     }
   }
 }

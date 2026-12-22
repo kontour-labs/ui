@@ -21,7 +21,8 @@ export default defineConfig({
 	use: { baseURL: `http://localhost:${port}`, locale: 'en-AU' },
 	webServer: {
 		command: 'npm run build && node build',
-		env: { PORT: String(port) },
+		// The server is plain HTTP, and says no to a form from an origin it doesn't take for its own.
+		env: { PORT: String(port), ORIGIN: `http://localhost:${port}` },
 		port,
 		timeout: 180_000,
 		reuseExistingServer: !process.env.CI,

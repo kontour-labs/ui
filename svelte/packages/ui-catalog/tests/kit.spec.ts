@@ -1,0 +1,168 @@
+import { expect, test, type Page } from '@playwright/test';
+import { open } from './pages.ts';
+
+const title = (page: Page, name: string) => expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
+const path = (page: Page) => new URL(page.url()).pathname + new URL(page.url()).search;
+
+/** Notes how each view transition said the page would move. */
+const watchMotion = (page: Page) =>
+	page.addInitScript(() => {
+		const said: string[] = [];
+		Object.assign(window, { said });
+		const start = document.startViewTransition?.bind(document);
+		if (!start) return;
+		document.startViewTransition = ((update: () => Promise<void>) => {
+			const { kPageMotion, kBackStyle } = document.documentElement.dataset;
+			said.push(`${kPageMotion} ${kBackStyle}`);
+			return start(update);
+		}) as typeof document.startViewTransition;
+	});
+const said = (page: Page) => page.evaluate(() => (window as unknown as { said: string[] }).said);
+
+test.describe('KontourKit', () => {
+	test('a destination knows it is the page, and the section of one', async ({ page }) => {
+		await open(page, '/app/stops');
+		const main = page.getByRole('navigation', { name: 'Main' });
+		await expect(main.getByRole('link', { name: 'Stops' })).toHaveAttribute('aria-current', 'page');
+		await page.getByRole('link', { name: 'Perth Busport' }).click();
+		await title(page, 'Perth Busport');
+		await expect(main.getByRole('link', { name: 'Stops' })).toHaveAttribute('aria-current', 'page');
+		await main.getByRole('link', { name: 'Saved' }).click();
+		await expect(main.getByRole('link', { name: 'Saved' })).toHaveAttribute('aria-current', 'page');
+		await expect(main.getByRole('link', { name: 'Stops' })).not.toHaveAttribute('aria-current');
+	});
+
+	test('pages move by where they are in the app', async ({ page }) => {
+		await watchMotion(page);
+		await open(page, '/app/stops');
+		test.skip(!(await page.evaluate(() => 'startViewTransition' in document)), 'This browser cuts from page to page.');
+		await page.getByRole('link', { name: 'Perth Busport' }).click();
+		await title(page, 'Perth Busport');
+		await page.getByRole('link', { name: 'Next: Elizabeth Quay' }).click();
+		await title(page, 'Elizabeth Quay');
+		await page.goBack();
+		await title(page, 'Perth Busport');
+		await page.getByRole('link', { name: 'Saved' }).click();
+		await title(page, 'Saved');
+		expect(await said(page)).toEqual(['push predictive', 'push predictive', 'pop predictive', 'fade predictive']);
+		// Taken off again, or the next thing to use a view transition would move as a page.
+		await expect(page.locator('html[data-k-page-motion]')).toHaveCount(0);
+	});
+
+	test('back is to the list as it was left, and only where a page is under another', async ({ page }) => {
+		await open(page, '/app/stops?sort=name');
+		const back = page.getByRole('button', { name: 'Back' });
+		await expect(back).toHaveCount(0);
+		await page.getByRole('link', { name: 'Morley Station' }).click();
+		await title(page, 'Morley Station');
+		await back.click();
+		await title(page, 'Stops');
+		expect(path(page)).toBe('/app/stops?sort=name');
+	});
+
+	test('back from a page opened by its address goes to the one above it', async ({ page }) => {
+		await open(page, '/app/stops/377');
+		await page.getByRole('button', { name: 'Back' }).click();
+		await title(page, 'Stops');
+		expect(path(page)).toBe('/app/stops');
+	});
+
+	test('the way back is there before the script', async ({ browser }) => {
+		const context = await browser.newContext({ javaScriptEnabled: false });
+		const page = await context.newPage();
+		await page.goto('/app/stops/377');
+		await expect(page.getByRole('button', { name: 'Back' })).toBeVisible();
+		await context.close();
+	});
+});
+
+test.describe('OverlayHistory', () => {
+	const sheet = (page: Page) => page.getByRole('dialog', { name: 'Sort the stops' });
+	const opened = async (page: Page, at = '/app/stops') => {
+		await open(page, at);
+		await page.getByRole('button', { name: 'Sort' }).click();
+		await expect(sheet(page)).toBeVisible();
+	};
+
+	test('back closes it, and stays on the page', async ({ page }) => {
+		await opened(page);
+		await page.goBack();
+		await expect(sheet(page)).toHaveCount(0);
+		await title(page, 'Stops');
+		await page.goForward();
+		await expect(sheet(page)).toBeVisible();
+	});
+
+	test('closing it takes its step away with it', async ({ page }) => {
+		await open(page, '/app/saved');
+		await page.getByRole('link', { name: 'Stops' }).click();
+		await title(page, 'Stops');
+		for (let time = 0; time < 2; time++) {
+			await page.getByRole('button', { name: 'Sort' }).click();
+			await expect(sheet(page)).toBeVisible();
+			await page.keyboard.press('Escape');
+			await expect(sheet(page)).toHaveCount(0);
+			// The browser goes back in its own time, and a reader's next press is long after it.
+			await expect.poll(() => page.evaluate(() => JSON.stringify(history.state).includes('filters'))).toBe(false);
+		}
+		await page.goBack();
+		await title(page, 'Saved');
+	});
+
+	for (const [name, query] of [['By name', '?sort=name'], ['Nearest first', '']] as const) {
+		test(`a link in it, ${name}, leads where it says and closes it`, async ({ page }) => {
+			await opened(page, '/app/stops');
+			await sheet(page).getByRole('link', { name }).click();
+			await expect(sheet(page)).toHaveCount(0);
+			await expect.poll(() => path(page)).toBe(`/app/stops${query}`);
+			// And stays there, with no step back still to come.
+			await page.waitForTimeout(200);
+			expect(path(page)).toBe(`/app/stops${query}`);
+			await expect(page.getByRole('main').getByRole('link').first()).toContainText(query ? 'Curtin Central' : 'Perth Busport');
+		});
+	}
+});
+
+test.describe('FormSubmission', () => {
+	const name = (page: Page) => page.getByRole('textbox', { name: 'Name' });
+	const email = (page: Page) => page.getByRole('textbox', { name: 'Email' });
+
+	test('says what is wrong with each field, takes the reader to it, and lets go as it is changed', async ({ page }) => {
+		await open(page, '/app/account');
+		await name(page).fill('Sam');
+		await email(page).fill('sam');
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect(page.getByText('That isn’t an email address')).toBeVisible();
+		await expect(email(page)).toBeFocused();
+		await expect(name(page)).toHaveValue('Sam');
+		await email(page).fill('sam@example.org');
+		await expect(email(page)).not.toHaveAttribute('aria-invalid');
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toHaveText('Saved sam@example.org');
+		await expect(name(page)).toHaveValue('Sam');
+	});
+
+	test('is sent once, however often it is pressed', async ({ page }) => {
+		await open(page, '/app/account');
+		let sent = 0;
+		page.on('request', (request) => void (request.method() === 'POST' && sent++));
+		await name(page).fill('Sam');
+		await email(page).fill('sam@example.org');
+		await email(page).press('Enter');
+		await email(page).press('Enter');
+		await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
+		expect(sent).toBe(1);
+	});
+
+	test('says the same without JavaScript, and keeps what was typed', async ({ browser }) => {
+		const context = await browser.newContext({ javaScriptEnabled: false });
+		const page = await context.newPage();
+		await page.goto('/app/account');
+		await name(page).fill('Sam');
+		await email(page).fill('sam');
+		await page.getByRole('button', { name: 'Save' }).click();
+		await expect(page.getByText('That isn’t an email address')).toBeVisible();
+		await expect(name(page)).toHaveValue('Sam');
+		await context.close();
+	});
+});
