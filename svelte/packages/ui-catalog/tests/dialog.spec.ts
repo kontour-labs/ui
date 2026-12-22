@@ -19,10 +19,10 @@ test.describe('Dialog', () => {
 		await expect(dialog(page)).toBeVisible();
 		await expect(dialog(page).getByRole('heading', { name: 'Rename favourite' })).toBeVisible();
 		await expect(page.getByRole('textbox', { name: 'Name' })).toBeFocused();
-		// Tab goes round it, and never to the page.
+		// Tab goes round it by way of the browser's own controls, and never to the page.
 		for (let i = 0; i < 4; i++) {
 			await page.keyboard.press(tab);
-			expect(await dialog(page).evaluate((it) => it.contains(document.activeElement))).toBe(true);
+			expect(await dialog(page).evaluate((it) => document.activeElement === document.body || it.contains(document.activeElement))).toBe(true);
 		}
 		await page.keyboard.press('Escape');
 		await expect(dialog(page)).toHaveCount(0);

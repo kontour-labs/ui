@@ -11,7 +11,8 @@ export function hearInput(): void {
 	window.addEventListener(
 		'keydown',
 		(event) => {
-			if (!event.metaKey && !event.ctrlKey && !event.altKey) kind = 'keyboard';
+			// Option and Tab is how Safari reaches a button.
+			if (!event.metaKey && !event.ctrlKey && (!event.altKey || event.key === 'Tab')) kind = 'keyboard';
 		},
 		{ capture: true, passive: true },
 	);
