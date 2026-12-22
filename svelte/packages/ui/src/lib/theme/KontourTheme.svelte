@@ -21,6 +21,12 @@
 		/** Whether movement is reduced. The reader's setting where it is left out. */
 		reduceMotion?: boolean;
 		/**
+		 * Whether going from light to dark, or to another set of colours, fades
+		 * rather than cuts. Off, because every element that has a colour is drawn
+		 * again on every frame of it. A change of contrast always cuts.
+		 */
+		animateThemeChanges?: boolean;
+		/**
 		 * The words the library says on its own, for an app in another language.
 		 * Any left out are the enclosing theme's, and English at the root.
 		 */
@@ -64,6 +70,7 @@
 	import { styles } from './css.ts';
 	import { enclosingTheme, provideTheme, ThemeContext } from './context.svelte.ts';
 	import { englishStrings } from './generated/strings.ts';
+	import { cutFades, fadedColours, registerColours } from './theme-fade.ts';
 	import { mergeTokens, tokenVariables } from './variables.ts';
 
 	let {
@@ -71,6 +78,7 @@
 		darkTheme,
 		contrast,
 		reduceMotion,
+		animateThemeChanges = false,
 		strings,
 		icons,
 		hapticsLevel,
@@ -216,6 +224,17 @@
 			};
 		});
 	}
+
+	let element: HTMLElement;
+	$effect(() => {
+		if (animateThemeChanges) registerColours();
+	});
+	$effect(() => {
+		void theme.contrast;
+		if (animateThemeChanges) cutFades(element);
+	});
+
+	const variables = $derived(tokenVariables(ownTokens, { highContrast: theme.contrast === 'high', reduceMotion: theme.reduceMotion }));
 </script>
 
 <!--
@@ -238,12 +257,13 @@ A page that isn't in Australian English says what it is in, on the server too:
 ```
 -->
 <div
+	bind:this={element}
 	class="k-theme k-type-body-medium"
 	{...attributes}
 	data-k-root={outer ? undefined : ''}
 	lang={ownLocale}
 	dir={direction}
-	style={styles(scriptStyles, tokenVariables(ownTokens, { highContrast: theme.contrast === 'high', reduceMotion: theme.reduceMotion }))}
+	style={styles({ ...scriptStyles, transition: animateThemeChanges && fadedColours }, variables)}
 >
 	{@render children?.()}
 </div>
@@ -253,5 +273,9 @@ A page that isn't in Australian English says what it is in, on the server too:
 	.k-theme {
 		display: contents;
 		color: var(--k-colour-content);
+	}
+
+	:global(:where(.k-theme) ::selection) {
+		background-color: color-mix(in srgb, var(--k-colour-accent-solid) 35%, transparent);
 	}
 </style>

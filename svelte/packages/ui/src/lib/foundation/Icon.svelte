@@ -21,9 +21,11 @@
 <script lang="ts">
 	import { isIconData } from '../icons/icon-data.ts';
 	import { colourValue, lengthValue, styles } from '../theme/css.ts';
+	import { isRedacted } from './redaction.ts';
 
 	let { icon, tint, size, class: className, style, 'aria-label': label, ...rest }: IconProps = $props();
 
+	const redacted = isRedacted();
 	const Glyph = $derived(isIconData(icon) ? undefined : icon);
 </script>
 
@@ -41,8 +43,9 @@ A glyph.
 ```
 -->
 <span
-	role={label ? 'img' : undefined}
-	aria-hidden={label ? undefined : 'true'}
+	role={label && !redacted() ? 'img' : undefined}
+	aria-hidden={label && !redacted() ? undefined : 'true'}
+	data-k-redacts={redacted() ? '' : undefined}
 	{...rest}
 	aria-label={label}
 	class={['icon', className]}

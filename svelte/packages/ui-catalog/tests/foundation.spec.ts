@@ -19,21 +19,30 @@ test.describe('SelectionIndicatorBox', () => {
 	const at = '/components/selection-indicator-box';
 	const settled = (page: Page) => page.waitForTimeout(600);
 
-	/** Records where the marker is on every frame, from before `act` until it has settled. */
-	async function travel(page: Page, act: () => Promise<void>): Promise<Box[]> {
-		await page.evaluate((selector) => {
-			const seen: Box[] = [];
-			(window as unknown as { seen: Box[] }).seen = seen;
-			const look = () => {
-				const { left, top, width, height } = document.querySelector(selector)!.getBoundingClientRect();
-				seen.push({ left, top, width, height });
-				requestAnimationFrame(look);
-			};
-			requestAnimationFrame(look);
-		}, marker);
-		await act();
-		await settled(page);
-		return page.evaluate(() => (window as unknown as { seen: Box[] }).seen);
+	/**
+	 * Where the marker is on each frame of a press on `name`, from before it.
+	 *
+	 * On a clock of the test's own. A busy machine can go a tenth of a second
+	 * without drawing, which is most of the way there, and says nothing about
+	 * how the marker travels.
+	 */
+	async function travel(page: Page, url: string, name: string): Promise<Box[]> {
+		await page.clock.install({ time: 0 });
+		await open(page, url);
+		await page.clock.pauseAt(60_000);
+		const seen = [await box(page, marker)];
+		const frames = async (count: number) => {
+			for (let frame = 0; frame < count; frame++) {
+				await page.clock.runFor(16);
+				seen.push(await box(page, marker));
+			}
+		};
+		await page.getByRole('tab', { name }).hover();
+		await page.mouse.down();
+		await frames(5);
+		await page.mouse.up();
+		await frames(50);
+		return seen;
 	}
 
 	test('is in its place before any JavaScript', async ({ browser }) => {
@@ -70,13 +79,12 @@ test.describe('SelectionIndicatorBox', () => {
 	});
 
 	test('travels, and does not jump, when the choice changes', async ({ page }) => {
-		await open(page, at);
-		const from = await box(page, marker);
-		const seen = await travel(page, () => page.getByRole('tab', { name: 'Alerts' }).click());
+		const seen = await travel(page, at, 'Alerts');
+		const from = seen[0]!;
 		const to = seen.at(-1)!;
 		expect(to.left).toBeGreaterThan(from.left + 100);
 		const between = seen.filter((it) => it.left > from.left + 20 && it.left < to.left - 20);
-		expect(between.length).toBeGreaterThan(2);
+		expect(between.length).toBeGreaterThan(5);
 		// A press leans it on the way, and it never steps back from there: IndicatorPressHandoverTest.
 		const edges = seen.map((it) => it.left + it.width);
 		const arrived = edges.findIndex((edge) => edge >= to.left + to.width - 2);
@@ -146,8 +154,7 @@ test.describe('SelectionIndicatorBox', () => {
 	});
 
 	test('under reduced motion it is simply there', async ({ page }) => {
-		await open(page, `${at}?motion=reduced`);
-		const seen = await travel(page, () => page.getByRole('tab', { name: 'Alerts' }).click());
+		const seen = await travel(page, `${at}?motion=reduced`, 'Alerts');
 		expect(new Set(seen.map((it) => Math.round(it.left))).size).toBeLessThanOrEqual(2);
 	});
 

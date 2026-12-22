@@ -54,8 +54,8 @@ class Param:
 
     def __init__(self, text: str):
         match = re.match(r"^'?([^':?]+)'?(\?)?(?:: (.*))?$", text, re.S)
-        if match and match.group(3) is None:
-            name, _, default = text.partition(" = ")
+        name, _, default = text.partition(" = ")
+        if re.fullmatch(r"\w+", name):
             self.name, self.optional, self.type, self.default = name, bool(default), "", default or None
             return
         if not match:

@@ -1,5 +1,6 @@
 import type { Attachment } from 'svelte/attachments';
 import { press } from './press.ts';
+import { useFeedback } from './use-feedback.ts';
 
 export interface PressableOptions {
 	/** What holding it down does. The press that `onclick` would have heard doesn't happen. */
@@ -46,6 +47,8 @@ export function pressable({
 	minimumTouchTarget = true,
 }: PressableOptions = {}): Attachment<HTMLElement> {
 	return (element) => {
+		// An attachment runs in the component it is written in, so this is the theme round it.
+		const feedback = onlongpress && useFeedback();
 		const given: Record<string, string | undefined> = {
 			'data-k-press': showsPress ? '' : 'quiet',
 			'data-k-reach': minimumTouchTarget ? '' : undefined,
@@ -64,7 +67,12 @@ export function pressable({
 		element.addEventListener('keydown', shrink);
 
 		const releasePress = press(element);
-		const releaseHold = onlongpress && holds(element, onlongpress);
+		const releaseHold =
+			onlongpress &&
+			holds(element, () => {
+				feedback?.perform('longPress');
+				onlongpress();
+			});
 		return () => {
 			releasePress?.();
 			releaseHold?.();

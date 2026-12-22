@@ -1,0 +1,138 @@
+/*
+ * The ground a placeholder is drawn in, and the band of light that crosses it:
+ * `shimmer()`, `redacted()` and the bars that stand for words.
+ *
+ * How far along the band is is one number, which whatever is inside inherits. So
+ * everything in a `Redacted` is lit as one surface, however late it arrived.
+ */
+@property --k-sweep {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@keyframes k-sweep {
+	from {
+		--k-sweep: 0;
+	}
+	to {
+		--k-sweep: 1;
+	}
+}
+
+:where([style*='--k-shimmer'], [data-k-redacted]:not([data-k-redacted] *), [data-k-redacts='on']:not([data-k-redacted] *)) {
+	/* None at all under reduced motion: it runs for as long as a page takes to load. */
+	animation: k-sweep var(--k-shimmer-duration, 1200ms) linear calc(1000000 * var(--k-motion-amount));
+}
+
+:where([style*='--k-shimmer']) {
+	--_ground: var(--k-shimmer);
+	--_light: var(--k-shimmer-highlight, light-dark(var(--k-colour-surface), var(--k-colour-outline)));
+	background-image: linear-gradient(
+		var(--_way, 90deg),
+		var(--_ground) calc(var(--k-sweep) * 160% - 60%),
+		color-mix(in srgb, var(--_light) calc(var(--k-motion-amount) * 100%), var(--_ground)) calc(var(--k-sweep) * 160% - 30%),
+		var(--_ground) calc(var(--k-sweep) * 160%)
+	);
+}
+
+/*
+ * A redaction is drawn in the colour of the content it stands for, thinned,
+ * because it doesn't know what it is on: `surface-sunken` on a row that is
+ * `surface-sunken` is nothing at all.
+ *
+ * The words are still there, and still the shape they were. It is only their
+ * ink that is gone, and not `color`, which is what the bars are drawn from.
+ */
+.k-bars {
+	--_ground: color-mix(in srgb, currentColor 10%, transparent);
+	--_light: color-mix(in srgb, currentColor 18%, transparent);
+	background-image: linear-gradient(
+		var(--_way, 90deg),
+		var(--_ground) calc(var(--k-sweep) * 160% - 60%),
+		color-mix(in srgb, var(--_light) calc(var(--k-motion-amount) * 100%), var(--_ground)) calc(var(--k-sweep) * 160% - 30%),
+		var(--_ground) calc(var(--k-sweep) * 160%)
+	);
+	/*
+	 * A line is taller than its ink, and one bar shouldn't touch the next, so 2px
+	 * comes off above and below. The ends are a little flatter than a pill's for
+	 * it: a mask would round them exactly, and WebKit draws nothing at all for a
+	 * masked inline box of more than one line.
+	 */
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: 100% calc(100% - 4px);
+	border-radius: var(--k-shape-pill);
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+	-webkit-text-fill-color: transparent;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.k-bars * {
+	background: none !important;
+	text-decoration-color: transparent !important;
+}
+
+.k-bars svg {
+	visibility: hidden;
+}
+
+/*
+ * What `redacted()` is on. The nearest `Redacted` round it decides, which is what
+ * a scope with an end to it says and a selector can't.
+ */
+@scope ([data-k-redacted]) to ([data-k-unredacted]) {
+	[data-k-redacts=''] {
+		--_ground: color-mix(in srgb, currentColor 10%, transparent);
+		--_light: color-mix(in srgb, currentColor 18%, transparent);
+		background-image: linear-gradient(
+			var(--_way, 90deg),
+			var(--_ground) calc(var(--k-sweep) * 160% - 60%),
+			color-mix(in srgb, var(--_light) calc(var(--k-motion-amount) * 100%), var(--_ground)) calc(var(--k-sweep) * 160% - 30%),
+			var(--_ground) calc(var(--k-sweep) * 160%)
+		) !important;
+		background-color: transparent !important;
+		color: inherit;
+		-webkit-text-fill-color: transparent;
+		object-position: -100vmax -100vmax;
+		pointer-events: none;
+	}
+
+	[data-k-redacts=''] > * {
+		visibility: hidden !important;
+	}
+
+	/* Without specificity, so that the element's own corners win. */
+	:where([data-k-redacts='']) {
+		border-radius: var(--k-shape-extra-small-round);
+	}
+}
+
+[data-k-redacts='on'] {
+	--_ground: color-mix(in srgb, currentColor 10%, transparent);
+	--_light: color-mix(in srgb, currentColor 18%, transparent);
+	background-image: linear-gradient(
+		var(--_way, 90deg),
+		var(--_ground) calc(var(--k-sweep) * 160% - 60%),
+		color-mix(in srgb, var(--_light) calc(var(--k-motion-amount) * 100%), var(--_ground)) calc(var(--k-sweep) * 160% - 30%),
+		var(--_ground) calc(var(--k-sweep) * 160%)
+	) !important;
+	background-color: transparent !important;
+	-webkit-text-fill-color: transparent;
+	object-position: -100vmax -100vmax;
+	pointer-events: none;
+}
+
+[data-k-redacts='on'] > * {
+	visibility: hidden !important;
+}
+
+:where([data-k-redacts='on']) {
+	border-radius: var(--k-shape-extra-small-round);
+}
+
+:where([style*='--k-shimmer'], .k-bars, [data-k-redacts]):dir(rtl) {
+	--_way: 270deg;
+}
