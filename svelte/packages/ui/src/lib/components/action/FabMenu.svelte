@@ -328,7 +328,7 @@ actions: more is a list, which belongs in a sheet.
 	visibility={() => openness}
 	onDismiss={dismiss}
 >
-	<div bind:this={layer} class="layer" role="dialog" aria-modal={scrim !== 'none' || undefined} aria-label={label} data-out={out ? '' : undefined}>
+	<div bind:this={layer} class="layer" role="dialog" aria-label={label} data-out={out ? '' : undefined}>
 		<div class="items" style:--_x0="{room.x}px" style:--_y0="{room.y}px" style:clip-path={room.width ? hole : undefined} {@attach found}>
 			{@render children()}
 		</div>

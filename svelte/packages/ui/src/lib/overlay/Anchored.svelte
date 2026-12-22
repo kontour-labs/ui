@@ -7,11 +7,11 @@ given is the panel: one element, which scrolls if there is no room for all of it
 	import type { Attachment } from 'svelte/attachments';
 	import { colourValue, type Colour } from '../theme/css.ts';
 	import { useTheme } from '../theme/context.svelte.ts';
-	import { edgesFromRoot, insetsWithin, layoutAnchored, type AnchoredLayout, type OverlayAlignment, type OverlaySide, type PanelBounds, type Rect } from './anchoring.ts';
+	import { insetsWithin, layoutAnchored, type AnchoredLayout, type OverlayAlignment, type OverlaySide, type PanelBounds, type Rect } from './anchoring.ts';
 	import { arrowBehindPanel, arrowInset, arrowTriangle } from './arrow.ts';
 	import { enclosingShown } from './overlay-host-state.svelte.ts';
 	import { overlayAppearance } from './overlay-maths.ts';
-	import { windowInsets } from './window-room.ts';
+	import { onWindowRoom, windowEdges, windowInsets } from './window-room.ts';
 
 	interface Props {
 		/** Where the anchor is in the window now, or nothing once it has gone. */
@@ -27,12 +27,14 @@ given is the panel: one element, which scrolls if there is no room for all of it
 		fromScale: number;
 		/** The colour of an arrow to its anchor, for one that has one. */
 		arrow?: Colour;
+		/** Whether the arrow has a line round it at high contrast, as a raised panel has. Not where its colour stands apart by itself. */
+		arrowEdged?: boolean;
 		/** Drawn at nothing, and still there to go on hearing the pointer that pressed it. */
 		hidden?: boolean;
 		onLayout?: (layout: AnchoredLayout) => void;
 		children: Snippet;
 	}
-	let { anchor, side, alignment, gap = 0, minWidth, minimumPanel, fitWhole, fromScale, arrow, hidden = false, onLayout, children }: Props = $props();
+	let { anchor, side, alignment, gap = 0, minWidth, minimumPanel, fitWhole, fromScale, arrow, arrowEdged = true, hidden = false, onLayout, children }: Props = $props();
 
 	const theme = useTheme();
 	const enclosing = enclosingShown();
@@ -49,7 +51,7 @@ given is the panel: one element, which scrolls if there is no room for all of it
 	let points = $state('');
 	let flanks = $state('');
 	/** Where a raised panel can't be told from the page by its colour, it has a line round it, and so does its arrow. */
-	const edged = $derived(theme.contrast === 'high');
+	const edged = $derived(arrowEdged && theme.contrast === 'high');
 	/** Where the anchor was last, for a panel that is leaving after it has gone. */
 	let last: Rect | undefined;
 
@@ -74,7 +76,7 @@ given is the panel: one element, which scrolls if there is no room for all of it
 			rtl: getComputedStyle(frame).direction === 'rtl',
 			gap,
 			margin,
-			insets: insetsWithin(windowInsets(), edgesFromRoot(over, { width: window.innerWidth, height: window.innerHeight })),
+			insets: insetsWithin(windowInsets(), windowEdges(over)),
 			arrowHeight: arrow === undefined ? 0 : arrowHeight,
 			minWidth,
 			minimumPanel,
@@ -113,11 +115,12 @@ given is the panel: one element, which scrolls if there is no room for all of it
 		let grown = true;
 		const watching = new ResizeObserver(() => (grown = true));
 		for (const each of panel.children) watching.observe(each);
+		const deaf = onWindowRoom(() => (grown = true));
 		const follow = () => {
 			const at = anchor() ?? last;
 			if (!at) return;
 			last = at;
-			const now = `${at.left} ${at.top} ${at.right} ${at.bottom} ${window.innerWidth} ${window.innerHeight} ${window.visualViewport?.height} ${side} ${alignment} ${shown?.going}`;
+			const now = `${at.left} ${at.top} ${at.right} ${at.bottom} ${window.innerWidth} ${window.innerHeight} ${side} ${alignment} ${shown?.going}`;
 			if (now === before && !grown) return;
 			[before, grown] = [now, false];
 			place(at);
@@ -130,6 +133,7 @@ given is the panel: one element, which scrolls if there is no room for all of it
 		return () => {
 			cancelAnimationFrame(next);
 			watching.disconnect();
+			deaf();
 		};
 	});
 

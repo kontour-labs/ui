@@ -162,6 +162,8 @@ One of a few colours, as swatches with a tick on the chosen one.
 		/* Held, the mark goes a third of the way to what letting go would make it. */
 		--_mark: calc(var(--_on) + (1 - 2 * var(--_on)) * var(--_held) * 0.33);
 		--_ring: var(--k-colour-outline);
+		/* What is over what in here is its own affair, and never over what covers the page. */
+		isolation: isolate;
 		position: relative;
 		display: grid;
 		place-items: center;

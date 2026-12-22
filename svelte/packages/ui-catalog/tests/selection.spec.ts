@@ -616,3 +616,19 @@ test.describe('Right to left', () => {
 		}
 	});
 });
+
+test('what covers the page covers the part of a control that isn’t seen', async ({ page }) => {
+	for (const slug of ['switch', 'checkbox', 'radio-button', 'colour-swatch-picker']) {
+		await open(page, `/components/${slug}`);
+		const over = await page.evaluate(() => {
+			const cover = document.body.appendChild(document.createElement('div'));
+			cover.style.cssText = 'position:fixed;inset:0;z-index:1';
+			document.body.prepend(cover);
+			return [...document.querySelectorAll('.stage input')].filter((input) => {
+				const at = input.getBoundingClientRect();
+				return at.width && document.elementFromPoint(at.x + at.width / 2, at.y + at.height / 2) === input;
+			}).length;
+		});
+		expect(over, slug).toBe(0);
+	}
+});

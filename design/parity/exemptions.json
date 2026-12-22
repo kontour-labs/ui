@@ -7,41 +7,7 @@
     },
     "3": {
       "what": "Overlays and sheets",
-      "names": [
-        "AlertDialog",
-        "BottomSheet",
-        "closeEnclosingSheet",
-        "ConfirmHost",
-        "ConfirmHostState",
-        "Dialog",
-        "DialogActionsScope",
-        "DragHandle",
-        "FloatingControlPlacement",
-        "FloatingControlsScope",
-        "LoadingOverlay",
-        "ModalBottomSheet",
-        "ModalSideSheet",
-        "Modifier.atVisibleFoot",
-        "Modifier.floatingControlsRoom",
-        "Modifier.sheetPeekAnchor",
-        "Modifier.tooltip",
-        "SheetContentScope",
-        "SheetDetent",
-        "SheetEdgeMorph",
-        "SheetHeader",
-        "SheetHeaderStyle",
-        "SheetPartPin",
-        "SheetPresentation",
-        "SheetSide",
-        "SheetState",
-        "SideSheet",
-        "ToastCountdown",
-        "ToastHost",
-        "ToastHostState",
-        "ToastPosition",
-        "Tooltip",
-        "TooltipStyle"
-      ]
+      "names": []
     },
     "4": {
       "what": "Navigation",
@@ -676,6 +642,12 @@
     },
     {
       "side": "svelte",
+      "name": "ToastOptions",
+      "kind": "idiom",
+      "reason": "The named arguments of Compose's `ToastHostState.show` after the message, which are the same ones. JavaScript has none, so they are an object, and this is its type."
+    },
+    {
+      "side": "svelte",
       "name": [
         "RadioOption",
         "ToggleableState"
@@ -697,6 +669,50 @@
       "name": "OverlayQueue.sessionCount",
       "kind": "idiom",
       "reason": "Compose keeps its constructor to itself and gives it to `rememberOverlayQueue`. A Svelte class made in a module, or a test, has no such function to go through."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "DialogCancel.children",
+        "DialogCancel.disabled",
+        "DialogConfirm.children",
+        "DialogConfirm.disabled",
+        "DialogConfirm.destructive",
+        "DialogConfirm.loading",
+        "DialogConfirm.hapticWarning",
+        "DialogNeutral.children",
+        "DialogNeutral.disabled"
+      ],
+      "kind": "idiom",
+      "reason": "What `cancel()`, `confirm()` and `neutral()` take in Compose's `DialogActionsScope`, as props, with the label between the tags."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "ConfirmOptions",
+        "TooltipOptions"
+      ],
+      "kind": "idiom",
+      "reason": "The type of the settings that `confirm()` and `tooltip()` take in one object, where Kotlin names arguments. Each setting is checked as a parameter of its function."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "SheetPart.children",
+        "SheetPart.from",
+        "SheetPart.pin",
+        "ControlGroup.children",
+        "FloatingControl.children",
+        "FloatingControl.atFullHeight"
+      ],
+      "kind": "idiom",
+      "reason": "What `part()`, `ControlGroup` and `Modifier.atFullHeight()` take in Compose's two scopes."
+    },
+    {
+      "side": "svelte",
+      "name": "sheetPeekAnchor.state",
+      "kind": "idiom",
+      "reason": "An attachment is run by the element and not by a component, so it can't look for the sheet that it is in."
     },
     {
       "side": "svelte",

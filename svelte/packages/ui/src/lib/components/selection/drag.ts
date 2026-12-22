@@ -1,6 +1,16 @@
 /** How far a pointer goes before a press has become a drag, in pixels. */
 export const dragSlop = 4;
 
+/** Takes the click the browser makes of a drag's end, which belongs to nothing. Call it as the pointer is let go. */
+export function swallowClick(): void {
+	const swallow = (click: Event) => {
+		click.preventDefault();
+		click.stopImmediatePropagation();
+	};
+	window.addEventListener('click', swallow, { capture: true, once: true });
+	setTimeout(() => window.removeEventListener('click', swallow, { capture: true }));
+}
+
 export interface DragHandlers {
 	/** Whether a press here could become a drag at all. */
 	accepts?: (event: PointerEvent) => boolean;
@@ -57,13 +67,7 @@ export function drags(element: HTMLElement, { accepts, claims, start, move, end 
 		const dragged = claimed;
 		finish();
 		if (!dragged) return;
-		// The click that follows a drag belongs to nothing.
-		const swallow = (click: Event) => {
-			click.preventDefault();
-			click.stopImmediatePropagation();
-		};
-		window.addEventListener('click', swallow, { capture: true, once: true });
-		setTimeout(() => window.removeEventListener('click', swallow, { capture: true }));
+		swallowClick();
 		end();
 	};
 	const finish = () => {

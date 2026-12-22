@@ -4,10 +4,10 @@
 	import type { HTMLAttributes } from 'svelte/elements';
 	import { OverlayHost } from '@kontour-labs/ui';
 
-	let { height, children, ...rest }: { height: number; children: Snippet } & HTMLAttributes<HTMLDivElement> = $props();
+	let { height, full = false, children, ...rest }: { height: number; /** Over the whole of the real window, for a phone. */ full?: boolean; children: Snippet } & HTMLAttributes<HTMLDivElement> = $props();
 </script>
 
-<div {...rest} class={['window', rest.class]} style="height: calc({height} / 16 * 1rem); {rest.style ?? ''}">
+<div {...rest} class={['window', full && 'full', rest.class]} style="height: calc({height} / 16 * 1rem); {rest.style ?? ''}">
 	<OverlayHost>
 		<div class="inside">{@render children()}</div>
 	</OverlayHost>
@@ -25,7 +25,7 @@
 		/* What is fixed inside it is fixed to it. */
 		transform: translateZ(0);
 	}
-	/* Over what is in it, as Compose draws it, so that it takes no room from that. */
+	/* Its line, over what is in it and taking no room, as Compose draws one. */
 	.window::after {
 		content: '';
 		position: absolute;
@@ -36,6 +36,17 @@
 		pointer-events: none;
 		/* The stack inside is as high as a stack can be. */
 		z-index: 2147483647;
+	}
+	.window.full {
+		position: fixed;
+		z-index: 10;
+		inset: 0;
+		width: auto;
+		height: auto !important;
+		border-radius: 0;
+	}
+	.window.full::after {
+		content: none;
 	}
 	.inside {
 		position: absolute;

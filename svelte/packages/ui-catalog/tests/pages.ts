@@ -13,7 +13,7 @@ export async function arrived(page: Page): Promise<void> {
 	await page.evaluate(async () => {
 		for (let [still, before] = [0, '']; still < 20; ) {
 			await new Promise(requestAnimationFrame);
-			const now = [...document.querySelectorAll('[data-k-overlay] .panel')].map((it) => `${getComputedStyle(it).opacity} ${getComputedStyle(it).scale}`).join();
+			const now = [...document.querySelectorAll('[data-k-overlay] :is(.panel, [style*="opacity"])')].map((it) => `${getComputedStyle(it).opacity} ${getComputedStyle(it).scale}`).join();
 			still = now === before ? still + 1 : 0;
 			before = now;
 		}

@@ -27,12 +27,12 @@
 </script>
 
 <script lang="ts">
-	import SlotContent from '../foundation/SlotContent.svelte';
 	import { useTheme } from '../theme/context.svelte.ts';
 	import { lengthValue, styles } from '../theme/css.ts';
 	import Anchored from './Anchored.svelte';
 	import Overlay from './Overlay.svelte';
 	import OverlaySurface from './OverlaySurface.svelte';
+	import OverlayTitle from './OverlayTitle.svelte';
 	import { boundsOf, writtenIn } from './written-in.ts';
 
 	let {
@@ -91,7 +91,7 @@ before anything else, `Dialog`.
 		>
 			<div class="body">
 				{#if title !== undefined}
-					<div id="{id}-title" class="title k-type-title-small" role="heading" aria-level="2"><SlotContent content={title} /></div>
+					<OverlayTitle id="{id}-title" content={title} textStyle="titleSmall" />
 				{/if}
 				{@render children()}
 			</div>
@@ -112,10 +112,5 @@ before anything else, `Dialog`.
 	}
 	.body > :global(*) {
 		flex: none;
-	}
-	.title {
-		display: flex;
-		align-items: center;
-		gap: var(--k-spacing-xs);
 	}
 </style>

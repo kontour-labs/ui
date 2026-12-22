@@ -55,6 +55,19 @@ test('one that may not be dismissed keeps Escape and presses to itself', async (
 	await expect(first(page)).toBeVisible();
 });
 
+test('a press on a slider’s track leaves it with the focus, and one on nothing takes it', async ({ page }) => {
+	await open(page, '/components/slider');
+	const slider = page.getByRole('slider').first();
+	const track = (await page.locator('.stage').getByRole('slider').first().locator('xpath=..').boundingBox())!;
+	// The second time it has the focus already.
+	for (const share of [0.3, 0.6]) {
+		await page.mouse.click(track.x + track.width * share, track.y + track.height / 2);
+		await expect(slider).toBeFocused();
+	}
+	await page.mouse.click(4, 4);
+	await expect(slider).not.toBeFocused();
+});
+
 test('two are no darker over the page than one', async ({ page }) => {
 	await open(page, `${at}?theme=light`);
 	await choose(page, 'Backdrop', 'none');

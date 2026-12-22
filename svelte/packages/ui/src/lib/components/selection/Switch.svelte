@@ -258,6 +258,8 @@ switch draws it:
 		--_track-on: var(--k-colour-primary);
 		--_track-off: var(--k-colour-inactive);
 		--_thumb: var(--k-colour-on-primary);
+		/* What is over what in here is its own affair, and never over what covers the page. */
+		isolation: isolate;
 		position: relative;
 		display: inline-grid;
 		flex: none;

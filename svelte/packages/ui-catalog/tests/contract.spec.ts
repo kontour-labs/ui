@@ -31,8 +31,8 @@ for (const specimen of specimens) {
 		test('has no accessibility faults, in light, dark or high contrast', async ({ page }) => {
 			for (const look of ['theme=light', 'theme=dark', 'theme=light&contrast=high', 'theme=dark&contrast=high']) {
 				await open(page, `${at}?${look}`);
-				// Words on their way in are as faint as they are for a moment, and nobody reads them then.
-				await page.waitForFunction(() => !document.getAnimations().some((it) => it instanceof CSSTransition));
+				// Words on their way in are as faint as they are for a moment, and nobody reads them then. What goes round and round is never done.
+				await page.waitForFunction(() => !document.getAnimations().some((it) => it.playState === 'running' && it.effect?.getComputedTiming().iterations === 1));
 				await arrived(page);
 				// A page of one component has no headings and no landmarks to speak of.
 				const { violations } = await new AxeBuilder({ page })
@@ -47,19 +47,21 @@ for (const specimen of specimens) {
 			await open(page, `${at}?dir=rtl`);
 			// The space above and below a line is trimmed off, and counts as cut when it isn't seen.
 			await page.addStyleTag({ content: 'html { font-size: 200% } * { text-box: normal !important }' });
+			await arrived(page);
 			const overflow = await page.evaluate(
 				() => document.documentElement.scrollWidth - document.documentElement.clientWidth,
 			);
 			expect(overflow).toBeLessThanOrEqual(0);
 			// Nothing cut off inside it either: a control grows rather than hiding its words.
-			const cut = await page.locator('.subject').evaluate((subject) =>
+			const cut = () => page.locator('.subject').evaluate((subject) =>
 				[subject, ...subject.querySelectorAll('*')]
 					// What scrolls can be scrolled to. A menu does, in a window with no room for it.
 					.filter((it) => !['visible', 'auto', 'scroll'].includes(getComputedStyle(it).overflowY) && it.clientHeight > 1)
 					.filter((it) => it.scrollHeight - it.clientHeight > 1)
 					.map((it) => it.outerHTML),
 			);
-			expect(cut).toEqual([]);
+			// Asked again: what is placed by script is put right on the next frame.
+			await expect.poll(cut).toEqual([]);
 		});
 
 		if (specimen.role) {

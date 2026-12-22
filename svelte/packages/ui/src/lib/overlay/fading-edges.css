@@ -1,0 +1,16 @@
+/*
+ * What `fadingEdges` draws: content faded out at an edge there is more of it past.
+ * Erased and not painted over, so that it is right on any ground. Not at high
+ * contrast, where a reader has asked to see words whole.
+ */
+[data-k-fades] {
+	--_fade-most: calc(1 - var(--k-high-contrast));
+	--_fade-stop: min(24px, 40%);
+	mask-image: linear-gradient(
+		to bottom,
+		rgb(0 0 0 / calc(1 - var(--_fade-start) * var(--_fade-most))),
+		black var(--_fade-stop),
+		black calc(100% - var(--_fade-stop)),
+		rgb(0 0 0 / calc(1 - var(--_fade-end) * var(--_fade-most)))
+	);
+}

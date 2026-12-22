@@ -16,9 +16,9 @@ export interface PressableOptions {
 }
 
 /** As long as a phone's own. */
-const longPress = 500;
+export const longPress = 500;
 /** How far a finger may wander and still be holding still. */
-const slop = 10;
+export const holdSlop = 10;
 
 /**
  * Makes something of your own press the way the library's controls do: the wash
@@ -123,7 +123,7 @@ export function holds(element: HTMLElement, onlongpress: (at?: { x: number; y: n
 			}, longPress);
 		},
 		pointermove(event) {
-			if (Math.hypot(event.clientX - from.x, event.clientY - from.y) > slop) give();
+			if (Math.hypot(event.clientX - from.x, event.clientY - from.y) > holdSlop) give();
 		},
 		pointerup: give,
 		pointercancel: give,
