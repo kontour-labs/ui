@@ -60,10 +60,15 @@ marked *proposed* are settled when the first components are reviewed.
 | `value` and `onValueChange` | `bind:value`, and `onValueChange` | *Proposed* |
 | `rememberSheetState(…)` | `new SheetState({…})` | *Proposed*. The same members and verbs |
 | `ButtonVariant.Primary` | `variant="primary"` | *Proposed* |
-| `modifier` | `class`, `style`, other attributes | On the outermost element in both |
+| `modifier` | `class` and `style` | On the outermost element in both. Other attributes go on the control inside, `<input>` for a `TextField` |
 | `Modifier.pressable()` | `{@attach pressable()}` | |
 | `enabled = false` | `disabled` | *Proposed*. HTML's word |
 | `contentDescription` | `aria-label` | *Proposed* |
+| `ButtonVariant.DestructiveGhost`, `ButtonSize.XSmall` | `destructiveGhost`, `xSmall` | *Proposed*. The entry's name with a small first letter |
+| `Text("…", style = …)` | `<Text textStyle="…">…</Text>` | *Proposed*. HTML owns the word `style` |
+| `colour: Color` | A token's name, `"accent.solid"`, or any CSS colour | *Proposed*. Shapes and shadows are the same |
+| `ListItem(onClick) { +"…"; supporting { } }` | `label`, `supporting`, `leading` and `trailing` as props | *Proposed*. Each a string or a snippet |
+| `colours = ButtonDefaults.colours(container = …)` | `colours={{ container: … }}` | *Proposed*. Whatever is left out is the variant's |
 | A slot, and `+"text"` in it | A snippet, or a string | |
 | A builder's calls, `item { }` | Child components, `<MenuItem>` | |
 | `Theme.colours.surface` | `var(--k-colour-surface)`, `useTheme()` | |
@@ -94,8 +99,27 @@ that would convince someone who wasn't there.
 
 A check compares the two libraries' components, parameters, variants, defaults,
 tokens and strings, and fails on a difference that isn't in the mapping or the
-exemptions. **It is built in phase 1 of [the port](svelte-port.md)**, along with
-`design/parity/`. Until then the rule is kept by people and by review.
+exemptions:
+
+```sh
+python3 docs/checks/check-parity.py              # what CI runs
+python3 docs/checks/check-parity.py --summary    # what is ported and what isn't
+```
+
+It reads two manifests, which are committed so that it needs neither toolchain.
+**After changing a public API, write that side's again:**
+
+```sh
+compose/gradlew -p compose :ui:updateParityManifest
+node svelte/scripts/api-manifest.mjs --write
+```
+
+What the port hasn't reached is listed under `pending`, by phase. Porting a
+component deletes its name there: the check fails while a name is both pending
+and present. `--release` fails while there are any at all, and 0.6.0 waits for it.
+
+Tokens and strings are held by `docs/checks/design-tokens.py`, which has
+[its own page](../../design/README.md).
 
 ## Until 0.6.0
 

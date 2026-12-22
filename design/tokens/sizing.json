@@ -1,0 +1,31 @@
+{
+  "$comment": "Shared measurements, in dp and px. `high` is what the high contrast tier changes.",
+  "minTouchTarget": {
+    "android": 48,
+    "ios": 44,
+    "desktop": 24,
+    "web": 44,
+    "pointer": 24
+  },
+  "standard": {
+    "iconSmall": 16,
+    "iconMedium": 20,
+    "iconLarge": 24,
+    "controlHeightXSmall": 28,
+    "controlHeightSmall": 36,
+    "controlHeightMedium": 44,
+    "controlHeightLarge": 52,
+    "controlHeightXLarge": 60,
+    "borderWidth": 1,
+    "borderWidthStrong": 2,
+    "dividerThickness": 1,
+    "focusRingWidth": 2,
+    "focusRingOffset": 2
+  },
+  "high": {
+    "borderWidth": 2,
+    "borderWidthStrong": 3,
+    "dividerThickness": 2,
+    "focusRingWidth": 3
+  }
+}

@@ -145,7 +145,7 @@ object KotlinSignatures {
      * does not carry on its header — a `)`, a `:`, a `,`, a `where` — ends the
      * search: that is the next declaration, and a `{` in it is not this one's.
      */
-    private fun body(text: String, from: Int, indent: Int): IntRange? {
+    internal fun body(text: String, from: Int, indent: Int): IntRange? {
         var parens = 0
         var i = from
         while (i < text.length) {

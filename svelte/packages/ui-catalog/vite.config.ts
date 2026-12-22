@@ -1,0 +1,19 @@
+import adapter from '@sveltejs/adapter-node';
+import { sveltekit } from '@sveltejs/kit/vite';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+	plugins: [
+		sveltekit({
+			adapter: adapter(),
+			compilerOptions: { runes: true },
+			// The library's source rather than its build, so that an edit to a
+			// component shows at once and a test never reads a stale package.
+			alias: {
+				'@kontour-labs/ui/fonts.css': '../ui/src/lib/fonts/fonts.css',
+				'@kontour-labs/ui': '../ui/src/lib/index.ts',
+			},
+		}),
+	],
+	server: { fs: { allow: ['../ui/src'] } },
+});

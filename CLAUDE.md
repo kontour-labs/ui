@@ -69,7 +69,8 @@ something already ported goes into both.
 
 **CI minutes cost the owner money. Don't start a run yourself.** Check locally
 instead: the JVM tests, the goldens, `checkApiConventions`, `checkKdocSamples`
-and the five Python checks all run in a sandbox once Gradle's cache is warm.
+and the Python checks all run in a sandbox once Gradle's cache is warm. The
+Svelte library's tests and pictures run in a container, `svelte/scripts/browsers.sh`.
 Use a git worktree, so you can keep editing while a build runs. What can't run
 locally is the ABI dump of every target, the bundle size and Android. That is
 not a reason to run CI either: say what is unchecked, and let the owner decide

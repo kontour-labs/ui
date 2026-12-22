@@ -1,9 +1,10 @@
 # Working on the Svelte library
 
 The SvelteKit half of Kontour UI: native web components, with no canvas and no
-runtime UI dependency. **Nothing is here yet.** It is being ported from the
-Compose library for 0.6.0, in the phases of
-[`svelte-port.md`](../docs/building/svelte-port.md).
+runtime UI dependency. It is being ported from the Compose library for 0.6.0, in
+the phases of [`svelte-port.md`](../docs/building/svelte-port.md), which says
+which it is in. `Button`, `ListItem` and `TextField` are the pattern: read one
+before writing another.
 
 **Read [`../CLAUDE.md`](../CLAUDE.md) first**, for the rule that keeps the two
 libraries the same, and [`parity.md`](../docs/building/parity.md) for how each
@@ -21,6 +22,66 @@ Compose shape is written in Svelte.
   `haptics` need Svelte alone.
 - Everything renders on the server and reads correctly before JavaScript runs.
 
+## What is here
+
+| | |
+|---|---|
+| `packages/ui/` | `@kontour-labs/ui`. `src/lib/index.ts` is the whole of the public API |
+| `packages/ui-catalog/` | A SvelteKit app: a page and knobs for each component, and the browser tests |
+| `scripts/api-manifest.mjs` | Writes the public API to `design/parity/svelte.json` |
+
+```sh
+npm ci                # once, in svelte/
+npm run dev           # the catalog
+npm run check         # types, in both packages
+npm run test:unit     # the parts that need no browser
+npm run test:browser  # the contract and the behaviour, in three browsers
+npm run build -w @kontour-labs/ui   # the package, and publint
+```
+
+**The pictures are drawn in Playwright's Linux container**, because every system
+draws text its own way, and Firefox may not start headless on a Mac. From
+`svelte/`, with Docker running:
+
+```sh
+scripts/browsers.sh                                            # everything, as CI does
+scripts/browsers.sh --project=screenshots --update-snapshots   # record, then look at every one that changed
+```
+
+They have the names, words, size and density of Compose's own in
+`compose/ui-catalog/screenshots/components/`. Lay the two side by side.
+
+## How a component is written
+
+- `<script lang="ts" module>` exports `XProps`, each prop with a line saying what
+  it is for. The instance script takes them with `$props()` and their defaults.
+- A `@component` comment with an example follows, which an editor shows on hover.
+- **`class` and `style` go on the outermost element**; every other attribute goes
+  on the control itself.
+- **What varies is a private variable, `--_name`**, set by a rule for each variant
+  and read once. An override from a prop sets the same variable inline, so it
+  wins without a rule of its own. **Never `--_name: var(--_name)`**: a variable
+  that mentions itself is invalid and everything using it goes blank.
+- Class names come from `:where()` in shared stylesheets, so a component's own
+  rule always wins over them.
+- What a press looks like is `interaction/press.css`, and works before JavaScript.
+
+## Traps
+
+- **A `light-dark()` in a variable may be worked out where it is declared.** Vite 8
+  rewrites it for older browsers, and then a dark theme inside a light one keeps
+  the light colours. So `tokens.css` declares the colours again on every
+  `[data-k-theme]`. Don't declare a `light-dark()` variable on `:root` alone.
+- **`scale: 1` is not `scale: none`.** Any value makes the element what its
+  absolutely placed children are measured from, so `ListItem`'s press area shrank
+  during a press and the click was lost.
+- **Giving an input its `value` wipes what was typed before hydration.**
+  `TextField` reads it first.
+- **SvelteKit 3 has no `$lib`.** The catalog imports from `#lib/…`, with the file's
+  extension, and its settings are in `vite.config.ts`.
+- **TypeScript 7 checks `.svelte` files only through `contentMappers`** in the
+  `tsconfig.json`. Without it a check passes having read nothing.
+
 ## Porting a component
 
 The Compose source is the specification: its KDoc and its page in
@@ -28,3 +89,13 @@ The Compose source is the specification: its KDoc and its page in
 was once broken. Read all three before writing. If something there looks wrong,
 raise it rather than quietly doing it differently here: a change to the design
 goes into both.
+
+Then, in the same pull request:
+
+1. Export it from `index.ts`, and its props' type.
+2. A demo in `packages/ui-catalog/src/lib/demos/`, and a line in `registry.ts`.
+3. A specimen in `src/lib/specimens/`, and a line in `specimens.ts`: the contract
+   and the pictures then cover it. Use the words Compose's `ComponentRegistry`
+   uses.
+4. `node scripts/api-manifest.mjs --write`, and take its names out of `pending`
+   in `design/parity/exemptions.json`.

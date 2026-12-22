@@ -1,0 +1,30 @@
+{
+  "$comment": "The glyphs the library draws on its own behalf, `SystemIcons`: each a Tabler icon by its style and name, or its own paths on a 24 by 24 grid. An app can replace any of them.",
+  "check": "outline/check",
+  "sortAscending": "outline/arrow-up",
+  "sortDescending": "outline/arrow-down",
+  "dash": "outline/minus",
+  "plus": "outline/plus",
+  "star": "outline/star",
+  "starFilled": "filled/star",
+  "close": "outline/x",
+  "attach": "outline/paperclip",
+  "info": "outline/info-circle",
+  "success": "outline/circle-check",
+  "warning": "outline/alert-triangle",
+  "danger": "outline/alert-circle",
+  "more": "outline/dots",
+  "chevronDown": "outline/chevron-down",
+  "chevronUp": "outline/chevron-up",
+  "chevronUpDown": "outline/selector",
+  "chevronRight": "outline/chevron-right",
+  "chevronLeft": "outline/chevron-left",
+  "today": {
+    "paths": [
+      { "d": "M6 5 H18 a2 2 0 0 1 2 2 V19 a2 2 0 0 1 -2 2 H6 a2 2 0 0 1 -2 -2 V7 a2 2 0 0 1 2 -2 z M16 3 V7 M8 3 V7 M4 11 H20" },
+      { "d": "M8 14.5 H11 V17.5 H8 z", "filled": true }
+    ]
+  },
+  "search": "outline/search",
+  "reveal": "outline/eye"
+}

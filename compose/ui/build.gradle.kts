@@ -1178,8 +1178,71 @@ val checkKdocSamples = tasks.register("checkKdocSamples") {
     }
 }
 
+// ---------------------------------------------------------------------------
+// The parity manifest
+// ---------------------------------------------------------------------------
+//
+// The public API of the four published modules, for the check that keeps the
+// Compose and Svelte libraries the same. See `ParityManifest` in `buildSrc` for
+// why the ABI dumps would not do, and `docs/building/parity.md` for the rule.
+//
+//     compose/gradlew -p compose :ui:updateParityManifest
+//
+// Written from the sources alone, so it needs no compilation and takes a moment.
+val parityManifest = rootProject.layout.projectDirectory.file("../design/parity/compose.json")
+
+fun parityManifestSources(): Map<String, Directory> =
+    listOf("ui", "ui-charts", "ui-nav3", "haptics")
+        .associateWith { rootProject.layout.projectDirectory.dir("$it/src/commonMain/kotlin") }
+
+val updateParityManifest = tasks.register("updateParityManifest") {
+    group = "verification"
+    description = "Writes design/parity/compose.json, the API the Svelte library is compared with."
+    val sources = parityManifestSources()
+    val manifest = parityManifest
+    inputs.files(sources.values).withPropertyName("commonMain")
+    outputs.file(manifest)
+    doLast {
+        manifest.asFile.parentFile.mkdirs()
+        manifest.asFile.writeText(ParityManifest.write(parityTexts(sources)))
+    }
+}
+
+val checkParityManifest = tasks.register("checkParityManifest") {
+    group = "verification"
+    description = "Fails if design/parity/compose.json is not what the sources say."
+    val sources = parityManifestSources()
+    val manifest = parityManifest
+    inputs.files(sources.values).withPropertyName("commonMain")
+    inputs.files(manifest).withPropertyName("manifest")
+    outputs.file(layout.buildDirectory.file("reports/parity-manifest.txt"))
+    // The two run in one build when somebody asks for both, and the check is of
+    // what the update wrote.
+    mustRunAfter(updateParityManifest)
+    val report = layout.buildDirectory.file("reports/parity-manifest.txt")
+    doLast {
+        val expected = ParityManifest.write(parityTexts(sources))
+        val actual = manifest.asFile.takeIf { it.isFile }?.readText().orEmpty()
+        if (expected != actual) {
+            val written = actual.lines().toSet()
+            val wanted = expected.lines().toSet()
+            throw GradleException(
+                buildString {
+                    appendLine("design/parity/compose.json does not match the Compose library's public API.")
+                    (wanted - written).take(10).forEach { appendLine("  + ${it.trim()}") }
+                    (written - wanted).take(10).forEach { appendLine("  - ${it.trim()}") }
+                    appendLine()
+                    appendLine("Run compose/gradlew -p compose :ui:updateParityManifest and read the diff: whatever")
+                    append("changed here has to change in the Svelte library too. See docs/building/parity.md.")
+                },
+            )
+        }
+        report.get().asFile.apply { parentFile.mkdirs() }.writeText("up to date\n")
+    }
+}
+
 tasks.named("check") {
-    dependsOn(checkApiConventions, checkKdocSamples)
+    dependsOn(checkApiConventions, checkKdocSamples, checkParityManifest)
 }
 
 // ---------------------------------------------------------------------------
@@ -1243,6 +1306,10 @@ tasks.matching {
 // in, stated here rather than inherited. Nothing else pins it, and the library
 // itself goes on following whatever the user's device says.
 tasks.withType<Test>().configureEach {
+    // The tests that hold this library to design/, which is outside the build and
+    // would otherwise change without the tests running again.
+    inputs.dir(rootDir.resolve("../design/strings")).withPropertyName("designStrings").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(rootDir.resolve("../design/fixtures")).withPropertyName("designFixtures").withPathSensitivity(PathSensitivity.RELATIVE)
     systemProperty("user.language", "en")
     systemProperty("user.country", "AU")
     // Raised here and not at the call sites, because `runComposeUiTest`'s own

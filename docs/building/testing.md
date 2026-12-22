@@ -1,5 +1,8 @@
 # Testing the design system
 
+This page is the Compose library's gates, then [the Svelte library's](#the-svelte-library)
+and [the ones that hold the two together](#the-two-libraries-agree).
+
 Everything below runs on the JVM without an emulator or a simulator. That is the
 reason `:ui` has a `jvm()` target it never ships to.
 
@@ -1753,3 +1756,46 @@ Before this the tree contained no parameter table at all — not one, on any pag
 That is not an oversight anybody made: 103 hand-written tables are 103 things to
 keep in step with a library that changes every round, and the first stale one
 makes all of them suspect.
+
+## The Svelte library
+
+From `svelte/`, after `npm ci`:
+
+```sh
+npm run check                       # types, in the library and the catalog
+npm run test:unit                   # contrast, group corners, variable names
+npm run build -w @kontour-labs/ui   # the package, and whether its exports resolve
+scripts/browsers.sh                 # everything below, in three browsers
+```
+
+`scripts/browsers.sh` runs Playwright in its own Linux container, and takes about
+a minute. `npm run test:browser` runs the same tests, without the pictures, in
+the browsers on this machine, and is the quicker one to work with.
+
+| Test | Asks |
+|---|---|
+| `contract.spec.ts` | Of every specimen: does the caller's `class` land on the outside, does axe find a fault in any of four themes, does it fit 320px right to left at 200% type with nothing cut, is it named, does disabled mean disabled, is it big enough to press? |
+| `components.spec.ts` | What each component does that the contract can't know: focus, loading, typing before JavaScript arrives, themes inside themes |
+| `screenshots.spec.ts` | Did anything change how it looks? Chromium only |
+
+A specimen in the catalog's `specimens.ts` is all it takes for the contract and
+the pictures to cover a component.
+
+**The pictures use the names, words, size and density of the Compose goldens**, so
+the two can be laid side by side. They aren't compared by a machine: the text is
+drawn by two different engines and never matches to the pixel. Sizes should, to
+within half a pixel. Record with
+`scripts/browsers.sh --project=screenshots --update-snapshots` and look at each
+one. An arm64 container and an amd64 one draw the same picture.
+
+## The two libraries agree
+
+| Gate | Asks |
+|---|---|
+| `design-tokens.py --check` | Do both libraries hold the values in `design/`? |
+| `export-strings.py --check` | Does every string have its English there? |
+| `:ui:checkParityManifest`, `api-manifest.mjs` | Is each library's list of its own API up to date? |
+| `check-parity.py` | Is every component, parameter, default and variant in both, or exempted with a reason? |
+| `design/fixtures/` | Given the same colours, do both work out the same contrast? Each library's own unit tests read it |
+
+[`parity.md`](parity.md) says what to do when one of them fails.
