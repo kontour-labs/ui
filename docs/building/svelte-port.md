@@ -8,11 +8,13 @@ one is a change to both.
 Written 2026-12-22 against 0.5.19. *Decided* means Aaron chose it that day;
 *proposed* means nobody has objected yet.
 
-**Where it is:** phases 0 to 3 are done: the layout, the parity rule and its
+**Where it is:** phases 0 to 4 are done: the layout, the parity rule and its
 check, the foundations, the everyday components (the actions, the selection
-controls, the plain fields, the simpler display components and haptics), and the
-overlays and sheets. What each still leaves out waits for a later phase and is
-`pending` in `design/parity/`. Phase 4, navigation, is next.
+controls, the plain fields, the simpler display components and haptics), the
+overlays and sheets, and navigation with `ui-kit`. What each still leaves out
+waits for a later phase and is `pending` in `design/parity/`. Phase 5, the docs
+site, is next. `status` is moved over on a branch of its own, which waits for the
+packages to be on npm.
 
 ## What was decided
 
