@@ -44,7 +44,6 @@
         "DateOrder",
         "DateStyle",
         "DateTimeConventions",
-        "DetentTicker",
         "DialColours",
         "differentiateWithoutColour",
         "DropZone",
@@ -56,10 +55,6 @@
         "FabMenuLayout",
         "FabMenuScope",
         "FabSize",
-        "Feedback",
-        "FeedbackDispatcher",
-        "FeedbackFeel",
-        "FeedbackIntent",
         "FileChooser",
         "FileField",
         "FilePicker",
@@ -70,17 +65,6 @@
         "Gauge",
         "GaugeIndicator",
         "GaugeTickPlacement",
-        "HapticCapability",
-        "HapticEffect",
-        "HapticPattern",
-        "hapticPattern",
-        "HapticPatternDsl",
-        "HapticPatternScope",
-        "HapticRecord",
-        "Haptics",
-        "HapticsLevel",
-        "HapticsTrace",
-        "HoldFeedback",
         "HorizontalDivider",
         "HourCycle",
         "Hsl",
@@ -89,7 +73,6 @@
         "IconToggleButton",
         "ImeChain",
         "ImeChainStep",
-        "ImpactStyle",
         "IndicatorEdge",
         "IndicatorSizing",
         "InputChip",
@@ -104,9 +87,7 @@
         "KeyValueScope",
         "Knob",
         "KontourTheme.animateThemeChanges",
-        "KontourTheme.feedback",
         "KontourTheme.formats",
-        "KontourTheme.hapticsLevel",
         "KontourTheme.locale",
         "KontourTheme.scriptTypography",
         "LinearProgress",
@@ -129,7 +110,6 @@
         "Modifier.selectionIndicatorItem",
         "Modifier.shimmer",
         "NameWidth",
-        "NotificationType",
         "NumberField",
         "NumberSymbols",
         "PageIndicator",
@@ -155,7 +135,6 @@
         "Rating",
         "RatingColours",
         "ReadoutScope",
-        "RecordingHaptics",
         "Redacted",
         "RelativeUnit",
         "rememberPlatformFileChooser",
@@ -163,7 +142,6 @@
         "RichTextScope",
         "RichTextStyles",
         "RubberBand",
-        "Rumble",
         "ScaleColours",
         "ScriptTypography",
         "Scrubber",
@@ -192,7 +170,6 @@
         "StatTrend",
         "Stepper",
         "StepProgress",
-        "SustainedFeedback",
         "Switch",
         "SystemIcons.tone",
         "Tag",
@@ -200,7 +177,6 @@
         "TagGroup",
         "TagGroupScope",
         "TagJoin",
-        "TapFeedback",
         "Text.autoSize",
         "TextArea",
         "TextButton",
@@ -211,11 +187,9 @@
         "TimeLayout",
         "timeMask",
         "TimePart",
-        "ToggleFeedback",
         "Tone",
         "Toolbar",
         "ToolbarDivider",
-        "TracingHaptics",
         "TriStateCheckbox",
         "VerticalButtonGroup",
         "VerticalDivider",
@@ -626,6 +600,67 @@
       "name": "TextOverflow",
       "kind": "idiom",
       "reason": "Compose Foundation has a type of the same name, which its Text takes."
+    },
+    {
+      "side": "svelte",
+      "name": "useFeedback",
+      "kind": "idiom",
+      "reason": "How a component reaches what Compose has as `Feedback` and the `remember…Feedback` helpers."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "Feedback.perform",
+        "Feedback.sustain"
+      ],
+      "kind": "idiom",
+      "reason": "Compose's `Feedback` is the dispatcher itself, whose own these are. Here it is what the helpers and the dispatcher are reached through."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "DetentTicker.feedback",
+        "HoldFeedback.feedback"
+      ],
+      "kind": "idiom",
+      "reason": "Svelte's context can only be read while a component is being set up, so one made later has to be told where to play."
+    },
+    {
+      "side": "svelte",
+      "name": "KontourTheme.haptics",
+      "kind": "idiom",
+      "reason": "Compose provides `LocalHaptics` above the theme for this, and Svelte has no providers but components."
+    },
+    {
+      "side": "compose",
+      "name": "KontourTheme.hapticsLevel",
+      "of": "default",
+      "kind": "idiom",
+      "reason": "Left out, it is the enclosing theme's, as every prop of a nested theme is, and `standard` at the root."
+    },
+    {
+      "side": "svelte",
+      "name": "WebHaptics",
+      "kind": "platform",
+      "reason": "Compose makes a player with a function for each platform, `Haptics()`, which its manifest of common code doesn't have. This is the web's."
+    },
+    {
+      "side": "svelte",
+      "name": "noHaptics",
+      "kind": "idiom",
+      "reason": "Compose's `Haptics.None`. An interface has nowhere to keep a value."
+    },
+    {
+      "side": "svelte",
+      "name": "RumbleOptions",
+      "kind": "idiom",
+      "reason": "The type of what `startRumble` takes by name, where Kotlin names its arguments."
+    },
+    {
+      "side": "svelte",
+      "name": "scaled.effect",
+      "kind": "idiom",
+      "reason": "What Kotlin has as the receiver of `effect.scaled(factor)`."
     }
   ]
 }

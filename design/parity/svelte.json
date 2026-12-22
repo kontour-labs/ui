@@ -82,7 +82,42 @@
         "BodyTextEnhanced = 7",
         "LargeTextEnhanced = 4.5"
       ] },
+      "DetentTicker": { "kind": "class", "in": "interaction", "params": [
+        "intent?: FeedbackIntent = 'tick'",
+        "back?: FeedbackIntent = intent",
+        "feedback?: Feedback = useFeedback()"
+      ], "properties": [
+        "minimumTickInterval: number = 80"
+      ] },
+      "DetentTicker.at": { "kind": "function", "in": "interaction", "params": [
+        "index: number"
+      ] },
+      "DetentTicker.reset": { "kind": "function", "in": "interaction", "params": [] },
+      "Feedback": { "kind": "interface", "in": "interaction", "properties": [
+        "tap: () => …",
+        "toggle: () => …",
+        "perform: () => …",
+        "sustain: () => …",
+        "level: HapticsLevel",
+        "haptics: Haptics"
+      ] },
+      "FeedbackDispatcher": { "kind": "interface", "in": "interaction", "properties": [
+        "perform: () => …",
+        "sustain?: () => …"
+      ] },
+      "FeedbackFeel": { "kind": "enum", "in": "interaction", "entries": ["light", "medium", "heavy", "success", "danger"] },
+      "FeedbackIntent": { "kind": "enum", "in": "interaction", "entries": ["selection", "tap", "tick", "scrub", "snap", "toggleOn", "toggleOff", "confirm", "reject", "warn", "longPress", "dragThreshold", "dragThresholdBack", "limit", "bump", "hold", "gestureEnd", "keyPress"] },
       "GroupPosition": { "kind": "enum", "in": "foundation", "entries": ["only", "first", "middle", "last"] },
+      "HapticsLevel": { "kind": "enum", "in": "interaction", "entries": ["off", "reduced", "standard", "full"] },
+      "HoldFeedback": { "kind": "class", "in": "interaction", "params": [
+        "intent?: FeedbackIntent = 'hold'",
+        "feedback?: Feedback"
+      ] },
+      "HoldFeedback.start": { "kind": "function", "in": "interaction", "params": [] },
+      "HoldFeedback.stop": { "kind": "function", "in": "interaction", "params": [] },
+      "HoldFeedback.update": { "kind": "function", "in": "interaction", "params": [
+        "fraction: number"
+      ] },
       "Icon": { "kind": "component", "in": "foundation", "params": [
         "icon: IconSource",
         "tint?: Colour",
@@ -109,7 +144,10 @@
         "contrast?: ContrastLevel",
         "reduceMotion?: boolean",
         "strings?: Partial<Strings>",
-        "icons?: Partial<SystemIcons>"
+        "icons?: Partial<SystemIcons>",
+        "hapticsLevel?: HapticsLevel",
+        "feedback?: FeedbackDispatcher",
+        "haptics?: Haptics"
       ] },
       "Length": { "kind": "type", "in": "theme", "properties": [
         "Length: number | string"
@@ -341,6 +379,10 @@
         "border?: BorderStroke",
         "shadow?: Shadow = 'none'"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "SustainedFeedback": { "kind": "interface", "in": "interaction", "properties": [
+        "update: () => …",
+        "stop: () => …"
+      ] },
       "SystemIcons": { "kind": "type", "in": "icons", "properties": [
         "SystemIcons: { [Name in keyof typeof glyphs]: IconSource }"
       ] },
@@ -436,6 +478,8 @@
         "background: string"
       ] },
       "darkColours": { "kind": "value", "in": "theme/generated" },
+      "defaultEffects": { "kind": "value", "in": "interaction" },
+      "feedbackFeels": { "kind": "value", "in": "interaction" },
       "groupPosition": { "kind": "function", "in": "foundation", "params": [
         "index: number",
         "count: number",
@@ -450,7 +494,88 @@
         "background: string",
         "threshold?: number = ContrastThreshold.BodyText"
       ] },
+      "useFeedback": { "kind": "function", "in": "interaction", "params": [] },
       "useTheme": { "kind": "function", "in": "theme", "params": [] }
+    },
+    "haptics": {
+      "HapticCapability": { "kind": "interface", "in": "", "properties": [
+        "richness: 'none' | 'basic' | 'rich'",
+        "honoursStrength: boolean",
+        "rumble: 'none' | 'pulsed' | 'continuous'",
+        "details?: readonly string[]"
+      ] },
+      "HapticEffect": { "kind": "type", "in": "", "properties": [
+        "HapticEffect: | HapticPrimitive | { readonly kind: 'selection'; readonly fine?: boolean; readonly strength?: number } | { readonly kind: 'impact'; readonly style?: ImpactStyle; readonly strength?: number } | { readonly kind: 'notification'; readonly type: NotificationType; readonly strength?: number } | { readonly kind: 'toggle'; readonly on: boolean; readonly strength?: number } | { readonly kind: 'threshold'; readonly activate: boolean; readonly strength?: number } | { readonly kind: 'longPress'; readonly strength?: number } | { readonly kind: 'keyPress'; readonly strength?: number }"
+      ] },
+      "HapticPattern": { "kind": "class", "in": "", "params": [
+        "steps: readonly HapticPatternStep[]"
+      ], "properties": [
+        "maxEvents: number = 64",
+        "maxDuration: number = 5000",
+        "events: readonly (HapticPrimitive & { readonly at: number })[]",
+        "duration: number"
+      ] },
+      "HapticPatternStep": { "kind": "type", "in": "", "properties": [
+        "HapticPatternStep: HapticPrimitive & ({ readonly at: number; readonly after?: never } | { readonly after: number; readonly at?: never })"
+      ] },
+      "HapticPrimitive": { "kind": "interface", "in": "", "properties": [
+        "kind: | 'tick' | 'lowTick' | 'click' | 'thud' | 'spin' | 'quickRise' | 'slowRise' | 'quickFall'",
+        "strength?: number"
+      ] },
+      "HapticRecord": { "kind": "type", "in": "", "properties": [
+        "HapticRecord: | { readonly kind: 'played'; readonly effect: HapticEffect } | { readonly kind: 'patternPlayed'; readonly pattern: HapticPattern } | { readonly kind: 'rumbleStarted'; readonly id: number; readonly intensity: number; readonly sharpness: number } | { readonly kind: 'rumbleUpdated'; readonly id: number; readonly intensity: number; readonly sharpness: number } | { readonly kind: 'rumbleStopped'; readonly id: number } | { readonly kind: 'cancelled' }"
+      ] },
+      "Haptics": { "kind": "interface", "in": "", "properties": [
+        "capability: HapticCapability",
+        "trace?: HapticsTrace",
+        "play: () => …",
+        "startRumble: () => …",
+        "cancel: () => …"
+      ] },
+      "HapticsTrace": { "kind": "class", "in": "", "params": [], "properties": [
+        "logLength: number = 50",
+        "counters: ReadonlyMap<string, number>",
+        "log: readonly string[]"
+      ] },
+      "HapticsTrace.clear": { "kind": "function", "in": "", "params": [] },
+      "HapticsTrace.count": { "kind": "function", "in": "", "params": [
+        "step: string"
+      ] },
+      "HapticsTrace.describe": { "kind": "function", "in": "", "params": [] },
+      "HapticsTrace.note": { "kind": "function", "in": "", "params": [
+        "message: string",
+        "step?: string"
+      ] },
+      "ImpactStyle": { "kind": "enum", "in": "", "entries": ["light", "medium", "heavy", "soft", "rigid"] },
+      "NotificationType": { "kind": "enum", "in": "", "entries": ["success", "warning", "error"] },
+      "RecordingHaptics": { "kind": "class", "in": "", "params": [
+        "capability?: HapticCapability = { richness: 'rich', honoursStrength: true, rumble: 'continuous', details: ['recording'] }"
+      ], "properties": [
+        "records: readonly HapticRecord[]"
+      ] },
+      "RecordingHaptics.clear": { "kind": "function", "in": "", "params": [] },
+      "Rumble": { "kind": "interface", "in": "", "properties": [
+        "isActive: boolean",
+        "update: () => …",
+        "stop: () => …"
+      ] },
+      "RumbleOptions": { "kind": "interface", "in": "", "properties": [
+        "intensity?: number",
+        "sharpness?: number",
+        "timeout?: number"
+      ] },
+      "TracingHaptics": { "kind": "class", "in": "", "params": [
+        "delegate: Haptics",
+        "trace?: HapticsTrace = new HapticsTrace()"
+      ], "properties": [
+        "platformTrace: HapticsTrace | undefined"
+      ] },
+      "WebHaptics": { "kind": "class", "in": "", "params": [] },
+      "noHaptics": { "kind": "value", "in": "" },
+      "scaled": { "kind": "function", "in": "", "params": [
+        "effect: Effect",
+        "factor: number"
+      ] }
     }
   }
 }

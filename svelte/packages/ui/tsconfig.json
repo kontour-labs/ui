@@ -13,7 +13,8 @@
 		"rewriteRelativeImportExtensions": true,
 		"resolveJsonModule": true,
 		"skipLibCheck": true,
-		"noEmit": true
+		"noEmit": true,
+		"paths": { "@kontour-labs/haptics": ["../haptics/src/lib/index.ts"] }
 	},
 	"include": ["src/**/*"]
 }

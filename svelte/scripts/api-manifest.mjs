@@ -24,6 +24,8 @@
 //   - A choice is a union of strings, `'primary' | 'secondary'`.
 //   - A function's or constructor's settings, where it takes an object of them,
 //     are a parameter called `options`, and each is listed as a parameter.
+//   - What a class has because it `implements` an interface of the library's is
+//     listed there and not again, as an override isn't in Compose's manifest.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -310,9 +312,22 @@ function component(module, name) {
 
 function klass(module, node) {
 	const constructor = node.body.body.find((m) => m.type === 'MethodDefinition' && m.kind === 'constructor');
+	const promised = new Set(
+		(node.implements ?? []).flatMap((parent) => {
+			const own = parent.expression?.name && module.type(parent.expression.name);
+			return own ? members(...own).props.map((p) => p.name) : [];
+		})
+	);
+	// A constant's value is part of the API, and held to Compose's.
+	const constant = (m) => {
+		let value = m.static ? m.value : null;
+		if (value?.type === 'Identifier') value = module.follow({ local: value.name })?.[1]?.init;
+		return value?.type === 'Literal' ? ` = ${value.raw}` : '';
+	};
 	const visible = node.body.body.filter(
 		(m) =>
 			m.key &&
+			!promised.has(named(m.key)) &&
 			m.key.type !== 'PrivateIdentifier' &&
 			!['private', 'protected'].includes(m.accessibility) &&
 			m.kind !== 'constructor' &&
@@ -323,7 +338,7 @@ function klass(module, node) {
 		params: constructor ? parameters(module, constructor.value.params) : [],
 		properties: visible
 			.filter((m) => m.type === 'PropertyDefinition' || m.kind === 'get')
-			.map((m) => `${named(m.key)}: ${module.annotation(m.typeAnnotation ?? m.value?.returnType)}`),
+			.map((m) => `${named(m.key)}: ${module.annotation(m.typeAnnotation ?? m.value?.returnType)}${constant(m)}`),
 		methods: visible
 			.filter((m) => m.type === 'MethodDefinition' && m.kind === 'method')
 			.map((m) => [named(m.key), parameters(module, m.value.params)])
