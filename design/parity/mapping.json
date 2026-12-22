@@ -74,6 +74,9 @@
     { "compose": "*Scope.*.unaryPlus", "svelte": null, "why": "`+\"words\"` in a slot is only the words in a snippet." },
     { "compose": "ContentScope.icon", "svelte": "Icon", "why": "In a snippet an icon is an `<Icon>`." },
     { "compose": "ListItemScope.*", "svelte": "ListItem.*", "why": "Each part of a row is a prop that takes a string or a snippet." },
+    { "compose": ["ScaleColours.solid", "ScaleColours.gradient", "ScaleColours.bands"], "svelte": "ScaleColours", "why": "A union that tells them apart by shape: a colour, a list of them, or `{ bands }`." },
+    { "compose": "ColourBandScope.band", "svelte": ["ColourBand", "ColourBand.from", "ColourBand.until", "ColourBand.colour"], "why": "Each is an object in the list, where Kotlin has a builder." },
+    { "compose": ["ReadoutScope.value", "ReadoutScope.label"], "svelte": ["Knob.children", "Knob.label"], "why": "The figure goes between a dial's tags, and what it is of is a prop beside it." },
     { "compose": "ButtonGroupScope.item", "svelte": "ButtonGroupItem", "why": "A child component, which can be in an `{#if}` or an `{#each}`." },
     { "compose": "FabMenuScope.item", "svelte": "FabMenuItem", "why": "The same." },
     { "compose": "*Scope", "svelte": null, "members": true, "why": "A builder's functions become props or child components, and each says which." },
@@ -201,6 +204,16 @@
     ],
     "rememberDropTargetState": [
       { "compose": ["type", "onDrop", "accepts"], "svelte": null, "why": "For what is dragged from inside the app, which comes with `DragHost`." }
+    ],
+    "RangeSlider": [
+      { "compose": "startContentDescription", "svelte": "startLabel", "why": "An accessible name is a label on the web, and each thumb has one of its own." },
+      { "compose": "endContentDescription", "svelte": "endLabel", "why": "The same." }
+    ],
+    "ColourSwatchPicker": [
+      { "compose": ["horizontalArrangement", "verticalArrangement"], "svelte": "style", "native": true, "why": "Layout inside a box is CSS's: `gap` and `justify-content`." }
+    ],
+    "ScrubberSpeeds": [
+      { "compose": "None", "svelte": null, "why": "`{ slower: false }`. Each is `true` for the usual speeds, which Compose has as `ScrubberDefaults.slower()` and `faster()`, `false` for none, or a list." }
     ]
   }
 }

@@ -27,13 +27,6 @@
         "ChipScope",
         "CircularProgress",
         "CircularStepProgress",
-        "ColourBandScope",
-        "ColourChannel",
-        "ColourFormat",
-        "ColourPicker",
-        "ColourPickerMode",
-        "ColourSwatchPicker",
-        "DialColours",
         "EmptyState",
         "ErrorState",
         "FilterChip",
@@ -46,7 +39,6 @@
         "KbdIcons",
         "KeyValueList",
         "KeyValueScope",
-        "Knob",
         "LinearProgress",
         "LoadingState",
         "Meter",
@@ -56,23 +48,13 @@
         "PageIndicatorStyle",
         "RadioButton",
         "RadioGroup",
-        "RangeSlider",
         "Rating",
         "RatingColours",
-        "ReadoutScope",
-        "ScaleColours",
-        "Scrubber",
-        "ScrubberColours",
-        "ScrubberSegment",
-        "ScrubberSpeed",
-        "ScrubberSpeeds",
         "SegmentedControl",
         "SelectionRow",
         "Skeleton",
         "SkeletonListItem",
         "SkeletonText",
-        "Slider",
-        "SliderColours",
         "Stat",
         "StateScope",
         "StateSwitcher",
@@ -483,6 +465,19 @@
     },
     {
       "side": "svelte",
+      "name": [
+        "RangeSlider.startName",
+        "RangeSlider.endName",
+        "ColourPicker.name",
+        "ColourSwatchPicker.name",
+        "ColourSwatchPicker.required",
+        "ColourSwatchPicker.optionValue"
+      ],
+      "kind": "platform",
+      "reason": "What it is sent as in an HTML form, which has a name for every value. Compose has no forms."
+    },
+    {
+      "side": "svelte",
       "name": "useTheme",
       "kind": "idiom",
       "reason": "How a component reads what Compose has as the object `Theme`."
@@ -506,10 +501,11 @@
         "Shape",
         "Slot",
         "IconData",
-        "IconSource"
+        "IconSource",
+        "ValueRange"
       ],
       "kind": "idiom",
-      "reason": "Types that props are written in. Compose uses its framework's: `Color`, `Dp`, `Shape`, `ImageVector`, a composable lambda."
+      "reason": "Types that props are written in. Compose uses its framework's: `Color`, `Dp`, `Shape`, `ImageVector`, a composable lambda, `ClosedFloatingPointRange`."
     },
     {
       "side": "svelte",
