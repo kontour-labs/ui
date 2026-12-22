@@ -30,4 +30,6 @@ export const indicators: Specimen[] = [
 		reportsDisabled: true,
 		minimumTarget: true,
 	},
+	{ name: 'Gauge', slug: 'gauge', draw: 'Gauge', role: 'meter', accessibleName: 'Battery' },
+	{ name: 'Meter', slug: 'meter', draw: 'Meter', role: 'meter', accessibleName: 'Battery' },
 ];

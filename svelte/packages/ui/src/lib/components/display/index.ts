@@ -1,10 +1,15 @@
 export { default as CircularProgress, type CircularProgressProps } from './CircularProgress.svelte';
 export { default as CircularStepProgress, type CircularStepProgressProps } from './CircularStepProgress.svelte';
+export type { DialColours } from './dial.ts';
 export { default as EmptyState, type EmptyStateProps } from './EmptyState.svelte';
 export { default as ErrorState, type ErrorStateProps } from './ErrorState.svelte';
+export { default as Gauge, type GaugeProps } from './Gauge.svelte';
+export type { GaugeIndicator, GaugeTickPlacement } from './gauge.ts';
 export { default as LinearProgress, type LinearProgressProps } from './LinearProgress.svelte';
 export { default as LoadingState, type LoadingStateProps } from './LoadingState.svelte';
+export { default as Meter, type MeterContentPlacement, type MeterOrientation, type MeterProps } from './Meter.svelte';
 export { default as PageIndicator, type PageIndicatorProps, type PageIndicatorState, type PageIndicatorStyle } from './PageIndicator.svelte';
+export type { ColourBand, ScaleColours } from './scale-colours.ts';
 export { default as Skeleton, type SkeletonProps } from './Skeleton.svelte';
 export { default as SkeletonListItem, type SkeletonListItemProps } from './SkeletonListItem.svelte';
 export { default as SkeletonText, type SkeletonTextProps } from './SkeletonText.svelte';
