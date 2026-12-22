@@ -12,6 +12,20 @@
         "disabled?: boolean = false",
         "chevron?: IconSource | null = theme.icons.chevronDown"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "AlertDialog": { "kind": "component", "in": "overlay", "params": [
+        "title?: Slot",
+        "message?: Slot",
+        "visible?: boolean = false",
+        "onDismissRequest?: () => void",
+        "confirmLabel?: string",
+        "onConfirm?: () => void",
+        "cancelLabel?: string | null = theme.strings.cancel",
+        "neutralLabel?: string",
+        "onNeutral?: () => void",
+        "destructive?: boolean = false",
+        "hapticWarning?: boolean = destructive",
+        "dismissible?: boolean = true"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children' | 'title'>"] },
       "AnimatedBanner": { "kind": "component", "in": "components/display", "params": [
         "children: Snippet",
         "title?: Slot",
@@ -279,6 +293,24 @@
         "required?: boolean = false",
         "optionValue?: (option: T) => string = String"
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
+      "ConfirmHost": { "kind": "component", "in": "overlay", "params": [
+        "state: State"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children' | 'title'>"] },
+      "ConfirmHostState": { "kind": "class", "in": "overlay", "params": [] },
+      "ConfirmHostState.confirm": { "kind": "function", "in": "overlay", "params": [
+        "title: string",
+        "message?: string",
+        "confirmLabel?: string",
+        "cancelLabel?: string",
+        "destructive?: boolean"
+      ] },
+      "ConfirmHostState.dismiss": { "kind": "function", "in": "overlay", "params": [] },
+      "ConfirmOptions": { "kind": "interface", "in": "overlay", "properties": [
+        "message?: string",
+        "confirmLabel?: string",
+        "cancelLabel?: string",
+        "destructive?: boolean"
+      ] },
       "ContrastFailure": { "kind": "interface", "in": "a11y", "properties": [
         "pair: string",
         "ratio: number",
@@ -330,6 +362,30 @@
         "thumbRing: Colour",
         "contentBackground: Colour"
       ] },
+      "Dialog": { "kind": "component", "in": "overlay", "params": [
+        "children?: Snippet",
+        "visible?: boolean = false",
+        "onDismissRequest?: () => void",
+        "dismissible?: boolean = true",
+        "dismissLabel?: string = theme.strings.dismiss",
+        "title?: Slot",
+        "actions?: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children' | 'title'>"] },
+      "DialogCancel": { "kind": "component", "in": "overlay", "params": [
+        "children?: Snippet",
+        "disabled?: boolean"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>"] },
+      "DialogConfirm": { "kind": "component", "in": "overlay", "params": [
+        "children: Snippet",
+        "disabled?: boolean",
+        "destructive?: boolean = false",
+        "loading?: boolean",
+        "hapticWarning?: boolean = destructive"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>"] },
+      "DialogNeutral": { "kind": "component", "in": "overlay", "params": [
+        "children: Snippet",
+        "disabled?: boolean"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>"] },
       "DropStatus": { "kind": "enum", "in": "dragdrop", "entries": ["idle", "available", "over", "refused"] },
       "DropTargetState": { "kind": "class", "in": "dragdrop", "params": [
         "label: string",
@@ -756,6 +812,11 @@
         "minHeight?: Length"
       ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'onclick' | 'type' | 'value' | 'name'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
       "ListStyle": { "kind": "enum", "in": "locale", "entries": ["and", "or", "unit"] },
+      "LoadingOverlay": { "kind": "component", "in": "overlay", "params": [
+        "visible: boolean",
+        "label: string",
+        "showLabel?: boolean = true"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
       "LoadingState": { "kind": "component", "in": "components/display", "params": [
         "title?: Slot",
         "message?: Slot",
@@ -1837,6 +1898,20 @@
         "contentPadding?: Length = 'var(--k-toolbar-padding)'"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
       "ToolbarDivider": { "kind": "component", "in": "components/action", "params": [], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "Tooltip": { "kind": "component", "in": "overlay", "params": [
+        "children: Snippet",
+        "visible?: boolean = false",
+        "side?: OverlaySide = 'top'",
+        "alignment?: OverlayAlignment = 'centre'",
+        "onDismissRequest?: () => void",
+        "tooltipStyle?: TooltipStyle = 'plain'"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "TooltipOptions": { "kind": "interface", "in": "overlay", "properties": [
+        "side?: OverlaySide",
+        "alignment?: OverlayAlignment",
+        "enabled?: boolean"
+      ] },
+      "TooltipStyle": { "kind": "enum", "in": "overlay", "entries": ["plain", "card"] },
       "TriStateCheckbox": { "kind": "component", "in": "components/selection", "params": [
         "state: ToggleableState",
         "disabled?: boolean = false"
@@ -2011,6 +2086,12 @@
       "toneIcon": { "kind": "function", "in": "theme", "params": [
         "icons: SystemIcons",
         "tone: Tone"
+      ] },
+      "tooltip": { "kind": "function", "in": "overlay", "params": [
+        "content: Slot",
+        "side?: OverlaySide = 'top'",
+        "alignment?: OverlayAlignment = 'centre'",
+        "enabled?: boolean = true"
       ] },
       "useFeedback": { "kind": "function", "in": "interaction", "params": [] },
       "useOverlayHost": { "kind": "function", "in": "overlay", "params": [] },

@@ -141,6 +141,9 @@ node scripts/beside-compose.mjs switch 'chip*'
   `clip`, Safari still gives the grid its content's whole width.
 - **What joins controls into one sets `--k-target-room: 0`**, as ButtonGroup and
   Toolbar do, or on a phone each control's room for a finger opens the seams.
+- **A script can't have a component's name in lower case**: `dialog.svelte.ts` and
+  `Dialog.svelte` are both described by a `dialog.svelte.d.ts`, which is one file on
+  a Mac's disk. Hence `dialog-parts.svelte.ts`.
 - **SvelteKit 3 has no `$lib`.** The catalog imports from `#lib/…`, with the file's
   extension, and its settings are in `vite.config.ts`.
 - **TypeScript 7 checks `.svelte` files only through `contentMappers`** in the
