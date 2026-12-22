@@ -9,6 +9,8 @@
 .k-joined {
 	/* The whole is one target and keeps its own room, or a finger's room would open the seams. */
 	--k-target-room: 0;
+	/* What is over what in here is its own affair, and never over what covers the page. */
+	isolation: isolate;
 	display: inline-flex;
 	align-items: center;
 	gap: 1px;

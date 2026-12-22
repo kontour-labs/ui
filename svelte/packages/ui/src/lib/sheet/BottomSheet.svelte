@@ -67,8 +67,8 @@
 	import { contentColour as contentColourOn } from '../foundation/surface-colours.ts';
 	import { byKeyboard } from '../input/input-kind.ts';
 	import { DetentTicker } from '../interaction/detents.ts';
-	import { edgesFromRoot, insetsWithin, type Insets } from '../overlay/anchoring.ts';
-	import { safeArea, windowInsets } from '../overlay/window-room.ts';
+	import { insetsWithin, type Insets } from '../overlay/anchoring.ts';
+	import { onWindowRoom, safeArea, windowEdges, windowInsets } from '../overlay/window-room.ts';
 	import { enclosingTheme, useTheme } from '../theme/context.svelte.ts';
 	import { colourValue, cornerValue, radiusValue, styles } from '../theme/css.ts';
 	import { componentDefaults } from '../theme/generated/tokens.ts';
@@ -259,7 +259,7 @@
 		// Not what is drawn: the page may be drawn back behind another sheet.
 		width = place.offsetWidth;
 		inner.measured.container = place.offsetHeight;
-		const edges = edgesFromRoot(over, { width: window.innerWidth, height: window.innerHeight });
+		const edges = windowEdges(over);
 		insets = insetsWithin(windowInsets(), edges);
 		indicator = insetsWithin(safeArea(), edges).bottom;
 		mirrored = getComputedStyle(place).direction === 'rtl';
@@ -309,12 +309,9 @@
 		};
 
 	$effect(() => {
-		const view = window.visualViewport;
-		window.addEventListener('resize', measure);
-		view?.addEventListener('resize', measure);
+		const deaf = onWindowRoom(measure);
 		return () => {
-			window.removeEventListener('resize', measure);
-			view?.removeEventListener('resize', measure);
+			deaf();
 			watching?.disconnect();
 		};
 	});

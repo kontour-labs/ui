@@ -109,6 +109,8 @@ that slides, and a glyph that called itself one would be describing another cont
 		--_border-width: var(--k-sizing-border-width-strong);
 		--_edge: calc(var(--k-high-contrast) * 100%);
 		--k-icon-size: var(--_icon);
+		/* What is over what in here is its own affair, and never over what covers the page. */
+		isolation: isolate;
 		display: inline-grid;
 		flex: none;
 		place-items: center;

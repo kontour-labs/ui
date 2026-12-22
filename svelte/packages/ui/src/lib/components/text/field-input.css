@@ -17,6 +17,17 @@
 	/* A SecretField sets it: dots, on something that isn't a password. */
 	-webkit-text-security: var(--_conceal, none);
 }
+/*
+ * Safari on an iPhone zooms the page in on a field whose words are under 16px,
+ * and leaves it there with both sides cut off. So they are 16 there, and in the
+ * same line, for the field to be no taller. Only that Safari knows the property.
+ */
+@supports (-webkit-touch-callout: none) {
+	.k-field-input {
+		font-size: max(16px, var(--k-type-body-medium-size));
+		line-height: calc(var(--k-type-body-medium-size) * var(--k-type-body-medium-line-height));
+	}
+}
 .k-field-input.k-code {
 	font-family: var(--k-type-mono-family);
 	font-feature-settings: var(--k-type-mono-features);
