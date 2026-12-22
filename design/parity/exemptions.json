@@ -11,79 +11,12 @@
     },
     "4": {
       "what": "Navigation",
-      "names": [
-        "AspectRatioBox",
-        "BackStyle",
-        "Breadcrumbs",
-        "collapseProgress",
-        "Crumb",
-        "DocumentTabs",
-        "DocumentTabsColours",
-        "FabPosition",
-        "HeroImages",
-        "isPageTransitionActive",
-        "ListDetailPaneScaffold",
-        "ModalNavRail",
-        "Modifier.atmosphere",
-        "Modifier.contentSwipeBack",
-        "Modifier.edgeVignette",
-        "Modifier.pageEffects",
-        "Modifier.parallax",
-        "Modifier.revealOnScroll",
-        "Modifier.sharedBounds",
-        "Modifier.sharedElement",
-        "Modifier.tabSwipe",
-        "Modifier.topBarCollapse",
-        "MotionAxis",
-        "NavBar",
-        "NavBarItemWidth",
-        "NavBarMarker",
-        "NavBarScope",
-        "NavBarStyle",
-        "NavColours",
-        "NavExpandingSlot",
-        "NavExpandPlacement",
-        "NavExpansion",
-        "navigationSuitePadding",
-        "NavigationSuiteScaffold",
-        "NavigationSuiteState",
-        "NavigationSuiteType",
-        "navigationSuiteTypeFor",
-        "NavMarkerDrag",
-        "NavRail",
-        "NavScope",
-        "NavSearch",
-        "NavSearchState",
-        "pageBack",
-        "PageMotion",
-        "PageTransition",
-        "Pagination",
-        "PaginationSlot",
-        "paginationSlots",
-        "PaneFocus",
-        "rememberPageBack",
-        "RevealVariant",
-        "Scaffold",
-        "ScrollFeel",
-        "SupportingPaneScaffold",
-        "TabBar",
-        "TabBarScope",
-        "TopBar",
-        "TopBarCollapseState",
-        "TopBarStyle",
-        "Transitions",
-        "WindowAdaptiveInfo",
-        "windowAdaptiveInfo",
-        "WindowHeightClass",
-        "WindowSizeClass",
-        "windowSizeClass",
-        "WindowSizeClassProvider",
-        "WindowWidthClass"
-      ]
+      "names": []
     },
     "6": {
       "what": "Collections and dates",
       "names": [
+        "DocumentTabs.movesBetweenStrips",
         "ActivityCalendar",
         "ActivityCalendarColours",
         "ActivityLegend",
@@ -526,10 +459,11 @@
         "hslToColour.hsl",
         "hsvToColour.hsv",
         "provideDifferentiateWithoutColour.asked",
-        "provideFileChooser.chooser"
+        "provideFileChooser.chooser",
+        "provideBackStyle.style"
       ],
       "kind": "idiom",
-      "reason": "What each is about is given to it. In Compose the functions are members of it, and the last two are composition locals."
+      "reason": "What each is about is given to it. In Compose the functions are members of it, and the last three are composition locals."
     },
     {
       "side": "svelte",
@@ -731,6 +665,283 @@
       "name": "Rect",
       "kind": "idiom",
       "reason": "Compose UI has a type of the same name. A `DOMRect` is one."
+    },
+    {
+      "side": "compose",
+      "name": [
+        "rememberPageBack.enabled",
+        "rememberPageBack.fallback"
+      ],
+      "kind": "idiom",
+      "reason": "One function that gives a way back, or `undefined`, says both."
+    },
+    {
+      "side": "compose",
+      "name": [
+        "WindowSizeClass.widthDp",
+        "WindowSizeClass.heightDp"
+      ],
+      "kind": "idiom",
+      "reason": "`widthPx` and `heightPx`: the web has no other unit."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "WindowSizeClass.widthPx",
+        "WindowSizeClass.heightPx"
+      ],
+      "kind": "idiom",
+      "reason": "Compose's `widthDp` and `heightDp`."
+    },
+    {
+      "side": "compose",
+      "name": "WindowAdaptiveInfo.modality",
+      "kind": "idiom",
+      "reason": "`isPrecise` asks the browser whether what points can hover. Whether a key or a pointer was last is `:focus-visible`'s to know."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "isCurrentPage",
+        "provideCurrentPage",
+        "PageUrl",
+        "CurrentMatch"
+      ],
+      "kind": "idiom",
+      "reason": "Links are how a web app navigates, so a destination with an `href` can tell for itself whether it is the page. In Compose an app says `selected`."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "hasRoomBeside",
+        "hasRoomForTwoPanes"
+      ],
+      "kind": "idiom",
+      "reason": "Compose's `WindowWidthClass.hasRoomBeside` and `.hasRoomForTwoPanes`: a string has no properties, so each is a function of it."
+    },
+    {
+      "side": "svelte",
+      "name": "providePageBack.back",
+      "kind": "idiom",
+      "reason": "Compose's `enabled` and `fallback` in one function."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "NavItem.label",
+        "NavItem.onclick",
+        "NavItem.selected",
+        "NavItem.key",
+        "NavItem.icon",
+        "NavItem.selectedIcon",
+        "NavItem.disabled",
+        "NavItem.badge",
+        "NavItem.trailing",
+        "NavSection.title",
+        "NavSection.children",
+        "NavGroup.label",
+        "NavGroup.children",
+        "NavGroup.expanded",
+        "NavGroup.onExpandedChange",
+        "NavGroup.key",
+        "NavGroup.icon",
+        "NavGroup.disabled",
+        "NavGroup.badge",
+        "NavMore.children",
+        "NavMore.badge",
+        "NavSlot.children",
+        "NavSlot.weight"
+      ],
+      "kind": "idiom",
+      "reason": "What `item`, `section`, `group`, `more` and `slot` take in Compose's NavScope and NavBarScope, as props."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "NavItem.href",
+        "NavItem.match"
+      ],
+      "kind": "idiom",
+      "reason": "A destination that is a page is a link, so that it opens in a new tab and works before the script has loaded, and it knows by its address whether it is the current one. Compose has no addresses."
+    },
+    {
+      "side": "svelte",
+      "name": "NavBarArrangement",
+      "kind": "idiom",
+      "reason": "Compose's own `Arrangement.Horizontal`, as the words CSS has for it."
+    },
+    {
+      "side": "svelte",
+      "name": "NavigationSuitePadding",
+      "kind": "idiom",
+      "reason": "Compose's own `PaddingValues`, which the content is handed there."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "NavExpansion.expanded",
+        "NavExpansion.onSurface"
+      ],
+      "kind": "idiom",
+      "reason": "Compose has both. Its manifest leaves out what a private constructor declares."
+    },
+    {
+      "side": "svelte",
+      "name": "NavSearchState.text",
+      "kind": "idiom",
+      "reason": "Compose has it, a TextFieldState that an internal constructor declares, which its manifest leaves out. Here the text is a string."
+    },
+    {
+      "side": "svelte",
+      "name": "provideNavExpansion.expansion",
+      "kind": "idiom",
+      "reason": "The value that Compose gives to LocalNavExpansion."
+    },
+    {
+      "side": "compose",
+      "name": "ScrollFeel",
+      "kind": "platform",
+      "reason": "Compose draws its own scrolling on every platform, so it has to say how a fling slows. A browser scrolls natively, with the feel of the device it is on, and lets no page change it."
+    },
+    {
+      "side": "compose",
+      "name": "TopBarCollapseState.nestedScrollConnection",
+      "kind": "platform",
+      "reason": "It has the bar take a drag before the list does. A browser's scroll can't be shared out like that without scrolling in script, which loses its momentum, so the bar follows the scroll instead, as Compose's does over a `LazyListState`."
+    },
+    {
+      "side": "compose",
+      "name": "collapseProgress.state",
+      "kind": "idiom",
+      "reason": "The overload that reads a lazy list. A box's `scrollTop` is a number already."
+    },
+    {
+      "side": "compose",
+      "name": "Modifier.revealOnScroll.delay",
+      "of": "default",
+      "kind": "idiom",
+      "reason": "Both are none: a `Duration` of zero, and 0 milliseconds."
+    },
+    {
+      "side": "svelte",
+      "name": "TopBar.backHref",
+      "kind": "platform",
+      "reason": "Where back goes, so that it is a link, as `href` is on a button."
+    },
+    {
+      "side": "svelte",
+      "name": "TopBar.headingLevel",
+      "kind": "platform",
+      "reason": "A heading on the web has a level, and only the page knows which. Compose says no more than that it is one."
+    },
+    {
+      "side": "svelte",
+      "name": "ScaffoldPadding",
+      "kind": "idiom",
+      "reason": "Compose Foundation's `PaddingValues`, which has its four edges."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "Pagination.href",
+        "Crumb.href"
+      ],
+      "kind": "platform",
+      "reason": "On the web what goes somewhere is a link, which opens in a new tab and works before the JavaScript has loaded. In Compose a press navigates in code."
+    },
+    {
+      "side": "svelte",
+      "name": "TabBar.links",
+      "kind": "platform",
+      "reason": "A row of links is a `<nav>` and not a tablist, and the row is drawn on the server before it can know what is in it."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "Tab.children",
+        "Tab.key",
+        "Tab.selected",
+        "Tab.href",
+        "Tab.match",
+        "Tab.onclick",
+        "Tab.disabled",
+        "Tab.badge"
+      ],
+      "kind": "idiom",
+      "reason": "What `Tab()` takes in Compose's TabBarScope, and `href` with its `match`, which every destination has here."
+    },
+    {
+      "side": "svelte",
+      "name": "DocumentTabs.panelId",
+      "kind": "platform",
+      "reason": "`aria-controls` ties a tab to what it shows, and a tab here is drawn by the strip, so there is no element to put the attribute on. Compose has no such link."
+    },
+    {
+      "side": "svelte",
+      "name": "Breadcrumbs.aria-label",
+      "kind": "platform",
+      "reason": "A `<nav>` is a landmark, and landmarks are told apart by their names. Compose has none."
+    },
+    {
+      "side": "svelte",
+      "name": "TabSwipeOptions",
+      "kind": "idiom",
+      "reason": "What `Modifier.tabSwipe` takes, as one object."
+    },
+    {
+      "side": "compose",
+      "name": "Modifier.contentSwipeBack",
+      "kind": "platform",
+      "reason": "It drags the page under a finger with the last one drawn beneath it. A SvelteKit app has only one page at a time, and going back between them by a swipe is the browser's own gesture, which tells a page nothing until it is over. A one-pane `ListDetailPaneScaffold` has both, and its detail is swiped back by itself where the style is `swipe`."
+    },
+    {
+      "side": "compose",
+      "name": "PageMotion.predictivePop",
+      "kind": "platform",
+      "reason": "It is moved along by the system's back gesture as it happens. No browser gives a page that gesture's progress."
+    },
+    {
+      "side": "svelte",
+      "name": "SharedBoundsOptions",
+      "kind": "idiom",
+      "reason": "The type of `sharedBounds`'s options, which are an object here and arguments in Compose."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "KontourKit",
+        "PageMotionKind",
+        "provideListPage"
+      ],
+      "kind": "idiom",
+      "reason": "`ui-kit` is to SvelteKit what `ui-nav3` is to Navigation 3: a component in the root layout, where Compose gives a `NavDisplay` its strategies."
+    },
+    {
+      "side": "svelte",
+      "name": "OverlayHistory",
+      "kind": "platform",
+      "reason": "Back in a browser is a step in its history, which an overlay has to be one of. In Compose an open overlay is asked before the page is."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "FormSubmission",
+        "FormSubmissionOptions",
+        "FormProblems"
+      ],
+      "kind": "platform",
+      "reason": "HTML's forms and SvelteKit's actions. Compose has neither."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "Appearance",
+        "AppearanceChoices",
+        "handleAppearance",
+        "readAppearance"
+      ],
+      "kind": "platform",
+      "reason": "A server draws the page before the reader's browser has it, so a choice of dark or light has to reach it in a cookie. A Compose app passes its own setting to the theme."
     }
   ]
 }

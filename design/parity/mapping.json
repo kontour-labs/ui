@@ -36,6 +36,26 @@
     { "compose": "FloatingControlsScope.Modifier.atFullHeight", "svelte": "FloatingControl", "why": "It moves its child as that is laid out, which on the web takes an element round it: `<FloatingControl atFullHeight='top'>`." },
     { "compose": ["SheetContentScope", "FloatingControlsScope"], "svelte": null, "members": true, "why": "What each adds is above." },
     { "compose": ["FloatingControlPlacement.top", "FloatingControlPlacement.beside"], "svelte": "FloatingControlPlacement", "why": "A string, or an object where it says more: `{ kind: 'top', scrolls: false }`." },
+    { "compose": "WindowWidthClass.of", "svelte": "windowWidthClassFor", "why": "A union of strings has no functions of its own." },
+    { "compose": "WindowHeightClass.of", "svelte": "windowHeightClassFor", "why": "The same." },
+    { "compose": ["windowSizeClass", "LocalWindowSizeClass"], "svelte": ["useWindowSizeClass", "WindowSize", "WindowSize.current", "WindowSize.known", "WindowSize.isRegion"], "why": "Asked for as a component is set up, and read from `current`, as Svelte's own media queries are. It also says whether it has been measured, because the server can't." },
+    { "compose": "windowAdaptiveInfo", "svelte": "useWindowAdaptiveInfo", "why": "The same shape as `useWindowSizeClass()`." },
+    { "compose": ["pageBack", "LocalPageBack"], "svelte": ["usePageBack", "PageBack", "PageBack.current"], "why": "The same: `usePageBack().current`." },
+    { "compose": "rememberPageBack", "svelte": "providePageBack", "why": "Whatever hosts pages says how to go back from them, and `undefined` where it can't. The browser's own back is the dispatcher." },
+    { "compose": "LocalNavExpansion", "svelte": ["useNavExpansion", "provideNavExpansion"], "why": "Asked for as a component is set up, and given to those inside by a function." },
+    { "compose": "NavScope.item", "svelte": "NavItem", "why": "What the scope builds is a component here, which asks what it is in and draws itself for that." },
+    { "compose": "NavScope.section", "svelte": "NavSection", "why": "The same." },
+    { "compose": "NavScope.group", "svelte": "NavGroup", "why": "The same." },
+    { "compose": "NavScope.divider", "svelte": "NavDivider", "why": "The same." },
+    { "compose": "NavScope.more", "svelte": "NavMore", "why": "The same." },
+    { "compose": "NavBarScope.slot", "svelte": "NavSlot", "why": "The same." },
+    { "compose": ["NavScope", "NavBarScope"], "svelte": null, "members": true, "why": "What each builds is above." },
+    { "compose": ["NavBarMarker.Destination", "NavBarMarker.Glyph"], "svelte": "NavBarMarker", "why": "A string, or an object where it says more: `{ around: 'glyph', width: 56, height: 32 }`." },
+    { "compose": "LocalBackStyle", "svelte": ["provideBackStyle", "PageMotion.style"], "why": "An app's own answer is given to the pages inside by a function, as any Svelte context is. `usePageMotion().style` reads it." },
+    { "compose": "rememberPageMotion", "svelte": "usePageMotion", "why": "It asks for the theme and the style it is under, so it is a function called as a component is set up. `push()` and `pop()` answer a pair of Svelte transitions, for `in:` and `out:`." },
+    { "compose": ["Transitions", "Transitions.fadeThrough", "Transitions.sharedAxis", "Transitions.containerTransform"], "svelte": ["useTransitions", "Transitions", "Transitions.fadeThrough", "Transitions.sharedAxis", "Transitions.containerTransform", "ContentTransform", "ContentTransform.enter", "ContentTransform.exit"], "why": "They need the theme's speeds, so a function called as a component is set up answers the presets. Each is a pair of Svelte transitions, where Compose has a `ContentTransform` of its own." },
+    { "compose": "isPageTransitionActive", "svelte": ["usePageTransition", "PageTransitionStatus", "PageTransitionStatus.active"], "why": "The same: `usePageTransition().active`." },
+    { "compose": "Modifier.pageEffects", "svelte": null, "why": "The dim and the shadow are part of what `usePageMotion()` answers, since a Svelte transition can draw them on the page it moves." },
     { "compose": "Local[A-Z]*", "svelte": null, "why": "What a composition local carries is inherited in CSS, or read with `useTheme()`." },
     { "compose": ["ProvideTokens", "ProvideContentColour", "ProvideTextStyle"], "svelte": null, "why": "CSS inherits these, and a nested KontourTheme changes only what it is given." },
     { "compose": ["platformPrefers*", "deviceInDarkTheme", "highContrast", "platformLocale"], "svelte": null, "why": "Media queries and the document's `lang` say this. `useTheme()` has it for script." },
@@ -105,6 +125,8 @@
     { "compose": "MenuScope.actionRow", "svelte": "MenuActionRow", "why": "The same." },
     { "compose": "MenuScope.submenu", "svelte": "SubMenu", "why": "The same." },
     { "compose": "MenuActionRowScope.action", "svelte": "MenuAction", "why": "The same, in a MenuActionRow." },
+    { "compose": "TabBarScope.Tab", "svelte": "Tab", "why": "A child component, which can be in an `{#if}` or an `{#each}`." },
+    { "compose": ["PaginationSlot.Page", "PaginationSlot.Gap"], "svelte": "PaginationSlot", "why": "An object whose `type` is `page` or `gap`, where Kotlin has a class for each." },
     { "compose": "*Scope", "svelte": null, "members": true, "why": "A builder's functions become props or child components, and each says which." },
     { "compose": "remember*", "svelte": "*", "why": "A state holder is a class with runes, made with `new`." },
     { "compose": "Modifier.*", "svelte": "*", "why": "A modifier with behaviour is an attachment of the same name, or attributes to spread where the server has to write them." }
@@ -130,6 +152,12 @@
     { "compose": "windowInsets", "svelte": null, "why": "`env(safe-area-inset-*)` in the stylesheet." }
   ],
   "components": {
+    "TabBar": [
+      { "compose": "scrollState", "svelte": "scroller", "why": "The element that scrolls, to bind, which has its own `scrollLeft` and `scrollTo`." }
+    ],
+    "DocumentTabs": [
+      { "compose": "state", "svelte": ["items", "key", "itemLabel", "aria-label", "onDrop"], "why": "What a DropListState is made from, given to the strip itself: the list, a key and a name for each tab, the strip's name, and what a drop calls." }
+    ],
     "OverlayEntry": [
       { "compose": "content", "svelte": "content", "why": "An entry is an object handed to `show`, so there are no tags for it to go between." }
     ],
@@ -323,6 +351,20 @@
     "Modifier.tooltip": [
       { "compose": ["text", "content"], "svelte": "content", "why": "One argument that takes words or a snippet, where Compose has an overload for each." },
       { "compose": "enabled", "svelte": "enabled", "why": "Not an element's `disabled`, but whether to do it at all." }
+    ],
+    "TopBar": [
+      { "compose": "content", "svelte": ["label", "supporting"], "why": "What the builder builds, as `ListItem` has it." },
+      { "compose": "style", "svelte": "barStyle", "why": "`style` is CSS on every component here." }
+    ],
+    "HeroImages": [
+      { "compose": "state", "svelte": ["pageCount", "page", "onPageChange"], "why": "How many there are, and which is showing as `bind:page`: two values an app has already, and all that it asks of a carousel's state." }
+    ],
+    "rememberTopBarCollapseState": [
+      { "compose": ["list", "scroll"], "svelte": null, "why": "The bar follows whatever scrolls it by itself. A list that scrolls beside the bar says so with `topBarCollapse(state)`." },
+      { "compose": "initialOpenHeight", "svelte": null, "why": "It pads the first frame, before the bar is measured. Here the bar takes its own room in the page, which the browser lays out in the first." }
+    ],
+    "NavBar": [
+      { "compose": "style", "svelte": "barStyle", "why": "`style` is CSS on every component here, and NavigationSuiteScaffold calls it this in both." }
     ]
   }
 }

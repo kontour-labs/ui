@@ -32,6 +32,7 @@ Compose shape is written in Svelte.
 |---|---|
 | `packages/ui/` | `@kontour-labs/ui`. `src/lib/index.ts` is the whole of the public API, through the `index.ts` of each folder |
 | `packages/haptics/` | `@kontour-labs/haptics`: effects, patterns and rumbles over the Vibration API. Plain TypeScript, and no Svelte in it. `ui` depends on it |
+| `packages/ui-kit/` | `@kontour-labs/ui-kit`: what ties `ui` to SvelteKit, as `ui-nav3` does to Navigation 3. The way back, moving pages, overlays in the history, forms, the reader's theme in a cookie. The small app under the catalog's `/app` is where it is tried and tested |
 | `packages/ui-catalog/` | A SvelteKit app: a page and knobs for each component, and the browser tests |
 | `scripts/api-manifest.mjs` | Writes the public API to `design/parity/svelte.json` |
 
@@ -41,7 +42,7 @@ npm run dev           # the catalog
 npm run check         # types, in every package
 npm run test:unit     # the parts that need no browser
 npm run test:browser  # the contract and the behaviour, in three browsers
-npm run build -w @kontour-labs/ui   # the package, and publint. The same for `haptics`
+npm run build -w @kontour-labs/ui   # the package, and publint. The same for `haptics`, then `ui-kit`
 ```
 
 **The pictures are drawn in Playwright's Linux container**, because every system
@@ -124,6 +125,11 @@ node scripts/beside-compose.mjs switch 'chip*'
 - **Svelte writes an element's whole `class` or `style` when any of it changes**,
   and an attachment's additions go with it. An attachment sets a `data-` attribute,
   and an element that script moves has `style:` directives, one property each.
+- **The server writes a page once, from the top.** What a parent has to know of its
+  children, in the first HTML, has to have been drawn before it: `NavGroup` draws
+  its destinations in a hidden element first, to know if it holds the current one.
+- **A flex container as wide as its contents ignores their `flex-basis`** and goes by
+  their `width`. Give a cell both.
 - **An attachment does nothing on the server.** What has to be in the first HTML is
   attributes to spread, as `selectionIndicatorItem` is, or a style to add to your
   own, as `shimmer()` and `fillPattern()` are.
@@ -152,10 +158,35 @@ node scripts/beside-compose.mjs switch 'chip*'
   Safari also moves the whole page, `position: fixed` with it, and `innerHeight`
   changes. Anything that keeps clear of the window's edges asks `windowInsets()` and
   listens with `onWindowRoom()`, or it moves twice.
+- **A bar at an edge clears the system's insets through `--k-inset-top` and the rest**,
+  `var(--k-inset-top, env(safe-area-inset-top, 0px))`. A sheet and a `Scaffold`'s
+  content set them to 0, being clear already, or a bar in one is clear twice.
+- **A sticky bar and `scroll-padding` don't know of each other.** Focusing a button in
+  the bar scrolls the page, as if the button were behind it. `Scaffold` and `TopBar`
+  undo that for what is in them with `scroll-margin`.
 - **Safari zooms in on a field with text under 16px.** `field-input.css` makes it 16
   there, and only there.
 - **A control with a `z-index` inside needs `isolation: isolate`.** Without it an
   invisible input is above the sheet that covers it, and takes its touches.
+- **SvelteKit 3 passes on only the environment variables in `src/env.ts`.** One that
+  isn't there is `undefined`, with no error.
+- **SvelteKit 3's `page.url` isn't a `URL`**, but a read-only copy of one. Take a
+  `PageUrl` where an address is only read, or an app has a type error.
+- **Firefox first works out `cqw` by the window**, and a `transition` on what uses it
+  plays as the page loads. Hold it back for two frames, as `DocumentTabs` does.
+- **What is over the page needs `data-k-still`**, or a page that moves through a view
+  transition is drawn over it. `motion/view-transitions.css` has the names, each of
+  which only one thing in the window can have.
+- **On the server `resolve()` may answer with a relative address**, `../trips`. Put it
+  through `new URL(…, page.url)` before comparing it with anything.
+- **SvelteKit draws a frame before it follows a link**, so in the link's own `onclick`
+  there is no navigation yet to ask about.
+- **A script hears that the window has changed a frame after CSS does.** Even
+  once `useWindowSizeClass()` is `known`, let the stylesheet choose the layout,
+  or one frame of a phone's width is laid out as a desktop's: everything wraps,
+  and what was scrolled loses its place. `adaptive/panes.css` has the pattern.
+- **No script tag in a `.ts` file's comments.** `api-manifest.mjs` takes it for a
+  component's, and fails with "Unterminated comment".
 - **SvelteKit 3 has no `$lib`.** The catalog imports from `#lib/…`, with the file's
   extension, and its settings are in `vite.config.ts`.
 - **TypeScript 7 checks `.svelte` files only through `contentMappers`** in the

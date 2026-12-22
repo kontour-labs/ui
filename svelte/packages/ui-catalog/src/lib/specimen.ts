@@ -27,6 +27,7 @@ export type SpecimenRole =
 	| 'spinbutton'
 	| 'status'
 	| 'switch'
+	| 'tab'
 	| 'textbox'
 	| 'toolbar';
 

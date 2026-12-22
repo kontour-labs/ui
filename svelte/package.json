@@ -6,10 +6,10 @@
 	"workspaces": ["packages/*"],
 	"scripts": {
 		"dev": "npm run dev -w @kontour-labs/ui-catalog",
-		"build": "npm run build -w @kontour-labs/haptics && npm run build -w @kontour-labs/ui && npm run build -w @kontour-labs/ui-catalog",
-		"check": "npm run check -w @kontour-labs/haptics && npm run check -w @kontour-labs/ui && npm run check -w @kontour-labs/ui-catalog",
+		"build": "npm run build -w @kontour-labs/haptics && npm run build -w @kontour-labs/ui && npm run build -w @kontour-labs/ui-kit && npm run build -w @kontour-labs/ui-catalog",
+		"check": "npm run check -w @kontour-labs/haptics && npm run check -w @kontour-labs/ui && npm run check -w @kontour-labs/ui-kit && npm run check -w @kontour-labs/ui-catalog",
 		"test": "npm run test:unit && npm run test:browser",
-		"test:unit": "npm run test -w @kontour-labs/haptics && npm run test -w @kontour-labs/ui",
+		"test:unit": "npm run test -w @kontour-labs/haptics && npm run test -w @kontour-labs/ui && npm run test -w @kontour-labs/ui-kit",
 		"test:browser": "npm run test -w @kontour-labs/ui-catalog"
 	}
 }

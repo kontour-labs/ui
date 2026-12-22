@@ -634,6 +634,11 @@ For a task that owns the screen until it is finished, `ModalBottomSheet`.
 	}
 
 	.sheet {
+		/* Clear of them already, so that a bar in it isn't clear of them twice. */
+		--k-inset-top: 0px;
+		--k-inset-left: 0px;
+		--k-inset-right: 0px;
+		--k-inset-bottom: 0px;
 		position: relative;
 		flex: none;
 		box-sizing: border-box;
@@ -692,6 +697,8 @@ For a task that owns the screen until it is finished, `ModalBottomSheet`.
 		min-height: 0;
 		overflow: hidden auto;
 		overscroll-behavior: contain;
+		/* What is raised in it, a bar that stays at its top, is still under the handle. */
+		isolation: isolate;
 	}
 
 	.veil {

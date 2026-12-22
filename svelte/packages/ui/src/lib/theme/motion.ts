@@ -58,16 +58,22 @@ export function ease([x1, y1, x2, y2]: CubicBezier, at: number): number {
 /** Near enough to have stopped: 1% of the way, as the theme's own springs are cut. */
 const settled = 0.01;
 
-/**
- * A spring as a CSS transition's `<duration> <easing>`, for one an app gives the
- * theme. The theme's own are worked out ahead of time, into `tokens.css`.
- */
-export function springTransition(spring: Spring): string {
+/** How long a spring takes to settle, in seconds. */
+export function springLength(spring: Spring): number {
 	const step = 1 / 240;
 	let end = step;
 	for (let at = step; at < 3; at += step) {
 		if (Math.abs(springAt(spring, at) - 1) > settled) end = at + step;
 	}
+	return end;
+}
+
+/**
+ * A spring as a CSS transition's `<duration> <easing>`, for one an app gives the
+ * theme. The theme's own are worked out ahead of time, into `tokens.css`.
+ */
+export function springTransition(spring: Spring): string {
+	const end = springLength(spring);
 	const points = 40;
 	const curve = Array.from({ length: points + 1 }, (_, index) =>
 		index === points ? 1 : Number(springAt(spring, (end * index) / points).toFixed(4)),

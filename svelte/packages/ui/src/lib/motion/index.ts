@@ -1,2 +1,13 @@
 export { marquee, type MarqueeTravel } from './marquee.ts';
 export { shimmer } from './shimmer.ts';
+export { providePageBack, usePageBack, type PageBack } from './page-back.ts';
+export { provideBackStyle, type BackStyle } from './back-style.ts';
+export type { ContentTransform } from './content-transform.ts';
+export { useTransitions, type MotionAxis, type Transitions } from './transitions.ts';
+export { usePageMotion, type PageMotion } from './page-motion.ts';
+export { default as PageTransition, type PageTransitionProps } from './PageTransition.svelte';
+export { usePageTransition, type PageTransitionStatus } from './page-transition.svelte.ts';
+export { sharedBounds, sharedElement, type SharedBoundsOptions } from './shared-elements.ts';
+export { parallax } from './parallax.ts';
+export { revealOnScroll, type RevealVariant } from './reveal-on-scroll.ts';
+export { atmosphere, edgeVignette } from './surfaces.ts';

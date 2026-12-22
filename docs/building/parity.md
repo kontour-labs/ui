@@ -79,6 +79,9 @@ marked *proposed* are settled when the first components are reviewed.
 | `Dp`, `Duration` | Numbers: pixels, milliseconds | |
 | `val tap = rememberTapFeedback()`, `tap()` | `const feedback = useFeedback()`, `feedback.tap()` | *Proposed*. The same for `toggle(on)`. A `DetentTicker` or `HoldFeedback` is made with `new` |
 | `HapticEffect.Tick(0.5f)` | `{ kind: 'tick', strength: 0.5 }` | *Proposed*. A sealed class of values is plain data |
+| `NavBar { item(…) { }; section { } }` | `<NavBar><NavItem href="/stops" />…` | *Proposed*. A destination is a link, and knows from `KontourKit` whether it is the page that is open |
+| Navigation 3's strategies, `rememberPageTransitionStrategy()` | `<KontourKit>` in the root layout, and `data-k-page` on the element that holds the page | *Proposed*. The way back and which way a page moves come from the app's routes |
+| `BackHandler` closing an open sheet | `new OverlayHistory('filters')`, and `bind:visible={filters.visible}` | *Proposed*. In a browser, back is a step in the history |
 | `interactionSource` | None: CSS has hover, focus and active | |
 
 Spelling is British in both: `colour`, never `color`, except where HTML or CSS

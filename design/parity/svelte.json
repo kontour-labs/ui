@@ -56,6 +56,12 @@
         "hapticWarning?: boolean = true",
         "'aria-label'?: string"
       ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
+      "AspectRatioBox": { "kind": "component", "in": "adaptive", "params": [
+        "ratio: number",
+        "contentAlignment?: string = 'center'",
+        "matchHeightConstraintsFirst?: boolean = false",
+        "children?: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
       "Avatar": { "kind": "component", "in": "components/display", "params": [
         "name?: string",
         "image?: string | Snippet",
@@ -95,6 +101,7 @@
         "'aria-label'?: string",
         "at?: AvatarCorner = 'bottomEnd'"
       ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
+      "BackStyle": { "kind": "enum", "in": "motion", "entries": ["predictive", "swipe"] },
       "BackdropStyle": { "kind": "enum", "in": "overlay", "entries": ["none", "blur", "scale", "blurAndScale"] },
       "Badge": { "kind": "component", "in": "components/display", "params": [
         "count?: number",
@@ -141,6 +148,11 @@
         "floatingControls?: Snippet",
         "floatingControlsAlignment?: OverlayAlignment = 'end'"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children' | 'draggable'>"] },
+      "Breadcrumbs": { "kind": "component", "in": "nav", "params": [
+        "crumbs: readonly Crumb[]",
+        "separator?: IconSource",
+        "'aria-label'?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
       "BubbleSide": { "kind": "enum", "in": "components/display", "entries": ["incoming", "outgoing"] },
       "Button": { "kind": "component", "in": "components/action", "params": [
         "children: Snippet",
@@ -366,6 +378,10 @@
         "cancelLabel?: string",
         "destructive?: boolean"
       ] },
+      "ContentTransform": { "kind": "interface", "in": "motion", "properties": [
+        "enter: (element: Element) => TransitionConfig",
+        "exit: (element: Element) => TransitionConfig"
+      ] },
       "ContextMenuArea": { "kind": "component", "in": "overlay", "params": [
         "menu: Snippet",
         "disabled?: boolean = false",
@@ -387,6 +403,12 @@
       "ControlGroup": { "kind": "component", "in": "sheet", "params": [
         "children: Snippet"
       ], "extends": ["HTMLAttributes<HTMLDivElement>"] },
+      "Crumb": { "kind": "interface", "in": "nav", "properties": [
+        "label: string",
+        "href?: string",
+        "onclick?: MouseEventHandler<HTMLElement>"
+      ] },
+      "CurrentMatch": { "kind": "enum", "in": "nav", "entries": ["page", "section"] },
       "DateOrder": { "kind": "enum", "in": "locale", "entries": ["dayMonthYear", "monthDayYear", "yearMonthDay"] },
       "DateStyle": { "kind": "enum", "in": "locale", "entries": ["short", "medium", "long", "full"] },
       "DateTimeConventions": { "kind": "class", "in": "locale", "params": [
@@ -449,6 +471,37 @@
         "children: Snippet",
         "disabled?: boolean"
       ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>"] },
+      "DocumentTabs": { "kind": "component", "in": "nav", "params": [
+        "items: readonly T[]",
+        "key: (item: T) => string",
+        "itemLabel: (item: T) => string",
+        "'aria-label': string",
+        "value?: T",
+        "onValueChange?: (item: T) => void",
+        "disabled?: boolean = false",
+        "onDrop?: (drop: { payload: T; index: number }) => void",
+        "onClose?: (item: T) => void",
+        "onAdd?: () => void",
+        "closeOnMiddleClick?: boolean = true",
+        "closeLabel?: (tab: string) => string",
+        "addLabel?: string",
+        "closeIcon?: IconSource",
+        "addIcon?: IconSource",
+        "minTabWidth?: number = 72",
+        "maxTabWidth?: number = 240",
+        "colours?: Partial<DocumentTabsColours>",
+        "tabMenu?: Snippet<[item: T]>",
+        "addMenu?: Snippet",
+        "leading?: Snippet<[item: T]>",
+        "panelId?: (item: T) => string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
+      "DocumentTabsColours": { "kind": "interface", "in": "nav", "properties": [
+        "container: Colour",
+        "selectedContainer: Colour",
+        "content: Colour",
+        "selectedContent: Colour",
+        "separator: Colour"
+      ] },
       "DragHandle": { "kind": "component", "in": "sheet", "params": [
         "state?: SheetState = round",
         "expandLabel?: string = theme.strings.expandSheet",
@@ -575,6 +628,7 @@
         "disabled?: boolean = false"
       ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'aria-label'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
       "FabMenuLayout": { "kind": "enum", "in": "components/action", "entries": ["vertical", "horizontal", "fan"] },
+      "FabPosition": { "kind": "enum", "in": "adaptive", "entries": ["start", "centre", "end"] },
       "FabSize": { "kind": "enum", "in": "components/action", "entries": ["small", "medium", "large"] },
       "Feedback": { "kind": "interface", "in": "interaction", "properties": [
         "tap: () => …",
@@ -689,6 +743,12 @@
       "GaugeTickPlacement": { "kind": "enum", "in": "components/display", "entries": ["inside", "outside"] },
       "GroupPosition": { "kind": "enum", "in": "foundation", "entries": ["only", "first", "middle", "last"] },
       "HapticsLevel": { "kind": "enum", "in": "interaction", "entries": ["off", "reduced", "standard", "full"] },
+      "HeroImages": { "kind": "component", "in": "nav", "params": [
+        "pageCount: number",
+        "page?: number = 0",
+        "onPageChange?: (page: number) => void",
+        "children: Snippet<[page: number]>"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
       "HoldFeedback": { "kind": "class", "in": "interaction", "params": [
         "intent?: FeedbackIntent = 'hold'",
         "feedback?: Feedback"
@@ -878,6 +938,16 @@
         "trackColour?: Colour",
         "height?: Length = 6"
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
+      "ListDetailPaneScaffold": { "kind": "component", "in": "adaptive", "params": [
+        "focus: PaneFocus",
+        "onBack: () => void",
+        "list: Snippet",
+        "detail: Snippet",
+        "twoPane?: boolean",
+        "listWeight?: number = 0.38",
+        "resizable?: boolean = false",
+        "showDivider?: boolean = true"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'list'>"] },
       "ListItem": { "kind": "component", "in": "components/list", "params": [
         "label: Slot",
         "supporting?: Slot",
@@ -1033,6 +1103,21 @@
         "dismissLabel?: string",
         "recedes?: boolean = true"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children' | 'draggable'>"] },
+      "ModalNavRail": { "kind": "component", "in": "nav", "params": [
+        "children: Snippet",
+        "visible?: boolean = false",
+        "onDismissRequest?: () => void",
+        "side?: SheetSide = 'start'",
+        "width?: number = defaults.navRailExpandedWidth",
+        "colours?: Partial<NavColours>",
+        "revealSelected?: boolean = true",
+        "dismissOnItemClick?: boolean = true",
+        "markerDrag?: NavMarkerDrag = 'selectOnRelease'",
+        "dismissLabel?: string = theme.strings.closeNavigation",
+        "paneTitle?: string = theme.strings.navigation",
+        "header?: Snippet",
+        "footer?: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
       "ModalSideSheet": { "kind": "component", "in": "sheet", "params": [
         "children: Snippet",
         "side?: SheetSide = 'end'",
@@ -1051,6 +1136,7 @@
         "dismissLabel?: string = theme.strings.close",
         "recedes?: boolean = true"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "MotionAxis": { "kind": "enum", "in": "motion", "entries": ["x", "y", "z"] },
       "MultiSelect": { "kind": "component", "in": "components/text", "params": [
         "options: readonly T[]",
         "disabled?: boolean = false",
@@ -1081,6 +1167,165 @@
         "valueContent?: Snippet<[ReadonlySet<T>]>"
       ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'value' | 'type' | 'disabled' | 'name'>"] },
       "NameWidth": { "kind": "enum", "in": "locale", "entries": ["wide", "abbreviated", "narrow"] },
+      "NavBar": { "kind": "component", "in": "nav", "params": [
+        "children: Snippet",
+        "barStyle?: NavBarStyle = 'floating'",
+        "showLabels?: boolean = false",
+        "colours?: Partial<NavColours>",
+        "arrangement?: NavBarArrangement",
+        "shape?: Shape",
+        "itemWidth?: NavBarItemWidth = 'equal'",
+        "marker?: NavBarMarker = 'destination'",
+        "markerDrag?: NavMarkerDrag = 'selectOnRelease'",
+        "fadeUnder?: boolean = true",
+        "action?: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "NavBarArrangement": { "kind": "type", "in": "nav", "properties": [
+        "NavBarArrangement: 'start' | 'centre' | 'end' | 'spaceBetween' | 'spaceAround' | 'spaceEvenly' | { gap: Length; align?: 'start' | 'centre' | 'end' }"
+      ] },
+      "NavBarItemWidth": { "kind": "enum", "in": "nav", "entries": ["natural", "equal"] },
+      "NavBarMarker": { "kind": "type", "in": "nav", "properties": [
+        "NavBarMarker: | 'destination' | 'glyph' | { around: 'destination'; shape?: Shape; inset?: number } | { around: 'glyph'; width?: number; height?: number; shape?: Shape }"
+      ] },
+      "NavBarStyle": { "kind": "enum", "in": "nav", "entries": ["floating", "docked"] },
+      "NavColours": { "kind": "interface", "in": "nav", "properties": [
+        "container: Colour",
+        "content: Colour",
+        "indicator: Colour",
+        "selectedContent: Colour",
+        "contentDisabled: Colour"
+      ] },
+      "NavDivider": { "kind": "component", "in": "nav", "params": [], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "NavExpandPlacement": { "kind": "enum", "in": "nav", "entries": ["aboveKeyboard", "top"] },
+      "NavExpandingSlot": { "kind": "component", "in": "nav", "params": [
+        "children: Snippet",
+        "expandedContent: Snippet",
+        "expanded?: boolean = false",
+        "onExpandedChange?: (expanded: boolean) => void",
+        "disabled?: boolean",
+        "placement?: NavExpandPlacement = 'aboveKeyboard'",
+        "containerColour?: Colour",
+        "contentColour?: Colour",
+        "shadow?: Shadow",
+        "dismissLabel?: string"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'type' | 'value' | 'name'>"] },
+      "NavExpansion": { "kind": "interface", "in": "nav", "properties": [
+        "expanded: boolean",
+        "progress: number",
+        "onSurface: boolean"
+      ] },
+      "NavGroup": { "kind": "component", "in": "nav", "params": [
+        "label: string",
+        "children: Snippet",
+        "expanded?: boolean = false",
+        "onExpandedChange?: (expanded: boolean) => void",
+        "key?: string",
+        "icon?: IconSource",
+        "disabled?: boolean = false",
+        "badge?: Snippet"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'type' | 'value' | 'name'>"] },
+      "NavItem": { "kind": "component", "in": "nav", "params": [
+        "label: string",
+        "href?: string",
+        "onclick?: MouseEventHandler<HTMLElement>",
+        "selected?: boolean",
+        "match?: CurrentMatch = 'section'",
+        "key?: string",
+        "icon?: IconSource",
+        "selectedIcon?: IconSource",
+        "disabled?: boolean = false",
+        "badge?: Snippet",
+        "trailing?: Snippet"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'onclick' | 'type' | 'value' | 'name'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "NavMarkerDrag": { "kind": "enum", "in": "nav", "entries": ["off", "selectOnRelease", "selectWhileDragging"] },
+      "NavMore": { "kind": "component", "in": "nav", "params": [
+        "children: Snippet",
+        "badge?: Snippet"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'type' | 'value' | 'name'>"] },
+      "NavRail": { "kind": "component", "in": "nav", "params": [
+        "children: Snippet",
+        "expanded?: boolean = false",
+        "onExpandedChange?: (expanded: boolean) => void",
+        "revealSelected?: boolean = true",
+        "itemAlignment?: 'top' | 'centre' | 'bottom' = 'top'",
+        "markerDrag?: NavMarkerDrag = 'selectOnRelease'",
+        "collapsedWidth?: number = defaults.navRailCollapsedWidth",
+        "expandedWidth?: number = defaults.navRailExpandedWidth",
+        "colours?: Partial<NavColours>",
+        "expandLabel?: string = theme.strings.expandNavigation",
+        "collapseLabel?: string = theme.strings.collapseNavigation",
+        "header?: Snippet",
+        "footer?: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "NavSearch": { "kind": "component", "in": "nav", "params": [
+        "state: State",
+        "disabled?: boolean = false",
+        "editInPlace?: boolean",
+        "placement?: NavExpandPlacement = 'aboveKeyboard'",
+        "placeholder?: string = theme.strings.search",
+        "searchIcon?: IconSource | null = theme.icons.search",
+        "containerColour?: Colour",
+        "contentColour?: Colour = 'content'",
+        "onQuery?: (query: string) => void",
+        "onSearch?: (query: string) => void",
+        "results?: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children' | 'results'>"] },
+      "NavSearchState": { "kind": "class", "in": "nav", "params": [
+        "text?: string = ''"
+      ], "properties": [
+        "text: unknown",
+        "expanded: boolean"
+      ] },
+      "NavSearchState.collapse": { "kind": "function", "in": "nav", "params": [
+        "clear?: boolean = false"
+      ] },
+      "NavSearchState.expand": { "kind": "function", "in": "nav", "params": [] },
+      "NavSection": { "kind": "component", "in": "nav", "params": [
+        "title: string",
+        "children: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title'>"] },
+      "NavSlot": { "kind": "component", "in": "nav", "params": [
+        "children: Snippet",
+        "weight?: number = 0"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "NavigationSuitePadding": { "kind": "interface", "in": "nav", "properties": [
+        "top: number",
+        "bottom: number",
+        "start: number",
+        "end: number"
+      ] },
+      "NavigationSuiteScaffold": { "kind": "component", "in": "nav", "params": [
+        "destinations: Snippet",
+        "children: Snippet<[padding: NavigationSuitePadding]>",
+        "state?: State",
+        "type?: NavigationSuiteType",
+        "barStyle?: NavBarStyle = 'floating'",
+        "barShape?: Shape",
+        "barItemWidth?: NavBarItemWidth = 'equal'",
+        "barMarker?: NavBarMarker = 'destination'",
+        "markerDrag?: NavMarkerDrag = 'selectOnRelease'",
+        "showLabels?: boolean = false",
+        "railExpandable?: boolean = false",
+        "railExpandedWidth?: number = defaults.navRailExpandedWidth",
+        "barFadeUnder?: boolean = true",
+        "containerColour?: Colour = 'background'",
+        "colours?: Partial<NavColours>",
+        "searchIndex?: number",
+        "header?: Snippet",
+        "search?: Snippet",
+        "action?: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "NavigationSuiteState": { "kind": "class", "in": "nav", "params": [
+        "railExpanded?: boolean = false"
+      ], "properties": [
+        "modalVisible: boolean",
+        "railExpanded: boolean"
+      ] },
+      "NavigationSuiteState.collapseRail": { "kind": "function", "in": "nav", "params": [] },
+      "NavigationSuiteState.expandRail": { "kind": "function", "in": "nav", "params": [] },
+      "NavigationSuiteState.hideModal": { "kind": "function", "in": "nav", "params": [] },
+      "NavigationSuiteState.showModal": { "kind": "function", "in": "nav", "params": [] },
+      "NavigationSuiteType": { "kind": "enum", "in": "nav", "entries": ["bar", "rail", "expandedRail", "modalRail"] },
       "NumberField": { "kind": "component", "in": "components/text", "params": [
         "value?: string = ''",
         "onValueChange?: (value: string) => void",
@@ -1180,6 +1425,9 @@
         "repeatable?: boolean"
       ] },
       "OverlaySide": { "kind": "enum", "in": "overlay", "entries": ["top", "bottom", "start", "end"] },
+      "PageBack": { "kind": "interface", "in": "motion", "properties": [
+        "current: (() => void) | undefined"
+      ] },
       "PageIndicator": { "kind": "component", "in": "components/display", "params": [
         "state: PageIndicatorState",
         "disabled?: boolean = false",
@@ -1200,6 +1448,43 @@
         "pagePosition?: number"
       ] },
       "PageIndicatorStyle": { "kind": "enum", "in": "components/display", "entries": ["dots", "worm", "pill"] },
+      "PageMotion": { "kind": "interface", "in": "motion", "properties": [
+        "style: BackStyle",
+        "push: () => …",
+        "pop: () => …"
+      ] },
+      "PageTransition": { "kind": "component", "in": "motion", "params": [
+        "target: T",
+        "contentKey?: (target: T) => unknown = (it) => it",
+        "children: Snippet<[T]>"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "PageTransitionStatus": { "kind": "interface", "in": "motion", "properties": [
+        "active: boolean"
+      ] },
+      "PageUrl": { "kind": "interface", "in": "nav", "properties": [
+        "href: string",
+        "origin: string",
+        "pathname: string",
+        "searchParams: { getAll(name: string): string[] }"
+      ] },
+      "Pagination": { "kind": "component", "in": "nav", "params": [
+        "value?: number = 0",
+        "pageCount: number",
+        "onValueChange?: (page: number) => void",
+        "href?: (page: number) => string",
+        "disabled?: boolean = false",
+        "window?: number = 1",
+        "previousIcon?: IconSource",
+        "nextIcon?: IconSource",
+        "previousLabel?: string",
+        "nextLabel?: string",
+        "allowJump?: boolean = false",
+        "jumpLabel?: string",
+        "jumpConfirmLabel?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "PaginationSlot": { "kind": "type", "in": "nav", "properties": [
+        "PaginationSlot: { type: 'page'; index: number } | { type: 'gap' }"
+      ] },
       "Palette": { "kind": "object", "in": "theme/generated", "properties": [
         "White = '#ffffff'",
         "Black = '#000000'",
@@ -1314,6 +1599,7 @@
         "RedHcOnLight = '#1f0409'",
         "RedHcPale = '#ffd9d9'"
       ] },
+      "PaneFocus": { "kind": "enum", "in": "adaptive", "entries": ["list", "detail"] },
       "PasswordField": { "kind": "component", "in": "components/text", "params": [
         "value?: string = ''",
         "onValueChange?: (value: string) => void",
@@ -1465,6 +1751,7 @@
         "enabled?: boolean = true"
       ] },
       "RelativeUnit": { "kind": "enum", "in": "locale", "entries": ["second", "minute", "hour", "day", "week", "month", "year"] },
+      "RevealVariant": { "kind": "enum", "in": "motion", "entries": ["fadeUp", "fadeScale", "fadeStart", "fadeEnd"] },
       "RubberBand": { "kind": "class", "in": "interaction", "params": [], "properties": [
         "offset: number",
         "stretched: boolean"
@@ -1483,6 +1770,22 @@
       ] },
       "RubberBand.release": { "kind": "function", "in": "interaction", "params": [
         "spec: Spring | Tween"
+      ] },
+      "Scaffold": { "kind": "component", "in": "adaptive", "params": [
+        "topBar?: Snippet",
+        "bottomBar?: Snippet",
+        "floatingActionButton?: Snippet",
+        "fabPosition?: FabPosition = 'end'",
+        "containerColour?: Colour = 'background'",
+        "contentColour?: Colour = 'content'",
+        "clearFocusOnTap?: boolean = true",
+        "children: Snippet<[padding: ScaffoldPadding]>"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "ScaffoldPadding": { "kind": "interface", "in": "adaptive", "properties": [
+        "top: number",
+        "bottom: number",
+        "start: number",
+        "end: number"
       ] },
       "ScaleColours": { "kind": "type", "in": "components/display", "properties": [
         "ScaleColours: Colour | readonly Colour[] | { bands: readonly ColourBand[]; smoothing?: number }"
@@ -1645,6 +1948,9 @@
       ] },
       "Shape": { "kind": "type", "in": "theme", "properties": [
         "Shape: ShapeName | number | (string & {})"
+      ] },
+      "SharedBoundsOptions": { "kind": "interface", "in": "motion", "properties": [
+        "clip?: Shape"
       ] },
       "SheetDetent": { "kind": "class", "in": "sheet", "params": [
         "id: string",
@@ -2049,6 +2355,16 @@
         "disabled?: boolean = false",
         "children: Snippet"
       ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'type' | 'value' | 'name'>"] },
+      "SupportingPaneScaffold": { "kind": "component", "in": "adaptive", "params": [
+        "main: Snippet",
+        "supporting: Snippet",
+        "supportingVisible?: boolean = true",
+        "onDismissSupporting?: () => void = () => {}",
+        "twoPane?: boolean",
+        "supportingWeight?: number = 0.32",
+        "resizable?: boolean = false",
+        "showDivider?: boolean = true"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
       "Surface": { "kind": "component", "in": "foundation", "params": [
         "children?: Snippet",
         "as?: keyof SvelteHTMLElements & string = 'div'",
@@ -2069,6 +2385,33 @@
       ], "extends": ["Omit<HTMLInputAttributes, 'checked' | 'type' | 'children' | 'disabled'>"] },
       "SystemIcons": { "kind": "type", "in": "icons", "properties": [
         "SystemIcons: { [Name in keyof typeof glyphs]: IconSource }"
+      ] },
+      "Tab": { "kind": "component", "in": "nav", "params": [
+        "children: Snippet",
+        "key?: string = href ?? uid",
+        "selected?: boolean",
+        "href?: string",
+        "match?: CurrentMatch = 'page'",
+        "onclick?: MouseEventHandler<HTMLElement>",
+        "disabled?: boolean = false",
+        "badge?: number"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'onclick' | 'type' | 'value' | 'name' | 'role'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "TabBar": { "kind": "component", "in": "nav", "params": [
+        "children: Snippet",
+        "links?: boolean = false",
+        "scrollable?: boolean = false",
+        "scroller?: HTMLElement",
+        "containerColour?: Colour = 'transparent'",
+        "indicatorColour?: Colour = 'accent.container'",
+        "showDivider?: boolean = false",
+        "markerDrag?: NavMarkerDrag = 'selectOnRelease'",
+        "actions?: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children' | 'role'>"] },
+      "TabSwipeOptions": { "kind": "interface", "in": "nav", "properties": [
+        "selectedIndex: number",
+        "count: number",
+        "onSelectedIndexChange: (index: number) => void",
+        "disabled?: boolean"
       ] },
       "Tag": { "kind": "component", "in": "components/display", "params": [
         "children: Snippet",
@@ -2277,6 +2620,36 @@
         "enabled?: boolean"
       ] },
       "TooltipStyle": { "kind": "enum", "in": "overlay", "entries": ["plain", "card"] },
+      "TopBar": { "kind": "component", "in": "nav", "params": [
+        "label: Slot",
+        "supporting?: Slot",
+        "barStyle?: TopBarStyle = 'small'",
+        "headingLevel?: 1 | 2 | 3 | 4 | 5 | 6 = usualLevel",
+        "onBack?: () => void",
+        "backHref?: string",
+        "backLabel?: string = theme.strings.back",
+        "backIcon?: IconSource",
+        "navigation?: Snippet",
+        "actions?: Snippet",
+        "image?: Snippet",
+        "containerColour?: Colour",
+        "contentColour?: Colour",
+        "showDivider?: boolean = false",
+        "fadeUnder?: boolean = false",
+        "expandedHeight?: Length",
+        "collapseProgress?: number = 0",
+        "collapseState?: TopBarCollapseState"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "TopBarCollapseState": { "kind": "class", "in": "nav", "params": [], "properties": [
+        "progress: number",
+        "openHeight: number"
+      ] },
+      "TopBarStyle": { "kind": "enum", "in": "nav", "entries": ["small", "centred", "large", "hero"] },
+      "Transitions": { "kind": "interface", "in": "motion", "properties": [
+        "fadeThrough: () => …",
+        "sharedAxis: () => …",
+        "containerTransform: () => …"
+      ] },
       "TriStateCheckbox": { "kind": "component", "in": "components/selection", "params": [
         "state: ToggleableState",
         "disabled?: boolean = false"
@@ -2304,11 +2677,48 @@
         "shadow?: Shadow = 'medium'",
         "contentPadding?: Length = 'var(--k-toolbar-padding)'"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "WindowAdaptiveInfo": { "kind": "interface", "in": "adaptive", "properties": [
+        "size: WindowSizeClass",
+        "hasRoomBeside: boolean",
+        "hasRoomForTwoPanes: boolean",
+        "isPrecise: boolean"
+      ] },
+      "WindowHeightClass": { "kind": "enum", "in": "adaptive", "entries": ["compact", "medium", "expanded"] },
+      "WindowSize": { "kind": "interface", "in": "adaptive", "properties": [
+        "current: WindowSizeClass",
+        "known: boolean",
+        "isRegion: boolean"
+      ] },
+      "WindowSizeClass": { "kind": "class", "in": "adaptive", "params": [
+        "width: WindowWidthClass",
+        "height: WindowHeightClass",
+        "widthPx: number",
+        "heightPx: number"
+      ], "properties": [
+        "width: WindowWidthClass",
+        "height: WindowHeightClass",
+        "widthPx: number",
+        "heightPx: number",
+        "isLandscape: boolean"
+      ] },
+      "WindowSizeClass.of": { "kind": "function", "in": "adaptive", "params": [
+        "width: number",
+        "height: number"
+      ] },
+      "WindowSizeClassProvider": { "kind": "component", "in": "adaptive", "params": [
+        "children: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "WindowWidthClass": { "kind": "enum", "in": "adaptive", "entries": ["compact", "medium", "expanded", "large"] },
       "anchorBounds": { "kind": "function", "in": "overlay", "params": [
         "onBounds: (bounds: Rect | undefined) => void"
       ] },
       "atVisibleFoot": { "kind": "function", "in": "sheet", "params": [
         "state: SheetState"
+      ] },
+      "atmosphere": { "kind": "function", "in": "motion", "params": [
+        "intensity?: number = 1",
+        "primary?: Colour = 'accent.solid'",
+        "secondary?: Colour = 'brand'"
       ] },
       "bidiIsolated": { "kind": "function", "in": "locale", "params": [
         "text: string"
@@ -2323,6 +2733,10 @@
         "enabled?: boolean = true"
       ] },
       "closeEnclosingSheet": { "kind": "function", "in": "sheet", "params": [] },
+      "collapseProgress": { "kind": "function", "in": "nav", "params": [
+        "scrolled: number",
+        "distance?: number = 56"
+      ] },
       "colourFromHex": { "kind": "function", "in": "foundation", "params": [
         "text: string"
       ] },
@@ -2350,6 +2764,12 @@
         "state: DropTargetState",
         "disabled?: boolean"
       ] },
+      "edgeVignette": { "kind": "function", "in": "motion", "params": [
+        "topFade: number | string",
+        "bottomFade: number | string",
+        "height?: Length = 80",
+        "colour?: Colour = 'background'"
+      ] },
       "englishFormats": { "kind": "function", "in": "locale", "params": [
         "conventions?: Conventions = {}"
       ] },
@@ -2367,6 +2787,12 @@
         "items: readonly T[]",
         "runOf: (item: T) => unknown"
       ] },
+      "hasRoomBeside": { "kind": "function", "in": "adaptive", "params": [
+        "width: WindowWidthClass"
+      ] },
+      "hasRoomForTwoPanes": { "kind": "function", "in": "adaptive", "params": [
+        "width: WindowWidthClass"
+      ] },
       "highContrastDarkColours": { "kind": "value", "in": "theme/generated" },
       "highContrastLightColours": { "kind": "value", "in": "theme/generated" },
       "hslToColour": { "kind": "function", "in": "foundation", "params": [
@@ -2376,6 +2802,11 @@
       "hsvToColour": { "kind": "function", "in": "foundation", "params": [
         "hsv: Hsv",
         "alpha?: number = 1"
+      ] },
+      "isCurrentPage": { "kind": "function", "in": "nav", "params": [
+        "href: string",
+        "current: PageUrl",
+        "match?: CurrentMatch = 'section'"
       ] },
       "lightColours": { "kind": "value", "in": "theme/generated" },
       "localeFormats": { "kind": "function", "in": "locale", "params": [
@@ -2394,9 +2825,21 @@
         "background: string",
         "threshold?: number = ContrastThreshold.BodyText"
       ] },
+      "navigationSuitePadding": { "kind": "function", "in": "nav", "params": [] },
+      "navigationSuiteTypeFor": { "kind": "function", "in": "nav", "params": [
+        "width: WindowWidthClass"
+      ] },
       "onPressOutside": { "kind": "function", "in": "input", "params": [
         "onPress: () => void",
         "enabled?: boolean = true"
+      ] },
+      "paginationSlots": { "kind": "function", "in": "nav", "params": [
+        "page: number",
+        "pageCount: number",
+        "window?: number = 1"
+      ] },
+      "parallax": { "kind": "function", "in": "motion", "params": [
+        "strength?: number = 0.05"
       ] },
       "phoneMask": { "kind": "function", "in": "components/text", "params": [
         "format: PhoneFormat"
@@ -2409,11 +2852,24 @@
         "showsPress?: boolean = true",
         "minimumTouchTarget?: boolean = true"
       ] },
+      "provideBackStyle": { "kind": "function", "in": "motion", "params": [
+        "style: () => BackStyle"
+      ] },
+      "provideCurrentPage": { "kind": "function", "in": "nav", "params": [
+        "url: () => PageUrl",
+        "pending?: () => PageUrl | undefined = () => undefined"
+      ] },
       "provideDifferentiateWithoutColour": { "kind": "function", "in": "a11y", "params": [
         "asked: () => boolean"
       ] },
       "provideFileChooser": { "kind": "function", "in": "files", "params": [
         "chooser: () => FileChooser"
+      ] },
+      "provideNavExpansion": { "kind": "function", "in": "nav", "params": [
+        "expansion: NavExpansion"
+      ] },
+      "providePageBack": { "kind": "function", "in": "motion", "params": [
+        "back: () => (() => void) | undefined"
       ] },
       "pseudoLocalise": { "kind": "function", "in": "locale", "params": [
         "text: string",
@@ -2430,9 +2886,22 @@
       "redacted": { "kind": "function", "in": "foundation", "params": [
         "enabled?: boolean"
       ] },
+      "revealOnScroll": { "kind": "function", "in": "motion", "params": [
+        "variant?: RevealVariant = 'fadeUp'",
+        "threshold?: number = 0.1",
+        "delay?: number = 0",
+        "distance?: number = 24"
+      ] },
       "selectionIndicatorItem": { "kind": "function", "in": "foundation", "params": [
         "key: string | number",
         "selected: boolean"
+      ] },
+      "sharedBounds": { "kind": "function", "in": "motion", "params": [
+        "key: string",
+        "clip?: Shape"
+      ] },
+      "sharedElement": { "kind": "function", "in": "motion", "params": [
+        "key: string"
       ] },
       "sheetPeekAnchor": { "kind": "function", "in": "sheet", "params": [
         "state: SheetState"
@@ -2446,6 +2915,12 @@
         "corner?: number = 0",
         "roundPills?: boolean = false",
         "lineCap?: Shapes['lineCap'] = 'butt'"
+      ] },
+      "tabSwipe": { "kind": "function", "in": "nav", "params": [
+        "selectedIndex: number",
+        "count: number",
+        "onSelectedIndexChange: (index: number) => void",
+        "disabled?: boolean"
       ] },
       "timeMask": { "kind": "function", "in": "components/text", "params": [] },
       "toHex": { "kind": "function", "in": "foundation", "params": [
@@ -2469,12 +2944,30 @@
         "alignment?: OverlayAlignment = 'centre'",
         "enabled?: boolean = true"
       ] },
+      "topBarCollapse": { "kind": "function", "in": "nav", "params": [
+        "state: TopBarCollapseState"
+      ] },
       "useFeedback": { "kind": "function", "in": "interaction", "params": [] },
+      "useNavExpansion": { "kind": "function", "in": "nav", "params": [] },
       "useOverlayHost": { "kind": "function", "in": "overlay", "params": [] },
       "useOverlayQueue": { "kind": "function", "in": "overlay", "params": [
         "sessionCount?: number = 0"
       ] },
-      "useTheme": { "kind": "function", "in": "theme", "params": [] }
+      "usePageBack": { "kind": "function", "in": "motion", "params": [] },
+      "usePageMotion": { "kind": "function", "in": "motion", "params": [
+        "style?: BackStyle"
+      ] },
+      "usePageTransition": { "kind": "function", "in": "motion", "params": [] },
+      "useTheme": { "kind": "function", "in": "theme", "params": [] },
+      "useTransitions": { "kind": "function", "in": "motion", "params": [] },
+      "useWindowAdaptiveInfo": { "kind": "function", "in": "adaptive", "params": [] },
+      "useWindowSizeClass": { "kind": "function", "in": "adaptive", "params": [] },
+      "windowHeightClassFor": { "kind": "function", "in": "adaptive", "params": [
+        "height: number"
+      ] },
+      "windowWidthClassFor": { "kind": "function", "in": "adaptive", "params": [
+        "width: number"
+      ] }
     },
     "haptics": {
       "HapticCapability": { "kind": "interface", "in": "", "properties": [
@@ -2554,6 +3047,71 @@
       "scaled": { "kind": "function", "in": "", "params": [
         "effect: Effect",
         "factor: number"
+      ] }
+    },
+    "ui-kit": {
+      "Appearance": { "kind": "class", "in": "", "params": [
+        "choices?: AppearanceChoices = {}"
+      ], "properties": [
+        "choices: AppearanceChoices"
+      ] },
+      "Appearance.choose": { "kind": "function", "in": "", "params": [
+        "choices: AppearanceChoices"
+      ] },
+      "AppearanceChoices": { "kind": "interface", "in": "", "properties": [
+        "darkTheme?: boolean",
+        "contrast?: ContrastLevel",
+        "reduceMotion?: boolean"
+      ] },
+      "FormProblems": { "kind": "interface", "in": "", "properties": [
+        "errors?: Record<string, string | string[] | undefined>",
+        "message?: string",
+        "values?: Record<string, string | undefined>",
+        "form?: string"
+      ] },
+      "FormSubmission": { "kind": "class", "in": "", "params": [
+        "name?: string",
+        "reset?: boolean",
+        "onResult?: (result: ActionResult) => void"
+      ], "properties": [
+        "submitting: boolean",
+        "message: string | undefined",
+        "enhance: Attachment<HTMLFormElement>"
+      ] },
+      "FormSubmission.error": { "kind": "function", "in": "", "params": [
+        "field: string"
+      ] },
+      "FormSubmission.value": { "kind": "function", "in": "", "params": [
+        "field: string"
+      ] },
+      "FormSubmissionOptions": { "kind": "interface", "in": "", "properties": [
+        "name?: string",
+        "reset?: boolean",
+        "onResult?: (result: ActionResult) => void"
+      ] },
+      "KontourKit": { "kind": "component", "in": "", "params": [
+        "children: Snippet",
+        "pageMotion?: 'none' | ((navigation: OnNavigate, usual: PageMotionKind) => PageMotionKind)",
+        "backStyle?: 'predictive' | 'swipe' = 'predictive'",
+        "pageAbove?: (url: URL) => string | undefined"
+      ] },
+      "OverlayHistory": { "kind": "class", "in": "", "params": [
+        "name: string"
+      ], "properties": [
+        "name: string",
+        "visible: boolean"
+      ] },
+      "OverlayHistory.hide": { "kind": "function", "in": "", "params": [] },
+      "OverlayHistory.show": { "kind": "function", "in": "", "params": [] },
+      "PageMotionKind": { "kind": "enum", "in": "", "entries": ["push", "pop", "fade", "none"] },
+      "handleAppearance": { "kind": "function", "in": "", "params": [
+        "undefined: unknown"
+      ] },
+      "provideListPage": { "kind": "function", "in": "", "params": [
+        "list: string | (() => string)"
+      ] },
+      "readAppearance": { "kind": "function", "in": "", "params": [
+        "cookies: { get: (name: string) => string | undefined }"
       ] }
     }
   }

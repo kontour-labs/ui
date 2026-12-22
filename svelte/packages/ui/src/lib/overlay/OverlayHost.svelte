@@ -164,7 +164,7 @@ Where dialogs, sheets, menus and toasts are drawn. Once, at the root of the app:
 			</div>
 		</div>
 	</div>
-	<div bind:this={inner.stack} class="stack">
+	<div bind:this={inner.stack} class="stack" data-k-still="overlays">
 		{#each inner.rendered as shown (shown)}
 			<HostedEntry {host} {shown} />
 		{/each}

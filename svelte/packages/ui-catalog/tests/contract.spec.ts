@@ -57,7 +57,8 @@ for (const specimen of specimens) {
 				[subject, ...subject.querySelectorAll('*')]
 					// What scrolls can be scrolled to. A menu does, in a window with no room for it.
 					.filter((it) => !['visible', 'auto', 'scroll'].includes(getComputedStyle(it).overflowY) && it.clientHeight > 1)
-					.filter((it) => it.scrollHeight - it.clientHeight > 1)
+					// Firefox counts the room a font keeps round its letters, which is a little more than a tight line has.
+					.filter((it) => it.scrollHeight - it.clientHeight > 2)
 					.map((it) => it.outerHTML),
 			);
 			// Asked again: what is placed by script is put right on the next frame.
