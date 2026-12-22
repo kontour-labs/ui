@@ -44,6 +44,8 @@ if either was forgotten.
 - **`fixtures/` are run by both libraries' tests**, so a case added there is a
   case for both. `contrast.json` is how contrast is measured, and `locale.json`
   how numbers, dates, times, lists, plurals and text are written: a case in it
-  has to be one that every release of CLDR answers alike.
+  has to be one that every release of CLDR answers alike. `anchoring.json`
+  is where a menu, a popover or a tooltip goes beside its anchor, as the Compose
+  library places it.
 
 [`parity.md`](../docs/building/parity.md) has the rule this folder is for.

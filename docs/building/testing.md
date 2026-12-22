@@ -1796,6 +1796,6 @@ one. An arm64 container and an amd64 one draw the same picture.
 | `export-strings.py --check` | Does every string have its English there? |
 | `:ui:checkParityManifest`, `api-manifest.mjs` | Is each library's list of its own API up to date? |
 | `check-parity.py` | Is every component, parameter, default and variant in both, or exempted with a reason? |
-| `design/fixtures/` | Given the same colours, do both work out the same contrast? Each library's own unit tests read it |
+| `design/fixtures/` | Given the same colours, do both work out the same contrast? Given the same anchor, does a menu open in the same place? Each library's own unit tests read it |
 
 [`parity.md`](parity.md) says what to do when one of them fails.

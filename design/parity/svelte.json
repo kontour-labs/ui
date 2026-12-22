@@ -864,6 +864,8 @@
       "OutputTransformation": { "kind": "interface", "in": "components/text", "properties": [
         "separators: () => …"
       ] },
+      "OverlayAlignment": { "kind": "enum", "in": "overlay", "entries": ["start", "centre", "end"] },
+      "OverlaySide": { "kind": "enum", "in": "overlay", "entries": ["top", "bottom", "start", "end"] },
       "PageIndicator": { "kind": "component", "in": "components/display", "params": [
         "state: PageIndicatorState",
         "disabled?: boolean = false",

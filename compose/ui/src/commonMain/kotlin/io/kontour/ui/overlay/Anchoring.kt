@@ -961,7 +961,7 @@ internal fun AnchoredOverlayLayout(
  * instead of meeting at it. The tip does not move and the arrow is drawn over the
  * panel in the same colour, so nothing about the silhouette changes.
  */
-private fun arrowPath(
+internal fun arrowPath(
     placement: AnchoredPlacement,
     contentSize: IntSize,
     anchor: Rect,
@@ -1045,7 +1045,7 @@ private fun arrowPath(
  * corner, where the side runs away from them faster than they go in, cannot
  * leave a sliver along the corner's curve.
  */
-private fun arrowMeetingPanel(
+internal fun arrowMeetingPanel(
     placement: AnchoredPlacement,
     contentSize: IntSize,
     anchor: Rect,
@@ -1088,7 +1088,7 @@ private fun arrowMeetingPanel(
  * the edge of the plot — sat where the side had already curved away, and
  * floated off it.
  */
-private fun arrowInset(shape: Shape?, contentSize: IntSize, width: Float, density: Density): Float {
+internal fun arrowInset(shape: Shape?, contentSize: IntSize, width: Float, density: Density): Float {
     val corners = shape as? CornerBasedShape ?: return width
     val size = Size(contentSize.width.toFloat(), contentSize.height.toFloat())
     val radius = maxOf(
