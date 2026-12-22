@@ -116,6 +116,10 @@ node scripts/beside-compose.mjs switch 'chip*'
   `en-AU` and changes to the page's once it is running.
 - **`text-box` is `var(--k-text-box, trim-both text)`**, or the marks of a tall
   script are left with no room.
+- **A grid folded to `0fr` needs `overflow: hidden` on what is in it.** With
+  `clip`, Safari still gives the grid its content's whole width.
+- **What joins controls into one sets `--k-target-room: 0`**, as ButtonGroup and
+  Toolbar do, or on a phone each control's room for a finger opens the seams.
 - **SvelteKit 3 has no `$lib`.** The catalog imports from `#lib/…`, with the file's
   extension, and its settings are in `vite.config.ts`.
 - **TypeScript 7 checks `.svelte` files only through `contentMappers`** in the
