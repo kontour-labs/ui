@@ -70,6 +70,11 @@ node scripts/beside-compose.mjs switch 'chip*'
 - Class names come from `:where()` in shared stylesheets, so a component's own
   rule always wins over them.
 - What a press looks like is `interaction/press.css`, and works before JavaScript.
+- **A tone's colours** are `--k-tone-solid`, `-container`, `-ink` and the rest, on
+  any element with `data-k-tone`. They come with `theme/tone.ts`.
+- **CSS moves whatever only goes from one state to another.** For what a finger
+  lets go of, or what is sent elsewhere on the way, there is `SpringValue` in
+  `theme/spring-value.ts`, with `useMotion()` for the theme's springs.
 
 ## Traps
 
@@ -82,6 +87,13 @@ node scripts/beside-compose.mjs switch 'chip*'
   during a press and the click was lost.
 - **Giving an input its `value` wipes what was typed before hydration.**
   `TextField` reads it first.
+- **Svelte writes an element's whole `class` or `style` when any of it changes**,
+  and an attachment's additions go with it. An attachment sets a `data-` attribute,
+  and an element that script moves has `style:` directives, one property each.
+- **An attachment does nothing on the server.** What has to be in the first HTML is
+  attributes to spread, as `selectionIndicatorItem` is.
+- **Only the end of a press fires `click`, with the item still shrunk.** Measure
+  what was pressed by its middle and its computed size, not `getBoundingClientRect`.
 - **SvelteKit 3 has no `$lib`.** The catalog imports from `#lib/…`, with the file's
   extension, and its settings are in `vite.config.ts`.
 - **TypeScript 7 checks `.svelte` files only through `contentMappers`** in the

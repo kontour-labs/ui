@@ -46,7 +46,6 @@
         "DateTimeConventions",
         "DetentTicker",
         "DialColours",
-        "differentiateWithoutColour",
         "DropZone",
         "EmailField",
         "EmptyState",
@@ -81,7 +80,6 @@
         "HapticsLevel",
         "HapticsTrace",
         "HoldFeedback",
-        "HorizontalDivider",
         "HourCycle",
         "Hsl",
         "Hsv",
@@ -90,8 +88,6 @@
         "ImeChain",
         "ImeChainStep",
         "ImpactStyle",
-        "IndicatorEdge",
-        "IndicatorSizing",
         "InputChip",
         "InputTransformation.Companion.decimal",
         "InputTransformation.Companion.digitsOnly",
@@ -124,9 +120,7 @@
         "Modifier.fillPattern",
         "Modifier.marquee",
         "Modifier.onPressOutside",
-        "Modifier.pressable",
         "Modifier.redacted",
-        "Modifier.selectionIndicatorItem",
         "Modifier.shimmer",
         "NameWidth",
         "NotificationType",
@@ -162,7 +156,6 @@
         "richText",
         "RichTextScope",
         "RichTextStyles",
-        "RubberBand",
         "Rumble",
         "ScaleColours",
         "ScriptTypography",
@@ -175,8 +168,6 @@
         "SecretField",
         "SegmentedControl",
         "SelectableText",
-        "SelectionIndicatorBox",
-        "SelectionIndicatorState",
         "SelectionRow",
         "Skeleton",
         "SkeletonListItem",
@@ -194,7 +185,6 @@
         "StepProgress",
         "SustainedFeedback",
         "Switch",
-        "SystemIcons.tone",
         "Tag",
         "TagFlow",
         "TagGroup",
@@ -212,13 +202,11 @@
         "timeMask",
         "TimePart",
         "ToggleFeedback",
-        "Tone",
         "Toolbar",
         "ToolbarDivider",
         "TracingHaptics",
         "TriStateCheckbox",
         "VerticalButtonGroup",
-        "VerticalDivider",
         "VerticalToolbar"
       ]
     },
@@ -626,6 +614,15 @@
       "name": "TextOverflow",
       "kind": "idiom",
       "reason": "Compose Foundation has a type of the same name, which its Text takes."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "toneIcon.icons",
+        "provideDifferentiateWithoutColour.asked"
+      ],
+      "kind": "idiom",
+      "reason": "What each is about is given to it. In Compose one is a member of the icons, and the other a composition local."
     }
   ]
 }

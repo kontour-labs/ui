@@ -5,3 +5,7 @@ export { default as Text, type TextOverflow, type TextProps } from './Text.svelt
 export { default as Icon, type IconProps } from './Icon.svelte';
 export { default as Surface, type SurfaceProps } from './Surface.svelte';
 export { groupPosition, type GroupPosition } from './group-position.ts';
+export { default as HorizontalDivider, type HorizontalDividerProps } from './HorizontalDivider.svelte';
+export { default as VerticalDivider, type VerticalDividerProps } from './VerticalDivider.svelte';
+export { default as SelectionIndicatorBox, type SelectionIndicatorBoxProps } from './SelectionIndicatorBox.svelte';
+export { SelectionIndicatorState, selectionIndicatorItem, type IndicatorEdge, type IndicatorSizing } from './selection-indicator.ts';

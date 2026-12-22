@@ -5,6 +5,7 @@
 export * from './theme/index.ts';
 export * from './a11y/index.ts';
 export * from './foundation/index.ts';
+export * from './interaction/index.ts';
 export * from './components/action/index.ts';
 export * from './components/display/index.ts';
 export * from './components/list/index.ts';
