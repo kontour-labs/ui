@@ -13,11 +13,7 @@
       "what": "Navigation",
       "names": [
         "BackStyle",
-        "Breadcrumbs",
         "collapseProgress",
-        "Crumb",
-        "DocumentTabs",
-        "DocumentTabsColours",
         "FabPosition",
         "HeroImages",
         "isPageTransitionActive",
@@ -31,7 +27,6 @@
         "Modifier.revealOnScroll",
         "Modifier.sharedBounds",
         "Modifier.sharedElement",
-        "Modifier.tabSwipe",
         "Modifier.topBarCollapse",
         "MotionAxis",
         "NavBar",
@@ -54,16 +49,11 @@
         "NavSearchState",
         "PageMotion",
         "PageTransition",
-        "Pagination",
-        "PaginationSlot",
-        "paginationSlots",
         "PaneFocus",
         "RevealVariant",
         "Scaffold",
         "ScrollFeel",
         "SupportingPaneScaffold",
-        "TabBar",
-        "TabBarScope",
         "TopBar",
         "TopBarCollapseState",
         "TopBarStyle",
@@ -73,6 +63,7 @@
     "6": {
       "what": "Collections and dates",
       "names": [
+        "DocumentTabs.movesBetweenStrips",
         "ActivityCalendar",
         "ActivityCalendarColours",
         "ActivityLegend",
@@ -778,6 +769,54 @@
       "name": "providePageBack.back",
       "kind": "idiom",
       "reason": "Compose's `enabled` and `fallback` in one function."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "Pagination.href",
+        "Crumb.href"
+      ],
+      "kind": "platform",
+      "reason": "On the web what goes somewhere is a link, which opens in a new tab and works before the JavaScript has loaded. In Compose a press navigates in code."
+    },
+    {
+      "side": "svelte",
+      "name": "TabBar.links",
+      "kind": "platform",
+      "reason": "A row of links is a `<nav>` and not a tablist, and the row is drawn on the server before it can know what is in it."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "Tab.children",
+        "Tab.key",
+        "Tab.selected",
+        "Tab.href",
+        "Tab.match",
+        "Tab.onclick",
+        "Tab.disabled",
+        "Tab.badge"
+      ],
+      "kind": "idiom",
+      "reason": "What `Tab()` takes in Compose's TabBarScope, and `href` with its `match`, which every destination has here."
+    },
+    {
+      "side": "svelte",
+      "name": "DocumentTabs.panelId",
+      "kind": "platform",
+      "reason": "`aria-controls` ties a tab to what it shows, and a tab here is drawn by the strip, so there is no element to put the attribute on. Compose has no such link."
+    },
+    {
+      "side": "svelte",
+      "name": "Breadcrumbs.aria-label",
+      "kind": "platform",
+      "reason": "A `<nav>` is a landmark, and landmarks are told apart by their names. Compose has none."
+    },
+    {
+      "side": "svelte",
+      "name": "TabSwipeOptions",
+      "kind": "idiom",
+      "reason": "What `Modifier.tabSwipe` takes, as one object."
     }
   ]
 }

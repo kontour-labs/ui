@@ -111,6 +111,8 @@
     { "compose": "MenuScope.actionRow", "svelte": "MenuActionRow", "why": "The same." },
     { "compose": "MenuScope.submenu", "svelte": "SubMenu", "why": "The same." },
     { "compose": "MenuActionRowScope.action", "svelte": "MenuAction", "why": "The same, in a MenuActionRow." },
+    { "compose": "TabBarScope.Tab", "svelte": "Tab", "why": "A child component, which can be in an `{#if}` or an `{#each}`." },
+    { "compose": ["PaginationSlot.Page", "PaginationSlot.Gap"], "svelte": "PaginationSlot", "why": "An object whose `type` is `page` or `gap`, where Kotlin has a class for each." },
     { "compose": "*Scope", "svelte": null, "members": true, "why": "A builder's functions become props or child components, and each says which." },
     { "compose": "remember*", "svelte": "*", "why": "A state holder is a class with runes, made with `new`." },
     { "compose": "Modifier.*", "svelte": "*", "why": "A modifier with behaviour is an attachment of the same name, or attributes to spread where the server has to write them." }
@@ -136,6 +138,12 @@
     { "compose": "windowInsets", "svelte": null, "why": "`env(safe-area-inset-*)` in the stylesheet." }
   ],
   "components": {
+    "TabBar": [
+      { "compose": "scrollState", "svelte": "scroller", "why": "The element that scrolls, to bind, which has its own `scrollLeft` and `scrollTo`." }
+    ],
+    "DocumentTabs": [
+      { "compose": "state", "svelte": ["items", "key", "itemLabel", "aria-label", "onDrop"], "why": "What a DropListState is made from, given to the strip itself: the list, a key and a name for each tab, the strip's name, and what a drop calls." }
+    ],
     "OverlayEntry": [
       { "compose": "content", "svelte": "content", "why": "An entry is an object handed to `show`, so there are no tags for it to go between." }
     ],

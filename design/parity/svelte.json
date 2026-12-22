@@ -147,6 +147,11 @@
         "floatingControls?: Snippet",
         "floatingControlsAlignment?: OverlayAlignment = 'end'"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children' | 'draggable'>"] },
+      "Breadcrumbs": { "kind": "component", "in": "nav", "params": [
+        "crumbs: readonly Crumb[]",
+        "separator?: IconSource",
+        "'aria-label'?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
       "BubbleSide": { "kind": "enum", "in": "components/display", "entries": ["incoming", "outgoing"] },
       "Button": { "kind": "component", "in": "components/action", "params": [
         "children: Snippet",
@@ -393,6 +398,11 @@
       "ControlGroup": { "kind": "component", "in": "sheet", "params": [
         "children: Snippet"
       ], "extends": ["HTMLAttributes<HTMLDivElement>"] },
+      "Crumb": { "kind": "interface", "in": "nav", "properties": [
+        "label: string",
+        "href?: string",
+        "onclick?: MouseEventHandler<HTMLElement>"
+      ] },
       "CurrentMatch": { "kind": "enum", "in": "nav", "entries": ["page", "section"] },
       "DateOrder": { "kind": "enum", "in": "locale", "entries": ["dayMonthYear", "monthDayYear", "yearMonthDay"] },
       "DateStyle": { "kind": "enum", "in": "locale", "entries": ["short", "medium", "long", "full"] },
@@ -456,6 +466,37 @@
         "children: Snippet",
         "disabled?: boolean"
       ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>"] },
+      "DocumentTabs": { "kind": "component", "in": "nav", "params": [
+        "items: readonly T[]",
+        "key: (item: T) => string",
+        "itemLabel: (item: T) => string",
+        "'aria-label': string",
+        "value?: T",
+        "onValueChange?: (item: T) => void",
+        "disabled?: boolean = false",
+        "onDrop?: (drop: { payload: T; index: number }) => void",
+        "onClose?: (item: T) => void",
+        "onAdd?: () => void",
+        "closeOnMiddleClick?: boolean = true",
+        "closeLabel?: (tab: string) => string",
+        "addLabel?: string",
+        "closeIcon?: IconSource",
+        "addIcon?: IconSource",
+        "minTabWidth?: number = 72",
+        "maxTabWidth?: number = 240",
+        "colours?: Partial<DocumentTabsColours>",
+        "tabMenu?: Snippet<[item: T]>",
+        "addMenu?: Snippet",
+        "leading?: Snippet<[item: T]>",
+        "panelId?: (item: T) => string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
+      "DocumentTabsColours": { "kind": "interface", "in": "nav", "properties": [
+        "container: Colour",
+        "selectedContainer: Colour",
+        "content: Colour",
+        "selectedContent: Colour",
+        "separator: Colour"
+      ] },
       "DragHandle": { "kind": "component", "in": "sheet", "params": [
         "state?: SheetState = round",
         "expandLabel?: string = theme.strings.expandSheet",
@@ -1211,6 +1252,24 @@
         "pagePosition?: number"
       ] },
       "PageIndicatorStyle": { "kind": "enum", "in": "components/display", "entries": ["dots", "worm", "pill"] },
+      "Pagination": { "kind": "component", "in": "nav", "params": [
+        "value?: number = 0",
+        "pageCount: number",
+        "onValueChange?: (page: number) => void",
+        "href?: (page: number) => string",
+        "disabled?: boolean = false",
+        "window?: number = 1",
+        "previousIcon?: IconSource",
+        "nextIcon?: IconSource",
+        "previousLabel?: string",
+        "nextLabel?: string",
+        "allowJump?: boolean = false",
+        "jumpLabel?: string",
+        "jumpConfirmLabel?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "PaginationSlot": { "kind": "type", "in": "nav", "properties": [
+        "PaginationSlot: { type: 'page'; index: number } | { type: 'gap' }"
+      ] },
       "Palette": { "kind": "object", "in": "theme/generated", "properties": [
         "White = '#ffffff'",
         "Black = '#000000'",
@@ -2081,6 +2140,33 @@
       "SystemIcons": { "kind": "type", "in": "icons", "properties": [
         "SystemIcons: { [Name in keyof typeof glyphs]: IconSource }"
       ] },
+      "Tab": { "kind": "component", "in": "nav", "params": [
+        "children: Snippet",
+        "key?: string = href ?? uid",
+        "selected?: boolean",
+        "href?: string",
+        "match?: CurrentMatch = 'page'",
+        "onclick?: MouseEventHandler<HTMLElement>",
+        "disabled?: boolean = false",
+        "badge?: number"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'onclick' | 'type' | 'value' | 'name' | 'role'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "TabBar": { "kind": "component", "in": "nav", "params": [
+        "children: Snippet",
+        "links?: boolean = false",
+        "scrollable?: boolean = false",
+        "scroller?: HTMLElement",
+        "containerColour?: Colour = 'transparent'",
+        "indicatorColour?: Colour = 'accent.container'",
+        "showDivider?: boolean = false",
+        "markerDrag?: NavMarkerDrag = 'selectOnRelease'",
+        "actions?: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children' | 'role'>"] },
+      "TabSwipeOptions": { "kind": "interface", "in": "nav", "properties": [
+        "selectedIndex: number",
+        "count: number",
+        "onSelectedIndexChange: (index: number) => void",
+        "disabled?: boolean"
+      ] },
       "Tag": { "kind": "component", "in": "components/display", "params": [
         "children: Snippet",
         "onclick?: MouseEventHandler<HTMLElement>",
@@ -2452,6 +2538,11 @@
         "onPress: () => void",
         "enabled?: boolean = true"
       ] },
+      "paginationSlots": { "kind": "function", "in": "nav", "params": [
+        "page: number",
+        "pageCount: number",
+        "window?: number = 1"
+      ] },
       "phoneMask": { "kind": "function", "in": "components/text", "params": [
         "format: PhoneFormat"
       ] },
@@ -2507,6 +2598,12 @@
         "corner?: number = 0",
         "roundPills?: boolean = false",
         "lineCap?: Shapes['lineCap'] = 'butt'"
+      ] },
+      "tabSwipe": { "kind": "function", "in": "nav", "params": [
+        "selectedIndex: number",
+        "count: number",
+        "onSelectedIndexChange: (index: number) => void",
+        "disabled?: boolean"
       ] },
       "timeMask": { "kind": "function", "in": "components/text", "params": [] },
       "toHex": { "kind": "function", "in": "foundation", "params": [
