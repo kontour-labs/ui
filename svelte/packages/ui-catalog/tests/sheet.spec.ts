@@ -196,6 +196,55 @@ test('is in the first HTML, where it rests', async ({ browser }) => {
 	await context.close();
 });
 
+test('its handle takes the arrow keys, one place at a time, and is one button to a screen reader', async ({ page }) => {
+	await open(page, plain);
+	const handle = page.locator('button[data-k-sheet-handle]');
+	const peek = await top(page);
+	await handle.focus();
+	await expect(handle).toHaveAccessibleName('Expand sheet');
+	for (const [key, at] of [['ArrowUp', 248], ['ArrowUp', 0], ['ArrowDown', 248], ['Home', 0], ['End', peek]] as const) {
+		await page.keyboard.press(key);
+		await rests(page, at);
+	}
+	await expect(handle).toBeFocused();
+	// What a screen reader does is a click with no press before it.
+	await handle.evaluate((element: HTMLElement) => element.click());
+	await rests(page, 0);
+	await expect(handle).toHaveAccessibleName('Collapse sheet');
+});
+
+for (const phone of ['an iPhone, which moves the page itself', 'a phone that only covers it'] as const) {
+	test(`it gets clear of the keyboard once, on ${phone}`, async ({ page }) => {
+		const pans = phone.startsWith('an iPhone');
+		await page.addInitScript((pans) => {
+			const view = Object.assign(new EventTarget(), { scale: 1, height: innerHeight, pageTop: 0, offsetTop: 0, width: innerWidth });
+			Object.defineProperty(window, 'visualViewport', { value: view });
+			const supports = CSS.supports.bind(CSS);
+			CSS.supports = (...asked: string[]) => (asked[0] === '-webkit-touch-callout' ? pans : supports(...(asked as [string])));
+		}, pans);
+		await open(page, `${modal}?full`);
+		const foot = () => sheet(page).evaluate((element) => Math.round(element.querySelector('input')!.getBoundingClientRect().bottom));
+		await expect.poll(async () => (await foot()) < 900).toBe(true);
+		await page.waitForTimeout(500);
+		const before = await foot();
+		const view = (change: object, event: string) =>
+			page.evaluate(([change, event]) => (Object.assign(visualViewport!, change), visualViewport!.dispatchEvent(new Event(event as string))), [change, event] as const);
+		await view({ height: 600 }, 'resize');
+		if (pans) {
+			await page.waitForTimeout(250);
+			expect(await foot(), 'waits for the page to be moved').toBe(before);
+			await view({ pageTop: 300 }, 'scroll');
+			await page.waitForTimeout(700);
+			expect(await foot(), 'moved with the page, and by nothing else').toBe(before);
+			await view({ height: 900, pageTop: 0 }, 'resize');
+			await expect.poll(foot).toBe(before);
+			// A field that shows already, for which it moves nothing.
+			await view({ height: 600 }, 'resize');
+		}
+		await expect.poll(foot).toBe(before - 300);
+	});
+}
+
 test('a modal one takes the focus, and a press outside, Escape and a drag each close it', async ({ page }) => {
 	await open(page, modal);
 	const dialog = page.getByRole('dialog', { name: 'Rename favourite' });
