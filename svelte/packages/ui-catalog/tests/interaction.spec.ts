@@ -33,20 +33,24 @@ test.describe('pressable', () => {
 	test('shrinks by what it was told, or not at all', async ({ page }) => {
 		await open(page, at);
 		const tile = page.locator('.stage .tile');
-		const pressed = async () => {
+		const pressedTo = async (scale: number) => {
 			await tile.hover();
 			await page.mouse.down();
-			await page.waitForTimeout(350);
-			const scale = await tile.evaluate((it) => getComputedStyle(it).scale);
+			// Once whatever it does has run its course, however long this machine takes over it.
+			const at = () =>
+				tile.evaluate(async (it) => {
+					await Promise.allSettled(it.getAnimations().map((animation) => animation.finished));
+					return Number(getComputedStyle(it).scale);
+				});
+			await expect.poll(at).toBeCloseTo(scale, 3);
 			await page.mouse.up();
-			return scale;
 		};
 		await page.getByLabel('Long press').uncheck();
-		expect(Number(await pressed())).toBeCloseTo(0.97, 3);
+		await pressedTo(0.97);
 		await page.getByLabel('Press scale').selectOption('0.9');
-		expect(Number(await pressed())).toBeCloseTo(0.9, 3);
+		await pressedTo(0.9);
 		await page.getByLabel('Shows its press').uncheck();
-		expect(Number(await pressed())).toBe(1);
+		await pressedTo(1);
 		expect(await tile.evaluate((it) => getComputedStyle(it, '::after').content)).toBe('none');
 	});
 
