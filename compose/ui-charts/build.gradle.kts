@@ -141,6 +141,10 @@ tasks.matching {
 
 // The region the rest of the suite runs in, and the same cap on a slow test.
 tasks.withType<Test>().configureEach {
+    // The tests that hold this library to design/, which is outside the build and
+    // would otherwise change without the tests running again.
+    inputs.dir(rootDir.resolve("../design/strings")).withPropertyName("designStrings").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(rootDir.resolve("../design/fixtures")).withPropertyName("designFixtures").withPathSensitivity(PathSensitivity.RELATIVE)
     systemProperty("user.language", "en")
     systemProperty("user.country", "AU")
     systemProperty("kotlinx.coroutines.test.default_timeout", "5m")

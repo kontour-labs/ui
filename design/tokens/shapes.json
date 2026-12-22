@@ -1,0 +1,30 @@
+{
+  "$comment": "Corner radii in dp and px. The ladder starts at `first` and climbs by `step`. An alias follows its source, and `corners` keeps only the ones it names. `capsuleCap` is the most a capsule rounds; a pill has no most.",
+  "smoothing": 0.6,
+  "ladder": {
+    "first": 10,
+    "step": 6,
+    "names": ["extraSmall", "small", "medium", "large", "extraLarge"]
+  },
+  "capsuleCap": 18,
+  "mark": {
+    "radius": 6,
+    "inset": 4
+  },
+  "capsules": ["pill", "capsule", "field"],
+  "aliases": {
+    "control": { "from": "capsule" },
+    "container": { "from": "medium" },
+    "panel": { "from": "large" },
+    "sheet": { "from": "extraLarge", "corners": "top" },
+    "sideSheet": { "from": "large", "corners": "leading" }
+  },
+  "lineCap": "round",
+  "web": {
+    "$comment": "The curve CSS draws a smoothed corner with where it has `corner-shape`: the radius times `scale`, as superellipse(`superellipse`). Fitted by docs/checks/fit-corners.py; `error` is the largest gap, as a share of the radius, and `roundError` the same for a plain rounded corner.",
+    "scale": 1.196,
+    "superellipse": 1.32,
+    "error": 0.0048,
+    "roundError": 0.0136
+  }
+}

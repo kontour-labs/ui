@@ -1,0 +1,27 @@
+{
+  "$comment": "WCAG contrast, for both libraries. Colours are #rrggbb or #rrggbbaa. `ratios` are to three places, and a translucent foreground is blended over the background and rounded to eight bits a channel first. `content` says which of white and #121212 reads better, or of `light` and `dark` where they are given.",
+  "thresholds": { "bodyText": 4.5, "largeText": 3, "nonText": 3, "bodyTextEnhanced": 7, "largeTextEnhanced": 4.5 },
+  "ratios": [
+    { "foreground": "#000000", "background": "#ffffff", "ratio": 21, "bodyText": true, "why": "The most there is." },
+    { "foreground": "#ffffff", "background": "#000000", "ratio": 21, "bodyText": true, "why": "The same the other way round." },
+    { "foreground": "#ffffff", "background": "#ffffff", "ratio": 1, "bodyText": false, "why": "The least." },
+    { "foreground": "#bb86fc", "background": "#ffffff", "ratio": 2.649, "bodyText": false, "why": "Fails body text." },
+    { "foreground": "#6d28d9", "background": "#ffffff", "ratio": 7.105, "bodyText": true, "why": "Passes AAA." },
+    { "foreground": "#767676", "background": "#ffffff", "ratio": 4.542, "bodyText": true, "why": "The lightest grey that passes AA on white." },
+    { "foreground": "#777777", "background": "#ffffff", "ratio": 4.478, "bodyText": false, "why": "The first that does not." },
+    { "foreground": "#010101", "background": "#0a0a0a", "ratio": 1.054, "bodyText": false, "why": "In the straight part of the sRGB curve." },
+    { "foreground": "#12121280", "background": "#ffffff", "ratio": 3.545, "bodyText": false, "why": "Half ink on white, blended before it is measured." },
+    { "foreground": "#ffffff70", "background": "#121212", "ratio": 4.364, "bodyText": false, "why": "Translucent on dark." },
+    { "foreground": "#e11f2600", "background": "#121212", "ratio": 1, "bodyText": false, "why": "Nothing at all." }
+  ],
+  "content": [
+    { "background": "#121212", "reads": "light" },
+    { "background": "#ffffff", "reads": "dark" },
+    { "background": "#ffd400", "reads": "dark" },
+    { "background": "#0a5c36", "reads": "light" },
+    { "background": "#e11f26", "reads": "light" },
+    { "background": "#808080", "reads": "dark" },
+    { "background": "#1d4ed8", "reads": "light" },
+    { "background": "#808080", "light": "#eeeeee", "dark": "#555555", "reads": "light" }
+  ]
+}
