@@ -71,6 +71,7 @@
         "'aria-label'?: string",
         "at?: AvatarCorner = 'bottomEnd'"
       ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
+      "BackdropStyle": { "kind": "enum", "in": "overlay", "entries": ["none", "blur", "scale", "blurAndScale"] },
       "Badge": { "kind": "component", "in": "components/display", "params": [
         "count?: number",
         "max?: number = 9",
@@ -717,6 +718,7 @@
         "contrast?: ContrastLevel",
         "reduceMotion?: boolean",
         "animateThemeChanges?: boolean = false",
+        "backdropBlur?: boolean",
         "strings?: Partial<Strings>",
         "icons?: Partial<SystemIcons>",
         "hapticsLevel?: HapticsLevel",
@@ -865,6 +867,73 @@
         "separators: () => …"
       ] },
       "OverlayAlignment": { "kind": "enum", "in": "overlay", "entries": ["start", "centre", "end"] },
+      "OverlayEntry": { "kind": "interface", "in": "overlay", "properties": [
+        "key: unknown",
+        "layer: OverlayLayer",
+        "scrim?: ScrimStyle",
+        "backdrop?: BackdropStyle",
+        "dismissOnOutside?: boolean",
+        "dismissOnScroll?: boolean",
+        "dismissOnBack?: boolean",
+        "trapFocus?: boolean",
+        "dismissLabel?: string",
+        "managesOwnExit?: boolean",
+        "visibility?: () => number",
+        "onDismiss?: () => void",
+        "content: Snippet"
+      ] },
+      "OverlayHost": { "kind": "component", "in": "overlay", "params": [
+        "children: Snippet",
+        "state?: State",
+        "clearFocusOnTap?: boolean = true"
+      ], "extends": ["HTMLAttributes<HTMLDivElement>"] },
+      "OverlayHostState": { "kind": "class", "in": "overlay", "params": [], "properties": [
+        "visible: readonly Omit<OverlayEntry, 'content'>[]",
+        "isEmpty: boolean",
+        "isBusy: boolean",
+        "canDismissOnBack: boolean"
+      ] },
+      "OverlayHostState.dismissTop": { "kind": "function", "in": "overlay", "params": [] },
+      "OverlayHostState.hide": { "kind": "function", "in": "overlay", "params": [
+        "key: unknown"
+      ] },
+      "OverlayHostState.isShowing": { "kind": "function", "in": "overlay", "params": [
+        "key: unknown"
+      ] },
+      "OverlayHostState.show": { "kind": "function", "in": "overlay", "params": [
+        "entry: OverlayEntry"
+      ] },
+      "OverlayLayer": { "kind": "enum", "in": "overlay", "entries": ["sheet", "dialog", "menu", "tooltip", "toast", "critical"] },
+      "OverlayQueue": { "kind": "class", "in": "overlay", "params": [
+        "sessionCount?: () => number = () => 0",
+        "suppressed?: () => boolean = () => false"
+      ], "properties": [
+        "suppressed: boolean",
+        "current: OverlayRequest | undefined"
+      ] },
+      "OverlayQueue.dismiss": { "kind": "function", "in": "overlay", "params": [
+        "id: string"
+      ] },
+      "OverlayQueue.request": { "kind": "function", "in": "overlay", "params": [
+        "request: OverlayRequest",
+        "condition: () => boolean"
+      ] },
+      "OverlayQueue.reset": { "kind": "function", "in": "overlay", "params": [
+        "id: string"
+      ] },
+      "OverlayQueue.wasDismissed": { "kind": "function", "in": "overlay", "params": [
+        "id: string"
+      ] },
+      "OverlayQueue.withdraw": { "kind": "function", "in": "overlay", "params": [
+        "id: string"
+      ] },
+      "OverlayRequest": { "kind": "interface", "in": "overlay", "properties": [
+        "id: string",
+        "priority: number",
+        "prerequisites?: readonly string[]",
+        "minSessions?: number",
+        "repeatable?: boolean"
+      ] },
       "OverlaySide": { "kind": "enum", "in": "overlay", "entries": ["top", "bottom", "start", "end"] },
       "PageIndicator": { "kind": "component", "in": "components/display", "params": [
         "state: PageIndicatorState",
@@ -1053,6 +1122,18 @@
       "PickedFile.readBytes": { "kind": "function", "in": "files", "params": [] },
       "PickedFile.readText": { "kind": "function", "in": "files", "params": [] },
       "PluralCategory": { "kind": "enum", "in": "theme", "entries": ["zero", "one", "two", "few", "many", "other"] },
+      "Popover": { "kind": "component", "in": "overlay", "params": [
+        "children: Snippet",
+        "visible?: boolean = false",
+        "onDismissRequest?: () => void",
+        "title?: Slot",
+        "side?: OverlaySide = 'bottom'",
+        "alignment?: OverlayAlignment = 'centre'",
+        "scrim?: ScrimStyle = 'transparent'",
+        "showArrow?: boolean = true",
+        "maxWidth?: Length = 320",
+        "dismissOnScroll?: boolean = scrim !== 'dimmed'"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children' | 'title'>"] },
       "ProvideConcentric": { "kind": "component", "in": "theme", "params": [
         "children?: Snippet",
         "shape: Shape",
@@ -1155,7 +1236,14 @@
       "ScaleColours": { "kind": "type", "in": "components/display", "properties": [
         "ScaleColours: Colour | readonly Colour[] | { bands: readonly ColourBand[]; smoothing?: number }"
       ] },
-      "ScrimStyle": { "kind": "enum", "in": "components/action", "entries": ["none", "transparent", "dimmed"] },
+      "Scrim": { "kind": "component", "in": "foundation", "params": [
+        "fraction: number",
+        "onDismissRequest: (() => void) | null",
+        "dismissLabel?: string",
+        "colour?: Colour = 'scrim'",
+        "onScrollRequest?: () => void"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "ScrimStyle": { "kind": "enum", "in": "overlay", "entries": ["none", "transparent", "dimmed"] },
       "ScriptTypography": { "kind": "interface", "in": "locale", "properties": [
         "families?: Readonly<Record<string, string>>",
         "monoFamilies?: Readonly<Record<string, string>>",
@@ -1919,11 +2007,16 @@
       "toHsv": { "kind": "function", "in": "foundation", "params": [
         "colour: string"
       ] },
+      "toastClearance": { "kind": "function", "in": "overlay", "params": [] },
       "toneIcon": { "kind": "function", "in": "theme", "params": [
         "icons: SystemIcons",
         "tone: Tone"
       ] },
       "useFeedback": { "kind": "function", "in": "interaction", "params": [] },
+      "useOverlayHost": { "kind": "function", "in": "overlay", "params": [] },
+      "useOverlayQueue": { "kind": "function", "in": "overlay", "params": [
+        "sessionCount?: number = 0"
+      ] },
       "useTheme": { "kind": "function", "in": "theme", "params": [] }
     },
     "haptics": {

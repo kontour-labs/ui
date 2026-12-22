@@ -21,7 +21,7 @@
 	import { useTheme } from '../theme/context.svelte.ts';
 	import HostedEntry from './HostedEntry.svelte';
 	import { blurs, scales } from './overlay-entry.ts';
-	import { innerHost, OverlayHostState, provideOverlayHost } from './overlay-host-state.svelte.ts';
+	import { enclosingOverlayHost, innerHost, OverlayHostState, provideOverlayHost } from './overlay-host-state.svelte.ts';
 	import { backdropFit, blurDeviation, blurShares } from './overlay-maths.ts';
 	import { lockScroll } from './scroll-lock.ts';
 
@@ -29,6 +29,8 @@
 
 	const host = untrack(() => given) ?? new OverlayHostState();
 	const inner = innerHost(host);
+	/** One inside another, in a showcase: the window isn't its to hold still. */
+	const nested = enclosingOverlayHost() !== undefined;
 	provideOverlayHost(host);
 
 	const theme = useTheme();
@@ -41,7 +43,7 @@
 
 	$effect(hearInput);
 	$effect(() => {
-		if (shut) return lockScroll();
+		if (shut && !nested) return lockScroll();
 	});
 
 	// Escape goes to the topmost, whole, once nothing that has the focus wants it.
@@ -75,7 +77,7 @@
 	// The page drawn back from the edges of the window, behind a sheet.
 	const receding = $derived(dimmers.filter((each) => scales(each.backdrop)));
 	const inset = $derived(theme.reduceMotion ? 0 : defaults.backdropInset);
-	const recedes = $derived(receding.length > 0 && inset > 0);
+	const recedes = $derived(receding.length > 0 && inset > 0 && !nested);
 	const back = $derived(Math.max(0, ...receding.map((each) => each.fraction)));
 	const backSoftly = $derived(soft ? Math.max(0, ...receding.filter((each) => blurs(each.backdrop)).map((each) => each.fraction)) : 0);
 

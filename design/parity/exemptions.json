@@ -10,7 +10,6 @@
       "names": [
         "AlertDialog",
         "AnchoredDropdownMenu",
-        "BackdropStyle",
         "BottomSheet",
         "closeEnclosingSheet",
         "Combobox",
@@ -23,7 +22,6 @@
         "DropdownMenu",
         "FloatingControlPlacement",
         "FloatingControlsScope",
-        "KontourTheme.backdropBlur",
         "LoadingOverlay",
         "MenuActionRow",
         "MenuActionRowScope",
@@ -37,17 +35,8 @@
         "Modifier.atVisibleFoot",
         "Modifier.floatingControlsRoom",
         "Modifier.sheetPeekAnchor",
-        "Modifier.toastClearance",
         "Modifier.tooltip",
         "MultiSelect",
-        "OverlayEntry",
-        "OverlayHost",
-        "OverlayHostState",
-        "OverlayLayer",
-        "OverlayQueue",
-        "OverlayRequest",
-        "Popover",
-        "Scrim",
         "Select",
         "SelectState",
         "SheetContentScope",
@@ -625,6 +614,13 @@
       "reason": "Left out, it is the enclosing theme's, as every prop of a nested theme is, and `standard` at the root."
     },
     {
+      "side": "compose",
+      "name": "KontourTheme.backdropBlur",
+      "of": "default",
+      "kind": "idiom",
+      "reason": "The same: left out, it is the enclosing theme's, and on at the root."
+    },
+    {
       "side": "svelte",
       "name": "WebHaptics",
       "kind": "platform",
@@ -694,6 +690,12 @@
       ],
       "kind": "idiom",
       "reason": "The parameters of Compose's `ChipScope.tag`, as props. That is a builder's function, whose own parameters the check doesn't list."
+    },
+    {
+      "side": "svelte",
+      "name": "OverlayQueue.sessionCount",
+      "kind": "idiom",
+      "reason": "Compose keeps its constructor to itself and gives it to `rememberOverlayQueue`. A Svelte class made in a module, or a test, has no such function to go through."
     }
   ]
 }

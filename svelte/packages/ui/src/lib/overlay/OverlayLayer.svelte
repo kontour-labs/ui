@@ -40,8 +40,8 @@
 		if (!through) return;
 		let frame = 0;
 		const follow = () => {
-			const at = through();
-			hole = at && `path(evenodd, "M0 0H${innerWidth}V${innerHeight}H0ZM${at.left} ${at.top}H${at.right}V${at.bottom}H${at.left}Z")`;
+			const [at, over] = [through(), shown.element?.getBoundingClientRect()];
+			hole = at && over && `path(evenodd, "M0 0H${over.width}V${over.height}H0ZM${at.left - over.left} ${at.top - over.top}H${at.right - over.left}V${at.bottom - over.top}H${at.left - over.left}Z")`;
 			frame = requestAnimationFrame(follow);
 		};
 		follow();

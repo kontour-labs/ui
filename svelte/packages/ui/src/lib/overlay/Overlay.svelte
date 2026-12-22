@@ -60,6 +60,9 @@ drawn. Nothing on the server, where there is no window to be over.
 		get dismissible() {
 			return props.dismissible;
 		},
+		get takesFocus() {
+			return props.takesFocus;
+		},
 		get passThrough() {
 			return props.passThrough;
 		},

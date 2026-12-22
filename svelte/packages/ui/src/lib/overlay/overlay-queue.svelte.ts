@@ -34,7 +34,7 @@ export class OverlayQueue {
 	#sessions: () => number;
 	#suppressed: () => boolean;
 
-	constructor(sessionCount: () => number, suppressed: () => boolean) {
+	constructor(sessionCount: () => number = () => 0, suppressed: () => boolean = () => false) {
 		this.#sessions = sessionCount;
 		this.#suppressed = suppressed;
 	}

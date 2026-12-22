@@ -9,6 +9,8 @@ export interface OwnEntry extends Omit<OverlayEntry, 'content'> {
 	content?: OverlayEntry['content'];
 	/** Whether it may be closed at all now, over the three that say how. */
 	dismissible?: boolean;
+	/** Whether the focus goes into it as it opens, for one that doesn't dim. One that does always takes it. */
+	takesFocus?: boolean;
 	/** A part of the page that can still be used through its scrim: a combobox's field. */
 	passThrough?: () => DOMRect | undefined;
 }
@@ -235,5 +237,5 @@ export function provideShown(shown: () => Shown | undefined): void {
 	setContext(layerKey, shown);
 }
 
-/** The overlay a component is in, if it is in one. */
-export const enclosingShown = (): Shown | undefined => getContext<(() => Shown | undefined) | undefined>(layerKey)?.();
+/** The overlay a component is in, if it is in one. Ask for it while the component is being set up, and it answers whenever. */
+export const enclosingShown = (): (() => Shown | undefined) | undefined => getContext<(() => Shown | undefined) | undefined>(layerKey);

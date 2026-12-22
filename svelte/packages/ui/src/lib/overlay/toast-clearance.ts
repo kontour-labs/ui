@@ -6,9 +6,8 @@ import { enclosingOverlayHost, innerHost } from './overlay-host-state.svelte.ts'
  * bottom stand clear of. Call it while the component is being set up.
  *
  * ```svelte
- * <script>
- * 	const clearance = toastClearance();
- * </script>
+ * const clearance = toastClearance();
+ *
  * <footer {@attach clearance}>…</footer>
  * ```
  *

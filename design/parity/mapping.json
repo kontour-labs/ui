@@ -29,6 +29,8 @@
     { "compose": "LocalFileChooser", "svelte": "provideFileChooser", "why": "The same." },
     { "compose": "rememberPlatformFileChooser", "svelte": "platformFileChooser", "why": "A browser's picker belongs to no component, so there is nothing to remember." },
     { "compose": "InputTransformation.Companion.*", "svelte": "InputTransformation.*", "why": "A plain object of the same name as the type." },
+    { "compose": "LocalOverlayHost", "svelte": "useOverlayHost", "why": "The host in force, asked for while a component is being set up." },
+    { "compose": ["LocalOverlayQueue", "rememberOverlayQueue"], "svelte": "useOverlayQueue", "why": "It waits for the host it is under, so it is made by a function that finds that host." },
     { "compose": "Local[A-Z]*", "svelte": null, "why": "What a composition local carries is inherited in CSS, or read with `useTheme()`." },
     { "compose": ["ProvideTokens", "ProvideContentColour", "ProvideTextStyle"], "svelte": null, "why": "CSS inherits these, and a nested KontourTheme changes only what it is given." },
     { "compose": ["platformPrefers*", "deviceInDarkTheme", "highContrast", "platformLocale"], "svelte": null, "why": "Media queries and the document's `lang` say this. `useTheme()` has it for script." },
@@ -116,6 +118,9 @@
     { "compose": "windowInsets", "svelte": null, "why": "`env(safe-area-inset-*)` in the stylesheet." }
   ],
   "components": {
+    "OverlayEntry": [
+      { "compose": "content", "svelte": "content", "why": "An entry is an object handed to `show`, so there are no tags for it to go between." }
+    ],
     "Text": [
       { "compose": "text", "svelte": "children", "why": "Words go between the tags." },
       { "compose": ["fontSize", "fontStyle", "fontWeight", "fontFamily", "letterSpacing", "textDecoration", "textAlign", "lineHeight", "softWrap"], "svelte": "style", "native": true, "why": "Each is a CSS property of the same meaning." },
