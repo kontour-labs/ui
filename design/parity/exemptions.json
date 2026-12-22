@@ -8,16 +8,10 @@
     "3": {
       "what": "Overlays and sheets",
       "names": [
-        "AlertDialog",
         "AnchoredDropdownMenu",
         "Combobox",
-        "ConfirmHost",
-        "ConfirmHostState",
         "ContextMenuArea",
-        "Dialog",
-        "DialogActionsScope",
         "DropdownMenu",
-        "LoadingOverlay",
         "MenuActionRow",
         "MenuActionRowScope",
         "MenuDivider",
@@ -25,7 +19,6 @@
         "MenuScope",
         "MenuSectionHeader",
         "Modifier.anchorBounds",
-        "Modifier.tooltip",
         "MultiSelect",
         "Select",
         "SelectState",
@@ -34,8 +27,6 @@
         "ToastHost",
         "ToastHostState",
         "ToastPosition",
-        "Tooltip",
-        "TooltipStyle",
         "WheelSelect"
       ]
     },
@@ -676,6 +667,31 @@
       "name": "OverlayQueue.sessionCount",
       "kind": "idiom",
       "reason": "Compose keeps its constructor to itself and gives it to `rememberOverlayQueue`. A Svelte class made in a module, or a test, has no such function to go through."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "DialogCancel.children",
+        "DialogCancel.disabled",
+        "DialogConfirm.children",
+        "DialogConfirm.disabled",
+        "DialogConfirm.destructive",
+        "DialogConfirm.loading",
+        "DialogConfirm.hapticWarning",
+        "DialogNeutral.children",
+        "DialogNeutral.disabled"
+      ],
+      "kind": "idiom",
+      "reason": "What `cancel()`, `confirm()` and `neutral()` take in Compose's `DialogActionsScope`, as props, with the label between the tags."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "ConfirmOptions",
+        "TooltipOptions"
+      ],
+      "kind": "idiom",
+      "reason": "The type of the settings that `confirm()` and `tooltip()` take in one object, where Kotlin names arguments. Each setting is checked as a parameter of its function."
     },
     {
       "side": "svelte",

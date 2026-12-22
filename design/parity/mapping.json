@@ -87,6 +87,7 @@
     { "compose": ["ReadoutScope.value", "ReadoutScope.label"], "svelte": ["Knob.children", "Knob.label", "Gauge.children", "Gauge.label", "Meter.children", "Meter.label"], "why": "The figure goes between a dial's tags, and what it is of is a prop beside it." },
     { "compose": "StatScope.trend", "svelte": ["Stat.trend", "Stat.trendDirection"], "why": "Its words, and which way they go." },
     { "compose": "StatScope.*", "svelte": "Stat.*", "why": "Each part is a prop that takes a string or a snippet." },
+    { "compose": ["DialogActionsScope.cancel", "DialogActionsScope.confirm", "DialogActionsScope.neutral"], "svelte": ["DialogCancel", "DialogConfirm", "DialogNeutral"], "why": "Child components in the dialog's `actions` snippet, each named for its dialog as `ButtonGroupItem` is for its group. Their labels go between their tags." },
     { "compose": "StateScope.*", "svelte": ["EmptyState.*", "ErrorState.*", "LoadingState.*"], "why": "The same." },
     { "compose": "ButtonGroupScope.item", "svelte": "ButtonGroupItem", "why": "A child component, which can be in an `{#if}` or an `{#each}`." },
     { "compose": "FabMenuScope.item", "svelte": "FabMenuItem", "why": "The same." },
@@ -288,6 +289,19 @@
     "SheetHeader": [
       { "compose": "content", "svelte": ["label", "supporting", "leading"], "why": "What the builder builds, as `ListItem` has it." },
       { "compose": "style", "svelte": "headerStyle", "why": "`style` is CSS on every component here." }
+    ],
+    "Dialog": [
+      { "compose": "key", "svelte": null, "why": "Its place in the overlay host's stack, which each `<Dialog>` has for itself for as long as it is on the page." }
+    ],
+    "AlertDialog": [
+      { "compose": "content", "svelte": ["title", "message"], "why": "What the builder builds. Each part is a prop that takes a string or a snippet." }
+    ],
+    "Tooltip": [
+      { "compose": "style", "svelte": "tooltipStyle", "why": "`style` is CSS on every component here." }
+    ],
+    "Modifier.tooltip": [
+      { "compose": ["text", "content"], "svelte": "content", "why": "One argument that takes words or a snippet, where Compose has an overload for each." },
+      { "compose": "enabled", "svelte": "enabled", "why": "Not an element's `disabled`, but whether to do it at all." }
     ]
   }
 }

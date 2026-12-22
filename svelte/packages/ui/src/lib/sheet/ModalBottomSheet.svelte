@@ -145,5 +145,5 @@ For a panel that shares the screen with what is behind it, `BottomSheet`.
 	visibility={() => innerSheet(sheet).arrived}
 	onDismiss={dismiss}
 >
-	<BottomSheet role="dialog" tabindex={-1} aria-modal={scrim === 'dimmed' || undefined} {...rest} state={sheet} {dismissible} {presentation} {alignment} {draggable} {fadeUnder} {children} />
+	<BottomSheet role="dialog" tabindex={-1} {...rest} state={sheet} {dismissible} {presentation} {alignment} {draggable} {fadeUnder} {children} />
 </Overlay>

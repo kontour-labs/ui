@@ -59,6 +59,10 @@
 			dismissLabel={shown.entry.dismissLabel}
 			onDismissRequest={shown.outsideDismisses ? () => inner.dismiss(shown, 'outside') : null}
 			onScrollRequest={shown.scrollDismisses ? () => inner.dismiss(shown, 'scroll') : undefined}
+			onmousedown={(event: MouseEvent) => {
+				// The focus stays in what can't be left, even where the press does nothing.
+				if (shown.traps) event.preventDefault();
+			}}
 			style={hole && `clip-path: ${hole}`}
 			{@attach (element) => {
 				scrim = element;

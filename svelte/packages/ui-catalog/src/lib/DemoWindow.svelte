@@ -34,6 +34,8 @@
 		border-radius: inherit;
 		corner-shape: inherit;
 		pointer-events: none;
+		/* The stack inside is as high as a stack can be. */
+		z-index: 2147483647;
 	}
 	.window.full {
 		position: fixed;

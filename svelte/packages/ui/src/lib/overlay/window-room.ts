@@ -101,12 +101,12 @@ class Keyboard {
 		cancelAnimationFrame(this.#frame);
 		const [from, to] = [this.taken, takenNow()];
 		const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-		// What has gone off the top went with the page.
-		if (!this.#waits || still || Math.abs(to.bottom - from.bottom) < 1) return this.#tell(to);
+		if (still || Math.abs(to.top - from.top) + Math.abs(to.bottom - from.bottom) < 1) return this.#tell(to);
 		const started = performance.now();
 		const step = (now: number) => {
 			const left = 1 - Math.min(1, Math.max(0, now - started) / glide);
-			this.#tell({ top: to.top, bottom: to.bottom + (from.bottom - to.bottom) * left ** 3 });
+			const between = (a: number, b: number) => b + (a - b) * left ** 3;
+			this.#tell({ top: between(from.top, to.top), bottom: between(from.bottom, to.bottom) });
 			if (left > 0) this.#frame = requestAnimationFrame(step);
 		};
 		step(started);

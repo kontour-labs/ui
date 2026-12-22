@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { specimens } from '../src/lib/specimens.ts';
 import type { SpecimenRole } from '../src/lib/specimen.ts';
-import { control, open } from './pages.ts';
+import { arrived, control, open } from './pages.ts';
 
 /** The keys that work each kind of control, beside a click. */
 const pressedWith: Partial<Record<SpecimenRole, string[]>> = {
@@ -32,6 +32,7 @@ for (const specimen of specimens) {
 				await open(page, `${at}?${look}`);
 				// Words on their way in are as faint as they are for a moment, and nobody reads them then.
 				await page.waitForFunction(() => !document.getAnimations().some((it) => it instanceof CSSTransition));
+				await arrived(page);
 				// A page of one component has no headings and no landmarks to speak of.
 				const { violations } = await new AxeBuilder({ page })
 					.disableRules(['page-has-heading-one', 'region', 'document-title'])
@@ -45,6 +46,7 @@ for (const specimen of specimens) {
 			await open(page, `${at}?dir=rtl`);
 			// The space above and below a line is trimmed off, and counts as cut when it isn't seen.
 			await page.addStyleTag({ content: 'html { font-size: 200% } * { text-box: normal !important }' });
+			await arrived(page);
 			const overflow = await page.evaluate(
 				() => document.documentElement.scrollWidth - document.documentElement.clientWidth,
 			);

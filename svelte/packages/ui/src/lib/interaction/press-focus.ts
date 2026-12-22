@@ -1,9 +1,9 @@
+const modifiers = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock']);
+
 let given = 0;
 
-/** How many presses have taken the focus for something. More at the end of a press than at its start, and that press was wanted. */
-export const pressesTaken = () => given;
-
-const modifiers = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock']);
+/** How many times a press has given something the focus, for whoever has to tell one that did from one that nothing wanted. */
+export const pressFocuses = (): number => given;
 
 /**
  * Gives the focus to something that a press has taken hold of, with no ring.
