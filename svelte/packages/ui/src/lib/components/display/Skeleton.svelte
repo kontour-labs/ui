@@ -39,12 +39,8 @@ A screen reader passes over it, so say what is loading once, beside it.
 
 <style>
 	.skeleton {
-		--_way: calc(90deg + var(--_angle));
+		--_way: calc(180deg - (90deg - var(--_angle)) * var(--k-direction, 1));
 		flex: none;
 		border-radius: var(--_radius);
-	}
-
-	.skeleton:dir(rtl) {
-		--_way: calc(270deg - var(--_angle));
 	}
 </style>

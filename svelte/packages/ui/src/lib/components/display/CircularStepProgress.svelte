@@ -165,8 +165,8 @@
 			--k-steps-melt var(--k-motion-tween-default);
 	}
 
-	.ring:dir(rtl) > g {
-		transform: scaleX(-1);
+	.ring > g {
+		transform: scaleX(var(--k-direction, 1));
 		transform-origin: center;
 	}
 

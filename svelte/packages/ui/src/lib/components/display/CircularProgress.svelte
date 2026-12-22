@@ -81,8 +81,8 @@ A ring that fills from twelve o'clock as something gets done.
 	}
 
 	/* It fills the way the line reads. */
-	.ring:dir(rtl) g {
-		transform: scaleX(-1);
+	.ring g {
+		transform: scaleX(var(--k-direction, 1));
 		transform-origin: center;
 	}
 
