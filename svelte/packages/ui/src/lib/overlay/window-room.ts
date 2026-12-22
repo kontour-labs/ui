@@ -4,9 +4,11 @@ let probe: HTMLElement | undefined;
 
 /**
  * What is taken off each edge of the window: a notch, a home indicator, and the
- * keyboard, which on an iPhone covers the page rather than making it shorter.
+ * keyboard, which on an iPhone covers the page rather than making it shorter, and
+ * pushes what is at the top out of sight to show the field being typed in.
  */
 export function windowInsets(): Insets {
+	const view = window.visualViewport;
 	if (!probe?.isConnected) {
 		probe = document.createElement('div');
 		probe.style.cssText =
@@ -14,7 +16,7 @@ export function windowInsets(): Insets {
 		document.body.append(probe);
 	}
 	const { paddingTop, paddingRight, paddingBottom, paddingLeft } = getComputedStyle(probe);
-	return { left: parseFloat(paddingLeft), top: parseFloat(paddingTop), right: parseFloat(paddingRight), bottom: Math.max(parseFloat(paddingBottom), keyboardHeight()) };
+	return { left: parseFloat(paddingLeft), top: Math.max(parseFloat(paddingTop), keyboardHeight() ? view!.offsetTop : 0), right: parseFloat(paddingRight), bottom: Math.max(parseFloat(paddingBottom), keyboardHeight()) };
 }
 
 /** How much of the foot of the window the keyboard covers. */

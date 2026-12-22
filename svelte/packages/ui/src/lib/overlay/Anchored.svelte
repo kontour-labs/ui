@@ -27,12 +27,14 @@ given is the panel: one element, which scrolls if there is no room for all of it
 		fromScale: number;
 		/** The colour of an arrow to its anchor, for one that has one. */
 		arrow?: Colour;
+		/** Whether the arrow has a line round it at high contrast, as a raised panel has. Not where its colour stands apart by itself. */
+		arrowEdged?: boolean;
 		/** Drawn at nothing, and still there to go on hearing the pointer that pressed it. */
 		hidden?: boolean;
 		onLayout?: (layout: AnchoredLayout) => void;
 		children: Snippet;
 	}
-	let { anchor, side, alignment, gap = 0, minWidth, minimumPanel, fitWhole, fromScale, arrow, hidden = false, onLayout, children }: Props = $props();
+	let { anchor, side, alignment, gap = 0, minWidth, minimumPanel, fitWhole, fromScale, arrow, arrowEdged = true, hidden = false, onLayout, children }: Props = $props();
 
 	const theme = useTheme();
 	const enclosing = enclosingShown();
@@ -49,7 +51,7 @@ given is the panel: one element, which scrolls if there is no room for all of it
 	let points = $state('');
 	let flanks = $state('');
 	/** Where a raised panel can't be told from the page by its colour, it has a line round it, and so does its arrow. */
-	const edged = $derived(theme.contrast === 'high');
+	const edged = $derived(arrowEdged && theme.contrast === 'high');
 	/** Where the anchor was last, for a panel that is leaving after it has gone. */
 	let last: Rect | undefined;
 
