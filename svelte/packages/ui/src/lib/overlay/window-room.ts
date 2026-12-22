@@ -2,11 +2,8 @@ import type { Insets } from './anchoring.ts';
 
 let probe: HTMLElement | undefined;
 
-/**
- * What is taken off each edge of the window: a notch, a home indicator, and the
- * keyboard, which on an iPhone covers the page rather than making it shorter.
- */
-export function windowInsets(): Insets {
+/** What the system keeps for itself at each edge, without the keyboard: a notch, a home indicator. */
+export function safeArea(): Insets {
 	if (!probe?.isConnected) {
 		probe = document.createElement('div');
 		probe.style.cssText =
@@ -14,7 +11,16 @@ export function windowInsets(): Insets {
 		document.body.append(probe);
 	}
 	const { paddingTop, paddingRight, paddingBottom, paddingLeft } = getComputedStyle(probe);
-	return { left: parseFloat(paddingLeft), top: parseFloat(paddingTop), right: parseFloat(paddingRight), bottom: Math.max(parseFloat(paddingBottom), keyboardHeight()) };
+	return { left: parseFloat(paddingLeft), top: parseFloat(paddingTop), right: parseFloat(paddingRight), bottom: parseFloat(paddingBottom) };
+}
+
+/**
+ * What is taken off each edge of the window: the safe area, and the keyboard,
+ * which on an iPhone covers the page rather than making it shorter.
+ */
+export function windowInsets(): Insets {
+	const safe = safeArea();
+	return { ...safe, bottom: Math.max(safe.bottom, keyboardHeight()) };
 }
 
 /** How much of the foot of the window the keyboard covers. */

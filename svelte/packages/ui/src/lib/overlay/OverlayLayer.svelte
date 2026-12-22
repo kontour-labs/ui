@@ -18,7 +18,8 @@
 
 	const index = $derived(inner.rendered.indexOf(shown));
 	const above = $derived(inner.rendered.slice(index + 1));
-	const outOfReach = $derived(shown.going || above.some((each) => each.dims && !each.going));
+	// One that is moving itself out can still be caught by a finger, and its scrim can't.
+	const outOfReach = $derived(shown.phase === 'leaving' || above.some((each) => each.dims && !each.going));
 
 	let scrim = $state.raw<HTMLElement>();
 	/** The scrim colour's own strength, which only matters under another. */
@@ -50,7 +51,7 @@
 	$effect(hearInput);
 </script>
 
-<div bind:this={shown.element} class="layer" data-k-overlay={shown.entry.layer} style:z-index={index + 1} inert={outOfReach}>
+<div bind:this={shown.element} class="layer" data-k-overlay={shown.entry.layer} style:z-index={index + 1} data-going={shown.going || undefined} inert={outOfReach}>
 	{#if shown.scrim !== 'none'}
 		<Scrim
 			fraction={share}
@@ -73,7 +74,7 @@
 		inset: 0;
 		pointer-events: none;
 	}
-	.layer:not([inert]) > :global(.scrim) {
+	.layer:not([inert], [data-going]) > :global(.scrim) {
 		pointer-events: auto;
 	}
 	.content {

@@ -1,4 +1,5 @@
 import { getContext, setContext } from 'svelte';
+import type { Attachment } from 'svelte/attachments';
 import { RubberBand } from '../interaction/rubber-band.svelte.ts';
 import type { Spring } from '../theme/generated/tokens.ts';
 import type { Tween } from '../theme/motion.ts';
@@ -62,14 +63,15 @@ export interface InnerSheet extends DraggedSheet {
 	readonly arrived: number;
 	/** The detent a finger has brought it to. */
 	readonly arrivedAt: SheetDetent | undefined;
+	/** What `peek` is measured to the foot of. */
+	peekAnchor: HTMLElement | undefined;
+	/** How much of what is below the bottom a list in it has room for already. */
+	paddedBelow: number;
 	/** Where a finger last threw it. */
 	releasedTo: SheetDetent | undefined;
 	/** How far toward its lowest from the next one up. */
 	readonly collapse: number;
-	readonly cutOff: boolean;
 	readonly above: SheetDetent | undefined;
-	/** Whether what is in it scrolls where it is, rather than drawing the sheet up first. */
-	readonly scrollsInPlace: boolean;
 	offsetOf(detent: SheetDetent): number;
 	willReach(detent: SheetDetent): boolean;
 	/** The anchors, for something that watches them, have been heard of. */
@@ -82,9 +84,7 @@ export interface InnerSheet extends DraggedSheet {
  * Where a sheet is, and where it is going.
  *
  * ```svelte
- * <script>
- * 	const sheet = new SheetState({ detents: [SheetDetent.peek(140), SheetDetent.expanded] });
- * <\/script>
+ * const sheet = new SheetState({ detents: [SheetDetent.peek(140), SheetDetent.expanded] });
  *
  * <BottomSheet state={sheet}>…</BottomSheet>
  * ```
@@ -102,6 +102,8 @@ export class SheetState {
 	#dismissible = $state(true);
 	#scrollExpands = $state(true);
 	#measured: Measured = $state({ container: 0, sheet: 0, peek: NaN, parts: 0, ceiling: NaN, fullTop: NaN });
+	#peekAnchor = $state.raw<HTMLElement>();
+	#paddedBelow = $state(0);
 	#motion: ThemeMotion | undefined;
 	#band = new RubberBand();
 	#pending: { detent: SheetDetent; snap: boolean; done: () => void } | undefined;
@@ -375,6 +377,18 @@ export class SheetState {
 			set scrollExpands(expands) {
 				state.#scrollExpands = expands;
 			},
+			get peekAnchor() {
+				return state.#peekAnchor;
+			},
+			set peekAnchor(element) {
+				state.#peekAnchor = element;
+			},
+			get paddedBelow() {
+				return state.#paddedBelow;
+			},
+			set paddedBelow(by) {
+				state.#paddedBelow = by;
+			},
 			get releasedTo() {
 				return state.#releasedTo;
 			},
@@ -431,6 +445,9 @@ export class SheetState {
 			get scrollsInPlace() {
 				return !state.#scrollExpands && state.#offset < state.#lowest - 0.5;
 			},
+			get landing() {
+				return !state.#scrollExpands && state.#moving && !isHidden(state.#target) && (state.#at(state.#target) ?? NaN) < state.#lowest - 0.5;
+			},
 			get moving() {
 				return state.#moving;
 			},
@@ -451,6 +468,8 @@ export class SheetState {
 			release: (velocity) => state.#release(velocity),
 			follow: (anchors) => state.#follow(anchors),
 			forget() {
+				state.#pending?.done();
+				state.#pending = undefined;
 				state.#place.stop();
 				state.#fade.snapTo(1);
 				state.#moving = state.#held = false;
@@ -495,3 +514,40 @@ export function closeEnclosingSheet(): (() => void) | undefined {
 	const sheet = enclosingSheet();
 	return sheet?.detents.some(isHidden) ? () => void sheet.hide() : undefined;
 }
+
+const widthKey = Symbol('kontour-sheet-width');
+/** For a sheet that is the whole of what the reader is doing, which may be wider than one beside a page. */
+export const provideSheetMaxWidth = (widest: () => number): void => void setContext(widthKey, widest);
+export const sheetMaxWidth = (): (() => number) | undefined => getContext<(() => number) | undefined>(widthKey);
+
+/**
+ * What `SheetDetent.peek` shows down to the foot of, so that a peek is as tall as
+ * the header, whatever that is at the reader's size of text.
+ *
+ * ```svelte
+ * <SheetHeader title="Perth Underground" {@attach sheetPeekAnchor(sheet)} />
+ * ```
+ */
+export const sheetPeekAnchor =
+	(state: SheetState): Attachment<HTMLElement> =>
+	(element) => {
+		const inner = innerSheet(state);
+		inner.peekAnchor = element;
+		return () => {
+			if (inner.peekAnchor === element) inner.peekAnchor = undefined;
+		};
+	};
+
+/**
+ * Keeps something at the foot of what a sheet shows, wherever the sheet is: a
+ * total under a list, in a sheet with `scrollExpands={false}`.
+ */
+export const atVisibleFoot =
+	(state: SheetState): Attachment<HTMLElement> =>
+	(element) => {
+		const inner = innerSheet(state);
+		$effect(() => {
+			element.style.translate = `0 ${inner.paddedBelow - Math.max(0, inner.measured.sheet - state.visibleHeight)}px`;
+		});
+		return () => (element.style.translate = '');
+	};
