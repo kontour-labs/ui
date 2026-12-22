@@ -24,8 +24,16 @@ export class RangeInput {
 	element: HTMLInputElement | undefined;
 	#saying = false;
 
-	/** `heard` is what to do when something other than us sets it: a screen reader, or a form's reset. */
-	constructor(private readonly heard: (value: number) => void) {}
+	/**
+	 * `heard` is what to do when something other than us sets it: a screen reader,
+	 * or a form's reset. `held` answers with the value while a finger has the
+	 * control, for one that can't refuse the finger to the browser's own slider
+	 * without refusing it to the page as well.
+	 */
+	constructor(
+		private readonly heard: (value: number) => void,
+		private readonly held: () => number | undefined = () => undefined,
+	) {}
 
 	readonly attach: Attachment<HTMLInputElement> = (input) => {
 		this.element = input;
@@ -36,10 +44,21 @@ export class RangeInput {
 		const reset = (event: Event) => {
 			if (event.target === input.form) setTimeout(heard);
 		};
+		// Before anyone else hears it, whoever is listening to the input included.
+		const refuse = (event: Event) => {
+			const value = this.#saying ? undefined : this.held();
+			if (value === undefined) return;
+			event.stopImmediatePropagation();
+			input.value = String(value);
+		};
+		input.addEventListener('input', refuse, true);
+		input.addEventListener('change', refuse, true);
 		input.addEventListener('input', heard);
 		document.addEventListener('reset', reset);
 		return () => {
 			this.element = undefined;
+			input.removeEventListener('input', refuse, true);
+			input.removeEventListener('change', refuse, true);
 			input.removeEventListener('input', heard);
 			document.removeEventListener('reset', reset);
 		};

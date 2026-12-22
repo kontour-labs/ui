@@ -397,3 +397,211 @@ test.describe('RangeSlider', () => {
 		await context.close();
 	});
 });
+
+test.describe('Scrubber', () => {
+	const demo = '/components/scrubber';
+	const at = (page: Page) => page.getByRole('slider', { name: 'Replay' });
+	const band = async (page: Page) => {
+		const box = await boxOf(at(page));
+		// An hour and a half across the width, from the middle.
+		return { x: box.x + box.width / 2, y: box.y + box.height / 2, perPx: 90 / box.width, top: box.y, height: box.height };
+	};
+	const rested = async (page: Page) => {
+		let last = -1;
+		await expect
+			.poll(async () => {
+				const now = await valueOf(at(page));
+				const still = now === last;
+				last = now;
+				return still;
+			}, { intervals: [150] })
+			.toBe(true);
+		return last;
+	};
+
+	test('a drag moves the timeline under the playhead, and stops where it is put down', async ({ page }) => {
+		await open(page, demo);
+		await listen(at(page));
+		const { x, y, perPx } = await band(page);
+		await page.mouse.move(x, y);
+		await page.mouse.down();
+		await page.mouse.move(x - 150, y, { steps: 6 });
+		await page.waitForTimeout(150);
+		const put = await valueOf(at(page));
+		expect(Math.abs(put - (42 + 150 * perPx))).toBeLessThan(3 * perPx);
+		await page.mouse.up();
+		expect(await rested(page)).toBe(put);
+		expect((await heard(page)).filter((it) => it === 'change')).toHaveLength(1);
+	});
+
+	test('it is thrown, and a finger stops it', async ({ page }) => {
+		await open(page, demo);
+		await listen(at(page));
+		const { x, y, perPx } = await band(page);
+		const fling = async () => {
+			await page.mouse.move(x + 100, y);
+			await page.mouse.down();
+			await page.mouse.move(x - 100, y, { steps: 8 });
+			await page.mouse.up();
+		};
+		await fling();
+		const left = await valueOf(at(page));
+		expect(await rested(page)).toBeGreaterThan(left + 20 * perPx);
+		expect((await heard(page)).filter((it) => it === 'change')).toHaveLength(1);
+
+		await page.keyboard.press('Home');
+		await rested(page);
+		await fling();
+		await page.mouse.move(x, y);
+		await page.mouse.down();
+		const caught = await valueOf(at(page));
+		await page.waitForTimeout(200);
+		expect(await valueOf(at(page))).toBe(caught);
+		await page.mouse.up();
+		// And that was no tap.
+		expect(await rested(page)).toBe(caught);
+	});
+
+	test('pulled up off the track it slows, and says so; let go there it isn’t thrown', async ({ page }) => {
+		await open(page, demo);
+		const { x, y, perPx } = await band(page);
+		await page.mouse.move(x, y);
+		await page.mouse.down();
+		await page.mouse.move(x - 10, y);
+		await page.mouse.move(x - 10, y - 150, { steps: 3 });
+		const speed = page.locator('.speed');
+		await expect(speed).toHaveText('0.25×');
+		await page.waitForTimeout(500);
+		const before = await valueOf(at(page));
+		await page.mouse.move(x - 110, y - 150, { steps: 4 });
+		const moved = (await valueOf(at(page))) - before;
+		expect(Math.abs(moved - 25 * perPx)).toBeLessThan(2 * perPx);
+		const put = await valueOf(at(page));
+		await page.mouse.up();
+		await expect(speed).toHaveCount(0);
+		expect(await rested(page)).toBe(put);
+	});
+
+	test('a tap goes to what was tapped', async ({ page }) => {
+		await open(page, demo);
+		const { x, y, perPx } = await band(page);
+		await page.mouse.click(x + 100, y);
+		expect(await valueOf(at(page))).toBeCloseTo(42 + 100 * perPx, 0);
+	});
+
+	test('its keys go along it, and a page is the next thing with a name', async ({ page }) => {
+		await open(page, demo);
+		const it = at(page);
+		await expect(it).toHaveAttribute('aria-valuetext', '9:42. Lift');
+		await it.focus();
+		await page.keyboard.press('PageDown');
+		await expect(it).toHaveAttribute('aria-valuetext', '9:52. Run 2');
+		await page.keyboard.press('ArrowRight');
+		await page.keyboard.press('PageUp');
+		await expect(it).toHaveAttribute('aria-valuetext', '9:52. Run 2');
+		await page.keyboard.press('PageUp');
+		await expect(it).toHaveAttribute('aria-valuetext', '9:42. Lift');
+		// One after another without waiting, and none of them is lost.
+		await page.keyboard.press('Home');
+		for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight');
+		expect(await valueOf(it)).toBeCloseTo(18, 5);
+	});
+
+	test('a screen reader without keys has a button each way', async ({ page }) => {
+		await open(page, demo);
+		await page.getByRole('button', { name: 'Next segment' }).evaluate((it: HTMLElement) => it.click());
+		await expect(at(page)).toHaveAttribute('aria-valuetext', '9:52. Run 2');
+		await page.getByRole('button', { name: 'Previous segment' }).evaluate((it: HTMLElement) => it.click());
+		await expect(at(page)).toHaveAttribute('aria-valuetext', '9:42. Lift');
+	});
+
+	test('with steps it comes to rest on one, thrown or not', async ({ page }) => {
+		await open(page, demo);
+		await page.getByLabel('Five-minute steps').check();
+		const { x, y } = await band(page);
+		await page.mouse.move(x + 100, y);
+		await page.mouse.down();
+		await page.mouse.move(x - 100, y, { steps: 8 });
+		await page.mouse.up();
+		expect((await rested(page)) % 5).toBeCloseTo(0, 5);
+		// What is drawn came to rest there too: the playhead's middle is the value's.
+		const drawn = () => page.locator('.scrubber').evaluate((root) => {
+			const [box, run] = [root.getBoundingClientRect(), root.querySelector('.run')!.getBoundingClientRect()];
+			return ((box.x + box.width / 2 - run.x) / run.width) * 360;
+		});
+		await expect.poll(async () => Math.abs((await drawn()) - (await valueOf(at(page))))).toBeLessThan(0.05);
+	});
+
+	test('all of it in view, it is set where the finger lands', async ({ page }) => {
+		await open(page, demo);
+		await page.getByLabel('Across the width').selectOption('The whole day');
+		const box = await boxOf(at(page));
+		const x = (share: number) => box.x + 6 + (box.width - 12) * share;
+		const y = box.y + box.height / 2;
+		await page.mouse.move(x(0.5), y);
+		await page.mouse.down();
+		expect(Math.abs((await valueOf(at(page))) - 180)).toBeLessThan(2);
+		await page.mouse.move(x(0.75), y, { steps: 4 });
+		expect(Math.abs((await valueOf(at(page))) - 270)).toBeLessThan(2);
+		await page.mouse.up();
+	});
+
+	test('right to left, it goes the other way', async ({ page }) => {
+		await open(page, '/specimen/scrubber?dir=rtl');
+		const { x, y } = await band(page);
+		await page.mouse.click(x - 60, y);
+		expect(await valueOf(at(page))).toBeGreaterThan(0.4);
+		await page.keyboard.press('Home');
+		await page.keyboard.press('ArrowLeft');
+		expect(await valueOf(at(page))).toBeCloseTo(0.01, 5);
+	});
+
+	test('a wheel that goes sideways moves it, and one that goes down moves the page', async ({ page }) => {
+		await page.setViewportSize({ width: 900, height: 300 });
+		await open(page, demo);
+		const { x, y, perPx } = await band(page);
+		await page.mouse.move(x, y);
+		await page.mouse.wheel(80, 0);
+		await expect.poll(() => valueOf(at(page))).toBeCloseTo(42 + 80 * perPx, 1);
+		const before = await rested(page);
+		const scrolled = await page.evaluate(() => scrollY);
+		await page.mouse.wheel(0, 60);
+		await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(scrolled);
+		expect(await valueOf(at(page))).toBe(before);
+	});
+
+	test('on a phone, across and up are its own, and down is the page’s', async ({ browser, browserName }) => {
+		// Only Chromium can be sent a finger that scrolls.
+		test.skip(browserName !== 'chromium');
+		const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 420 } });
+		const page = await context.newPage();
+		await open(page, demo);
+		await page.evaluate(() => {
+			document.body.style.minHeight = '3000px';
+			scrollTo(0, 60);
+		});
+		const client = await context.newCDPSession(page);
+		const swipe = async (dx: number, dy: number) => {
+			const { x, y } = await band(page);
+			const touch = (type: string, touchPoints: { x: number; y: number }[]) => client.send('Input.dispatchTouchEvent', { type: type as 'touchStart', touchPoints });
+			await touch('touchStart', [{ x, y }]);
+			for (let i = 1; i <= 8; i++) await touch('touchMove', [{ x: x + (dx * i) / 8, y: y + (dy * i) / 8 }]);
+			await page.waitForTimeout(120);
+			await touch('touchEnd', []);
+			return { value: await rested(page), scrolled: await page.evaluate(() => scrollY) };
+		};
+		const first = await page.evaluate(() => scrollY);
+		const across = await swipe(-80, 0);
+		expect(across.value).toBeGreaterThan(50);
+		expect(across.scrolled).toBe(first);
+		// Up, and then across: slowed, with the page still.
+		const up = await swipe(-10, -70);
+		expect(up.scrolled).toBe(first);
+		expect(up.value).toBeGreaterThan(across.value);
+		expect(up.value).toBeLessThan(across.value + 5);
+		const down = await swipe(0, 50);
+		expect(down.scrolled).toBeLessThan(first);
+		expect(down.value).toBe(up.value);
+		await context.close();
+	});
+});

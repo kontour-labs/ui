@@ -306,6 +306,45 @@
         "monoFamilies?: Readonly<Record<string, string>>",
         "adjustMetrics?: boolean"
       ] },
+      "Scrubber": { "kind": "component", "in": "components/selection", "params": [
+        "value?: number = 0",
+        "onValueChange?: (value: number) => void",
+        "disabled?: boolean = false",
+        "valueRange?: ValueRange = [0, 1]",
+        "steps?: number = 0",
+        "segments?: readonly ScrubberSegment[] = []",
+        "ticks?: readonly number[] = []",
+        "visibleSpan?: number | null = (valueRange[1] - valueRange[0]) * visibleShare",
+        "speeds?: Partial<ScrubberSpeeds> = {}",
+        "stateDescription?: (value: number) => string",
+        "onValueChangeFinished?: () => void",
+        "colours?: Partial<ScrubberColours>"
+      ], "extends": ["Omit<HTMLInputAttributes, 'children' | 'value' | 'type' | 'min' | 'max' | 'step' | 'size' | 'disabled'>"] },
+      "ScrubberColours": { "kind": "interface", "in": "components/selection", "properties": [
+        "track: Colour",
+        "segment: Colour",
+        "tick: Colour",
+        "playhead: Colour",
+        "playheadRing: Colour",
+        "trackDisabled: Colour",
+        "segmentDisabled: Colour",
+        "playheadDisabled: Colour"
+      ] },
+      "ScrubberSegment": { "kind": "interface", "in": "components/selection", "properties": [
+        "start: number",
+        "end: number",
+        "colour?: Colour",
+        "label?: string"
+      ] },
+      "ScrubberSpeed": { "kind": "interface", "in": "components/selection", "properties": [
+        "rate: number",
+        "from: number",
+        "label: string"
+      ] },
+      "ScrubberSpeeds": { "kind": "interface", "in": "components/selection", "properties": [
+        "slower: boolean | readonly ScrubberSpeed[]",
+        "faster: boolean | readonly ScrubberSpeed[]"
+      ] },
       "SelectionIndicatorBox": { "kind": "component", "in": "foundation", "params": [
         "state?: SelectionIndicatorState",
         "sizing: IndicatorSizing",
