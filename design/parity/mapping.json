@@ -256,6 +256,10 @@
     "PageIndicator": [
       { "compose": "style", "svelte": "indicatorStyle", "why": "`style` is CSS on every component here." }
     ],
+    "SheetHeader": [
+      { "compose": "content", "svelte": ["label", "supporting", "leading"], "why": "What the builder builds, as `ListItem` has it." },
+      { "compose": "style", "svelte": "headerStyle", "why": "`style` is CSS on every component here." }
+    ],
     "SkeletonText": [
       { "compose": "verticalArrangement", "svelte": "style", "native": true, "why": "`gap`, since the lines are in a flex box." }
     ],
