@@ -207,6 +207,17 @@ function members(module, node, extended = []) {
 			const parts = node.types.map((type) => members(module, type));
 			return { props: parts.flatMap((p) => p.props), inherited: parts.flatMap((p) => p.inherited) };
 		}
+		case 'TSUnionType': {
+			// `icon` or `children`: both are props, and neither has to be given unless every form asks for it.
+			const parts = node.types.map((type) => members(module, type));
+			const props = new Map();
+			for (const prop of parts.flatMap((p) => p.props)) {
+				const same = parts.flatMap((p) => p.props.filter((other) => other.name === prop.name));
+				const given = same.filter((other) => other.type !== 'undefined');
+				if (given.length) props.set(prop.name, { ...given[0], optional: given.length < parts.length || given.some((other) => other.optional) });
+			}
+			return { props: [...props.values()], inherited: [...new Set(parts.flatMap((p) => p.inherited))] };
+		}
 		case 'TSTypeReference': {
 			const own = node.typeName?.type === 'Identifier' && !node.typeParameters && !node.typeArguments && module.type(node.typeName.name);
 			if (own) return members(own[0], own[1]);
