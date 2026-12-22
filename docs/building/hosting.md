@@ -8,7 +8,7 @@ kontour-labs organisation and to a service token.
 
 ## What is uploaded
 
-`docs/lay-out-site.py --deploy dist` assembles the upload, and the `site` job in
+`docs/checks/lay-out-site.py --deploy dist` assembles the upload, and the `site` job in
 `.github/workflows/ci.yml` runs it on every push to `main` that touches anything
 the site is built from:
 
@@ -18,7 +18,7 @@ the site is built from:
 | `/ui/api/` | The Dokka reference |
 | `/ui/md/<path>.md` | Every page as the Markdown it was built from, for agents and for find-in-page |
 | `/ui/llms.txt`, `/ui/llms-full.txt` | The index of those, one line a page; and all of them in one file |
-| `/ui/icons/manifest.txt`, `/ui/icons/<hash>/` | The Icons page's data: every Tabler icon's name, category and tags, and their paths in chunks of 128, fetched as rows scroll into view. Laid out by `docs/icondata.py` from the `@tabler/icons` release the library is built from, the directory named for its content |
+| `/ui/icons/manifest.txt`, `/ui/icons/<hash>/` | The Icons page's data: every Tabler icon's name, category and tags, and their paths in chunks of 128, fetched as rows scroll into view. Laid out by `docs/checks/icondata.py` from the `@tabler/icons` release the library is built from, the directory named for its content |
 | `/llms.txt` | The root index, pointing at each library's own |
 | `/_headers` | A year's cache for the two content-hashed `.wasm` files and the content-named icon data, and no other; plain text for the mirror |
 | `/_redirects` | `/` goes to `/ui/`, with a 302 so no browser remembers it after the root gains a second library |
@@ -73,7 +73,7 @@ the site keeps asking for a sign-in whatever the headers say.
 
 ## Agents
 
-[`ui-docs/content/agents.md`](../../ui-docs/content/agents.md) is the page an
+[`docs/content/agents.md`](../content/agents.md) is the page an
 agent reads. It covers what to fetch and a `CLAUDE.md` snippet for an app. For
 Claude Code on the web, `docs.kontour.io` has to be allowed by the environment's
 network access.

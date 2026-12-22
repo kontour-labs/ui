@@ -3,24 +3,34 @@
 How the library is built, checked and released. Using it is the
 [README](README.md) and [docs.kontour.io/ui](https://docs.kontour.io/ui/).
 
+The repository holds two libraries that are kept the same: Compose Multiplatform
+in `compose/`, and SvelteKit in `svelte/`, which is being ported for 0.6.0.
+**Nothing is added to one without the other.** [`parity.md`](docs/building/parity.md)
+has the rule and its three exceptions.
+
+Every command here runs from the top of the repository. In an IDE, open
+`compose/`, which is the Gradle build.
+
 | | |
 |---|---|
+| [`docs/building/parity.md`](docs/building/parity.md) | Keeping the two libraries the same, and adding something to both |
+| [`docs/building/svelte-port.md`](docs/building/svelte-port.md) | The plan for the Svelte library |
 | [`docs/building/contributing.md`](docs/building/contributing.md) | The conventions every component follows: parameter order, names, tokens, state, accessibility, and what a pull request needs |
 | [`docs/building/testing.md`](docs/building/testing.md) | Every check, what it asks and what it has caught; what CI runs and when |
 | [`docs/building/releasing.md`](docs/building/releasing.md) | Tagging a release, `maven.kontour.io`, and the secrets it needs |
 | [`docs/building/hosting.md`](docs/building/hosting.md) | The documentation site on Cloudflare Pages |
 | [`docs/README.md`](docs/README.md) | The library's layers and the rules that follow from them |
-| [`CLAUDE.md`](CLAUDE.md) | The working summary for a coding agent: the traps CI catches, and checking the bundle size before it does |
+| [`CLAUDE.md`](CLAUDE.md) | The working summary for a coding agent. `compose/` and `svelte/` each have one of their own |
 
 ## Running the gallery
 
 Every component in every state, on whichever platform you want to poke at it:
 
 ```sh
-./gradlew :showcase:desktop:run            # a JVM window
-./gradlew :showcase:android:installRelease # a device or emulator, as it ships
-./gradlew :ui-catalog:jsBrowserRun         # a browser
-open showcase/ios/KontourUI.xcodeproj      # an iPhone or a simulator, from a Mac
+compose/gradlew -p compose :showcase:desktop:run            # a JVM window
+compose/gradlew -p compose :showcase:android:installRelease # a device or emulator, as it ships
+compose/gradlew -p compose :ui-catalog:jsBrowserRun         # a browser
+open compose/showcase/ios/KontourUI.xcodeproj      # an iPhone or a simulator, from a Mac
 ```
 
 The iOS one is an Xcode project rather than a Gradle task, because linking a
@@ -34,7 +44,7 @@ a Kotlin/Native toolchain. To watch that somewhere it is visible rather than
 inside Xcode's log, build the framework from a terminal first:
 
 ```sh
-./gradlew :ui-catalog:linkReleaseFrameworkIosSimulatorArm64
+compose/gradlew -p compose :ui-catalog:linkReleaseFrameworkIosSimulatorArm64
 ```
 
 The gallery is also where most of the tests live: the contract suite, the
@@ -44,7 +54,7 @@ images in the docs.
 ## Checking
 
 ```sh
-./gradlew :ui:jvmTest :ui:checkNoMaterial :ui:checkApiConventions \
+compose/gradlew -p compose :ui:jvmTest :ui:checkNoMaterial :ui:checkApiConventions \
           :ui:checkKdocSamples :ui-catalog:jvmTest :ui-docs:jvmTest \
           :ui-samples:compileKotlinJvm :ui-samples:checkDocSamples \
           :ui-nav3:jvmTest :ui-nav3:checkNoMaterial \
@@ -54,8 +64,8 @@ images in the docs.
           :ui-nav3:compileIosMainKotlinMetadata \
           :haptics:compileIosMainKotlinMetadata \
           :ui:dokkaGenerateHtml :ui-nav3:dokkaGenerateHtml :haptics:dokkaGenerateHtml
-python3 docs/check-links.py
-python3 docs/check-components.py
+python3 docs/checks/check-links.py
+python3 docs/checks/check-components.py
 ```
 
 `-Pkontour.tests.full=true` adds the catalog's slow classes — the sweeps over

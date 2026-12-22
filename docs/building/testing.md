@@ -4,13 +4,13 @@ Everything below runs on the JVM without an emulator or a simulator. That is the
 reason `:ui` has a `jvm()` target it never ships to.
 
 ```sh
-./gradlew :ui:jvmTest :ui:checkNoMaterial :ui:checkApiConventions \
+compose/gradlew -p compose :ui:jvmTest :ui:checkNoMaterial :ui:checkApiConventions \
           :ui:checkKdocSamples :ui-catalog:jvmTest \
           :ui-samples:compileKotlinJvm :ui-samples:checkDocSamples \
           :ui:dokkaGenerateHtml
-python3 docs/check-links.py
-python3 docs/check-components.py
-python3 docs/check-settings.py
+python3 docs/checks/check-links.py
+python3 docs/checks/check-components.py
+python3 docs/checks/check-settings.py
 ```
 
 ### The everyday run, and the full one
@@ -18,7 +18,7 @@ python3 docs/check-settings.py
 `:ui-catalog:jvmTest` leaves out 26 slow classes unless it is asked for them:
 
 ```sh
-./gradlew :ui-catalog:jvmTest -Pkontour.tests.full=true
+compose/gradlew -p compose :ui-catalog:jvmTest -Pkontour.tests.full=true
 ```
 
 They were 70 of the suite's 83 minutes of test time: the sweeps that render
@@ -61,7 +61,7 @@ Per-target compilation runs only in CI
 ([`ci.yml`](../../.github/workflows/ci.yml)) because it is slow:
 
 ```sh
-./gradlew :ui:compileKotlinJs :ui:compileKotlinWasmJs \
+compose/gradlew -p compose :ui:compileKotlinJs :ui:compileKotlinWasmJs \
           :ui:compileKotlinIosArm64 :ui:assemble
 ```
 
@@ -103,8 +103,9 @@ the documentation offline, and a broken page should not block a release.
 #### What a push runs: nothing that has passed already
 
 `changes` gives each gate a **fingerprint**: a hash of the git trees of exactly
-the paths it reads, and of everything at the top of the repository that every
-build reads (`buildSrc/`, `gradle/`, the build scripts, the workflow).
+the paths it reads, and of everything that every build reads: `buildSrc/`,
+`gradle/` and the build scripts in `compose/`, and the workflow. The modules
+below are in `compose/` too; `docs/` and the README are at the top.
 
 | Gate | Paths | Runs |
 |---|---|---|
@@ -117,7 +118,7 @@ build reads (`buildSrc/`, `gradle/`, the build scripts, the workflow).
 A gate that passes leaves a marker, a small artifact named
 `passed-<gate>-<fingerprint>` and kept 90 days, and before anything runs
 `changes` looks each one up. **A gate whose marker is there does not run.** So a
-page edited in `ui-docs/content` runs the checks and the docs, and the library
+page edited in `docs/content` runs the checks and the docs, and the library
 and the catalog are not tested again, because nothing they read changed; a change
 to a component runs everything that reads it. Anything else at the top of the
 repository counts for every gate until it is placed, so a new file there is
@@ -189,7 +190,7 @@ testing, and the step takes 16 minutes rather than 21.
 | `~/.konan` | the version catalogue | A compiler and a platform klib set per target, hundreds of megabytes, in no Gradle cache |
 | `~/.gradle/{nodejs,yarn,binaryen}` | the version catalogue | Node is 210 MB and binaryen is 322 MB, fetched from outside GitHub; the measured restore rate for a cache entry in this repository is 360 MB/s |
 
-Keyed on `gradle/libs.versions.toml` rather than on a lockfile because there is
+Keyed on `compose/gradle/libs.versions.toml` rather than on a lockfile because there is
 no lockfile — `kotlin-js-store` is not committed, and which Node, which yarn and
 which binaryen get fetched is decided by the Kotlin and Compose versions pinned
 there.
@@ -222,7 +223,7 @@ which is why adding one there is part of adding a component — see
 
 ### One list, two consumers
 
-The registry lives in `ui-catalog/src/commonMain/…/contract/`, and the same list
+The registry lives in `compose/ui-catalog/src/commonMain/…/contract/`, and the same list
 drives the [per-component renders](#screenshot-goldens). The other 38 specimens
 are there only to be drawn: `underContract = false` says so, and it is what lets
 a `Kbd` — which has no role, no disabled state and no touch target — have a
@@ -347,7 +348,7 @@ starts from, and no lambda parameter shadowing its function's own.
 ## `checkKotlinAbi`
 
 ```sh
-./gradlew :ui:checkKotlinAbi :ui-nav3:checkKotlinAbi :haptics:checkKotlinAbi
+compose/gradlew -p compose :ui:checkKotlinAbi :ui-nav3:checkKotlinAbi :haptics:checkKotlinAbi
 ```
 
 Compares each library's public API — the JVM class files and the klibs for iOS,
@@ -363,8 +364,8 @@ otherwise fail the check without the API having moved.
 The point is the diff. A rename that reaches a consumer shows up as a pair of
 lines a reviewer reads, rather than as a build that breaks after a release —
 and a deliberate one comes with its line under **Breaking** in the
-[changelog](../../ui-docs/content/changelog.md) and its step in
-[`migrating.md`](../../ui-docs/content/migrating.md).
+[changelog](../content/changelog.md) and its step in
+[`migrating.md`](../content/migrating.md).
 
 ## `EverythingRespondsTest`
 
@@ -402,16 +403,16 @@ reachable dial.
 
 ## Screenshot goldens
 
-Three kinds, all in `ui-catalog/screenshots/`, all **compared** rather than
+Three kinds, all in `compose/ui-catalog/screenshots/`, all **compared** rather than
 regenerated. A mismatch fails and writes the render plus a diff with every
-changed pixel in magenta to `ui-catalog/build/screenshot-diffs/`.
+changed pixel in magenta to `compose/ui-catalog/build/screenshot-diffs/`.
 
 - **Page goldens** render a whole showcase in each scheme. They prove a page
   still draws, and they are how a change to a shared token is caught everywhere
   at once.
 - **Per-component renders**, under `screenshots/components/`, are one specimen
   on its own, light and dark, driven from the registry. These are what the
-  [component pages](../../ui-docs/content/components.md) show.
+  [component pages](../content/components.md) show.
 - **Variant renders**, under `screenshots/components-rtl/` and
   `screenshots/components-fontscale2/`, are a few of those specimens again, right
   to left and at twice the type size: the ones with a direction in them, and
@@ -439,7 +440,7 @@ again.
 To accept an intended change:
 
 ```sh
-./gradlew :ui-catalog:jvmTest -Pkontour.screenshots.update=true -Pkontour.tests.full=true
+compose/gradlew -p compose :ui-catalog:jvmTest -Pkontour.screenshots.update=true -Pkontour.tests.full=true
 ```
 
 — with the full suite, or the phone pages are not drawn and stay as they were —
@@ -479,7 +480,7 @@ check: if it shows a source file the gate has not seen, the gate has not passed.
 An update pass rewrites **every** golden the current code moves, not only the
 ones that failed. Round 25's stage 6 failed nine and rewrote twenty-five: the
 other sixteen were sub-threshold differences that had never been looked at.
-Review what changed rather than what failed — `git status ui-catalog/screenshots`
+Review what changed rather than what failed — `git status compose/ui-catalog/screenshots`
 is the list, and a before/after pair of each is a few minutes that has caught a
 real regression more than once.
 
@@ -491,9 +492,9 @@ The icons, `io.kontour:tabler-icons-*`, follow Tabler's releases, and
 `.github/workflows/icons.yml` keeps the library on the newest: on every push to
 `main`, once a day and by hand it asks `maven.kontour.io` for the newest release
 both styles have, and when that is newer than the pin in
-`gradle/libs.versions.toml` it moves every pin with
-`python3 docs/bump-tabler-icons.py --write <version>` — the catalogue,
-`docs/icondata.py`'s tarball integrity for the docs' icon browser, and a
+`compose/gradle/libs.versions.toml` it moves every pin with
+`python3 docs/checks/bump-tabler-icons.py --write <version>` — the catalogue,
+`docs/checks/icondata.py`'s tarball integrity for the docs' icon browser, and a
 changelog line — on a branch `bot/tabler-icons-<version>`, opens a pull request
 and runs CI there with the slow classes.
 
@@ -504,7 +505,7 @@ a change the library's users see. The integrity is npm's own `dist.integrity`
 for that version; the pull request names it, to be checked against the one
 `kontour-labs/tabler` pins.
 
-The same by hand: `python3 docs/bump-tabler-icons.py --latest`, then `--write`
+The same by hand: `python3 docs/checks/bump-tabler-icons.py --latest`, then `--write`
 it. A version with a fourth part, `3.49.0.1`, is `kontour-labs/tabler`
 re-releasing Tabler's `3.49.0`, and the docs' icon browser pins that npm
 release's tarball.
@@ -954,7 +955,7 @@ The same round found a right-click in a text box drawing no menu on the web. Tha
 has two completely different explanations — the app ignored the press, or the
 press never reached the app — and they need opposite fixes.
 
-`docs/measure-web.mjs --right-click` records both halves: whether the
+`docs/checks/measure-web.mjs --right-click` records both halves: whether the
 `contextmenu` event came back `prevented`, and whether the secondary button
 arrived as a `pointerdown` at all. It arrives, as a real `pointerdown` **and**
 `mousedown` with `button === 2`. That single line is what makes "no menu on the
@@ -1040,8 +1041,8 @@ Counts are therefore the gates.
 
 | Instrument | Where | Counts |
 |---|---|---|
-| `PhaseCounts` + `Modifier.countPhases` | `ui/src/commonTest/…/PhaseCounts.kt` | measures, placements, draws |
-| `ElevationCacheTest` | `ui/src/commonTest/…/foundation/` | how many times an unchanged elevated surface re-rasterises its shadow |
+| `PhaseCounts` + `Modifier.countPhases` | `compose/ui/src/commonTest/…/PhaseCounts.kt` | measures, placements, draws |
+| `ElevationCacheTest` | `compose/ui/src/commonTest/…/foundation/` | how many times an unchanged elevated surface re-rasterises its shadow |
 | `FirstOpenCostDiagnostic` | `:ui-catalog` | *times* every frame of an opening sheet, first open against later ones — diagnostic only |
 | the `Counted` pattern | `OverlayRecompositionTest` | recompositions |
 | `SheetState.anchorRebuilds` | `:ui`, production code | anchor rebuilds per frame |
@@ -1051,10 +1052,10 @@ Counts are therefore the gates.
 | `ThemeFadeCostDiagnostic` | `:ui-catalog` | *times* frames inside a fade, with and without shadows — diagnostic only |
 | `ThemeSwitchCostDiagnostic` | `:ui-catalog` | *times* a switch under the overlay it is made from, and **counts** the recompositions across one |
 | `FrameReadout` | `:ui-catalog`, on screen | real frames, on a real device |
-| `docs/check-bundle-size.py` | CI | gzip bytes a reader downloads |
-| `docs/check-bundle-size.py --probes` | CI | gzip bytes an app on the library ships, one small app at a time |
-| `docs/probe-attribution.py` | CI, printed | what is in a probe's Wasm, by package |
-| `docs/measure-web.mjs` | local only | a real browser on the built site |
+| `docs/checks/check-bundle-size.py` | CI | gzip bytes a reader downloads |
+| `docs/checks/check-bundle-size.py --probes` | CI | gzip bytes an app on the library ships, one small app at a time |
+| `docs/checks/probe-attribution.py` | CI, printed | what is in a probe's Wasm, by package |
+| `docs/checks/measure-web.mjs` | local only | a real browser on the built site |
 
 ### The two things a count cannot see
 
@@ -1071,7 +1072,7 @@ settles, and that an indeterminate one does not.
 **Anything about the web.** Every count above is taken on JVM Skia, and both of
 the symptoms that started Round 23 — a site that takes seconds to appear, and
 animation that is rough on web specifically — are properties of a browser.
-`docs/measure-web.mjs` opens one: it serves the laid-out site, gzipping as Pages
+`docs/checks/measure-web.mjs` opens one: it serves the laid-out site, gzipping as Pages
 does, and drives Chromium over the DevTools Protocol with no dependencies. It
 reports when the application actually starts (the first animation frame Compose
 asks for, not `first-contentful-paint`, which fires for the static boot screen),
@@ -1111,13 +1112,13 @@ Reading a computed style is not a gesture and a synthetic touch is not a finger,
 so none of this proves the grant can never matter on a real device. It proves it
 was not what the reports were about, which is the claim that was needed.
 
-`docs/check-bundle-size.py` is the half that does run in CI, because bytes are the
+`docs/checks/check-bundle-size.py` is the half that does run in CI, because bytes are the
 same everywhere. Skia is ratcheted separately from the application binary — at
 roughly two thirds of the payload it would swamp any total that mixed them.
 
 The site's figure is the whole library, gallery and documentation, so it says
 how fast the site grows and nothing about what an app ships. `--probes` weighs
-the five apps in [`probes/`](../../probes/README.md) instead, each one the
+the five apps in [`probes/`](../../compose/probes/README.md) instead, each one the
 library with a little drawn on it, and prints each against the probe it is read
 from: `theme` against `empty` is what the theme alone costs every app,
 `button` against `theme` is one component, and `icons` against `icon` is
@@ -1130,8 +1131,8 @@ iOS cannot be weighed in CI, which has no Mac, and the probes are web apps. On
 a Mac, link the gallery's framework in release and read the binary's segments:
 
 ```sh
-./gradlew :ui-catalog:linkReleaseFrameworkIosArm64
-xcrun size -m ui-catalog/build/bin/iosArm64/releaseFramework/Catalog.framework/Catalog
+compose/gradlew -p compose :ui-catalog:linkReleaseFrameworkIosArm64
+xcrun size -m compose/ui-catalog/build/bin/iosArm64/releaseFramework/Catalog.framework/Catalog
 ```
 
 That is the whole gallery, so the same caveat as the site's applies. The
@@ -1149,7 +1150,7 @@ sheet that never moved.
 ### What the compiler already knew
 
 ```sh
-./gradlew :ui:compileKotlinJvm -Pkontour.compose.reports
+compose/gradlew -p compose :ui:compileKotlinJvm -Pkontour.compose.reports
 build/compose-reports/ui/*-composables.txt   # what is skippable, and why not
 build/compose-reports/ui/*-classes.txt       # what is stable
 ```
@@ -1175,7 +1176,7 @@ The frame readout is the only instrument that sees a GPU, and nothing in this
 repository can run it: it needs a phone.
 
 ```sh
-./gradlew :showcase:android:installRelease   # release, not debug
+compose/gradlew -p compose :showcase:android:installRelease   # release, not debug
 # and compiled as it will be once the phone has had an idle night with it:
 adb shell cmd package compile -m speed -f io.kontour.ui.catalog
 ```
@@ -1188,12 +1189,12 @@ library ships a baseline profile yet, so a fresh install runs the library's
 code interpreted until the phone compiles it; the `compile` line does that now,
 and is the build to judge.
 
-There is an iOS host now — `showcase/ios/`, an Xcode project over the `Catalog`
+There is an iOS host now — `compose/showcase/ios/`, an Xcode project over the `Catalog`
 framework `:ui-catalog` already produced — so the readout is reachable on that
 platform too, from a Mac:
 
 ```sh
-open showcase/ios/KontourUI.xcodeproj    # then Product ▸ Run
+open compose/showcase/ios/KontourUI.xcodeproj    # then Product ▸ Run
 ```
 
 **Release, on iOS as much as on Android.** The scheme's Run action is set to
@@ -1202,13 +1203,13 @@ Release deliberately rather than left at Xcode's default:
 framework to build, so a Debug run links a Kotlin/Native binary compiled without
 optimisation — the whole Compose runtime, this library's layout and every
 animation in it. The cost is a slow first build, because Kotlin/Native optimises
-the entire graph. `docs/check-xcode-host.py` fails if the scheme drifts back.
+the entire graph. `docs/checks/check-xcode-host.py` fails if the scheme drifts back.
 
 Turn the readout on inside the gallery: the settings sheet has a **Frame times**
 toggle, and it draws a mean and a worst-in-two-seconds in the top corner.
 
 Be clear about what that host is and is not gated by. CI compiles the Kotlin for
-both iOS targets and `docs/check-xcode-host.py` checks the project's structure
+both iOS targets and `docs/checks/check-xcode-host.py` checks the project's structure
 against the repository around it — every file reference resolves, every Swift
 file is compiled, the framework the project links is the one Gradle names, the
 Gradle phase runs before the compile phase, the host ignores the safe area on
@@ -1268,7 +1269,7 @@ does not belong.**
   nothing to build that slice from. One fix created the next fault, which is the
   argument for gating each of them rather than fixing and moving on.
 
-Both are `docs/check-xcode-host.py` rules now, canaried against exactly what
+Both are `docs/checks/check-xcode-host.py` rules now, canaried against exactly what
 shipped. Rule 16 caught its own explanation first — the comment above the
 command names `--no-daemon` in order to say why it is absent — which is the
 second time a rule in that file has matched the prose forbidding a thing rather
@@ -1288,8 +1289,8 @@ To watch that happen somewhere it is visible, build the framework from a
 terminal first; Xcode's phase then finds it done.
 
 ```sh
-./gradlew :ui-catalog:linkReleaseFrameworkIosSimulatorArm64   # a simulator
-./gradlew :ui-catalog:linkReleaseFrameworkIosArm64            # a device
+compose/gradlew -p compose :ui-catalog:linkReleaseFrameworkIosSimulatorArm64   # a simulator
+compose/gradlew -p compose :ui-catalog:linkReleaseFrameworkIosArm64            # a device
 ```
 
 #### First-run jank on iOS is not the thing this repository already explains
@@ -1499,7 +1500,7 @@ Two shapes, and the difference is the whole design:
 ## The documentation is checked too
 
 ```sh
-python3 docs/check-links.py
+python3 docs/checks/check-links.py
 ```
 
 Resolves every relative link and `#anchor` in **every markdown file in the
@@ -1507,17 +1508,17 @@ repository**, module READMEs included. A dead link in a document about how to
 use something is the same class of defect as a dead callback in the catalog, and
 just as checkable.
 
-It used to walk `docs/` alone, which is how `ui/README.md` came to spend the
+It used to walk `docs/` alone, which is how `compose/ui/README.md` came to spend the
 whole extraction pointing at a directory that no longer existed — and one level
 outside the repository at that. Nothing failed, because nothing looked.
 
 ### The examples compile
 
 ```sh
-./gradlew :ui-samples:compileKotlinJvm :ui-samples:checkDocSamples
+compose/gradlew -p compose :ui-samples:compileKotlinJvm :ui-samples:checkDocSamples
 ```
 
-The examples on the pages under `ui-docs/content/` are not written in the
+The examples on the pages under `docs/content/` are not written in the
 documentation. They live in `ui-samples/`, which depends on `:ui` the way an app
 would — so an example that reaches for something `internal`, names a parameter
 that has been renamed, or calls a function that no longer exists fails the build
@@ -1535,7 +1536,7 @@ A page claims a sample with a comment before the fence:
 verbatim. To update the pages after editing a sample:
 
 ```sh
-python3 docs/sync-samples.py --write
+python3 docs/checks/sync-samples.py --write
 ```
 
 Compare by default, rewrite behind a flag — the same shape as the screenshot
@@ -1558,7 +1559,7 @@ the rename.
 ### The API reference is a gate
 
 ```sh
-./gradlew :ui:dokkaGenerateHtml     # ui/build/dokka/html
+compose/gradlew -p compose :ui:dokkaGenerateHtml     # compose/ui/build/dokka/html
 ```
 
 The API reference, from the KDoc that is already there. It is not published
@@ -1570,8 +1571,8 @@ uploads the site as a build artifact.
 It earns its place by being **complete** in the one way the hand-written pages
 are not — every public symbol appears, whether or not anybody remembered to
 write it up. The two do different jobs: Dokka knows every signature and no
-reasons; `ui-docs/content/` carries the comparisons, the "reach for this instead" and
-the bug histories. `ui/Module.md` is the module and package overview, and it
+reasons; `docs/content/` carries the comparisons, the "reach for this instead" and
+the bug histories. `compose/ui/Module.md` is the module and package overview, and it
 says so on the reference's own landing page.
 
 `failOnWarning` is on, so this is a **gate and not a report**. It is in the list
@@ -1588,7 +1589,7 @@ the page readable: `[Select][io.kontour.ui.components.text.Select]`.
 ### The site is drawn, and looked at
 
 ```sh
-./gradlew :ui-docs:jvmTest        # ui-docs/build/site-shots/<class>/index.html
+compose/gradlew -p compose :ui-docs:jvmTest        # compose/ui-docs/build/site-shots/<class>/index.html
 ```
 
 Every page of the documentation site, at 390, 700, 1024 and 1440 — one width
@@ -1623,7 +1624,7 @@ artifact on every run for the same reason.
 ### Every component has a page
 
 ```sh
-python3 docs/check-components.py
+python3 docs/checks/check-components.py
 ```
 
 Ten rules.
@@ -1650,7 +1651,7 @@ Rule 5 is anchored to the compiled surface instead. The public composables in
 `:ui` are the source of truth and the pages have to cover them, so adding a
 component and forgetting to document it now fails the build. A symbol is
 "claimed" by being in a page's title or in its `*Also on this page: …*` line, and
-the search runs over all of `ui-docs/content` rather than only `components/` —
+the search runs over all of `docs/content` rather than only `components/` —
 `KontourTheme` is a theme rather than a component, and `theming.md` is where
 anyone would look for it.
 
@@ -1703,7 +1704,7 @@ kept the old spelling. Nothing here could detect that before.
 ### Every component honours the reader's settings
 
 ```sh
-python3 docs/check-settings.py
+python3 docs/checks/check-settings.py
 ```
 
 Three settings the reader chooses and a component has to answer to without
@@ -1735,7 +1736,7 @@ of `reduceMotion` excuse every transform beside it.
 ### The parameter tables are generated
 
 ```sh
-./gradlew :ui-docs:generateApiTables
+compose/gradlew -p compose :ui-docs:generateApiTables
 ```
 
 Every component page on the site carries a full parameter table — name, type and
