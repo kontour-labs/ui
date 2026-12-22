@@ -97,6 +97,26 @@
         "width?: Length",
         "colour: Colour"
       ] },
+      "BottomSheet": { "kind": "component", "in": "sheet", "params": [
+        "presentation?: SheetPresentation = 'floating'",
+        "edgeMorph?: SheetEdgeMorph | null = {}",
+        "alignment?: OverlayAlignment = 'centre'",
+        "shape?: Shape",
+        "expandedShape?: Shape = 'sheet'",
+        "containerColour?: Colour = 'surfaceRaised'",
+        "contentColour?: Colour",
+        "dismissible?: boolean = true",
+        "paneTitle?: string",
+        "draggable?: boolean = true",
+        "fadeUnder?: boolean = true",
+        "dragHandle?: Snippet | null",
+        "dragHandleFloats?: boolean = false",
+        "children: Snippet",
+        "state: SheetState",
+        "scrollExpands?: boolean = true",
+        "floatingControls?: Snippet",
+        "floatingControlsAlignment?: OverlayAlignment = 'end'"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children' | 'draggable'>"] },
       "BubbleSide": { "kind": "enum", "in": "components/display", "entries": ["incoming", "outgoing"] },
       "Button": { "kind": "component", "in": "components/action", "params": [
         "children: Snippet",
@@ -292,6 +312,9 @@
         "BodyTextEnhanced = 7",
         "LargeTextEnhanced = 4.5"
       ] },
+      "ControlGroup": { "kind": "component", "in": "sheet", "params": [
+        "children: Snippet"
+      ], "extends": ["HTMLAttributes<HTMLDivElement>"] },
       "DateOrder": { "kind": "enum", "in": "locale", "entries": ["dayMonthYear", "monthDayYear", "yearMonthDay"] },
       "DateStyle": { "kind": "enum", "in": "locale", "entries": ["short", "medium", "long", "full"] },
       "DateTimeConventions": { "kind": "class", "in": "locale", "params": [
@@ -522,6 +545,13 @@
         "icon?: IconSource",
         "children?: Snippet"
       ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "FloatingControl": { "kind": "component", "in": "sheet", "params": [
+        "children: Snippet",
+        "atFullHeight?: FloatingControlPlacement = 'ridesOff'"
+      ], "extends": ["HTMLAttributes<HTMLDivElement>"] },
+      "FloatingControlPlacement": { "kind": "type", "in": "sheet", "properties": [
+        "FloatingControlPlacement: | FloatingControlKind | { kind: 'ridesOff' | 'bottom' } | { kind: 'top'; scrolls?: boolean; } | { kind: 'beside'; otherwise?: Exclude<FloatingControlPlacement, 'beside' | { kind: 'beside' }>; }"
+      ] },
       "Gauge": { "kind": "component", "in": "components/display", "params": [
         "value: number",
         "'aria-label'?: string",
@@ -835,6 +865,28 @@
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
       "MeterContentPlacement": { "kind": "enum", "in": "components/display", "entries": ["fixed", "atValue"] },
       "MeterOrientation": { "kind": "enum", "in": "components/display", "entries": ["horizontal", "vertical"] },
+      "ModalBottomSheet": { "kind": "component", "in": "sheet", "params": [
+        "presentation?: SheetPresentation = 'edge'",
+        "edgeMorph?: SheetEdgeMorph | null",
+        "alignment?: OverlayAlignment = 'centre'",
+        "shape?: Shape",
+        "expandedShape?: Shape",
+        "containerColour?: Colour",
+        "contentColour?: Colour",
+        "dismissible?: boolean = true",
+        "paneTitle?: string",
+        "draggable?: boolean = true",
+        "fadeUnder?: boolean = true",
+        "dragHandle?: Snippet | null",
+        "dragHandleFloats?: boolean",
+        "children: Snippet",
+        "visible?: boolean = false",
+        "onDismissRequest?: () => void",
+        "state?: SheetState",
+        "scrim?: ScrimStyle = 'dimmed'",
+        "dismissLabel?: string",
+        "recedes?: boolean = true"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children' | 'draggable'>"] },
       "NameWidth": { "kind": "enum", "in": "locale", "entries": ["wide", "abbreviated", "narrow"] },
       "NumberField": { "kind": "component", "in": "components/text", "params": [
         "value?: string = ''",
@@ -1360,6 +1412,80 @@
       "Shape": { "kind": "type", "in": "theme", "properties": [
         "Shape: ShapeName | number | (string & {})"
       ] },
+      "SheetDetent": { "kind": "class", "in": "sheet", "params": [
+        "id: string",
+        "resolve: (container: number, sheet: number) => number"
+      ], "properties": [
+        "id: string",
+        "resolve: (container: number, sheet: number) => number",
+        "hidden: SheetDetent",
+        "expanded: SheetDetent",
+        "full: SheetDetent",
+        "half: SheetDetent"
+      ] },
+      "SheetDetent.fraction": { "kind": "function", "in": "sheet", "params": [
+        "id: string",
+        "fraction: number"
+      ] },
+      "SheetDetent.height": { "kind": "function", "in": "sheet", "params": [
+        "id: string",
+        "height: number"
+      ] },
+      "SheetDetent.parts": { "kind": "function", "in": "sheet", "params": [
+        "fallback?: number = 96"
+      ] },
+      "SheetDetent.peek": { "kind": "function", "in": "sheet", "params": [
+        "fallback: number"
+      ] },
+      "SheetEdgeMorph": { "kind": "interface", "in": "sheet", "properties": [
+        "from?: SheetDetent",
+        "until?: SheetDetent",
+        "nearTop?: number"
+      ] },
+      "SheetHeader": { "kind": "component", "in": "sheet", "params": [
+        "title: string",
+        "supporting?: string",
+        "actions?: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'title'>"] },
+      "SheetPart": { "kind": "component", "in": "sheet", "params": [
+        "children: Snippet",
+        "from?: SheetDetent",
+        "pin?: SheetPartPin = 'none'"
+      ], "extends": ["HTMLAttributes<HTMLDivElement>"] },
+      "SheetPartPin": { "kind": "enum", "in": "sheet", "entries": ["none", "top", "bottom", "collapsed"] },
+      "SheetPresentation": { "kind": "enum", "in": "sheet", "entries": ["edge", "floating"] },
+      "SheetState": { "kind": "class", "in": "sheet", "params": [
+        "detents?: readonly SheetDetent[] = defaultDetents",
+        "initialDetent?: SheetDetent",
+        "confirmDetentChange?: (detent: SheetDetent) => boolean = () => true"
+      ], "properties": [
+        "detents: readonly SheetDetent[]",
+        "currentDetent: SheetDetent",
+        "targetDetent: SheetDetent",
+        "isMoving: boolean",
+        "draggedByHand: boolean",
+        "isVisible: boolean",
+        "offset: number",
+        "visibleHeight: number",
+        "visibleFraction: number",
+        "progress: number"
+      ] },
+      "SheetState.animateTo": { "kind": "function", "in": "sheet", "params": [
+        "detent: SheetDetent"
+      ] },
+      "SheetState.cancelBack": { "kind": "function", "in": "sheet", "params": [] },
+      "SheetState.expand": { "kind": "function", "in": "sheet", "params": [] },
+      "SheetState.followBack": { "kind": "function", "in": "sheet", "params": [
+        "towards: SheetDetent",
+        "progress: number",
+        "travel?: number = 0.95"
+      ] },
+      "SheetState.hide": { "kind": "function", "in": "sheet", "params": [] },
+      "SheetState.partialExpand": { "kind": "function", "in": "sheet", "params": [] },
+      "SheetState.show": { "kind": "function", "in": "sheet", "params": [] },
+      "SheetState.snapTo": { "kind": "function", "in": "sheet", "params": [
+        "detent: SheetDetent"
+      ] },
       "Skeleton": { "kind": "component", "in": "components/display", "params": [
         "shape?: Shape = 'extraSmall'",
         "angle?: number = 0"
@@ -1864,6 +1990,9 @@
         "shadow?: Shadow = 'medium'",
         "contentPadding?: Length = 'var(--k-toolbar-padding)'"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "atVisibleFoot": { "kind": "function", "in": "sheet", "params": [
+        "state: SheetState"
+      ] },
       "bidiIsolated": { "kind": "function", "in": "locale", "params": [
         "text: string"
       ] },
@@ -1876,6 +2005,7 @@
       "clearFocusOnTap": { "kind": "function", "in": "input", "params": [
         "enabled?: boolean = true"
       ] },
+      "closeEnclosingSheet": { "kind": "function", "in": "sheet", "params": [] },
       "colourFromHex": { "kind": "function", "in": "foundation", "params": [
         "text: string"
       ] },
@@ -1913,6 +2043,7 @@
         "colour: Colour",
         "scale?: number = 1"
       ] },
+      "floatingControlsRoom": { "kind": "function", "in": "sheet", "params": [] },
       "groupPosition": { "kind": "function", "in": "foundation", "params": [
         "index: number",
         "count: number",
@@ -1985,6 +2116,9 @@
       "selectionIndicatorItem": { "kind": "function", "in": "foundation", "params": [
         "key: string | number",
         "selected: boolean"
+      ] },
+      "sheetPeekAnchor": { "kind": "function", "in": "sheet", "params": [
+        "state: SheetState"
       ] },
       "shimmer": { "kind": "function", "in": "motion", "params": [
         "colour?: Colour = 'surfaceSunken'",

@@ -31,6 +31,11 @@
     { "compose": "InputTransformation.Companion.*", "svelte": "InputTransformation.*", "why": "A plain object of the same name as the type." },
     { "compose": "LocalOverlayHost", "svelte": "useOverlayHost", "why": "The host in force, asked for while a component is being set up." },
     { "compose": ["LocalOverlayQueue", "rememberOverlayQueue"], "svelte": "useOverlayQueue", "why": "It waits for the host it is under, so it is made by a function that finds that host." },
+    { "compose": "SheetContentScope.part", "svelte": "SheetPart", "why": "What the scope adds to a column is a component here, to write among the rest." },
+    { "compose": "FloatingControlsScope.ControlGroup", "svelte": "ControlGroup", "why": "The same." },
+    { "compose": "FloatingControlsScope.Modifier.atFullHeight", "svelte": "FloatingControl", "why": "It moves its child as that is laid out, which on the web takes an element round it: `<FloatingControl atFullHeight='top'>`." },
+    { "compose": ["SheetContentScope", "FloatingControlsScope"], "svelte": null, "members": true, "why": "What each adds is above." },
+    { "compose": ["FloatingControlPlacement.top", "FloatingControlPlacement.beside"], "svelte": "FloatingControlPlacement", "why": "A string, or an object where it says more: `{ kind: 'top', scrolls: false }`." },
     { "compose": "Local[A-Z]*", "svelte": null, "why": "What a composition local carries is inherited in CSS, or read with `useTheme()`." },
     { "compose": ["ProvideTokens", "ProvideContentColour", "ProvideTextStyle"], "svelte": null, "why": "CSS inherits these, and a nested KontourTheme changes only what it is given." },
     { "compose": ["platformPrefers*", "deviceInDarkTheme", "highContrast", "platformLocale"], "svelte": null, "why": "Media queries and the document's `lang` say this. `useTheme()` has it for script." },
@@ -118,6 +123,15 @@
     { "compose": "windowInsets", "svelte": null, "why": "`env(safe-area-inset-*)` in the stylesheet." }
   ],
   "components": {
+    "SheetDetent": [
+      { "compose": "Hidden", "svelte": "hidden", "why": "A constant of a class is in lower case here, as every other member is." },
+      { "compose": "Expanded", "svelte": "expanded", "why": "The same." },
+      { "compose": "Full", "svelte": "full", "why": "The same." },
+      { "compose": "Half", "svelte": "half", "why": "The same." }
+    ],
+    "SheetEdgeMorph": [
+      { "compose": "DefaultNearTop", "svelte": null, "why": "An object with `nearTop` left out has the 64 that it is." }
+    ],
     "OverlayEntry": [
       { "compose": "content", "svelte": "content", "why": "An entry is an object handed to `show`, so there are no tags for it to go between." }
     ],

@@ -1,8 +1,11 @@
 <!-- Stands in until the real one is merged. -->
-<script lang="ts">
+<script lang="ts" module>
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
-	let { title, supporting, actions, ...rest }: Omit<HTMLAttributes<HTMLDivElement>, 'title'> & { title: string; supporting?: string; actions?: Snippet } = $props();
+	export interface SheetHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> { title: string; supporting?: string; actions?: Snippet }
+</script>
+<script lang="ts">
+	let { title, supporting, actions, ...rest }: SheetHeaderProps = $props();
 </script>
 
 <div data-k-sheet-header {...rest} style="display:flex;justify-content:space-between;align-items:center;padding:0 16px 12px">

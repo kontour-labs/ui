@@ -43,6 +43,9 @@
 		recedes = true,
 		dismissible = true,
 		presentation = 'edge',
+		alignment = 'centre',
+		draggable = true,
+		fadeUnder = true,
 		...rest
 	}: ModalBottomSheetProps = $props();
 
@@ -142,5 +145,5 @@ For a panel that shares the screen with what is behind it, `BottomSheet`.
 	visibility={() => innerSheet(sheet).arrived}
 	onDismiss={dismiss}
 >
-	<BottomSheet role="dialog" tabindex={-1} aria-modal={scrim === 'dimmed' || undefined} {...rest} state={sheet} {dismissible} {presentation} {children} />
+	<BottomSheet role="dialog" tabindex={-1} aria-modal={scrim === 'dimmed' || undefined} {...rest} state={sheet} {dismissible} {presentation} {alignment} {draggable} {fadeUnder} {children} />
 </Overlay>
