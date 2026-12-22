@@ -9,6 +9,22 @@
     { "compose": "highContrastLightColourScheme", "svelte": "highContrastLightColours", "why": "The same." },
     { "compose": "highContrastDarkColourScheme", "svelte": "highContrastDarkColours", "why": "The same." },
     { "compose": "*Defaults", "svelte": null, "why": "A component's own defaults are in its stylesheet and its props. Overriding some of them is a partial `colours` or `metrics`." },
+    { "compose": ["rememberTapFeedback", "TapFeedback", "TapFeedback.invoke"], "svelte": "Feedback.tap", "why": "`useFeedback().tap()`: a function can't be an object too, so the call is a method of what a component already has." },
+    { "compose": ["rememberToggleFeedback", "ToggleFeedback", "ToggleFeedback.invoke"], "svelte": "Feedback.toggle", "why": "The same, with the value being changed to." },
+    { "compose": ["LocalHaptics", "rememberHaptics"], "svelte": "Feedback.haptics", "why": "The player in force. KontourTheme's `haptics` replaces it." },
+    { "compose": "LocalHapticsLevel", "svelte": "Feedback.level", "why": "The level in force." },
+    { "compose": "FeedbackIntent.defaultEffect", "svelte": "defaultEffects", "why": "A string has no properties of its own, so it is a table: `defaultEffects[intent]`." },
+    { "compose": "FeedbackIntent.feel", "svelte": "feedbackFeels", "why": "The same: `feedbackFeels[intent]`." },
+    { "compose": ["HapticEffect.Primitive", "HapticEffect.Tick", "HapticEffect.LowTick", "HapticEffect.Click", "HapticEffect.Thud", "HapticEffect.Spin", "HapticEffect.QuickRise", "HapticEffect.SlowRise", "HapticEffect.QuickFall"], "svelte": ["HapticPrimitive", "HapticPrimitive.kind", "HapticPrimitive.strength"], "why": "An effect is plain data, `{ kind: 'tick', strength: 0.5 }`. Named one by one, so that a new one has to be added there too." },
+    { "compose": ["HapticEffect.Selection", "HapticEffect.Impact", "HapticEffect.Notification", "HapticEffect.Toggle", "HapticEffect.Threshold", "HapticEffect.LongPress", "HapticEffect.KeyPress"], "svelte": "HapticEffect", "why": "The same, with the parameters beside `kind`: `{ kind: 'impact', style: 'soft' }`." },
+    { "compose": "HapticEffect.scaled", "svelte": "scaled", "why": "Plain data has no methods, so it is a function." },
+    { "compose": ["HapticRecord.Played", "HapticRecord.PatternPlayed", "HapticRecord.RumbleStarted", "HapticRecord.RumbleUpdated", "HapticRecord.RumbleStopped", "HapticRecord.Cancelled"], "svelte": "HapticRecord", "why": "Plain data too, told apart by `kind`." },
+    { "compose": "HapticCapability.Richness", "svelte": "HapticCapability.richness", "why": "The strings are written where they are used." },
+    { "compose": "HapticCapability.RumbleSupport", "svelte": "HapticCapability.rumble", "why": "The same." },
+    { "compose": "hapticPattern", "svelte": "HapticPattern", "why": "A list of steps needs no builder: `new HapticPattern([{ at: 0, kind: 'tick' }])`." },
+    { "compose": "HapticPattern.Event", "svelte": "HapticPattern.events", "why": "Each is its primitive with an `at` beside it." },
+    { "compose": ["HapticPatternScope.at", "HapticPatternScope.after"], "svelte": "HapticPatternStep", "why": "A step says `at` or `after` for itself." },
+    { "compose": "HapticPatternDsl", "svelte": null, "why": "It keeps Kotlin's nested builders apart, and there are none." },
     { "compose": "Local[A-Z]*", "svelte": null, "why": "What a composition local carries is inherited in CSS, or read with `useTheme()`." },
     { "compose": ["ProvideTokens", "ProvideContentColour", "ProvideTextStyle"], "svelte": null, "why": "CSS inherits these, and a nested KontourTheme changes only what it is given." },
     { "compose": ["platformPrefers*", "deviceInDarkTheme", "highContrast", "platformLocale"], "svelte": null, "why": "Media queries and the document's `lang` say this. `useTheme()` has it for script." },
@@ -66,6 +82,31 @@
     ],
     "TextField": [
       { "compose": "inputTransformation", "svelte": null, "why": "`bind:value={get, set}` changes what was typed on its way in." }
+    ],
+    "DetentTicker": [
+      { "compose": "MinimumTickInterval", "svelte": "minimumTickInterval", "why": "A constant in JavaScript's spelling." }
+    ],
+    "FeedbackDispatcher": [
+      { "compose": "None", "svelte": null, "why": "`hapticsLevel=\"off\"`, or an object whose `perform` does nothing." }
+    ],
+    "SustainedFeedback": [
+      { "compose": "None", "svelte": null, "why": "A dispatcher that can't sustain anything leaves `sustain` out." }
+    ],
+    "Haptics": [
+      { "compose": "None", "svelte": null, "why": "`noHaptics`, since an interface has no companion to keep it in." }
+    ],
+    "HapticCapability": [
+      { "compose": "None", "svelte": null, "why": "What `noHaptics.capability` is." }
+    ],
+    "hapticPattern": [
+      { "compose": "block", "svelte": "steps", "why": "A list where Kotlin has a builder." }
+    ],
+    "HapticPattern": [
+      { "compose": "MaxEvents", "svelte": "maxEvents", "why": "A constant in JavaScript's spelling." },
+      { "compose": "MaxDuration", "svelte": "maxDuration", "why": "The same." }
+    ],
+    "HapticsTrace": [
+      { "compose": "LogLength", "svelte": "logLength", "why": "A constant in JavaScript's spelling." }
     ],
     "ListItem": [
       { "compose": "content", "svelte": null, "why": "The builder itself. What it builds is the row's props, `label` and the rest." }

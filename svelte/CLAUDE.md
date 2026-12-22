@@ -27,16 +27,17 @@ Compose shape is written in Svelte.
 | | |
 |---|---|
 | `packages/ui/` | `@kontour-labs/ui`. `src/lib/index.ts` is the whole of the public API, through the `index.ts` of each folder |
+| `packages/haptics/` | `@kontour-labs/haptics`: effects, patterns and rumbles over the Vibration API. Plain TypeScript, and no Svelte in it. `ui` depends on it |
 | `packages/ui-catalog/` | A SvelteKit app: a page and knobs for each component, and the browser tests |
 | `scripts/api-manifest.mjs` | Writes the public API to `design/parity/svelte.json` |
 
 ```sh
 npm ci                # once, in svelte/
 npm run dev           # the catalog
-npm run check         # types, in both packages
+npm run check         # types, in every package
 npm run test:unit     # the parts that need no browser
 npm run test:browser  # the contract and the behaviour, in three browsers
-npm run build -w @kontour-labs/ui   # the package, and publint
+npm run build -w @kontour-labs/ui   # the package, and publint. The same for `haptics`
 ```
 
 **The pictures are drawn in Playwright's Linux container**, because every system
@@ -70,6 +71,13 @@ node scripts/beside-compose.mjs switch 'chip*'
 - Class names come from `:where()` in shared stylesheets, so a component's own
   rule always wins over them.
 - What a press looks like is `interaction/press.css`, and works before JavaScript.
+- **What a press feels like is an intent**, through `useFeedback()`: `feedback.tap()`,
+  `feedback.toggle(on)`, `feedback.perform('snap')`. A drag has a `DetentTicker`,
+  `EndStopLatch` or `DragTexture`, and a hold a `HoldFeedback`, from
+  `interaction/detents.ts`. They already limit the rate and stay quiet for a hover,
+  so call them from any handler. The haptics table in
+  [`theming.md`](../docs/content/theming.md#what-the-library-buzzes-for) says which
+  control says what, and that a button, a row and a menu item say nothing.
 
 ## Traps
 
@@ -82,6 +90,13 @@ node scripts/beside-compose.mjs switch 'chip*'
   during a press and the click was lost.
 - **Giving an input its `value` wipes what was typed before hydration.**
   `TextField` reads it first.
+- **A package's source is used, not its build**, in the catalog, the tests and the
+  type check. Another package needs its alias in `ui-catalog/vite.config.ts` and
+  `ui/vite.config.ts`, its path in `ui/tsconfig.json`, a volume in
+  `scripts/browsers.sh`, and its place in the root scripts.
+- **A haptic can only be tested with a motor of the test's own**: stub
+  `navigator.vibrate`, as `tests/interaction.spec.ts` does, or give the theme a
+  `RecordingHaptics`. Two within 80ms are one, so a test waits between them.
 - **SvelteKit 3 has no `$lib`.** The catalog imports from `#lib/…`, with the file's
   extension, and its settings are in `vite.config.ts`.
 - **TypeScript 7 checks `.svelte` files only through `contentMappers`** in the
