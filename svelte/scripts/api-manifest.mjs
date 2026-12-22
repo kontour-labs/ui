@@ -4,6 +4,9 @@
 //     node svelte/scripts/api-manifest.mjs            # is the file up to date?
 //     node svelte/scripts/api-manifest.mjs --write    # write it
 //
+// The documentation site reads the same through `reference`, with what the
+// comments say of each prop, which the manifest has no use for.
+//
 // `design/parity/svelte.json` is the other half of `compose.json`, which
 // `:ui:updateParityManifest` writes: a committed file that a change to the API
 // has to change with it, so that `docs/checks/check-parity.py` can compare the
@@ -71,6 +74,14 @@ class Module {
 
 	text(node) {
 		return oneLine(this.source.slice(node.start, node.end));
+	}
+
+	/** The first sentence of the comment written over [node], as plain words. */
+	comment(node) {
+		const before = this.source.slice(0, node.start).match(/\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*(?:export\s+(?:default\s+)?)?(?:readonly\s+)?$/);
+		const text = before?.[1].replace(/^\s*\*? ?/gm, '').trim().split(/\n\s*\n/)[0]?.replace(/\s+/g, ' ');
+		if (!text) return undefined;
+		return (/^.*?[.!?](?=\s+[A-Z*`[]|$)/.exec(text)?.[0] ?? text).replace(/\*\*([^*]+)\*\*/g, '$1');
 	}
 
 	/** `: Type` without its colon. */
@@ -245,7 +256,8 @@ function literal(module, nodes) {
 		.map((m) => ({
 			name: named(m.key),
 			optional: !!m.optional,
-			type: m.type === 'TSMethodSignature' ? '() => …' : module.annotation(m.typeAnnotation)
+			type: m.type === 'TSMethodSignature' ? '() => …' : module.annotation(m.typeAnnotation),
+			doc: module.comment(m)
 		}));
 }
 
@@ -297,7 +309,16 @@ function parameters(module, params) {
 	});
 }
 
-const written = (prop, fallback) =>
+/** What each written prop is, by how it was written. Only `reference` reads it. */
+const details = new Map();
+
+const written = (prop, fallback) => {
+	const text = asWritten(prop, fallback);
+	details.set(text, { name: prop.name, optional: !!prop.optional, type: prop.type, default: fallback ?? null, doc: prop.doc ?? details.get(text)?.doc ?? null });
+	return text;
+};
+
+const asWritten = (prop, fallback) =>
 	`${/^\w+$/.test(prop.name) ? prop.name : `'${prop.name}'`}${prop.optional ? '?' : ''}: ${prop.type}` +
 	(fallback == null ? '' : ` = ${fallback}`);
 
@@ -456,7 +477,35 @@ function render() {
 	return `{\n  "generated": "node svelte/scripts/api-manifest.mjs --write",\n  "modules": {\n${modules.join(',\n')}\n  }\n}\n`;
 }
 
-export { Library, describe, render };
+/**
+ * Every public name of the packages, for the site's tables:
+ * `{ Button: { kind, package, about, params: [{ name, type, default, doc }], entries } }`.
+ */
+function reference() {
+	const library = new Library();
+	const found = {};
+	for (const name of packages) {
+		const lib = join(root, 'svelte/packages', name, 'src/lib');
+		if (!existsSync(join(lib, 'index.ts'))) continue;
+		for (const [exported, module, node] of library.module(join(lib, 'index.ts')).resolved()) {
+			details.clear();
+			const entry = describe(module, node, exported);
+			const table = (rows) => rows?.map((row) => details.get(row)).filter(Boolean);
+			const about = node && module.comment(node.type === 'VariableDeclarator' ? (module.moduleBody.find((each) => each.start <= node.start && each.end >= node.end) ?? node) : node);
+			found[exported] = {
+				kind: entry.kind,
+				package: name,
+				about: about ?? null,
+				params: table(entry.params ?? (entry.kind === 'interface' ? entry.properties : [])) ?? [],
+				entries: entry.entries ?? null,
+				methods: (entry.methods ?? []).map(([method]) => method)
+			};
+		}
+	}
+	return found;
+}
+
+export { Library, describe, reference, render };
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
 	try {

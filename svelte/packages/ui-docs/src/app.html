@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en-AU" data-library="compose">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<link rel="icon" href="%sveltekit.assets%/icon.svg" />
+		<script>
+			// Before anything is drawn: what this reader chose last time, so that a page
+			// isn't first drawn in the other library or in the light. The site is files,
+			// so there is no server to have known. `settings.svelte.ts` is the rest of it.
+			(() => {
+				const root = document.documentElement;
+				const { pathname, hash, search } = location;
+				// An address of the site before 0.6.0, `/ui/#/components/button`. A fragment
+				// never reaches a server, so nothing else can send it on.
+				const old = /^#\/([\w/-]*[\w-])\/?$/.exec(hash);
+				if (old && /^\/ui\/?$/.test(pathname)) location.replace(`/ui/${old[1]}${search}`);
+				let kept = {};
+				try {
+					kept = JSON.parse(localStorage.getItem('kontour-docs') ?? '{}');
+				} catch {}
+				const asked = new URLSearchParams(search).get('library');
+				const library = asked === 'compose' || asked === 'svelte' ? asked : kept.library;
+				if (library === 'svelte') root.dataset.library = 'svelte';
+				if (typeof kept.dark === 'boolean') root.dataset.kTheme = kept.dark ? 'dark' : 'light';
+				if (kept.highContrast) root.dataset.kContrast = 'high';
+				if (kept.reduceMotion) root.dataset.kMotion = 'reduced';
+				if (kept.rtl) root.dir = 'rtl';
+				if (kept.textSize > 0) root.style.fontSize = `${kept.textSize}%`;
+			})();
+		</script>
+		%sveltekit.head%
+	</head>
+	<body>
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>

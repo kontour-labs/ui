@@ -1374,3 +1374,22 @@ tasks.register<Test>("jvmOnScreenTest") {
         layout.buildDirectory.dir("on-screen").get().asFile.absolutePath,
     )
 }
+
+// What the documentation site's Compose tables are written from. The site is
+// built by node, which can't read Kotlin; without this file it falls back to the
+// parity manifest, which has no descriptions, and a deploy refuses to.
+tasks.register("writeApiReference") {
+    group = "documentation"
+    description = "Writes this library's and :ui-charts' public declarations, with what their KDoc says, as JSON for the site"
+    // Captured here: reaching for another project while it runs is invisible to the configuration cache.
+    val library = layout.projectDirectory.dir("src/commonMain/kotlin")
+    val charts = project(":ui-charts").layout.projectDirectory.dir("src/commonMain/kotlin")
+    val out = layout.buildDirectory.file("api-reference/compose.json")
+    inputs.dir(library).withPropertyName("library")
+    inputs.dir(charts).withPropertyName("charts")
+    outputs.file(out).withPropertyName("reference")
+    doLast {
+        out.get().asFile.apply { parentFile.mkdirs() }
+            .writeText(ApiReference.json(listOf(library.asFile to "kontour-ui", charts.asFile to "kontour-ui-charts")))
+    }
+}

@@ -8,10 +8,11 @@
 	import { page as current } from '$app/state';
 	import { Pagination, Text } from '@kontour-labs/ui';
 	import type { KnobValues } from '../../knobs.ts';
+	import { queryOf } from '../../query.ts';
 
 	let { values }: { values: KnobValues } = $props();
 	let page = $state(19);
-	const linked = $derived(Number(current.url.searchParams.get('page') ?? 20) - 1);
+	const linked = $derived(Number(queryOf(current.url).get('page') ?? 20) - 1);
 </script>
 
 <div class="demo">

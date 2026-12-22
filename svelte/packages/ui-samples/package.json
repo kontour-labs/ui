@@ -1,0 +1,20 @@
+{
+	"name": "@kontour-labs/ui-samples",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
+	},
+	"devDependencies": {
+		"@kontour-labs/haptics": "^0.6.0-alpha.0",
+		"@kontour-labs/ui": "^0.6.0-alpha.0",
+		"@kontour-labs/ui-kit": "^0.6.0-alpha.0",
+		"@sveltejs/kit": "^3.6.0",
+		"@tabler/icons-svelte-runes": "^3.57.0",
+		"@types/node": "^26.6.12",
+		"svelte": "^5.63.0",
+		"svelte-check": "^4.8.2",
+		"typescript": "^7.1.2"
+	}
+}

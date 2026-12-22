@@ -4,8 +4,9 @@
 An example that does not compile is worse than no example: it reads as a
 confident answer and is wrong, and the reader finds out by pasting it into their
 app. So the examples on the documentation pages are not written in the
-documentation. They live in `ui-samples/`, where the Kotlin compiler reads them
-against the library's real public API, and the pages hold copies.
+documentation. They live in `compose/ui-samples/` and `svelte/packages/ui-samples/`,
+where each library's compiler reads them against its real public API, and the
+pages hold copies.
 
 This is what keeps the copy honest:
 
@@ -18,7 +19,7 @@ default and rewriting takes a flag.
 
 ### How a page claims a sample
 
-An HTML comment immediately before a fenced Kotlin block:
+An HTML comment immediately before a fenced `kotlin` or `svelte` block:
 
     <!--sample:ButtonVariants-->
     ```kotlin
@@ -29,6 +30,12 @@ The name is a function in `ui-samples`, by convention `fun ButtonVariants()`.
 What lands in the block is that function's *body*, dedented — not its signature,
 because `fun ButtonVariants()` is scaffolding the reader does not need and would
 have to mentally strip out of every example on the page.
+
+A Svelte sample is a file, `ButtonVariants.svelte`, and all of it lands in the
+block but the lines that end in `// not shown` or `<!-- not shown -->`: the
+import of a stand-in for the reader's own code, a wrapper. A `<script>` left with
+nothing in it goes too. The two libraries' versions of one example have one name,
+and the fence says which is which.
 
 **A fenced block with no marker is left alone, deliberately.** Plenty of blocks
 in these pages are not examples: a signature being discussed, a fragment with an
@@ -47,10 +54,12 @@ sys.path.insert(0, str(Path(__file__).parent))
 from doctree import CONTENT  # noqa: E402
 
 MARKER = re.compile(r"^<!--\s*sample:\s*([A-Za-z_][A-Za-z0-9_]*)\s*-->\s*$")
-FENCE_OPEN = re.compile(r"^```kotlin\s*$")
+FENCE_OPEN = re.compile(r"^```(kotlin|svelte|ts)\s*$")
 FENCE_CLOSE = re.compile(r"^```\s*$")
 
 SAMPLES = Path("compose/ui-samples/src/commonMain/kotlin")
+SVELTE_SAMPLES = Path("svelte/packages/ui-samples/src")
+NOT_SHOWN = re.compile(r"(//|<!--)\s*not shown\s*(-->)?\s*$")
 PAGES = CONTENT
 
 
@@ -93,6 +102,22 @@ def bodies() -> dict[str, str]:
     return found
 
 
+def svelte_files() -> dict[str, tuple[str, str]]:
+    """Every Svelte sample, by its file's name: what language it is in, and what is shown of it."""
+    found: dict[str, tuple[str, str]] = {}
+    for path in sorted(SVELTE_SAMPLES.rglob("*")):
+        # A capital, as a component has: `stand-ins.ts` is what the samples lean on.
+        if path.suffix not in {".svelte", ".ts"} or not path.name[0].isupper():
+            continue
+        if path.stem in found:
+            raise SystemExit(f"{path}: two samples are called `{path.stem}`")
+        lines = [line for line in path.read_text(encoding="utf-8").split("\n") if not NOT_SHOWN.search(line)]
+        text = re.sub(r"<script[^>]*>\s*</script>\n*", "", "\n".join(lines))
+        text = re.sub(r"(<script[^>]*>\n)\n+", r"\1", text)
+        found[path.stem] = ("ts" if path.suffix == ".ts" else "svelte", dedent(text.strip("\n").split("\n")))
+    return found
+
+
 def dedent(lines: list[str]) -> str:
     """Strips the common leading indentation, ignoring blank lines."""
     widths = [len(line) - len(line.lstrip()) for line in lines if line.strip()]
@@ -100,8 +125,8 @@ def dedent(lines: list[str]) -> str:
     return "\n".join(line[trim:] if line.strip() else "" for line in lines).strip("\n")
 
 
-def blocks(lines: list[str]) -> list[tuple[str, int, int, int]]:
-    """Every marked block in a page, as (name, marker line, first, last).
+def blocks(lines: list[str]) -> list[tuple[str, str, int, int, int]]:
+    """Every marked block in a page, as (name, language, marker line, first, last).
 
     `first` and `last` bound the block's content — the lines between the fences,
     which is what gets replaced.
@@ -111,9 +136,10 @@ def blocks(lines: list[str]) -> list[tuple[str, int, int, int]]:
         marker = MARKER.match(line)
         if not marker:
             continue
-        if index + 1 >= len(lines) or not FENCE_OPEN.match(lines[index + 1]):
+        fence = FENCE_OPEN.match(lines[index + 1]) if index + 1 < len(lines) else None
+        if not fence:
             raise SystemExit(
-                f"line {index + 1}: `{marker.group(1)}` is not followed by a ```kotlin fence"
+                f"line {index + 1}: `{marker.group(1)}` is not followed by a ```kotlin or ```svelte fence"
             )
         close = next(
             (n for n in range(index + 2, len(lines)) if FENCE_CLOSE.match(lines[n])),
@@ -121,7 +147,7 @@ def blocks(lines: list[str]) -> list[tuple[str, int, int, int]]:
         )
         if close is None:
             raise SystemExit(f"line {index + 1}: `{marker.group(1)}`'s fence is never closed")
-        found.append((marker.group(1), index, index + 2, close))
+        found.append((marker.group(1), fence.group(1), index, index + 2, close))
     return found
 
 
@@ -131,9 +157,10 @@ def main() -> int:
         print(f"no sample sources at {SAMPLES} — run from the repository root", file=sys.stderr)
         return 2
 
-    available = bodies()
+    available = {(name, "kotlin"): body for name, body in bodies().items()}
+    available |= {(name, language): body for name, (language, body) in svelte_files().items()}
     stale: list[str] = []
-    shown: set[str] = set()
+    shown: set[tuple[str, str]] = set()
     rewritten = 0
     total = 0
 
@@ -149,15 +176,16 @@ def main() -> int:
 
         # Back to front, so an earlier replacement cannot move a later block's
         # line numbers out from under it.
-        for name, marker_line, first, last in reversed(marked):
+        for name, language, marker_line, first, last in reversed(marked):
+            sample = (name, language)
             total += 1
-            shown.add(name)
-            if name not in available:
+            shown.add(sample)
+            if sample not in available:
                 stale.append(
-                    f"{path}:{marker_line + 1}: no sample called `{name}` in {SAMPLES}"
+                    f"{path}:{marker_line + 1}: no {language} sample called `{name}` in {SAMPLES if language == 'kotlin' else SVELTE_SAMPLES}"
                 )
                 continue
-            expected = available[name].split("\n")
+            expected = available[sample].split("\n")
             if lines[first:last] == expected:
                 continue
             if write:
@@ -172,8 +200,8 @@ def main() -> int:
     # A sample nobody shows is a sample nobody reads, kept compiling forever by
     # a build that has forgotten why. Cheap to catch here, and the only thing
     # that stops this module accumulating them.
-    for name in sorted(set(available) - shown):
-        stale.append(f"{SAMPLES}: `{name}` is compiled but no page shows it")
+    for name, language in sorted(set(available) - shown):
+        stale.append(f"{SAMPLES if language == 'kotlin' else SVELTE_SAMPLES}: `{name}` is compiled but no page shows it")
 
     if stale:
         print(f"{len(stale)} problem(s) with the documentation samples:", file=sys.stderr)
