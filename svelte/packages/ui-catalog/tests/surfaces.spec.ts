@@ -36,7 +36,8 @@ test.describe('clearFocusOnTap', () => {
 
 	// A mouse press moves the focus by itself, so what this does alone is seen with the browser's own part taken away.
 	test('does it itself, and only for a tap', async ({ page }) => {
-		await open(page, at);
+		// Without the host's own, which is round every page here.
+		await open(page, `${at}?clearfocus=off`);
 		await page.locator('.stage').evaluate((it) => it.addEventListener('mousedown', (event) => event.preventDefault()));
 		const field = page.getByRole('textbox', { name: 'Stop name' });
 		const words = (await page.getByText('Tap here').boundingBox())!;

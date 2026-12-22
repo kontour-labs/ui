@@ -1,3 +1,8 @@
+let given = 0;
+
+/** How many presses have taken the focus for something. More at the end of a press than at its start, and that press was wanted. */
+export const pressesTaken = () => given;
+
 const modifiers = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock']);
 
 /**
@@ -11,6 +16,7 @@ const modifiers = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock']);
  */
 export function focusFromPress(element: HTMLElement | null | undefined): void {
 	if (!element) return;
+	given++;
 	if (!element.hasAttribute('data-k-press-focus')) {
 		element.setAttribute('data-k-press-focus', '');
 		const clear = () => {
