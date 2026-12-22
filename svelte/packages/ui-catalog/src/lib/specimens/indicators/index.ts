@@ -1,3 +1,19 @@
 import type { Specimen } from '../../specimen.ts';
 
-export const indicators: Specimen[] = [];
+/** The states Compose has pictures of, which are of the working step and the measured one. */
+const steps = (name: string, states: Record<string, Record<string, unknown>>): Specimen[] =>
+	Object.entries(states).map(([state, props]) => ({
+		name: state ? `${name} (${state})` : name,
+		slug: state ? `${name.toLowerCase()}-${state}` : name.toLowerCase(),
+		draw: name,
+		props,
+		role: 'progressbar',
+		accessibleName: props.working || props.stepProgress ? 'Step 2 of 5, in progress' : 'Step 2 of 5',
+	}));
+
+export const indicators: Specimen[] = [
+	{ name: 'LinearProgress', slug: 'linearprogress', draw: 'LinearProgress', role: 'progressbar', accessibleName: 'Uploading' },
+	{ name: 'CircularProgress', slug: 'circularprogress', draw: 'CircularProgress', role: 'progressbar', accessibleName: 'Uploading' },
+	...steps('StepProgress', { '': {}, working: { working: true }, measured: { stepProgress: 0.4 } }),
+	...steps('CircularStepProgress', { '': {}, working: { working: true }, gapless: { gap: 0 }, measured: { stepProgress: 0.4 } }),
+];
