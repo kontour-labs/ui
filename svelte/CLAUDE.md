@@ -172,6 +172,8 @@ node scripts/beside-compose.mjs switch 'chip*'
   isn't there is `undefined`, with no error.
 - **SvelteKit 3's `page.url` isn't a `URL`**, but a read-only copy of one. Take a
   `PageUrl` where an address is only read, or an app has a type error.
+- **Firefox first works out `cqw` by the window**, and a `transition` on what uses it
+  plays as the page loads. Hold it back for two frames, as `DocumentTabs` does.
 - **What is over the page needs `data-k-still`**, or a page that moves through a view
   transition is drawn over it. `motion/view-transitions.css` has the names, each of
   which only one thing in the window can have.

@@ -112,6 +112,8 @@
 	let scroller = $state<HTMLElement>();
 	let room = $state(0);
 	let rtl = $state(false);
+	/** Whether it has been drawn at its own width. Firefox first lays it out by the window's, and the tabs would be seen to shrink. */
+	let settled = $state(false);
 	/** The width a tab is held at, while a mouse is closing one after another. */
 	let frozen = $state<number>();
 	let byMouse = false;
@@ -268,7 +270,11 @@
 		read();
 		const sizes = new ResizeObserver(read);
 		sizes.observe(element);
-		return () => sizes.disconnect();
+		let frame = requestAnimationFrame(() => (frame = requestAnimationFrame(() => (settled = true))));
+		return () => {
+			sizes.disconnect();
+			cancelAnimationFrame(frame);
+		};
 	};
 
 	/** Fades a title at its end, where it is cut. */
@@ -362,6 +368,7 @@ scrolls. For views of one thing, which the reader doesn't open and close, use a
 	)}
 	data-disabled={disabled ? '' : undefined}
 	data-adds={onAdd ? '' : undefined}
+	data-settled={settled ? '' : undefined}
 	onpointerdowncapture={(event) => (byMouse = event.pointerType === 'mouse')}
 	onpointerleave={() => (frozen = undefined)}
 	{@attach measures}
@@ -542,6 +549,9 @@ scrolls. For views of one thing, which the reader doesn't open and close, use a
 		flex: none;
 		width: var(--_tab);
 		transition: width var(--k-motion-spring-default);
+	}
+	.strip:not([data-settled]) :is(.tab, .face) {
+		transition: none;
 	}
 	.tab[data-selected] {
 		z-index: 1;

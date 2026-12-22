@@ -163,7 +163,10 @@ test.describe('TopBar', () => {
 		await list.evaluate((it) => (it.scrollTop = it.scrollHeight));
 		await expect.poll(() => drawn(page)).toBeCloseTo(57, 0);
 		// The line along its foot is part of it.
-		expect(await list.evaluate((it) => [it.scrollTop, it.scrollHeight - it.clientHeight])).toEqual([reach, reach]);
+		const [top, most] = await list.evaluate((it) => [it.scrollTop, it.scrollHeight - it.clientHeight]);
+		// Firefox scrolls to a fraction of a pixel, and says how far there is in whole ones.
+		expect(Math.abs(top - reach)).toBeLessThan(1);
+		expect(most).toBe(reach);
 		// And back to what it is in, when it is that which scrolls.
 		await flag(page, 'List scrolls by itself');
 		await expect.poll(() => drawn(page)).toBe(whole);

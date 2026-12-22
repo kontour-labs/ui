@@ -134,7 +134,8 @@ test.describe('ListDetailPaneScaffold', () => {
 			await page.mouse.move(line.x + line.width / 2 + sign * 100, line.y + 60, { steps: 5 });
 			// A share of the panes with the line is of the panes without it, so it falls behind by its own 12px in 880.
 			expect(Math.abs((await boxOf(listPane(page))).width - before.width - 100)).toBeLessThan(2);
-			await page.mouse.move(line.x - sign * 800, line.y + 60, { steps: 5 });
+			// To the window's edge and no further, where Firefox stops saying where the mouse is.
+			await page.mouse.move(sign < 0 ? wide.width - 1 : 0, line.y + 60, { steps: 5 });
 			await page.mouse.up();
 			expect(await at(page)).toBe(Number(await seam(page).getAttribute('aria-valuemin')));
 		});
