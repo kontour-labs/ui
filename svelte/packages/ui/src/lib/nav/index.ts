@@ -1,2 +1,11 @@
+export { default as Breadcrumbs, type BreadcrumbsProps } from './Breadcrumbs.svelte';
+export type { Crumb } from './breadcrumbs.ts';
 export { isCurrentPage, provideCurrentPage, type CurrentMatch } from './current-page.ts';
+export { default as DocumentTabs, type DocumentTabsProps } from './DocumentTabs.svelte';
+export type { DocumentTabsColours } from './document-tabs.ts';
 export type { NavMarkerDrag } from './marker-drag.svelte.ts';
+export { default as Pagination, type PaginationProps } from './Pagination.svelte';
+export { paginationSlots, type PaginationSlot } from './pagination.ts';
+export { default as Tab, type TabProps } from './Tab.svelte';
+export { default as TabBar, type TabBarProps } from './TabBar.svelte';
+export { tabSwipe, type TabSwipeOptions } from './tab-swipe.ts';
