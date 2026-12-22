@@ -682,7 +682,7 @@
       "kind": "idiom",
       "reason": "Compose keeps its constructor to itself and gives it to `rememberOverlayQueue`. A Svelte class made in a module, or a test, has no such function to go through."
     },
-    { "side": "svelte", "name": "FloatingControl.children", "kind": "idiom", "reason": "The control itself, which in Compose is what the modifier is on." },
+    { "side": "svelte", "name": ["SheetPart.children", "SheetPart.from", "SheetPart.pin", "ControlGroup.children", "FloatingControl.children", "FloatingControl.atFullHeight"], "kind": "idiom", "reason": "What `part()`, `ControlGroup` and `Modifier.atFullHeight()` take in Compose's two scopes." },
     { "side": "svelte", "name": "sheetPeekAnchor.state", "kind": "idiom", "reason": "An attachment is run by the element and not by a component, so it can't look for the sheet that it is in." }
   ]
 }
