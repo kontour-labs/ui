@@ -628,6 +628,7 @@
         "disabled?: boolean = false"
       ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'aria-label'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
       "FabMenuLayout": { "kind": "enum", "in": "components/action", "entries": ["vertical", "horizontal", "fan"] },
+      "FabPosition": { "kind": "enum", "in": "adaptive", "entries": ["start", "centre", "end"] },
       "FabSize": { "kind": "enum", "in": "components/action", "entries": ["small", "medium", "large"] },
       "Feedback": { "kind": "interface", "in": "interaction", "properties": [
         "tap: () => …",
@@ -742,6 +743,12 @@
       "GaugeTickPlacement": { "kind": "enum", "in": "components/display", "entries": ["inside", "outside"] },
       "GroupPosition": { "kind": "enum", "in": "foundation", "entries": ["only", "first", "middle", "last"] },
       "HapticsLevel": { "kind": "enum", "in": "interaction", "entries": ["off", "reduced", "standard", "full"] },
+      "HeroImages": { "kind": "component", "in": "nav", "params": [
+        "pageCount: number",
+        "page?: number = 0",
+        "onPageChange?: (page: number) => void",
+        "children: Snippet<[page: number]>"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
       "HoldFeedback": { "kind": "class", "in": "interaction", "params": [
         "intent?: FeedbackIntent = 'hold'",
         "feedback?: Feedback"
@@ -1571,6 +1578,7 @@
         "enabled?: boolean = true"
       ] },
       "RelativeUnit": { "kind": "enum", "in": "locale", "entries": ["second", "minute", "hour", "day", "week", "month", "year"] },
+      "RevealVariant": { "kind": "enum", "in": "motion", "entries": ["fadeUp", "fadeScale", "fadeStart", "fadeEnd"] },
       "RubberBand": { "kind": "class", "in": "interaction", "params": [], "properties": [
         "offset: number",
         "stretched: boolean"
@@ -1589,6 +1597,22 @@
       ] },
       "RubberBand.release": { "kind": "function", "in": "interaction", "params": [
         "spec: Spring | Tween"
+      ] },
+      "Scaffold": { "kind": "component", "in": "adaptive", "params": [
+        "topBar?: Snippet",
+        "bottomBar?: Snippet",
+        "floatingActionButton?: Snippet",
+        "fabPosition?: FabPosition = 'end'",
+        "containerColour?: Colour = 'background'",
+        "contentColour?: Colour = 'content'",
+        "clearFocusOnTap?: boolean = true",
+        "children: Snippet<[padding: ScaffoldPadding]>"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "ScaffoldPadding": { "kind": "interface", "in": "adaptive", "properties": [
+        "top: number",
+        "bottom: number",
+        "start: number",
+        "end: number"
       ] },
       "ScaleColours": { "kind": "type", "in": "components/display", "properties": [
         "ScaleColours: Colour | readonly Colour[] | { bands: readonly ColourBand[]; smoothing?: number }"
@@ -2423,6 +2447,31 @@
         "enabled?: boolean"
       ] },
       "TooltipStyle": { "kind": "enum", "in": "overlay", "entries": ["plain", "card"] },
+      "TopBar": { "kind": "component", "in": "nav", "params": [
+        "label: Slot",
+        "supporting?: Slot",
+        "barStyle?: TopBarStyle = 'small'",
+        "headingLevel?: 1 | 2 | 3 | 4 | 5 | 6 = usualLevel",
+        "onBack?: () => void",
+        "backHref?: string",
+        "backLabel?: string = theme.strings.back",
+        "backIcon?: IconSource",
+        "navigation?: Snippet",
+        "actions?: Snippet",
+        "image?: Snippet",
+        "containerColour?: Colour",
+        "contentColour?: Colour",
+        "showDivider?: boolean = false",
+        "fadeUnder?: boolean = false",
+        "expandedHeight?: Length",
+        "collapseProgress?: number = 0",
+        "collapseState?: TopBarCollapseState"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "TopBarCollapseState": { "kind": "class", "in": "nav", "params": [], "properties": [
+        "progress: number",
+        "openHeight: number"
+      ] },
+      "TopBarStyle": { "kind": "enum", "in": "nav", "entries": ["small", "centred", "large", "hero"] },
       "Transitions": { "kind": "interface", "in": "motion", "properties": [
         "fadeThrough: () => …",
         "sharedAxis: () => …",
@@ -2493,6 +2542,11 @@
       "atVisibleFoot": { "kind": "function", "in": "sheet", "params": [
         "state: SheetState"
       ] },
+      "atmosphere": { "kind": "function", "in": "motion", "params": [
+        "intensity?: number = 1",
+        "primary?: Colour = 'accent.solid'",
+        "secondary?: Colour = 'brand'"
+      ] },
       "bidiIsolated": { "kind": "function", "in": "locale", "params": [
         "text: string"
       ] },
@@ -2506,6 +2560,10 @@
         "enabled?: boolean = true"
       ] },
       "closeEnclosingSheet": { "kind": "function", "in": "sheet", "params": [] },
+      "collapseProgress": { "kind": "function", "in": "nav", "params": [
+        "scrolled: number",
+        "distance?: number = 56"
+      ] },
       "colourFromHex": { "kind": "function", "in": "foundation", "params": [
         "text: string"
       ] },
@@ -2532,6 +2590,12 @@
       "dropTarget": { "kind": "function", "in": "dragdrop", "params": [
         "state: DropTargetState",
         "disabled?: boolean"
+      ] },
+      "edgeVignette": { "kind": "function", "in": "motion", "params": [
+        "topFade: number | string",
+        "bottomFade: number | string",
+        "height?: Length = 80",
+        "colour?: Colour = 'background'"
       ] },
       "englishFormats": { "kind": "function", "in": "locale", "params": [
         "conventions?: Conventions = {}"
@@ -2597,6 +2661,9 @@
         "pageCount: number",
         "window?: number = 1"
       ] },
+      "parallax": { "kind": "function", "in": "motion", "params": [
+        "strength?: number = 0.05"
+      ] },
       "phoneMask": { "kind": "function", "in": "components/text", "params": [
         "format: PhoneFormat"
       ] },
@@ -2638,6 +2705,12 @@
       ] },
       "redacted": { "kind": "function", "in": "foundation", "params": [
         "enabled?: boolean"
+      ] },
+      "revealOnScroll": { "kind": "function", "in": "motion", "params": [
+        "variant?: RevealVariant = 'fadeUp'",
+        "threshold?: number = 0.1",
+        "delay?: number = 0",
+        "distance?: number = 24"
       ] },
       "selectionIndicatorItem": { "kind": "function", "in": "foundation", "params": [
         "key: string | number",
@@ -2690,6 +2763,9 @@
         "side?: OverlaySide = 'top'",
         "alignment?: OverlayAlignment = 'centre'",
         "enabled?: boolean = true"
+      ] },
+      "topBarCollapse": { "kind": "function", "in": "nav", "params": [
+        "state: TopBarCollapseState"
       ] },
       "useFeedback": { "kind": "function", "in": "interaction", "params": [] },
       "useOverlayHost": { "kind": "function", "in": "overlay", "params": [] },

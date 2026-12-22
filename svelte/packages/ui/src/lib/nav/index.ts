@@ -9,3 +9,6 @@ export { paginationSlots, type PaginationSlot } from './pagination.ts';
 export { default as Tab, type TabProps } from './Tab.svelte';
 export { default as TabBar, type TabBarProps } from './TabBar.svelte';
 export { tabSwipe, type TabSwipeOptions } from './tab-swipe.ts';
+export { default as HeroImages, type HeroImagesProps } from './HeroImages.svelte';
+export { collapseProgress, topBarCollapse, TopBarCollapseState } from './top-bar-collapse.svelte.ts';
+export { default as TopBar, type TopBarProps, type TopBarStyle } from './TopBar.svelte';

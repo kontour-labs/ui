@@ -12,3 +12,4 @@ export { default as WindowSizeClassProvider, type WindowSizeClassProviderProps }
 export { default as AspectRatioBox, type AspectRatioBoxProps } from './AspectRatioBox.svelte';
 export { default as ListDetailPaneScaffold, type ListDetailPaneScaffoldProps, type PaneFocus } from './ListDetailPaneScaffold.svelte';
 export { default as SupportingPaneScaffold, type SupportingPaneScaffoldProps } from './SupportingPaneScaffold.svelte';
+export { default as Scaffold, type FabPosition, type ScaffoldPadding, type ScaffoldProps } from './Scaffold.svelte';

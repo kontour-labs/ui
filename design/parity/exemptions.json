@@ -12,15 +12,7 @@
     "4": {
       "what": "Navigation",
       "names": [
-        "collapseProgress",
-        "FabPosition",
-        "HeroImages",
         "ModalNavRail",
-        "Modifier.atmosphere",
-        "Modifier.edgeVignette",
-        "Modifier.parallax",
-        "Modifier.revealOnScroll",
-        "Modifier.topBarCollapse",
         "NavBar",
         "NavBarItemWidth",
         "NavBarMarker",
@@ -38,13 +30,7 @@
         "NavRail",
         "NavScope",
         "NavSearch",
-        "NavSearchState",
-        "RevealVariant",
-        "Scaffold",
-        "ScrollFeel",
-        "TopBar",
-        "TopBarCollapseState",
-        "TopBarStyle"
+        "NavSearchState"
       ]
     },
     "6": {
@@ -758,6 +744,49 @@
       "name": "providePageBack.back",
       "kind": "idiom",
       "reason": "Compose's `enabled` and `fallback` in one function."
+    },
+    {
+      "side": "compose",
+      "name": "ScrollFeel",
+      "kind": "platform",
+      "reason": "Compose draws its own scrolling on every platform, so it has to say how a fling slows. A browser scrolls natively, with the feel of the device it is on, and lets no page change it."
+    },
+    {
+      "side": "compose",
+      "name": "TopBarCollapseState.nestedScrollConnection",
+      "kind": "platform",
+      "reason": "It has the bar take a drag before the list does. A browser's scroll can't be shared out like that without scrolling in script, which loses its momentum, so the bar follows the scroll instead, as Compose's does over a `LazyListState`."
+    },
+    {
+      "side": "compose",
+      "name": "collapseProgress.state",
+      "kind": "idiom",
+      "reason": "The overload that reads a lazy list. A box's `scrollTop` is a number already."
+    },
+    {
+      "side": "compose",
+      "name": "Modifier.revealOnScroll.delay",
+      "of": "default",
+      "kind": "idiom",
+      "reason": "Both are none: a `Duration` of zero, and 0 milliseconds."
+    },
+    {
+      "side": "svelte",
+      "name": "TopBar.backHref",
+      "kind": "platform",
+      "reason": "Where back goes, so that it is a link, as `href` is on a button."
+    },
+    {
+      "side": "svelte",
+      "name": "TopBar.headingLevel",
+      "kind": "platform",
+      "reason": "A heading on the web has a level, and only the page knows which. Compose says no more than that it is one."
+    },
+    {
+      "side": "svelte",
+      "name": "ScaffoldPadding",
+      "kind": "idiom",
+      "reason": "Compose Foundation's `PaddingValues`, which has its four edges."
     },
     {
       "side": "svelte",

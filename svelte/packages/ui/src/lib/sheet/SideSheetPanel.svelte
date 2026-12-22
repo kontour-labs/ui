@@ -174,6 +174,11 @@
 		inset-inline-start: 0;
 	}
 	.body {
+		/* Clear of them already, so that a bar in it isn't clear of them twice. */
+		--k-inset-top: 0px;
+		--k-inset-left: 0px;
+		--k-inset-right: 0px;
+		--k-inset-bottom: 0px;
 		display: flex;
 		flex-direction: column;
 		box-sizing: border-box;

@@ -11,4 +11,7 @@ export const nav: Specimen[] = [
 	{ ...documentTabs, name: 'DocumentTabs (overflowing)', slug: 'documenttabs-overflowing', props: { many: true }, accessibleName: 'Document 12' },
 	{ name: 'Pagination', slug: 'pagination', draw: 'Pagination', role: 'button', accessibleName: 'Page 1', reportsDisabled: true, minimumTarget: true },
 	{ name: 'Breadcrumbs', slug: 'breadcrumbs', draw: 'Breadcrumbs', role: 'button', accessibleName: 'Routes', minimumTarget: true },
+	{ name: 'TopBar', slug: 'topbar', draw: 'TopBar', role: null },
+	// Over a picture made to be hard: from pale to dark across the bar, so that the title and the back button meet both.
+	{ name: 'TopBar (Hero)', slug: 'topbar-hero', draw: 'TopBar', props: { hero: true }, role: 'button', accessibleName: 'Back' },
 ];
