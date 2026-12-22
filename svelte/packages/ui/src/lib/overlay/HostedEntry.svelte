@@ -17,7 +17,8 @@
 	// Into the stack, before anything has been painted.
 	$effect(() => {
 		const [{ element }, { stack }] = [shown, inner];
-		if (!element || !stack || mounted || stack.contains(element)) return;
+		// One the host draws is there already. One written inside another overlay is in that one, and not beside it.
+		if (!element || !stack || mounted || element.parentElement === stack) return;
 		mounted = moveInto(stack, element);
 	});
 
@@ -100,10 +101,11 @@
 		if (!shown.going) return;
 		if (!shown.heldFocus) return;
 		shown.heldFocus = false;
+		const from = inner.origin(shown);
 		// Once the page can be reached again, and not if what closed it has put the focus somewhere itself.
 		void tick().then(() => {
 			const { activeElement } = document;
-			if (!activeElement || activeElement === document.body || shown.element?.contains(activeElement)) focusAgain(shown.from);
+			if (!activeElement || activeElement === document.body || shown.element?.contains(activeElement)) focusAgain(from);
 		});
 	});
 </script>

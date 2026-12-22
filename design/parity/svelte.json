@@ -12,6 +12,16 @@
         "disabled?: boolean = false",
         "chevron?: IconSource | null = theme.icons.chevronDown"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "AnchoredDropdownMenu": { "kind": "component", "in": "overlay", "params": [
+        "children: Snippet",
+        "visible?: boolean = false",
+        "onDismissRequest?: () => void",
+        "side?: OverlaySide = 'bottom'",
+        "alignment?: OverlayAlignment = 'start'",
+        "matchAnchorWidth?: boolean = false",
+        "scrim?: ScrimStyle = 'transparent'",
+        "anchor: Rect | undefined"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
       "AnimatedBanner": { "kind": "component", "in": "components/display", "params": [
         "children: Snippet",
         "title?: Slot",
@@ -279,6 +289,11 @@
         "required?: boolean = false",
         "optionValue?: (option: T) => string = String"
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
+      "ContextMenuArea": { "kind": "component", "in": "overlay", "params": [
+        "menu: Snippet",
+        "disabled?: boolean = false",
+        "children: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
       "ContrastFailure": { "kind": "interface", "in": "a11y", "properties": [
         "pair: string",
         "ratio: number",
@@ -348,6 +363,15 @@
         "leading?: IconSource",
         "action?: Snippet"
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title'>"] },
+      "DropdownMenu": { "kind": "component", "in": "overlay", "params": [
+        "children: Snippet",
+        "visible?: boolean = false",
+        "onDismissRequest?: () => void",
+        "side?: OverlaySide = 'bottom'",
+        "alignment?: OverlayAlignment = 'start'",
+        "matchAnchorWidth?: boolean = false",
+        "scrim?: ScrimStyle = 'transparent'"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
       "DroppedData": { "kind": "class", "in": "dragdrop", "params": [
         "files: readonly PickedFile[]",
         "text?: string"
@@ -810,6 +834,37 @@
         "groups: readonly number[]",
         "separator?: string = ' '"
       ] },
+      "MenuAction": { "kind": "component", "in": "overlay", "params": [
+        "label: string",
+        "icon: IconSource",
+        "onclick?: MouseEventHandler<HTMLElement>",
+        "href?: string",
+        "disabled?: boolean = false",
+        "destructive?: boolean = false"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'onclick' | 'type' | 'value' | 'name'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "MenuActionRow": { "kind": "component", "in": "overlay", "params": [
+        "children: Snippet",
+        "filled?: boolean = false"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "MenuDivider": { "kind": "component", "in": "overlay", "params": [], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "MenuItem": { "kind": "component", "in": "overlay", "params": [
+        "label: Slot",
+        "leading?: Slot",
+        "trailing?: Slot",
+        "leadingIcon?: IconSource",
+        "trailingIcon?: IconSource",
+        "shortcut?: string",
+        "onclick?: MouseEventHandler<HTMLElement>",
+        "href?: string",
+        "disabled?: boolean = false",
+        "selected?: boolean",
+        "multiple?: boolean = false",
+        "destructive?: boolean = false",
+        "closeOnClick?: boolean = true"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'onclick' | 'type' | 'value' | 'name'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "MenuSectionHeader": { "kind": "component", "in": "overlay", "params": [
+        "title: Slot"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title'>"] },
       "Meter": { "kind": "component", "in": "components/display", "params": [
         "value: number",
         "'aria-label'?: string",
@@ -1208,6 +1263,12 @@
         "empty: Colour",
         "filledDisabled: Colour",
         "emptyDisabled: Colour"
+      ] },
+      "Rect": { "kind": "interface", "in": "overlay", "properties": [
+        "left: number",
+        "top: number",
+        "right: number",
+        "bottom: number"
       ] },
       "Redacted": { "kind": "component", "in": "foundation", "params": [
         "children?: Snippet",
@@ -1658,6 +1719,13 @@
         "doubleSpeedScrubbing: string",
         "quadrupleSpeedScrubbing: string"
       ] },
+      "SubMenu": { "kind": "component", "in": "overlay", "params": [
+        "label: Slot",
+        "leading?: Slot",
+        "leadingIcon?: IconSource",
+        "disabled?: boolean = false",
+        "children: Snippet"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'type' | 'value' | 'name'>"] },
       "Surface": { "kind": "component", "in": "foundation", "params": [
         "children?: Snippet",
         "as?: keyof SvelteHTMLElements & string = 'div'",
@@ -1864,6 +1932,9 @@
         "shadow?: Shadow = 'medium'",
         "contentPadding?: Length = 'var(--k-toolbar-padding)'"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "anchorBounds": { "kind": "function", "in": "overlay", "params": [
+        "onBounds: (bounds: Rect | undefined) => void"
+      ] },
       "bidiIsolated": { "kind": "function", "in": "locale", "params": [
         "text: string"
       ] },

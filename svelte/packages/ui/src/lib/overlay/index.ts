@@ -1,7 +1,17 @@
-export type { OverlayAlignment, OverlaySide } from './anchoring.ts';
+export type { OverlayAlignment, OverlaySide, Rect } from './anchoring.ts';
+export { anchorBounds } from './anchor-bounds.ts';
+export { default as AnchoredDropdownMenu, type AnchoredDropdownMenuProps } from './AnchoredDropdownMenu.svelte';
+export { default as ContextMenuArea, type ContextMenuAreaProps } from './ContextMenuArea.svelte';
+export { default as DropdownMenu, type DropdownMenuProps } from './DropdownMenu.svelte';
+export { default as MenuAction, type MenuActionProps } from './MenuAction.svelte';
+export { default as MenuActionRow, type MenuActionRowProps } from './MenuActionRow.svelte';
+export { default as MenuDivider, type MenuDividerProps } from './MenuDivider.svelte';
+export { default as MenuItem, type MenuItemProps } from './MenuItem.svelte';
+export { default as MenuSectionHeader, type MenuSectionHeaderProps } from './MenuSectionHeader.svelte';
 export { default as OverlayHost, type OverlayHostProps } from './OverlayHost.svelte';
 export { OverlayHostState, useOverlayHost } from './overlay-host-state.svelte.ts';
 export type { BackdropStyle, OverlayEntry, OverlayLayer, ScrimStyle } from './overlay-entry.ts';
 export { default as Popover, type PopoverProps } from './Popover.svelte';
+export { default as SubMenu, type SubMenuProps } from './SubMenu.svelte';
 export { OverlayQueue, useOverlayQueue, type OverlayRequest } from './overlay-queue.svelte.ts';
 export { toastClearance } from './toast-clearance.ts';

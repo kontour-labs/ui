@@ -19,7 +19,8 @@
 </script>
 
 <KontourTheme darkTheme={dark} {contrast} {reduceMotion} locale={asked('locale') ?? undefined}>
-	<OverlayHost>{@render children()}</OverlayHost>
+	<!-- The page about letting go of the focus does it for itself, and shows it not being done. -->
+	<OverlayHost clearFocusOnTap={!page.url.pathname.endsWith('/clear-focus-on-tap')}>{@render children()}</OverlayHost>
 </KontourTheme>
 
 <style>

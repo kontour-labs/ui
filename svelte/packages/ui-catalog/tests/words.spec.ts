@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { open } from './pages.ts';
+import { choose, open } from './pages.ts';
 
 const style = (page: Page, selector: string, property: string) =>
 	page.locator(selector).first().evaluate((it, name) => getComputedStyle(it).getPropertyValue(name), property);
@@ -157,7 +157,7 @@ test.describe('marquee', () => {
 	});
 
 	test('back and forth, stops where the end shows, and comes home', async ({ page }) => {
-		await start(page, async () => void (await page.getByLabel('Travel').selectOption('backAndForth')));
+		await start(page, async () => void (await choose(page, 'Travel', 'backAndForth')));
 		const most = await page.locator(words).evaluate((it) => it.scrollWidth - it.clientWidth);
 		await page.clock.runFor(1600 + (most / 40) * 1000 + 200);
 		expect(Math.abs((await scrolled(page)) - most)).toBeLessThan(1.5);

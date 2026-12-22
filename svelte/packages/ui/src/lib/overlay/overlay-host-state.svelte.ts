@@ -74,6 +74,8 @@ interface Inner {
 	readonly bars: SvelteSet<Element>;
 	readonly backTarget: Shown | undefined;
 	find(key: unknown): Shown | undefined;
+	/** Where the focus goes back to: what it was opened from or, where that is going too, what that was opened from. */
+	origin(shown: Shown): HTMLElement | undefined;
 	show(entry: OwnEntry): void;
 	letGo(key: unknown): void;
 	takeBack(key: unknown): void;
@@ -178,6 +180,11 @@ export class OverlayHostState {
 				return state.#here.findLast((each) => each.backDismisses || each.dims);
 			},
 			find: (key) => state.#find(key),
+			origin(shown) {
+				let { from } = shown;
+				for (const under of state.#rendered.toReversed()) if (under !== shown && under.going && from && under.element?.contains(from)) from = under.from ?? from;
+				return from;
+			},
 			show: (entry) => state.#show(entry),
 			letGo(key) {
 				const shown = state.#find(key);

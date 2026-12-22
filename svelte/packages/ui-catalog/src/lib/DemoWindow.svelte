@@ -19,12 +19,23 @@
 		box-sizing: border-box;
 		width: 100%;
 		overflow: hidden;
-		border: var(--k-sizing-border-width) solid var(--k-colour-outline-subtle);
 		border-radius: var(--k-shape-large);
 		corner-shape: var(--k-corner-shape);
-		background: var(--k-colour-background);
+		background: var(--k-colour-surface);
 		/* What is fixed inside it is fixed to it. */
 		transform: translateZ(0);
+	}
+	/* Over what is in it, as Compose draws it, so that it takes no room from that. */
+	.window::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border: var(--k-sizing-border-width) solid var(--k-colour-outline-subtle);
+		border-radius: inherit;
+		corner-shape: inherit;
+		pointer-events: none;
+		/* The stack inside is as high as a stack can be. */
+		z-index: 2147483647;
 	}
 	.inside {
 		position: absolute;

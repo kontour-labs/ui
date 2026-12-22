@@ -93,6 +93,12 @@
     { "compose": "AvatarDecorationScope.count", "svelte": "AvatarCount", "why": "The same." },
     { "compose": "AvatarDecorationScope.icon", "svelte": "AvatarIcon", "why": "The same." },
     { "compose": "AvatarDecorationScope.custom", "svelte": "AvatarDecoration", "why": "The same." },
+    { "compose": "MenuScope.item", "svelte": "MenuItem", "why": "A child component, which can be in an `{#if}` or an `{#each}`. In a menu it closes the menu, as `item` does." },
+    { "compose": "MenuScope.section", "svelte": "MenuSectionHeader", "why": "The same." },
+    { "compose": "MenuScope.divider", "svelte": "MenuDivider", "why": "The same." },
+    { "compose": "MenuScope.actionRow", "svelte": "MenuActionRow", "why": "The same." },
+    { "compose": "MenuScope.submenu", "svelte": "SubMenu", "why": "The same." },
+    { "compose": "MenuActionRowScope.action", "svelte": "MenuAction", "why": "The same, in a MenuActionRow." },
     { "compose": "*Scope", "svelte": null, "members": true, "why": "A builder's functions become props or child components, and each says which." },
     { "compose": "remember*", "svelte": "*", "why": "A state holder is a class with runes, made with `new`." },
     { "compose": "Modifier.*", "svelte": "*", "why": "A modifier with behaviour is an attachment of the same name, or attributes to spread where the server has to write them." }
@@ -196,6 +202,12 @@
     ],
     "SplitButton": [
       { "compose": "menuContentDescription", "svelte": "menuLabel", "why": "An `aria-label` for the second of its two buttons. The first has the attribute itself." }
+    ],
+    "MenuItem": [
+      { "compose": "content", "svelte": ["label", "leading", "trailing", "shortcut"], "why": "Each part of a row is a prop that takes a string or a snippet." }
+    ],
+    "AnchoredDropdownMenu": [
+      { "compose": "key", "svelte": null, "why": "Its place in the overlay host's stack, which a component has by being one." }
     ],
     "FabMenu": [
       { "compose": "expandedContentDescription", "svelte": "expandedLabel", "why": "What the `aria-label` is while it is open. An attribute has only the one value." },

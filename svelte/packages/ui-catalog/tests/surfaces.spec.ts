@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { open } from './pages.ts';
+import { choose, open } from './pages.ts';
 
 test.describe('fillPattern', () => {
 	test('is under the words and over the ground, and heavier at high contrast', async ({ page }) => {
@@ -11,7 +11,7 @@ test.describe('fillPattern', () => {
 		expect(await drawn('solid', 'content')).toBe('none');
 		expect(await drawn('plus', 'mask-image')).toContain('data:image/svg+xml');
 		const light = await drawn('vertical', 'background-image');
-		await page.getByLabel('Scale').selectOption('2');
+		await choose(page, 'Scale', '2');
 		expect(await drawn('diagonal', 'background-size')).toBe('14px 14px');
 		expect(await drawn('plus', 'background-size')).toBe('20px 20px');
 		await open(page, '/components/fill-pattern?contrast=high');

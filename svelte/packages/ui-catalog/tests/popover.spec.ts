@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { open } from './pages.ts';
+import { choose, open } from './pages.ts';
 
 const at = '/components/popover?motion=reduced';
 const opener = (page: Page) => page.getByRole('button', { name: 'About this route' });
@@ -43,7 +43,7 @@ test('opens on the other side where only that has room, and scrolls where neithe
 
 test('follows what it belongs to', async ({ page }) => {
 	await open(page, at);
-	await page.getByLabel('Scrim').selectOption('none');
+	await choose(page, 'Scrim', 'none');
 	await opener(page).click();
 	await page.waitForTimeout(300);
 	const before = await box(page);
@@ -55,7 +55,7 @@ test('follows what it belongs to', async ({ page }) => {
 
 test('start and end follow the reading direction', async ({ page }) => {
 	await open(page, `${at}&locale=ar`);
-	await page.getByLabel('Side').selectOption('end');
+	await choose(page, 'Side', 'end');
 	await opener(page).click();
 	await page.waitForTimeout(300);
 	expect((await box(page)).x).toBeLessThan((await opener(page).boundingBox())!.x);

@@ -84,25 +84,42 @@ export function pressable({
 	};
 }
 
-function holds(element: HTMLElement, onlongpress: () => void): () => void {
+/**
+ * Hears a long press on an element, or on something in it, and the keys that
+ * stand in for one. `at` is where the finger is, and nothing for a key.
+ * `touchOnly` leaves a mouse alone, for what opens on its other button.
+ */
+export function holds(element: HTMLElement, onlongpress: (at?: { x: number; y: number }) => void, touchOnly = false): () => void {
 	let waiting: ReturnType<typeof setTimeout> | undefined;
 	let from = { x: 0, y: 0 };
-	let held = false;
 	let touched = false;
 
 	const refuses = () => element.matches(':disabled, [aria-disabled="true"]');
 	const give = () => clearTimeout(waiting);
 
+	// The press that ends a long one is not a press as well. It is heard by the
+	// window, because it lands on whatever is under the finger by then, which may
+	// be the scrim of what the long press opened.
+	const swallow = (event: MouseEvent) => {
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		swallowed();
+	};
+	const swallowed = () => {
+		window.removeEventListener('click', swallow, true);
+		for (const next of ['pointerdown', 'keydown']) window.removeEventListener(next, swallowed, true);
+	};
+
 	const listeners: { [Name in keyof HTMLElementEventMap]?: (event: HTMLElementEventMap[Name]) => void } = {
 		pointerdown(event) {
-			held = false;
 			touched = event.pointerType !== 'mouse';
 			give();
-			if (event.button !== 0 || !event.isPrimary || refuses()) return;
+			if (event.button !== 0 || !event.isPrimary || refuses() || (touchOnly && !touched)) return;
 			from = { x: event.clientX, y: event.clientY };
 			waiting = setTimeout(() => {
-				held = true;
-				onlongpress();
+				window.addEventListener('click', swallow, true);
+				for (const next of ['pointerdown', 'keydown']) window.addEventListener(next, swallowed, true);
+				onlongpress(from);
 			}, longPress);
 		},
 		pointermove(event) {
@@ -114,19 +131,11 @@ function holds(element: HTMLElement, onlongpress: () => void): () => void {
 		pointerleave(event) {
 			if (event.target === element) give();
 		},
-		// The press that ends a long one is not a press as well.
-		click(event) {
-			if (!held) return;
-			held = false;
-			event.preventDefault();
-			event.stopImmediatePropagation();
-		},
 		// Android opens its menu on a hold, under the finger that is still down.
 		contextmenu(event) {
 			if (touched) event.preventDefault();
 		},
 		keydown(event) {
-			held = false;
 			if (event.key !== 'ContextMenu' && !(event.key === 'F10' && event.shiftKey)) return;
 			event.preventDefault();
 			if (!event.repeat && !refuses()) onlongpress();
@@ -137,6 +146,7 @@ function holds(element: HTMLElement, onlongpress: () => void): () => void {
 	for (const [name, listener] of all) element.addEventListener(name, listener, { capture: true });
 	return () => {
 		give();
+		swallowed();
 		for (const [name, listener] of all) element.removeEventListener(name, listener, { capture: true });
 	};
 }

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { open } from './pages.ts';
+import { choose, open } from './pages.ts';
 
 const at = '/components/overlay-host';
 const first = (page: Page) => page.getByRole('dialog', { name: 'First' });
@@ -57,7 +57,7 @@ test('one that may not be dismissed keeps Escape and presses to itself', async (
 
 test('two are no darker over the page than one', async ({ page }) => {
 	await open(page, `${at}?theme=light`);
-	await page.getByLabel('Backdrop').selectOption('none');
+	await choose(page, 'Backdrop', 'none');
 	const corner = async () => {
 		const png = await page.screenshot({ clip: { x: 2, y: 2, width: 1, height: 1 } });
 		return page.evaluate(async (data) => {
@@ -80,7 +80,7 @@ test('two are no darker over the page than one', async ({ page }) => {
 test('a page drawn back shrinks about the window it is in, and stays where it was scrolled to', async ({ page }) => {
 	await page.setViewportSize({ width: 600, height: 500 });
 	await open(page, at);
-	await page.getByLabel('Backdrop').selectOption('scale');
+	await choose(page, 'Backdrop', 'scale');
 	await page.evaluate(() => {
 		const main = document.querySelector('main')!;
 		main.insertAdjacentHTML('beforeend', '<div style="height:2000px"></div><div id="bar" style="position:fixed;left:0;right:0;bottom:0;height:40px"></div>');
@@ -104,7 +104,7 @@ test('a page drawn back shrinks about the window it is in, and stays where it wa
 
 test('under reduced motion the page stays where it is', async ({ page }) => {
 	await open(page, `${at}?motion=reduced`);
-	await page.getByLabel('Backdrop').selectOption('scale');
+	await choose(page, 'Backdrop', 'scale');
 	await opener(page).click();
 	await settle(page);
 	await expect(page.locator('.band')).toHaveCount(0);
@@ -112,7 +112,7 @@ test('under reduced motion the page stays where it is', async ({ page }) => {
 
 test('one with nothing behind it leaves the page to be used', async ({ page }) => {
 	await open(page, at);
-	await page.getByLabel('Scrim').selectOption('none');
+	await choose(page, 'Scrim', 'none');
 	await opener(page).click();
 	await settle(page);
 	await expect(page.locator('.page')).not.toHaveAttribute('inert');

@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { open } from './pages.ts';
+import { choose, open } from './pages.ts';
 
 const box = async (it: Locator) => (await it.boundingBox())!;
 const knob = (page: Page, name: string) => page.getByRole('form', { name: 'Knobs' }).getByLabel(new RegExp(`^\\s*${name}\\b`));
@@ -16,7 +16,7 @@ test.describe('IconButton', () => {
 	test('is as wide as it is tall, at every size', async ({ page }) => {
 		await open(page, '/components/icon-button');
 		for (const [size, side] of Object.entries({ xSmall: 28, small: 36, medium: 44, large: 52, xLarge: 60 })) {
-			await knob(page, 'Size').selectOption(size);
+			await choose(page, 'Size', size);
 			expect(await box(button(page, 'Expand')), size).toMatchObject({ width: side, height: side });
 		}
 	});
@@ -115,7 +115,7 @@ test.describe('ButtonGroup', () => {
 		const phone = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 800 } });
 		const page = await phone.newPage();
 		await open(page, '/components/button-group');
-		await knob(page, 'Size').selectOption('small');
+		await choose(page, 'Size', 'small');
 		const [out, centre] = [await box(button(page, 'Zoom out')), await box(button(page, 'Recentre'))];
 		expect(centre.x - out.x - out.width).toBe(1);
 		expect((await box(page.getByRole('group', { name: 'Zoom' }))).height).toBeGreaterThanOrEqual(44);
@@ -124,7 +124,7 @@ test.describe('ButtonGroup', () => {
 
 	test('stood up, makes every button as wide as the widest', async ({ page }) => {
 		await open(page, '/components/button-group');
-		await knob(page, 'Orientation').selectOption('vertical');
+		await choose(page, 'Orientation', 'vertical');
 		await knob(page, 'Labels').check();
 		const widths = await page.getByRole('group', { name: 'Zoom' }).getByRole('button').evaluateAll((all) => all.map((it) => it.getBoundingClientRect().width));
 		expect(new Set(widths).size).toBe(1);
@@ -252,7 +252,7 @@ test.describe('FabMenu', () => {
 
 	test('with no scrim, the page behind is still there to use', async ({ page }) => {
 		await open(page, at);
-		await knob(page, 'Scrim').selectOption('none');
+		await choose(page, 'Scrim', 'none');
 		await button(page, 'Add').press('Enter');
 		await expect(button(page, 'Save stop')).toBeFocused();
 		await knob(page, 'Labels').uncheck();

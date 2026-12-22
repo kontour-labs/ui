@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { open } from './pages.ts';
+import { choose, open } from './pages.ts';
 
 /**
  * Gives the page a motor that writes down what it was asked: neither a desktop's
@@ -23,12 +23,12 @@ test.describe('Feedback', () => {
 		await press('warn');
 		expect(await played()).toEqual([[20], [30, 110, 26]]);
 
-		await page.getByLabel('Level').selectOption('reduced');
+		await choose(page, 'Level', 'reduced');
 		await press('snap');
 		await press('warn');
 		expect(await played()).toEqual([[30, 110, 26]]);
 
-		await page.getByLabel('Level').selectOption('off');
+		await choose(page, 'Level', 'off');
 		await press('warn');
 		expect(await played()).toEqual([]);
 	});
@@ -189,7 +189,7 @@ test.describe('pressable', () => {
 		};
 		await page.getByLabel('Long press').uncheck();
 		await pressedTo(0.97);
-		await page.getByLabel('Press scale').selectOption('0.9');
+		await choose(page, 'Press scale', '0.9');
 		await pressedTo(0.9);
 		await page.getByLabel('Shows its press').uncheck();
 		await pressedTo(1);

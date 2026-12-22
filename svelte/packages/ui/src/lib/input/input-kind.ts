@@ -27,6 +27,7 @@ export function hearInput(): void {
 }
 
 export const byKeyboard = (): boolean => kind === 'keyboard';
+export const byTouch = (): boolean => kind === 'touch';
 
 /** What the reader is on now: what has the focus or, in Safari, which gives a pressed button none, what was pressed. */
 export function inHand(): HTMLElement | undefined {

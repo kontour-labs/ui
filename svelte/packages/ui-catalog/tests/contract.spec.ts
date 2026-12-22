@@ -2,12 +2,13 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { specimens } from '../src/lib/specimens.ts';
 import type { SpecimenRole } from '../src/lib/specimen.ts';
-import { control, open } from './pages.ts';
+import { arrived, control, open } from './pages.ts';
 
 /** The keys that work each kind of control, beside a click. */
 const pressedWith: Partial<Record<SpecimenRole, string[]>> = {
 	button: ['Enter', 'Space'],
 	checkbox: ['Space'],
+	menuitem: ['Enter', 'Space'],
 	switch: ['Space'],
 	// A radio button that is chosen stays chosen, so a second press is not a change.
 	radio: [],
@@ -32,6 +33,7 @@ for (const specimen of specimens) {
 				await open(page, `${at}?${look}`);
 				// Words on their way in are as faint as they are for a moment, and nobody reads them then.
 				await page.waitForFunction(() => !document.getAnimations().some((it) => it instanceof CSSTransition));
+				await arrived(page);
 				// A page of one component has no headings and no landmarks to speak of.
 				const { violations } = await new AxeBuilder({ page })
 					.disableRules(['page-has-heading-one', 'region', 'document-title'])
@@ -52,7 +54,8 @@ for (const specimen of specimens) {
 			// Nothing cut off inside it either: a control grows rather than hiding its words.
 			const cut = await page.locator('.subject').evaluate((subject) =>
 				[subject, ...subject.querySelectorAll('*')]
-					.filter((it) => getComputedStyle(it).overflowY !== 'visible' && it.clientHeight > 1)
+					// What scrolls can be scrolled to. A menu does, in a window with no room for it.
+					.filter((it) => !['visible', 'auto', 'scroll'].includes(getComputedStyle(it).overflowY) && it.clientHeight > 1)
 					.filter((it) => it.scrollHeight - it.clientHeight > 1)
 					.map((it) => it.outerHTML),
 			);
@@ -93,13 +96,15 @@ for (const specimen of specimens) {
 
 		if (specimen.minimumTarget) {
 			test('has room for a mouse, and for a finger', async ({ browser, page, browserName }) => {
-				await page.goto(at);
+				await open(page, at);
+				await arrived(page);
 				expect(await pressableHeight(page, specimen)).toBeGreaterThanOrEqual(24);
 				// Firefox can't be made to say that its pointer is a finger.
 				if (browserName === 'firefox') return;
 				const phone = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 } });
 				const touched = await phone.newPage();
-				await touched.goto(at);
+				await open(touched, at);
+				await arrived(touched);
 				expect(await touched.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
 				expect(await pressableHeight(touched, specimen)).toBeGreaterThanOrEqual(44);
 				await phone.close();

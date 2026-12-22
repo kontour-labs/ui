@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { open } from './pages.ts';
+import { choose, open } from './pages.ts';
 
 const middle = async (page: Page, selector: string) => {
 	const box = (await page.locator(selector).boundingBox())!;
@@ -82,7 +82,7 @@ test.describe('Gauge and Meter', () => {
 		await expect(page.locator('.fill')).toHaveCSS('transform', 'matrix(-1, 0, 0, 1, 0, 0)');
 
 		await open(page, '/components/meter');
-		await page.getByLabel('Orientation').selectOption('vertical');
+		await choose(page, 'Orientation', 'vertical');
 		expect((await middle(page, '.meter')).height).toBeCloseTo(160, 0);
 		const labels = page.locator('.meter .words');
 		const [first, last] = [(await labels.first().boundingBox())!, (await labels.last().boundingBox())!];
@@ -91,10 +91,10 @@ test.describe('Gauge and Meter', () => {
 
 	test('what is beside the value stays inside the ends', async ({ page }) => {
 		await open(page, '/components/meter');
-		await page.getByLabel('Content').selectOption('atValue');
+		await choose(page, 'Content', 'atValue');
 		await page.getByLabel('Animated').uncheck();
 		for (const orientation of ['horizontal', 'vertical']) {
-			await page.getByLabel('Orientation').selectOption(orientation);
+			await choose(page, 'Orientation', orientation);
 			for (const value of ['0', '50', '100']) {
 				await page.getByRole('slider').fill(value);
 				await expect(page.getByRole('meter')).toHaveAttribute('aria-valuenow', value);
@@ -157,7 +157,7 @@ test.describe('PageIndicator', () => {
 		await page.mouse.click(last!.x, last!.y - 10);
 		await expect(dot(page, 5)).toBeChecked();
 
-		await page.getByLabel('Orientation').selectOption('vertical');
+		await choose(page, 'Orientation', 'vertical');
 		for (const number of [1, 5, 3]) {
 			const at = (await places(page))[number - 1]!;
 			await page.mouse.click(at.x + 10, at.y);
@@ -220,7 +220,7 @@ test.describe('PageIndicator', () => {
 test.describe('StateSwitcher', () => {
 	test('a retry shows what comes next, and only that is left', async ({ page }) => {
 		await open(page, '/components/empty-state');
-		await page.locator('form select').selectOption('Error');
+		await choose(page, 'State', 'Error');
 		await page.getByRole('button', { name: 'Try again' }).click();
 		await expect(page.getByText('Loading your favourites')).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0);
