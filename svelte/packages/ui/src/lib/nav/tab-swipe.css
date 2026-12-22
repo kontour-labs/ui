@@ -1,0 +1,4 @@
+/* Along the pane is the swipe's, and up and down it is still the page's to scroll. */
+:where([data-k-swipes]) {
+	touch-action: pan-y pinch-zoom;
+}
