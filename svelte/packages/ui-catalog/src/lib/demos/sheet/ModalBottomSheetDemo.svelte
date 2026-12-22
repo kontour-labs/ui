@@ -27,7 +27,7 @@
 		recedes={values['Recede the page'] === true}
 		dismissible={values['Dismissible'] === true}
 	>
-		<SheetHeader title="Rename favourite" supporting={was} />
+		<SheetHeader label="Rename favourite" supporting={was} />
 		<div class="form">
 			<TextField label="Name" supporting="Shown on your home screen and in alerts" bind:value={name} />
 			<div class="buttons">

@@ -284,6 +284,10 @@
     ],
     "LoadingState": [
       { "compose": "content", "svelte": null, "why": "The builder itself. What it builds is props, `title` and the rest." }
+    ],
+    "SheetHeader": [
+      { "compose": "content", "svelte": ["label", "supporting", "leading"], "why": "What the builder builds, as `ListItem` has it." },
+      { "compose": "style", "svelte": "headerStyle", "why": "`style` is CSS on every component here." }
     ]
   }
 }

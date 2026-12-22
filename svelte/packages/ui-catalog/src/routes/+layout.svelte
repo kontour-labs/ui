@@ -19,7 +19,7 @@
 </script>
 
 <KontourTheme darkTheme={dark} {contrast} {reduceMotion} locale={asked('locale') ?? undefined}>
-	<OverlayHost>{@render children()}</OverlayHost>
+	<OverlayHost clearFocusOnTap={asked('clearfocus') !== 'off'}>{@render children()}</OverlayHost>
 </KontourTheme>
 
 <style>

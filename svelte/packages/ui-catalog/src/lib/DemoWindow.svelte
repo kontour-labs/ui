@@ -19,12 +19,21 @@
 		box-sizing: border-box;
 		width: 100%;
 		overflow: hidden;
-		border: var(--k-sizing-border-width) solid var(--k-colour-outline-subtle);
 		border-radius: var(--k-shape-large);
 		corner-shape: var(--k-corner-shape);
-		background: var(--k-colour-background);
+		background: var(--k-colour-surface);
 		/* What is fixed inside it is fixed to it. */
 		transform: translateZ(0);
+	}
+	/* Its line, over what is in it and taking no room, as Compose draws one. */
+	.window::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border: var(--k-sizing-border-width) solid var(--k-colour-outline-subtle);
+		border-radius: inherit;
+		corner-shape: inherit;
+		pointer-events: none;
 	}
 	.window.full {
 		position: fixed;
@@ -32,8 +41,10 @@
 		inset: 0;
 		width: auto;
 		height: auto !important;
-		border: 0;
 		border-radius: 0;
+	}
+	.window.full::after {
+		content: none;
 	}
 	.inside {
 		position: absolute;

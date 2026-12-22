@@ -120,10 +120,15 @@ export function onWindowRoom(heard: () => void): () => void {
 	return (keyboard ??= new Keyboard()).listen(heard);
 }
 
+/** What the keyboard takes off each end of what is fixed to the window. */
+export function keyboardTaken(): Taken {
+	return (keyboard ??= new Keyboard()).current;
+}
+
 /** What is taken off each edge of what is fixed to the window: the safe area, and what the keyboard has done. */
 export function windowInsets(): Insets {
 	const safe = safeArea();
-	const { top, bottom } = (keyboard ??= new Keyboard()).current;
+	const { top, bottom } = keyboardTaken();
 	return { ...safe, top: Math.max(safe.top, top), bottom: Math.max(safe.bottom, bottom) };
 }
 

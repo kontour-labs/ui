@@ -16,7 +16,6 @@
         "ContextMenuArea",
         "Dialog",
         "DialogActionsScope",
-        "DragHandle",
         "DropdownMenu",
         "LoadingOverlay",
         "MenuActionRow",
@@ -25,15 +24,11 @@
         "MenuItem",
         "MenuScope",
         "MenuSectionHeader",
-        "ModalSideSheet",
         "Modifier.anchorBounds",
         "Modifier.tooltip",
         "MultiSelect",
         "Select",
         "SelectState",
-        "SheetHeaderStyle",
-        "SheetSide",
-        "SideSheet",
         "SubMenu",
         "ToastCountdown",
         "ToastHost",
@@ -682,7 +677,24 @@
       "kind": "idiom",
       "reason": "Compose keeps its constructor to itself and gives it to `rememberOverlayQueue`. A Svelte class made in a module, or a test, has no such function to go through."
     },
-    { "side": "svelte", "name": ["SheetPart.children", "SheetPart.from", "SheetPart.pin", "ControlGroup.children", "FloatingControl.children", "FloatingControl.atFullHeight"], "kind": "idiom", "reason": "What `part()`, `ControlGroup` and `Modifier.atFullHeight()` take in Compose's two scopes." },
-    { "side": "svelte", "name": "sheetPeekAnchor.state", "kind": "idiom", "reason": "An attachment is run by the element and not by a component, so it can't look for the sheet that it is in." }
+    {
+      "side": "svelte",
+      "name": [
+        "SheetPart.children",
+        "SheetPart.from",
+        "SheetPart.pin",
+        "ControlGroup.children",
+        "FloatingControl.children",
+        "FloatingControl.atFullHeight"
+      ],
+      "kind": "idiom",
+      "reason": "What `part()`, `ControlGroup` and `Modifier.atFullHeight()` take in Compose's two scopes."
+    },
+    {
+      "side": "svelte",
+      "name": "sheetPeekAnchor.state",
+      "kind": "idiom",
+      "reason": "An attachment is run by the element and not by a component, so it can't look for the sheet that it is in."
+    }
   ]
 }

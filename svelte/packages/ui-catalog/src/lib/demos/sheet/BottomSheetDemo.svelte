@@ -99,7 +99,7 @@
 			fadeUnder={!values['No fade under it']}
 		>
 			{#if pin === 'none'}
-				<SheetHeader title="Perth Underground" supporting="Zone 1 · Trains and buses" {@attach sheetPeekAnchor(sheet)}>
+				<SheetHeader label="Perth Underground" supporting="Zone 1 · Trains and buses" {@attach sheetPeekAnchor(sheet)}>
 					{#snippet actions()}<IconButton icon={IconStar} aria-label="Add to favourites" />{/snippet}
 				</SheetHeader>
 				<SheetPart from={SheetDetent.half}>

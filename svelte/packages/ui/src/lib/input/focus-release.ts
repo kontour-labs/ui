@@ -1,4 +1,5 @@
 import type { Attachment } from 'svelte/attachments';
+import { pressesTaken } from '../interaction/press-focus.ts';
 
 export interface ClearFocusOnTapOptions {
 	/** Off for a page that looks after focus itself, or a kiosk whose keyboard stays up. */
@@ -27,11 +28,12 @@ const slop = 10;
 export function clearFocusOnTap({ enabled = true }: ClearFocusOnTapOptions = {}): Attachment<HTMLElement> {
 	return (element) => {
 		if (!enabled) return;
-		let from: { x: number; y: number } | undefined;
-		const down = (event: PointerEvent) => (from = event.isPrimary && event.button === 0 ? { x: event.clientX, y: event.clientY } : undefined);
+		let from: { x: number; y: number; taken: number } | undefined;
+		const down = (event: PointerEvent) => (from = event.isPrimary && event.button === 0 ? { x: event.clientX, y: event.clientY, taken: pressesTaken() } : undefined);
 		const cancel = () => (from = undefined);
 		const up = (event: PointerEvent) => {
-			const still = from && Math.hypot(event.clientX - from.x, event.clientY - from.y) <= slop;
+			// A slider's track is none of what is `wanted`, and gives the focus to the input in it.
+			const still = from && from.taken === pressesTaken() && Math.hypot(event.clientX - from.x, event.clientY - from.y) <= slop;
 			from = undefined;
 			if (!still || !(event.target instanceof Element)) return;
 			const taker = event.target.closest(wanted);

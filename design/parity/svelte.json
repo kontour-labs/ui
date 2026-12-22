@@ -353,6 +353,11 @@
         "thumbRing: Colour",
         "contentBackground: Colour"
       ] },
+      "DragHandle": { "kind": "component", "in": "sheet", "params": [
+        "state?: SheetState = round",
+        "expandLabel?: string = theme.strings.expandSheet",
+        "collapseLabel?: string = theme.strings.collapseSheet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
       "DropStatus": { "kind": "enum", "in": "dragdrop", "entries": ["idle", "available", "over", "refused"] },
       "DropTargetState": { "kind": "class", "in": "dragdrop", "params": [
         "label: string",
@@ -887,6 +892,24 @@
         "dismissLabel?: string",
         "recedes?: boolean = true"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children' | 'draggable'>"] },
+      "ModalSideSheet": { "kind": "component", "in": "sheet", "params": [
+        "children: Snippet",
+        "side?: SheetSide = 'end'",
+        "width?: Length",
+        "shape?: Shape",
+        "containerColour?: Colour",
+        "contentColour?: Colour",
+        "onBack?: () => void",
+        "backLabel?: string",
+        "backIcon?: IconSource",
+        "paneTitle?: string",
+        "visible?: boolean = false",
+        "onDismissRequest?: () => void",
+        "scrim?: ScrimStyle = 'dimmed'",
+        "dismissible?: boolean = true",
+        "dismissLabel?: string = theme.strings.close",
+        "recedes?: boolean = true"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
       "NameWidth": { "kind": "enum", "in": "locale", "entries": ["wide", "abbreviated", "narrow"] },
       "NumberField": { "kind": "component", "in": "components/text", "params": [
         "value?: string = ''",
@@ -1443,10 +1466,20 @@
         "nearTop?: number"
       ] },
       "SheetHeader": { "kind": "component", "in": "sheet", "params": [
-        "title: string",
-        "supporting?: string",
+        "label: Slot",
+        "supporting?: Slot",
+        "leading?: Slot",
+        "headerStyle?: SheetHeaderStyle = 'small'",
+        "onClose?: (() => void) | null",
+        "closeLabel?: string = theme.strings.close",
+        "closeIcon?: IconSource = theme.icons.close",
+        "onBack?: () => void",
+        "backLabel?: string = theme.strings.back",
+        "backIcon?: IconSource",
+        "navigation?: Snippet",
         "actions?: Snippet"
-      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'title'>"] },
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "SheetHeaderStyle": { "kind": "enum", "in": "sheet", "entries": ["small", "centred", "large"] },
       "SheetPart": { "kind": "component", "in": "sheet", "params": [
         "children: Snippet",
         "from?: SheetDetent",
@@ -1454,6 +1487,7 @@
       ], "extends": ["HTMLAttributes<HTMLDivElement>"] },
       "SheetPartPin": { "kind": "enum", "in": "sheet", "entries": ["none", "top", "bottom", "collapsed"] },
       "SheetPresentation": { "kind": "enum", "in": "sheet", "entries": ["edge", "floating"] },
+      "SheetSide": { "kind": "enum", "in": "sheet", "entries": ["start", "end"] },
       "SheetState": { "kind": "class", "in": "sheet", "params": [
         "detents?: readonly SheetDetent[] = defaultDetents",
         "initialDetent?: SheetDetent",
@@ -1486,6 +1520,19 @@
       "SheetState.snapTo": { "kind": "function", "in": "sheet", "params": [
         "detent: SheetDetent"
       ] },
+      "SideSheet": { "kind": "component", "in": "sheet", "params": [
+        "children: Snippet",
+        "side?: SheetSide = 'end'",
+        "width?: Length",
+        "shape?: Shape",
+        "containerColour?: Colour",
+        "contentColour?: Colour",
+        "onBack?: () => void",
+        "backLabel?: string",
+        "backIcon?: IconSource",
+        "paneTitle?: string",
+        "visible: boolean"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
       "Skeleton": { "kind": "component", "in": "components/display", "params": [
         "shape?: Shape = 'extraSmall'",
         "angle?: number = 0"
