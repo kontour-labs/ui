@@ -1,0 +1,83 @@
+<!-- One overlay's place in the window: its scrim, and over it what it draws. -->
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+	import Scrim from '../foundation/Scrim.svelte';
+	import { hearInput } from '../input/input-kind.ts';
+	import { innerHost, provideShown, type OverlayHostState, type Shown } from './overlay-host-state.svelte.ts';
+	import { scrimShares } from './overlay-maths.ts';
+
+	interface Props {
+		host: OverlayHostState;
+		shown: Shown;
+		children: Snippet;
+	}
+	let { host, shown, children }: Props = $props();
+
+	const inner = $derived(innerHost(host));
+	provideShown(() => shown);
+
+	const index = $derived(inner.rendered.indexOf(shown));
+	const above = $derived(inner.rendered.slice(index + 1));
+	const outOfReach = $derived(shown.going || above.some((each) => each.dims && !each.going));
+
+	let scrim = $state.raw<HTMLElement>();
+	/** The scrim colour's own strength, which only matters under another. */
+	let alpha = $state(0.5);
+	$effect(() => {
+		if (!shown.dims || !scrim || above.every((each) => !each.dims)) return;
+		const [, given] = /(?:,|\/)\s*([\d.]+%?)\s*\)$/.exec(getComputedStyle(scrim, '::before').backgroundColor) ?? [];
+		alpha = given === undefined ? 1 : parseFloat(given) / (given.endsWith('%') ? 100 : 1);
+	});
+	const share = $derived.by(() => {
+		const dimmers = [shown, ...above.filter((each) => each.dims)];
+		return dimmers.length === 1 ? shown.fraction : scrimShares(dimmers.map((each) => each.fraction), alpha)[0]!;
+	});
+
+	/** A way through the scrim, to what the entry leaves the page to go on using. */
+	let hole = $state<string>();
+	$effect(() => {
+		const through = shown.entry.passThrough;
+		if (!through) return;
+		let frame = 0;
+		const follow = () => {
+			const at = through();
+			hole = at && `path(evenodd, "M0 0H${innerWidth}V${innerHeight}H0ZM${at.left} ${at.top}H${at.right}V${at.bottom}H${at.left}Z")`;
+			frame = requestAnimationFrame(follow);
+		};
+		follow();
+		return () => cancelAnimationFrame(frame);
+	});
+	$effect(hearInput);
+</script>
+
+<div bind:this={shown.element} class="layer" data-k-overlay={shown.entry.layer} style:z-index={index + 1} inert={outOfReach}>
+	{#if shown.scrim !== 'none'}
+		<Scrim
+			fraction={share}
+			colour={shown.dims ? 'scrim' : 'transparent'}
+			dismissLabel={shown.entry.dismissLabel}
+			onDismissRequest={shown.outsideDismisses ? () => inner.dismiss(shown, 'outside') : null}
+			onScrollRequest={shown.scrollDismisses ? () => inner.dismiss(shown, 'scroll') : undefined}
+			style={hole && `clip-path: ${hole}`}
+			{@attach (element) => {
+				scrim = element;
+			}}
+		/>
+	{/if}
+	<div class="content">{@render children()}</div>
+</div>
+
+<style>
+	.layer {
+		position: fixed;
+		inset: 0;
+		pointer-events: none;
+	}
+	.layer:not([inert]) > :global(.scrim) {
+		pointer-events: auto;
+	}
+	.content {
+		position: absolute;
+		inset: 0;
+	}
+</style>

@@ -51,6 +51,8 @@ export interface ThemeChoices {
 	locale: string;
 	formats: LocaleFormats;
 	scriptTypography?: ScriptTypography;
+	/** Whether a modal softens the page behind it as well as dimming it. */
+	backdropBlur?: boolean;
 	/** Every token an app has changed so far, from the outermost theme in. */
 	tokens: ThemeTokens;
 }

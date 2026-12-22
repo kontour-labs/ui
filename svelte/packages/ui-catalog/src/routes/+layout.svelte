@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { KontourTheme, type ContrastLevel } from '@kontour-labs/ui';
+	import { KontourTheme, OverlayHost, type ContrastLevel } from '@kontour-labs/ui';
 	import '@kontour-labs/ui/fonts.css';
 
 	let { children } = $props();
@@ -19,7 +19,7 @@
 </script>
 
 <KontourTheme darkTheme={dark} {contrast} {reduceMotion} locale={asked('locale') ?? undefined}>
-	{@render children()}
+	<OverlayHost>{@render children()}</OverlayHost>
 </KontourTheme>
 
 <style>
