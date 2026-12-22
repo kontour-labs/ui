@@ -62,6 +62,7 @@
 
 <script lang="ts">
 	import './generated/tokens.css';
+	import './direction.css';
 	import { systemIcons } from '../icons/system-icons.ts';
 	import { enclosingFeedback, FeedbackContext, provideFeedback } from '../interaction/use-feedback.ts';
 	import { localeFormats } from '../locale/locale-formats.ts';

@@ -1,0 +1,55 @@
+/*
+ * Buttons joined into one, for a ButtonGroup and a SplitButton: a hairline
+ * between them, and only the outside corners round. Flush, two of one fill are
+ * one slab with no division.
+ *
+ * Which corners meet is read from where a button is among its neighbours, so it
+ * is right before JavaScript, and in either direction.
+ */
+.k-joined {
+	/* The whole is one target and keeps its own room, or a finger's room would open the seams. */
+	--k-target-room: 0;
+	display: inline-flex;
+	align-items: center;
+	gap: 1px;
+	min-height: var(--k-sizing-min-touch-target);
+}
+.k-joined[data-orientation='vertical'] {
+	flex-direction: column;
+	align-items: stretch;
+	min-width: var(--k-sizing-min-touch-target);
+	min-height: 0;
+}
+
+/* 2px: any rounder and they read as separate buttons. Never rounder than the corner it replaces. */
+.k-joined > :not(:last-child) {
+	border-start-end-radius: min(2px, var(--_radius));
+	border-end-end-radius: min(2px, var(--_radius));
+}
+.k-joined > :not(:first-child) {
+	border-start-start-radius: min(2px, var(--_radius));
+	border-end-start-radius: min(2px, var(--_radius));
+}
+.k-joined[data-orientation='vertical'] > :not(:last-child) {
+	border-start-end-radius: var(--_radius);
+	border-end-start-radius: min(2px, var(--_radius));
+	border-end-end-radius: min(2px, var(--_radius));
+}
+.k-joined[data-orientation='vertical'] > :not(:first-child) {
+	border-end-start-radius: var(--_radius);
+	border-start-start-radius: min(2px, var(--_radius));
+	border-start-end-radius: min(2px, var(--_radius));
+}
+.k-joined[data-orientation='vertical'] > :not(:first-child):not(:last-child) {
+	border-radius: min(2px, var(--_radius));
+}
+
+/* A finger's reach stops at the next button rather than covering its edge. */
+.k-joined[data-orientation='vertical'] > *::before {
+	inset-block: 0;
+}
+
+/* Over its neighbours, whose edges would be drawn across the ring. */
+.k-joined > :focus-visible {
+	z-index: 1;
+}

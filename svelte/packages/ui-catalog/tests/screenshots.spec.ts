@@ -11,6 +11,8 @@ for (const specimen of specimens) {
 	for (const [look, query] of Object.entries(looks)) {
 		test(`${specimen.slug} ${look}`, async ({ page }) => {
 			await page.goto(`/specimen/${specimen.slug}?${query}`);
+			// What is only there once it has been opened, an open menu, opens itself.
+			await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
 			await page.evaluate(() => document.fonts.ready);
 			await expect(page.locator('main')).toHaveScreenshot(`${specimen.slug}-${look}.png`);
 		});

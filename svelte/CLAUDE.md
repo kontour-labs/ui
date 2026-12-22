@@ -83,6 +83,7 @@ node scripts/beside-compose.mjs switch 'chip*'
 - **CSS moves whatever only goes from one state to another.** For what a finger
   lets go of, or what is sent elsewhere on the way, there is `SpringValue` in
   `theme/spring-value.ts`, with `useMotion()` for the theme's springs.
+  `animated()` beside it is Compose's `animateFloatAsState`.
 - **Words a component shows are redacted by it**, inside a `Redacted`: a string
   through `SlotContent`, and a snippet's through `Words`. `Text` and `Icon` do it
   themselves.
@@ -96,11 +97,19 @@ node scripts/beside-compose.mjs switch 'chip*'
   rewrites it for older browsers, and then a dark theme inside a light one keeps
   the light colours. So `tokens.css` declares the colours again on every
   `[data-k-theme]`. Don't declare a `light-dark()` variable on `:root` alone.
+- **`:dir(rtl)` works in development and not in a build.** Vite rewrites it for
+  older browsers as a list of languages, and an English page with `dir="rtl"` isn't
+  one. Use a logical property, or multiply by `var(--k-direction, 1)`, which is -1
+  there. A test catches it, because the tests run on a build.
 - **`scale: 1` is not `scale: none`.** Any value makes the element what its
   absolutely placed children are measured from, so `ListItem`'s press area shrank
   during a press and the click was lost.
 - **Giving an input its `value` wipes what was typed before hydration.**
   `TextField` reads it first.
+- **A form's reset clears an input that was only given `checked` or `value`**:
+  Svelte takes the server's attribute off as it hydrates. Give it a
+  `defaultChecked` or `defaultValue` as well, and listen for the reset, which
+  fires no `change`.
 - **A package's source is used, not its build**, in the catalog, the tests and the
   type check. Another package needs its alias in `ui-catalog/vite.config.ts` and
   `ui/vite.config.ts`, its path in `ui/tsconfig.json`, a volume in
@@ -128,6 +137,10 @@ node scripts/beside-compose.mjs switch 'chip*'
   `en-AU` and changes to the page's once it is running.
 - **`text-box` is `var(--k-text-box, trim-both text)`**, or the marks of a tall
   script are left with no room.
+- **A grid folded to `0fr` needs `overflow: hidden` on what is in it.** With
+  `clip`, Safari still gives the grid its content's whole width.
+- **What joins controls into one sets `--k-target-room: 0`**, as ButtonGroup and
+  Toolbar do, or on a phone each control's room for a finger opens the seams.
 - **SvelteKit 3 has no `$lib`.** The catalog imports from `#lib/…`, with the file's
   extension, and its settings are in `vite.config.ts`.
 - **TypeScript 7 checks `.svelte` files only through `contentMappers`** in the

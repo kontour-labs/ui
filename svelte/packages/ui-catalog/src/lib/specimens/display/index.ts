@@ -22,6 +22,7 @@ export const display: Specimen[] = [
 	{ name: 'ChatBubble', slug: 'chatbubble', draw: 'ChatBubble', role: null },
 	{ name: 'Kbd', slug: 'kbd', draw: 'Kbd', role: null },
 	{ name: 'KeyValueList', slug: 'keyvaluelist', draw: 'KeyValueList', role: null },
+	{ name: 'DropZone', slug: 'dropzone', draw: 'DropZone', role: null },
 	{ name: 'Spinner', slug: 'spinner', draw: 'Spinner', role: 'progressbar', accessibleName: 'Loading' },
 	{ name: 'Tag', slug: 'tag', draw: 'Tag', role: null },
 	{ name: 'TagGroup', slug: 'taggroup', draw: 'TagGroup', role: 'button', accessibleName: 'Route 960', reportsDisabled: true },

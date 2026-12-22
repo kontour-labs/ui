@@ -1,0 +1,16 @@
+/*
+ * Which way the line reads, as a number to multiply by: 1, or -1 where it reads
+ * from the right. For what a logical property can't turn round, such as a
+ * gradient, a mirrored drawing or a `translate`.
+ *
+ * It isn't `:dir(rtl)`, because Vite rewrites that for older browsers as a list
+ * of languages. `dir="rtl"` on an English page then turns nothing round, in a
+ * build and not in development.
+ */
+:where([dir='ltr' i]) {
+	--k-direction: 1;
+}
+
+:where([dir='rtl' i]) {
+	--k-direction: -1;
+}

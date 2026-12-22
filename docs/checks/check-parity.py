@@ -147,6 +147,10 @@ def compose_value(text: str, compose: dict[str, Declaration]):
         return "#ffffff" if text == "Color.White" else "#000000"
     if colour := re.fullmatch(r"Color\(0xFF([\dA-Fa-f]{6})\)", text):
         return f"#{colour.group(1).lower()}"
+    # Before a number, whose dots these also look like.
+    span = re.fullmatch(r"(-?[\d_.]+?)f?\.\.(-?[\d_.]+?)f?", text)
+    if span:
+        return "[{:g}, {:g}]".format(*(float(end.replace("_", "")) for end in span.groups()))
     number = re.fullmatch(r"(-?[\d_.]+?)[fL]?(?:\.(dp|sp|milliseconds|seconds))?", text)
     if number:
         return float(number.group(1).replace("_", "")) * (1000 if number.group(2) == "seconds" else 1)
@@ -179,6 +183,9 @@ def svelte_value(text: str | None):
         return text == "true"
     if re.fullmatch(r"-?[\d_.]+", text):
         return float(text.replace("_", ""))
+    span = re.fullmatch(r"\[(-?[\d_.]+), (-?[\d_.]+)\]", text)
+    if span:
+        return "[{:g}, {:g}]".format(*(float(end.replace("_", "")) for end in span.groups()))
     string = re.fullmatch(r"'([^'\\]*)'", text)
     if string:
         return string.group(1)

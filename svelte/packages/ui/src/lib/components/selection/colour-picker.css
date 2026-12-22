@@ -1,0 +1,23 @@
+/*
+ * Where a colour is on an area or a track: a white ring in a dark one, so that
+ * one of the two shows on any colour. Its place is the middle of the white line.
+ */
+:where(.k-colour-marker) {
+	--_stroke: var(--k-sizing-border-width-strong);
+	position: absolute;
+	box-sizing: border-box;
+	width: calc(14px + var(--_stroke));
+	height: calc(14px + var(--_stroke));
+	border: var(--_stroke) solid #fff;
+	border-radius: var(--k-shape-pill);
+	corner-shape: var(--k-corner-shape-capsule);
+	box-shadow: 0 0 0 var(--_stroke) rgb(0 0 0 / calc(0.28 + 0.72 * var(--k-high-contrast)));
+	forced-color-adjust: none;
+	pointer-events: none;
+	translate: calc(-50% * var(--k-direction, 1)) -50%;
+}
+
+/* What is behind a colour that can be seen through. */
+:where(.k-colour-chequer) {
+	background: repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 5px 0 / 10px 10px;
+}

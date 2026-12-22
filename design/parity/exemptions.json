@@ -3,107 +3,7 @@
   "pending": {
     "2": {
       "what": "Everyday: actions, selection, plain fields, the simpler display components, haptics",
-      "names": [
-        "ButtonGroup",
-        "ButtonGroupScope",
-        "cardMask",
-        "Checkbox",
-        "Chip",
-        "ChipGroup",
-        "ChipScope",
-        "CircularProgress",
-        "CircularStepProgress",
-        "ColourBandScope",
-        "ColourChannel",
-        "ColourFormat",
-        "ColourPicker",
-        "ColourPickerMode",
-        "ColourSwatchPicker",
-        "DialColours",
-        "DropZone",
-        "EmailField",
-        "EmptyState",
-        "ErrorState",
-        "ExtendedFloatingActionButton",
-        "FabMenu",
-        "FabMenuLayout",
-        "FabMenuScope",
-        "FabSize",
-        "FileChooser",
-        "FileField",
-        "FilePicker",
-        "FileTypes",
-        "FilterChip",
-        "FloatingActionButton",
-        "Gauge",
-        "GaugeIndicator",
-        "GaugeTickPlacement",
-        "IconButton",
-        "IconToggleButton",
-        "ImeChain",
-        "ImeChainStep",
-        "InputChip",
-        "InputTransformation.Companion.decimal",
-        "InputTransformation.Companion.digitsOnly",
-        "InputTransformation.Companion.integer",
-        "InputTransformation.Companion.limit",
-        "Knob",
-        "LinearProgress",
-        "LoadingState",
-        "MaskTransformation",
-        "Meter",
-        "MeterContentPlacement",
-        "MeterOrientation",
-        "NumberField",
-        "PageIndicator",
-        "PageIndicatorStyle",
-        "PasswordField",
-        "PhoneField",
-        "PhoneFormat",
-        "phoneMask",
-        "PickedFile",
-        "RadioButton",
-        "RadioGroup",
-        "RangeSlider",
-        "Rating",
-        "RatingColours",
-        "ReadoutScope",
-        "rememberPlatformFileChooser",
-        "ScaleColours",
-        "Scrubber",
-        "ScrubberColours",
-        "ScrubberSegment",
-        "ScrubberSpeed",
-        "ScrubberSpeeds",
-        "SearchField",
-        "SecretField",
-        "SegmentedControl",
-        "SelectionRow",
-        "Skeleton",
-        "SkeletonListItem",
-        "SkeletonText",
-        "Slider",
-        "SliderColours",
-        "SplitButton",
-        "Stat",
-        "StateScope",
-        "StateSwitcher",
-        "StatScope",
-        "StatTrend",
-        "Stepper",
-        "StepProgress",
-        "Switch",
-        "TextArea",
-        "TextButton",
-        "TextField.imeChain",
-        "TextIconButton",
-        "timeMask",
-        "Toolbar",
-        "ToolbarDivider",
-        "TriStateCheckbox",
-        "VerticalButtonGroup",
-        "VerticalToolbar"
-      ]
+      "names": []
     },
     "3": {
       "what": "Overlays and sheets",
@@ -150,7 +50,6 @@
         "OverlaySide",
         "Popover",
         "Scrim",
-        "ScrimStyle",
         "Select",
         "SelectState",
         "SheetContentScope",
@@ -267,12 +166,7 @@
         "DragType",
         "DropEvent",
         "DropListState",
-        "DroppedData",
-        "DropStatus",
-        "DropTargetState",
         "ExpandingListItem",
-        "ExternalDragInfo",
-        "ExternalDrops",
         "FieldPicker",
         "IndexAlphabet",
         "IndexedGroup",
@@ -295,7 +189,6 @@
         "Modifier.dragAutoScroll",
         "Modifier.dragSource",
         "Modifier.dropList",
-        "Modifier.dropTarget",
         "Modifier.fadingEdges",
         "Modifier.scrollbar",
         "MultiDateField",
@@ -437,9 +330,42 @@
     },
     {
       "side": "compose",
-      "name": "TextField.outputTransformation",
+      "name": [
+        "PasswordField.revealLastTyped",
+        "SecretField.revealLastTyped"
+      ],
       "kind": "platform",
-      "reason": "An `<input>` shows its value and nothing else, so it can't show one text and hold another."
+      "reason": "The browser draws a password's dots, and has no way to be asked to leave the last one out. A phone's own browser already shows the last letter typed, where the phone is set to."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "InputTransformation",
+        "OutputTransformation"
+      ],
+      "kind": "idiom",
+      "reason": "Compose has these two types from Compose Foundation, so they aren't Kontour's there."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "FileTypes.any",
+        "FileTypes.of"
+      ],
+      "kind": "idiom",
+      "reason": "In Compose too, in FileTypes' companion object, which compose.json leaves out."
+    },
+    {
+      "side": "svelte",
+      "name": "FileTypes.patterns",
+      "kind": "idiom",
+      "reason": "What an `<input type=\"file\">` takes in its `accept`, for an app that has one of its own. A Compose app has no such control."
+    },
+    {
+      "side": "svelte",
+      "name": "PickedFile.file",
+      "kind": "platform",
+      "reason": "The browser's own `File`, which `fetch` and `FormData` send without reading it into memory."
     },
     {
       "side": "compose",
@@ -451,8 +377,16 @@
       "side": "svelte",
       "name": [
         "Button.href",
-        "Card.href",
         "ListItem.href",
+        "Chip.href",
+        "SelectionRow.href",
+        "IconButton.href",
+        "TextButton.href",
+        "TextIconButton.href",
+        "SplitButton.href",
+        "FloatingActionButton.href",
+        "ExtendedFloatingActionButton.href",
+        "Card.href",
         "Tag.href"
       ],
       "kind": "platform",
@@ -530,6 +464,19 @@
     },
     {
       "side": "svelte",
+      "name": [
+        "RangeSlider.startName",
+        "RangeSlider.endName",
+        "ColourPicker.name",
+        "ColourSwatchPicker.name",
+        "ColourSwatchPicker.required",
+        "ColourSwatchPicker.optionValue"
+      ],
+      "kind": "platform",
+      "reason": "What it is sent as in an HTML form, which has a name for every value. Compose has no forms."
+    },
+    {
+      "side": "svelte",
       "name": "useTheme",
       "kind": "idiom",
       "reason": "How a component reads what Compose has as the object `Theme`."
@@ -553,10 +500,11 @@
         "Shape",
         "Slot",
         "IconData",
-        "IconSource"
+        "IconSource",
+        "ValueRange"
       ],
       "kind": "idiom",
-      "reason": "Types that props are written in. Compose uses its framework's: `Color`, `Dp`, `Shape`, `ImageVector`, a composable lambda."
+      "reason": "Types that props are written in. Compose uses its framework's: `Color`, `Dp`, `Shape`, `ImageVector`, a composable lambda, `ClosedFloatingPointRange`."
     },
     {
       "side": "svelte",
@@ -595,16 +543,39 @@
     {
       "side": "svelte",
       "name": [
+        "ButtonGroupItem.icon",
+        "ButtonGroupItem.aria-label",
+        "ButtonGroupItem.children",
+        "ButtonGroupItem.disabled",
+        "ButtonGroupItem.href",
+        "FabMenuItem.icon",
+        "FabMenuItem.label",
+        "FabMenuItem.disabled",
+        "FabMenuItem.href"
+      ],
+      "kind": "idiom",
+      "reason": "What `item()` takes in Compose's two builders, and `href`, which every button has here."
+    },
+    {
+      "side": "svelte",
+      "name": "fabHeights",
+      "kind": "idiom",
+      "reason": "Compose's `FabSize.height`. A string has no properties of its own, so it is a table: `fabHeights[size]`."
+    },
+    {
+      "side": "svelte",
+      "name": [
         "toneIcon.icons",
         "toHex.colour",
         "toHsl.colour",
         "toHsv.colour",
         "hslToColour.hsl",
         "hsvToColour.hsv",
-        "provideDifferentiateWithoutColour.asked"
+        "provideDifferentiateWithoutColour.asked",
+        "provideFileChooser.chooser"
       ],
       "kind": "idiom",
-      "reason": "What each is about is given to it. In Compose the functions are members of it, and the last is a composition local."
+      "reason": "What each is about is given to it. In Compose the functions are members of it, and the last two are composition locals."
     },
     {
       "side": "svelte",
@@ -678,6 +649,53 @@
       "name": "scaled.effect",
       "kind": "idiom",
       "reason": "What Kotlin has as the receiver of `effect.scaled(factor)`."
+    },
+    {
+      "side": "svelte",
+      "name": "PageIndicatorState",
+      "kind": "idiom",
+      "reason": "What the dots read of a carousel's state, which is all they need. An app with pages of its own gives an object, where in Compose it makes a CarouselState."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "RadioGroup.name",
+        "RadioGroup.required",
+        "Rating.name",
+        "Rating.required",
+        "SegmentedControl.name",
+        "SegmentedControl.required",
+        "Stepper.name"
+      ],
+      "kind": "platform",
+      "reason": "What an HTML form calls the choice, and whether it can be sent without one. Compose has no forms. A control that is a single input has these from the browser."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "RadioGroup.optionValue",
+        "SegmentedControl.optionValue"
+      ],
+      "kind": "platform",
+      "reason": "A form sends text, so an option that is an object needs some."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "RadioOption",
+        "ToggleableState"
+      ],
+      "kind": "idiom",
+      "reason": "Types that props are written in: what a RadioGroup's builder builds, and what Compose takes from its framework and Kotlin as `ToggleableState` and `IntRange`."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "ChipTag.children",
+        "ChipTag.tone"
+      ],
+      "kind": "idiom",
+      "reason": "The parameters of Compose's `ChipScope.tag`, as props. That is a builder's function, whose own parameters the check doesn't list."
     }
   ]
 }

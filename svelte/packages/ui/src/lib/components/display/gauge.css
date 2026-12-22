@@ -1,0 +1,27 @@
+/* What a Gauge and a Meter are drawn in, where `colours` doesn't say. */
+:where(.k-gauge) {
+	--_track: color-mix(in srgb, var(--k-colour-inactive) calc(var(--k-high-contrast) * 100%), var(--k-colour-surface-sunken));
+	--_tick: var(--k-colour-outline);
+	--_tick-label: var(--k-colour-content-muted);
+	--_needle: var(--k-colour-content);
+	--_thumb: var(--k-colour-surface-raised);
+	--_thumb-ring: var(--k-colour-outline);
+	--_content-background: color-mix(in srgb, var(--k-colour-surface) 85%, transparent);
+	color: var(--k-colour-content);
+}
+
+/* The capsule behind what is written, for a scale that is itself over a picture. It is drawn outside the words, and takes no room. */
+.k-gauge-ground {
+	position: relative;
+	isolation: isolate;
+}
+
+.k-gauge-ground::before {
+	content: '';
+	position: absolute;
+	z-index: -1;
+	inset: calc(-1 * var(--k-spacing-xxs)) calc(-1 * var(--k-spacing-sm));
+	border-radius: var(--k-shape-capsule);
+	corner-shape: var(--k-corner-shape-capsule);
+	background: var(--_content-background);
+}
