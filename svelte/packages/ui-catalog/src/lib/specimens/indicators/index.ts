@@ -16,4 +16,9 @@ export const indicators: Specimen[] = [
 	{ name: 'CircularProgress', slug: 'circularprogress', draw: 'CircularProgress', role: 'progressbar', accessibleName: 'Uploading' },
 	...steps('StepProgress', { '': {}, working: { working: true }, measured: { stepProgress: 0.4 } }),
 	...steps('CircularStepProgress', { '': {}, working: { working: true }, gapless: { gap: 0 }, measured: { stepProgress: 0.4 } }),
+	{ name: 'Skeleton', slug: 'skeleton', draw: 'Skeleton', role: null },
+	{ name: 'EmptyState', slug: 'emptystate', draw: 'EmptyState', role: 'status' },
+	{ name: 'ErrorState', slug: 'errorstate', draw: 'ErrorState', role: 'button', accessibleName: 'Try again' },
+	{ name: 'LoadingState', slug: 'loadingstate', draw: 'LoadingState', role: 'status' },
+	{ name: 'Stat', slug: 'stat', draw: 'Stat', role: null },
 ];
