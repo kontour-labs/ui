@@ -11,7 +11,7 @@
 			// The last heading above a line a little way down, of the ones that are shown.
 			const line = innerHeight * 0.3;
 			const above = found.filter((each) => each.offsetParent && each.getBoundingClientRect().top < line);
-			reading = above.at(-1)?.id ?? found.find((each) => each.offsetParent)?.id;
+			reading = above.at(-1)?.id;
 		};
 		look();
 		addEventListener('scroll', look, { passive: true });

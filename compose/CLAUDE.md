@@ -25,7 +25,6 @@ beside the Python checks, which only run from there.
 | `haptics/` | Platform haptics, no Compose in it |
 | `ui-catalog/` | The gallery's demos, and most of the tests: the contract suite, the screenshot goldens, the sweeps |
 | `ui-samples/` | The documentation's examples, compiled against `:ui` and copied into the pages |
-| `ui-docs/` | The site (`docs.kontour.io/ui`), a Wasm app. Its pages are the shared ones, `docs/content/*.md` |
 | `showcase/` | Hosts for the gallery: desktop, Android, an iOS Xcode project |
 | `probes/` | Five tiny web apps that exist to be weighed: what an app on the library ships |
 
@@ -64,8 +63,8 @@ The library builds and tests on the JVM. In a cloud sandbox:
   resolves, so `--offline` works once the cache is warm. Never point Gradle at a
   mirror or change the repositories to get round it.
 - **The web build may not work.** The Wasm and JS klibs come from Central, and
-  without them neither `:ui-docs:wasmJsBrowserDistribution` nor
-  `:ui-docs:compileProductionExecutableKotlinWasmJsOptimize` runs. That is why
+  without them neither `:ui-catalog:wasmJsBrowserDistribution` nor
+  `:ui-catalog:compileProductionExecutableKotlinWasmJsOptimize` runs. That is why
   the bundle size needs the section below.
 - **Don't edit the tree while a Gradle build runs against it.** Wait for it to
   finish, or stop it first.
@@ -78,7 +77,7 @@ The everyday run, about ten minutes:
 
 ```sh
 compose/gradlew -p compose :ui:jvmTest :ui:checkNoMaterial :ui:checkApiConventions :ui:checkKdocSamples \
-          :ui-catalog:jvmTest :ui-docs:jvmTest :ui-samples:compileKotlinJvm \
+          :ui-catalog:jvmTest :ui-samples:compileKotlinJvm \
           :ui-samples:checkDocSamples :ui-nav3:jvmTest :haptics:jvmTest
 python3 docs/checks/check-links.py
 python3 docs/checks/check-components.py
@@ -128,14 +127,14 @@ test.
 
 ## The bundle size
 
-**CI's site job fails when the Wasm bundle grows past a ceiling**, and it fails
+**CI's site job fails when the gallery's Wasm bundle grows past a ceiling**, and it fails
 on most releases because the library grows. The ceilings are in
 [`docs/checks/check-bundle-size.py`](../docs/checks/check-bundle-size.py), in gzip bytes, with
 the history of every raise above them:
 
 | | What it is | Moves when |
 |---|---|---|
-| `app` | The compiled library, gallery and site | Almost every release. The one to watch |
+| `app` | The compiled library and gallery | Almost every release. The one to watch |
 | `skiko` | Skia's renderer | Compose or Skiko changes version |
 | `js` | The loader | Kotlin or webpack changes |
 | `fonts` | The bundled fonts | A font is added |
@@ -144,7 +143,7 @@ the history of every raise above them:
 
 There is also `MAX_FILES` (14) for the number of files in the distribution.
 
-**The site's figure is not an app's.** It holds every component and demo. What
+**The gallery's figure is not an app's.** It holds every component and demo. What
 an app ships is measured by the probes in [`probes/`](probes/README.md), with
 `python3 docs/checks/check-bundle-size.py --probes` and their own `PROBE_CEILINGS`:
 `theme` is what `KontourTheme` alone costs every app, and `button` and `icon`
@@ -155,27 +154,25 @@ says what.
 ### Check it before CI does
 
 `app` grows by about **15–25 gzip bytes for every net line** added to
-`compose/ui/src/commonMain`, `compose/ui-catalog/src/commonMain`, `compose/ui-docs/src/commonMain` and
-`docs/content`. That was 0.4.0 at 23, 0.4.3 at 18 and 0.4.5 at 16; use 25 to
+`compose/ui/src/commonMain` and `compose/ui-catalog/src/commonMain`. That was 0.4.0 at 23, 0.4.3 at 18 and 0.4.5 at 16; use 25 to
 be safe. So before pushing a branch that adds a lot:
 
 ```sh
 # Net lines since the ceilings last moved
 last=$(git log -1 --format=%h -G'^    "app": ' -- docs/checks/check-bundle-size.py)
-git diff --shortstat "$last"..HEAD -- compose/ui/src/commonMain compose/ui-catalog/src/commonMain \
-    compose/ui-docs/src/commonMain docs/content
+git diff --shortstat "$last"..HEAD -- compose/ui/src/commonMain compose/ui-catalog/src/commonMain
 ```
 
 Multiply the net lines by 25 and compare that with `app`'s headroom: its
 ceiling minus the last measured figure, which is in the newest note above
-`CEILINGS`. After 0.4.5 that was 3,900,000 − 3,779,287 = 120,713, which is
-about 4,800 lines.
+`CEILINGS`. In 0.6.0 that was 3,380,000 − 3,279,857 = 100,143, which is
+about 4,000 lines.
 
 **Where the toolchain works** (a developer machine, or a sandbox that can reach
 Central), measure it directly:
 
 ```sh
-compose/gradlew -p compose :ui-docs:wasmJsBrowserDistribution
+compose/gradlew -p compose :ui-catalog:wasmJsBrowserDistribution
 python3 docs/checks/check-bundle-size.py
 ```
 

@@ -176,6 +176,11 @@
 			display: none;
 		}
 	}
+	@media (width < 720px) {
+		h1 {
+			margin-top: var(--k-spacing-xs);
+		}
+	}
 	@media (hover: none) {
 		.to {
 			opacity: 1;

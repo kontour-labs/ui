@@ -38,8 +38,11 @@
 	// The library goes in the address, so that a link copied from it opens the same.
 	$effect(() => {
 		if (!running) return;
-		const to = settings.address(page.url.href);
-		if (to.href !== page.url.href) queueMicrotask(() => void goto(to, { state: page.state, shallow: true, replace: true }));
+		// Heard again for each page, but read from the window: a page puts things of its own in
+		// the address without leaving, and `page.url` stays what it was opened with.
+		void page.url;
+		const to = settings.address(location.href);
+		if (to.href !== location.href) queueMicrotask(() => void goto(to, { state: page.state, shallow: true, replace: true }));
 	});
 
 	function pressed(event: KeyboardEvent) {
@@ -154,7 +157,7 @@
 		padding: var(--k-spacing-xs) var(--k-spacing-md);
 		border-radius: var(--k-shape-small);
 		background: var(--k-colour-surface-inverse);
-		color: var(--k-colour-content-inverse);
+		color: var(--k-colour-on-surface-inverse);
 	}
 	.skip:not(:focus) {
 		clip-path: inset(50%);

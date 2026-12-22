@@ -94,7 +94,7 @@ owns the name.
    libraries' words.
 2. Put a new token or string in `design/`, not in either library.
 3. Write it in both, with its demo, tests and sample on each side.
-4. Write one documentation page, with an example for each.
+4. Write one documentation page, with an example for each: [`pages.md`](pages.md).
 5. Add one changelog entry. Say *Compose* or *Svelte* in it only when it isn't
    about both.
 

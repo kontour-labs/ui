@@ -39,7 +39,7 @@ body {
 	margin: 0;
 }
 .prose a {
-	color: var(--k-colour-accent);
+	color: var(--k-colour-accent-solid);
 	text-underline-offset: 0.2em;
 }
 .prose code {
@@ -83,5 +83,5 @@ body {
 	--_ink: var(--k-colour-code-comment);
 }
 .code .deleted {
-	--_ink: var(--k-colour-error);
+	--_ink: var(--k-colour-danger-solid);
 }

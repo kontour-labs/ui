@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
-"""Arrange the built distribution and the API reference into what gets deployed.
+"""Arrange the built site, the gallery and the API reference into what gets deployed.
 
 This was thirty lines of shell inside `.github/workflows/ci.yml`, which meant the
 arrangement a reader actually gets — where the reference sits, which files are
 dropped, what the browser is told to fetch early — existed only on a CI runner and
 could not be produced, inspected or measured anywhere else.
 
-That matters more than tidiness. `docs/checks/measure-web.mjs` opens a browser on the
-site, and pointing it at the raw distribution measures a page that nobody is
-served: no preloads, so a different waterfall, so different numbers. A layout step
-that can only run in CI is a layout step nothing can test.
-
     python3 docs/checks/lay-out-site.py --out site [--api compose/ui/build/dokka/html]
+
+The site is `svelte/packages/ui-docs`, built to HTML, a file for each page. The
+Compose gallery is `compose/ui-catalog`'s own web app, under `compose-gallery/`,
+and the site's Gallery page has it in a frame: its megabytes are fetched by
+opening that page and by nothing else.
 
 ### Preloads
 
-Everything the bundle fetches after boot is generated here from what the build
-actually produced, never hand-written. Two reasons, both learned:
+Everything the gallery fetches after boot is generated here, into its page, from
+what the build actually produced, never hand-written. Two reasons, both learned:
 
 * the filenames are a convention of the Kotlin plugin rather than a promise —
   they carry content hashes, and a hardcoded tag once named a file that only
@@ -37,12 +37,11 @@ no-cors mode, `fetch()` defaults to cors, and the two do not match either.
 
 ### The text mirror
 
-The site is one Compose canvas. Nothing on it is text a browser can find, or that
-an agent fetching the page can read: `curl` gets an HTML shell and a script tag.
-So beside the application this writes every page as the Markdown it was compiled
-from, `md/<path>.md`, plus `llms.txt` — an index of those, one line each — and
-`llms-full.txt`, all of them in one file. Written from `docs/content`, not
-from the bundle, so `--text-only` can produce and check it without a Wasm build.
+Beside each page is the Markdown it was made from, `md/<path>.md`, plus
+`llms.txt`, an index of those, one line each, and `llms-full.txt`, all of them in
+one file. It is what an agent reads: smaller than the page's HTML, and with both
+libraries' halves in it, marked. Written from `docs/content`, not from the build,
+so `--text-only` can produce and check it with nothing built.
 
 Links that stay among the pages are left relative, and resolve in the mirror as
 they do on GitHub. A link that leaves `docs/content` — to `docs/building/`,
@@ -50,9 +49,8 @@ to a source file — becomes a link to that file in the repository.
 
 ### The icon browser's data
 
-The site's Icons page draws Tabler's icons from data rather than from the
-library's Kotlin properties, which would put every icon in the binary. In full
-mode this lays it out under `icons/` with `icondata.py`, from the `@tabler/icons`
+The site's Icons page draws Tabler's icons from data rather than from a package
+of six thousand components. In full mode this lays it out under `icon-data/` with `icondata.py`, from the `@tabler/icons`
 release the library is built from: fetched from npm and checked against a
 pinned hash, or `--icons-tarball` for a copy already on disk. Its directory is
 named for its content, so `_headers` caches it for good.
@@ -62,7 +60,7 @@ named for its content, so `_headers` caches it for good.
 `docs.kontour.io` is Kontour's documentation, and this library's is one part of
 it, under `/ui/`. `--deploy DIR` assembles what is uploaded to Cloudflare Pages:
 the site at `DIR/ui/`, and at the root the files Pages reads for the whole host —
-`_headers`, `_redirects` — and a root `llms.txt` that points at this one. The
+`_headers`, `_redirects`, `robots.txt` — and a root `llms.txt` that points at this one. The
 prefix is read off `--base-url`, so it is written once.
 
     python3 docs/checks/lay-out-site.py --out site --api compose/ui/build/dokka/html --deploy dist
@@ -92,11 +90,21 @@ SITE_URL = "https://docs.kontour.io/ui/"
 # resolves for every reader.
 REPOSITORY = "https://github.com/kontour-labs/ui"
 
+# Where the gallery is, in the site. The Gallery page frames it.
+GALLERY = "compose-gallery"
+
+# Not `icons`, which is the Icons page's own address.
+ICON_DATA = "icon-data"
+
 FONT_SUFFIXES = {".ttf", ".otf", ".woff2"}
 
-# Body text and headings — the two weights on screen when the site first draws.
+# Body text and headings — the two weights on screen when the gallery first draws.
 # See `preload_tags` for why this is two and not all five.
 FIRST_SCREEN_FONTS = ("outfit_regular", "outfit_semibold")
+
+# What the host takes: files in a deployment, and bytes in a file.
+MAX_FILES = 20_000
+MAX_BYTES = 25 * 1024 * 1024
 
 PRELOAD = re.compile(r'<link\s+rel="preload"[^>]*>')
 HREF = re.compile(r'href="([^"]*)"')
@@ -107,10 +115,11 @@ def preload_tags(site: pathlib.Path) -> list[str]:
     """One tag per asset the bundle fetches for itself, in load order.
 
     Wasm first because it is two thirds of the payload and nothing can start on it
-    until `ui-docs.js` has been fetched, parsed and run — one round trip and a
+    until `ui-catalog.js` has been fetched, parsed and run — one round trip and a
     parse serialised in front of the biggest thing on the page.
 
-    Then the two faces that draw the first screen, and only those. Measured, at
+    Then the two faces that draw the first screen, and only those. Measured, when
+    the whole site was one Compose app like the gallery, at
     Chrome's Fast 4G preset, two runs each, time until the application draws:
 
         as shipped, two faces as="font"      5843 / 5934 ms   12 requests
@@ -158,17 +167,23 @@ def preload_tags(site: pathlib.Path) -> list[str]:
     return tags
 
 
-def check(site: pathlib.Path) -> None:
+def check_gallery(gallery: pathlib.Path) -> list[str]:
     """Every preload names a real file and is fetched the way the app fetches it."""
-    index = (site / "index.html").read_text()
+    page = gallery / "index.html"
+    if not page.is_file():
+        return [f"no gallery at {gallery}"]
+    index = page.read_text()
     problems = []
-    for tag in PRELOAD.findall(index):
+    tags = PRELOAD.findall(index)
+    if not tags:
+        problems.append("the gallery preloads nothing")
+    for tag in tags:
         href = HREF.search(tag)
         kind = AS.search(tag)
         if not href:
             problems.append(f"a preload with no href: {tag}")
             continue
-        if not (site / href.group(1)).is_file():
+        if not (gallery / href.group(1)).is_file():
             problems.append(f"preloads {href.group(1)}, which the build did not produce")
         if not kind or kind.group(1) != "fetch":
             problems.append(
@@ -177,10 +192,31 @@ def check(site: pathlib.Path) -> None:
                 'destination is "", and a preload only satisfies a request whose '
                 "destination it matches — so this one will be downloaded twice."
             )
-    if problems:
-        for problem in problems:
-            print(f"  {problem}", file=sys.stderr)
-        raise SystemExit(1)
+    return problems
+
+
+def check_pages(site: pathlib.Path) -> list[str]:
+    """A file of HTML for every page, with its words in it, and what sends an old link on."""
+    problems = []
+    for path in content_pages():
+        key = page_path(path)
+        page = site / f"{key}.html"
+        if not page.is_file():
+            problems.append(f"no page for {key}: {key}.html is missing")
+        elif "<h1" not in page.read_text():
+            problems.append(f"{key}.html has no heading: it was written without its words")
+    for name in ("index.html", "gallery.html", "icons.html", "404.html", "search.json", "sitemap.xml"):
+        if not (site / name).is_file():
+            problems.append(f"no {name}")
+    # Until 0.6.0 every address was `/ui/#/<path>`, and those are in other people's
+    # notes, issues and `CLAUDE.md`s. The host never sees what is after a `#`, so
+    # it is the home page's own script that sends them on.
+    home = site / "index.html"
+    if home.is_file() and r"/^#\/" not in home.read_text():
+        problems.append("index.html has no script for the old `#/` addresses")
+    if not (site / "_app/immutable").is_dir():
+        problems.append("no _app/immutable: the build's layout changed, and `_headers` caches nothing")
+    return problems
 
 
 # A Markdown link, as the pages write them: `[text](target)`.
@@ -205,6 +241,8 @@ def summary_of(text: str) -> str:
     taking the first line after the title.
     """
     paragraphs, current, fenced = [], [], False
+    # What a page is about is said for both libraries, so not in either's part.
+    text = re.sub(r"^<!--(svelte|compose)-->$.*?^<!--/\1-->$", "", text, flags=re.M | re.S)
     for line in text.splitlines():
         stripped = line.strip()
         if stripped.startswith("```"):
@@ -295,7 +333,7 @@ def reading_order() -> list[tuple[str, list[pathlib.Path]]]:
 
 def mirror_header(path: str, base_url: str) -> str:
     return (
-        f"<!-- Kontour UI documentation, {path}. On the site: {base_url}#/{path}\n"
+        f"<!-- Kontour UI documentation, {path}. On the site: {base_url}{path}\n"
         f"     Source: {CONTENT.as_posix()}/{path}.md -->\n\n"
     )
 
@@ -304,16 +342,21 @@ def llms_index(sections, base_url: str) -> str:
     lines = [
         "# Kontour UI",
         "",
-        "> A Compose Multiplatform design system: components, tokens and theming for",
-        "> Android, iOS, desktop and the web. Every page of its documentation, as Markdown.",
+        "> A design system in two libraries: Compose Multiplatform, for Android, iOS, desktop",
+        "> and the web, and SvelteKit. Every page of its documentation, as Markdown.",
         "",
-        "The site is public: fetch it as it is, with no sign-in and no token. The library",
-        "is `io.kontour:ui`, from https://maven.kontour.io, and its source is",
+        "The site is public: fetch it as it is, with no sign-in and no token. The Compose",
+        "library is `io.kontour:ui`, from https://maven.kontour.io, and the Svelte one is",
+        "`@kontour-labs/ui`, on npm from 0.6.0. Their source is",
         f"{REPOSITORY}. Each link below is the page's Markdown; the same",
-        f"page on the site is `{base_url}#/<path>`, and the API reference is at",
+        f"page on the site is `{base_url}<path>`, and the Compose API reference is at",
         f"{base_url}api/. Everything in one file: {base_url}llms-full.txt",
         "",
-        "If you are an agent working in an app built on this library, the Agents guide",
+        "A page is about both libraries. Where they differ, a `kotlin` example or a part",
+        "between `<!--compose-->` and `<!--/compose-->` is Compose's, and a `svelte` one or",
+        "a part between `<!--svelte-->` and `<!--/svelte-->` is Svelte's.",
+        "",
+        "If you are an agent working in an app built on either library, the Agents guide",
         "below says what to read in what order. What changed in each release, and",
         f"what an upgrade has to change, is the Changelog: {base_url}md/changelog.md",
         "Each change an upgrade has to make, as code before and after, is in the",
@@ -384,15 +427,14 @@ def check_mirror(site: pathlib.Path, base_url: str) -> list[str]:
 def headers_file(site: pathlib.Path, prefix: str) -> str:
     """Cloudflare Pages' `_headers`, for the whole host.
 
-    The long cache is only for the two Wasm binaries, and only by exact path. They
-    are the only files the build names by their content — `ui-docs.js`, the fonts
-    and `index.html` keep their names from build to build, and a year's cache on
-    any of those would serve last month's site. So the rule is generated from
-    what the build produced, as the preloads are, and a `.wasm` that stops
-    carrying a hash stops getting one. `public`: the site was behind Cloudflare
-    Access until 0.4.5, and `private` kept a cache between the edge and the
-    reader from holding a copy; it has nothing to keep from anyone now. So is
-    the `noindex` it sent on every response gone, and a search finds the pages.
+    The long cache is only for what is named by its content: everything SvelteKit
+    puts in `_app/immutable/`, the gallery's two Wasm binaries, and the icon data.
+    The pages, the gallery's script and its fonts keep their names from build to
+    build, and a year's cache on any of those would serve last month's site. The
+    gallery's rules are generated from what the build produced, as the preloads
+    are, and a `.wasm` that stops carrying a hash stops getting one. `public`: the
+    site was behind Cloudflare Access until 0.4.5, and has nothing to keep from
+    anyone now.
 
     No `Cross-Origin-Opener-Policy`/`Cross-Origin-Embedder-Policy`: they exist to
     unlock `SharedArrayBuffer`, which a single-threaded Wasm app never touches,
@@ -401,16 +443,17 @@ def headers_file(site: pathlib.Path, prefix: str) -> str:
     lines = [
         "# Written by docs/checks/lay-out-site.py. Cloudflare Pages reads it for the whole host.",
     ]
-    for wasm in sorted(site.glob("*.wasm")):
+    lines += [f"/{prefix}/_app/immutable/*", "  Cache-Control: public, max-age=31536000, immutable"]
+    for wasm in sorted((site / GALLERY).glob("*.wasm")):
         if re.fullmatch(r"[0-9a-f]{8,}", wasm.stem):
-            lines += [f"/{prefix}/{wasm.name}", "  Cache-Control: public, max-age=31536000, immutable"]
+            lines += [f"/{prefix}/{GALLERY}/{wasm.name}", "  Cache-Control: public, max-age=31536000, immutable"]
         else:
             print(f"  {wasm.name} carries no content hash, so it is not cached long")
     # The icon data's directory is named for what is in it, as the binaries
     # are; `manifest.txt` beside it, which names it, is not cached long.
-    manifest = site / "icons/manifest.txt"
+    manifest = site / ICON_DATA / "manifest.txt"
     if manifest.is_file():
-        lines += [f"/{prefix}/icons/{manifest.read_text().strip()}/*", "  Cache-Control: public, max-age=31536000, immutable"]
+        lines += [f"/{prefix}/{ICON_DATA}/{manifest.read_text().strip()}/*", "  Cache-Control: public, max-age=31536000, immutable"]
     # Plain text, not `text/markdown`: a browser shows the one and offers to
     # download the other, and "Open as text" is for reading and find-in-page.
     for text in ("md/*", "llms.txt", "llms-full.txt"):
@@ -438,7 +481,17 @@ def write_deploy(site: pathlib.Path, deploy: pathlib.Path, prefix: str, base_url
         "# Kontour documentation\n\n"
         "> The documentation for Kontour's libraries. Each has its own index.\n\n"
         "## Libraries\n\n"
-        f"- [Kontour UI]({base_url}llms.txt): the Compose Multiplatform design system.\n"
+        f"- [Kontour UI]({base_url}llms.txt): the design system, for Compose Multiplatform and SvelteKit.\n"
+    )
+    # Search engines look for these two at the root of a host and nowhere else.
+    (deploy / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {base_url}sitemap.xml\n")
+    # Without a page of its own the host answers every unknown address with the
+    # root, as an app with one page would want. A wrong address under the prefix
+    # gets the site's own 404 page, which is nearer.
+    (deploy / "404.html").write_text(
+        '<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n<title>Not found</title>\n'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        f'<h1>Not found</h1>\n<p>There is nothing at this address. <a href="/{prefix}/">Kontour UI\u2019s documentation</a> is here.</p>\n'
     )
 
 
@@ -468,6 +521,18 @@ def check_deploy(deploy: pathlib.Path, prefix: str, base_url: str) -> list[str]:
         for n, line in enumerate(redirects.read_text().splitlines(), 1):
             if line.strip() and not line.startswith("#") and not re.fullmatch(r"/\S* /\S+ (301|302|307|308)", line):
                 problems.append(f"_redirects:{n} is not `from to status`: {line!r}")
+    # What Cloudflare Pages takes on its free plan.
+    files = [path for path in deploy.rglob("*") if path.is_file()]
+    if len(files) > MAX_FILES:
+        problems.append(f"{len(files):,} files, and the host takes {MAX_FILES:,}")
+    for path in files:
+        if path.stat().st_size > MAX_BYTES:
+            problems.append(f"{path} is {path.stat().st_size:,} bytes, and the host takes {MAX_BYTES:,}")
+    robots = deploy / "robots.txt"
+    if not robots.is_file() or f"{base_url}sitemap.xml" not in robots.read_text():
+        problems.append("robots.txt does not point at the sitemap")
+    if not (deploy / "404.html").is_file():
+        problems.append("no 404.html at the root")
     root = deploy / "llms.txt"
     if not root.is_file() or f"{base_url}llms.txt" not in root.read_text():
         problems.append(f"the root llms.txt does not point at {base_url}llms.txt")
@@ -483,7 +548,8 @@ def report(problems: list[str]) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dist", default="compose/ui-docs/build/dist/wasmJs/productionExecutable")
+    parser.add_argument("--dist", default="svelte/packages/ui-docs/build", help="the site, built")
+    parser.add_argument("--gallery", default="compose/ui-catalog/build/dist/wasmJs/productionExecutable", help="the Compose gallery, built for the web")
     parser.add_argument("--api", default=None, help="Dokka HTML, mounted at /api")
     parser.add_argument(
         "--api-module",
@@ -507,11 +573,9 @@ def main() -> int:
     if options.check:
         problems = check_mirror(site, base_url)
         if not options.text_only:
-            try:
-                check(site)
-            except SystemExit:
-                problems.append("the preloads above do not check out")
-            problems += icondata.check(site / "icons")
+            problems += check_pages(site)
+            problems += check_gallery(site / GALLERY)
+            problems += icondata.check(site / ICON_DATA)
         if deploy:
             problems += check_deploy(deploy, prefix, base_url)
         report(problems)
@@ -529,16 +593,17 @@ def main() -> int:
 
     dist = pathlib.Path(options.dist)
     if not dist.is_dir():
-        raise SystemExit(f"no distribution at {dist} — run :ui-docs:wasmJsBrowserDistribution")
+        raise SystemExit(f"no site at {dist} — run `npm run build -w @kontour-labs/ui-docs` in svelte/")
+    gallery = pathlib.Path(options.gallery)
+    if not (gallery / "index.html").is_file():
+        raise SystemExit(f"no gallery at {gallery} — run :ui-catalog:wasmJsBrowserDistribution")
 
     if site.exists():
         shutil.rmtree(site)
     shutil.copytree(dist, site)
-
     # The Wasm compiler emits a source map beside the binary whatever webpack is
     # told, and a recursive copy takes everything. 281 KB of it, fetched by nobody.
-    for stale in site.rglob("*.map"):
-        stale.unlink()
+    shutil.copytree(gallery, site / GALLERY, ignore=shutil.ignore_patterns("*.map"))
 
     if options.api:
         api = pathlib.Path(options.api)
@@ -560,35 +625,28 @@ def main() -> int:
             for module in modules:
                 shutil.copytree(module, site / "api" / module.name)
 
-    index_path = site / "index.html"
-    if not index_path.is_file():
-        raise SystemExit("the distribution has no index.html")
-
+    index_path = site / GALLERY / "index.html"
     index = index_path.read_text()
     if "</head>" not in index:
-        raise SystemExit("index.html has no </head> to inject the preloads before")
+        raise SystemExit("the gallery's page has no </head> to inject the preloads before")
+    tags = preload_tags(site / GALLERY)
+    index_path.write_text(index.replace("</head>", "\n".join(tags) + "\n</head>", 1))
 
-    tags = preload_tags(site)
-    index = index.replace("</head>", "\n".join(tags) + "\n</head>", 1)
-    index_path.write_text(index)
-
-    check(site)
+    report(check_pages(site) + check_gallery(site / GALLERY))
 
     count = write_mirror(site, base_url)
     report(check_mirror(site, base_url))
 
-    icons = icondata.write(site / "icons", pathlib.Path(options.icons_tarball) if options.icons_tarball else None)
+    icons = icondata.write(site / ICON_DATA, pathlib.Path(options.icons_tarball) if options.icons_tarball else None)
 
     if deploy:
         write_deploy(site, deploy, prefix, base_url)
         report(check_deploy(deploy, prefix, base_url))
 
-    print(f"  {site}")
-    for path in sorted(p for p in site.iterdir() if p.is_file()):
-        print(f"  {path.stat().st_size:10,}  {path.name}")
-    print(f"\n  {len(tags)} preloads, all as=\"fetch\", all naming files that exist")
+    pages = len(list(content_pages()))
+    print(f"  {site}: {pages} pages, and {len(tags)} preloads for the gallery, all naming files that exist")
     print(f"  {count} pages mirrored as Markdown under md/, indexed in llms.txt")
-    print(f"  the icon browser's data under icons/{icons}/, {len(list((site / 'icons' / icons).rglob('*.txt')))} files")
+    print(f"  the icon browser's data under {ICON_DATA}/{icons}/, {len(list((site / ICON_DATA / icons).rglob('*.txt')))} files")
     if deploy:
         print(f"  the upload is {deploy}, the site at {deploy}/{prefix}/ for {base_url}")
     return 0

@@ -9,16 +9,10 @@
 </script>
 
 <SegmentedControl
-	class={['switch', className]}
+	class={className}
+	style="flex: none; inline-size: 200px"
 	aria-label="Library"
 	options={['compose', 'svelte'] as const}
 	optionLabel={(library) => names[library]}
 	bind:value={() => settings.library, (library) => settings.choose({ library })}
 />
-
-<style>
-	:global(.switch) {
-		flex: none;
-		width: 200px;
-	}
-</style>

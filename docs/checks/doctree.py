@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Where the documentation lives, and what shape it is.
 
-Imported by `generate-doc-pages.py`, `check-components.py` and
-`sync-samples.py`, which between them had three copies of the family list and
-two of the content root. Three copies of a list is three chances for one of
-them to be a version behind, and the failure is silent in every direction: a
-family the generator knows about and the checker does not is a family whose
-pages nothing verifies.
+Imported by `lay-out-site.py`, `check-components.py` and `sync-samples.py`, which
+between them had three copies of the family list and two of the content root.
+Three copies of a list is three chances for one of them to be a version behind,
+and the failure is silent in every direction: a family one script knows about and
+another does not is a family whose pages nothing verifies. The list itself is
+`tree.json`, which the site reads too.
 """
 
 from __future__ import annotations

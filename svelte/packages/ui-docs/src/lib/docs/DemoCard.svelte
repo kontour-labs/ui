@@ -35,7 +35,9 @@
 </section>
 
 <style>
+	/* Over the stage, so that what is on it is in its middle. */
 	.head {
+		position: absolute;
 		display: flex;
 		align-items: center;
 		gap: var(--k-spacing-xs);
@@ -48,8 +50,8 @@
 		grid-template-columns: minmax(0, 1fr);
 		justify-items: center;
 		align-items: center;
-		min-height: 200px;
-		padding: var(--k-spacing-lg) var(--k-spacing-md);
+		min-height: 160px;
+		padding: 52px var(--k-spacing-md);
 	}
 	.knobs {
 		display: flex;

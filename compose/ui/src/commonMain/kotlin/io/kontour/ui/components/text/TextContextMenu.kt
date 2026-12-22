@@ -111,10 +111,9 @@ internal val LocalTextContextMenu = compositionLocalOf<((TextMenuRequest) -> Uni
  * Either outcome names a line. Neither is a guess about a fix, which is the
  * mistake this comment exists to stop being made twice.
  *
- * Driving it needs the built site — `:ui-docs:wasmJsBrowserDistribution`,
- * `docs/checks/lay-out-site.py`, then
- * `node docs/checks/measure-web.mjs --dist site --path '#/components/text-field'
- * --right-click X,Y --screenshot after.png`, with `--click` instead for the
+ * Driving it needs the built gallery — `:ui-catalog:wasmJsBrowserDistribution`,
+ * then `node docs/checks/measure-web.mjs --right-click X,Y --screenshot
+ * after.png`, with `--click` instead for the
  * first probe.
  */
 @Composable

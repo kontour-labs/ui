@@ -1,9 +1,8 @@
 /**
  * A very small Kotlin signature reader.
  *
- * In `buildSrc` rather than inside a build script because three tasks in two
- * modules need it: `checkApiConventions` and `checkKdocSamples` in `:ui`, and
- * `generateApiTables` in `:ui-docs`, which turns these same declarations into
+ * In `buildSrc` rather than inside a build script because three tasks need
+ * it: `checkApiConventions`, `checkKdocSamples` and `writeApiReference`, which turns these same declarations into
  * the parameter table on every component page. A second copy of a parser is a
  * second set of answers, and the whole value of generating those tables is that
  * they cannot disagree with the rules the conventions check enforces.

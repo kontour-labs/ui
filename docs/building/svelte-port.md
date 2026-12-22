@@ -87,17 +87,16 @@ both.
 ```
 compose/      The Gradle root: ui, ui-nav3, ui-charts, haptics,
               ui-catalog, ui-samples, showcase, probes, buildSrc
-              (and ui-docs, today's Wasm site, until docs/site replaces it)
               CLAUDE.md for Compose
 svelte/       The npm workspace: packages/{ui,ui-charts,haptics,ui-kit},
-              catalog, samples
+              and ui-catalog, ui-samples and ui-docs, the documentation site
               CLAUDE.md for Svelte
 design/       What both are made from
   tokens/     colours, type, spacing, shapes, elevation, motion, sizing
   strings/    the library's English, with its plural forms
   fixtures/   test cases both libraries run
   parity/     the mapping, the exemptions and the generated manifest
-docs/         content/ (the pages), site/ (SvelteKit), building/, checks/
+docs/         content/ (the pages), building/, checks/
 CLAUDE.md     The parity rule, and which file to read next
 ```
 

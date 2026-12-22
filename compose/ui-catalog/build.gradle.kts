@@ -107,6 +107,18 @@ kotlin {
     }
 }
 
+// Binaryen 133 rather than the Kotlin plugin's 125. 125 segfaults (exit 139)
+// optimising the gallery as the documentation site held it, as of 0.4.4: in
+// `merge-similar-functions`, the one pass `-Oz` runs that `-Os` does not, every
+// time here, and earlier and elsewhere on CI's runners. 133 runs the plugin's
+// whole pipeline on the same input, that pass included. Take this out when the
+// plugin's own Binaryen is 133 or newer.
+// Experimental since Kotlin 2.4.20, which asks for the opt-in.
+@OptIn(ExperimentalWasmDsl::class)
+plugins.withType<org.jetbrains.kotlin.gradle.targets.wasm.binaryen.BinaryenPlugin> {
+    the<org.jetbrains.kotlin.gradle.targets.wasm.binaryen.BinaryenEnvSpec>().version.set("133")
+}
+
 // Screenshot goldens live in `screenshots/` and are committed. `:ui-catalog:jvmTest`
 // *compares* against them and fails on a mismatch, writing the render and a
 // highlighted diff to `build/screenshot-diffs/`.

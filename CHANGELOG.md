@@ -5,7 +5,7 @@ The changelog is part of the documentation:
 
 It is published with the rest of the docs:
 
-- on the site, at `https://docs.kontour.io/ui/#/changelog`;
+- on the site, at `https://docs.kontour.io/ui/changelog`;
 - as Markdown for agents, at `https://docs.kontour.io/ui/md/changelog.md`,
   which `llms.txt` links from its first lines.
 

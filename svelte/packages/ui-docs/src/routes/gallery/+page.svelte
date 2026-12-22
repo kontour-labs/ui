@@ -14,7 +14,7 @@
 	<h1>Gallery</h1>
 	<div data-for="svelte" class="note"><Callout>This is the Compose library’s gallery. The Svelte components run on their own pages.</Callout></div>
 	{#if !ready}<div class="wait"><Spinner /></div>{/if}
-	<iframe src="{base}/compose-gallery/index.html" title="The Compose gallery" allow="vibrate; clipboard-write" onload={() => (ready = true)}></iframe>
+	<iframe src="{base}/compose-gallery/" title="The Compose gallery" allow="clipboard-write" onload={() => (ready = true)}></iframe>
 </div>
 
 <style>

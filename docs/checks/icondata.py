@@ -12,10 +12,10 @@ release of the version in `compose/gradle/libs.versions.toml`, from npm, checked
 the hash pinned below — and fetches them a chunk at a time as rows come into
 view.
 
-    python3 docs/checks/icondata.py --out compose/ui-docs/build/icon-data [--tarball icons.tgz]
-    python3 docs/checks/icondata.py --check --out compose/ui-docs/build/icon-data
+    python3 docs/checks/icondata.py --out svelte/packages/ui-docs/.icon-data [--tarball icons.tgz]
+    python3 docs/checks/icondata.py --check --out svelte/packages/ui-docs/.icon-data
 
-`lay-out-site.py` calls it for the deployed site, into `icons/`. What it writes:
+`lay-out-site.py` calls it for the deployed site, into `icon-data/`. What it writes:
 
 * `manifest.txt` — one line, the name of the directory beside it holding this
   data. The directory is named for its content, so it is cached for good and a
@@ -288,7 +288,7 @@ def check(out: pathlib.Path) -> list[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--out", default="compose/ui-docs/build/icon-data")
+    parser.add_argument("--out", default="svelte/packages/ui-docs/.icon-data")
     parser.add_argument("--tarball", default=None, help="the @tabler/icons release, rather than fetching it")
     parser.add_argument("--check", action="store_true", help="check what is already laid out; write nothing")
     options = parser.parse_args()

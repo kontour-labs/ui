@@ -300,8 +300,7 @@ def misfiled_demos() -> list[str]:
     `AspectRatioBox` were Adaptive, which they plainly are; the gallery had them
     all under Foundation, and had exactly one card on its Adaptive page — a page
     transition, which is motion. Nothing caught it, because every other rule about
-    demos is about a page *existing*, and `FamilyNamesTest` compares the two lists
-    of family *names* rather than their contents. Both halves were green while the
+    demos is about a page *existing*. Both halves were green while the
     two halves of the same documentation pointed at different pages.
 
     No ceiling. This is a bijection between two lists that are both hand-written
@@ -348,6 +347,17 @@ def misfiled_demos() -> list[str]:
                 f"`{name}` is on the gallery's {gallery} page and its own "
                 f"`{slug}.md` is in the site's {expected} family"
             )
+
+    # And the families themselves: the same ones, in the same order. Both orders
+    # are chosen rather than sorted, and a reader who met Actions, Selection, Text
+    # editing in one and Text editing, Actions, Selection in the other has met two
+    # orderings of one thing.
+    shown = list(families.values())
+    if shown != list(FAMILY.values()):
+        problems.append(
+            f"the gallery's families are {', '.join(shown)}, and `tree.json`'s are "
+            f"{', '.join(FAMILY.values())}"
+        )
     return problems
 
 
@@ -461,7 +471,7 @@ def internal_facing() -> list[str]:
 def symbols_explaining_a_parameter() -> set[str]:
     """Every symbol whose KDoc says what at least one of its parameters is for.
 
-    Attributed the way `:ui-docs:generateApiTables` attributes a declaration to
+    Attributed the way `:ui:writeApiReference` attributes a declaration to
     a page — a member of `ListItemScope` belongs to `ListItem` — so that this
     counts the same thing the reader sees in the table rather than something
     adjacent to it.
@@ -1673,7 +1683,8 @@ def main() -> int:
         section = ACCESSIBILITY_BODY.search(page.read_text())
         if not section:
             continue
-        body = MARKDOWN_LINK.sub("", section.group(1))
+        # Svelte's part is about Svelte's names, and HTML's.
+        body = MARKDOWN_LINK.sub("", re.sub(r"<!--svelte-->.*?<!--/svelte-->", "", section.group(1), flags=re.S))
         for token in BACKTICKED.findall(body):
             name = token.split(".")[-1]
             if name in PROSE or len(name) < 4:

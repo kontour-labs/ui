@@ -17,10 +17,10 @@
 #            else, and the public API moving
 #   svelte   the Svelte library: types, tests in three browsers, pictures, and
 #            the package it would publish
-#   site     the documentation site and the API reference, and the slowest thing here
+#   site     the documentation site, the Compose gallery in it and the API
+#            reference, and the slowest thing here
 #   deploy   uploads the site to Cloudflare Pages, docs.kontour.io/ui
 #   publish  uploads the library to maven.kontour.io, for a release only
-#   renders  contact sheets of every page, when somebody asks
 #
 # `deploy` needs only `site`, deliberately: a library regression should not take
 # the documentation offline, and a broken page should not block a release.
@@ -71,15 +71,6 @@ on:
         type: boolean
         required: false
         default: false
-      renders:
-        description: >-
-          Draw every page of the site at four widths and upload the contact
-          sheets. Off by default: it is 488 renders and it used to be 90% of
-          this workflow's time.
-        type: boolean
-        required: false
-        default: false
-
 # Read-only by default. The one job that writes to GitHub, `publish`, says so
 # itself. `deploy` writes to Cloudflare with its own token and needs nothing
 # here.
@@ -111,8 +102,9 @@ jobs:
   #            all of it
   #   library  `ui/`, `ui-nav3/`, `ui-charts/`, `haptics/`: their own suites
   #   catalog  those and `ui-catalog/`: the catalog's suite and its goldens
-  #   docs     those and `ui-samples/`, `ui-docs/`, `docs/`, the README: the
-  #            documentation's tests and the site
+  #   docs     those and `ui-samples/`, `svelte/`, `design/`, `docs/`, the README:
+  #            the documentation's checks and the site, which is made of both
+  #            libraries
   #   targets  the libraries, `ui-catalog/` and `showcase/`: every target's
   #            compile and the public API
   #
@@ -223,7 +215,7 @@ jobs:
           # for the library's gate and for `svelte`, which is the one gate
           # that reads `svelte/`.
           own='compose|svelte|design|docs|README\.md|CONTRIBUTING\.md|CLAUDE\.md|CHANGELOG\.md|\.gitignore'
-          own_compose='compose/(ui|ui-nav3|ui-charts|haptics|ui-catalog|ui-samples|ui-docs|showcase|probes|CLAUDE\.md|\.run)'
+          own_compose='compose/(ui|ui-nav3|ui-charts|haptics|ui-catalog|ui-samples|showcase|probes|CLAUDE\.md|\.run)'
           shared="$(git ls-tree --name-only HEAD | grep -vxE "$own")
           $(git ls-tree --name-only HEAD compose/ | grep -vxE "$own_compose")"
           fingerprint() {
@@ -235,7 +227,7 @@ jobs:
             [checks]=$(git rev-parse 'HEAD^{tree}')
             [library]=$(fingerprint compose/{ui,ui-nav3,ui-charts,haptics} design)
             [catalog]=$(fingerprint compose/{ui,ui-nav3,ui-charts,haptics,ui-catalog})
-            [docs]=$(fingerprint compose/{ui,ui-nav3,ui-charts,haptics,ui-catalog,ui-samples,ui-docs,probes} docs README.md)
+            [docs]=$(fingerprint compose/{ui,ui-nav3,ui-charts,haptics,ui-catalog,ui-samples,probes} svelte design docs README.md)
             [targets]=$(fingerprint compose/{ui,ui-nav3,ui-charts,haptics,ui-catalog,showcase} docs/checks/check-xcode-host.py)
             [svelte]=$(git rev-parse HEAD:svelte HEAD:design HEAD:.github/workflows/ci.yml | sha256sum | cut -c1-20)
           )
@@ -279,8 +271,9 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: |
-            compose/ui-docs/build/dist/wasmJs/productionExecutable
-            compose/ui-docs/build/generated/apiTables/ApiTables.kt
+            svelte/packages/ui-docs/build
+            compose/ui-catalog/build/dist/wasmJs/productionExecutable
+            compose/ui/build/api-reference/compose.json
           key: ${{ steps.keys.outputs.bundle-name }}
           lookup-only: true
       - id: hit-site
@@ -354,7 +347,7 @@ jobs:
 
           # A rename counts at both ends.
           changed=$(jq -r '.files[] | .filename, (.previous_filename // empty)' <<<"$compare")
-          grep -qvE '^(compose/showcase/|compose/\.run/|svelte/|design/|README\.md$|CONTRIBUTING\.md$|(compose/)?CLAUDE\.md$|CHANGELOG\.md$|\.gitignore$)' <<<"$changed" ||
+          grep -qvE '^(compose/showcase/|compose/\.run/|README\.md$|CONTRIBUTING\.md$|(compose/)?CLAUDE\.md$|CHANGELOG\.md$|\.gitignore$)' <<<"$changed" ||
             { echo "deploy=false" >> "$GITHUB_OUTPUT"; say "Nothing the site is made from changed since ${BEFORE:0:7}: not deploying."; exit 0; }
           yes "The site's inputs changed since ${BEFORE:0:7}."
 
@@ -444,8 +437,7 @@ jobs:
         if: env.LIBRARY == 'true'
         run: test -d "${ANDROID_HOME:?ANDROID_HOME is unset}/platforms"
 
-      # Unit tests, the structural guards, the screenshot goldens and every page
-      # of the site at four widths. The goldens *compare* — a rendering change
+      # Unit tests, the structural guards and the screenshot goldens. The goldens *compare* — a rendering change
       # fails here rather than turning up as an untracked file nobody looks at.
       #
       # Still named explicitly rather than run via `check`, but no longer because
@@ -508,10 +500,10 @@ jobs:
             fi
           fi
           if [ "$DOCS" = true ]; then
-            compile+=(:ui-docs:jvmTestClasses :ui-samples:compileKotlinJvm)
+            compile+=(:ui-samples:compileKotlinJvm)
             # `checkKdocSamples` holds the KDoc's samples to the pages, so it
             # is the docs' check: it reads them, and the README.
-            tasks+=(:ui-docs:jvmTest :ui-samples:checkDocSamples :ui:checkKdocSamples)
+            tasks+=(:ui-samples:checkDocSamples :ui:checkKdocSamples)
           fi
           echo "${compile[*]}"
           compose/gradlew -p compose --no-daemon "${compile[@]}"
@@ -727,52 +719,12 @@ jobs:
         if: failure()
         run: python3 .github/failed-tests.py | tee -a "$GITHUB_STEP_SUMMARY"
 
-  # Contact sheets, when somebody asks for them.
-  #
-  # This used to run on every pull request as part of `test`. What it produces is
-  # a picture of every page for a person to scroll through — a review artefact,
-  # not a gate — and a review artefact nobody has asked for is one nobody reads.
-  #
-  # It is worth being straight about the size of this: the sweep is about a
-  # minute and a half, measured. It was moved out on the strength of a figure
-  # that said 23, which came from reading Gradle's `> Task` headers as execution
-  # times when they are flush times.
-  #
-  # So what is given up is not bought back in minutes. The sweep also asserted
-  # that every page renders without throwing and that every page drew something,
-  # and both have caught shipped defects — a landing page that threw below 600dp,
-  # and half the site rendering empty. `SiteRenderTest`'s KDoc has the history.
-  renders:
-    name: Site contact sheets
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.renders }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-
-      - uses: gradle/actions/setup-gradle@v4
-
-      - name: Draw every page
-        run: compose/gradlew -p compose --no-daemon :ui-docs:siteRenders
-
-      - uses: actions/upload-artifact@v4
-        continue-on-error: true
-        with:
-          name: site-shots
-          path: compose/ui-docs/build/site-shots/
-          if-no-files-found: error
-          # 76 MB a run, and the point of them is that somebody scrolls through
-          # them while the change is fresh: a day.
-          retention-days: 1
-
   # The documentation site, and the API reference it serves under `/api/`.
   #
-  # The slowest thing in the repository — a Compose/Wasm bundle plus binaryen.
+  # Three things: the site, which is SvelteKit's and takes a minute; the Compose
+  # gallery it has in a frame, a Compose/Wasm bundle plus binaryen, and the slowest
+  # thing in the repository; and the reference.
+  #
   # It runs whenever anything the site is made from changed, and on every manual
   # run, so a branch that asks for the checks finds out whether its pages build
   # before it lands. Only the deploy is limited to `main`.
@@ -818,8 +770,8 @@ jobs:
 
       # The bundle an earlier run built from these same inputs, when there is
       # one: a release tag on `main`'s commit, which wants the reference
-      # relabelled and nothing compiled. With the API tables it was built
-      # with, which the reference's links are checked against below. One that
+      # relabelled and nothing compiled. With the API's own list it was built
+      # from, which the reference's links are checked against below. One that
       # cannot be fetched — expired since `changes` saw it, or storage having
       # a bad minute — is built here instead, as if there had been none.
       - id: bundle
@@ -829,8 +781,9 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: |
-            compose/ui-docs/build/dist/wasmJs/productionExecutable
-            compose/ui-docs/build/generated/apiTables/ApiTables.kt
+            svelte/packages/ui-docs/build
+            compose/ui-catalog/build/dist/wasmJs/productionExecutable
+            compose/ui/build/api-reference/compose.json
           key: ${{ needs.changes.outputs.bundle-name }}
 
       - uses: actions/setup-java@v4
@@ -874,12 +827,35 @@ jobs:
           key: kotlin-js-${{ runner.os }}-${{ hashFiles('compose/gradle/libs.versions.toml') }}
           restore-keys: kotlin-js-${{ runner.os }}-
 
-      # The prose is generated into Kotlin at build time by
-      # `docs/checks/generate-doc-pages.py`, which the Gradle task calls — so a
-      # malformed page fails here rather than in a reader's browser.
+      # The gallery, and what the site says of Compose's API: the tables of
+      # parameters are read out of the source by a Gradle task.
+      - name: Build the gallery
+        if: steps.bundle.outputs.cache-hit != 'true'
+        run: compose/gradlew -p compose --no-daemon :ui-catalog:wasmJsBrowserDistribution :ui:writeApiReference
+
+      - uses: actions/setup-node@v4
+        if: steps.bundle.outputs.cache-hit != 'true'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: svelte/package-lock.json
+
+      # Every page, as HTML. A malformed page, a link to a page or a heading that
+      # isn't there, and a demo on no page all fail here rather than in a reader's
+      # browser. The samples' types were checked by `svelte` if the library
+      # changed, and are here because the pages may have changed alone.
       - name: Build the site
         if: steps.bundle.outputs.cache-hit != 'true'
-        run: compose/gradlew -p compose --no-daemon :ui-docs:wasmJsBrowserDistribution
+        working-directory: svelte
+        env:
+          # A site to publish has the parameters' explanations and links to the
+          # reference, and isn't built without them.
+          KONTOUR_SITE_RELEASE: 'true'
+        run: |
+          npm ci
+          npm run check -w @kontour-labs/ui-samples
+          npm run test -w @kontour-labs/ui-docs
+          npm run build -w @kontour-labs/ui-docs
 
       # What a reader downloads, against ceilings that only go down. Cheap — it
       # gzips eleven files and prints a table — and it is the only assertion in
@@ -893,7 +869,7 @@ jobs:
         if: steps.bundle.outputs.cache-hit != 'true'
         run: python3 docs/checks/check-bundle-size.py
 
-      # What an *app* ships, which the site's figure above cannot say: the site
+      # What an *app* ships, which the gallery's figure above cannot say: it
       # holds every component and every demo. Each probe is one small app on
       # the library, and the differences between them say whether the theme
       # grew, and whether unused components and icons are still being left out.
@@ -927,8 +903,9 @@ jobs:
         continue-on-error: true
         with:
           path: |
-            compose/ui-docs/build/dist/wasmJs/productionExecutable
-            compose/ui-docs/build/generated/apiTables/ApiTables.kt
+            svelte/packages/ui-docs/build
+            compose/ui-catalog/build/dist/wasmJs/productionExecutable
+            compose/ui/build/api-reference/compose.json
           key: ${{ needs.changes.outputs.bundle-name }}
 
       # A gate, not a report: `failOnWarning` is on, so a malformed `@param` or a
@@ -938,7 +915,7 @@ jobs:
       # **In a fresh Kotlin daemon.** `--no-daemon` gives each step a Gradle
       # of its own, but not a Kotlin compiler: the daemon the site's build
       # starts outlives it, and without this the probes and the reference
-      # compile in it too, one JVM through the whole Wasm site, five Wasm
+      # compile in it too, one JVM through the whole Wasm gallery, five Wasm
       # apps and then `:ui` for JS beside Kotlin/Native.
       #
       # On 0.5.2's merge (run 41269944170) that JVM failed in a way no code can
@@ -968,8 +945,8 @@ jobs:
       - name: Check the API reference links
         run: python3 docs/checks/check-api-links.py
 
-      # The site, the reference under `api/`, the Markdown mirror under `md/`
-      # with `llms.txt`, preloads generated from what the build produced — and
+      # The site, the gallery, the reference under `api/`, the Markdown mirror under `md/`
+      # with `llms.txt`, the gallery's preloads from what the build produced — and
       # then the upload, with all of that under `ui/` and Cloudflare's own files
       # at the root. In `docs/checks/lay-out-site.py` rather than inline here, because
       # this used to be thirty lines of shell that only existed on a runner — so
@@ -1003,8 +980,7 @@ jobs:
           echo "::warning title=Site not uploaded::$msg"
           echo "$msg" >> "$GITHUB_STEP_SUMMARY"
 
-  # Cloudflare Pages, Direct Upload, behind Cloudflare Access — see
-  # `docs/content/agents.md` for how an agent gets in.
+  # Cloudflare Pages, Direct Upload: see `docs/building/hosting.md`.
   #
   # From `main`, and from a release tag, so the reference names the new version
   # as soon as it is tagged rather than at the next push to `main`. A manual run

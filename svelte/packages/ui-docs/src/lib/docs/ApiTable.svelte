@@ -47,7 +47,7 @@
 		gap: var(--k-spacing-xs) var(--k-spacing-sm);
 	}
 	a {
-		color: var(--k-colour-accent);
+		color: var(--k-colour-accent-solid);
 		font-size: var(--k-type-label-medium-size);
 	}
 	dl {

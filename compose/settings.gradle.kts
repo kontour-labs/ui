@@ -64,13 +64,8 @@ include(":ui-catalog")
 // rather than being found by whoever pastes it into their app.
 include(":ui-samples")
 
-// The documentation site: a page per component, deployed to docs.kontour.io/ui. It
-// reads the prose from `docs/` and the specimens from `:ui-catalog`, so there
-// is no third copy of either.
-include(":ui-docs")
-
 // Apps that exist to be weighed: what an app on the library ships, which the
-// site's own figure cannot say because it holds every component. Never
+// gallery's own figure cannot say because it holds every component. Never
 // published; see `probes/README.md`.
 include(":probes:empty")
 include(":probes:theme")

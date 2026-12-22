@@ -39,6 +39,7 @@
 		color: var(--k-colour-code-plain);
 		font: var(--k-type-body-small-size) / 1.6 var(--k-font-mono);
 		/* Code is read from the left, whatever the page is. */
+		tab-size: 2;
 		direction: ltr;
 		text-align: left;
 	}

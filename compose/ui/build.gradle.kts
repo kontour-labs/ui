@@ -1252,8 +1252,8 @@ tasks.named("check") {
 // The Compose plugin registers a `checkComposeUiTestConfiguration<Target>` task
 // for each web target of any project depending on `compose.uiTest`, and fails it
 // unless that target declares `binaries.executable()` — the webpack bundling a
-// browser test runner needs in order to load Skiko. `:ui-catalog` and `:ui-docs`
-// both declare one, because both genuinely ship a web bundle, and both pass.
+// browser test runner needs in order to load Skiko. `:ui-catalog` declares one,
+// because it genuinely ships a web bundle, and passes.
 // This module is a library and does not, so `check` and `build` have never run
 // to completion here; CI names its test tasks one by one to route around it.
 //
@@ -1275,7 +1275,7 @@ tasks.named("check") {
 // runs on the JVM.** `runComposeUiTest` renders through Skiko, and Skiko is also
 // what iOS and desktop draw with, so a JVM run exercises the same rasteriser two
 // of the four platforms ship. The web targets are covered by compiling every one
-// of them in the `targets` job, and by `:ui-docs` building and deploying a real
+// of them in the `targets` job, and by `:ui-catalog` building and deploying a real
 // wasm bundle of this library on every commit — which puts more of it through a
 // browser than a unit test would.
 //
