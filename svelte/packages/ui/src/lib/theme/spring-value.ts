@@ -24,6 +24,7 @@ export interface SpringStart {
  * and being sent somewhere else on the way without losing it.
  */
 export class SpringValues {
+	/** Where they are. A new list each time they move. */
 	values: number[];
 	velocities: number[];
 	targets: number[];
@@ -64,10 +65,11 @@ export class SpringValues {
 				this.values = from.map((value, index) => value + (this.targets[index]! - value) * eased);
 				this.velocities = from.map(() => 0);
 			} else {
-				from.forEach((value, index) => {
-					const [distance, velocity] = springFrom(by, value - this.targets[index]!, speed[index]!, elapsed);
-					this.values[index] = this.targets[index]! + distance;
-					this.velocities[index] = velocity;
+				// A new list each frame, not the last one changed, so that a `$state.raw` given it sees that it has moved.
+				const moving = from.map((value, index) => springFrom(by, value - this.targets[index]!, speed[index]!, elapsed));
+				this.values = moving.map(([distance], index) => this.targets[index]! + distance);
+				this.velocities = moving.map(([, velocity]) => velocity);
+				moving.forEach(([distance, velocity]) => {
 					// Its energy rather than its place: a spring is at rest for an instant each time it passes home.
 					if (Math.hypot(distance, velocity / Math.sqrt(by.stiffness)) > near) done = false;
 				});

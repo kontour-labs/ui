@@ -103,3 +103,13 @@ it('moves several together, and stops when the last has', () => {
 	frames.run();
 	expect(values.values).toEqual([1, 100]);
 });
+
+it('gives a new list each frame, which is how Svelte sees that something has moved', () => {
+	const lists: (readonly number[])[] = [];
+	const values = new SpringValues([0], { onframe: () => lists.push(values.values) });
+	void values.animateTo([1], motion.springSnappy);
+	frames.run();
+	expect(lists.length).toBeGreaterThan(5);
+	expect(new Set(lists).size).toBe(lists.length);
+	expect(lists[1]![0]).toBeLessThan(lists[2]![0]!);
+});
