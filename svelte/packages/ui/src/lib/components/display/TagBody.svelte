@@ -341,7 +341,7 @@
 		--_end-middle-in: calc(6px + var(--_line-in) * 0.14);
 	}
 
-	.cut:dir(rtl) > .ground {
-		scale: -1 1;
+	.cut > .ground {
+		scale: var(--k-direction, 1) 1;
 	}
 </style>

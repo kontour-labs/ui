@@ -35,7 +35,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.LinearGradientShader
+import androidx.compose.ui.graphics.Shader
+import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
@@ -71,7 +73,9 @@ import io.kontour.ui.interaction.DragClaim
 import io.kontour.ui.interaction.freeDragOwning
 import io.kontour.ui.interaction.horizontalDragOwning
 import io.kontour.ui.interaction.rememberDetentTicker
+import io.kontour.ui.input.Cursor
 import io.kontour.ui.input.focusRing
+import io.kontour.ui.input.pointerCursor
 import io.kontour.ui.locale.bidiIsolated
 import io.kontour.ui.theme.Theme
 import kotlin.math.max
@@ -353,7 +357,17 @@ private fun SaturationValueArea(hsv: Hsv, onHsvChange: (Hsv) -> Unit, enabled: B
     val pure = remember(hsv.hue) { Hsv(hsv.hue, 1f, 1f).toColour() }
     // White to the hue, kept until the hue moves — a drag across the square
     // changes saturation and value on every event and this not at all.
-    val across = remember(pure) { Brush.horizontalGradient(listOf(Color.White, pure)) }
+    //
+    // **The colours end where the marker does**, and hold from there to the edge.
+    // Run on to it, they went on changing past a marker that can't follow, which
+    // stood on a colour that wasn't the one it had chosen.
+    val reach = { size: Size -> max(areaShape.cornerPx(size, density), ringReach) }
+    val across = remember(pure, areaShape, density, ringReach) {
+        InsetGradient(listOf(Color.White, pure), reach)
+    }
+    val shade = remember(areaShape, density, ringReach) {
+        InsetGradient(listOf(Color.Transparent, Color.Black), reach, vertical = true)
+    }
 
     // **The square feels like the tracks beside it.** It was silent while the hue
     // and opacity tracks under it had a slider's texture and end stops — reported
@@ -432,6 +446,7 @@ private fun SaturationValueArea(hsv: Hsv, onHsvChange: (Hsv) -> Unit, enabled: B
                 colourFinished()
             }
             .focusable(enabled, interactions)
+            .pointerCursor(Cursor.Crosshair, enabled = enabled)
             .clip(Theme.shapes.small.clipProxy())
             // Taken in the layout phase. Reading `size` inside the draw block
             // and writing it to state is a write from draw, which is the one
@@ -439,7 +454,7 @@ private fun SaturationValueArea(hsv: Hsv, onHsvChange: (Hsv) -> Unit, enabled: B
             // it invalidates the node that is drawing, from inside its own draw.
             .onSizeChanged {
                 box = it.toSize()
-                inset = max(areaShape.cornerPx(box, density), ringReach)
+                inset = reach(box)
             }
             .freeDragOwning(
                 enabled = enabled,
@@ -464,7 +479,7 @@ private fun SaturationValueArea(hsv: Hsv, onHsvChange: (Hsv) -> Unit, enabled: B
             .semantics { contentDescription = strings.colourArea }
     ) {
         drawRect(across)
-        drawRect(ValueShade)
+        drawRect(shade)
         cursor(
             Offset(
                 inset + hsv.saturation.coerceIn(0f, 1f) * (size.width - inset * 2f),
@@ -554,6 +569,7 @@ private fun PaletteGrid(hsv: Hsv, onHsvChange: (Hsv) -> Unit, enabled: Boolean) 
                 colourFinished()
             }
             .focusable(enabled, interactions)
+            .pointerCursor(enabled = enabled)
             .clip(Theme.shapes.small.clipProxy())
             .onSizeChanged { box = it.toSize() }
             .freeDragOwning(
@@ -639,7 +655,7 @@ private fun HueTrack(hue: Float, onHueChange: (Float) -> Unit, enabled: Boolean)
         // Seven stops and not six: red is both ends, and a gradient that stopped
         // at magenta would run the last sixth of the wheel backwards through
         // every colour it had already passed.
-        background = { HueBrush },
+        colours = HueStops,
     )
 }
 
@@ -659,14 +675,14 @@ private fun AlphaTrack(
 ) {
     val strings = Theme.strings
     // Kept until the colour changes, which a drag along this track never does.
-    val fade = remember(opaque) { Brush.horizontalGradient(listOf(opaque.copy(alpha = 0f), opaque)) }
+    val fade = remember(opaque) { listOf(opaque.copy(alpha = 0f), opaque) }
     Track(
         fraction = alpha.coerceIn(0f, 1f),
         onFractionChange = onAlphaChange,
         enabled = enabled,
         label = strings.colourOpacity,
         behind = { chequerboard() },
-        background = { fade },
+        colours = fade,
     )
 }
 
@@ -684,13 +700,23 @@ private fun Track(
     onFractionChange: (Float) -> Unit,
     enabled: Boolean,
     label: String,
-    background: DrawScope.() -> Brush,
+    colours: List<Color>,
     behind: (DrawScope.() -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
     val colourFinished = LocalColourFinished.current
     var width by remember { mutableFloatStateOf(0f) }
     var at by remember { mutableFloatStateOf(0f) }
+    var held by remember { mutableStateOf(false) }
+    // The strip's ends, the theme's capsule, as its clip is. 0.5.2. The marker
+    // stops at the middle of one, so the colours and the finger are read between
+    // the two middles and not between the edges.
+    val stripShape = Theme.shapes.capsule
+    val density = LocalDensity.current
+    var end by remember { mutableFloatStateOf(0f) }
+    val paint = remember(colours, stripShape, density) {
+        InsetGradient(colours, { stripShape.cornerPx(it, density) })
+    }
     // A track is a slider, and runs into its ends the way one does: once, as
     // `Slider` reports it. See `EndStopLatch`. And it moves with a continuous
     // slider's texture between them — see `DragTexture`.
@@ -704,7 +730,8 @@ private fun Track(
     fun report(x: Float) {
         if (width <= 0f) return
         at = x
-        val along = if (rtl) 1f - x / width else x / width
+        val across = (x - end) / (width - end * 2f).coerceAtLeast(1f)
+        val along = if (rtl) 1f - across else across
         endStop.at(along)
         val next = along.coerceIn(0f, 1f)
         texture.at(next)
@@ -712,8 +739,6 @@ private fun Track(
     }
 
     val look = cursorLook()
-    // The strip's ends, the theme's capsule, as its clip is. 0.5.2.
-    val stripShape = Theme.shapes.capsule
     val interactions = remember { MutableInteractionSource() }
     Canvas(
         Modifier
@@ -743,7 +768,11 @@ private fun Track(
             }
             .focusable(enabled, interactions)
             // Layout phase, not draw. See `SaturationValueArea`.
-            .onSizeChanged { width = it.width.toFloat() }
+            .onSizeChanged {
+                width = it.width.toFloat()
+                end = stripShape.cornerPx(it.toSize(), density)
+            }
+            .pointerCursor(if (held) Cursor.Grabbing else Cursor.Grab, enabled = enabled)
             // The capsule is the clip, not only the fill. The opacity track's
             // chequerboard is drawn as a plain rect underneath the gradient, and
             // without this its square left corner sits outside the rounded track
@@ -758,11 +787,13 @@ private fun Track(
                 scope = scope,
                 claimsOn = DragClaim.Press,
                 onStart = {
+                    held = true
                     endStop.arm()
                     report(it.x)
                 },
                 onDelta = { report(at + it) },
                 onEnd = {
+                    held = false
                     endStop.reset()
                     texture.reset()
                     colourFinished()
@@ -792,7 +823,7 @@ private fun Track(
         scale(scaleX = if (rtl) -1f else 1f, scaleY = 1f) {
             behind?.invoke(this)
             drawRoundRect(
-                brush = background(),
+                brush = paint,
                 cornerRadius = stripShape.cornerRadius(size, this),
             )
         }
@@ -801,8 +832,9 @@ private fun Track(
         // end, ring round curve. Stopped only as far in as its own rings
         // reach, it stood a little off the end's centre, its outer ring past
         // the strip, and a reader saw two circles that didn't share a middle.
-        val end = stripShape.cornerPx(size, this)
-        cursor(Offset((if (rtl) 1f - along else along) * size.width, size.height / 2f), look, inset = end)
+        val middle = stripShape.cornerPx(size, this)
+        val x = middle + (if (rtl) 1f - along else along) * (size.width - middle * 2f)
+        cursor(Offset(x, size.height / 2f), look, inset = middle)
     }
 }
 
@@ -896,11 +928,31 @@ internal fun DrawScope.chequerboard() {
 }
 
 /**
- * The two gradients that never change, built once. A brush keeps the shader it
- * made for the last size it was drawn at, so one kept is one shader; one built
- * in the draw was a new shader on every frame of a drag.
+ * [colours] evenly between two lines [inset] from the edges, and the first and the
+ * last held from there out.
+ *
+ * Worked out from the size it is drawn at rather than from one measured, which a
+ * first frame doesn't have. Keep one rather than building it in the draw: a brush
+ * keeps the shader it made for the last size, so one kept is one shader, and one
+ * built in the draw was a new shader on every frame of a drag.
  */
-private val ValueShade = Brush.verticalGradient(listOf(Color.Transparent, Color.Black))
+private class InsetGradient(
+    private val colours: List<Color>,
+    private val inset: (Size) -> Float,
+    private val vertical: Boolean = false,
+) : ShaderBrush() {
+    override fun createShader(size: Size): Shader {
+        val length = if (vertical) size.height else size.width
+        val from = inset(size).coerceAtMost(length / 2f)
+        // Never a line of no length, which has no gradient along it.
+        val to = (length - from).coerceAtLeast(from + 1f)
+        return LinearGradientShader(
+            from = if (vertical) Offset(0f, from) else Offset(from, 0f),
+            to = if (vertical) Offset(0f, to) else Offset(to, 0f),
+            colors = colours,
+        )
+    }
+}
 
 /** Half the wheel's stops plus the wrap. See [HueTrack]. */
 private val HueStops = listOf(
@@ -912,8 +964,6 @@ private val HueStops = listOf(
     Color(0xFFFF00FF),
     Color(0xFFFF0000),
 )
-
-private val HueBrush = Brush.horizontalGradient(HueStops)
 
 /** Wider than tall, so the value axis is the short one. A colour area is read across. */
 private const val AreaAspect = 1.6f

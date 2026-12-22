@@ -10,12 +10,14 @@
 		fraction: number;
 		label: string;
 		disabled: boolean;
-		/** What it is painted with, as a CSS background. */
-		background: string;
+		/** The colours along it, at even steps from the start to the end. */
+		colours: readonly string[];
+		/** What shows through them, as a CSS background. */
+		behind?: string;
 		onchange: (fraction: number) => void;
 		onfinish: () => void;
 	}
-	let { fraction, label, disabled, background, onchange, onfinish }: Props = $props();
+	let { fraction, label, disabled, colours, behind, onchange, onfinish }: Props = $props();
 
 	const theme = useTheme();
 	const uid = $props.id();
@@ -25,7 +27,15 @@
 		onchange(next);
 		onfinish();
 	});
-	let finger: number | undefined;
+	/** Half its height: the middle of its rounded end, where the marker stops, and so where the colours do. */
+	const inset = 10;
+	const paint = $derived(
+		[
+			`linear-gradient(to right, ${colours.map((colour, index) => `${colour} calc(${inset}px + (100% - ${inset * 2}px) * ${index / (colours.length - 1)})`).join(', ')})`,
+			...(behind ? [behind] : []),
+		].join(', '),
+	);
+	let finger = $state<number>();
 	/** Where the finger is, past the ends as well. */
 	let at = 0;
 
@@ -36,7 +46,7 @@
 	}
 
 	const drag = trackDrag({
-		inset: 0,
+		inset,
 		disabled: () => disabled,
 		focus: () => input.element,
 		start(id, from) {
@@ -82,9 +92,9 @@
 	});
 </script>
 
-<div class="track" data-disabled={disabled ? '' : undefined} {@attach drag}>
-	<span class="paint" style:background></span>
-	<span class="k-colour-marker" style:inset-inline-start="clamp(10px, {fraction * 100}%, 100% - 10px)" style:top="50%"></span>
+<div class="track" data-disabled={disabled ? '' : undefined} data-held={finger === undefined ? undefined : ''} {@attach drag}>
+	<span class="paint" style:background={paint}></span>
+	<span class="k-colour-marker" style:inset-inline-start="calc({inset}px + (100% - {inset * 2}px) * {fraction})" style:top="50%"></span>
 	<input type="range" id={uid} min="0" max="1" step="any" defaultValue={fraction} aria-label={label} aria-valuetext={theme.formats.percent(fraction)} {disabled} onkeydown={key} {@attach input.attach} />
 </div>
 
@@ -95,17 +105,20 @@
 		height: 20px;
 		border-radius: var(--k-shape-capsule);
 		corner-shape: var(--k-corner-shape-capsule);
-		cursor: pointer;
+		cursor: grab;
 		touch-action: none;
 		user-select: none;
 		-webkit-user-select: none;
 		-webkit-tap-highlight-color: transparent;
 	}
+	.track[data-held] {
+		cursor: grabbing;
+	}
 	.track[data-disabled] {
 		cursor: default;
 		touch-action: auto;
 	}
-	.track:has(input:focus-visible) {
+	.track:has(input:focus-visible:not([data-k-press-focus])) {
 		outline: var(--k-sizing-focus-ring-width) solid var(--k-colour-focus-ring);
 		outline-offset: var(--k-sizing-focus-ring-offset);
 	}

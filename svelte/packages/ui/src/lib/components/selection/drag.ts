@@ -44,6 +44,7 @@ export function drags(element: HTMLElement, { accepts, claims, start, move, end 
 			claimed = true;
 			[atX, atY] = [event.clientX, event.clientY];
 			element.setPointerCapture(event.pointerId);
+			element.setAttribute('data-k-dragging', '');
 			start(event);
 			return;
 		}
@@ -66,6 +67,7 @@ export function drags(element: HTMLElement, { accepts, claims, start, move, end 
 		end();
 	};
 	const finish = () => {
+		element.removeAttribute('data-k-dragging');
 		pointer = undefined;
 		claimed = false;
 		window.removeEventListener('pointermove', moved);

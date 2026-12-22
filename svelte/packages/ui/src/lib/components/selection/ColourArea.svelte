@@ -2,6 +2,7 @@
 	import type { Attachment } from 'svelte/attachments';
 	import { hsvToColour, type Hsv } from '../../foundation/colour-spaces.ts';
 	import { clamp } from '../../interaction/clamp.ts';
+	import { focusFromPress } from '../../interaction/press-focus.ts';
 	import { DetentTicker, DragTexture, EndStopLatch } from '../../interaction/detents.ts';
 	import { useFeedback } from '../../interaction/use-feedback.ts';
 	import { useTheme } from '../../theme/context.svelte.ts';
@@ -70,7 +71,7 @@
 			if (event.button !== 0 || disabled || finger !== undefined) return;
 			finger = event.pointerId;
 			area.setPointerCapture(event.pointerId);
-			area.focus({ preventScroll: true });
+			focusFromPress(area);
 			travelled = 0;
 			last = undefined;
 			sides.arm();
@@ -171,7 +172,15 @@
 		aspect-ratio: 1.6;
 		border-radius: var(--k-shape-small);
 		corner-shape: var(--k-corner-shape);
-		background: linear-gradient(to bottom, transparent, #000), linear-gradient(to right, #fff, var(--_pure));
+		/*
+		 * The colours end where the marker does, and hold from there to the edge. Run
+		 * on to it, they go on changing past a marker that can't follow, which is then
+		 * on a colour that isn't the one it has chosen.
+		 */
+		--_end: calc(100% - var(--_inset));
+		background:
+			linear-gradient(to bottom, transparent var(--_inset), #000 var(--_end)),
+			linear-gradient(to right, #fff var(--_inset), var(--_pure) var(--_end));
 		cursor: crosshair;
 		forced-color-adjust: none;
 		touch-action: none;
@@ -194,7 +203,7 @@
 	.area:focus {
 		outline: none;
 	}
-	.area:focus-visible {
+	.area:focus-visible:not([data-k-press-focus]) {
 		outline: var(--k-sizing-focus-ring-width) solid var(--k-colour-focus-ring);
 		outline-offset: var(--k-sizing-focus-ring-offset);
 	}

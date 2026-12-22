@@ -124,6 +124,7 @@ async function pressableHeight(page: import('@playwright/test').Page, specimen: 
 		let bottom = middle;
 		while (answers(top - 0.5)) top -= 0.5;
 		while (answers(bottom + 0.5)) bottom += 0.5;
-		return bottom - top;
+		// Each end stopped at the last half pixel that answered, and there is up to one more past it.
+		return bottom - top + 0.5;
 	});
 }

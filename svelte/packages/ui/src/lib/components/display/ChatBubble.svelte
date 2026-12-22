@@ -215,9 +215,11 @@ whole width, and the bubble what it needs of it.
 	.line[data-side='incoming'] > .bubble::after {
 		inset-inline-start: calc((var(--_tail) - var(--_line-width) * 0.6) * -1);
 	}
-	.line[data-side='incoming']:dir(ltr) > .bubble::before,
-	.line[data-side='incoming']:dir(ltr) > .bubble::after,
-	.line[data-side='outgoing']:dir(rtl) > .bubble::after {
-		scale: -1 1;
+	.line[data-side='incoming'] > .bubble::before,
+	.line[data-side='incoming'] > .bubble::after {
+		scale: calc(-1 * var(--k-direction, 1)) 1;
+	}
+	.line[data-side='outgoing'] > .bubble::after {
+		scale: var(--k-direction, 1) 1;
 	}
 </style>

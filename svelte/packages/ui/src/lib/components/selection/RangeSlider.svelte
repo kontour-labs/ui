@@ -46,6 +46,7 @@
 	import { onMount, untrack } from 'svelte';
 	import { boundaryHysteresis, DetentTicker, DragTexture, EndStopLatch, stickyStep } from '../../interaction/detents.ts';
 	import { clamp } from '../../interaction/clamp.ts';
+	import { focusFromPress } from '../../interaction/press-focus.ts';
 	import { followBand, RubberBand } from '../../interaction/rubber-band.svelte.ts';
 	import { animated } from '../../theme/animated.svelte.ts';
 	import { useTheme } from '../../theme/context.svelte.ts';
@@ -57,6 +58,7 @@
 	import SliderThumb from './SliderThumb.svelte';
 	import SliderTicks from './SliderTicks.svelte';
 	import SliderValueLabel from './SliderValueLabel.svelte';
+	import { ThumbGrip } from './thumb-grip.svelte.ts';
 	import { isRtl, trackDrag } from './track-drag.ts';
 
 	const theme = useTheme();
@@ -127,7 +129,7 @@
 		readonly which: 0 | 1;
 		readonly input: RangeInput;
 		readonly #moving: { readonly value: number };
-		readonly #hand: { readonly value: number };
+		readonly #hand: ThumbGrip;
 		readonly #label: { readonly value: number };
 		readonly ticker = new DetentTicker();
 		readonly texture = new DragTexture();
@@ -146,10 +148,7 @@
 				() => this.target,
 				() => (this.carrying && !detented ? null : motion.spring('snappy')),
 			);
-			this.#hand = animated(
-				() => (this.held && !motion.reduceMotion ? 1 : 0),
-				() => motion.spring(this.held ? 'bouncy' : 'snappy'),
-			);
+			this.#hand = new ThumbGrip(() => this.held, motion);
 			this.#label = animated(
 				() => (valueLabel && (this.held || this.linger.lingering) ? 1 : 0),
 				() => motion.spring('snappy'),
@@ -165,6 +164,11 @@
 		readonly aspect = $derived.by(() => 1 + (thumbAspect - 1) * this.#hand.value);
 		readonly shown = $derived.by(() => (valueLabel ? this.#label.value : 0));
 		labelWidth = $state(0);
+
+		/** Pushed into the end of the track. */
+		meets(share: number) {
+			this.#hand.meets(share);
+		}
 
 		/** Where a finger or a key may put it. */
 		readonly bounds = $derived.by((): ValueRange =>
@@ -265,7 +269,7 @@
 		thumb.over = 0;
 		thumb.wall.arm();
 		if (!otherOf(thumb).held) otherOf(thumb).linger.lapse();
-		thumb.input.element?.focus({ preventScroll: true });
+		focusFromPress(thumb.input.element);
 	}
 
 	function release(thumb: RangeThumb) {
@@ -319,7 +323,10 @@
 			const apart = raw - thumb.drag;
 			const owed = pastTheTrack(raw) !== 0 || (thumb.over !== 0 && apart !== 0 && apart > 0 === thumb.over > 0);
 			thumb.over = owed ? apart : 0;
-			if (!motion.reduceMotion) followBand(thumb.band, pastTheTrack(last) * length, pastTheTrack(raw) * length, endStopTravel);
+			if (!motion.reduceMotion) {
+				followBand(thumb.band, pastTheTrack(last) * length, pastTheTrack(raw) * length, endStopTravel);
+				thumb.meets(thumb.band.offset / endStopTravel);
+			}
 			if (other.held) {
 				// Neither finger pushes the other's thumb, so this one stops against it.
 				const against = other.carrying ? other.drag : fractionOf((emitted ?? value)[other.which], valueRange);

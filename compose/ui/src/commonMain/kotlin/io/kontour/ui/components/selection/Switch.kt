@@ -43,6 +43,7 @@ import io.kontour.ui.a11y.highContrast
 import io.kontour.ui.interaction.rememberToggleFeedback
 import io.kontour.ui.a11y.minimumTouchTarget
 import io.kontour.ui.input.focusRing
+import io.kontour.ui.input.Cursor
 import io.kontour.ui.input.pointerCursor
 import io.kontour.ui.interaction.rememberDetentTicker
 import io.kontour.ui.interaction.rememberRubberBand
@@ -356,7 +357,7 @@ fun Switch(
             .focusRing(interactions, shape)
             .then(
                 if (onCheckedChange != null) {
-                    Modifier.pointerCursor(enabled = enabled).webRole(WebRole.Switch, checked).toggleable(
+                    Modifier.pointerCursor(if (dragging) Cursor.Grabbing else Cursor.Pointer, enabled = enabled).webRole(WebRole.Switch, checked).toggleable(
                         value = checked,
                         onValueChange = {
                             // A tapped switch reports like the checkbox beside

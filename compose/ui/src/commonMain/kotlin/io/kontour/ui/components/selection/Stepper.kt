@@ -29,6 +29,7 @@ import io.kontour.ui.foundation.LocalContentColour
 import io.kontour.ui.foundation.ProvideContentColour
 import io.kontour.ui.foundation.Text
 import io.kontour.ui.components.display.AnimatedCounter
+import io.kontour.ui.components.display.rememberCounterWidth
 import io.kontour.ui.theme.Theme
 
 /**
@@ -138,7 +139,10 @@ fun Stepper(
     val valueStyle = Theme.typography.titleMedium
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val widestValue = remember(valueRange, step, valueStyle, density, measurer, format) {
+    // As it will be drawn: a counter's digits are cells, wider than the number set
+    // as text, and room measured for the text was too little for the counter.
+    val counted = rememberCounterWidth(valueStyle, measurer)
+    val widestValue = remember(valueRange, step, valueStyle, density, measurer, format, animateValue, counted) {
         val candidates = buildSet {
             add(valueRange.first)
             add(valueRange.last)
@@ -151,7 +155,10 @@ fun Stepper(
             }
         }
         with(density) {
-            candidates.maxOf { measurer.measure(format(it), valueStyle).size.width }.toDp()
+            candidates.maxOf {
+                val text = format(it)
+                if (animateValue) counted(text) else measurer.measure(text, valueStyle).size.width
+            }.toDp()
         }
     }
     val tap = rememberTapFeedback()

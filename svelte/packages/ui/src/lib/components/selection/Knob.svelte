@@ -44,6 +44,7 @@
 	import { flushSync, onMount, untrack } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import { clamp } from '../../interaction/clamp.ts';
+	import { focusFromPress } from '../../interaction/press-focus.ts';
 	import { DetentTicker, DragTexture, EndStopLatch } from '../../interaction/detents.ts';
 	import { animated } from '../../theme/animated.svelte.ts';
 	import { useTheme } from '../../theme/context.svelte.ts';
@@ -202,7 +203,7 @@
 			if (event.button !== 0 || disabled || finger) return;
 			finger = { id: event.pointerId, from: new DOMPoint(event.clientX, event.clientY), dragging: false };
 			element.setPointerCapture(event.pointerId);
-			element.focus({ preventScroll: true });
+			focusFromPress(element);
 		};
 		const move = (event: PointerEvent) => {
 			if (event.pointerId !== finger?.id) return;
@@ -431,7 +432,7 @@ finger, and thrown. Where it shows a figure, a tap opens it to be typed.
 		--_caption: var(--k-colour-content-disabled);
 		color: var(--k-colour-content-disabled);
 	}
-	.knob:has(.input:focus-visible) {
+	.knob:has(.input:focus-visible:not([data-k-press-focus])) {
 		outline: var(--k-sizing-focus-ring-width) solid var(--k-colour-focus-ring);
 		outline-offset: var(--k-sizing-focus-ring-offset);
 	}

@@ -93,7 +93,7 @@
 	}
 
 	const opaque = $derived(hsvToColour(hsv));
-	const hues = 'linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)';
+	const hues = ['#f00', '#ff0', '#0f0', '#0ff', '#00f', '#f0f', '#f00'];
 	const chequer = 'repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 5px 0 / 10px 10px';
 </script>
 
@@ -122,12 +122,13 @@ For one of a few, use `ColourSwatchPicker`.
 		/>
 	{/if}
 	<ColourArea {hsv} {mode} {disabled} onchange={(next) => set(next)} onfinish={finish} />
-	<ColourTrack fraction={Math.min(360, Math.max(0, hsv.hue)) / 360} label={theme.strings.colourHue} background={hues} {disabled} onchange={(at) => set({ ...hsv, hue: at * 360 })} onfinish={finish} />
+	<ColourTrack fraction={Math.min(360, Math.max(0, hsv.hue)) / 360} label={theme.strings.colourHue} colours={hues} {disabled} onchange={(at) => set({ ...hsv, hue: at * 360 })} onfinish={finish} />
 	{#if showAlphaSlider}
 		<ColourTrack
 			fraction={alpha}
 			label={theme.strings.colourOpacity}
-			background="linear-gradient(to right, {opaque}00, {opaque}), {chequer}"
+			colours={[`${opaque}00`, opaque]}
+			behind={chequer}
 			{disabled}
 			onchange={(at) => set(hsv, at)}
 			onfinish={finish}

@@ -41,9 +41,15 @@
 	user-select: none;
 	-webkit-user-select: none;
 	-webkit-tap-highlight-color: transparent;
+	/* On the whole of it and not only the input: a finger that has it is the whole's, and so is its cursor. */
+	cursor: grab;
+}
+:where(.k-slider[data-held]) {
+	cursor: grabbing;
 }
 
 :where(.k-slider[data-disabled]) {
+	cursor: default;
 	--_indicator-now: var(--_indicator-disabled);
 	--_track-now: var(--_track-disabled);
 	--_thumb-now: var(--_thumb-disabled);
@@ -51,7 +57,7 @@
 }
 
 /* The ring goes round the control, as Compose's does: the thumb is under a finger or moving. */
-:where(.k-slider:has(.k-slider-input:focus-visible)) {
+:where(.k-slider:has(.k-slider-input:focus-visible:not([data-k-press-focus]))) {
 	border-radius: var(--k-shape-small);
 	corner-shape: var(--k-corner-shape);
 	outline: var(--k-sizing-focus-ring-width) solid var(--k-colour-focus-ring);
@@ -65,14 +71,8 @@
 	height: 100%;
 	margin: 0;
 	opacity: 0;
-	cursor: grab;
+	cursor: inherit;
 	touch-action: none;
-}
-:where(.k-slider[data-held] .k-slider-input) {
-	cursor: grabbing;
-}
-:where(.k-slider-input:disabled) {
-	cursor: default;
 }
 
 /* The track's length, which everything along it is placed by. */
@@ -164,20 +164,10 @@
  * own thumb, which is where a screen reader's finger looks for it. Which of the
  * two a press is for is the control's to say.
  */
-:where(.k-slider.two) {
-	cursor: grab;
-}
-:where(.k-slider.two[data-held]) {
-	cursor: grabbing;
-}
-:where(.k-slider.two[data-disabled]) {
-	cursor: default;
-}
 :where(.k-slider.two .k-slider-input) {
 	inset-inline: auto;
 	width: 44px;
 	margin-inline-start: -22px;
-	cursor: inherit;
 }
 
 /*

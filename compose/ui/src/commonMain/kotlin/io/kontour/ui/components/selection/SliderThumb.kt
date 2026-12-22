@@ -4,10 +4,13 @@ import io.kontour.ui.theme.cornerPx
 import androidx.compose.foundation.shape.CornerBasedShape
 import io.kontour.ui.theme.drawDot
 import io.kontour.ui.theme.cornerRadius
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.animate
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -796,3 +799,45 @@ internal fun rememberLabelLinger(active: Boolean): LabelLinger {
     }
     return linger
 }
+
+/**
+ * What finishes a held thumb's growth when it is pushed into the end of its track.
+ *
+ * A thumb springs open as it is grabbed, which takes about a tenth of a second
+ * and goes a little over on the way. One flicked to the end gets there sooner,
+ * and went on growing against the wall that should have been squashing it: a
+ * reader who flicked it and held on watched the thumb swell and never saw the
+ * squash. Measured 2026-12-22 on a 24dp thumb: 40dp wide in the middle of the
+ * wall's push, against the 36dp the same push holds a slow one at.
+ *
+ * So the wall finishes the growth. What is left to be seen is the squash.
+ */
+@Stable
+internal class ThumbGrip {
+    private var met by mutableFloatStateOf(0f)
+
+    /** Pushed into the end by [share] of how far that goes, either way. A third of it is enough. */
+    fun meets(share: Float) {
+        met = maxOf(met, (abs(share) * FullGripAt).coerceAtMost(1f))
+    }
+
+    /** Back to its springs, on the spring they come home by, so letting go has no jump in it. */
+    suspend fun letGo(spec: AnimationSpec<Float>) {
+        if (met > 0f) animate(met, 0f, animationSpec = spec) { now, _ -> met = now.coerceIn(0f, 1f) }
+    }
+
+    /** [now], from a spring on its way to [held], as the thumb is drawn. */
+    fun grown(now: Float, held: Float): Float = now + (held - now) * met
+}
+
+@Composable
+internal fun rememberThumbGrip(held: Boolean, spec: AnimationSpec<Float>): ThumbGrip {
+    val grip = remember { ThumbGrip() }
+    LaunchedEffect(held) { if (!held) grip.letGo(spec) }
+    return grip
+}
+
+/** How much a held thumb grows. */
+internal const val HeldThumbScale = 1.25f
+
+private const val FullGripAt = 3f

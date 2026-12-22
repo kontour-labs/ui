@@ -55,6 +55,7 @@
 </script>
 
 <script lang="ts">
+	import type { Attachment } from 'svelte/attachments';
 	import SlotContent from '../../foundation/SlotContent.svelte';
 	import Words from '../../foundation/Words.svelte';
 	import { clamp } from '../../interaction/clamp.ts';
@@ -153,6 +154,21 @@
 	});
 	const needleGap = 2;
 
+	/**
+	 * The widest that what is written has been, for one that goes up, which is only
+	 * as wide as that and its scale. Following every number would move the meter
+	 * about in whatever centres it.
+	 */
+	let widest = $state(0);
+	const widens: Attachment<HTMLElement> = (written) => {
+		const sizes = new ResizeObserver(() => (widest = Math.max(widest, written.getBoundingClientRect().width)));
+		sizes.observe(written);
+		return () => {
+			sizes.disconnect();
+			widest = 0;
+		};
+	};
+
 	/** A triangle whose point is towards the bar, from the place on the bar it points at. */
 	const needle = $derived.by(() => {
 		const { sign, reach, needle: long, needleHalf: half } = layout;
@@ -215,11 +231,13 @@ It is a measurement. How far along a piece of work is, is a `LinearProgress`.
 >
 	{#if children || label !== undefined}
 		<div class="slot">
+			{#if !across}<span class="widest" style:width="{widest}px"></span>{/if}
 			<div
 				class={['written', showContentBackground && 'k-gauge-ground']}
 				style:--_at={at}
 				style:--_down="{down}px"
 				style:--_tall="{tall}px"
+				{@attach across ? undefined : widens}
 			>
 				{#if contentPlacement === 'atValue'}
 					{@render figure('k-type-label-medium')}
@@ -452,6 +470,8 @@ It is a measurement. How far along a piece of work is, is a `LinearProgress`.
 
 	.figure {
 		--k-icon-size: var(--k-sizing-icon-large);
+		/* A number that is changing, whose digits would push each other about. */
+		font-variant-numeric: tabular-nums;
 	}
 
 	.caption {
@@ -460,9 +480,19 @@ It is a measurement. How far along a piece of work is, is a `LinearProgress`.
 	}
 
 	[data-orientation='vertical'] > .slot {
-		display: flex;
+		display: grid;
+		grid-template-columns: minmax(0, max-content);
 		align-items: center;
+		justify-items: start;
 		min-width: 0;
+	}
+	[data-orientation='vertical'] > .slot > * {
+		grid-area: 1 / 1;
+	}
+
+	/* Keeps the room, and gives it up where there is less than that. */
+	.widest {
+		max-width: 100%;
 	}
 
 	[data-orientation='vertical'] .written {

@@ -51,6 +51,12 @@
 	background-color: var(--k-colour-overlay-pressed);
 }
 
+/* Something pressed that has turned out to be a drag, whatever the pointer has gone over. */
+[data-k-dragging],
+[data-k-dragging] * {
+	cursor: grabbing !important;
+}
+
 /*
  * The ring, for the keyboard only. The gap keeps it off the control, so that it
  * shows against any colour the control may be.

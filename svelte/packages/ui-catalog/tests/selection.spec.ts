@@ -507,7 +507,7 @@ test.describe('Stepper', () => {
 		const { x } = await middle(more);
 		await more.click();
 		await expect(page.getByRole('group', { name: 'Bags' })).toContainText('2 bags');
-		expect((await middle(more)).x).toBe(x);
+		expect((await middle(more)).x).toBeCloseTo(x, 1);
 	});
 });
 

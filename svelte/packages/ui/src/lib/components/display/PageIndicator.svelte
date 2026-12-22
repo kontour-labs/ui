@@ -52,6 +52,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { DetentTicker } from '../../interaction/detents.ts';
+	import { focusFromPress } from '../../interaction/press-focus.ts';
 	import { useTheme } from '../../theme/context.svelte.ts';
 	import { colourValue, styles } from '../../theme/css.ts';
 	import { SpringValues } from '../../theme/spring-value.ts';
@@ -110,6 +111,8 @@
 	$effect(() => () => springs.stop());
 
 	let strip = $state<HTMLElement>();
+	/** Whether a press was the last thing it was given, and not a key. */
+	let pressed = false;
 
 	/** The focus is on whichever is current, as it is in any group of radio buttons. */
 	$effect(() => {
@@ -117,7 +120,10 @@
 		const focused = document.activeElement;
 		if (!strip?.contains(focused)) return;
 		const now = strip.querySelector<HTMLElement>('[aria-checked="true"]');
-		if (now && now !== focused) now.focus({ preventScroll: true });
+		if (!now || now === focused) return;
+		// Moved on by a press, it is still a focus nobody asked to see.
+		if (pressed) focusFromPress(now);
+		else now.focus({ preventScroll: true });
 	});
 
 	/** The dot nearest to a press, which may be anywhere on the strip. */
@@ -144,6 +150,7 @@
 		if (!pressable || !event.isPrimary || event.button !== 0) return;
 		down = { id: event.pointerId, x: event.clientX, y: event.clientY };
 		dragged = false;
+		pressed = true;
 	}
 
 	function onpointermove(event: PointerEvent) {
@@ -189,6 +196,7 @@
 	}
 
 	function onkeydown(event: KeyboardEvent) {
+		pressed = false;
 		if (!pressable || count === 0 || event.altKey || event.ctrlKey || event.metaKey) return;
 		const page = pageForKey(event.key, current, count, vertical, getComputedStyle(strip!).direction === 'rtl');
 		if (page === undefined) return;
@@ -356,11 +364,12 @@ and a finger drawn along them passes through every page on the way.
 	}
 
 	.strip[data-scrubbing] {
+		cursor: grabbing;
 		--k-platter: 1;
 	}
 
 	/* The ring is the strip's, which is what the keys move along. */
-	.strip:has(:focus-visible) {
+	.strip:has(:focus-visible:not([data-k-press-focus])) {
 		outline: var(--k-sizing-focus-ring-width) solid var(--k-colour-focus-ring);
 		outline-offset: var(--k-sizing-focus-ring-offset);
 	}

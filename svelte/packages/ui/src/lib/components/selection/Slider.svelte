@@ -48,6 +48,7 @@
 	import SliderThumb from './SliderThumb.svelte';
 	import SliderTicks from './SliderTicks.svelte';
 	import SliderValueLabel from './SliderValueLabel.svelte';
+	import { ThumbGrip } from './thumb-grip.svelte.ts';
 	import { isRtl, trackDrag } from './track-drag.ts';
 
 	const theme = useTheme();
@@ -115,11 +116,7 @@
 		() => (carrying && !detented ? null : motion.spring('snappy')),
 	);
 	const drawn = $derived(carrying && !detented ? fraction : clamp(moving.value));
-	const grown = $derived(held && !motion.reduceMotion);
-	const hand = animated(
-		() => (grown ? 1 : 0),
-		() => motion.spring(held ? 'bouncy' : 'snappy'),
-	);
+	const hand = new ThumbGrip(() => held, motion);
 	const thumb = $derived({
 		scale: 1 + 0.25 * hand.value,
 		aspect: 1 + (thumbAspect - 1) * hand.value,
@@ -178,7 +175,10 @@
 			set(dragged, boundaryHysteresis / track);
 			if (steps <= 0) texture.at(dragged);
 			endStop.at(raw);
-			if (!motion.reduceMotion) followBand(band, before * track, over * track, endStopTravel);
+			if (!motion.reduceMotion) {
+				followBand(band, before * track, over * track, endStopTravel);
+				hand.meets(band.offset / endStopTravel);
+			}
 		},
 		end(id) {
 			if (id !== finger) return;

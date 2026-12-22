@@ -343,12 +343,12 @@ fun RangeSlider(
     )
 
     val startScale = animateFloatAsState(
-        targetValue = if (held(Thumb.Start)) 1.25f else 1f,
+        targetValue = if (held(Thumb.Start)) HeldThumbScale else 1f,
         animationSpec = thumbReturn(Thumb.Start),
         label = "rangeSliderStartThumb",
     )
     val endScale = animateFloatAsState(
-        targetValue = if (held(Thumb.End)) 1.25f else 1f,
+        targetValue = if (held(Thumb.End)) HeldThumbScale else 1f,
         animationSpec = thumbReturn(Thumb.End),
         label = "rangeSliderEndThumb",
     )
@@ -367,6 +367,8 @@ fun RangeSlider(
         animationSpec = thumbReturn(Thumb.End),
         label = "rangeSliderEndAspect",
     )
+    val startGrip = rememberThumbGrip(held(Thumb.Start), thumbReturn(Thumb.Start))
+    val endGrip = rememberThumbGrip(held(Thumb.End), thumbReturn(Thumb.End))
 
     /**
      * See [Slider]'s: the ticker, which is also where the rate limit is. One per
@@ -1100,7 +1102,10 @@ fun RangeSlider(
                                     hold.over != 0f && apart != 0f && (apart > 0f) == (hold.over > 0f) -> apart
                                     else -> 0f
                                 }
-                                if (!motion.reduceMotion) band.follow(wasPast * widthPx, past * widthPx, thumbSquashPx)
+                                if (!motion.reduceMotion) {
+                                    band.follow(wasPast * widthPx, past * widthPx, thumbSquashPx)
+                                    (if (thumb == Thumb.Start) startGrip else endGrip).meets(band.offset / thumbSquashPx)
+                                }
                                 moved += thumb
                             }
                             if (moved.isNotEmpty()) {
@@ -1254,16 +1259,16 @@ fun RangeSlider(
                                     startX,
                                     now.reachStart * trackWidth * sense,
                                     now.squashStart * sense,
-                                    startScale.value,
-                                    startAspect.value,
+                                    startGrip.grown(startScale.value, HeldThumbScale),
+                                    startGrip.grown(startAspect.value, SliderDefaults.ThumbAspect),
                                 )
                             val endThumb =
                                 DrawnThumb(
                                     endX,
                                     now.reachEnd * trackWidth * sense,
                                     now.squashEnd * sense,
-                                    endScale.value,
-                                    endAspect.value,
+                                    endGrip.grown(endScale.value, HeldThumbScale),
+                                    endGrip.grown(endAspect.value, SliderDefaults.ThumbAspect),
                                 )
 
                             // Painter order is the whole of "which one can I

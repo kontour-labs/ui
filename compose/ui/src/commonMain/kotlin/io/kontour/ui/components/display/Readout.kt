@@ -114,12 +114,14 @@ internal fun dialFigure(size: Dp, underHub: Boolean): TextStyle =
  */
 @Composable
 internal fun BarReadout(readout: ReadoutScope, horizontal: Boolean, atValue: Boolean) {
+    // Tabular figures: a bar's number is one that changes, and proportional digits
+    // push each other about as it does.
     when {
         atValue -> Row(
             horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xxs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            readout.value?.let { ReadoutFigure(Theme.typography.labelMedium, it) }
+            readout.value?.let { ReadoutFigure(Theme.typography.labelMedium.tabular(), it) }
             readout.label?.let { ReadoutCaption(Theme.typography.labelSmall, it) }
         }
 
@@ -136,11 +138,11 @@ internal fun BarReadout(readout: ReadoutScope, horizontal: Boolean, atValue: Boo
                     ProvideTextStyle(Theme.typography.labelMedium) { ContentSlot(maxLines = 1, content = label) }
                 }
             }
-            readout.value?.let { ReadoutFigure(Theme.typography.labelMedium, it) }
+            readout.value?.let { ReadoutFigure(Theme.typography.labelMedium.tabular(), it) }
         }
 
         else -> Column {
-            readout.value?.let { ReadoutFigure(Theme.typography.titleLarge, it) }
+            readout.value?.let { ReadoutFigure(Theme.typography.titleLarge.tabular(), it) }
             readout.label?.let { ReadoutCaption(Theme.typography.labelSmall, it) }
         }
     }

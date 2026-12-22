@@ -122,7 +122,7 @@ For a number that is quicker to type than to count to, use a text field.
 			{#if animateValue}<AnimatedCounter value={shown} {format} />{:else}{format(shown)}{/if}
 		</span>
 		{#each widestCandidates(range, step) as candidate (candidate)}
-			<span class="room" data-text={format(candidate)} aria-hidden="true"></span>
+			<span class={['room', animateValue && 'rolls']} data-text={format(candidate)} aria-hidden="true"></span>
 		{/each}
 	</span>
 	{@render stepButton(incrementIcon, incrementLabel, step, shown + step <= range[1])}
@@ -154,6 +154,10 @@ For a number that is quicker to type than to count to, use a text field.
 	.room {
 		visibility: hidden;
 		height: 0;
+	}
+	/* As the digits that roll are, each as wide as the widest. */
+	.room.rolls {
+		font-variant-numeric: tabular-nums;
 	}
 	.room::after {
 		content: attr(data-text);

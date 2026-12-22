@@ -299,6 +299,8 @@ internal fun MeterLayout(
     val tickSign = if (tickPlacement == GaugeTickPlacement.Inside) contentSide else -contentSide
     val atValue = contentPlacement == MeterContentPlacement.AtValue
 
+    // The widest a vertical meter's content has been. Not a state: only layout reads it.
+    val widest = remember(horizontal, atValue, density, Theme.typography) { IntArray(1) }
     Layout(
         modifier = modifier.semantics(mergeDescendants = true) {
             if (contentDescription != null) this.contentDescription = contentDescription
@@ -454,7 +456,11 @@ internal fun MeterLayout(
         )
         val hasSlot = if (horizontal) slot.height > 0 else slot.width > 0
         val gap = if (hasSlot) gapPx.roundToInt() else 0
-        val width = if (horizontal) length else cross + gap + slot.width
+        // An upright meter is as wide as its scale and what is written beside it, so
+        // it is as wide as the widest that has been: following every number moved
+        // the meter about in whatever centres it.
+        if (!horizontal) widest[0] = max(widest[0], slot.width)
+        val width = if (horizontal) length else cross + gap + widest[0]
         val height = if (horizontal) slot.height + gap + cross else length
         layout(
             width.coerceIn(constraints.minWidth, constraints.maxWidth),

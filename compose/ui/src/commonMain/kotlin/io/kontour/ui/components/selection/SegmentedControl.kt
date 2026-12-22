@@ -65,6 +65,7 @@ import io.kontour.ui.foundation.SelectionIndicatorState
 import io.kontour.ui.foundation.selectionIndicatorItem
 import io.kontour.ui.foundation.Text
 import io.kontour.ui.input.focusRing
+import io.kontour.ui.input.heldCursor
 import io.kontour.ui.input.pointerCursor
 import io.kontour.ui.interaction.rememberRubberBand
 import io.kontour.ui.interaction.DragClaim
@@ -813,6 +814,7 @@ fun SegmentedControl(
         // left entirely alone.
         val track: Modifier = if (stacked) {
             Modifier
+                .heldCursor(dragging)
                 .fillMaxWidth()
                 .onSizeChanged { trackLength = it.height.toFloat() }
                 .verticalDragOwning(
@@ -834,6 +836,7 @@ fun SegmentedControl(
                 )
         } else {
             Modifier
+                .heldCursor(dragging)
                 .fillMaxWidth()
                 .fillMaxHeight()
                 .onSizeChanged { trackLength = it.width.toFloat() }

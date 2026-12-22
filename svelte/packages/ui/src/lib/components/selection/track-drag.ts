@@ -1,4 +1,5 @@
 import type { Attachment } from 'svelte/attachments';
+import { focusFromPress } from '../../interaction/press-focus.ts';
 
 export interface TrackDrag {
 	/** The space at each end that the track doesn't use. */
@@ -42,7 +43,7 @@ export const trackDrag =
 			if (drag.start(event.pointerId, rtl ? 1 - along : along) === false) return;
 			fingers.set(event.pointerId, event.clientX);
 			element.setPointerCapture(event.pointerId);
-			drag.focus?.()?.focus({ preventScroll: true });
+			focusFromPress(drag.focus?.());
 		};
 		const move = (event: PointerEvent) => {
 			const last = fingers.get(event.pointerId);

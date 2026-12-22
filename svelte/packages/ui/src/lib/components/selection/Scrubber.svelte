@@ -43,6 +43,7 @@
 	import type { Attachment } from 'svelte/attachments';
 	import { DetentTicker, EndStopLatch } from '../../interaction/detents.ts';
 	import { clamp } from '../../interaction/clamp.ts';
+	import { focusFromPress } from '../../interaction/press-focus.ts';
 	import { animated } from '../../theme/animated.svelte.ts';
 	import { useTheme } from '../../theme/context.svelte.ts';
 	import { colourValue, styles } from '../../theme/css.ts';
@@ -326,7 +327,7 @@
 			velocity.add(event.clientX, event.timeStamp);
 			if (moving) hold();
 			element.setPointerCapture(event.pointerId);
-			input.element?.focus({ preventScroll: true });
+			focusFromPress(input.element);
 		};
 		const move = (event: PointerEvent) => {
 			if (event.pointerId !== finger?.id) return;
@@ -636,17 +637,22 @@ Goes through a recording: a timeline to drag, throw and slow down.
 		user-select: none;
 		-webkit-user-select: none;
 		-webkit-tap-highlight-color: transparent;
+		cursor: grab;
+	}
+	.scrubber[data-held] {
+		cursor: grabbing;
 	}
 	.fits {
 		touch-action: none;
 	}
 	.scrubber[data-disabled] {
+		cursor: default;
 		--_track-now: var(--_track-disabled);
 		--_tick-now: var(--_segment-disabled);
 		--_playhead-now: var(--_playhead-disabled);
 		--_edge: var(--_segment-disabled);
 	}
-	.scrubber:has(.input:focus-visible) {
+	.scrubber:has(.input:focus-visible:not([data-k-press-focus])) {
 		border-radius: var(--k-shape-small);
 		corner-shape: var(--k-corner-shape);
 		outline: var(--k-sizing-focus-ring-width) solid var(--k-colour-focus-ring);
@@ -777,14 +783,8 @@ Goes through a recording: a timeline to drag, throw and slow down.
 		height: 100%;
 		margin: 0;
 		opacity: 0;
-		cursor: grab;
+		cursor: inherit;
 		touch-action: inherit;
-	}
-	[data-held] .input {
-		cursor: grabbing;
-	}
-	.input:disabled {
-		cursor: default;
 	}
 
 	.unseen {
