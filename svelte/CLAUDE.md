@@ -75,6 +75,12 @@ node scripts/beside-compose.mjs switch 'chip*'
 - **CSS moves whatever only goes from one state to another.** For what a finger
   lets go of, or what is sent elsewhere on the way, there is `SpringValue` in
   `theme/spring-value.ts`, with `useMotion()` for the theme's springs.
+- **Words a component shows are redacted by it**, inside a `Redacted`: a string
+  through `SlotContent`, and a snippet's through `Words`. `Text` and `Icon` do it
+  themselves.
+- **A container with a padding that is the same all round** gives its content's
+  element `styles(concentricContainer(shape, padding))`, and then `concentric()`
+  inside it is the corner parallel to its own.
 
 ## Traps
 
@@ -91,7 +97,13 @@ node scripts/beside-compose.mjs switch 'chip*'
   and an attachment's additions go with it. An attachment sets a `data-` attribute,
   and an element that script moves has `style:` directives, one property each.
 - **An attachment does nothing on the server.** What has to be in the first HTML is
-  attributes to spread, as `selectionIndicatorItem` is.
+  attributes to spread, as `selectionIndicatorItem` is, or a style to add to your
+  own, as `shimmer()` and `fillPattern()` are.
+- **`currentColor` goes with `color: transparent`.** To hide words and still draw in
+  their colour, `-webkit-text-fill-color: transparent`.
+- **A test that counts frames fails on a busy machine.** Install `page.clock` before
+  the page opens and step it, as `tests/foundation.spec.ts` does. It moves what
+  script moves, and not CSS.
 - **Only the end of a press fires `click`, with the item still shrunk.** Measure
   what was pressed by its middle and its computed size, not `getBoundingClientRect`.
 - **SvelteKit 3 has no `$lib`.** The catalog imports from `#lib/…`, with the file's
