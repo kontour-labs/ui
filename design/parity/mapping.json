@@ -1,0 +1,74 @@
+{
+  "about": "How each Compose shape is written in Svelte, for docs/checks/check-parity.py. docs/building/parity.md explains it. The first rule that matches is the one used, so a particular one goes above a general one. `*` stands for any run of characters, and `[A-Z]` for one of those. `svelte: null` means Svelte needs nothing there. In `declarations`, `members: true` still asks where each of a builder's functions went. In `parameters`, `native` is satisfied by an attribute the element has anyway, `inverted` by a boolean that says the opposite, and `anyOf` by one of the names. `components` is for one declaration's own parameters and comes before `parameters`. A difference with no counterpart at all goes in exemptions.json.",
+  "declarations": [
+    { "compose": "ComponentDefaults", "svelte": null, "why": "The theme's `componentDefaults`, whose type is generated from the same design/tokens/component-defaults.json." },
+    { "compose": ["StatusColours", "CodeColours", "Typography", "Shapes", "Spacing", "Elevation", "ShadowSpec", "Motion", "SpringToken", "Sizing"], "svelte": null, "why": "KontourTheme takes each as a plain object, whose type is generated from design/tokens. design-tokens.py keeps the two the same." },
+    { "compose": ["kontourColourScheme", "kontourTypography", "kontourShapes", "kontourElevation", "kontourMotion", "kontourSizing"], "svelte": null, "why": "The stylesheet holds every scheme and CSS picks one, so there is nothing to build." },
+    { "compose": "lightColourScheme", "svelte": "lightColours", "why": "A plain object, to spread over: `{ ...lightColours, primary: 'navy' }`." },
+    { "compose": "darkColourScheme", "svelte": "darkColours", "why": "The same." },
+    { "compose": "highContrastLightColourScheme", "svelte": "highContrastLightColours", "why": "The same." },
+    { "compose": "highContrastDarkColourScheme", "svelte": "highContrastDarkColours", "why": "The same." },
+    { "compose": "*Defaults", "svelte": null, "why": "A component's own defaults are in its stylesheet and its props. Overriding some of them is a partial `colours` or `metrics`." },
+    { "compose": "Local[A-Z]*", "svelte": null, "why": "What a composition local carries is inherited in CSS, or read with `useTheme()`." },
+    { "compose": ["ProvideTokens", "ProvideContentColour", "ProvideTextStyle"], "svelte": null, "why": "CSS inherits these, and a nested KontourTheme changes only what it is given." },
+    { "compose": ["platformPrefers*", "deviceInDarkTheme", "highContrast", "platformLocale"], "svelte": null, "why": "Media queries and the document's `lang` say this. `useTheme()` has it for script." },
+    { "compose": ["contrastEdge", "selectionEdge"], "svelte": null, "why": "The high contrast rules in a component's stylesheet." },
+    { "compose": ["outfitFontFamily", "jetBrainsMonoFontFamily", "rememberFontsPreloaded"], "svelte": null, "why": "`fonts.css` declares the faces, and the browser loads them." },
+    { "compose": ["CornerBasedShape.*", "SquircleShape", "CapsuleCornerSize", "LerpCornerSize"], "svelte": null, "why": "A shape is a CSS radius and `corner-shape`, which CSS can already combine and animate." },
+    { "compose": ["TextStyle.mono", "Color.invisible"], "svelte": null, "why": "The `mono` text style, and `transparent`." },
+    { "compose": "WindowInsets.Companion.*", "svelte": null, "why": "`env(safe-area-inset-*)` and logical properties." },
+    { "compose": ["rememberFocusRingVisible", "rememberInputModalityState", "InputModality", "InputModalityState", "Modifier.trackInputModality", "Modifier.focusRing"], "svelte": null, "why": "`:focus-visible` already knows whether a key or a pointer moved the focus." },
+    { "compose": ["Modifier.pointerCursor", "Cursor"], "svelte": null, "why": "CSS's `cursor`." },
+    { "compose": ["Modifier.minimumTouchTarget", "Modifier.elevation", "KontourIndication", "kontourIndication"], "svelte": null, "why": "Rules in the stylesheet, which each control already has." },
+    { "compose": "Theme", "svelte": "Theme", "why": "An object Compose reads anywhere. In Svelte `useTheme()` returns one." },
+    { "compose": "GroupPosition.of", "svelte": "groupPosition", "why": "A union of strings can't carry a function." },
+    { "compose": "GroupPosition.shape", "svelte": null, "why": "The corners of each position are in the stylesheet." },
+    { "compose": ["ButtonColours.*"], "svelte": null, "why": "`:disabled` in the stylesheet chooses between the two." },
+    { "compose": "Strings.from", "svelte": null, "why": "An app gives `strings` an object made with whatever looks its words up." },
+    { "compose": "StringLookup", "svelte": null, "why": "Only `Strings.from` takes one." },
+    { "compose": "SystemIcons.copy", "svelte": null, "why": "Object spread, and `icons` takes a part of them anyway." },
+    { "compose": "*Scope.*.unaryPlus", "svelte": null, "why": "`+\"words\"` in a slot is only the words in a snippet." },
+    { "compose": "ContentScope.icon", "svelte": "Icon", "why": "In a snippet an icon is an `<Icon>`." },
+    { "compose": "ListItemScope.*", "svelte": "ListItem.*", "why": "Each part of a row is a prop that takes a string or a snippet." },
+    { "compose": "*Scope", "svelte": null, "members": true, "why": "A builder's functions become props or child components, and each says which." },
+    { "compose": "remember*", "svelte": "*", "why": "A state holder is a class with runes, made with `new`." },
+    { "compose": "Modifier.*", "svelte": "*", "why": "A modifier with behaviour is an attachment of the same name." }
+  ],
+  "parameters": [
+    { "compose": "modifier", "svelte": ["class", "style"], "native": true, "why": "How HTML is styled from outside." },
+    { "compose": "enabled", "svelte": "disabled", "inverted": true, "why": "HTML says it the other way round." },
+    { "compose": "readOnly", "svelte": "readonly", "native": true, "why": "HTML's spelling." },
+    { "compose": "interactionSource", "svelte": null, "why": "CSS has `:hover`, `:active` and `:focus-visible`, and the element's events cover the rest." },
+    { "compose": "contentDescription", "svelte": "aria-label", "native": true, "why": "The accessible name, by the platform's own attribute." },
+    { "compose": "role", "svelte": "role", "native": true, "why": "ARIA's attribute, which every element has." },
+    { "compose": "onClick", "svelte": "onclick", "native": true, "why": "A DOM event, in lower case." },
+    { "compose": "onLongClick", "svelte": "onlongpress", "why": "Named as a DOM event would be, since the DOM has none." },
+    { "compose": "content", "type": "@Composable|Scope\\.\\(", "svelte": "children", "why": "Svelte's name for what goes between the tags." },
+    { "compose": ["imageVector", "painter"], "svelte": "icon", "why": "One prop takes any icon, whether a component or paths." },
+    { "compose": "style", "type": "^TextStyle", "svelte": "textStyle", "why": "`style` is HTML's inline CSS." },
+    { "compose": "state", "type": "^TextFieldState", "svelte": ["value", "onValueChange"], "why": "The text is a string to bind, with a callback for those who don't." },
+    { "compose": "keyboardType", "svelte": ["inputmode", "type"], "native": true, "why": "The two attributes that choose a phone's keyboard." },
+    { "compose": "imeAction", "svelte": "enterkeyhint", "native": true, "why": "What the keyboard's last key says." },
+    { "compose": "onKeyboardAction", "svelte": "onkeydown", "native": true, "why": "The keyboard's last key is Enter, and in a form it submits." },
+    { "compose": "windowInsets", "svelte": null, "why": "`env(safe-area-inset-*)` in the stylesheet." }
+  ],
+  "components": {
+    "Text": [
+      { "compose": "text", "svelte": "children", "why": "Words go between the tags." },
+      { "compose": ["fontSize", "fontStyle", "fontWeight", "fontFamily", "letterSpacing", "textDecoration", "textAlign", "lineHeight", "softWrap"], "svelte": "style", "native": true, "why": "Each is a CSS property of the same meaning." },
+      { "compose": "inlineContent", "svelte": "children", "why": "A snippet can already have anything among its words." }
+    ],
+    "Surface": [
+      { "compose": ["contentAlignment", "propagateMinConstraints"], "svelte": "style", "native": true, "why": "Layout inside a box is CSS's." }
+    ],
+    "Theme": [
+      { "compose": ["colours", "typography", "shapes", "spacing", "elevation", "motion", "sizing", "componentDefaults"], "svelte": null, "why": "Each token is a CSS variable, `--k-colour-surface`, and script seldom needs one." }
+    ],
+    "TextField": [
+      { "compose": "inputTransformation", "svelte": null, "why": "`bind:value={get, set}` changes what was typed on its way in." }
+    ],
+    "ListItem": [
+      { "compose": "content", "svelte": null, "why": "The builder itself. What it builds is the row's props, `label` and the rest." }
+    ]
+  }
+}
