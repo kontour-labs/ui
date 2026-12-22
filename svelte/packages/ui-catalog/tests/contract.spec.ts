@@ -30,8 +30,8 @@ for (const specimen of specimens) {
 		test('has no accessibility faults, in light, dark or high contrast', async ({ page }) => {
 			for (const look of ['theme=light', 'theme=dark', 'theme=light&contrast=high', 'theme=dark&contrast=high']) {
 				await open(page, `${at}?${look}`);
-				// Words on their way in are as faint as they are for a moment, and nobody reads them then.
-				await page.waitForFunction(() => !document.getAnimations().some((it) => it instanceof CSSTransition));
+				// Words on their way in are as faint as they are for a moment, and nobody reads them then. What goes round and round is never done.
+				await page.waitForFunction(() => !document.getAnimations().some((it) => it.playState === 'running' && it.effect?.getComputedTiming().iterations === 1));
 				await arrived(page);
 				// A page of one component has no headings and no landmarks to speak of.
 				const { violations } = await new AxeBuilder({ page })
@@ -52,13 +52,14 @@ for (const specimen of specimens) {
 			);
 			expect(overflow).toBeLessThanOrEqual(0);
 			// Nothing cut off inside it either: a control grows rather than hiding its words.
-			const cut = await page.locator('.subject').evaluate((subject) =>
+			const cut = () => page.locator('.subject').evaluate((subject) =>
 				[subject, ...subject.querySelectorAll('*')]
 					.filter((it) => getComputedStyle(it).overflowY !== 'visible' && it.clientHeight > 1)
 					.filter((it) => it.scrollHeight - it.clientHeight > 1)
 					.map((it) => it.outerHTML),
 			);
-			expect(cut).toEqual([]);
+			// Asked again: what is placed by script is put right on the next frame.
+			await expect.poll(cut).toEqual([]);
 		});
 
 		if (specimen.role) {

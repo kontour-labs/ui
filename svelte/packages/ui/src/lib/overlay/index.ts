@@ -15,3 +15,5 @@ export { OverlayQueue, useOverlayQueue, type OverlayRequest } from './overlay-qu
 export { toastClearance } from './toast-clearance.ts';
 export { default as Tooltip, type TooltipProps, type TooltipStyle } from './Tooltip.svelte';
 export { tooltip, type TooltipOptions } from './tooltip-attachment.svelte.ts';
+export { ToastHostState, type ToastCountdown, type ToastOptions, type ToastPosition } from './toast-host-state.svelte.ts';
+export { default as ToastHost, type ToastHostProps } from './ToastHost.svelte';

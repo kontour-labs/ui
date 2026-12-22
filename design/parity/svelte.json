@@ -2061,6 +2061,41 @@
         "hourPadded: boolean"
       ] },
       "TimePart": { "kind": "enum", "in": "locale", "entries": ["hour", "minute", "dayPeriod"] },
+      "ToastCountdown": { "kind": "enum", "in": "overlay", "entries": ["none", "wipe", "bar"] },
+      "ToastHost": { "kind": "component", "in": "overlay", "params": [
+        "state: ToastHostState",
+        "position?: ToastPosition = 'bottom'",
+        "alignment?: OverlayAlignment = 'centre'",
+        "maxVisible?: number = 4",
+        "showDismiss?: boolean = false",
+        "dismissIcon?: IconSource = theme.icons.close",
+        "dismissLabel?: string = theme.strings.dismiss",
+        "countdown?: ToastCountdown = 'none'"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "ToastHostState": { "kind": "class", "in": "overlay", "params": [] },
+      "ToastHostState.clear": { "kind": "function", "in": "overlay", "params": [] },
+      "ToastHostState.dismiss": { "kind": "function", "in": "overlay", "params": [
+        "id: number"
+      ] },
+      "ToastHostState.dismissCurrent": { "kind": "function", "in": "overlay", "params": [] },
+      "ToastHostState.show": { "kind": "function", "in": "overlay", "params": [
+        "message: string",
+        "tone?: Tone = 'neutral'",
+        "icon?: IconSource",
+        "actionLabel?: string",
+        "onAction?: () => void",
+        "duration?: number",
+        "dismissible?: boolean = true"
+      ] },
+      "ToastOptions": { "kind": "interface", "in": "overlay", "properties": [
+        "tone?: Tone",
+        "icon?: IconSource",
+        "actionLabel?: string",
+        "onAction?: () => void",
+        "duration?: number",
+        "dismissible?: boolean"
+      ] },
+      "ToastPosition": { "kind": "enum", "in": "overlay", "entries": ["top", "bottom"] },
       "ToggleableState": { "kind": "enum", "in": "components/selection", "entries": ["on", "off", "indeterminate"] },
       "Tone": { "kind": "enum", "in": "theme", "entries": ["neutral", "info", "accent", "success", "warning", "danger"] },
       "Toolbar": { "kind": "component", "in": "components/action", "params": [
