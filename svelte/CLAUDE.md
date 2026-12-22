@@ -32,6 +32,7 @@ Compose shape is written in Svelte.
 |---|---|
 | `packages/ui/` | `@kontour-labs/ui`. `src/lib/index.ts` is the whole of the public API, through the `index.ts` of each folder |
 | `packages/haptics/` | `@kontour-labs/haptics`: effects, patterns and rumbles over the Vibration API. Plain TypeScript, and no Svelte in it. `ui` depends on it |
+| `packages/ui-kit/` | `@kontour-labs/ui-kit`: what ties `ui` to SvelteKit, as `ui-nav3` does to Navigation 3. The way back, moving pages, overlays in the history, forms, the reader's theme in a cookie. The small app under the catalog's `/app` is where it is tried and tested |
 | `packages/ui-catalog/` | A SvelteKit app: a page and knobs for each component, and the browser tests |
 | `scripts/api-manifest.mjs` | Writes the public API to `design/parity/svelte.json` |
 
@@ -41,7 +42,7 @@ npm run dev           # the catalog
 npm run check         # types, in every package
 npm run test:unit     # the parts that need no browser
 npm run test:browser  # the contract and the behaviour, in three browsers
-npm run build -w @kontour-labs/ui   # the package, and publint. The same for `haptics`
+npm run build -w @kontour-labs/ui   # the package, and publint. The same for `haptics`, then `ui-kit`
 ```
 
 **The pictures are drawn in Playwright's Linux container**, because every system
@@ -156,6 +157,12 @@ node scripts/beside-compose.mjs switch 'chip*'
   there, and only there.
 - **A control with a `z-index` inside needs `isolation: isolate`.** Without it an
   invisible input is above the sheet that covers it, and takes its touches.
+- **SvelteKit 3 passes on only the environment variables in `src/env.ts`.** One that
+  isn't there is `undefined`, with no error.
+- **SvelteKit 3's `page.url` isn't a `URL`**, but a read-only copy of one. Take a
+  `PageUrl` where an address is only read, or an app has a type error.
+- **SvelteKit draws a frame before it follows a link**, so in the link's own `onclick`
+  there is no navigation yet to ask about.
 - **SvelteKit 3 has no `$lib`.** The catalog imports from `#lib/…`, with the file's
   extension, and its settings are in `vite.config.ts`.
 - **TypeScript 7 checks `.svelte` files only through `contentMappers`** in the
