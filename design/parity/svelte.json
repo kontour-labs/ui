@@ -82,7 +82,25 @@
         "BodyTextEnhanced = 7",
         "LargeTextEnhanced = 4.5"
       ] },
+      "DateOrder": { "kind": "enum", "in": "locale", "entries": ["dayMonthYear", "monthDayYear", "yearMonthDay"] },
+      "DateStyle": { "kind": "enum", "in": "locale", "entries": ["short", "medium", "long", "full"] },
+      "DateTimeConventions": { "kind": "class", "in": "locale", "params": [
+        "hourCycle?: HourCycle = 'h23'",
+        "dateOrder?: DateOrder = 'dayMonthYear'",
+        "firstDayOfWeek?: DayOfWeek = 'monday'"
+      ], "properties": [
+        "hourCycle: HourCycle",
+        "dateOrder: DateOrder",
+        "firstDayOfWeek: DayOfWeek",
+        "is24Hour: boolean"
+      ] },
+      "DateTimeConventions.columnOf": { "kind": "function", "in": "locale", "params": [
+        "day: DayOfWeek"
+      ] },
+      "DateTimeConventions.weekdays": { "kind": "function", "in": "locale", "params": [] },
+      "DayOfWeek": { "kind": "enum", "in": "locale", "entries": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] },
       "GroupPosition": { "kind": "enum", "in": "foundation", "entries": ["only", "first", "middle", "last"] },
+      "HourCycle": { "kind": "enum", "in": "locale", "entries": ["h11", "h12", "h23", "h24"] },
       "Icon": { "kind": "component", "in": "foundation", "params": [
         "icon: IconSource",
         "tint?: Colour",
@@ -109,7 +127,10 @@
         "contrast?: ContrastLevel",
         "reduceMotion?: boolean",
         "strings?: Partial<Strings>",
-        "icons?: Partial<SystemIcons>"
+        "icons?: Partial<SystemIcons>",
+        "locale?: string",
+        "formats?: LocaleFormats",
+        "scriptTypography?: ScriptTypography"
       ] },
       "Length": { "kind": "type", "in": "theme", "properties": [
         "Length: number | string"
@@ -131,6 +152,74 @@
         "contentColour?: Colour = 'content'",
         "minHeight?: Length"
       ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'onclick' | 'type' | 'value' | 'name'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "ListStyle": { "kind": "enum", "in": "locale", "entries": ["and", "or", "unit"] },
+      "LocalDate": { "kind": "interface", "in": "locale", "properties": [
+        "year: number",
+        "month: number",
+        "day: number"
+      ] },
+      "LocalTime": { "kind": "interface", "in": "locale", "properties": [
+        "hour: number",
+        "minute: number"
+      ] },
+      "LocaleFormats": { "kind": "interface", "in": "locale", "properties": [
+        "locale: string",
+        "conventions: DateTimeConventions",
+        "symbols: NumberSymbols",
+        "timeLayout: TimeLayout",
+        "integer: () => …",
+        "digits: () => …",
+        "decimal: () => …",
+        "percent: () => …",
+        "currency: () => …",
+        "parseDecimal: () => …",
+        "pluralCategory: () => …",
+        "quantity: () => …",
+        "monthName: () => …",
+        "weekdayName: () => …",
+        "dayPeriod: () => …",
+        "date: () => …",
+        "monthAndYear: () => …",
+        "time: () => …",
+        "dateTime: () => …",
+        "relativeTime: () => …",
+        "relativeNow: () => …",
+        "list: () => …",
+        "foldForSearch: () => …",
+        "firstGrapheme: () => …",
+        "uppercase: () => …",
+        "lowercase: () => …",
+        "withConventions: () => …"
+      ] },
+      "NameWidth": { "kind": "enum", "in": "locale", "entries": ["wide", "abbreviated", "narrow"] },
+      "NumberSymbols": { "kind": "interface", "in": "locale", "properties": [
+        "zeroDigit: string",
+        "decimalSeparator: string",
+        "groupingSeparator: string",
+        "minusSign: string",
+        "percentSign: string",
+        "groupingSize: number",
+        "secondaryGroupingSize: number",
+        "minimumGroupingDigits: number"
+      ] },
+      "PluralCategory": { "kind": "enum", "in": "theme", "entries": ["zero", "one", "two", "few", "many", "other"] },
+      "PseudoLocale": { "kind": "enum", "in": "locale", "entries": ["accented", "bidi", "tall"] },
+      "PseudoLocalised": { "kind": "component", "in": "locale", "params": [
+        "children: Snippet",
+        "mode: PseudoLocale"
+      ] },
+      "Quantity": { "kind": "interface", "in": "theme", "properties": [
+        "value: number",
+        "formatted: string",
+        "category: PluralCategory",
+        "select: () => …"
+      ] },
+      "RelativeUnit": { "kind": "enum", "in": "locale", "entries": ["second", "minute", "hour", "day", "week", "month", "year"] },
+      "ScriptTypography": { "kind": "interface", "in": "locale", "properties": [
+        "families?: Readonly<Record<string, string>>",
+        "monoFamilies?: Readonly<Record<string, string>>",
+        "adjustMetrics?: boolean"
+      ] },
       "Shadow": { "kind": "type", "in": "theme", "properties": [
         "Shadow: ElevationName | 'none' | (string & {})"
       ] },
@@ -404,7 +493,9 @@
         "contrast: ContrastLevel",
         "reduceMotion: boolean",
         "strings: Strings",
-        "icons: SystemIcons"
+        "icons: SystemIcons",
+        "locale: string",
+        "formats: LocaleFormats"
       ] },
       "ThemeColours": { "kind": "type", "in": "theme", "properties": [
         "ThemeColours: SomeColours | { light: SomeColours; dark: SomeColours }"
@@ -418,6 +509,15 @@
         "motion?: Partial<Motion>",
         "sizing?: Partial<Sizing>",
         "componentDefaults?: Partial<ComponentDefaults>"
+      ] },
+      "TimeLayout": { "kind": "interface", "in": "locale", "properties": [
+        "parts: readonly TimePart[]",
+        "separator: string",
+        "hourPadded: boolean"
+      ] },
+      "TimePart": { "kind": "enum", "in": "locale", "entries": ["hour", "minute", "dayPeriod"] },
+      "bidiIsolated": { "kind": "function", "in": "locale", "params": [
+        "text: string"
       ] },
       "brandIsSafeForText": { "kind": "function", "in": "a11y", "params": [
         "scheme: ColourScheme"
@@ -436,6 +536,9 @@
         "background: string"
       ] },
       "darkColours": { "kind": "value", "in": "theme/generated" },
+      "englishFormats": { "kind": "function", "in": "locale", "params": [
+        "conventions?: Conventions = {}"
+      ] },
       "groupPosition": { "kind": "function", "in": "foundation", "params": [
         "index: number",
         "count: number",
@@ -445,10 +548,25 @@
       "highContrastDarkColours": { "kind": "value", "in": "theme/generated" },
       "highContrastLightColours": { "kind": "value", "in": "theme/generated" },
       "lightColours": { "kind": "value", "in": "theme/generated" },
+      "localeFormats": { "kind": "function", "in": "locale", "params": [
+        "locale: string"
+      ] },
       "meetsContrast": { "kind": "function", "in": "a11y", "params": [
         "foreground: string",
         "background: string",
         "threshold?: number = ContrastThreshold.BodyText"
+      ] },
+      "pseudoLocalise": { "kind": "function", "in": "locale", "params": [
+        "text: string",
+        "mode: PseudoLocale"
+      ] },
+      "pseudoLocalisedFormats": { "kind": "function", "in": "locale", "params": [
+        "formats: LocaleFormats",
+        "mode: PseudoLocale"
+      ] },
+      "pseudoLocalisedStrings": { "kind": "function", "in": "locale", "params": [
+        "strings: Strings",
+        "mode: PseudoLocale"
       ] },
       "useTheme": { "kind": "function", "in": "theme", "params": [] }
     }

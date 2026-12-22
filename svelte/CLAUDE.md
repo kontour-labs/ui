@@ -82,6 +82,13 @@ node scripts/beside-compose.mjs switch 'chip*'
   during a press and the click was lost.
 - **Giving an input its `value` wipes what was typed before hydration.**
   `TextField` reads it first.
+- **`Intl` asked for a language it hasn't got answers in the machine's own**, so a
+  server and a browser differ. Go through `theme.formats`, never `Intl` or
+  `toLocaleString`, and read it where it is used, because the locale can change.
+- **The server can't see `<html lang>`.** A theme with no `locale` starts in
+  `en-AU` and changes to the page's once it is running.
+- **`text-box` is `var(--k-text-box, trim-both text)`**, or the marks of a tall
+  script are left with no room.
 - **SvelteKit 3 has no `$lib`.** The catalog imports from `#lib/…`, with the file's
   extension, and its settings are in `vite.config.ts`.
 - **TypeScript 7 checks `.svelte` files only through `contentMappers`** in the

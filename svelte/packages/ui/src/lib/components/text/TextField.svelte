@@ -300,7 +300,7 @@ A line of text to fill in.
 		margin-block-end: var(--_stack-gap);
 		color: var(--_label-now);
 		text-transform: var(--k-label-case);
-		text-box: trim-both text;
+		text-box: var(--k-text-box, trim-both text);
 		transition: color var(--k-motion-tween-fast);
 	}
 
@@ -398,7 +398,7 @@ A line of text to fill in.
 	.message:not(:empty) {
 		padding-block-start: var(--_stack-gap);
 		color: var(--_supporting);
-		text-box: trim-both text;
+		text-box: var(--k-text-box, trim-both text);
 	}
 	.field[data-error] .message {
 		color: var(--_error);
