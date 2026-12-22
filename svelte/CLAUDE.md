@@ -78,6 +78,11 @@ node scripts/beside-compose.mjs switch 'chip*'
   so call them from any handler. The haptics table in
   [`theming.md`](../docs/content/theming.md#what-the-library-buzzes-for) says which
   control says what, and that a button, a row and a menu item say nothing.
+- **A tone's colours** are `--k-tone-solid`, `-container`, `-ink` and the rest, on
+  any element with `data-k-tone`. They come with `theme/tone.ts`.
+- **CSS moves whatever only goes from one state to another.** For what a finger
+  lets go of, or what is sent elsewhere on the way, there is `SpringValue` in
+  `theme/spring-value.ts`, with `useMotion()` for the theme's springs.
 
 ## Traps
 
@@ -97,6 +102,13 @@ node scripts/beside-compose.mjs switch 'chip*'
 - **A haptic can only be tested with a motor of the test's own**: stub
   `navigator.vibrate`, as `tests/interaction.spec.ts` does, or give the theme a
   `RecordingHaptics`. Two within 80ms are one, so a test waits between them.
+- **Svelte writes an element's whole `class` or `style` when any of it changes**,
+  and an attachment's additions go with it. An attachment sets a `data-` attribute,
+  and an element that script moves has `style:` directives, one property each.
+- **An attachment does nothing on the server.** What has to be in the first HTML is
+  attributes to spread, as `selectionIndicatorItem` is.
+- **Only the end of a press fires `click`, with the item still shrunk.** Measure
+  what was pressed by its middle and its computed size, not `getBoundingClientRect`.
 - **SvelteKit 3 has no `$lib`.** The catalog imports from `#lib/…`, with the file's
   extension, and its settings are in `vite.config.ts`.
 - **TypeScript 7 checks `.svelte` files only through `contentMappers`** in the

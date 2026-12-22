@@ -25,6 +25,7 @@
     { "compose": "HapticPattern.Event", "svelte": "HapticPattern.events", "why": "Each is its primitive with an `at` beside it." },
     { "compose": ["HapticPatternScope.at", "HapticPatternScope.after"], "svelte": "HapticPatternStep", "why": "A step says `at` or `after` for itself." },
     { "compose": "HapticPatternDsl", "svelte": null, "why": "It keeps Kotlin's nested builders apart, and there are none." },
+    { "compose": "LocalDifferentiateWithoutColour", "svelte": "provideDifferentiateWithoutColour", "why": "An app's own answer is given to the components inside by a function, as any Svelte context is." },
     { "compose": "Local[A-Z]*", "svelte": null, "why": "What a composition local carries is inherited in CSS, or read with `useTheme()`." },
     { "compose": ["ProvideTokens", "ProvideContentColour", "ProvideTextStyle"], "svelte": null, "why": "CSS inherits these, and a nested KontourTheme changes only what it is given." },
     { "compose": ["platformPrefers*", "deviceInDarkTheme", "highContrast", "platformLocale"], "svelte": null, "why": "Media queries and the document's `lang` say this. `useTheme()` has it for script." },
@@ -42,13 +43,15 @@
     { "compose": ["ButtonColours.*"], "svelte": null, "why": "`:disabled` in the stylesheet chooses between the two." },
     { "compose": "Strings.from", "svelte": null, "why": "An app gives `strings` an object made with whatever looks its words up." },
     { "compose": "StringLookup", "svelte": null, "why": "Only `Strings.from` takes one." },
+    { "compose": "SystemIcons.tone", "svelte": "toneIcon", "why": "The icons are a plain object, which can't carry a function, so one takes them." },
+    { "compose": "IndicatorSizing.*", "svelte": null, "why": "A union: `'fill'`, or one of three plain objects that differ by their keys." },
     { "compose": "SystemIcons.copy", "svelte": null, "why": "Object spread, and `icons` takes a part of them anyway." },
     { "compose": "*Scope.*.unaryPlus", "svelte": null, "why": "`+\"words\"` in a slot is only the words in a snippet." },
     { "compose": "ContentScope.icon", "svelte": "Icon", "why": "In a snippet an icon is an `<Icon>`." },
     { "compose": "ListItemScope.*", "svelte": "ListItem.*", "why": "Each part of a row is a prop that takes a string or a snippet." },
     { "compose": "*Scope", "svelte": null, "members": true, "why": "A builder's functions become props or child components, and each says which." },
     { "compose": "remember*", "svelte": "*", "why": "A state holder is a class with runes, made with `new`." },
-    { "compose": "Modifier.*", "svelte": "*", "why": "A modifier with behaviour is an attachment of the same name." }
+    { "compose": "Modifier.*", "svelte": "*", "why": "A modifier with behaviour is an attachment of the same name, or attributes to spread where the server has to write them." }
   ],
   "parameters": [
     { "compose": "modifier", "svelte": ["class", "style"], "native": true, "why": "How HTML is styled from outside." },
@@ -59,6 +62,7 @@
     { "compose": "role", "svelte": "role", "native": true, "why": "ARIA's attribute, which every element has." },
     { "compose": "onClick", "svelte": "onclick", "native": true, "why": "A DOM event, in lower case." },
     { "compose": "onLongClick", "svelte": "onlongpress", "why": "Named as a DOM event would be, since the DOM has none." },
+    { "compose": "onLongClickLabel", "svelte": "longPressLabel", "why": "What it names is a press here, and not a click." },
     { "compose": "content", "type": "@Composable|Scope\\.\\(", "svelte": "children", "why": "Svelte's name for what goes between the tags." },
     { "compose": ["imageVector", "painter"], "svelte": "icon", "why": "One prop takes any icon, whether a component or paths." },
     { "compose": "style", "type": "^TextStyle", "svelte": "textStyle", "why": "`style` is HTML's inline CSS." },
@@ -73,6 +77,11 @@
       { "compose": "text", "svelte": "children", "why": "Words go between the tags." },
       { "compose": ["fontSize", "fontStyle", "fontWeight", "fontFamily", "letterSpacing", "textDecoration", "textAlign", "lineHeight", "softWrap"], "svelte": "style", "native": true, "why": "Each is a CSS property of the same meaning." },
       { "compose": "inlineContent", "svelte": "children", "why": "A snippet can already have anything among its words." }
+    ],
+    "Modifier.pressable": [
+      { "compose": ["onClick", "onDoubleClick", "enabled", "role", "selected"], "svelte": null, "why": "The element's own `onclick`, `ondblclick`, `disabled`, `role` and `aria-pressed`. It goes on a `<button>` or an `<a>`, which has them already." },
+      { "compose": "onClickLabel", "svelte": null, "why": "No screen reader on the web says what a press will do. The name says it." },
+      { "compose": "shape", "svelte": null, "why": "The wash and the ring follow the element's own `border-radius`." }
     ],
     "Surface": [
       { "compose": ["contentAlignment", "propagateMinConstraints"], "svelte": "style", "native": true, "why": "Layout inside a box is CSS's." }

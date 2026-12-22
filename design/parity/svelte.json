@@ -118,6 +118,13 @@
       "HoldFeedback.update": { "kind": "function", "in": "interaction", "params": [
         "fraction: number"
       ] },
+      "HorizontalDivider": { "kind": "component", "in": "foundation", "params": [
+        "label?: string",
+        "thickness?: Length",
+        "colour?: Colour = 'outline'",
+        "startIndent?: Length = 0",
+        "endIndent?: Length = 0"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
       "Icon": { "kind": "component", "in": "foundation", "params": [
         "icon: IconSource",
         "tint?: Colour",
@@ -129,6 +136,10 @@
       ] },
       "IconSource": { "kind": "type", "in": "icons", "properties": [
         "IconSource: Component<any, any, any> | IconData"
+      ] },
+      "IndicatorEdge": { "kind": "enum", "in": "foundation", "entries": ["top", "bottom", "start", "end"] },
+      "IndicatorSizing": { "kind": "type", "in": "foundation", "properties": [
+        "IndicatorSizing: | 'fill' | { inset: number | { horizontal: number; vertical: number } } | { width: number; height: number; verticalBias?: number } | { edge: IndicatorEdge; thickness: number; inset?: number }"
       ] },
       "KontourTheme": { "kind": "component", "in": "theme", "params": [
         "colours?: ThemeColours",
@@ -169,6 +180,32 @@
         "contentColour?: Colour = 'content'",
         "minHeight?: Length"
       ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'onclick' | 'type' | 'value' | 'name'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "RubberBand": { "kind": "class", "in": "interaction", "params": [], "properties": [
+        "offset: number",
+        "stretched: boolean"
+      ] },
+      "RubberBand.bounce": { "kind": "function", "in": "interaction", "params": [
+        "velocity: number",
+        "limit: number",
+        "spec: Spring | Tween"
+      ] },
+      "RubberBand.payBack": { "kind": "function", "in": "interaction", "params": [
+        "by: number"
+      ] },
+      "RubberBand.pull": { "kind": "function", "in": "interaction", "params": [
+        "by: number",
+        "limit: number"
+      ] },
+      "RubberBand.release": { "kind": "function", "in": "interaction", "params": [
+        "spec: Spring | Tween"
+      ] },
+      "SelectionIndicatorBox": { "kind": "component", "in": "foundation", "params": [
+        "state?: SelectionIndicatorState",
+        "sizing: IndicatorSizing",
+        "indicator: Snippet",
+        "children: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "SelectionIndicatorState": { "kind": "class", "in": "foundation", "params": [] },
       "Shadow": { "kind": "type", "in": "theme", "properties": [
         "Shadow: ElevationName | 'none' | (string & {})"
       ] },
@@ -461,6 +498,13 @@
         "sizing?: Partial<Sizing>",
         "componentDefaults?: Partial<ComponentDefaults>"
       ] },
+      "Tone": { "kind": "enum", "in": "theme", "entries": ["neutral", "info", "accent", "success", "warning", "danger"] },
+      "VerticalDivider": { "kind": "component", "in": "foundation", "params": [
+        "thickness?: Length",
+        "colour?: Colour = 'outline'",
+        "topIndent?: Length = 0",
+        "bottomIndent?: Length = 0"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
       "brandIsSafeForText": { "kind": "function", "in": "a11y", "params": [
         "scheme: ColourScheme"
       ] },
@@ -479,6 +523,7 @@
       ] },
       "darkColours": { "kind": "value", "in": "theme/generated" },
       "defaultEffects": { "kind": "value", "in": "interaction" },
+      "differentiateWithoutColour": { "kind": "function", "in": "a11y", "params": [] },
       "feedbackFeels": { "kind": "value", "in": "interaction" },
       "groupPosition": { "kind": "function", "in": "foundation", "params": [
         "index: number",
@@ -493,6 +538,24 @@
         "foreground: string",
         "background: string",
         "threshold?: number = ContrastThreshold.BodyText"
+      ] },
+      "pressable": { "kind": "function", "in": "interaction", "params": [
+        "onlongpress?: () => void",
+        "longPressLabel?: string",
+        "pressScale?: number = 0.97",
+        "showsPress?: boolean = true",
+        "minimumTouchTarget?: boolean = true"
+      ] },
+      "provideDifferentiateWithoutColour": { "kind": "function", "in": "a11y", "params": [
+        "asked: () => boolean"
+      ] },
+      "selectionIndicatorItem": { "kind": "function", "in": "foundation", "params": [
+        "key: string | number",
+        "selected: boolean"
+      ] },
+      "toneIcon": { "kind": "function", "in": "theme", "params": [
+        "icons: SystemIcons",
+        "tone: Tone"
       ] },
       "useFeedback": { "kind": "function", "in": "interaction", "params": [] },
       "useTheme": { "kind": "function", "in": "theme", "params": [] }

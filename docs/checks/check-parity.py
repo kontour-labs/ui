@@ -139,6 +139,8 @@ def compose_value(text: str, compose: dict[str, Declaration]):
         return text == "true"
     if text == "null" or text.endswith((".Unspecified", ".MAX_VALUE", ".Infinity")):
         return None
+    if text == "Dp.Hairline":
+        return 0.0
     if text in ("Color.White", "Color.Black"):
         return "#ffffff" if text == "Color.White" else "#000000"
     if colour := re.fullmatch(r"Color\(0xFF([\dA-Fa-f]{6})\)", text):
@@ -505,7 +507,8 @@ class Comparison:
             if theirs.kind == "component" and name not in self.demos and not self.take("svelte", name, "demo"):
                 self.problems.append(f"{name} has no demo. Add one to {REGISTRY}.")
         for demo in sorted(self.demos):
-            if demo not in self.svelte:
+            # `PressableDemo` shows `pressable`: a function has a page too, where there is something to see.
+            if demo not in self.svelte and lower_first(demo) not in self.svelte:
                 self.problems.append(f"{REGISTRY} has a demo of `{demo}`, which the Svelte library doesn't export.")
 
     def stale(self) -> None:

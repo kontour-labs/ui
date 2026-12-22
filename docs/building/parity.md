@@ -62,6 +62,7 @@ marked *proposed* are settled when the first components are reviewed.
 | `ButtonVariant.Primary` | `variant="primary"` | *Proposed* |
 | `modifier` | `class` and `style` | On the outermost element in both. Other attributes go on the control inside, `<input>` for a `TextField` |
 | `Modifier.pressable()` | `{@attach pressable()}` | |
+| `Modifier.selectionIndicatorItem(…)` | `{...selectionIndicatorItem(…)}` | Where the server has to write it, attributes to spread |
 | `enabled = false` | `disabled` | *Proposed*. HTML's word |
 | `contentDescription` | `aria-label` | *Proposed* |
 | `ButtonVariant.DestructiveGhost`, `ButtonSize.XSmall` | `destructiveGhost`, `xSmall` | *Proposed*. The entry's name with a small first letter |
