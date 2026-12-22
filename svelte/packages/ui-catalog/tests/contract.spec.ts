@@ -30,8 +30,8 @@ for (const specimen of specimens) {
 		test('has no accessibility faults, in light, dark or high contrast', async ({ page }) => {
 			for (const look of ['theme=light', 'theme=dark', 'theme=light&contrast=high', 'theme=dark&contrast=high']) {
 				await open(page, `${at}?${look}`);
-				// Words on their way in are as faint as they are for a moment, and nobody reads them then.
-				await page.waitForFunction(() => !document.getAnimations().some((it) => it.playState === 'running' && it.effect?.getComputedTiming().endTime !== Infinity));
+				// Words on their way in are as faint as they are for a moment, and nobody reads them then. What goes round and round is never done.
+				await page.waitForFunction(() => !document.getAnimations().some((it) => it.playState === 'running' && it.effect?.getComputedTiming().iterations === 1));
 				// A page of one component has no headings and no landmarks to speak of.
 				const { violations } = await new AxeBuilder({ page })
 					.disableRules(['page-has-heading-one', 'region', 'document-title'])
