@@ -10,4 +10,5 @@ export * from './interaction/index.ts';
 export * from './components/action/index.ts';
 export * from './components/display/index.ts';
 export * from './components/list/index.ts';
+export * from './components/selection/index.ts';
 export * from './components/text/index.ts';

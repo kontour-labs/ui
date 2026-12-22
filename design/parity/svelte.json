@@ -301,6 +301,32 @@
       "Shape": { "kind": "type", "in": "theme", "properties": [
         "Shape: ShapeName | number | (string & {})"
       ] },
+      "Slider": { "kind": "component", "in": "components/selection", "params": [
+        "value?: number = 0",
+        "onValueChange?: (value: number) => void",
+        "disabled?: boolean = false",
+        "valueRange?: ValueRange = [0, 1]",
+        "steps?: number = 0",
+        "minorTicks?: number = 0",
+        "showTicks?: boolean = steps > 0",
+        "stateDescription?: (value: number) => string",
+        "valueLabel?: (value: number) => string",
+        "onValueChangeFinished?: () => void",
+        "colours?: Partial<SliderColours>"
+      ], "extends": ["Omit<HTMLInputAttributes, 'children' | 'value' | 'type' | 'min' | 'max' | 'step' | 'size' | 'disabled'>"] },
+      "SliderColours": { "kind": "interface", "in": "components/selection", "properties": [
+        "indicator: Colour",
+        "track: Colour",
+        "thumb: Colour",
+        "thumbRing: Colour",
+        "tick: Colour",
+        "tickOnIndicator: Colour",
+        "indicatorDisabled: Colour",
+        "trackDisabled: Colour",
+        "thumbDisabled: Colour",
+        "valueLabel: Colour",
+        "valueLabelContent: Colour"
+      ] },
       "Slot": { "kind": "type", "in": "foundation", "properties": [
         "Slot: string | Snippet"
       ] },
@@ -596,6 +622,9 @@
       ] },
       "TimePart": { "kind": "enum", "in": "locale", "entries": ["hour", "minute", "dayPeriod"] },
       "Tone": { "kind": "enum", "in": "theme", "entries": ["neutral", "info", "accent", "success", "warning", "danger"] },
+      "ValueRange": { "kind": "type", "in": "components/selection", "properties": [
+        "ValueRange: readonly [start: number, end: number]"
+      ] },
       "VerticalDivider": { "kind": "component", "in": "foundation", "params": [
         "thickness?: Length",
         "colour?: Colour = 'outline'",

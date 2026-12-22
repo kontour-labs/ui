@@ -130,8 +130,6 @@
         "Skeleton",
         "SkeletonListItem",
         "SkeletonText",
-        "Slider",
-        "SliderColours",
         "SplitButton",
         "squareShapes",
         "Stat",
@@ -545,10 +543,11 @@
         "Shape",
         "Slot",
         "IconData",
-        "IconSource"
+        "IconSource",
+        "ValueRange"
       ],
       "kind": "idiom",
-      "reason": "Types that props are written in. Compose uses its framework's: `Color`, `Dp`, `Shape`, `ImageVector`, a composable lambda."
+      "reason": "Types that props are written in. Compose uses its framework's: `Color`, `Dp`, `Shape`, `ImageVector`, a composable lambda, `ClosedFloatingPointRange`."
     },
     {
       "side": "svelte",

@@ -1,0 +1,168 @@
+/*
+ * What a slider and a range slider are drawn with. The control is a native range
+ * input, clear and over everything, so that a press, a key and a screen reader
+ * all find it; this is what is under it.
+ */
+:where(.k-slider) {
+	--_indicator: var(--k-colour-primary);
+	/* The unfilled part has to be seen on its own when more contrast is asked for. */
+	--_track: color-mix(in srgb, var(--k-colour-inactive) calc(var(--k-high-contrast) * 100%), var(--k-colour-outline));
+	--_thumb: var(--_indicator);
+	--_thumb-ring: var(--k-colour-surface);
+	--_tick: color-mix(in srgb, var(--k-colour-background) calc(var(--k-high-contrast) * 100%), var(--k-colour-content-subtle));
+	--_tick-on-indicator: var(--k-colour-on-primary);
+	--_indicator-disabled: var(--k-colour-content-disabled);
+	--_track-disabled: var(--k-colour-surface-sunken);
+	--_thumb-disabled: var(--k-colour-surface);
+	--_value-label: var(--k-colour-surface-inverse);
+	--_value-label-content: var(--k-colour-on-surface-inverse);
+	--_inset: 18px;
+	--_track-height: 4px;
+	--_tick-height: 10px;
+	--_label-gap: 6px;
+
+	--_indicator-now: var(--_indicator);
+	--_track-now: var(--_track);
+	--_thumb-now: var(--_thumb);
+	--_ring-now: var(--_thumb-ring);
+
+	position: relative;
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+	height: 44px;
+	flex-shrink: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	/* The whole of it is the slider's, whichever way the finger goes. */
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+:where(.k-slider[data-disabled]) {
+	--_indicator-now: var(--_indicator-disabled);
+	--_track-now: var(--_track-disabled);
+	--_thumb-now: var(--_thumb-disabled);
+	--_ring-now: var(--_indicator-disabled);
+}
+
+/* The ring goes round the control, as Compose's does: the thumb is under a finger or moving. */
+:where(.k-slider:has(.k-slider-input:focus-visible)) {
+	border-radius: var(--k-shape-small);
+	corner-shape: var(--k-corner-shape);
+	outline: var(--k-sizing-focus-ring-width) solid var(--k-colour-focus-ring);
+	outline-offset: var(--k-sizing-focus-ring-offset);
+}
+
+:where(.k-slider-input) {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: grab;
+	touch-action: none;
+}
+:where(.k-slider[data-held] .k-slider-input) {
+	cursor: grabbing;
+}
+:where(.k-slider-input:disabled) {
+	cursor: default;
+}
+
+/* The track's length, which everything along it is placed by. */
+:where(.k-slider-rail) {
+	position: absolute;
+	inset-block: 0;
+	inset-inline: var(--_inset);
+	pointer-events: none;
+}
+
+:where(.k-slider-track, .k-slider-indicator) {
+	position: absolute;
+	inset-block-start: calc(50% - var(--_track-height) / 2);
+	height: var(--_track-height);
+	border-radius: var(--k-shape-capsule);
+	corner-shape: var(--k-corner-shape-capsule);
+}
+:where(.k-slider-track) {
+	inset-inline: 0;
+	background-color: var(--_track-now);
+}
+:where(.k-slider-indicator) {
+	background-color: var(--_indicator-now);
+}
+
+:where(.k-slider-tick) {
+	--_size: var(--k-slider-tick-size);
+	position: absolute;
+	inset-block-start: calc(50% - var(--_size) / 2);
+	margin-inline-start: calc(var(--k-slider-tick-size) / -2);
+	width: var(--k-slider-tick-size);
+	height: var(--_size);
+	border-radius: var(--k-shape-pill);
+	background-color: var(--_tick);
+}
+:where(.k-slider-tick.major) {
+	--_size: var(--_tick-height);
+}
+:where(.k-slider-tick.covered) {
+	background-color: var(--_tick-on-indicator);
+}
+
+:where(.k-slider-thumb) {
+	position: absolute;
+	inset-block-start: 50%;
+	translate: 0 -50%;
+	border-radius: var(--k-shape-pill);
+	corner-shape: var(--k-corner-shape-capsule);
+	background-color: var(--_ring-now);
+}
+:where(.k-slider-thumb)::before {
+	content: '';
+	position: absolute;
+	inset: var(--k-sizing-border-width-strong);
+	border-radius: inherit;
+	corner-shape: inherit;
+	background-color: var(--_thumb-now);
+}
+:where(.k-slider-thumb.egg) {
+	corner-shape: round;
+}
+
+:where(.k-slider-label) {
+	position: absolute;
+	box-sizing: border-box;
+	/* Never narrower than it is tall, so that one digit is a circle. */
+	display: grid;
+	place-items: center;
+	min-width: calc(1lh + var(--k-spacing-xxs) * 2);
+	padding: var(--k-spacing-xxs) var(--k-spacing-xs);
+	border-radius: var(--k-shape-pill);
+	corner-shape: var(--k-corner-shape-capsule);
+	background-color: var(--_value-label);
+	color: var(--_value-label-content);
+	white-space: nowrap;
+	pointer-events: none;
+}
+:where(.k-slider-label .words) {
+	text-box: var(--k-text-box, trim-both text);
+}
+
+/*
+ * With no script nothing would move what is drawn, so the browser's own slider
+ * is shown in its place, in our colour.
+ */
+@media (scripting: none) {
+	:where(.k-slider-input) {
+		opacity: 1;
+		accent-color: var(--_indicator-now);
+	}
+	:where(.k-slider-rail) {
+		display: none;
+	}
+}
