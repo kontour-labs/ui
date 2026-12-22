@@ -156,6 +156,7 @@ test.describe('Slider', () => {
 		const played = await withMotor(page);
 		await open(page, demo);
 		await page.getByLabel('Stepped').check();
+		await played(); // The knob's own switch is felt as well.
 		const it = slider(page);
 		const [x, y] = await along(it, 0.95);
 		const end = (await along(it, 1))[0];

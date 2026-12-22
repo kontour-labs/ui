@@ -4,9 +4,6 @@ import type { Attachment } from 'svelte/attachments';
 // What a checkbox, a switch and a radio have in common, being the browser's own
 // inputs: they work before this has loaded, and so may have been changed by then.
 
-/** How far toward its next state a mark is drawn while it is held: enough to be seen to answer, and not to have changed. */
-export const pressPreview = 0.33;
-
 /**
  * What the reader chose before the page's JavaScript arrived, or `undefined` if
  * they left it alone. Ask before the input is given its `checked`, which would
@@ -39,22 +36,14 @@ export async function settleChoice(group: Element | null, chosen: () => number):
 	});
 }
 
-/** Whether the server said which of a radio's group goes first, and the reader has moved it since. */
-const alreadyWritten = ({ type, name }: HTMLInputElement) =>
-	type === 'radio' && [...document.getElementsByName(name)].some((it) => it instanceof HTMLInputElement && it.defaultChecked);
-
 /**
  * Hears a form's reset, which changes its inputs without an event of theirs.
- * `initial` is what an input goes back to, where the server hasn't written it.
+ * What an input goes back to is its `defaultChecked`. Svelte takes the server's
+ * `checked` off an input that hasn't been given one, and a reset then clears it.
  */
 export const onFormReset =
-	(changed: () => void, initial?: boolean): Attachment<HTMLElement> =>
+	(changed: () => void): Attachment<HTMLElement> =>
 	(element) => {
-		if (initial !== undefined && element instanceof HTMLInputElement && element.defaultChecked !== initial && !alreadyWritten(element)) {
-			const now = element.checked;
-			element.defaultChecked = initial;
-			element.checked = now;
-		}
 		const heard = (event: Event) => {
 			if ((event.target as HTMLElement).contains(element)) queueMicrotask(changed);
 		};

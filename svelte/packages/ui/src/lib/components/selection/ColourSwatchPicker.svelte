@@ -131,7 +131,7 @@ One of a few colours, as swatches with a tick on the chosen one.
 				{disabled}
 				value={optionValue(option)}
 				checked={index === chosen}
-				{@attach onFormReset(() => {}, index === initial)}
+				defaultChecked={index === initial}
 				{@attach press}
 				onchange={() => {
 					feedback.tap();

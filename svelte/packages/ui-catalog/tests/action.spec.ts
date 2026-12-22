@@ -175,8 +175,11 @@ test.describe('FabMenu', () => {
 		await open(page, at);
 		await button(page, 'Add').press('Enter');
 		await expect(button(page, 'Save stop')).toBeFocused();
-		const from = (await box(add(page))).y;
-		const above = async () => Promise.all(['Save stop', 'Nearby', 'Directions'].map(async (name) => Math.round(from - (await box(button(page, name))).y)));
+		// The button is measured each time as well: it is still coming back from the press.
+		const above = async () => {
+			const from = (await box(add(page))).y;
+			return Promise.all(['Save stop', 'Nearby', 'Directions'].map(async (name) => Math.round(from - (await box(button(page, name))).y)));
+		};
 		// 12px between each, and 12 from the button.
 		await expect.poll(above).toEqual([52, 104, 156]);
 	});

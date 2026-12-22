@@ -21,19 +21,13 @@
         "Card",
         "CardVariant",
         "ChatBubble",
-        "Checkbox",
-        "Chip",
-        "ChipGroup",
-        "ChipScope",
         "CircularProgress",
         "CircularStepProgress",
         "EmptyState",
         "ErrorState",
-        "FilterChip",
         "Gauge",
         "GaugeIndicator",
         "GaugeTickPlacement",
-        "InputChip",
         "Kbd",
         "KbdGlyphs",
         "KbdIcons",
@@ -46,12 +40,6 @@
         "MeterOrientation",
         "PageIndicator",
         "PageIndicatorStyle",
-        "RadioButton",
-        "RadioGroup",
-        "Rating",
-        "RatingColours",
-        "SegmentedControl",
-        "SelectionRow",
         "Skeleton",
         "SkeletonListItem",
         "SkeletonText",
@@ -60,15 +48,12 @@
         "StateSwitcher",
         "StatScope",
         "StatTrend",
-        "Stepper",
         "StepProgress",
-        "Switch",
         "Tag",
         "TagFlow",
         "TagGroup",
         "TagGroupScope",
-        "TagJoin",
-        "TriStateCheckbox"
+        "TagJoin"
       ]
     },
     "3": {
@@ -443,13 +428,15 @@
       "side": "svelte",
       "name": [
         "Button.href",
+        "ListItem.href",
+        "Chip.href",
+        "SelectionRow.href",
         "IconButton.href",
         "TextButton.href",
         "TextIconButton.href",
         "SplitButton.href",
         "FloatingActionButton.href",
-        "ExtendedFloatingActionButton.href",
-        "ListItem.href"
+        "ExtendedFloatingActionButton.href"
       ],
       "kind": "platform",
       "reason": "On the web what goes somewhere is a link, which opens in a new tab and works before the JavaScript has loaded. In Compose a press navigates in code."
@@ -650,6 +637,47 @@
       "name": "scaled.effect",
       "kind": "idiom",
       "reason": "What Kotlin has as the receiver of `effect.scaled(factor)`."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "RadioGroup.name",
+        "RadioGroup.required",
+        "Rating.name",
+        "Rating.required",
+        "SegmentedControl.name",
+        "SegmentedControl.required",
+        "Stepper.name"
+      ],
+      "kind": "platform",
+      "reason": "What an HTML form calls the choice, and whether it can be sent without one. Compose has no forms. A control that is a single input has these from the browser."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "RadioGroup.optionValue",
+        "SegmentedControl.optionValue"
+      ],
+      "kind": "platform",
+      "reason": "A form sends text, so an option that is an object needs some."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "RadioOption",
+        "ToggleableState"
+      ],
+      "kind": "idiom",
+      "reason": "Types that props are written in: what a RadioGroup's builder builds, and what Compose takes from its framework and Kotlin as `ToggleableState` and `IntRange`."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "ChipTag.children",
+        "ChipTag.tone"
+      ],
+      "kind": "idiom",
+      "reason": "The parameters of Compose's `ChipScope.tag`, as props. That is a builder's function, whose own parameters the check doesn't list."
     }
   ]
 }

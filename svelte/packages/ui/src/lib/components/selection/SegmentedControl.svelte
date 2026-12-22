@@ -231,7 +231,7 @@ form. To move between parts of a page, use tabs.
 							{disabled}
 							value={optionValue(option)}
 							checked={index === chosen}
-							{@attach onFormReset(() => {}, index === initial)}
+							defaultChecked={index === initial}
 							onchange={() => {
 								feedback.tap();
 								choose(index);
