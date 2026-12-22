@@ -26,6 +26,20 @@
         "contentDisabled: Colour",
         "borderDisabled: Colour"
       ] },
+      "ButtonGroup": { "kind": "component", "in": "components/action", "params": [
+        "children: Snippet",
+        "disabled?: boolean = false",
+        "size?: ButtonSize = 'medium'",
+        "variant?: ButtonVariant = 'tertiary'",
+        "shape?: Shape = 'control'"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "ButtonGroupItem": { "kind": "component", "in": "components/action", "params": [
+        "href?: string",
+        "disabled?: boolean = false",
+        "icon?: IconSource",
+        "'aria-label'?: string",
+        "children?: Snippet"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
       "ButtonMetrics": { "kind": "interface", "in": "components/action", "properties": [
         "height: Length",
         "horizontalPadding: Length",
@@ -110,6 +124,50 @@
         "index: number"
       ] },
       "DetentTicker.reset": { "kind": "function", "in": "interaction", "params": [] },
+      "ExtendedFloatingActionButton": { "kind": "component", "in": "components/action", "params": [
+        "icon: IconSource",
+        "children: Snippet",
+        "'aria-label': string",
+        "expanded?: boolean = true",
+        "href?: string",
+        "disabled?: boolean = false",
+        "loading?: boolean",
+        "loadingLabel?: string",
+        "size?: FabSize = 'medium'",
+        "shape?: Shape = 'pill'",
+        "containerColour?: Colour = 'primary'",
+        "contentColour?: Colour = 'onPrimary'",
+        "border?: BorderStroke | null"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "FabMenu": { "kind": "component", "in": "components/action", "params": [
+        "children: Snippet",
+        "expanded?: boolean = false",
+        "onExpandedChange?: (expanded: boolean) => void",
+        "icon: IconSource",
+        "'aria-label': string",
+        "disabled?: boolean = false",
+        "size?: FabSize = 'medium'",
+        "itemSize?: FabSize = 'small'",
+        "layout?: FabMenuLayout = 'vertical'",
+        "showLabels?: boolean = layout !== 'fan'",
+        "expandedIcon?: IconSource",
+        "expandedLabel?: string = theme.strings.close",
+        "shape?: Shape = 'pill'",
+        "containerColour?: Colour = 'primary'",
+        "contentColour?: Colour = 'onPrimary'",
+        "itemContainerColour?: Colour = 'surfaceRaised'",
+        "itemContentColour?: Colour = 'content'",
+        "itemBorder?: BorderStroke | null = { colour: 'outlineSubtle' }",
+        "scrim?: ScrimStyle = 'transparent'"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>"] },
+      "FabMenuItem": { "kind": "component", "in": "components/action", "params": [
+        "icon: IconSource",
+        "label: string",
+        "href?: string",
+        "disabled?: boolean = false"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'aria-label'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "FabMenuLayout": { "kind": "enum", "in": "components/action", "entries": ["vertical", "horizontal", "fan"] },
+      "FabSize": { "kind": "enum", "in": "components/action", "entries": ["small", "medium", "large"] },
       "Feedback": { "kind": "interface", "in": "interaction", "properties": [
         "tap: () => …",
         "toggle: () => …",
@@ -127,6 +185,20 @@
       "FillPattern": { "kind": "type", "in": "foundation", "properties": [
         "FillPattern: | 'solid' | 'diagonal' | 'reverseDiagonal' | 'horizontal' | 'vertical' | 'crossHatch' | 'grid' | 'dots' | { lines: readonly PatternDirection[]; spacing?: number; weight?: number } | { dots: number | 'auto'; spacing?: number; staggered?: boolean } | { tile: string; width: number; height: number }"
       ] },
+      "FloatingActionButton": { "kind": "component", "in": "components/action", "params": [
+        "'aria-label': string",
+        "href?: string",
+        "disabled?: boolean = false",
+        "loading?: boolean",
+        "loadingLabel?: string",
+        "size?: FabSize = 'medium'",
+        "shape?: Shape = 'pill'",
+        "containerColour?: Colour = 'primary'",
+        "contentColour?: Colour = 'onPrimary'",
+        "border?: BorderStroke | null",
+        "icon?: IconSource",
+        "children?: Snippet"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
       "GroupPosition": { "kind": "enum", "in": "foundation", "entries": ["only", "first", "middle", "last"] },
       "HapticsLevel": { "kind": "enum", "in": "interaction", "entries": ["off", "reduced", "standard", "full"] },
       "HoldFeedback": { "kind": "class", "in": "interaction", "params": [
@@ -162,12 +234,38 @@
         "size?: Length",
         "'aria-label'?: string"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "IconButton": { "kind": "component", "in": "components/action", "params": [
+        "icon: IconSource",
+        "'aria-label': string",
+        "href?: string",
+        "disabled?: boolean",
+        "loading?: boolean",
+        "loadingLabel?: string",
+        "variant?: ButtonVariant = 'ghost'",
+        "size?: ButtonSize = 'medium'",
+        "shape?: Shape = 'pill'",
+        "rotation?: number = 0",
+        "colours?: Partial<ButtonColours>",
+        "metrics?: Partial<ButtonMetrics>"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
       "IconData": { "kind": "interface", "in": "icons", "properties": [
         "paths: readonly IconPath[]"
       ] },
       "IconSource": { "kind": "type", "in": "icons", "properties": [
         "IconSource: Component<any, any, any> | IconData"
       ] },
+      "IconToggleButton": { "kind": "component", "in": "components/action", "params": [
+        "checked?: boolean = false",
+        "onCheckedChange?: (checked: boolean) => void",
+        "icon: IconSource",
+        "'aria-label': string",
+        "disabled?: boolean = false",
+        "checkedIcon?: IconSource",
+        "strikethrough?: boolean = false",
+        "size?: ButtonSize = 'medium'",
+        "shape?: Shape = 'pill'",
+        "stateDescription?: string"
+      ], "extends": ["Omit<HTMLInputAttributes, 'checked' | 'children' | 'disabled' | 'size' | 'type'>"] },
       "IndicatorEdge": { "kind": "enum", "in": "foundation", "entries": ["top", "bottom", "start", "end"] },
       "IndicatorSizing": { "kind": "type", "in": "foundation", "properties": [
         "IndicatorSizing: | 'fill' | { inset: number | { horizontal: number; vertical: number } } | { width: number; height: number; verticalBias?: number } | { edge: IndicatorEdge; thickness: number; inset?: number }"
@@ -426,6 +524,7 @@
       "RubberBand.release": { "kind": "function", "in": "interaction", "params": [
         "spec: Spring | Tween"
       ] },
+      "ScrimStyle": { "kind": "enum", "in": "components/action", "entries": ["none", "transparent", "dimmed"] },
       "ScriptTypography": { "kind": "interface", "in": "locale", "properties": [
         "families?: Readonly<Record<string, string>>",
         "monoFamilies?: Readonly<Record<string, string>>",
@@ -462,6 +561,19 @@
         "initialAngle?: number = 0",
         "initialSweep?: number"
       ], "extends": ["Omit<SVGAttributes<SVGSVGElement>, 'children'>"] },
+      "SplitButton": { "kind": "component", "in": "components/action", "params": [
+        "children: Snippet",
+        "expanded?: boolean = false",
+        "onExpandedChange?: (expanded: boolean) => void",
+        "menuLabel: string",
+        "menu: Snippet",
+        "href?: string",
+        "disabled?: boolean = false",
+        "variant?: ButtonVariant = 'primary'",
+        "size?: ButtonSize = 'medium'",
+        "chevron?: IconSource = theme.icons.chevronDown",
+        "shape?: Shape = 'control'"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
       "Strings": { "kind": "interface", "in": "theme/generated", "properties": [
         "dismiss: string",
         "close: string",
@@ -672,6 +784,13 @@
         "minLines?: number = 1",
         "autoSize?: { min?: number; max?: number; step?: number }"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "TextButton": { "kind": "component", "in": "components/action", "params": [
+        "children: Snippet",
+        "href?: string",
+        "disabled?: boolean = false",
+        "colour?: Colour = 'accent.solid'",
+        "shape?: Shape = 'small'"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
       "TextField": { "kind": "component", "in": "components/text", "params": [
         "value?: string = ''",
         "onValueChange?: (value: string) => void",
@@ -717,6 +836,14 @@
         "gap: Length"
       ] },
       "TextFieldVariant": { "kind": "enum", "in": "components/text", "entries": ["outlined", "filled", "plain"] },
+      "TextIconButton": { "kind": "component", "in": "components/action", "params": [
+        "icon: IconSource",
+        "'aria-label': string",
+        "href?: string",
+        "disabled?: boolean",
+        "colour?: Colour",
+        "shape?: Shape"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
       "TextOverflow": { "kind": "enum", "in": "foundation", "entries": ["clip", "ellipsis", "visible"] },
       "Theme": { "kind": "interface", "in": "theme", "properties": [
         "isDark: boolean",
@@ -747,12 +874,34 @@
       ] },
       "TimePart": { "kind": "enum", "in": "locale", "entries": ["hour", "minute", "dayPeriod"] },
       "Tone": { "kind": "enum", "in": "theme", "entries": ["neutral", "info", "accent", "success", "warning", "danger"] },
+      "Toolbar": { "kind": "component", "in": "components/action", "params": [
+        "children: Snippet",
+        "shape?: Shape",
+        "containerColour?: Colour = 'surface'",
+        "shadow?: Shadow = 'medium'",
+        "contentPadding?: Length = 'var(--k-toolbar-padding)'"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "ToolbarDivider": { "kind": "component", "in": "components/action", "params": [], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "VerticalButtonGroup": { "kind": "component", "in": "components/action", "params": [
+        "children: Snippet",
+        "disabled?: boolean = false",
+        "size?: ButtonSize = 'medium'",
+        "variant?: ButtonVariant = 'tertiary'",
+        "shape?: Shape = 'control'"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
       "VerticalDivider": { "kind": "component", "in": "foundation", "params": [
         "thickness?: Length",
         "colour?: Colour = 'outline'",
         "topIndent?: Length = 0",
         "bottomIndent?: Length = 0"
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "VerticalToolbar": { "kind": "component", "in": "components/action", "params": [
+        "children: Snippet",
+        "shape?: Shape",
+        "containerColour?: Colour = 'surface'",
+        "shadow?: Shadow = 'medium'",
+        "contentPadding?: Length = 'var(--k-toolbar-padding)'"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
       "bidiIsolated": { "kind": "function", "in": "locale", "params": [
         "text: string"
       ] },
@@ -788,6 +937,7 @@
       "englishFormats": { "kind": "function", "in": "locale", "params": [
         "conventions?: Conventions = {}"
       ] },
+      "fabHeights": { "kind": "value", "in": "components/action" },
       "feedbackFeels": { "kind": "value", "in": "interaction" },
       "fillPattern": { "kind": "function", "in": "foundation", "params": [
         "pattern: FillPattern",

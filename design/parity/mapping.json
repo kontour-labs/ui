@@ -71,6 +71,8 @@
     { "compose": "*Scope.*.unaryPlus", "svelte": null, "why": "`+\"words\"` in a slot is only the words in a snippet." },
     { "compose": "ContentScope.icon", "svelte": "Icon", "why": "In a snippet an icon is an `<Icon>`." },
     { "compose": "ListItemScope.*", "svelte": "ListItem.*", "why": "Each part of a row is a prop that takes a string or a snippet." },
+    { "compose": "ButtonGroupScope.item", "svelte": "ButtonGroupItem", "why": "A child component, which can be in an `{#if}` or an `{#each}`." },
+    { "compose": "FabMenuScope.item", "svelte": "FabMenuItem", "why": "The same." },
     { "compose": "*Scope", "svelte": null, "members": true, "why": "A builder's functions become props or child components, and each says which." },
     { "compose": "remember*", "svelte": "*", "why": "A state holder is a class with runes, made with `new`." },
     { "compose": "Modifier.*", "svelte": "*", "why": "A modifier with behaviour is an attachment of the same name, or attributes to spread where the server has to write them." }
@@ -132,6 +134,19 @@
     ],
     "Theme": [
       { "compose": ["colours", "typography", "shapes", "spacing", "elevation", "motion", "sizing", "componentDefaults"], "svelte": null, "why": "Each token is a CSS variable, `--k-colour-surface`, and script seldom needs one." }
+    ],
+    "SplitButton": [
+      { "compose": "menuContentDescription", "svelte": "menuLabel", "why": "An `aria-label` for the second of its two buttons. The first has the attribute itself." }
+    ],
+    "FabMenu": [
+      { "compose": "expandedContentDescription", "svelte": "expandedLabel", "why": "What the `aria-label` is while it is open. An attribute has only the one value." },
+      { "compose": "key", "svelte": null, "why": "Its place in the overlay host's stack. The browser's top layer goes by the element." }
+    ],
+    "Toolbar": [
+      { "compose": "arrangement", "svelte": "style", "native": true, "why": "`gap` and `justify-content`, since the bar is a flex box." }
+    ],
+    "VerticalToolbar": [
+      { "compose": "arrangement", "svelte": "style", "native": true, "why": "The same." }
     ],
     "TextField": [
       { "compose": "inputTransformation", "svelte": null, "why": "`bind:value={get, set}` changes what was typed on its way in." }

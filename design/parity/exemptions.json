@@ -17,8 +17,6 @@
         "Banner",
         "BannerScope",
         "BubbleSide",
-        "ButtonGroup",
-        "ButtonGroupScope",
         "Callout",
         "Card",
         "cardMask",
@@ -41,22 +39,14 @@
         "EmailField",
         "EmptyState",
         "ErrorState",
-        "ExtendedFloatingActionButton",
-        "FabMenu",
-        "FabMenuLayout",
-        "FabMenuScope",
-        "FabSize",
         "FileChooser",
         "FileField",
         "FilePicker",
         "FileTypes",
         "FilterChip",
-        "FloatingActionButton",
         "Gauge",
         "GaugeIndicator",
         "GaugeTickPlacement",
-        "IconButton",
-        "IconToggleButton",
         "ImeChain",
         "ImeChainStep",
         "InputChip",
@@ -106,7 +96,6 @@
         "SkeletonText",
         "Slider",
         "SliderColours",
-        "SplitButton",
         "Stat",
         "StateScope",
         "StateSwitcher",
@@ -121,15 +110,9 @@
         "TagGroupScope",
         "TagJoin",
         "TextArea",
-        "TextButton",
         "TextField.imeChain",
-        "TextIconButton",
         "timeMask",
-        "Toolbar",
-        "ToolbarDivider",
-        "TriStateCheckbox",
-        "VerticalButtonGroup",
-        "VerticalToolbar"
+        "TriStateCheckbox"
       ]
     },
     "3": {
@@ -177,7 +160,6 @@
         "OverlaySide",
         "Popover",
         "Scrim",
-        "ScrimStyle",
         "Select",
         "SelectState",
         "SheetContentScope",
@@ -478,6 +460,12 @@
       "side": "svelte",
       "name": [
         "Button.href",
+        "IconButton.href",
+        "TextButton.href",
+        "TextIconButton.href",
+        "SplitButton.href",
+        "FloatingActionButton.href",
+        "ExtendedFloatingActionButton.href",
         "ListItem.href"
       ],
       "kind": "platform",
@@ -555,6 +543,28 @@
       "name": "TextOverflow",
       "kind": "idiom",
       "reason": "Compose Foundation has a type of the same name, which its Text takes."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "ButtonGroupItem.icon",
+        "ButtonGroupItem.aria-label",
+        "ButtonGroupItem.children",
+        "ButtonGroupItem.disabled",
+        "ButtonGroupItem.href",
+        "FabMenuItem.icon",
+        "FabMenuItem.label",
+        "FabMenuItem.disabled",
+        "FabMenuItem.href"
+      ],
+      "kind": "idiom",
+      "reason": "What `item()` takes in Compose's two builders, and `href`, which every button has here."
+    },
+    {
+      "side": "svelte",
+      "name": "fabHeights",
+      "kind": "idiom",
+      "reason": "Compose's `FabSize.height`. A string has no properties of its own, so it is a table: `fabHeights[size]`."
     },
     {
       "side": "svelte",

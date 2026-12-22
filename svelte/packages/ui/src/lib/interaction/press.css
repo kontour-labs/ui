@@ -65,10 +65,13 @@
  * kept clear and made pressable, as Compose's `minimumTouchTarget` does. A
  * control sets `--_height` to its own. Nothing happens for a mouse, where the
  * minimum is smaller than any control here.
+ *
+ * What joins several into one, a group or a toolbar, keeps the room clear itself
+ * and sets `--k-target-room` to 0, or the spare would open the seams between them.
  */
 :where(.k-touch-target) {
 	--_spare: max(0px, calc((var(--k-sizing-min-touch-target) - var(--_height)) / 2));
-	margin-block: var(--_spare);
+	margin-block: calc(var(--_spare) * var(--k-target-room, 1));
 }
 
 :where(.k-touch-target)::before {
