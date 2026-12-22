@@ -50,10 +50,6 @@
         "SheetState",
         "SideSheet",
         "SubMenu",
-        "ToastCountdown",
-        "ToastHost",
-        "ToastHostState",
-        "ToastPosition",
         "Tooltip",
         "TooltipStyle",
         "WheelSelect"
@@ -672,6 +668,12 @@
       ],
       "kind": "platform",
       "reason": "A form sends text, so an option that is an object needs some."
+    },
+    {
+      "side": "svelte",
+      "name": "ToastOptions",
+      "kind": "idiom",
+      "reason": "The named arguments of Compose's `ToastHostState.show` after the message, which are the same ones. JavaScript has none, so they are an object, and this is its type."
     },
     {
       "side": "svelte",
