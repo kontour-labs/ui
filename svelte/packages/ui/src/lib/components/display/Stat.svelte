@@ -116,7 +116,8 @@ One figure and what it is of.
 
 	.value {
 		max-width: 100%;
-		overflow: hidden;
+		/* Across only: a figure this large is taller than its line in some browsers. */
+		overflow-x: clip;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
