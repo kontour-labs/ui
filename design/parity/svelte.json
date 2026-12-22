@@ -43,6 +43,23 @@
         "until?: number",
         "colour: Colour"
       ] },
+      "ColourChannel": { "kind": "enum", "in": "theme/generated", "entries": ["red", "green", "blue", "hue", "saturation", "value", "lightness", "alpha"] },
+      "ColourFormat": { "kind": "enum", "in": "theme/generated", "entries": ["hex", "rgb", "hsv", "hsl"] },
+      "ColourPicker": { "kind": "component", "in": "components/selection", "params": [
+        "colour?: string = '#1E88E5'",
+        "onColourChange?: (colour: string) => void",
+        "disabled?: boolean = false",
+        "mode?: ColourPickerMode = 'spectrum'",
+        "onModeChange?: (mode: ColourPickerMode) => void",
+        "showAlphaSlider?: boolean = false",
+        "showValueField?: boolean = true",
+        "format?: ColourFormat = 'hex'",
+        "onFormatChange?: (format: ColourFormat) => void",
+        "swatches?: readonly string[] = defaultSwatches",
+        "onColourChangeFinished?: () => void",
+        "name?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "ColourPickerMode": { "kind": "enum", "in": "components/selection", "entries": ["spectrum", "palette"] },
       "ColourScheme": { "kind": "interface", "in": "theme/generated", "properties": [
         "background: string",
         "surface: string",
@@ -74,6 +91,19 @@
         "code: CodeColours",
         "inactive: string"
       ] },
+      "ColourSwatchPicker": { "kind": "component", "in": "components/selection", "params": [
+        "options: readonly T[]",
+        "value?: T",
+        "onValueChange?: (value: T) => void",
+        "swatchColour: (option: T) => Colour | null",
+        "swatchLabel: (option: T) => string",
+        "disabled?: boolean = false",
+        "swatchSize?: Length = 40",
+        "automaticIcon?: IconSource",
+        "name?: string = `${uid}-colour`",
+        "required?: boolean = false",
+        "optionValue?: (option: T) => string = String"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
       "ContrastFailure": { "kind": "interface", "in": "a11y", "properties": [
         "pair: string",
         "ratio: number",

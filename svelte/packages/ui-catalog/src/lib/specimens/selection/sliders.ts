@@ -90,4 +90,17 @@ export const sliders: Specimen[] = [
 		role: 'slider',
 		accessibleName: 'Volume',
 	},
+	{
+		name: 'ColourSwatchPicker',
+		slug: 'colourswatchpicker',
+		draw: 'ColourSwatchPicker',
+		role: 'radiogroup',
+		accessibleName: 'Route colour',
+	},
+	{
+		name: 'ColourPicker',
+		slug: 'colourpicker',
+		draw: 'ColourPicker',
+		role: null,
+	},
 ];

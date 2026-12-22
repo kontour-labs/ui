@@ -30,11 +30,6 @@
         "ChipScope",
         "CircularProgress",
         "CircularStepProgress",
-        "ColourChannel",
-        "ColourFormat",
-        "ColourPicker",
-        "ColourPickerMode",
-        "ColourSwatchPicker",
         "DropZone",
         "EmailField",
         "EmptyState",
@@ -481,9 +476,9 @@
     },
     {
       "side": "svelte",
-      "name": ["RangeSlider.startName", "RangeSlider.endName"],
+      "name": ["RangeSlider.startName", "RangeSlider.endName", "ColourPicker.name", "ColourSwatchPicker.name", "ColourSwatchPicker.required", "ColourSwatchPicker.optionValue"],
       "kind": "platform",
-      "reason": "What each end is sent as in an HTML form, which has a name for every value. Compose has no forms."
+      "reason": "What it is sent as in an HTML form, which has a name for every value. Compose has no forms."
     },
     {
       "side": "svelte",

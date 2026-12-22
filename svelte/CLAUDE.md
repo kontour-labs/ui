@@ -83,6 +83,7 @@ node scripts/beside-compose.mjs switch 'chip*'
 - **CSS moves whatever only goes from one state to another.** For what a finger
   lets go of, or what is sent elsewhere on the way, there is `SpringValue` in
   `theme/spring-value.ts`, with `useMotion()` for the theme's springs.
+  `animated()` beside it is Compose's `animateFloatAsState`.
 - **Words a component shows are redacted by it**, inside a `Redacted`: a string
   through `SlotContent`, and a snippet's through `Words`. `Text` and `Icon` do it
   themselves.

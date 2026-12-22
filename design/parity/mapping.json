@@ -168,6 +168,9 @@
       { "compose": "startContentDescription", "svelte": "startLabel", "why": "An accessible name is a label on the web, and each thumb has one of its own." },
       { "compose": "endContentDescription", "svelte": "endLabel", "why": "The same." }
     ],
+    "ColourSwatchPicker": [
+      { "compose": ["horizontalArrangement", "verticalArrangement"], "svelte": "style", "native": true, "why": "Layout inside a box is CSS's: `gap` and `justify-content`." }
+    ],
     "ScrubberSpeeds": [
       { "compose": "None", "svelte": null, "why": "`{ slower: false }`. Each is `true` for the usual speeds, which Compose has as `ScrubberDefaults.slower()` and `faster()`, `false` for none, or a list." }
     ],

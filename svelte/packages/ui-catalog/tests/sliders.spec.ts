@@ -748,3 +748,177 @@ test.describe('Knob', () => {
 		await context.close();
 	});
 });
+
+test.describe('ColourSwatchPicker', () => {
+	const demo = '/components/colour-swatch-picker';
+	const swatch = (page: Page, name: string) => page.getByRole('radio', { name });
+
+	test('one is chosen, by a press or by the arrows', async ({ page }) => {
+		await open(page, demo);
+		await expect(page.getByRole('radiogroup', { name: 'Accent' })).toBeVisible();
+		await expect(swatch(page, 'Anyways')).toBeChecked();
+		await swatch(page, 'Forest').click();
+		await expect(swatch(page, 'Forest')).toBeChecked();
+		// Safari gives a radio no focus for being clicked.
+		await swatch(page, 'Forest').focus();
+		await page.keyboard.press('ArrowRight');
+		await expect(swatch(page, 'Sunset')).toBeChecked();
+		await expect(page.getByRole('radio', { checked: true })).toHaveCount(1);
+	});
+
+	test('only a change is felt', async ({ page }) => {
+		const played = await withMotor(page);
+		await open(page, demo);
+		await swatch(page, 'Anyways').click();
+		await page.waitForTimeout(100);
+		expect(await played()).toHaveLength(0);
+		await swatch(page, 'Rose').click();
+		expect(await played()).toHaveLength(1);
+	});
+
+	test('disabled, it can’t be changed', async ({ page }) => {
+		await open(page, demo);
+		await page.getByLabel('Enabled').uncheck();
+		await swatch(page, 'Ocean').click({ force: true });
+		await expect(swatch(page, 'Anyways')).toBeChecked();
+	});
+});
+
+test.describe('ColourPicker', () => {
+	const demo = '/components/colour-picker';
+	const area = (page: Page) => page.getByRole('slider', { name: 'Saturation and brightness' });
+	const hue = (page: Page) => page.getByRole('slider', { name: 'Hue' });
+	const hex = (page: Page) => page.getByRole('textbox', { name: 'Hex' });
+	const at = async (page: Page, where: Locator, across: number, down: number) => {
+		const box = await boxOf(where);
+		await page.mouse.move(box.x + box.width * across, box.y + box.height * down);
+	};
+
+	test('the area is read inside its corners, where the marker can go', async ({ page }) => {
+		await open(page, demo);
+		const box = await boxOf(area(page));
+		const inset = 16;
+		await page.mouse.click(box.x + inset, box.y + inset);
+		await expect(hex(page)).toHaveValue('#FFFFFF');
+		await page.mouse.click(box.x + box.width - inset, box.y + inset);
+		await expect(hex(page)).toHaveValue('#0088FF');
+		await expect(area(page)).toHaveAttribute('aria-valuetext', /Saturation 100%.*Brightness 100%/);
+	});
+
+	test('the hue is kept through black, and through white', async ({ page }) => {
+		await open(page, demo);
+		const before = await valueOf(hue(page));
+		await at(page, area(page), 0.5, 0.5);
+		await page.mouse.down();
+		await at(page, area(page), 0.5, 1.2);
+		await expect(hex(page)).toHaveValue('#000000');
+		expect(await valueOf(hue(page))).toBeCloseTo(before, 5);
+		await at(page, area(page), -0.1, -0.2);
+		await expect(hex(page)).toHaveValue('#FFFFFF');
+		await at(page, area(page), 1.2, -0.2);
+		await page.mouse.up();
+		await expect(hex(page)).toHaveValue('#0088FF');
+	});
+
+	test('the hue’s far end is not its near one, and the area keeps it', async ({ page }) => {
+		await open(page, demo);
+		await at(page, hue(page), 0.5, 0.5);
+		await page.mouse.down();
+		await at(page, hue(page), 1.3, 0.5);
+		await page.mouse.up();
+		expect(await valueOf(hue(page))).toBe(1);
+		await at(page, area(page), 0.5, 0.5);
+		await page.mouse.down();
+		await page.mouse.up();
+		expect(await valueOf(hue(page))).toBe(1);
+	});
+
+	test('the palette marks the cell that was pressed', async ({ page }) => {
+		await open(page, demo);
+		await page.getByRole('radio', { name: 'Palette' }).check({ force: true });
+		for (let row = 0; row < 5; row++) {
+			await at(page, area(page), (row + 1.5) / 8, (row + 0.5) / 5);
+			await page.mouse.down();
+			await page.mouse.up();
+			const marker = await boxOf(area(page).locator('.k-colour-marker'));
+			const box = await boxOf(area(page));
+			expect(((marker.x + marker.width / 2 - box.x) / box.width) * 8).toBeCloseTo(row + 1.5, 1);
+			expect(((marker.y + marker.height / 2 - box.y) / box.height) * 5).toBeCloseTo(row + 0.5, 1);
+		}
+		// And its arrows go from cell to cell.
+		await page.keyboard.press('ArrowUp');
+		await page.keyboard.press('ArrowRight');
+		await expect(area(page)).toHaveAttribute('aria-valuetext', /Saturation 88%.*Brightness 40%/);
+	});
+
+	test('its keys move the area both ways, and the tracks one', async ({ page }) => {
+		await open(page, demo);
+		await area(page).focus();
+		const words = () => area(page).getAttribute('aria-valuetext');
+		expect(await words()).toMatch(/Saturation 87%.*Brightness 90%/);
+		await page.keyboard.press('ArrowLeft');
+		await page.keyboard.press('PageDown');
+		expect(await words()).toMatch(/Saturation 86%.*Brightness 80%/);
+		await hue(page).focus();
+		await page.keyboard.press('Home');
+		await expect(hex(page)).toHaveValue(/^#CC1C1C$|^#CC1D1D$/);
+	});
+
+	test('what is typed is the colour as soon as it is one', async ({ page }) => {
+		await open(page, demo);
+		await hex(page).fill('#43a04');
+		await expect(page.getByRole('radio', { name: '#1E88E5' })).toBeChecked();
+		await hex(page).pressSequentially('7');
+		await expect(page.getByRole('radio', { name: '#43A047' })).toBeChecked();
+		// It isn't rewritten under the reader's hands.
+		await expect(hex(page)).toHaveValue('#43a047');
+		await page.getByRole('radio', { name: '#E53935' }).click();
+		await expect(hex(page)).toHaveValue('#E53935');
+	});
+
+	test('each notation has its own fields, and opacity one more', async ({ page }) => {
+		await open(page, demo);
+		await page.getByLabel('Opacity').check();
+		await page.getByRole('radio', { name: 'RGB' }).check({ force: true });
+		const field = (name: string) => page.getByRole('textbox', { name, exact: true });
+		await expect(field('Red')).toHaveValue('30');
+		await field('Red').fill('300');
+		await expect(page.getByRole('radio', { name: '#1E88E5' })).toBeChecked();
+		await field('Red').fill('255');
+		await field('Opacity').fill('50');
+		await page.getByRole('radio', { name: 'Hex' }).check({ force: true });
+		await expect(hex(page)).toHaveValue('#FF88E580');
+	});
+
+	test('right to left, the tracks turn round and the area does not', async ({ page }) => {
+		await open(page, '/specimen/colourpicker?dir=rtl');
+		await at(page, hue(page), 0.25, 0.5);
+		await page.mouse.down();
+		await page.mouse.up();
+		expect(await valueOf(hue(page))).toBeCloseTo(0.75, 1);
+		await page.keyboard.press('ArrowLeft');
+		expect(await valueOf(hue(page))).toBeCloseTo(0.76, 1);
+		await at(page, area(page), 0.96, 0.5);
+		await page.mouse.down();
+		await page.mouse.up();
+		await expect(area(page)).toHaveAttribute('aria-valuetext', /Saturation 100%/);
+	});
+});
+
+test.describe('with no script', () => {
+	test.use({ javaScriptEnabled: false });
+
+	test('the browser’s own controls stand in', async ({ page }) => {
+		for (const [slug, own] of [
+			['knob', 'input[type="range"]'],
+			['scrubber', 'input[type="range"]'],
+			['colourpicker', 'input[type="color"]'],
+		] as const) {
+			await page.goto(`/specimen/${slug}`);
+			await expect(page.locator(own).filter({ visible: true })).toHaveCount(1);
+		}
+		await page.goto('/specimen/colourswatchpicker');
+		await page.getByRole('radio', { name: 'Green' }).check();
+		await expect(page.getByRole('radio', { name: 'Red' })).not.toBeChecked();
+	});
+});
