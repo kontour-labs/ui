@@ -26,6 +26,9 @@
     { "compose": ["HapticPatternScope.at", "HapticPatternScope.after"], "svelte": "HapticPatternStep", "why": "A step says `at` or `after` for itself." },
     { "compose": "HapticPatternDsl", "svelte": null, "why": "It keeps Kotlin's nested builders apart, and there are none." },
     { "compose": "LocalDifferentiateWithoutColour", "svelte": "provideDifferentiateWithoutColour", "why": "An app's own answer is given to the components inside by a function, as any Svelte context is." },
+    { "compose": "LocalFileChooser", "svelte": "provideFileChooser", "why": "The same." },
+    { "compose": "rememberPlatformFileChooser", "svelte": "platformFileChooser", "why": "A browser's picker belongs to no component, so there is nothing to remember." },
+    { "compose": "InputTransformation.Companion.*", "svelte": "InputTransformation.*", "why": "A plain object of the same name as the type." },
     { "compose": "Local[A-Z]*", "svelte": null, "why": "What a composition local carries is inherited in CSS, or read with `useTheme()`." },
     { "compose": ["ProvideTokens", "ProvideContentColour", "ProvideTextStyle"], "svelte": null, "why": "CSS inherits these, and a nested KontourTheme changes only what it is given." },
     { "compose": ["platformPrefers*", "deviceInDarkTheme", "highContrast", "platformLocale"], "svelte": null, "why": "Media queries and the document's `lang` say this. `useTheme()` has it for script." },
@@ -74,6 +77,7 @@
     { "compose": "keyboardType", "svelte": ["inputmode", "type"], "native": true, "why": "The two attributes that choose a phone's keyboard." },
     { "compose": "imeAction", "svelte": "enterkeyhint", "native": true, "why": "What the keyboard's last key says." },
     { "compose": "onKeyboardAction", "svelte": "onkeydown", "native": true, "why": "The keyboard's last key is Enter, and in a form it submits." },
+    { "compose": "imeChain", "svelte": null, "why": "`{...chain.get('from')}` on the field: attributes, so that the first HTML has the right `enterkeyhint`, and so that any input can be in a chain." },
     { "compose": "windowInsets", "svelte": null, "why": "`env(safe-area-inset-*)` in the stylesheet." }
   ],
   "components": {
@@ -93,8 +97,27 @@
     "Theme": [
       { "compose": ["colours", "typography", "shapes", "spacing", "elevation", "motion", "sizing", "componentDefaults"], "svelte": null, "why": "Each token is a CSS variable, `--k-colour-surface`, and script seldom needs one." }
     ],
-    "TextField": [
-      { "compose": "inputTransformation", "svelte": null, "why": "`bind:value={get, set}` changes what was typed on its way in." }
+    "TextArea": [
+      { "compose": "lineLimits", "svelte": ["minLines", "maxLines"], "why": "Compose Foundation's class for two numbers, which are two props." }
+    ],
+    "NumberField": [
+      { "compose": "maxLength", "svelte": "maxlength", "why": "HTML's spelling." }
+    ],
+    "DropZone": [
+      { "compose": "content", "svelte": ["title", "message", "leading", "action"], "why": "Each part the builder makes is a prop that takes a string or a snippet." }
+    ],
+    "PhoneFormat": [
+      { "compose": "None", "svelte": "none", "why": "A constant in JavaScript's spelling." },
+      { "compose": "AustralianMobile", "svelte": "australianMobile", "why": "The same." }
+    ],
+    "FileTypes.accepts": [
+      { "compose": "name", "svelte": "file", "why": "The name, or the `PickedFile` itself, since JavaScript has no overloads." }
+    ],
+    "PickedFile": [
+      { "compose": "read", "svelte": "source", "why": "It is made of the same four in an object, or of a browser's `File`." }
+    ],
+    "rememberDropTargetState": [
+      { "compose": ["type", "onDrop", "accepts"], "svelte": null, "why": "For what is dragged from inside the app, which comes with `DragHost`." }
     ],
     "DetentTicker": [
       { "compose": "MinimumTickInterval", "svelte": "minimumTickInterval", "why": "A constant in JavaScript's spelling." }

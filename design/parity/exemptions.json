@@ -21,7 +21,6 @@
         "ButtonGroupScope",
         "Callout",
         "Card",
-        "cardMask",
         "CardVariant",
         "ChatBubble",
         "Checkbox",
@@ -41,8 +40,6 @@
         "ColourPickerMode",
         "ColourSwatchPicker",
         "DialColours",
-        "DropZone",
-        "EmailField",
         "EmptyState",
         "ErrorState",
         "ExtendedFloatingActionButton",
@@ -50,10 +47,6 @@
         "FabMenuLayout",
         "FabMenuScope",
         "FabSize",
-        "FileChooser",
-        "FileField",
-        "FilePicker",
-        "FileTypes",
         "FillPattern",
         "FilterChip",
         "FloatingActionButton",
@@ -64,13 +57,7 @@
         "Hsv",
         "IconButton",
         "IconToggleButton",
-        "ImeChain",
-        "ImeChainStep",
         "InputChip",
-        "InputTransformation.Companion.decimal",
-        "InputTransformation.Companion.digitsOnly",
-        "InputTransformation.Companion.integer",
-        "InputTransformation.Companion.limit",
         "Kbd",
         "KbdGlyphs",
         "KbdIcons",
@@ -82,7 +69,6 @@
         "LoadingState",
         "markdownText",
         "MarqueeTravel",
-        "MaskTransformation",
         "Meter",
         "MeterContentPlacement",
         "MeterOrientation",
@@ -93,17 +79,11 @@
         "Modifier.onPressOutside",
         "Modifier.redacted",
         "Modifier.shimmer",
-        "NumberField",
         "PageIndicator",
         "PageIndicatorStyle",
         "Palette",
-        "PasswordField",
         "PatternBrushes",
         "PatternDirection",
-        "PhoneField",
-        "PhoneFormat",
-        "phoneMask",
-        "PickedFile",
         "ProvideConcentric",
         "RadioButton",
         "RadioGroup",
@@ -112,7 +92,6 @@
         "RatingColours",
         "ReadoutScope",
         "Redacted",
-        "rememberPlatformFileChooser",
         "richText",
         "RichTextScope",
         "RichTextStyles",
@@ -122,8 +101,6 @@
         "ScrubberSegment",
         "ScrubberSpeed",
         "ScrubberSpeeds",
-        "SearchField",
-        "SecretField",
         "SegmentedControl",
         "SelectableText",
         "SelectionRow",
@@ -148,11 +125,8 @@
         "TagGroupScope",
         "TagJoin",
         "Text.autoSize",
-        "TextArea",
         "TextButton",
-        "TextField.imeChain",
         "TextIconButton",
-        "timeMask",
         "Toolbar",
         "ToolbarDivider",
         "TriStateCheckbox",
@@ -322,12 +296,7 @@
         "DragType",
         "DropEvent",
         "DropListState",
-        "DroppedData",
-        "DropStatus",
-        "DropTargetState",
         "ExpandingListItem",
-        "ExternalDragInfo",
-        "ExternalDrops",
         "FieldPicker",
         "IndexAlphabet",
         "IndexedGroup",
@@ -350,7 +319,6 @@
         "Modifier.dragAutoScroll",
         "Modifier.dragSource",
         "Modifier.dropList",
-        "Modifier.dropTarget",
         "Modifier.fadingEdges",
         "Modifier.scrollbar",
         "MultiDateField",
@@ -492,9 +460,42 @@
     },
     {
       "side": "compose",
-      "name": "TextField.outputTransformation",
+      "name": [
+        "PasswordField.revealLastTyped",
+        "SecretField.revealLastTyped"
+      ],
       "kind": "platform",
-      "reason": "An `<input>` shows its value and nothing else, so it can't show one text and hold another."
+      "reason": "The browser draws a password's dots, and has no way to be asked to leave the last one out. A phone's own browser already shows the last letter typed, where the phone is set to."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "InputTransformation",
+        "OutputTransformation"
+      ],
+      "kind": "idiom",
+      "reason": "Compose has these two types from Compose Foundation, so they aren't Kontour's there."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "FileTypes.any",
+        "FileTypes.of"
+      ],
+      "kind": "idiom",
+      "reason": "In Compose too, in FileTypes' companion object, which compose.json leaves out."
+    },
+    {
+      "side": "svelte",
+      "name": "FileTypes.patterns",
+      "kind": "idiom",
+      "reason": "What an `<input type=\"file\">` takes in its `accept`, for an app that has one of its own. A Compose app has no such control."
+    },
+    {
+      "side": "svelte",
+      "name": "PickedFile.file",
+      "kind": "platform",
+      "reason": "The browser's own `File`, which `fetch` and `FormData` send without reading it into memory."
     },
     {
       "side": "compose",
@@ -588,10 +589,11 @@
       "side": "svelte",
       "name": [
         "toneIcon.icons",
-        "provideDifferentiateWithoutColour.asked"
+        "provideDifferentiateWithoutColour.asked",
+        "provideFileChooser.chooser"
       ],
       "kind": "idiom",
-      "reason": "What each is about is given to it. In Compose one is a member of the icons, and the other a composition local."
+      "reason": "What each is about is given to it. In Compose the first is a member of the icons, and the others composition locals."
     },
     {
       "side": "svelte",
