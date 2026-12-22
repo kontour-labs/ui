@@ -34,7 +34,7 @@
 	let { children, pageMotion, backStyle = 'predictive', pageAbove }: KontourKitProps = $props();
 
 	provideCurrentPage(
-		() => page.url as URL,
+		() => page.url,
 		() => navigating.to?.url,
 	);
 
@@ -78,7 +78,7 @@
 		const to = above;
 		if (to === undefined) return undefined;
 		return () => {
-			const target = new URL(to, page.url as URL);
+			const target = new URL(to, page.url.href);
 			const last = previous();
 			// Back to the list as it was left, scrolled and sorted, and not to a new one.
 			if (last && last.origin === target.origin && bare(last.pathname) === bare(target.pathname)) history.back();

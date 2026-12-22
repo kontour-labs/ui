@@ -53,7 +53,7 @@ export class OverlayHistory {
 		if (this.visible) return;
 		this.#wanted = this.#leaving;
 		if (this.#leaving) return;
-		await goto(page.url as URL, { shallow: true, state: { ...page.state, kontourOverlays: [...open(), this.name] } as App.PageState });
+		await goto(page.url.href, { shallow: true, state: { ...page.state, kontourOverlays: [...open(), this.name] } as App.PageState });
 	}
 
 	/** Closes it, which is a step back. */
@@ -81,6 +81,6 @@ export class OverlayHistory {
 		if (open().at(-1) === this.name) return history.back();
 		// Something else has been opened since. Its step stays, without this one in it.
 		const others = open().filter((name) => name !== this.name);
-		void goto(page.url as URL, { shallow: true, replace: true, state: { ...page.state, kontourOverlays: others } as App.PageState });
+		void goto(page.url.href, { shallow: true, replace: true, state: { ...page.state, kontourOverlays: others } as App.PageState });
 	}
 }

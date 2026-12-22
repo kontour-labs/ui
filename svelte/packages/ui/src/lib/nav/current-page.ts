@@ -6,11 +6,19 @@ import { getContext, setContext } from 'svelte';
  */
 export type CurrentMatch = 'page' | 'section';
 
+/** An address to read: a `URL`, or what a router gives in its place, as SvelteKit's `page.url` is. */
+export interface PageUrl {
+	readonly href: string;
+	readonly origin: string;
+	readonly pathname: string;
+	readonly searchParams: { getAll(name: string): string[] };
+}
+
 /** Where the app is. Only its path is compared, unless a link has a query of its own. */
 export interface CurrentPage {
-	readonly url: URL;
+	readonly url: PageUrl;
 	/** Where it is on its way to, while the page there is still loading. */
-	readonly pending: URL | undefined;
+	readonly pending: PageUrl | undefined;
 }
 
 const key = Symbol('kontour-current-page');
@@ -22,7 +30,7 @@ const key = Symbol('kontour-current-page');
  * going while the page there loads, so that a marker dragged to a destination
  * waits on it rather than going back.
  */
-export function provideCurrentPage(url: () => URL, pending: () => URL | undefined = () => undefined): void {
+export function provideCurrentPage(url: () => PageUrl, pending: () => PageUrl | undefined = () => undefined): void {
 	setContext<CurrentPage>(key, {
 		get url() {
 			return url();
@@ -38,8 +46,8 @@ export const enclosingCurrentPage = (): CurrentPage | undefined => getContext<Cu
 const bare = (path: string) => (path.length > 1 ? path.replace(/\/+$/, '') : path);
 
 /** Whether `href` is where the app is. The root is only ever itself, or it would be the section of everything. */
-export function isCurrentPage(href: string, current: URL, match: CurrentMatch = 'section'): boolean {
-	const link = new URL(href, current);
+export function isCurrentPage(href: string, current: PageUrl, match: CurrentMatch = 'section'): boolean {
+	const link = new URL(href, current.href);
 	if (link.origin !== current.origin) return false;
 	for (const [name, value] of link.searchParams) if (!current.searchParams.getAll(name).includes(value)) return false;
 	const [to, at] = [bare(link.pathname), bare(current.pathname)];

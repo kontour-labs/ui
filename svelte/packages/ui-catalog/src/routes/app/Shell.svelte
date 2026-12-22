@@ -13,7 +13,7 @@
 
 <nav aria-label="Main">
 	{#each links as { href, name } (href)}
-		<a {href} aria-current={isCurrentPage(href, page.url as URL) ? 'page' : undefined}>{name}</a>
+		<a {href} aria-current={isCurrentPage(href, page.url) ? 'page' : undefined}>{name}</a>
 	{/each}
 </nav>
 <main data-k-page>

@@ -1211,6 +1211,12 @@
         "pagePosition?: number"
       ] },
       "PageIndicatorStyle": { "kind": "enum", "in": "components/display", "entries": ["dots", "worm", "pill"] },
+      "PageUrl": { "kind": "interface", "in": "nav", "properties": [
+        "href: string",
+        "origin: string",
+        "pathname: string",
+        "searchParams: { getAll(name: string): string[] }"
+      ] },
       "Palette": { "kind": "object", "in": "theme/generated", "properties": [
         "White = '#ffffff'",
         "Black = '#000000'",
@@ -2428,7 +2434,7 @@
       ] },
       "isCurrentPage": { "kind": "function", "in": "nav", "params": [
         "href: string",
-        "current: URL",
+        "current: PageUrl",
         "match?: CurrentMatch = 'section'"
       ] },
       "lightColours": { "kind": "value", "in": "theme/generated" },
@@ -2464,8 +2470,8 @@
         "minimumTouchTarget?: boolean = true"
       ] },
       "provideCurrentPage": { "kind": "function", "in": "nav", "params": [
-        "url: () => URL",
-        "pending?: () => URL | undefined = () => undefined"
+        "url: () => PageUrl",
+        "pending?: () => PageUrl | undefined = () => undefined"
       ] },
       "provideDifferentiateWithoutColour": { "kind": "function", "in": "a11y", "params": [
         "asked: () => boolean"
