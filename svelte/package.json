@@ -1,0 +1,15 @@
+{
+	"name": "kontour-ui-svelte",
+	"private": true,
+	"type": "module",
+	"engines": { "node": ">=22.12" },
+	"workspaces": ["packages/*"],
+	"scripts": {
+		"dev": "npm run dev -w @kontour-labs/ui-catalog",
+		"build": "npm run build -w @kontour-labs/ui && npm run build -w @kontour-labs/ui-catalog",
+		"check": "npm run check -w @kontour-labs/ui && npm run check -w @kontour-labs/ui-catalog",
+		"test": "npm run test:unit && npm run test:browser",
+		"test:unit": "npm run test -w @kontour-labs/ui",
+		"test:browser": "npm run test -w @kontour-labs/ui-catalog"
+	}
+}

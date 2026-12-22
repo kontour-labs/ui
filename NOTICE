@@ -7,16 +7,23 @@ It includes the following third-party material, each under its own licence:
 
 - Outfit. Copyright 2021 The Outfit Project Authors
   (https://github.com/Outfitio/Outfit-Fonts). Under the SIL Open Font License
-  1.1; bundled in io.kontour:ui. See ui/licenses/Outfit-OFL.txt.
+  1.1; bundled in io.kontour:ui and @kontour-labs/ui. See
+  compose/ui/licenses/Outfit-OFL.txt.
 
 - JetBrains Mono. Copyright 2020 The JetBrains Mono Project Authors
   (https://github.com/JetBrains/JetBrainsMono). Under the SIL Open Font License
-  1.1; bundled in io.kontour:ui. See ui/licenses/JetBrainsMono-OFL.txt.
+  1.1; bundled in io.kontour:ui and @kontour-labs/ui. See
+  compose/ui/licenses/JetBrainsMono-OFL.txt.
 
 - Plural rules from the Unicode Common Locale Data Repository (CLDR) 45.0.0,
-  generated into ui/src/commonMain/kotlin/io/kontour/ui/locale/CldrPlurals.kt,
-  under the Unicode License V3. See ui/licenses/Unicode-CLDR.txt.
+  generated into
+  compose/ui/src/commonMain/kotlin/io/kontour/ui/locale/CldrPlurals.kt,
+  under the Unicode License V3. See compose/ui/licenses/Unicode-CLDR.txt.
 
 - Display corner radii from LineageOS device configuration, under the Apache
   License, Version 2.0, generated into
-  ui/src/commonMain/kotlin/io/kontour/ui/platform/DeviceCurves.kt.
+  compose/ui/src/commonMain/kotlin/io/kontour/ui/platform/DeviceCurves.kt.
+
+- Icons from Tabler Icons 3.57.0. Copyright 2020-2026 Paweł Kuna
+  (https://tabler.io/icons). Under the MIT License; the paths of the ones the
+  library draws on its own are bundled in @kontour-labs/ui.

@@ -1,0 +1,14 @@
+/*
+ * Outfit and JetBrains Mono, served from the app itself rather than from a font
+ * host. Optional: import it once, `import '@kontour-labs/ui/fonts.css'`, or
+ * leave it out and set `typography` to faces of your own.
+ *
+ * `swap`, so that words are readable before the face has arrived.
+ */
+@font-face { font-family: 'Outfit'; font-weight: 400; font-display: swap; src: url('./outfit-regular.woff2') format('woff2'); }
+@font-face { font-family: 'Outfit'; font-weight: 500; font-display: swap; src: url('./outfit-medium.woff2') format('woff2'); }
+@font-face { font-family: 'Outfit'; font-weight: 600; font-display: swap; src: url('./outfit-semibold.woff2') format('woff2'); }
+@font-face { font-family: 'Outfit'; font-weight: 700; font-display: swap; src: url('./outfit-bold.woff2') format('woff2'); }
+@font-face { font-family: 'Outfit'; font-weight: 800; font-display: swap; src: url('./outfit-extrabold.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 400; font-display: swap; src: url('./jetbrains-mono-regular.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 700; font-display: swap; src: url('./jetbrains-mono-bold.woff2') format('woff2'); }

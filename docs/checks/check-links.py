@@ -73,7 +73,7 @@ def markdown(root: Path) -> list[Path]:
     return sorted(
         path
         for path in root.rglob("*.md")
-        if not any(part in {"build", ".git", ".gradle"} for part in path.parts)
+        if not any(part in {"build", ".git", ".gradle", "node_modules", "dist", ".svelte-kit"} for part in path.parts)
     )
 
 

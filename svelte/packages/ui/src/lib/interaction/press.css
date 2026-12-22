@@ -1,0 +1,75 @@
+/*
+ * What every pressable thing does when it is pointed at and pressed: Compose's
+ * `KontourIndication`, in CSS so that it works before JavaScript has loaded.
+ *
+ * A wash is drawn over the control, and the whole control shrinks: quickly on
+ * the way down, and with a bounce on the way back, which is what makes it feel
+ * alive. A control sets `--_press-scale` for how far, and `1` for not at all.
+ *
+ * `:where()` throughout, so that a component's own rule always wins.
+ */
+:where(.k-press) {
+	--_pressed-scale: calc(1 - (1 - var(--_press-scale, 0.97)) * var(--k-motion-amount));
+	position: relative;
+	cursor: pointer;
+	touch-action: manipulation;
+	-webkit-tap-highlight-color: transparent;
+	transition: scale var(--k-motion-spring-bouncy);
+}
+
+:where(.k-press)::after {
+	content: '';
+	position: absolute;
+	inset: calc(var(--_border-width, 0px) * -1);
+	border-radius: inherit;
+	corner-shape: inherit;
+	pointer-events: none;
+	transition: background-color var(--k-motion-tween-fast);
+}
+
+:where(.k-press:disabled, .k-press[aria-disabled='true']) {
+	cursor: default;
+}
+
+/* Only where the pointer can rest on something without pressing it. */
+@media (hover: hover) {
+	:where(.k-press:hover:not(:disabled, [aria-disabled='true']))::after {
+		background-color: var(--k-colour-overlay-hover);
+	}
+}
+
+:where(.k-press:is(:active, [data-k-pressed]):not(:disabled, [aria-disabled='true'])) {
+	scale: var(--_pressed-scale);
+	transition: scale var(--k-motion-spring-snappy);
+}
+
+:where(.k-press:is(:active, [data-k-pressed]):not(:disabled, [aria-disabled='true']))::after {
+	background-color: var(--k-colour-overlay-pressed);
+}
+
+/*
+ * The ring, for the keyboard only. The gap keeps it off the control, so that it
+ * shows against any colour the control may be.
+ */
+:where(.k-focus-ring:focus-visible) {
+	outline: var(--k-sizing-focus-ring-width) solid var(--k-colour-focus-ring);
+	outline-offset: var(--k-sizing-focus-ring-offset);
+}
+
+/*
+ * Room for a finger. A small control keeps its size and has the space round it
+ * kept clear and made pressable, as Compose's `minimumTouchTarget` does. A
+ * control sets `--_height` to its own. Nothing happens for a mouse, where the
+ * minimum is smaller than any control here.
+ */
+:where(.k-touch-target) {
+	--_spare: max(0px, calc((var(--k-sizing-min-touch-target) - var(--_height)) / 2));
+	margin-block: var(--_spare);
+}
+
+:where(.k-touch-target)::before {
+	content: '';
+	position: absolute;
+	inset-inline: 0;
+	inset-block: calc((var(--_spare) + var(--_border-width, 0px)) * -1);
+}
