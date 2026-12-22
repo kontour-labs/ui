@@ -1,6 +1,8 @@
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
+	import type { Haptics } from '@kontour-labs/haptics';
 	import type { SystemIcons } from '../icons/system-icons.ts';
+	import type { FeedbackDispatcher, HapticsLevel } from '../interaction/feedback.ts';
 	import type { ContrastLevel } from './context.svelte.ts';
 	import type { Strings } from './generated/strings.ts';
 	import type { ThemeTokens } from './variables.ts';
@@ -23,17 +25,27 @@
 		strings?: Partial<Strings>;
 		/** The glyphs the library draws on its own. Any left out are Tabler's. */
 		icons?: Partial<SystemIcons>;
+		/**
+		 * How much physical feedback the app gives: the enclosing theme's, and
+		 * `standard` at the root. One to offer the reader.
+		 */
+		hapticsLevel?: HapticsLevel;
+		/** What plays each intent, in place of the theme's own. It decides for itself what a level means. */
+		feedback?: FeedbackDispatcher;
+		/** What the theme's own feedback plays through: this browser, unless it is given, say, a test's recorder. */
+		haptics?: Haptics;
 	}
 </script>
 
 <script lang="ts">
 	import './generated/tokens.css';
 	import { systemIcons } from '../icons/system-icons.ts';
+	import { enclosingFeedback, FeedbackContext, provideFeedback } from '../interaction/use-feedback.ts';
 	import { enclosingTheme, provideTheme, ThemeContext } from './context.svelte.ts';
 	import { englishStrings } from './generated/strings.ts';
 	import { mergeTokens, tokenVariables } from './variables.ts';
 
-	let { children, darkTheme, contrast, reduceMotion, strings, icons, ...tokens }: KontourThemeProps = $props();
+	let { children, darkTheme, contrast, reduceMotion, strings, icons, hapticsLevel, feedback, haptics, ...tokens }: KontourThemeProps = $props();
 
 	const outer = enclosingTheme();
 
@@ -63,6 +75,23 @@
 		},
 	});
 	provideTheme(theme);
+
+	provideFeedback(
+		new FeedbackContext(
+			{
+				get hapticsLevel() {
+					return hapticsLevel;
+				},
+				get feedback() {
+					return feedback;
+				},
+				get haptics() {
+					return haptics;
+				},
+			},
+			enclosingFeedback(),
+		),
+	);
 
 	// A theme given one of these declares the tokens afresh, in its own scheme, so
 	// it says all it knows: what it was given, and what the themes round it were.
