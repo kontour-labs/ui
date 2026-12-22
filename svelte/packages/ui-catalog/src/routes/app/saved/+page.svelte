@@ -1,5 +1,12 @@
 <script lang="ts">
-	import { Text } from '@kontour-labs/ui';
+	import { page } from '$app/state';
+	import { Tab, TabBar, Text } from '@kontour-labs/ui';
+
+	const trips = $derived(page.url.searchParams.get('show') === 'trips');
 </script>
 
-<Text>Nothing saved yet.</Text>
+<TabBar links aria-label="Saved">
+	<Tab href="/app/saved" selected={!trips}>Places</Tab>
+	<Tab href="/app/saved?show=trips" selected={trips}>Journeys</Tab>
+</TabBar>
+<Text>No {trips ? 'journeys' : 'places'} saved yet.</Text>

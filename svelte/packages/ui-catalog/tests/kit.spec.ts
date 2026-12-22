@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { open } from './pages.ts';
 
 const title = (page: Page, name: string) => expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
@@ -234,4 +234,58 @@ test('Appearance: a dark choice is on the page before any script, and System giv
 	await page.getByRole('radio', { name: 'System' }).check({ force: true });
 	await expect(page.locator('html[data-k-theme]')).toHaveCount(0);
 	expect((await page.context().cookies()).filter(({ name }) => name === 'kontour-appearance')).toEqual([]);
+});
+
+test.describe('A marker let go on a link', () => {
+	/** Drags the marker from the first of `nav`'s links to the last, and answers how far from there it was drawn at worst afterwards. */
+	const letGo = async (page: Page, nav: Locator, ms: number) => {
+		const links = nav.getByRole('link');
+		const [from, to] = [await links.first().boundingBox(), await links.last().boundingBox()].map((box) => ({ x: box!.x + box!.width / 2, y: box!.y + box!.height / 2 }));
+		await page.mouse.move(from!.x, from!.y);
+		await page.mouse.down();
+		await page.mouse.move(to!.x, to!.y, { steps: 10 });
+		const marker = nav.locator('[data-k-indicator-box] > .marker').or(page.locator('[data-k-indicator-box]').filter({ has: nav }).locator('> .marker'));
+		// It has caught up with the mouse, so that all it does from here is what letting go does.
+		await expect.poll(async () => ((box) => Math.hypot(box!.x + box!.width / 2 - to!.x, box!.y + box!.height / 2 - to!.y))(await marker.boundingBox())).toBeLessThan(3);
+		const worst = marker.evaluate(
+			async (it, [x, y, ms]) => {
+				let worst = 0;
+				for (const until = performance.now() + ms!; performance.now() < until; await new Promise(requestAnimationFrame)) {
+					const box = it.getBoundingClientRect();
+					worst = Math.max(worst, Math.hypot(box.x + box.width / 2 - x!, box.y + box.height / 2 - y!));
+				}
+				return worst;
+			},
+			[to!.x, to!.y, ms] as const,
+		);
+		await page.mouse.up();
+		return worst;
+	};
+
+	for (const [what, width, name, at, to] of [
+		['a bar', 390, 'Navigation', '/app/stops', '/app/account'],
+		['a rail', 900, 'Navigation', '/app/stops', '/app/account'],
+		['a bar of tabs', 390, 'Saved', '/app/saved', '/app/saved?show=trips'],
+	] as const) {
+		test(`stays there while the page loads, in ${what}`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 800 });
+			await open(page, at);
+			await page.route('**/*', async (route) => {
+				await new Promise((after) => setTimeout(after, 300));
+				await route.continue();
+			});
+			expect(await letGo(page, page.getByRole('navigation', { name, exact: true }), 1000)).toBeLessThan(4);
+			await expect.poll(() => path(page)).toBe(to);
+		});
+	}
+
+	test('goes back if the app goes nowhere', async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 800 });
+		await open(page, '/app/stops');
+		await page.evaluate(() => addEventListener('click', (event) => event.preventDefault(), { capture: true }));
+		const nav = page.getByRole('navigation', { name: 'Navigation' });
+		await letGo(page, nav, 0);
+		await expect(nav.locator('[data-marked]')).toHaveText('Stops');
+		expect(path(page)).toBe('/app/stops');
+	});
 });

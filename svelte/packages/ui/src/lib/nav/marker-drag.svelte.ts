@@ -37,6 +37,14 @@ export interface MarkerDragOptions {
 	afterChoice?: () => void;
 }
 
+/**
+ * How long a link that was let go on waits to hear that the app is going there,
+ * in milliseconds. A router looks the address up first, so it says so a moment
+ * after the click, and the marker would set off home in between. One that never
+ * says so was stopped, and the marker goes back.
+ */
+const setsOut = 250;
+
 /** How far toward the finger the marker leans, as a share of the way there. */
 const dragPull = 0.45;
 
@@ -57,13 +65,27 @@ export class MarkerDrag {
 	#holding = $state<string>();
 	/** What a drag chose, until the page it leads to is the current one. */
 	#chosenLink = $state<string>();
+	/** Whether that is an address, which takes the app a moment to set out for. A button's is chosen at once. */
+	#waits = false;
 	#dragging = $state(false);
 
 	constructor(options: MarkerDragOptions) {
 		this.#options = options;
+		/** Whether the app has said that it is going where the marker was let go. */
+		let going = false;
 		$effect(() => {
-			// The navigation is over, wherever it went, or there never was one.
-			if (this.#chosenLink !== undefined && !this.#page?.pending) this.#chosenLink = undefined;
+			const pending = this.#page?.pending !== undefined;
+			if (this.#chosenLink === undefined) {
+				going = false;
+			} else if (pending) {
+				going = true;
+			} else if (going || !this.#waits) {
+				// The navigation is over, wherever it went, or there never was one.
+				this.#chosenLink = undefined;
+			} else {
+				const waited = setTimeout(() => (this.#chosenLink = undefined), setsOut);
+				return () => clearTimeout(waited);
+			}
 		});
 	}
 
@@ -129,6 +151,7 @@ export class MarkerDrag {
 			this.#over = key;
 			if (mode() === 'selectWhileDragging' && key !== chosen && !('kMarkerMenu' in target.dataset)) {
 				chosen = key;
+				this.#waits = target.matches('a[href]');
 				target.click();
 			}
 		};
@@ -192,6 +215,7 @@ export class MarkerDrag {
 					this.#chosenLink = target && chosen === key ? key : undefined;
 					if (chosen !== startedOn) afterChoice?.();
 				} else if (target && lifted && !('kMarkerChosen' in target.dataset)) {
+					this.#waits = target.matches('a[href]');
 					this.#chosenLink = key;
 					target.click();
 					afterChoice?.();

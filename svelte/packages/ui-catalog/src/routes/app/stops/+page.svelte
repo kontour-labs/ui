@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, ListItem, ModalBottomSheet, SheetHeader } from '@kontour-labs/ui';
+	import { Button, groupPosition, ListItem, ModalBottomSheet, SheetHeader } from '@kontour-labs/ui';
 	import { OverlayHistory } from '@kontour-labs/ui-kit';
 
 	let { data } = $props();
@@ -9,13 +9,22 @@
 <div>
 	<Button variant="secondary" size="small" onclick={() => (filters.visible = true)}>Sort</Button>
 </div>
-<div>
-	{#each data.stops as stop (stop.id)}
-		<ListItem label={stop.name} href="/app/stops/{stop.id}" supporting={stop.routes} />
+<div class="group">
+	{#each data.stops as stop, index (stop.id)}
+		<ListItem label={stop.name} href="/app/stops/{stop.id}" supporting={stop.routes} position={groupPosition(index, data.stops.length)} />
 	{/each}
 </div>
 <ModalBottomSheet bind:visible={filters.visible} paneTitle="Sort the stops">
 	<SheetHeader label="Sort the stops" onClose={() => (filters.visible = false)} />
-	<ListItem label="By name" href="/app/stops?sort=name" onclick={() => (filters.visible = false)} />
-	<ListItem label="Nearest first" href="/app/stops" />
+	<div class="group">
+		<ListItem label="By name" href="/app/stops?sort=name" onclick={() => (filters.visible = false)} position="first" />
+		<ListItem label="Nearest first" href="/app/stops" position="last" />
+	</div>
 </ModalBottomSheet>
+
+<style>
+	.group {
+		display: grid;
+		gap: var(--k-list-item-spacing);
+	}
+</style>
