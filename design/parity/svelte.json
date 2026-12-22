@@ -35,6 +35,24 @@
       ] },
       "ButtonSize": { "kind": "enum", "in": "components/action", "entries": ["xSmall", "small", "medium", "large", "xLarge"] },
       "ButtonVariant": { "kind": "enum", "in": "components/action", "entries": ["primary", "secondary", "tertiary", "accent", "ghost", "destructive", "destructiveGhost"] },
+      "Checkbox": { "kind": "component", "in": "components/selection", "params": [
+        "checked?: boolean = false",
+        "onCheckedChange?: (checked: boolean) => void",
+        "disabled?: boolean = false"
+      ], "extends": ["Omit<HTMLInputAttributes, 'checked' | 'type' | 'children' | 'disabled'>"] },
+      "Chip": { "kind": "component", "in": "components/selection", "params": [
+        "children: Snippet",
+        "href?: string",
+        "disabled?: boolean = false",
+        "contentKey?: unknown"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "ChipGroup": { "kind": "component", "in": "components/selection", "params": [
+        "children: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "ChipTag": { "kind": "component", "in": "components/selection", "params": [
+        "children: Snippet",
+        "tone?: Tone = 'neutral'"
+      ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
       "Colour": { "kind": "type", "in": "theme", "properties": [
         "Colour: ColourName | (string & {})"
       ] },
@@ -124,6 +142,13 @@
       ] },
       "FeedbackFeel": { "kind": "enum", "in": "interaction", "entries": ["light", "medium", "heavy", "success", "danger"] },
       "FeedbackIntent": { "kind": "enum", "in": "interaction", "entries": ["selection", "tap", "tick", "scrub", "snap", "toggleOn", "toggleOff", "confirm", "reject", "warn", "longPress", "dragThreshold", "dragThresholdBack", "limit", "bump", "hold", "gestureEnd", "keyPress"] },
+      "FilterChip": { "kind": "component", "in": "components/selection", "params": [
+        "children: Snippet",
+        "selected?: boolean = false",
+        "onSelectedChange?: (selected: boolean) => void",
+        "disabled?: boolean = false",
+        "selectedIcon?: IconSource"
+      ], "extends": ["Omit<HTMLInputAttributes, 'checked' | 'type' | 'children' | 'disabled'>"] },
       "GroupPosition": { "kind": "enum", "in": "foundation", "entries": ["only", "first", "middle", "last"] },
       "HapticsLevel": { "kind": "enum", "in": "interaction", "entries": ["off", "reduced", "standard", "full"] },
       "HoldFeedback": { "kind": "class", "in": "interaction", "params": [
@@ -159,6 +184,13 @@
       "IndicatorSizing": { "kind": "type", "in": "foundation", "properties": [
         "IndicatorSizing: | 'fill' | { inset: number | { horizontal: number; vertical: number } } | { width: number; height: number; verticalBias?: number } | { edge: IndicatorEdge; thickness: number; inset?: number }"
       ] },
+      "InputChip": { "kind": "component", "in": "components/selection", "params": [
+        "children: Snippet",
+        "onRemove: () => void",
+        "removeLabel: string",
+        "disabled?: boolean = false",
+        "removeIcon?: IconSource | null = theme.icons.close"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>"] },
       "KontourTheme": { "kind": "component", "in": "theme", "params": [
         "colours?: ThemeColours",
         "typography?: Partial<Record<TypeStyleName, Partial<TypeStyle>>>",
@@ -263,6 +295,47 @@
         "category: PluralCategory",
         "select: () => …"
       ] },
+      "RadioButton": { "kind": "component", "in": "components/selection", "params": [
+        "selected?: boolean = false",
+        "disabled?: boolean = false"
+      ], "extends": ["Omit<HTMLInputAttributes, 'checked' | 'type' | 'children' | 'disabled'>"] },
+      "RadioGroup": { "kind": "component", "in": "components/selection", "params": [
+        "options: readonly T[]",
+        "value?: T",
+        "onValueChange?: (value: T) => void",
+        "disabled?: boolean = false",
+        "option?: (option: T) => RadioOption = (each) => ({ label: String(each) })",
+        "name?: string = `${uid}-choice`",
+        "required?: boolean = false",
+        "optionValue?: (option: T) => string = String"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
+      "RadioOption": { "kind": "type", "in": "components/selection", "properties": [
+        "RadioOption: Pick<SelectionRowProps, 'label' | 'supporting' | 'overline' | 'leading'>"
+      ] },
+      "Rating": { "kind": "component", "in": "components/selection", "params": [
+        "value?: number = 0",
+        "onValueChange?: (value: number) => void",
+        "onValueChangeFinished?: () => void",
+        "'aria-label': string",
+        "readonly?: boolean = false",
+        "disabled?: boolean = false",
+        "count?: number = 5",
+        "allowHalf?: boolean = false",
+        "allowZero?: boolean = true",
+        "icon?: IconSource",
+        "filledIcon?: IconSource",
+        "markSize?: Length",
+        "colours?: Partial<RatingColours>",
+        "stateDescription?: (value: number) => string",
+        "name?: string = `${uid}-score`",
+        "required?: boolean = false"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
+      "RatingColours": { "kind": "interface", "in": "components/selection", "properties": [
+        "filled: Colour",
+        "empty: Colour",
+        "filledDisabled: Colour",
+        "emptyDisabled: Colour"
+      ] },
       "RelativeUnit": { "kind": "enum", "in": "locale", "entries": ["second", "minute", "hour", "day", "week", "month", "year"] },
       "RubberBand": { "kind": "class", "in": "interaction", "params": [], "properties": [
         "offset: number",
@@ -288,6 +361,17 @@
         "monoFamilies?: Readonly<Record<string, string>>",
         "adjustMetrics?: boolean"
       ] },
+      "SegmentedControl": { "kind": "component", "in": "components/selection", "params": [
+        "options: readonly T[]",
+        "value?: T",
+        "onValueChange?: (value: T) => void",
+        "disabled?: boolean = false",
+        "optionLabel?: (option: T) => string = String",
+        "optionIcon?: (option: T) => IconSource | undefined",
+        "name?: string = `${uid}-choice`",
+        "required?: boolean = false",
+        "optionValue?: (option: T) => string = String"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
       "SelectionIndicatorBox": { "kind": "component", "in": "foundation", "params": [
         "state?: SelectionIndicatorState",
         "sizing: IndicatorSizing",
@@ -295,6 +379,20 @@
         "children: Snippet"
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
       "SelectionIndicatorState": { "kind": "class", "in": "foundation", "params": [] },
+      "SelectionRow": { "kind": "component", "in": "components/selection", "params": [
+        "label: Slot",
+        "supporting?: Slot",
+        "overline?: Slot",
+        "leading?: Slot",
+        "trailing?: Slot",
+        "role?: 'checkbox' | 'radio' | 'switch'",
+        "selected?: boolean = false",
+        "onSelectedChange?: (selected: boolean) => void",
+        "onclick?: MouseEventHandler<HTMLElement>",
+        "href?: string",
+        "disabled?: boolean = false",
+        "position?: GroupPosition"
+      ], "extends": ["Omit<HTMLInputAttributes, 'checked' | 'children' | 'disabled' | 'onclick' | 'role' | 'type'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
       "Shadow": { "kind": "type", "in": "theme", "properties": [
         "Shadow: ElevationName | 'none' | (string & {})"
       ] },
@@ -312,6 +410,23 @@
         "initialAngle?: number = 0",
         "initialSweep?: number"
       ], "extends": ["Omit<SVGAttributes<SVGSVGElement>, 'children'>"] },
+      "Stepper": { "kind": "component", "in": "components/selection", "params": [
+        "value?: number = 0",
+        "onValueChange?: (value: number) => void",
+        "'aria-label': string",
+        "disabled?: boolean = false",
+        "valueRange?: ValueRange = [0, 99]",
+        "step?: number = 1",
+        "size?: ButtonSize = 'medium'",
+        "valueWidth?: Length = 40",
+        "format?: (value: number) => string = (number) => theme.formats.integer(number)",
+        "decrementIcon?: IconSource = theme.icons.dash",
+        "incrementIcon?: IconSource = theme.icons.plus",
+        "decrementLabel?: string = theme.strings.decrease",
+        "incrementLabel?: string = theme.strings.increase",
+        "animateValue?: boolean = false",
+        "name?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
       "Strings": { "kind": "interface", "in": "theme/generated", "properties": [
         "dismiss: string",
         "close: string",
@@ -509,6 +624,11 @@
         "update: () => …",
         "stop: () => …"
       ] },
+      "Switch": { "kind": "component", "in": "components/selection", "params": [
+        "checked?: boolean = false",
+        "onCheckedChange?: (checked: boolean) => void",
+        "disabled?: boolean = false"
+      ], "extends": ["Omit<HTMLInputAttributes, 'checked' | 'type' | 'children' | 'disabled'>"] },
       "SystemIcons": { "kind": "type", "in": "icons", "properties": [
         "SystemIcons: { [Name in keyof typeof glyphs]: IconSource }"
       ] },
@@ -595,7 +715,15 @@
         "hourPadded: boolean"
       ] },
       "TimePart": { "kind": "enum", "in": "locale", "entries": ["hour", "minute", "dayPeriod"] },
+      "ToggleableState": { "kind": "enum", "in": "components/selection", "entries": ["on", "off", "indeterminate"] },
       "Tone": { "kind": "enum", "in": "theme", "entries": ["neutral", "info", "accent", "success", "warning", "danger"] },
+      "TriStateCheckbox": { "kind": "component", "in": "components/selection", "params": [
+        "state: ToggleableState",
+        "disabled?: boolean = false"
+      ], "extends": ["Omit<HTMLInputAttributes, 'checked' | 'type' | 'children' | 'disabled'>"] },
+      "ValueRange": { "kind": "type", "in": "components/selection", "properties": [
+        "ValueRange: readonly [least: number, most: number]"
+      ] },
       "VerticalDivider": { "kind": "component", "in": "foundation", "params": [
         "thickness?: Length",
         "colour?: Colour = 'outline'",

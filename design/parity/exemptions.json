@@ -24,10 +24,6 @@
         "cardMask",
         "CardVariant",
         "ChatBubble",
-        "Checkbox",
-        "Chip",
-        "ChipGroup",
-        "ChipScope",
         "CircularProgress",
         "CircularStepProgress",
         "Color.toHex",
@@ -55,7 +51,6 @@
         "FilePicker",
         "FileTypes",
         "FillPattern",
-        "FilterChip",
         "FloatingActionButton",
         "Gauge",
         "GaugeIndicator",
@@ -66,7 +61,6 @@
         "IconToggleButton",
         "ImeChain",
         "ImeChainStep",
-        "InputChip",
         "InputTransformation.Companion.decimal",
         "InputTransformation.Companion.digitsOnly",
         "InputTransformation.Companion.integer",
@@ -105,11 +99,7 @@
         "phoneMask",
         "PickedFile",
         "ProvideConcentric",
-        "RadioButton",
-        "RadioGroup",
         "RangeSlider",
-        "Rating",
-        "RatingColours",
         "ReadoutScope",
         "Redacted",
         "rememberPlatformFileChooser",
@@ -124,9 +114,7 @@
         "ScrubberSpeeds",
         "SearchField",
         "SecretField",
-        "SegmentedControl",
         "SelectableText",
-        "SelectionRow",
         "Skeleton",
         "SkeletonListItem",
         "SkeletonText",
@@ -139,9 +127,7 @@
         "StateSwitcher",
         "StatScope",
         "StatTrend",
-        "Stepper",
         "StepProgress",
-        "Switch",
         "Tag",
         "TagFlow",
         "TagGroup",
@@ -155,7 +141,6 @@
         "timeMask",
         "Toolbar",
         "ToolbarDivider",
-        "TriStateCheckbox",
         "VerticalButtonGroup",
         "VerticalToolbar"
       ]
@@ -506,7 +491,9 @@
       "side": "svelte",
       "name": [
         "Button.href",
-        "ListItem.href"
+        "ListItem.href",
+        "Chip.href",
+        "SelectionRow.href"
       ],
       "kind": "platform",
       "reason": "On the web what goes somewhere is a link, which opens in a new tab and works before the JavaScript has loaded. In Compose a press navigates in code."
@@ -653,6 +640,48 @@
       "name": "scaled.effect",
       "kind": "idiom",
       "reason": "What Kotlin has as the receiver of `effect.scaled(factor)`."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "RadioGroup.name",
+        "RadioGroup.required",
+        "Rating.name",
+        "Rating.required",
+        "SegmentedControl.name",
+        "SegmentedControl.required",
+        "Stepper.name"
+      ],
+      "kind": "platform",
+      "reason": "What an HTML form calls the choice, and whether it can be sent without one. Compose has no forms. A control that is a single input has these from the browser."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "RadioGroup.optionValue",
+        "SegmentedControl.optionValue"
+      ],
+      "kind": "platform",
+      "reason": "A form sends text, so an option that is an object needs some."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "RadioOption",
+        "ToggleableState",
+        "ValueRange"
+      ],
+      "kind": "idiom",
+      "reason": "Types that props are written in: what a RadioGroup's builder builds, and what Compose takes from its framework and Kotlin as `ToggleableState` and `IntRange`."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "ChipTag.children",
+        "ChipTag.tone"
+      ],
+      "kind": "idiom",
+      "reason": "The parameters of Compose's `ChipScope.tag`, as props. That is a builder's function, whose own parameters the check doesn't list."
     }
   ]
 }

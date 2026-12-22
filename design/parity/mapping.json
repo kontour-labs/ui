@@ -52,6 +52,7 @@
     { "compose": "SystemIcons.copy", "svelte": null, "why": "Object spread, and `icons` takes a part of them anyway." },
     { "compose": "*Scope.*.unaryPlus", "svelte": null, "why": "`+\"words\"` in a slot is only the words in a snippet." },
     { "compose": "ContentScope.icon", "svelte": "Icon", "why": "In a snippet an icon is an `<Icon>`." },
+    { "compose": "ChipScope.tag", "svelte": "ChipTag", "why": "A component among the chip's words, `<ChipTag>3</ChipTag>`, as an icon is an `<Icon>`." },
     { "compose": "ListItemScope.*", "svelte": "ListItem.*", "why": "Each part of a row is a prop that takes a string or a snippet." },
     { "compose": "*Scope", "svelte": null, "members": true, "why": "A builder's functions become props or child components, and each says which." },
     { "compose": "remember*", "svelte": "*", "why": "A state holder is a class with runes, made with `new`." },
@@ -123,6 +124,20 @@
     ],
     "ListItem": [
       { "compose": "content", "svelte": null, "why": "The builder itself. What it builds is the row's props, `label` and the rest." }
+    ],
+    "SelectionRow": [
+      { "compose": "content", "svelte": ["label", "supporting", "overline", "leading", "trailing"], "why": "What the builder builds, as `ListItem` has it." }
+    ],
+    "ChipGroup": [
+      { "compose": ["horizontalArrangement", "verticalArrangement"], "svelte": "style", "native": true, "why": "CSS's `gap` and `justify-content`." }
+    ],
+    "SegmentedControl": [
+      { "compose": "selectedIndex", "svelte": "value", "why": "The overload for plain strings. A string is its own label and its own value, so the one with values does for both." },
+      { "compose": "onSelectedIndexChange", "svelte": "onValueChange", "why": "The same." },
+      { "compose": "icons", "svelte": "optionIcon", "why": "The same, asked for each option." }
+    ],
+    "Rating": [
+      { "compose": "onValueChange", "svelte": ["onValueChange", "readonly"], "why": "No callback is how Compose says that a score is only shown. With `bind:value` there may be none on one that asks, so `readonly` says it." }
     ]
   }
 }
