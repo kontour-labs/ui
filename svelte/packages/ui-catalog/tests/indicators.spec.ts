@@ -240,3 +240,20 @@ test('a Stat is one sentence', async ({ page }) => {
 	await open(page, '/components/stat');
 	await expect(page.locator('.stage')).toMatchAriaSnapshot(`- text: /On time.*94%.*2% on last week/`);
 });
+
+test('the pill of a PageIndicator travels to its page, and does not wait and jump', async ({ page }) => {
+	await page.clock.install({ time: 0 });
+	await open(page, '/components/page-indicator');
+	await page.clock.pauseAt(60_000);
+	const from = await middle(page, '.stage .pill');
+	const end = await middle(page, '.stage [role=radio] >> nth=4');
+	await page.mouse.click(end.x, end.y);
+	const seen: number[] = [];
+	for (let frame = 0; frame < 40; frame++) {
+		await page.clock.runFor(16);
+		seen.push((await middle(page, '.stage .pill')).x);
+	}
+	const to = seen.at(-1)!;
+	expect(to).toBeGreaterThan(from.x + 40);
+	expect(seen.filter((x) => x > from.x + 4 && x < to - 4).length).toBeGreaterThan(3);
+});

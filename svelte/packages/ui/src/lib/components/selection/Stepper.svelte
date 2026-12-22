@@ -40,8 +40,8 @@
 	import { useTheme } from '../../theme/context.svelte.ts';
 	import { lengthValue } from '../../theme/css.ts';
 	import IconButton from '../action/IconButton.svelte';
+	import AnimatedCounter from '../display/AnimatedCounter.svelte';
 	import { onFormReset } from './native-input.ts';
-	import RollingNumber from './RollingNumber.svelte';
 	import { widestCandidates } from './stepper.ts';
 
 	const theme = useTheme();
@@ -119,7 +119,7 @@ For a number that is quicker to type than to count to, use a text field.
 	<!-- Said when it changes, which is all a screen reader has to go by. Not an `output`, whose words a form's reset wipes. -->
 	<span class="value k-type-title-medium" aria-live="polite" style:min-width={lengthValue(valueWidth)}>
 		<span class="now">
-			{#if animateValue}<RollingNumber value={shown} text={format(shown)} />{:else}{format(shown)}{/if}
+			{#if animateValue}<AnimatedCounter value={shown} {format} />{:else}{format(shown)}{/if}
 		</span>
 		{#each widestCandidates(range, step) as candidate (candidate)}
 			<span class="room" data-text={format(candidate)} aria-hidden="true"></span>

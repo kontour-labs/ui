@@ -26,11 +26,10 @@
 </script>
 
 <script lang="ts">
-	import Icon from '../../foundation/Icon.svelte';
 	import SlotContent from '../../foundation/SlotContent.svelte';
 	import Words from '../../foundation/Words.svelte';
 	import { useTheme } from '../../theme/context.svelte.ts';
-	import Button from '../action/Button.svelte';
+	import IconButton from '../action/IconButton.svelte';
 
 	const theme = useTheme();
 
@@ -74,17 +73,7 @@ A screen reader announces it when it arrives. For one that comes and goes,
 		{#if action}<div class="action"><SlotContent content={action} /></div>{/if}
 	</div>
 	{#if onDismissRequest && dismissIcon}
-		<Button
-			variant="ghost"
-			size="xSmall"
-			shape="pill"
-			metrics={{ horizontalPadding: 'calc((var(--k-sizing-control-height-x-small) - var(--k-sizing-icon-small)) / 2)' }}
-			style="flex: none"
-			aria-label={dismissLabel}
-			onclick={() => onDismissRequest()}
-		>
-			<Icon icon={dismissIcon} />
-		</Button>
+		<IconButton icon={dismissIcon} size="xSmall" style="flex: none" aria-label={dismissLabel} onclick={() => onDismissRequest()} />
 	{/if}
 </div>
 
