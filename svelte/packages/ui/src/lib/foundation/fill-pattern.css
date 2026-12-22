@@ -1,0 +1,18 @@
+/* What `fillPattern` asks for. Behind the content and over the ground, in a stacking context of the element's own. */
+:where([style*='--k-pattern']) {
+	position: relative;
+	isolation: isolate;
+}
+
+:where([style*='--k-pattern'])::before {
+	content: '';
+	position: absolute;
+	z-index: -1;
+	inset: 0;
+	border-radius: inherit;
+	background-image: var(--k-pattern);
+	background-position: var(--k-pattern-position, 0 0);
+	background-size: var(--k-pattern-size);
+	mask: var(--k-pattern-mask, none) 0 0 / var(--k-pattern-size);
+	pointer-events: none;
+}

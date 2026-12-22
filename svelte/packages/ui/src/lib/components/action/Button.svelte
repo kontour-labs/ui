@@ -29,6 +29,7 @@
 	import { press } from '../../interaction/press.ts';
 	import { colourValue, cornerValue, lengthValue, radiusValue, styles, typeClass } from '../../theme/css.ts';
 	import { useTheme } from '../../theme/context.svelte.ts';
+	import Words from '../../foundation/Words.svelte';
 	import Spinner from '../display/Spinner.svelte';
 	import { buttonTextStyles } from './button.ts';
 
@@ -110,7 +111,7 @@ A button.
 ```
 -->
 {#snippet content()}
-	<span class="content">{@render children()}</span>
+	<span class="content"><Words>{@render children()}</Words></span>
 	{#if loading}
 		<span class="spinner"><Spinner /></span>
 		{#if !label}<span class="said">{loadingLabel}</span>{/if}

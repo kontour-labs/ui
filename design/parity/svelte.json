@@ -139,6 +139,9 @@
       ] },
       "FeedbackFeel": { "kind": "enum", "in": "interaction", "entries": ["light", "medium", "heavy", "success", "danger"] },
       "FeedbackIntent": { "kind": "enum", "in": "interaction", "entries": ["selection", "tap", "tick", "scrub", "snap", "toggleOn", "toggleOff", "confirm", "reject", "warn", "longPress", "dragThreshold", "dragThresholdBack", "limit", "bump", "hold", "gestureEnd", "keyPress"] },
+      "FillPattern": { "kind": "type", "in": "foundation", "properties": [
+        "FillPattern: | 'solid' | 'diagonal' | 'reverseDiagonal' | 'horizontal' | 'vertical' | 'crossHatch' | 'grid' | 'dots' | { lines: readonly PatternDirection[]; spacing?: number; weight?: number } | { dots: number | 'auto'; spacing?: number; staggered?: boolean } | { tile: string; width: number; height: number }"
+      ] },
       "GroupPosition": { "kind": "enum", "in": "foundation", "entries": ["only", "first", "middle", "last"] },
       "HapticsLevel": { "kind": "enum", "in": "interaction", "entries": ["off", "reduced", "standard", "full"] },
       "HoldFeedback": { "kind": "class", "in": "interaction", "params": [
@@ -158,6 +161,16 @@
         "endIndent?: Length = 0"
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
       "HourCycle": { "kind": "enum", "in": "locale", "entries": ["h11", "h12", "h23", "h24"] },
+      "Hsl": { "kind": "interface", "in": "foundation", "properties": [
+        "hue: number",
+        "saturation: number",
+        "lightness: number"
+      ] },
+      "Hsv": { "kind": "interface", "in": "foundation", "properties": [
+        "hue: number",
+        "saturation: number",
+        "value: number"
+      ] },
       "Icon": { "kind": "component", "in": "foundation", "params": [
         "icon: IconSource",
         "tint?: Colour",
@@ -203,6 +216,7 @@
         "darkTheme?: boolean",
         "contrast?: ContrastLevel",
         "reduceMotion?: boolean",
+        "animateThemeChanges?: boolean = false",
         "strings?: Partial<Strings>",
         "icons?: Partial<SystemIcons>",
         "hapticsLevel?: HapticsLevel",
@@ -271,6 +285,11 @@
         "lowercase: () => …",
         "withConventions: () => …"
       ] },
+      "MarkdownText": { "kind": "component", "in": "foundation", "params": [
+        "source: string",
+        "onLinkClick?: (url: string) => void"
+      ] },
+      "MarqueeTravel": { "kind": "enum", "in": "motion", "entries": ["loop", "backAndForth"] },
       "NameWidth": { "kind": "enum", "in": "locale", "entries": ["wide", "abbreviated", "narrow"] },
       "NumberSymbols": { "kind": "interface", "in": "locale", "properties": [
         "zeroDigit: string",
@@ -282,7 +301,127 @@
         "secondaryGroupingSize: number",
         "minimumGroupingDigits: number"
       ] },
+      "Palette": { "kind": "object", "in": "theme/generated", "properties": [
+        "White = '#ffffff'",
+        "Black = '#000000'",
+        "Grey50 = '#f6f6f6'",
+        "Grey100 = '#efefef'",
+        "Grey200 = '#e5e5e5'",
+        "Grey300 = '#d0d0d0'",
+        "Grey400 = '#a3a3a3'",
+        "Grey500 = '#7c7c7c'",
+        "Grey600 = '#616161'",
+        "Grey700 = '#545454'",
+        "Grey800 = '#3a3a3a'",
+        "Ink = '#121212'",
+        "VioletReadable = '#7c37be'",
+        "VioletDeep = '#542482'",
+        "VioletDeeper = '#3d0d65'",
+        "VioletStrong = '#62259b'",
+        "VioletTintLight = '#e9d7fd'",
+        "VioletTintLightHc = '#eee1ff'",
+        "VioletTintDark = '#3d2e50'",
+        "VioletTintDarkHc = '#392b4c'",
+        "VioletLight = '#bb86fc'",
+        "VioletLightHc = '#d4b1ff'",
+        "VioletOnLight = '#1c0d2c'",
+        "VioletHcOnLight = '#12071e'",
+        "VioletPale = '#e2cbff'",
+        "VioletPaleHc = '#ecdcff'",
+        "SkySolid = '#0369a1'",
+        "SkyDeep = '#0c4a6e'",
+        "SkyTint = '#f0f9ff'",
+        "SkyBorderLight = '#bae0f5'",
+        "SkyLight = '#7dd3fc'",
+        "SkyOnLight = '#062534'",
+        "SkyDarkTint = '#0e2a3a'",
+        "SkyPale = '#bae6fd'",
+        "SkyBorderDark = '#1e4a63'",
+        "SkyHcSolid = '#0c4a6e'",
+        "SkyHcTint = '#dff2fd'",
+        "SkyHcLight = '#a5e8ff'",
+        "SkyHcOnLight = '#04202e'",
+        "SkyHcDarkTint = '#12354a'",
+        "SkyHcPale = '#c8ecff'",
+        "VioletBorderLight = '#dac7f8'",
+        "VioletBorderDark = '#4a3961'",
+        "Slate900 = '#1a1820'",
+        "Slate850 = '#221e29'",
+        "Slate800 = '#302b3b'",
+        "SlateIndicator = '#403852'",
+        "Slate700 = '#3c3547'",
+        "Slate600 = '#847c8d'",
+        "Slate500 = '#a49cac'",
+        "Slate400 = '#b2aabb'",
+        "Slate300 = '#5c5566'",
+        "Slate200 = '#e8e4ee'",
+        "Paper = '#f4f1f8'",
+        "GreenSolid = '#2e7d32'",
+        "GreenTint = '#e8f5e9'",
+        "GreenDeep = '#1b5e20'",
+        "GreenLight = '#7be08a'",
+        "GreenDarkTint = '#17301b'",
+        "GreenOnLight = '#0d2010'",
+        "GreenPale = '#9beba7'",
+        "AmberSolid = '#b45309'",
+        "AmberTint = '#fef3e2'",
+        "AmberDeep = '#92400e'",
+        "AmberLight = '#fdba74'",
+        "AmberDarkTint = '#3a2410'",
+        "AmberOnLight = '#2b1900'",
+        "AmberPale = '#fdd3a8'",
+        "RedSolid = '#b91c1c'",
+        "RedTint = '#fee9e9'",
+        "RedDeep = '#991b1b'",
+        "RedLight = '#fca5a5'",
+        "RedDarkTint = '#3a1620'",
+        "RedOnLight = '#2b0715'",
+        "RedPale = '#fdbdbd'",
+        "GreyHcMuted = '#3a3a3a'",
+        "GreyHcSubtle = '#4a4a4a'",
+        "GreyHcDisabled = '#6e6e6e'",
+        "GreyHcOutline = '#767676'",
+        "GreyHcInactive = '#6b6b6b'",
+        "GreyHcSunken = '#f0f0f0'",
+        "InkHcSurface = '#201b2a'",
+        "InkHcRaised = '#302942'",
+        "InkHcSunken = '#0b0910'",
+        "InkHcIndicator = '#453d58'",
+        "SlateHcMuted = '#d6cfe0'",
+        "SlateHcSubtle = '#bfb6cc'",
+        "SlateHcDisabled = '#8a8296'",
+        "SlateHcOutline = '#9c93aa'",
+        "SlateHcOutlineStrong = '#c6bdd4'",
+        "SlateHcInactive = '#9189a0'",
+        "GreenHcSolid = '#1b5e20'",
+        "GreenHcTint = '#dcefdd'",
+        "GreenHcDeep = '#10380f'",
+        "GreenHcLight = '#a9f0b4'",
+        "GreenHcDarkTint = '#123018'",
+        "GreenHcOnLight = '#04140a'",
+        "GreenHcPale = '#c5f5cc'",
+        "AmberHcSolid = '#8a3d06'",
+        "AmberHcTint = '#fcebd6'",
+        "AmberHcDeep = '#6b2f04'",
+        "AmberHcLight = '#ffd3a0'",
+        "AmberHcDarkTint = '#40280f'",
+        "AmberHcOnLight = '#1f1200'",
+        "AmberHcPale = '#ffe3c2'",
+        "RedHcSolid = '#8e1414'",
+        "RedHcTint = '#fbdddd'",
+        "RedHcDeep = '#6b0f0f'",
+        "RedHcLight = '#ffc2c2'",
+        "RedHcDarkTint = '#431a20'",
+        "RedHcOnLight = '#1f0409'",
+        "RedHcPale = '#ffd9d9'"
+      ] },
+      "PatternDirection": { "kind": "enum", "in": "foundation", "entries": ["rising", "falling", "horizontal", "vertical"] },
       "PluralCategory": { "kind": "enum", "in": "theme", "entries": ["zero", "one", "two", "few", "many", "other"] },
+      "ProvideConcentric": { "kind": "component", "in": "theme", "params": [
+        "children?: Snippet",
+        "shape: Shape",
+        "padding: Length"
+      ] },
       "PseudoLocale": { "kind": "enum", "in": "locale", "entries": ["accented", "bidi", "tall"] },
       "PseudoLocalised": { "kind": "component", "in": "locale", "params": [
         "children: Snippet",
@@ -312,6 +451,10 @@
         "endName?: string",
         "colours?: Partial<SliderColours>"
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "Redacted": { "kind": "component", "in": "foundation", "params": [
+        "children?: Snippet",
+        "enabled?: boolean = true"
+      ] },
       "RelativeUnit": { "kind": "enum", "in": "locale", "entries": ["second", "minute", "hour", "day", "week", "month", "year"] },
       "RubberBand": { "kind": "class", "in": "interaction", "params": [], "properties": [
         "offset: number",
@@ -421,6 +564,13 @@
       "Slot": { "kind": "type", "in": "foundation", "properties": [
         "Slot: string | Snippet"
       ] },
+      "Span": { "kind": "component", "in": "foundation", "params": [
+        "children?: Snippet",
+        "tone?: Tone",
+        "colour?: Colour",
+        "gradient?: readonly Colour[]",
+        "textStyle?: TypeStyleName"
+      ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
       "Spinner": { "kind": "component", "in": "components/display", "params": [
         "size?: Length",
         "colour?: Colour",
@@ -636,7 +786,8 @@
         "colour?: Colour",
         "overflow?: TextOverflow = 'clip'",
         "maxLines?: number",
-        "minLines?: number = 1"
+        "minLines?: number = 1",
+        "autoSize?: { min?: number; max?: number; step?: number }"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
       "TextField": { "kind": "component", "in": "components/text", "params": [
         "value?: string = ''",
@@ -728,6 +879,16 @@
       "brandIsSafeForText": { "kind": "function", "in": "a11y", "params": [
         "scheme: ColourScheme"
       ] },
+      "clearFocusOnTap": { "kind": "function", "in": "input", "params": [
+        "enabled?: boolean = true"
+      ] },
+      "colourFromHex": { "kind": "function", "in": "foundation", "params": [
+        "text: string"
+      ] },
+      "concentric": { "kind": "function", "in": "theme", "params": [
+        "extra?: Length = 0",
+        "orElse?: Shape = 'control'"
+      ] },
       "contentColourFor": { "kind": "function", "in": "a11y", "params": [
         "background: string",
         "light?: string = '#ffffff'",
@@ -748,6 +909,11 @@
         "conventions?: Conventions = {}"
       ] },
       "feedbackFeels": { "kind": "value", "in": "interaction" },
+      "fillPattern": { "kind": "function", "in": "foundation", "params": [
+        "pattern: FillPattern",
+        "colour: Colour",
+        "scale?: number = 1"
+      ] },
       "groupPosition": { "kind": "function", "in": "foundation", "params": [
         "index: number",
         "count: number",
@@ -756,14 +922,34 @@
       ] },
       "highContrastDarkColours": { "kind": "value", "in": "theme/generated" },
       "highContrastLightColours": { "kind": "value", "in": "theme/generated" },
+      "hslToColour": { "kind": "function", "in": "foundation", "params": [
+        "hsl: Hsl",
+        "alpha?: number = 1"
+      ] },
+      "hsvToColour": { "kind": "function", "in": "foundation", "params": [
+        "hsv: Hsv",
+        "alpha?: number = 1"
+      ] },
       "lightColours": { "kind": "value", "in": "theme/generated" },
       "localeFormats": { "kind": "function", "in": "locale", "params": [
         "locale: string"
+      ] },
+      "marquee": { "kind": "function", "in": "motion", "params": [
+        "iterations?: number = 3",
+        "pause?: number = 1600",
+        "velocity?: number = 40",
+        "gap?: Length = 'var(--k-marquee-gap)'",
+        "draggable?: boolean = false",
+        "travel?: MarqueeTravel = 'loop'"
       ] },
       "meetsContrast": { "kind": "function", "in": "a11y", "params": [
         "foreground: string",
         "background: string",
         "threshold?: number = ContrastThreshold.BodyText"
+      ] },
+      "onPressOutside": { "kind": "function", "in": "input", "params": [
+        "onPress: () => void",
+        "enabled?: boolean = true"
       ] },
       "pressable": { "kind": "function", "in": "interaction", "params": [
         "onlongpress?: () => void",
@@ -787,9 +973,32 @@
         "strings: Strings",
         "mode: PseudoLocale"
       ] },
+      "redacted": { "kind": "function", "in": "foundation", "params": [
+        "enabled?: boolean"
+      ] },
       "selectionIndicatorItem": { "kind": "function", "in": "foundation", "params": [
         "key: string | number",
         "selected: boolean"
+      ] },
+      "shimmer": { "kind": "function", "in": "motion", "params": [
+        "colour?: Colour = 'surfaceSunken'",
+        "highlight?: Colour",
+        "duration?: number = 1200"
+      ] },
+      "squareShapes": { "kind": "function", "in": "theme", "params": [
+        "corner?: number = 0",
+        "roundPills?: boolean = false",
+        "lineCap?: Shapes['lineCap'] = 'butt'"
+      ] },
+      "toHex": { "kind": "function", "in": "foundation", "params": [
+        "colour: string",
+        "includeAlpha?: boolean = false"
+      ] },
+      "toHsl": { "kind": "function", "in": "foundation", "params": [
+        "colour: string"
+      ] },
+      "toHsv": { "kind": "function", "in": "foundation", "params": [
+        "colour: string"
       ] },
       "toneIcon": { "kind": "function", "in": "theme", "params": [
         "icons: SystemIcons",

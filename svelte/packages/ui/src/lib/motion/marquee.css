@@ -1,0 +1,19 @@
+/* A `marquee` while it is running. At rest the words are cut off as they would have been without it. */
+[data-k-marquee] {
+	overflow: hidden !important;
+	text-overflow: clip !important;
+	white-space: nowrap !important;
+}
+
+[data-k-marquee-copy] {
+	margin-inline-start: var(--_marquee-gap);
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+[data-k-marquee-drags] {
+	/* Down the page is still the page's. */
+	touch-action: pan-y;
+	user-select: none;
+	-webkit-user-select: none;
+}

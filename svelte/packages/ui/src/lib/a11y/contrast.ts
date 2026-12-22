@@ -1,3 +1,5 @@
+import { readChannels, type Channels } from '../foundation/colour-spaces.ts';
+
 /**
  * The contrast the design system holds itself to, from WCAG 2.1's success
  * criteria 1.4.3 (Contrast Minimum), 1.4.6 (Enhanced) and 1.4.11 (Non-text).
@@ -15,31 +17,14 @@ export const ContrastThreshold = {
 	LargeTextEnhanced: 4.5,
 } as const;
 
-type Channels = [red: number, green: number, blue: number, alpha: number];
-
 /**
- * A `#hex`, `rgb()` or `rgba()` colour's channels, each from 0 to 255, and its
- * alpha from 0 to 1.
- *
- * It throws at anything else. A theme's `var(--k-colour-…)` has no value until
- * the browser gives it one, and a wrong guess at it would be worse than an error.
+ * It throws at what it can't read, because a wrong guess at what a theme's
+ * variable will be is worse than an error.
  */
 function channels(colour: string): Channels {
-	const text = colour.trim().toLowerCase();
-	const hex = /^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/.exec(text)?.[1];
-	if (hex) {
-		const full = hex.length < 6 ? hex.replace(/./g, '$&$&') : hex;
-		const at = (index: number) => parseInt(full.slice(index, index + 2), 16);
-		return [at(0), at(2), at(4), full.length === 8 ? at(6) / 255 : 1];
-	}
-	const parts = /^rgba?\(([^()]*)\)$/.exec(text)?.[1]?.split(/[\s,/]+/).filter(Boolean);
-	if (parts?.length === 3 || parts?.length === 4) {
-		const amount = (part: string, whole: number) => (part.endsWith('%') ? (parseFloat(part) / 100) * whole : Number(part));
-		const [red, green, blue] = parts.map((part) => Math.min(255, Math.max(0, amount(part, 255)))) as [number, number, number];
-		const alpha = parts[3] === undefined ? 1 : Math.min(1, Math.max(0, amount(parts[3], 1)));
-		if (![red, green, blue, alpha].some(Number.isNaN)) return [red, green, blue, alpha];
-	}
-	throw new Error(`Contrast can be measured between #hex and rgb() colours, and "${colour}" is neither.`);
+	const read = readChannels(colour);
+	if (!read) throw new Error(`Contrast can be measured between #hex and rgb() colours, and "${colour}" is neither.`);
+	return read;
 }
 
 function luminance([red, green, blue]: Channels): number {

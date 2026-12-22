@@ -49,6 +49,24 @@
     { "compose": "StringLookup", "svelte": null, "why": "Only `Strings.from` takes one." },
     { "compose": "SystemIcons.tone", "svelte": "toneIcon", "why": "The icons are a plain object, which can't carry a function, so one takes them." },
     { "compose": "IndicatorSizing.*", "svelte": null, "why": "A union: `'fill'`, or one of three plain objects that differ by their keys." },
+    { "compose": "Color.*", "svelte": "*", "why": "A colour is a string, which can't carry a function, so one takes it." },
+    { "compose": "Hsl.toColour", "svelte": "hslToColour", "why": "A plain object, which can't carry a function, so one takes it." },
+    { "compose": "Hsv.toColour", "svelte": "hsvToColour", "why": "The same." },
+    { "compose": "Shapes.concentric", "svelte": "concentric", "why": "The shapes are a plain object, and the container is found by CSS, so one function gives the corner to a prop or to a style." },
+    { "compose": "FillPattern.*", "svelte": null, "why": "A union: the names of the usual ones, or one of three plain objects that differ by their keys." },
+    { "compose": "PatternBrushes", "svelte": null, "why": "It keeps bitmaps for a canvas to draw with. Here a pattern is CSS, which has nothing to keep." },
+    { "compose": "PatternBrushes.brush", "svelte": null, "why": "The same." },
+    { "compose": "SelectableText", "svelte": null, "why": "On a page words can be selected already, and the stylesheet leaves out a control's label. The theme colours the selection." },
+    { "compose": "richText", "svelte": null, "why": "What goes between a Text's tags is already words with elements among them." },
+    { "compose": "RichTextStyles", "svelte": null, "why": "Text's stylesheet draws `strong`, `code` and `a`, with no specificity, so an app's own rule for one of them wins." },
+    { "compose": "markdownText", "svelte": "MarkdownText", "why": "It draws elements, so it is a component, which goes in a Text." },
+    { "compose": ["RichTextScope.bold", "RichTextScope.italic", "RichTextScope.strikethrough", "RichTextScope.underline", "RichTextScope.highlight", "RichTextScope.code", "RichTextScope.link"], "svelte": null, "why": "HTML's own `strong`, `em`, `s`, `u`, `mark`, `code` and `a`, which a Text draws as the theme has them." },
+    { "compose": "RichTextScope.style", "svelte": "Span.textStyle", "why": "`Span` is some of a Text's words, and each of these is one of its props." },
+    { "compose": "RichTextScope.tone", "svelte": "Span.tone", "why": "The same." },
+    { "compose": "RichTextScope.colour", "svelte": "Span.colour", "why": "The same." },
+    { "compose": "RichTextScope.gradient", "svelte": "Span.gradient", "why": "The same. A list of colours, since a brush is Compose's own." },
+    { "compose": "RichTextScope.icon", "svelte": "Icon", "why": "An `<Icon>` among the words is drawn at their size." },
+    { "compose": "RichTextScope.markdown", "svelte": "MarkdownText", "why": "A component among the words." },
     { "compose": "SystemIcons.copy", "svelte": null, "why": "Object spread, and `icons` takes a part of them anyway." },
     { "compose": "*Scope.*.unaryPlus", "svelte": null, "why": "`+\"words\"` in a slot is only the words in a snippet." },
     { "compose": "ContentScope.icon", "svelte": "Icon", "why": "In a snippet an icon is an `<Icon>`." },
@@ -89,6 +107,28 @@
       { "compose": ["onClick", "onDoubleClick", "enabled", "role", "selected"], "svelte": null, "why": "The element's own `onclick`, `ondblclick`, `disabled`, `role` and `aria-pressed`. It goes on a `<button>` or an `<a>`, which has them already." },
       { "compose": "onClickLabel", "svelte": null, "why": "No screen reader on the web says what a press will do. The name says it." },
       { "compose": "shape", "svelte": null, "why": "The wash and the ring follow the element's own `border-radius`." }
+    ],
+    "ProvideConcentric": [
+      { "compose": "padding", "type": "^PaddingValues", "svelte": "padding", "why": "One length. With uneven ones Compose publishes nothing either, so there it is left out." }
+    ],
+    "Redacted": [
+      { "compose": "enabled", "svelte": "enabled", "why": "Not an element's `disabled`, but whether to do it at all." }
+    ],
+    "Modifier.clearFocusOnTap": [
+      { "compose": "enabled", "svelte": "enabled", "why": "Not an element's `disabled`, but whether to do it at all." }
+    ],
+    "Modifier.onPressOutside": [
+      { "compose": "enabled", "svelte": "enabled", "why": "Not an element's `disabled`, but whether to do it at all." }
+    ],
+    "Modifier.redacted": [
+      { "compose": "enabled", "svelte": "enabled", "why": "Not an element's `disabled`, but whether to do it at all." },
+      { "compose": "shape", "svelte": null, "why": "The placeholder keeps the element's own `border-radius`." }
+    ],
+    "Modifier.fillPattern": [
+      { "compose": "shape", "svelte": null, "why": "The pattern is cut to the element's own `border-radius`." }
+    ],
+    "markdownText": [
+      { "compose": "styles", "svelte": null, "why": "Text's stylesheet, as for `RichTextStyles`." }
     ],
     "Surface": [
       { "compose": ["contentAlignment", "propagateMinConstraints"], "svelte": "style", "native": true, "why": "Layout inside a box is CSS's." }

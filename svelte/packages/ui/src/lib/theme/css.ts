@@ -64,9 +64,18 @@ export function radiusValue(value: Shape | undefined): string | undefined {
  */
 const capsules: ReadonlySet<string> = new Set(['pill', 'capsule', 'control', 'field']);
 
+export function isCapsule(value: Shape): boolean {
+	return typeof value === 'string' && capsules.has(value);
+}
+
 export function cornerValue(value: Shape | undefined): string | undefined {
 	if (value === undefined) return undefined;
-	return typeof value === 'string' && capsules.has(value) ? 'var(--k-corner-shape-capsule)' : 'var(--k-corner-shape)';
+	if (typeof value === 'string' && value.includes('--k-concentric')) {
+		// The container's curve, or outside one that of the shape it fell back to.
+		const alone = /--k-shape-(pill|capsule|control|field)\b/.test(value) ? 'pill' : 0;
+		return `var(--k-concentric-corner, ${cornerValue(alone)})`;
+	}
+	return isCapsule(value) ? 'var(--k-corner-shape-capsule)' : 'var(--k-corner-shape)';
 }
 
 export function typeClass(value: TypeStyleName | undefined): string | undefined {
