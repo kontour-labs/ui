@@ -1,0 +1,81 @@
+import type { Snippet } from 'svelte';
+import type { HTMLButtonAttributes } from 'svelte/elements';
+import type { IconSource } from '../../icons/icon-data.ts';
+import type { SelectState } from './select-state.svelte.ts';
+import type { TextFieldColours, TextFieldMetrics, TextFieldVariant } from './text-field.ts';
+
+/**
+ * What the three selects take alike. `class` and `style` go on the whole field,
+ * and everything else that isn't named here on the control in it.
+ */
+export interface SelectFieldProps<T> extends Omit<HTMLButtonAttributes, 'children' | 'value' | 'type' | 'disabled' | 'name'> {
+	options: readonly T[];
+	disabled?: boolean;
+	/** What is being chosen, over the field. A string, because it is also the field's name. */
+	label?: string;
+	/** What it says with nothing chosen. "Select…", where it is left out. */
+	placeholder?: string;
+	/** What an option is called. The option itself, as text, where it is left out. */
+	optionLabel?: (option: T) => string;
+	/** A glyph before an option's words. */
+	optionIcon?: (option: T) => IconSource | undefined;
+	/** Help, under the field. */
+	supporting?: string;
+	/** What is wrong, in place of `supporting`. Giving one is what makes the field an error. */
+	errorMessage?: string;
+	leadingIcon?: IconSource;
+	/** What turns over as the list opens. */
+	chevron?: IconSource;
+	variant?: TextFieldVariant;
+	colours?: Partial<TextFieldColours>;
+	metrics?: Partial<TextFieldMetrics>;
+	/** Opens and closes the list from elsewhere. */
+	state?: SelectState;
+	/** Draws an option in the list, in place of its words. It is still found, and read out, by `optionLabel`. */
+	optionContent?: Snippet<[T]>;
+	/** Its name in a form, whose value is `optionValue`'s. */
+	name?: string;
+	required?: boolean;
+	/** What a form sends for an option. `optionLabel`'s, where it is left out. */
+	optionValue?: (option: T) => string;
+}
+
+/** What a select with a row for anything else takes. */
+export interface SelectOtherProps {
+	/**
+	 * What was written in the box that "Other" opens. `null` while "Other" is there
+	 * to choose and isn't chosen, and left out where there is no such row. Bind it,
+	 * or give it and listen to `onOtherTextChange`.
+	 */
+	otherText?: string | null;
+	/** Hears each change to it, and `null` when an option is chosen instead. */
+	onOtherTextChange?: (text: string | null) => void;
+	/** What the row is called. "Other", where it is left out. */
+	otherLabel?: string;
+	/** What its box says while it is empty. "Please specify", where it is left out. */
+	otherPlaceholder?: string;
+}
+
+/** One of the options, as the browser's own control has it. */
+export interface NativeOption {
+	label: string;
+	value: string;
+	disabled: boolean;
+	chosen: boolean;
+}
+
+/**
+ * Which options were chosen before the page's JavaScript arrived, or `undefined`
+ * if they were left alone. The control is then the browser's own select.
+ */
+export function optionsEarly(id: string): number[] | undefined {
+	if (typeof document === 'undefined') return undefined;
+	const select = document.getElementById(id);
+	if (!(select instanceof HTMLSelectElement)) return undefined;
+	const options = [...select.options];
+	return options.some((each) => each.selected !== each.defaultSelected) ? chosenOf(select) : undefined;
+}
+
+/** Where the chosen options are in the list, without the one that says there is none. */
+export const chosenOf = (select: HTMLSelectElement): number[] =>
+	[...select.selectedOptions].map((each) => Number(each.dataset['at'] ?? -1)).filter((at) => at >= 0);

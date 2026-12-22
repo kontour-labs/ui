@@ -179,20 +179,31 @@ class Library {
 
 const named = (key) => (key.type === 'Literal' ? String(key.value) : key.name);
 
+/**
+ * The library's own interface that another extends. One with parameters counts
+ * where it is given the same ones, `SelectProps<T> extends SelectFieldProps<T>`,
+ * since its members then read the same in both.
+ */
+function ownParent(module, { expression, typeParameters, typeArguments }) {
+	const own = expression?.name && module.type(expression.name);
+	if (!own) return undefined;
+	const given = ((typeArguments ?? typeParameters)?.params ?? []).map((each) => module.text(each));
+	const taken = (own[1].typeParameters?.params ?? []).map((each) => each.name?.name ?? each.name);
+	return given.join() === taken.slice(0, given.length).join() ? own : undefined;
+}
+
 /** The members an object type lists itself, and the names of the types it takes others from. */
 function members(module, node, extended = []) {
 	switch (node?.type) {
 		case 'TSInterfaceDeclaration': {
 			for (const parent of node.extends ?? []) {
-				const name = parent.expression?.name;
-				const own = !parent.typeParameters && !parent.typeArguments && name && module.type(name);
+				const own = ownParent(module, parent);
 				// An interface of the library's own is the library's: its members count.
 				if (own) extended.push(...members(own[0], own[1]).inherited);
 				else extended.push(module.text(parent));
 			}
 			const inherited = (node.extends ?? []).flatMap((parent) => {
-				const name = parent.expression?.name;
-				const own = !parent.typeParameters && !parent.typeArguments && name && module.type(name);
+				const own = ownParent(module, parent);
 				return own ? members(own[0], own[1]).props : [];
 			});
 			return { props: [...inherited, ...literal(module, node.body.body)], inherited: extended };

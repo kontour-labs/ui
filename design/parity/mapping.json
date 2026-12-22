@@ -209,6 +209,15 @@
     "AnchoredDropdownMenu": [
       { "compose": "key", "svelte": null, "why": "Its place in the overlay host's stack, which a component has by being one." }
     ],
+    "Select": [
+      { "compose": "optionEnabled", "svelte": "optionDisabled", "why": "HTML says it the other way round, as for `enabled`." }
+    ],
+    "MultiSelect": [
+      { "compose": "optionEnabled", "svelte": "optionDisabled", "why": "The same." }
+    ],
+    "rememberSelectState": [
+      { "compose": "initialExpanded", "svelte": "expanded", "why": "`new SelectState({ expanded: true })`, which there is no later value to tell it from." }
+    ],
     "FabMenu": [
       { "compose": "expandedContentDescription", "svelte": "expandedLabel", "why": "What the `aria-label` is while it is open. An attribute has only the one value." },
       { "compose": "key", "svelte": null, "why": "Its place in the overlay host's stack. The browser's top layer goes by the element." }

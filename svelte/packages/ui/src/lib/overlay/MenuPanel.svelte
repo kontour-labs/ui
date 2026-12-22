@@ -79,19 +79,17 @@ the one element an `Anchored` is given.
 	export function enter(): void {
 		keys.enter(list);
 	}
-	/** It has its size, and hasn't been seen yet. */
-	export function opened(): void {
-		if (options) showChosen(list);
-	}
 
-	// Once it is in the stack: an element that is moved lets go of the focus.
+	// Once it is in the stack: an element that is moved lets go of the focus, and
+	// of how far it was scrolled. And again for one that turns round on its way out.
 	$effect(() => {
 		const shown = enclosing?.();
-		if (!shown?.element) return;
+		if (!shown?.element || shown.going) return;
 		untrack(() => {
-			if (focus === 'leave') return;
 			void tick().then(() => {
-				if (shown.going || root.contains(document.activeElement)) return;
+				if (shown.going) return;
+				if (options) showChosen(list);
+				if (focus === 'leave' || root.contains(document.activeElement)) return;
 				if (focus === 'enter' || byKeyboard()) enter();
 				else park(surface);
 			});

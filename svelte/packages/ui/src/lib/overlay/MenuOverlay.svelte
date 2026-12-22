@@ -48,8 +48,6 @@ menu all are, and what each of them says that an app can't.
 	const theme = useTheme();
 	let panel = $state.raw<MenuPanel>();
 	let fieldWidth = $state<number>();
-	/** The panel that has been told it has its size, which each opening has a new one of. */
-	let told: MenuPanel | undefined;
 
 	/** Puts the focus on a row: what a select holds, or the first. */
 	export function enter(): void {
@@ -85,10 +83,6 @@ menu all are, and what each of them says that an app can't.
 		minWidth={matchAnchorWidth ? fieldWidth : undefined}
 		minimumPanel={208}
 		fromScale={0.9}
-		onLayout={() => {
-			if (told !== panel) panel?.opened();
-			told = panel;
-		}}
 	>
 		<MenuPanel bind:this={panel} {...rest} fieldWidth={matchAnchorWidth ? fieldWidth : undefined} ondismiss={ondismissall}>
 			{@render children()}
