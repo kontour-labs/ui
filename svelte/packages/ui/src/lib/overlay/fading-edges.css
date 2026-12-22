@@ -6,11 +6,15 @@
 [data-k-fades] {
 	--_fade-most: calc(1 - var(--k-high-contrast));
 	--_fade-stop: min(24px, 40%);
+	--_fade-way: 180deg;
 	mask-image: linear-gradient(
-		to bottom,
+		var(--_fade-way),
 		rgb(0 0 0 / calc(1 - var(--_fade-start) * var(--_fade-most))),
 		black var(--_fade-stop),
 		black calc(100% - var(--_fade-stop)),
 		rgb(0 0 0 / calc(1 - var(--_fade-end) * var(--_fade-most)))
 	);
+}
+[data-k-fades='across'] {
+	--_fade-way: calc(90deg * var(--k-direction, 1));
 }
