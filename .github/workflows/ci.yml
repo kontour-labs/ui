@@ -15,6 +15,8 @@
 #            only on a manual run with **full** ticked
 #   targets  the one that catches a component compiling on the JVM and nowhere
 #            else, and the public API moving
+#   svelte   the Svelte library: types, tests in three browsers, pictures, and
+#            the package it would publish
 #   site     the documentation site and the API reference, and the slowest thing here
 #   deploy   uploads the site to Cloudflare Pages, docs.kontour.io/ui
 #   publish  uploads the library to maven.kontour.io, for a release only
@@ -156,12 +158,14 @@ jobs:
       catalog: ${{ steps.passed.outputs.catalog }}
       docs: ${{ steps.passed.outputs.docs }}
       targets: ${{ steps.passed.outputs.targets }}
+      svelte: ${{ steps.passed.outputs.svelte }}
       test: ${{ steps.passed.outputs.test }}
       checks-fp: ${{ steps.keys.outputs.checks-fp }}
       library-fp: ${{ steps.keys.outputs.library-fp }}
       catalog-fp: ${{ steps.keys.outputs.catalog-fp }}
       docs-fp: ${{ steps.keys.outputs.docs-fp }}
       targets-fp: ${{ steps.keys.outputs.targets-fp }}
+      svelte-fp: ${{ steps.keys.outputs.svelte-fp }}
       bundle-name: ${{ steps.keys.outputs.bundle-name }}
       bundle-run: ${{ steps.passed.outputs.bundle-run }}
       site-name: ${{ steps.keys.outputs.site-name }}
@@ -214,9 +218,10 @@ jobs:
           # the IDE's run configurations are read by nothing Gradle runs.
           #
           # The Gradle build is under `compose/`, so the same is asked of what
-          # is directly in there. `svelte/` and `design/` are read by no Gradle
-          # task yet: `design/` joins the library's gate when the tokens are
-          # generated from it, and `svelte/` gets gates of its own.
+          # is directly in there. `design/` is what both libraries' tokens and
+          # strings come from and what both are tested against, so it counts
+          # for the library's gate and for `svelte`, which is the one gate
+          # that reads `svelte/`.
           own='compose|svelte|design|docs|README\.md|CONTRIBUTING\.md|CLAUDE\.md|CHANGELOG\.md|\.gitignore'
           own_compose='compose/(ui|ui-nav3|ui-charts|haptics|ui-catalog|ui-samples|ui-docs|showcase|probes|CLAUDE\.md|\.run)'
           shared="$(git ls-tree --name-only HEAD | grep -vxE "$own")
@@ -228,13 +233,14 @@ jobs:
           }
           declare -A fp=(
             [checks]=$(git rev-parse 'HEAD^{tree}')
-            [library]=$(fingerprint compose/{ui,ui-nav3,ui-charts,haptics})
+            [library]=$(fingerprint compose/{ui,ui-nav3,ui-charts,haptics} design)
             [catalog]=$(fingerprint compose/{ui,ui-nav3,ui-charts,haptics,ui-catalog})
             [docs]=$(fingerprint compose/{ui,ui-nav3,ui-charts,haptics,ui-catalog,ui-samples,ui-docs,probes} docs README.md)
             [targets]=$(fingerprint compose/{ui,ui-nav3,ui-charts,haptics,ui-catalog,showcase} docs/checks/check-xcode-host.py)
+            [svelte]=$(git rev-parse HEAD:svelte HEAD:design HEAD:.github/workflows/ci.yml | sha256sum | cut -c1-20)
           )
 
-          for gate in checks library catalog docs targets; do out "$gate-fp=${fp[$gate]}"; done
+          for gate in checks library catalog docs targets svelte; do out "$gate-fp=${fp[$gate]}"; done
           out "bundle-name=bundle-${fp[docs]}"
           out "site-name=site-${fp[docs]}-$(.github/docs-release.sh)"
 
@@ -264,6 +270,10 @@ jobs:
         if: github.event_name != 'workflow_dispatch'
         uses: actions/cache/restore@v4
         with: { path: passed.txt, key: "passed-targets-${{ steps.keys.outputs.targets-fp }}", lookup-only: true }
+      - id: hit-svelte
+        if: github.event_name != 'workflow_dispatch'
+        uses: actions/cache/restore@v4
+        with: { path: passed.txt, key: "passed-svelte-${{ steps.keys.outputs.svelte-fp }}", lookup-only: true }
       - id: hit-bundle
         if: github.event_name != 'workflow_dispatch'
         uses: actions/cache/restore@v4
@@ -286,22 +296,23 @@ jobs:
           CATALOG: ${{ steps.hit-catalog.outputs.cache-hit }}
           DOCS: ${{ steps.hit-docs.outputs.cache-hit }}
           TARGETS: ${{ steps.hit-targets.outputs.cache-hit }}
+          SVELTE: ${{ steps.hit-svelte.outputs.cache-hit }}
           BUNDLE: ${{ steps.hit-bundle.outputs.cache-hit }}
           SITE: ${{ steps.hit-site.outputs.cache-hit }}
         run: |
           set -uo pipefail
           say() { echo "$1"; echo "$1" >> "$GITHUB_STEP_SUMMARY"; }
           out() { echo "$1" >> "$GITHUB_OUTPUT"; }
-          declare -A hit=([checks]=$CHECKS [library]=$LIBRARY [catalog]=$CATALOG [docs]=$DOCS [targets]=$TARGETS)
+          declare -A hit=([checks]=$CHECKS [library]=$LIBRARY [catalog]=$CATALOG [docs]=$DOCS [targets]=$TARGETS [svelte]=$SVELTE)
           test=false
-          for gate in checks library catalog docs targets; do
+          for gate in checks library catalog docs targets svelte; do
             if [ "${hit[$gate]}" = true ]; then
               out "$gate=false"
               say "\`$gate\` has passed for these inputs: not running it again."
             else
               out "$gate=true"
               say "\`$gate\` has not passed for these inputs: running it."
-              [ "$gate" = targets ] || test=true
+              [ "$gate" = targets ] || [ "$gate" = svelte ] || test=true
             fi
           done
           out "test=$test"
@@ -395,6 +406,15 @@ jobs:
         if: env.CHECKS == 'true'
         run: python3 docs/checks/export-strings.py --check
 
+      # The two libraries' tokens are what `design/` says, and neither library
+      # has anything public the other lacks without a reason written down.
+      - name: Check both libraries match the design
+        if: env.CHECKS == 'true'
+        run: python3 docs/checks/design-tokens.py --check
+      - name: Check the two libraries have the same things
+        if: env.CHECKS == 'true'
+        run: python3 docs/checks/check-parity.py
+
       # The Markdown mirror agents read, without building the site: every page
       # mirrored, `llms.txt` listing each exactly once.
       - name: Check the text mirror
@@ -474,7 +494,7 @@ jobs:
           if [ "$LIBRARY" = true ]; then
             compile+=(:ui:jvmTestClasses :ui-nav3:jvmTestClasses :ui-charts:jvmTestClasses :haptics:jvmTestClasses)
             tasks+=(
-              :ui:jvmTest :ui:checkNoMaterial :ui:checkApiConventions
+              :ui:jvmTest :ui:checkNoMaterial :ui:checkApiConventions :ui:checkParityManifest
               :ui-nav3:jvmTest :ui-nav3:checkNoMaterial :ui-charts:jvmTest :ui-charts:checkNoMaterial
               :haptics:jvmTest :haptics:checkNoCompose
             )
@@ -552,6 +572,54 @@ jobs:
       - name: Say what failed
         if: failure()
         run: python3 .github/failed-tests.py | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # The Svelte library. In Playwright's own container, because the pictures are
+  # of text and text is drawn by whatever fonts and rasteriser the machine has.
+  # Its version has to be the one in svelte/package-lock.json.
+  svelte:
+    name: Svelte
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.svelte == 'true') }}
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.66.1-noble
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: svelte
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - name: Check the types
+        run: npm run check
+      - name: Check the parity manifest is up to date
+        run: node scripts/api-manifest.mjs
+      - name: Test without a browser
+        run: npm run test:unit
+      - name: Build the package
+        run: npm run build -w @kontour-labs/ui
+      - name: Test in Chromium, WebKit and Firefox
+        run: npm run test:browser
+        env:
+          CI: 'true'
+          # Firefox won't start as root in a home that belongs to somebody else.
+          HOME: /root
+
+      - id: passed
+        if: needs.changes.result == 'success'
+        run: echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > ../passed.txt
+      - uses: actions/cache/save@v4
+        continue-on-error: true
+        if: steps.passed.outcome == 'success'
+        with: { path: passed.txt, key: "passed-svelte-${{ needs.changes.outputs.svelte-fp }}" }
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        continue-on-error: true
+        with:
+          name: svelte-test-results
+          path: svelte/packages/ui-catalog/test-results/
+          if-no-files-found: ignore
+          retention-days: 1
 
   targets:
     name: Compile every target

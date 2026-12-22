@@ -40,6 +40,11 @@ beside the Python checks, which only run from there.
 - **Parameter order** is checked by `:ui:checkApiConventions`: `modifier` first
   among the optionals, `enabled` straight after it, `interactionSource` after
   every non-slot. Its nineteen rules are listed in `contributing.md`.
+- **A token's value is changed in `design/`, never in the Kotlin**: edit the JSON,
+  then `python3 docs/checks/design-tokens.py --write` puts it into both libraries.
+- **A changed signature goes into the parity manifest**:
+  `compose/gradlew -p compose :ui:updateParityManifest`, then
+  `python3 docs/checks/check-parity.py`, which fails until Svelte has it too.
 - **Every public change goes into the API dump**: run `compose/gradlew -p compose :ui:updateKotlinAbi`
   (and `:ui-nav3:`, `:ui-charts:`, `:haptics:`) and read the diff. A break gets
   a **Breaking** line in `docs/content/changelog.md`'s Unreleased section
@@ -79,6 +84,8 @@ python3 docs/checks/check-links.py
 python3 docs/checks/check-components.py
 python3 docs/checks/check-settings.py
 python3 docs/checks/export-strings.py --check
+python3 docs/checks/design-tokens.py --check
+python3 docs/checks/check-parity.py
 python3 docs/checks/sync-samples.py
 ```
 
