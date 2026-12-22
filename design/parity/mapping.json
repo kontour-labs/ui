@@ -71,6 +71,12 @@
     { "compose": "*Scope.*.unaryPlus", "svelte": null, "why": "`+\"words\"` in a slot is only the words in a snippet." },
     { "compose": "ContentScope.icon", "svelte": "Icon", "why": "In a snippet an icon is an `<Icon>`." },
     { "compose": "ListItemScope.*", "svelte": "ListItem.*", "why": "Each part of a row is a prop that takes a string or a snippet." },
+    { "compose": ["ScaleColours.solid", "ScaleColours.gradient", "ScaleColours.bands"], "svelte": "ScaleColours", "why": "A union that tells them apart by shape: a colour, a list of them, or `{ bands }`." },
+    { "compose": "ColourBandScope.band", "svelte": ["ColourBand", "ColourBand.from", "ColourBand.until", "ColourBand.colour"], "why": "Each is an object in the list, where Kotlin has a builder." },
+    { "compose": ["ReadoutScope.value", "ReadoutScope.label"], "svelte": ["Gauge.children", "Gauge.label", "Meter.children", "Meter.label"], "why": "The figure goes between a dial's tags, and what it is of is a prop beside it." },
+    { "compose": "StatScope.trend", "svelte": ["Stat.trend", "Stat.trendDirection"], "why": "Its words, and which way they go." },
+    { "compose": "StatScope.*", "svelte": "Stat.*", "why": "Each part is a prop that takes a string or a snippet." },
+    { "compose": "StateScope.*", "svelte": ["EmptyState.*", "ErrorState.*", "LoadingState.*"], "why": "The same." },
     { "compose": "*Scope", "svelte": null, "members": true, "why": "A builder's functions become props or child components, and each says which." },
     { "compose": "remember*", "svelte": "*", "why": "A state holder is a class with runes, made with `new`." },
     { "compose": "Modifier.*", "svelte": "*", "why": "A modifier with behaviour is an attachment of the same name, or attributes to spread where the server has to write them." }
@@ -160,6 +166,24 @@
     ],
     "HapticsTrace": [
       { "compose": "LogLength", "svelte": "logLength", "why": "A constant in JavaScript's spelling." }
+    ],
+    "PageIndicator": [
+      { "compose": "style", "svelte": "indicatorStyle", "why": "`style` is CSS on every component here." }
+    ],
+    "SkeletonText": [
+      { "compose": "verticalArrangement", "svelte": "style", "native": true, "why": "`gap`, since the lines are in a flex box." }
+    ],
+    "Stat": [
+      { "compose": "content", "svelte": null, "why": "The builder itself. What it builds is props, `label` and the rest." }
+    ],
+    "EmptyState": [
+      { "compose": "content", "svelte": null, "why": "The builder itself. What it builds is props, `title` and the rest." }
+    ],
+    "ErrorState": [
+      { "compose": "content", "svelte": null, "why": "The builder itself. What it builds is props, `title` and the rest." }
+    ],
+    "LoadingState": [
+      { "compose": "content", "svelte": null, "why": "The builder itself. What it builds is props, `title` and the rest." }
     ],
     "ListItem": [
       { "compose": "content", "svelte": null, "why": "The builder itself. What it builds is the row's props, `label` and the rest." }

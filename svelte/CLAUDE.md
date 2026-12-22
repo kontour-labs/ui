@@ -96,6 +96,10 @@ node scripts/beside-compose.mjs switch 'chip*'
   rewrites it for older browsers, and then a dark theme inside a light one keeps
   the light colours. So `tokens.css` declares the colours again on every
   `[data-k-theme]`. Don't declare a `light-dark()` variable on `:root` alone.
+- **`:dir(rtl)` works in development and not in a build.** Vite rewrites it for
+  older browsers as a list of languages, and an English page with `dir="rtl"` isn't
+  one. Use a logical property, or multiply by `var(--k-direction, 1)`, which is -1
+  there. A test catches it, because the tests run on a build.
 - **`scale: 1` is not `scale: none`.** Any value makes the element what its
   absolutely placed children are measured from, so `ListItem`'s press area shrank
   during a press and the click was lost.
