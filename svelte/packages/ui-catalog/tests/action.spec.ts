@@ -287,7 +287,7 @@ test.describe('FabMenu', () => {
 		await button(page, 'Add').click();
 		const across = async () => {
 			const [from, to] = [await box(add(page)), await box(button(page, 'Save stop'))];
-			return Math.round(to.x + to.width / 2 - from.x - from.width / 2);
+			return Math.abs(Math.round(to.x + to.width / 2 - from.x - from.width / 2));
 		};
 		await expect.poll(across).toBe(0);
 		await page.setViewportSize({ width: 500, height: 700 });

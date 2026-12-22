@@ -173,7 +173,7 @@ test('a swipe sends it off its edge or to a side, and not back into the screen',
 	for (const [position, inward] of [['bottom', -1], ['top', 1]] as const) {
 		await open(page, at);
 		await choose(page, 'Position', position);
-		for (const [dx, dy] of [[60, 0], [-60, 0], [0, -30 * inward], [50, 50 * -inward]] as const) {
+		for (const [dx, dy] of [[60, 0], [-60, 0], [0, -30 * inward], [30, 30 * -inward]] as const) {
 			await saved(page);
 			await swipe(page, dx, dy);
 			await count(page, 0);

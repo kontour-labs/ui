@@ -300,7 +300,7 @@
 			const hear = () => untrack(() => heard(watched));
 			watching ??= new ResizeObserver((entries) => entries.forEach(({ target }) => resized.get(target)?.()));
 			resized.set(watched, hear);
-			watching.observe(watched);
+			watching.observe(watched, { box: 'border-box' });
 			hear();
 			return () => {
 				resized.delete(watched);
@@ -323,6 +323,11 @@
 		void inner.peekAnchor;
 		void [ceiling, room.reserved, room.pages.size];
 		untrack(measureContent);
+	});
+	$effect(() => {
+		// It changes size by itself, as its words do when their font arrives.
+		const anchor = inner.peekAnchor;
+		if (anchor) return untrack(() => watch(measureContent)(anchor));
 	});
 	onDestroy(() => inner.forget());
 

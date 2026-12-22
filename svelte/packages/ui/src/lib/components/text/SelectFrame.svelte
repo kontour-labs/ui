@@ -227,8 +227,10 @@ says what the field shows and what the rows are.
 			settle();
 		}}
 		onfocus={() => {
-			// The browser goes to it when a form is sent without it.
-			if (ready) (trigger ?? editor)?.focus();
+			// The browser goes to it when a form is sent without it. A moment later than that, or
+			// Firefox isn't yet waiting for the focus to leave, and what it says about the field
+			// stays over the list, and takes the next click.
+			if (ready) setTimeout(() => document.activeElement === select && (trigger ?? editor)?.focus());
 		}}
 	>
 		{#if !multiple}<option value="" selected={!native.some((each) => each.chosen)}>{valueLabel !== undefined && !native.some((each) => each.chosen) ? valueLabel : placeholder}</option>{/if}

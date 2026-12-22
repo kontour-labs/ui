@@ -197,6 +197,13 @@ test('is in the first HTML, where it rests', async ({ browser }) => {
 	await context.close();
 });
 
+test('a peek follows its header when that changes size', async ({ page }) => {
+	await open(page, plain);
+	const peek = await top(page);
+	await sheet(page).getByRole('heading').first().evaluate((it) => (it.closest<HTMLElement>('.header')!.style.paddingBottom = '40px'));
+	await expect.poll(() => top(page)).toBeLessThan(peek - 15);
+});
+
 test('its handle takes the arrow keys, one place at a time, and is one button to a screen reader', async ({ page }) => {
 	await open(page, plain);
 	const handle = page.locator('button[data-k-sheet-handle]');
