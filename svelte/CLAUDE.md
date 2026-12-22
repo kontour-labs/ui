@@ -163,6 +163,12 @@ node scripts/beside-compose.mjs switch 'chip*'
   `PageUrl` where an address is only read, or an app has a type error.
 - **SvelteKit draws a frame before it follows a link**, so in the link's own `onclick`
   there is no navigation yet to ask about.
+- **A script hears that the window has changed a frame after CSS does.** Even
+  once `useWindowSizeClass()` is `known`, let the stylesheet choose the layout,
+  or one frame of a phone's width is laid out as a desktop's: everything wraps,
+  and what was scrolled loses its place. `adaptive/panes.css` has the pattern.
+- **No script tag in a `.ts` file's comments.** `api-manifest.mjs` takes it for a
+  component's, and fails with "Unterminated comment".
 - **SvelteKit 3 has no `$lib`.** The catalog imports from `#lib/…`, with the file's
   extension, and its settings are in `vite.config.ts`.
 - **TypeScript 7 checks `.svelte` files only through `contentMappers`** in the

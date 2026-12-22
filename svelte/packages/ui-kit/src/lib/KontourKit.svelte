@@ -23,11 +23,12 @@
 </script>
 
 <script lang="ts">
+	import '@kontour-labs/ui/view-transitions.css';
 	import { routes } from '$app/manifest';
 	import { afterNavigate, goto, onNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { navigating, page } from '$app/state';
-	import { provideCurrentPage, providePageBack } from '@kontour-labs/ui';
+	import { provideBackStyle, provideCurrentPage, providePageBack } from '@kontour-labs/ui';
 	import { pageAbove as nearestAbove } from './page-above.ts';
 	import { pageMotionFor } from './page-motion.ts';
 
@@ -37,6 +38,8 @@
 		() => page.url,
 		() => navigating.to?.url,
 	);
+
+	provideBackStyle(() => backStyle);
 
 	const pages = routes.filter((route) => route.page).map((route) => route.id as string);
 
@@ -96,12 +99,19 @@
 		if (kind === 'none') return;
 
 		const root = document.documentElement;
+		const pageTop = () => document.querySelector('[data-k-page]')?.getBoundingClientRect().top ?? 0;
+		const panes = document.querySelector('[data-k-page] .k-panes');
 		root.dataset.kPageMotion = kind;
 		root.dataset.kBackStyle = backStyle;
 		return new Promise<void>((ready) => {
 			const transition = document.startViewTransition(async () => {
+				const top = pageTop();
 				ready();
 				await navigation.complete.catch(() => {});
+				// The same list, with something else beside it: the panes see to that themselves.
+				if (panes?.isConnected) root.dataset.kPageMotion = 'none';
+				// It has been scrolled since the old one was drawn, which would jump by as much.
+				root.style.setProperty('--k-page-shift', `${pageTop() - top}px`);
 			});
 			// Skipped, by another navigation or a hidden tab, isn't a fault.
 			transition.ready.catch(() => {});
@@ -111,6 +121,7 @@
 					if (current !== transition) return;
 					delete root.dataset.kPageMotion;
 					delete root.dataset.kBackStyle;
+					root.style.removeProperty('--k-page-shift');
 				});
 			current = transition;
 		});
@@ -140,3 +151,10 @@ Ties Kontour UI to a SvelteKit app. Once, in the root layout, inside the theme:
   another.
 -->
 {@render children()}
+
+<style>
+	/* Only while it moves: a name makes the element what fixed things inside it are placed by. */
+	:global(html[data-k-page-motion] [data-k-page]) {
+		view-transition-name: k-page;
+	}
+</style>

@@ -1,0 +1,57 @@
+/*
+ * Two panes where there is room and one where there isn't, for both scaffolds.
+ *
+ * `data-panes` says `two` or `one` where the app has decided, and otherwise whose
+ * size to ask, the window's or the region's. CSS asks it, even once the script
+ * knows: the script hears a frame late, and a frame of two panes on a phone turned
+ * upright wraps every row, which loses the list's place. What differs is
+ * variables, so that it is said once each time.
+ */
+:where(.k-panes) {
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	box-sizing: border-box;
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	overflow: clip;
+	--_first: 1;
+	--_second: 1;
+	--_beside: none;
+	--_away-position: absolute;
+	--_away-visibility: hidden;
+}
+:where(.k-panes[data-panes='two']) {
+	--_first: var(--_share);
+	--_second: calc(1 - var(--_share));
+	--_beside: block;
+	--_away-position: relative;
+	--_away-visibility: visible;
+}
+@media (width >= 840px) {
+	:where(.k-panes[data-panes='window']) {
+		--_first: var(--_share);
+		--_second: calc(1 - var(--_share));
+		--_beside: block;
+		--_away-position: relative;
+		--_away-visibility: visible;
+	}
+}
+@container k-window (width >= 840px) {
+	:where(.k-panes[data-panes='region']) {
+		--_first: var(--_share);
+		--_second: calc(1 - var(--_share));
+		--_beside: block;
+		--_away-position: relative;
+		--_away-visibility: visible;
+	}
+}
+
+:where(.k-pane) {
+	position: relative;
+	box-sizing: border-box;
+	min-width: 0;
+	overflow: auto;
+	outline: none;
+}

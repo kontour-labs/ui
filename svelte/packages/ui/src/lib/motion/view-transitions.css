@@ -1,0 +1,195 @@
+/*
+ * One page giving way to another through the browser's own view transitions, as
+ * `PageMotion` has it. `ui-kit` starts them for SvelteKit's navigations.
+ *
+ * The page's element has `view-transition-name: k-page`, and for as long as it
+ * lasts `<html>` says:
+ *
+ *   data-k-page-motion    push, pop, fade or none
+ *   data-k-back-style     predictive, which is what it is without one, or swipe
+ *   --k-page-shift        how far down the new page's element is from where the
+ *                         old one's was, when the scroll has changed: a length
+ *
+ * Everything else stands still, so a bar beside the page doesn't move. **One that
+ * is over the page needs a name of its own**, or the page is drawn over it: any
+ * `view-transition-name`, with `view-transition-class: k-still`.
+ */
+:root[data-k-page-motion]::view-transition-group(root),
+:root[data-k-page-motion]::view-transition-group(*.k-still),
+:root[data-k-page-motion]::view-transition-group(k-page) {
+	animation: none;
+}
+:root[data-k-page-motion]::view-transition-old(root),
+:root[data-k-page-motion]::view-transition-old(*.k-still) {
+	display: none;
+}
+:root[data-k-page-motion]::view-transition-new(root),
+:root[data-k-page-motion]::view-transition-new(*.k-still) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+
+/* It slides within its own room, and not over the rail beside it. Below it there may be more of the old page than of the new. */
+:root[data-k-page-motion]::view-transition-group(k-page) {
+	overflow-x: clip;
+	overflow-y: visible;
+}
+:root[data-k-page-motion]::view-transition-image-pair(k-page) {
+	isolation: isolate;
+}
+:root[data-k-page-motion]::view-transition-old(k-page),
+:root[data-k-page-motion]::view-transition-new(k-page) {
+	height: auto;
+	mix-blend-mode: normal;
+	animation: none;
+}
+:root[data-k-page-motion]::view-transition-old(k-page) {
+	top: calc(var(--k-page-shift, 0px) * -1);
+}
+:root[data-k-page-motion='none']::view-transition-old(k-page) {
+	display: none;
+}
+
+/* `--k-motion-amount` is nothing under reduced motion, which leaves only the fade. */
+@keyframes k-page-from-ahead {
+	from {
+		translate: calc(var(--k-direction, 1) * var(--k-motion-amount) * 100% / 3);
+	}
+}
+@keyframes k-page-from-behind {
+	from {
+		translate: calc(var(--k-direction, 1) * var(--k-motion-amount) * -100% / 3);
+	}
+}
+@keyframes k-page-to-ahead {
+	to {
+		translate: calc(var(--k-direction, 1) * var(--k-motion-amount) * 100% / 3);
+	}
+}
+@keyframes k-page-to-behind {
+	to {
+		translate: calc(var(--k-direction, 1) * var(--k-motion-amount) * -100% / 3);
+	}
+}
+@keyframes k-page-appear {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes k-page-vanish {
+	to {
+		opacity: 0;
+	}
+}
+
+:root[data-k-page-motion='fade']::view-transition-old(k-page) {
+	animation: k-page-vanish var(--k-motion-tween-fast) both;
+}
+:root[data-k-page-motion='fade']::view-transition-new(k-page) {
+	animation: k-page-appear var(--k-motion-tween-fast) both;
+}
+:root[data-k-page-motion='push']::view-transition-old(k-page) {
+	animation:
+		k-page-to-behind var(--k-motion-tween-default) both,
+		k-page-vanish var(--k-motion-tween-fast) both;
+}
+:root[data-k-page-motion='push']::view-transition-new(k-page) {
+	animation:
+		k-page-from-ahead var(--k-motion-tween-default) both,
+		k-page-appear var(--k-motion-tween-fast) both;
+}
+:root[data-k-page-motion='pop']::view-transition-old(k-page) {
+	animation:
+		k-page-to-ahead var(--k-motion-tween-default) both,
+		k-page-vanish var(--k-motion-tween-fast) both;
+}
+:root[data-k-page-motion='pop']::view-transition-new(k-page) {
+	animation:
+		k-page-from-behind var(--k-motion-tween-default) both,
+		k-page-appear var(--k-motion-tween-fast) both;
+}
+
+/*
+ * iOS's: one page slides over the other, which goes a third of the way and dims.
+ * Reduced, nothing goes anywhere, the opacity is what changes, and it is as quick
+ * as the fade above.
+ */
+:root[data-k-back-style='swipe'] {
+	--k-page-swipe: calc(350ms * var(--k-motion-amount) + var(--k-motion-duration-fast) * (1 - var(--k-motion-amount))) var(--k-motion-easing-standard);
+	--k-page-swipe-dim: calc(350ms * var(--k-motion-amount) + var(--k-motion-duration-fast) * (1 - var(--k-motion-amount))) linear;
+}
+@keyframes k-page-on {
+	from {
+		translate: calc(var(--k-direction, 1) * var(--k-motion-amount) * 100%);
+		opacity: var(--k-motion-amount);
+	}
+}
+@keyframes k-page-off {
+	to {
+		translate: calc(var(--k-direction, 1) * var(--k-motion-amount) * 100%);
+		opacity: var(--k-motion-amount);
+	}
+}
+@keyframes k-page-under {
+	to {
+		translate: calc(var(--k-direction, 1) * var(--k-motion-amount) * -30%);
+		opacity: var(--k-motion-amount);
+	}
+}
+@keyframes k-page-back {
+	from {
+		translate: calc(var(--k-direction, 1) * var(--k-motion-amount) * -30%);
+		opacity: var(--k-motion-amount);
+	}
+}
+@keyframes k-page-dim {
+	to {
+		filter: brightness(calc(1 - 0.1 * var(--k-motion-amount)));
+	}
+}
+@keyframes k-page-undim {
+	from {
+		filter: brightness(calc(1 - 0.1 * var(--k-motion-amount)));
+	}
+}
+:root[data-k-back-style='swipe'][data-k-page-motion='push']::view-transition-old(k-page) {
+	animation:
+		k-page-under var(--k-page-swipe) both,
+		k-page-dim var(--k-page-swipe-dim) both;
+}
+:root[data-k-back-style='swipe'][data-k-page-motion='push']::view-transition-new(k-page) {
+	animation: k-page-on var(--k-page-swipe) both;
+}
+:root[data-k-back-style='swipe'][data-k-page-motion='pop']::view-transition-old(k-page) {
+	z-index: 1;
+	animation: k-page-off var(--k-page-swipe) both;
+}
+:root[data-k-back-style='swipe'][data-k-page-motion='pop']::view-transition-new(k-page) {
+	animation:
+		k-page-back var(--k-page-swipe) both,
+		k-page-undim var(--k-page-swipe-dim) both;
+}
+/* The shadow of the one on top, past the edge that is over the other. */
+:root[data-k-back-style='swipe'][data-k-page-motion='push']::view-transition-new(k-page),
+:root[data-k-back-style='swipe'][data-k-page-motion='pop']::view-transition-old(k-page) {
+	border-image: linear-gradient(calc(var(--k-direction, 1) * 90deg), transparent, rgb(0 0 0 / calc(0.12 * var(--k-motion-amount))) 16px, transparent 16px) fill 0 / 0 / 0 16px;
+}
+
+/* What is on both pages, by `sharedElement` and `sharedBounds`. */
+:root[data-k-page-motion]::view-transition-group(*.k-shared) {
+	animation-duration: var(--k-shared-duration, 169ms);
+	animation-timing-function: var(--k-shared-easing, var(--k-motion-easing-standard));
+}
+:root[data-k-page-motion]::view-transition-old(*.k-shared),
+:root[data-k-page-motion]::view-transition-new(*.k-shared) {
+	animation-duration: var(--k-shared-duration, 169ms);
+	animation-timing-function: var(--k-shared-easing, var(--k-motion-easing-standard));
+}
+/* One thing moving, which mustn't fade into itself. */
+:root[data-k-page-motion]::view-transition-old(*.k-shared-element) {
+	display: none;
+}
+:root[data-k-page-motion]::view-transition-new(*.k-shared-element) {
+	animation: none;
+	mix-blend-mode: normal;
+}

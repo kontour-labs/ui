@@ -6,6 +6,7 @@
 	const back = usePageBack();
 	const links = [
 		{ href: '/app/stops', name: 'Stops' },
+		{ href: '/app/trips', name: 'Trips' },
 		{ href: '/app/saved', name: 'Saved' },
 		{ href: '/app/account', name: 'Account' },
 	];

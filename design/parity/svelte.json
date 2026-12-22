@@ -101,6 +101,7 @@
         "'aria-label'?: string",
         "at?: AvatarCorner = 'bottomEnd'"
       ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
+      "BackStyle": { "kind": "enum", "in": "motion", "entries": ["predictive", "swipe"] },
       "BackdropStyle": { "kind": "enum", "in": "overlay", "entries": ["none", "blur", "scale", "blurAndScale"] },
       "Badge": { "kind": "component", "in": "components/display", "params": [
         "count?: number",
@@ -371,6 +372,10 @@
         "confirmLabel?: string",
         "cancelLabel?: string",
         "destructive?: boolean"
+      ] },
+      "ContentTransform": { "kind": "interface", "in": "motion", "properties": [
+        "enter: (element: Element) => TransitionConfig",
+        "exit: (element: Element) => TransitionConfig"
       ] },
       "ContextMenuArea": { "kind": "component", "in": "overlay", "params": [
         "menu: Snippet",
@@ -885,6 +890,16 @@
         "trackColour?: Colour",
         "height?: Length = 6"
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
+      "ListDetailPaneScaffold": { "kind": "component", "in": "adaptive", "params": [
+        "focus: PaneFocus",
+        "onBack: () => void",
+        "list: Snippet",
+        "detail: Snippet",
+        "twoPane?: boolean",
+        "listWeight?: number = 0.38",
+        "resizable?: boolean = false",
+        "showDivider?: boolean = true"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'list'>"] },
       "ListItem": { "kind": "component", "in": "components/list", "params": [
         "label: Slot",
         "supporting?: Slot",
@@ -1058,6 +1073,7 @@
         "dismissLabel?: string = theme.strings.close",
         "recedes?: boolean = true"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "MotionAxis": { "kind": "enum", "in": "motion", "entries": ["x", "y", "z"] },
       "MultiSelect": { "kind": "component", "in": "components/text", "params": [
         "options: readonly T[]",
         "disabled?: boolean = false",
@@ -1211,6 +1227,19 @@
         "pagePosition?: number"
       ] },
       "PageIndicatorStyle": { "kind": "enum", "in": "components/display", "entries": ["dots", "worm", "pill"] },
+      "PageMotion": { "kind": "interface", "in": "motion", "properties": [
+        "style: BackStyle",
+        "push: () => …",
+        "pop: () => …"
+      ] },
+      "PageTransition": { "kind": "component", "in": "motion", "params": [
+        "target: T",
+        "contentKey?: (target: T) => unknown = (it) => it",
+        "children: Snippet<[T]>"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "PageTransitionStatus": { "kind": "interface", "in": "motion", "properties": [
+        "active: boolean"
+      ] },
       "PageUrl": { "kind": "interface", "in": "nav", "properties": [
         "href: string",
         "origin: string",
@@ -1331,6 +1360,7 @@
         "RedHcOnLight = '#1f0409'",
         "RedHcPale = '#ffd9d9'"
       ] },
+      "PaneFocus": { "kind": "enum", "in": "adaptive", "entries": ["list", "detail"] },
       "PasswordField": { "kind": "component", "in": "components/text", "params": [
         "value?: string = ''",
         "onValueChange?: (value: string) => void",
@@ -1662,6 +1692,9 @@
       ] },
       "Shape": { "kind": "type", "in": "theme", "properties": [
         "Shape: ShapeName | number | (string & {})"
+      ] },
+      "SharedBoundsOptions": { "kind": "interface", "in": "motion", "properties": [
+        "clip?: Shape"
       ] },
       "SheetDetent": { "kind": "class", "in": "sheet", "params": [
         "id: string",
@@ -2066,6 +2099,16 @@
         "disabled?: boolean = false",
         "children: Snippet"
       ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'type' | 'value' | 'name'>"] },
+      "SupportingPaneScaffold": { "kind": "component", "in": "adaptive", "params": [
+        "main: Snippet",
+        "supporting: Snippet",
+        "supportingVisible?: boolean = true",
+        "onDismissSupporting?: () => void = () => {}",
+        "twoPane?: boolean",
+        "supportingWeight?: number = 0.32",
+        "resizable?: boolean = false",
+        "showDivider?: boolean = true"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
       "Surface": { "kind": "component", "in": "foundation", "params": [
         "children?: Snippet",
         "as?: keyof SvelteHTMLElements & string = 'div'",
@@ -2294,6 +2337,11 @@
         "enabled?: boolean"
       ] },
       "TooltipStyle": { "kind": "enum", "in": "overlay", "entries": ["plain", "card"] },
+      "Transitions": { "kind": "interface", "in": "motion", "properties": [
+        "fadeThrough: () => …",
+        "sharedAxis: () => …",
+        "containerTransform: () => …"
+      ] },
       "TriStateCheckbox": { "kind": "component", "in": "components/selection", "params": [
         "state: ToggleableState",
         "disabled?: boolean = false"
@@ -2469,6 +2517,9 @@
         "showsPress?: boolean = true",
         "minimumTouchTarget?: boolean = true"
       ] },
+      "provideBackStyle": { "kind": "function", "in": "motion", "params": [
+        "style: () => BackStyle"
+      ] },
       "provideCurrentPage": { "kind": "function", "in": "nav", "params": [
         "url: () => PageUrl",
         "pending?: () => PageUrl | undefined = () => undefined"
@@ -2500,6 +2551,13 @@
       "selectionIndicatorItem": { "kind": "function", "in": "foundation", "params": [
         "key: string | number",
         "selected: boolean"
+      ] },
+      "sharedBounds": { "kind": "function", "in": "motion", "params": [
+        "key: string",
+        "clip?: Shape"
+      ] },
+      "sharedElement": { "kind": "function", "in": "motion", "params": [
+        "key: string"
       ] },
       "sheetPeekAnchor": { "kind": "function", "in": "sheet", "params": [
         "state: SheetState"
@@ -2542,7 +2600,12 @@
         "sessionCount?: number = 0"
       ] },
       "usePageBack": { "kind": "function", "in": "motion", "params": [] },
+      "usePageMotion": { "kind": "function", "in": "motion", "params": [
+        "style?: BackStyle"
+      ] },
+      "usePageTransition": { "kind": "function", "in": "motion", "params": [] },
       "useTheme": { "kind": "function", "in": "theme", "params": [] },
+      "useTransitions": { "kind": "function", "in": "motion", "params": [] },
       "useWindowAdaptiveInfo": { "kind": "function", "in": "adaptive", "params": [] },
       "useWindowSizeClass": { "kind": "function", "in": "adaptive", "params": [] },
       "windowHeightClassFor": { "kind": "function", "in": "adaptive", "params": [

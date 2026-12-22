@@ -49,6 +49,38 @@ test.describe('KontourKit', () => {
 		await expect(page.locator('html[data-k-page-motion]')).toHaveCount(0);
 	});
 
+	test('a detail beside its list changes without the page moving', async ({ page }) => {
+		await page.setViewportSize({ width: 1200, height: 800 });
+		await page.addInitScript(() => {
+			const moved: string[] = [];
+			Object.assign(window, { moved });
+			new MutationObserver(() => moved.push(document.documentElement.dataset.kPageMotion ?? '')).observe(document, { attributes: true, subtree: true, attributeFilter: ['data-k-page-motion'] });
+		});
+		await open(page, '/app/trips');
+		await page.getByRole('link', { name: 'From Morley Station' }).click();
+		await expect(page.getByRole('heading', { name: 'The trip from Morley Station' })).toBeVisible();
+		await expect(page.locator('html[data-k-page-motion]')).toHaveCount(0);
+		const moved = await page.evaluate(() => (window as unknown as { moved: string[] }).moved);
+		if (moved.length) expect(moved).toContain('none');
+	});
+
+	test('a page left part of the way down goes from where it was', async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 260 });
+		await open(page, '/app/stops');
+		test.skip(!(await page.evaluate(() => 'startViewTransition' in document)), 'This browser cuts from page to page.');
+		await page.evaluate(() => {
+			const shifts: string[] = [];
+			Object.assign(window, { shifts });
+			new MutationObserver(() => shifts.push(document.documentElement.style.getPropertyValue('--k-page-shift'))).observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+			window.scrollTo(0, 100);
+		});
+		// Pressed where it is, or the test would scroll to it first.
+		await page.getByRole('link', { name: 'Morley Station' }).evaluate((link: HTMLElement) => link.click());
+		await title(page, 'Morley Station');
+		await expect(page.locator('html[data-k-page-motion]')).toHaveCount(0);
+		expect((await page.evaluate(() => (window as unknown as { shifts: string[] }).shifts))[0]).toBe('100px');
+	});
+
 	test('back is to the list as it was left, and only where a page is under another', async ({ page }) => {
 		await open(page, '/app/stops?sort=name');
 		const back = page.getByRole('button', { name: 'Back' });

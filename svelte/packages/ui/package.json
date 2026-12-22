@@ -20,7 +20,8 @@
 			"default": "./dist/src/index.js"
 		},
 		"./tokens.css": "./dist/src/theme/generated/tokens.css",
-		"./fonts.css": "./dist/src/fonts/fonts.css"
+		"./fonts.css": "./dist/src/fonts/fonts.css",
+		"./view-transitions.css": "./dist/src/motion/view-transitions.css"
 	},
 	"scripts": {
 		"build": "svelte-package -i src/lib -o dist && publint",

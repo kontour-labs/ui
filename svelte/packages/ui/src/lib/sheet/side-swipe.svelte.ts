@@ -28,11 +28,13 @@ interface SideSwipeOptions {
 	enabled: () => boolean;
 	/** Whether it is on its way out some other way, which goes on from where the finger had it. */
 	going: () => boolean;
+	/** Whether a finger that goes down here may be one, for a pane, which leaves the window's edge to the browser. */
+	from?: (x: number, towardsRight: boolean) => boolean;
 	/** It has been swiped all the way. */
 	onAway: () => void;
 }
 
-/** A finger taking a sheet back to the edge it came from. */
+/** A finger taking a sheet, or a pane, back to the edge it came from. */
 export class SideSwipe {
 	/** How far gone it is, from 0 to 1. */
 	away = $state(0);
@@ -90,6 +92,7 @@ export class SideSwipe {
 			const down = (event: TouchEvent) => {
 				if (finger !== undefined || this.#carried.running || event.touches.length > 1 || !enabled() || going() || ownsSideways(event.target, element)) return;
 				const touch = event.changedTouches[0]!;
+				if (this.#options.from?.(touch.clientX, towardsRight()) === false) return;
 				finger = touch.identifier;
 				start = { x: touch.clientX, y: touch.clientY };
 				sign = towardsRight() ? 1 : -1;
