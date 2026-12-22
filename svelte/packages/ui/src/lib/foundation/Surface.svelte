@@ -58,6 +58,8 @@ A ground: a colour, a shape, a border and a shadow, and the colour of what is on
 		{
 			'background-color': colourValue(containerColour),
 			color: content,
+			// What is on it can cut itself out of the ground, as the ring round an avatar's status does.
+			'--k-ground': containerColour === 'transparent' ? undefined : colourValue(containerColour),
 			// What a control that has no ground of its own fades to when it is
 			// disabled: the theme's own on an ordinary ground, and otherwise this
 			// surface's ink, thinned, since no scheme can list every ground there is.

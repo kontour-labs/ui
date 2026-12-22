@@ -26,6 +26,7 @@
 </script>
 
 <script lang="ts">
+	import { provideNamedByContent } from '../../a11y/named-by-content.ts';
 	import { press } from '../../interaction/press.ts';
 	import { colourValue, cornerValue, lengthValue, radiusValue, styles, typeClass } from '../../theme/css.ts';
 	import { useTheme } from '../../theme/context.svelte.ts';
@@ -34,6 +35,7 @@
 	import { buttonTextStyles } from './button.ts';
 
 	const theme = useTheme();
+	provideNamedByContent(() => true);
 
 	let {
 		children,
