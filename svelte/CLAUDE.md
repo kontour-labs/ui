@@ -152,6 +152,12 @@ node scripts/beside-compose.mjs switch 'chip*'
   Safari also moves the whole page, `position: fixed` with it, and `innerHeight`
   changes. Anything that keeps clear of the window's edges asks `windowInsets()` and
   listens with `onWindowRoom()`, or it moves twice.
+- **A bar at an edge clears the system's insets through `--k-inset-top` and the rest**,
+  `var(--k-inset-top, env(safe-area-inset-top, 0px))`. A sheet and a `Scaffold`'s
+  content set them to 0, being clear already, or a bar in one is clear twice.
+- **A sticky bar and `scroll-padding` don't know of each other.** Focusing a button in
+  the bar scrolls the page, as if the button were behind it. `Scaffold` and `TopBar`
+  undo that for what is in them with `scroll-margin`.
 - **Safari zooms in on a field with text under 16px.** `field-input.css` makes it 16
   there, and only there.
 - **A control with a `z-index` inside needs `isolation: isolate`.** Without it an

@@ -13,6 +13,8 @@
 		choice('Search bar', ['none', 'top', 'bottom', 'collapsed']),
 		flag('No fade under it'),
 		flag('List scrolls in place'),
+		// A page of its own in the sheet, its picture up to the sheet's top edge and the handle over it.
+		flag('Hero under the handle'),
 	];
 </script>
 
@@ -36,12 +38,15 @@
 		SheetPart,
 		sheetPeekAnchor,
 		SheetState,
+		TopBar,
+		TopBarCollapseState,
 		type OverlayAlignment,
 		type SheetPartPin,
 		type SheetPresentation,
 	} from '@kontour-labs/ui';
 	import { IconCurrentLocation, IconPlus, IconStack2, IconStar, IconTrain } from '@tabler/icons-svelte-runes';
 	import type { KnobValues } from '../../knobs.ts';
+	import DuskOverTheRiver from '../nav/DuskOverTheRiver.svelte';
 	import Departures from './Departures.svelte';
 	import Screen from './Screen.svelte';
 	import { stops } from './transit.ts';
@@ -54,6 +59,8 @@
 	const top = $derived<FloatingControlPlacement>({ kind: 'top', scrolls: !values['Top stays put'] });
 	const status = $derived(full === 'Bottom' ? 'bottom' : full === 'Beside' ? 'beside' : top);
 	const buttons = $derived(full === 'Top' ? top : full === 'Split' || full === 'Bottom' ? 'bottom' : 'beside');
+	const hero = $derived(values['Hero under the handle'] === true);
+	const collapse = new TopBarCollapseState();
 	let query = $state('');
 	const found = $derived(stops.filter((stop) => stop.toLowerCase().includes(query.trim().toLowerCase())));
 
@@ -97,8 +104,18 @@
 			floatingControlsAlignment={values['Controls'] as OverlayAlignment}
 			scrollExpands={!inPlace}
 			fadeUnder={!values['No fade under it']}
+			dragHandleFloats={hero}
 		>
-			{#if pin === 'none'}
+			{#if hero}
+				<TopBar barStyle="hero" label="Perth Underground" supporting="Zone 1 · Trains and buses" onBack={() => {}} collapseState={collapse}>
+					{#snippet image()}<DuskOverTheRiver />{/snippet}
+				</TopBar>
+				<div class="rows">
+					{#each { length: 12 }, index (index)}
+						<ListItem label="Departure {index + 1}" supporting="{4 + index * 6} min · Joondalup" position={groupPosition(index, 12)} />
+					{/each}
+				</div>
+			{:else if pin === 'none'}
 				<SheetHeader label="Perth Underground" supporting="Zone 1 · Trains and buses" {@attach sheetPeekAnchor(sheet)}>
 					{#snippet actions()}<IconButton icon={IconStar} aria-label="Add to favourites" />{/snippet}
 				</SheetHeader>
@@ -146,6 +163,12 @@
 		flex-direction: column;
 		gap: 2px;
 		padding: var(--k-sheet-top) var(--k-spacing-md) calc(var(--k-sheet-bottom) + var(--k-spacing-md));
+	}
+	.rows {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		padding-bottom: var(--k-sheet-bottom);
 	}
 	.list > :global(*) {
 		flex: none;

@@ -10,3 +10,4 @@ export {
 export { useWindowAdaptiveInfo, useWindowSizeClass, type WindowAdaptiveInfo, type WindowSize } from './window-size.svelte.ts';
 export { default as WindowSizeClassProvider, type WindowSizeClassProviderProps } from './WindowSizeClassProvider.svelte';
 export { default as AspectRatioBox, type AspectRatioBoxProps } from './AspectRatioBox.svelte';
+export { default as Scaffold, type FabPosition, type ScaffoldPadding, type ScaffoldProps } from './Scaffold.svelte';

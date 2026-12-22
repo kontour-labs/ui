@@ -1,6 +1,8 @@
 <!--
 What a bar leads with: `navigation` if there is one, otherwise a back button for
-`onBack`, otherwise nothing. A sheet's header and a page's top bar have the same.
+`onBack` or `backHref`, otherwise nothing. With an address it is a link, which works
+before the script has loaded and opens in a new tab. A sheet's header and a page's
+top bar have the same.
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
@@ -10,20 +12,21 @@ What a bar leads with: `navigation` if there is one, otherwise a back button for
 
 	interface Props {
 		onBack?: () => void;
+		backHref?: string;
 		backLabel: string;
 		/** The theme's chevron, pointing back by the reading direction, where it is left out. */
 		backIcon?: IconSource;
 		navigation?: Snippet;
 	}
 	const theme = useTheme();
-	let { onBack, backLabel, backIcon, navigation }: Props = $props();
+	let { onBack, backHref, backLabel, backIcon, navigation }: Props = $props();
 </script>
 
 {#if navigation}
 	{@render navigation()}
-{:else if onBack}
+{:else if onBack || backHref !== undefined}
 	<span class="back" data-turns={backIcon ? undefined : ''}>
-		<IconButton icon={backIcon ?? theme.icons.chevronLeft} aria-label={backLabel} onclick={() => onBack()} />
+		<IconButton icon={backIcon ?? theme.icons.chevronLeft} aria-label={backLabel} href={backHref} onclick={onBack && (() => onBack())} />
 	</span>
 {/if}
 

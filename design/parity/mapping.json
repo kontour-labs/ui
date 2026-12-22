@@ -317,6 +317,17 @@
       { "compose": "content", "svelte": ["label", "supporting", "leading"], "why": "What the builder builds, as `ListItem` has it." },
       { "compose": "style", "svelte": "headerStyle", "why": "`style` is CSS on every component here." }
     ],
+    "TopBar": [
+      { "compose": "content", "svelte": ["label", "supporting"], "why": "What the builder builds, as `ListItem` has it." },
+      { "compose": "style", "svelte": "barStyle", "why": "`style` is CSS on every component here." }
+    ],
+    "HeroImages": [
+      { "compose": "state", "svelte": ["pageCount", "page", "onPageChange"], "why": "How many there are, and which is showing as `bind:page`: two values an app has already, and all that it asks of a carousel's state." }
+    ],
+    "rememberTopBarCollapseState": [
+      { "compose": ["list", "scroll"], "svelte": null, "why": "The bar follows whatever scrolls it by itself. A list that scrolls beside the bar says so with `topBarCollapse(state)`." },
+      { "compose": "initialOpenHeight", "svelte": null, "why": "It pads the first frame, before the bar is measured. Here the bar takes its own room in the page, which the browser lays out in the first." }
+    ],
     "Dialog": [
       { "compose": "key", "svelte": null, "why": "Its place in the overlay host's stack, which each `<Dialog>` has for itself for as long as it is on the page." }
     ],
