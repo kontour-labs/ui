@@ -1,14 +1,20 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { KontourTheme, OverlayHost, type ContrastLevel } from '@kontour-labs/ui';
+	import { Appearance } from '@kontour-labs/ui-kit';
 	import '@kontour-labs/ui/fonts.css';
+	import { provideAppearance } from '#lib/appearance.ts';
 
-	let { children } = $props();
+	let { children, data } = $props();
+
+	const appearance = untrack(() => new Appearance(data.appearance));
+	provideAppearance(appearance);
 
 	// In the address, so that a test, or somebody sharing what they see, gets
 	// the same page. Nothing there follows the reader's device.
 	const asked = (name: string) => page.url.searchParams.get(name);
-	const dark = $derived(asked('theme') === null ? undefined : asked('theme') === 'dark');
+	const dark = $derived(asked('theme') === null ? appearance.choices.darkTheme : asked('theme') === 'dark');
 	const contrast = $derived((asked('contrast') as ContrastLevel | null) ?? undefined);
 	// For the tests, which have to know when a press will be heard.
 	$effect(() => {

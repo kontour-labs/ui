@@ -166,3 +166,20 @@ test.describe('FormSubmission', () => {
 		await context.close();
 	});
 });
+
+test('Appearance: a dark choice is on the page before any script, and System gives it back', async ({ browser, page }) => {
+	await open(page, '/app/account');
+	await page.getByRole('radio', { name: 'Dark' }).check({ force: true });
+	await expect(page.locator('html')).toHaveAttribute('data-k-theme', 'dark');
+
+	const still = await browser.newContext({ javaScriptEnabled: false, colorScheme: 'light', storageState: await page.context().storageState() });
+	const later = await still.newPage();
+	await later.goto('/app/stops');
+	await expect(later.locator('html')).toHaveAttribute('data-k-theme', 'dark');
+	await expect(later.locator('html')).toHaveCSS('background-color', 'rgb(18, 18, 18)');
+	await still.close();
+
+	await page.getByRole('radio', { name: 'System' }).check({ force: true });
+	await expect(page.locator('html[data-k-theme]')).toHaveCount(0);
+	expect((await page.context().cookies()).filter(({ name }) => name === 'kontour-appearance')).toEqual([]);
+});

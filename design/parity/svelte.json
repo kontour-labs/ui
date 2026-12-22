@@ -2681,6 +2681,9 @@
       "OverlayHistory.hide": { "kind": "function", "in": "", "params": [] },
       "OverlayHistory.show": { "kind": "function", "in": "", "params": [] },
       "PageMotionKind": { "kind": "enum", "in": "", "entries": ["push", "pop", "fade", "none"] },
+      "handleAppearance": { "kind": "function", "in": "", "params": [
+        "undefined: unknown"
+      ] },
       "readAppearance": { "kind": "function", "in": "", "params": [
         "cookies: { get: (name: string) => string | undefined }"
       ] }

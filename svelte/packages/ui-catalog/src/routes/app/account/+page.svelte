@@ -1,6 +1,12 @@
 <script lang="ts">
-	import { Button, Text, TextField } from '@kontour-labs/ui';
+	import { Button, SegmentedControl, Text, TextField } from '@kontour-labs/ui';
 	import { FormSubmission } from '@kontour-labs/ui-kit';
+
+	import { useAppearance } from '#lib/appearance.ts';
+
+	const appearance = useAppearance();
+	const themes = ['System', 'Light', 'Dark'] as const;
+	const theme = $derived(appearance.choices.darkTheme === undefined ? 'System' : appearance.choices.darkTheme ? 'Dark' : 'Light');
 
 	let { form } = $props();
 	const details = new FormSubmission({ reset: false });
@@ -13,6 +19,12 @@
 	<Button type="submit" loading={details.submitting}>Save</Button>
 	<Text role="status">{form && 'saved' in form ? `Saved ${form.saved}` : ''}</Text>
 </form>
+
+<SegmentedControl
+	aria-label="Theme"
+	options={themes}
+	bind:value={() => theme, (chosen) => appearance.choose({ darkTheme: chosen === 'System' ? undefined : chosen === 'Dark' })}
+/>
 
 <style>
 	form {
