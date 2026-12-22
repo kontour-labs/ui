@@ -8,9 +8,9 @@ one is a change to both.
 Written 2026-12-22 against 0.5.19. *Decided* means Aaron chose it that day;
 *proposed* means nobody has objected yet.
 
-**Where it is:** phase 0, the new layout and the parity rule, is merged. Phase 1,
-the foundations, is written and in review: `Button`, `ListItem` and `TextField`
-are the pattern for the rest, so nothing else is ported until they are agreed.
+**Where it is:** phases 0 and 1 are merged: the layout, the parity rule and its
+check, the foundations, and `Button`, `ListItem` and `TextField` as the pattern
+for the rest. Phase 2, the everyday components, is under way.
 
 ## What was decided
 
