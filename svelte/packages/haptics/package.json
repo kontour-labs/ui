@@ -1,0 +1,28 @@
+{
+	"name": "@kontour-labs/haptics",
+	"version": "0.6.0-alpha.0",
+	"description": "Kontour's haptics for the web: effects, patterns and rumbles over the Vibration API, and silence where there is none.",
+	"license": "Apache-2.0",
+	"type": "module",
+	"types": "./dist/index.d.ts",
+	"files": [
+		"dist"
+	],
+	"sideEffects": false,
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		}
+	},
+	"scripts": {
+		"build": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json && publint",
+		"check": "tsc -p tsconfig.json",
+		"test": "vitest run"
+	},
+	"devDependencies": {
+		"publint": "^0.3.25",
+		"typescript": "^7.1.2",
+		"vitest": "^5.1.2"
+	}
+}

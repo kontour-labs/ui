@@ -42,7 +42,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PARITY = ROOT / "design/parity"
 MAPPING = "design/parity/mapping.json"
 EXEMPTIONS = "design/parity/exemptions.json"
-REGISTRY = "svelte/packages/ui-catalog/src/lib/registry.ts"
+REGISTRY = "svelte/packages/ui-catalog/src/lib/demos"
 KINDS = ("platform", "idiom", "pending")
 TYPES = ("class", "interface", "object", "enum")
 
@@ -54,8 +54,8 @@ class Param:
 
     def __init__(self, text: str):
         match = re.match(r"^'?([^':?]+)'?(\?)?(?:: (.*))?$", text, re.S)
-        if match and match.group(3) is None:
-            name, _, default = text.partition(" = ")
+        name, _, default = text.partition(" = ")
+        if re.fullmatch(r"\w+", name):
             self.name, self.optional, self.type, self.default = name, bool(default), "", default or None
             return
         if not match:
@@ -122,6 +122,8 @@ def native(declaration: Declaration, targets: list[str]) -> bool:
 
 
 def lower_first(name: str) -> str:
+    if name.isupper():  # `DayOfWeek.MONDAY`, as kotlinx.datetime writes its entries.
+        return name.lower()
     return name[:1].lower() + name[1:]
 
 
@@ -139,10 +141,16 @@ def compose_value(text: str, compose: dict[str, Declaration]):
         return text == "true"
     if text == "null" or text.endswith((".Unspecified", ".MAX_VALUE", ".Infinity")):
         return None
+    if text == "Dp.Hairline":
+        return 0.0
     if text in ("Color.White", "Color.Black"):
         return "#ffffff" if text == "Color.White" else "#000000"
     if colour := re.fullmatch(r"Color\(0xFF([\dA-Fa-f]{6})\)", text):
         return f"#{colour.group(1).lower()}"
+    # Before a number, whose dots these also look like.
+    span = re.fullmatch(r"(-?[\d_.]+?)f?\.\.(-?[\d_.]+?)f?", text)
+    if span:
+        return "[{:g}, {:g}]".format(*(float(end.replace("_", "")) for end in span.groups()))
     number = re.fullmatch(r"(-?[\d_.]+?)[fL]?(?:\.(dp|sp|milliseconds|seconds))?", text)
     if number:
         return float(number.group(1).replace("_", "")) * (1000 if number.group(2) == "seconds" else 1)
@@ -175,6 +183,9 @@ def svelte_value(text: str | None):
         return text == "true"
     if re.fullmatch(r"-?[\d_.]+", text):
         return float(text.replace("_", ""))
+    span = re.fullmatch(r"\[(-?[\d_.]+), (-?[\d_.]+)\]", text)
+    if span:
+        return "[{:g}, {:g}]".format(*(float(end.replace("_", "")) for end in span.groups()))
     string = re.fullmatch(r"'([^'\\]*)'", text)
     if string:
         return string.group(1)
@@ -505,7 +516,8 @@ class Comparison:
             if theirs.kind == "component" and name not in self.demos and not self.take("svelte", name, "demo"):
                 self.problems.append(f"{name} has no demo. Add one to {REGISTRY}.")
         for demo in sorted(self.demos):
-            if demo not in self.svelte:
+            # `PressableDemo` shows `pressable`: a function has a page too, where there is something to see.
+            if demo not in self.svelte and lower_first(demo) not in self.svelte:
                 self.problems.append(f"{REGISTRY} has a demo of `{demo}`, which the Svelte library doesn't export.")
 
     def stale(self) -> None:
@@ -664,8 +676,11 @@ def main() -> int:
     if "--self-test" in arguments:
         return self_test()
     files = {name: json.loads((PARITY / f"{name}.json").read_text()) for name in ("compose", "svelte", "mapping", "exemptions")}
-    registry = ROOT / REGISTRY
-    demos = set(re.findall(r"""(?:\bname:\s*|\bdemo\(\s*)['"]([A-Z]\w*)['"]""", registry.read_text())) if registry.is_file() else set()
+    demos = set()
+    for demo in sorted((ROOT / REGISTRY).glob("*/*Demo.svelte")):
+        demos.add(demo.name.removesuffix("Demo.svelte"))
+        also = re.search(r"export const also = \[([^\]]*)\]", demo.read_text())
+        demos.update(re.findall(r"['\"](\w+)['\"]", also.group(1)) if also else ())
     comparison = Comparison(*files.values(), demos)
     problems = comparison.run()
     if "--release" in arguments:

@@ -248,7 +248,7 @@ fun Slider(
     // recomposed the whole slider to repaint it — the 300ms settle after every
     // release among them.
     val thumbScale = animateFloatAsState(
-        targetValue = if (active && !motion.reduceMotion) 1.25f else 1f,
+        targetValue = if (active && !motion.reduceMotion) HeldThumbScale else 1f,
         animationSpec = thumbReturn,
         label = "sliderThumb",
     )
@@ -261,6 +261,7 @@ fun Slider(
         animationSpec = thumbReturn,
         label = "sliderThumbAspect",
     )
+    val grip = rememberThumbGrip(active, thumbReturn)
 
 
     val range = valueRange.endInclusive - valueRange.start
@@ -702,6 +703,7 @@ fun Slider(
                         endStop.at(raw)
                         if (!motion.reduceMotion) {
                             band.follow(before * widthPx, over[0] * widthPx, thumbSquashPx)
+                            grip.meets(band.offset / thumbSquashPx)
                         }
                     },
                     onEnd = {
@@ -810,8 +812,8 @@ fun Slider(
                             centreX = thumbX,
                             centreY = centreY,
                             radiusPx = thumbRadiusPx,
-                            scale = thumbScale.value,
-                            aspect = thumbAspect.value,
+                            scale = grip.grown(thumbScale.value, HeldThumbScale),
+                            aspect = grip.grown(thumbAspect.value, SliderDefaults.ThumbAspect),
                             reachPx = thumbReach(drawn) * trackWidth * sense,
                             // The end stop, in its own channel. It used to be
                             // summed into the reach above, which made a thumb
@@ -831,7 +833,7 @@ fun Slider(
                             sliderValueLabel(
                                 text = labelMeasurer.measure(valueLabel(value), labelStyle),
                                 centreX = thumbX,
-                                thumbTop = centreY - thumbRadiusPx * thumbScale.value,
+                                thumbTop = centreY - thumbRadiusPx * grip.grown(thumbScale.value, HeldThumbScale),
                                 progress = labelShown,
                                 scaleIn = !motion.reduceMotion,
                                 container = colours.valueLabel,

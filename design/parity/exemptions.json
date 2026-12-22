@@ -3,224 +3,7 @@
   "pending": {
     "2": {
       "what": "Everyday: actions, selection, plain fields, the simpler display components, haptics",
-      "names": [
-        "Accordion",
-        "AnimatedBanner",
-        "AnimatedCounter",
-        "Avatar",
-        "AvatarCorner",
-        "AvatarDecorationScope",
-        "AvatarGroup",
-        "AvatarSize",
-        "Badge",
-        "BadgedBox",
-        "Banner",
-        "BannerScope",
-        "bidiIsolated",
-        "BubbleSide",
-        "ButtonGroup",
-        "ButtonGroupScope",
-        "Callout",
-        "Card",
-        "cardMask",
-        "CardVariant",
-        "ChatBubble",
-        "Checkbox",
-        "Chip",
-        "ChipGroup",
-        "ChipScope",
-        "CircularProgress",
-        "CircularStepProgress",
-        "Color.toHex",
-        "Color.toHsl",
-        "Color.toHsv",
-        "ColourBandScope",
-        "ColourChannel",
-        "ColourFormat",
-        "colourFromHex",
-        "ColourPicker",
-        "ColourPickerMode",
-        "ColourSwatchPicker",
-        "DateOrder",
-        "DateStyle",
-        "DateTimeConventions",
-        "DetentTicker",
-        "DialColours",
-        "differentiateWithoutColour",
-        "DropZone",
-        "EmailField",
-        "EmptyState",
-        "ErrorState",
-        "ExtendedFloatingActionButton",
-        "FabMenu",
-        "FabMenuLayout",
-        "FabMenuScope",
-        "FabSize",
-        "Feedback",
-        "FeedbackDispatcher",
-        "FeedbackFeel",
-        "FeedbackIntent",
-        "FileChooser",
-        "FileField",
-        "FilePicker",
-        "FileTypes",
-        "FillPattern",
-        "FilterChip",
-        "FloatingActionButton",
-        "Gauge",
-        "GaugeIndicator",
-        "GaugeTickPlacement",
-        "HapticCapability",
-        "HapticEffect",
-        "HapticPattern",
-        "hapticPattern",
-        "HapticPatternDsl",
-        "HapticPatternScope",
-        "HapticRecord",
-        "Haptics",
-        "HapticsLevel",
-        "HapticsTrace",
-        "HoldFeedback",
-        "HorizontalDivider",
-        "HourCycle",
-        "Hsl",
-        "Hsv",
-        "IconButton",
-        "IconToggleButton",
-        "ImeChain",
-        "ImeChainStep",
-        "ImpactStyle",
-        "IndicatorEdge",
-        "IndicatorSizing",
-        "InputChip",
-        "InputTransformation.Companion.decimal",
-        "InputTransformation.Companion.digitsOnly",
-        "InputTransformation.Companion.integer",
-        "InputTransformation.Companion.limit",
-        "Kbd",
-        "KbdGlyphs",
-        "KbdIcons",
-        "KeyValueList",
-        "KeyValueScope",
-        "Knob",
-        "KontourTheme.animateThemeChanges",
-        "KontourTheme.feedback",
-        "KontourTheme.formats",
-        "KontourTheme.hapticsLevel",
-        "KontourTheme.locale",
-        "KontourTheme.scriptTypography",
-        "LinearProgress",
-        "ListStyle",
-        "LoadingState",
-        "LocaleFormats",
-        "markdownText",
-        "MarqueeTravel",
-        "MaskTransformation",
-        "Meter",
-        "MeterContentPlacement",
-        "MeterOrientation",
-        "Modifier.clearFocusOnTap",
-        "Modifier.concentric",
-        "Modifier.fillPattern",
-        "Modifier.marquee",
-        "Modifier.onPressOutside",
-        "Modifier.pressable",
-        "Modifier.redacted",
-        "Modifier.selectionIndicatorItem",
-        "Modifier.shimmer",
-        "NameWidth",
-        "NotificationType",
-        "NumberField",
-        "NumberSymbols",
-        "PageIndicator",
-        "PageIndicatorStyle",
-        "Palette",
-        "PasswordField",
-        "PatternBrushes",
-        "PatternDirection",
-        "PhoneField",
-        "PhoneFormat",
-        "phoneMask",
-        "PickedFile",
-        "PluralCategory",
-        "ProvideConcentric",
-        "PseudoLocale",
-        "Strings.pseudoLocalised",
-        "pseudoLocalise",
-        "PseudoLocalised",
-        "Quantity",
-        "RadioButton",
-        "RadioGroup",
-        "RangeSlider",
-        "Rating",
-        "RatingColours",
-        "ReadoutScope",
-        "RecordingHaptics",
-        "Redacted",
-        "RelativeUnit",
-        "rememberPlatformFileChooser",
-        "richText",
-        "RichTextScope",
-        "RichTextStyles",
-        "RubberBand",
-        "Rumble",
-        "ScaleColours",
-        "ScriptTypography",
-        "Scrubber",
-        "ScrubberColours",
-        "ScrubberSegment",
-        "ScrubberSpeed",
-        "ScrubberSpeeds",
-        "SearchField",
-        "SecretField",
-        "SegmentedControl",
-        "SelectableText",
-        "SelectionIndicatorBox",
-        "SelectionIndicatorState",
-        "SelectionRow",
-        "Skeleton",
-        "SkeletonListItem",
-        "SkeletonText",
-        "Slider",
-        "SliderColours",
-        "SplitButton",
-        "squareShapes",
-        "Stat",
-        "StateScope",
-        "StateSwitcher",
-        "StatScope",
-        "StatTrend",
-        "Stepper",
-        "StepProgress",
-        "SustainedFeedback",
-        "Switch",
-        "SystemIcons.tone",
-        "Tag",
-        "TagFlow",
-        "TagGroup",
-        "TagGroupScope",
-        "TagJoin",
-        "TapFeedback",
-        "Text.autoSize",
-        "TextArea",
-        "TextButton",
-        "TextField.imeChain",
-        "TextIconButton",
-        "Theme.formats",
-        "Theme.locale",
-        "TimeLayout",
-        "timeMask",
-        "TimePart",
-        "ToggleFeedback",
-        "Tone",
-        "Toolbar",
-        "ToolbarDivider",
-        "TracingHaptics",
-        "TriStateCheckbox",
-        "VerticalButtonGroup",
-        "VerticalDivider",
-        "VerticalToolbar"
-      ]
+      "names": []
     },
     "3": {
       "what": "Overlays and sheets",
@@ -267,7 +50,6 @@
         "OverlaySide",
         "Popover",
         "Scrim",
-        "ScrimStyle",
         "Select",
         "SelectState",
         "SheetContentScope",
@@ -384,12 +166,7 @@
         "DragType",
         "DropEvent",
         "DropListState",
-        "DroppedData",
-        "DropStatus",
-        "DropTargetState",
         "ExpandingListItem",
-        "ExternalDragInfo",
-        "ExternalDrops",
         "FieldPicker",
         "IndexAlphabet",
         "IndexedGroup",
@@ -412,7 +189,6 @@
         "Modifier.dragAutoScroll",
         "Modifier.dragSource",
         "Modifier.dropList",
-        "Modifier.dropTarget",
         "Modifier.fadingEdges",
         "Modifier.scrollbar",
         "MultiDateField",
@@ -554,9 +330,42 @@
     },
     {
       "side": "compose",
-      "name": "TextField.outputTransformation",
+      "name": [
+        "PasswordField.revealLastTyped",
+        "SecretField.revealLastTyped"
+      ],
       "kind": "platform",
-      "reason": "An `<input>` shows its value and nothing else, so it can't show one text and hold another."
+      "reason": "The browser draws a password's dots, and has no way to be asked to leave the last one out. A phone's own browser already shows the last letter typed, where the phone is set to."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "InputTransformation",
+        "OutputTransformation"
+      ],
+      "kind": "idiom",
+      "reason": "Compose has these two types from Compose Foundation, so they aren't Kontour's there."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "FileTypes.any",
+        "FileTypes.of"
+      ],
+      "kind": "idiom",
+      "reason": "In Compose too, in FileTypes' companion object, which compose.json leaves out."
+    },
+    {
+      "side": "svelte",
+      "name": "FileTypes.patterns",
+      "kind": "idiom",
+      "reason": "What an `<input type=\"file\">` takes in its `accept`, for an app that has one of its own. A Compose app has no such control."
+    },
+    {
+      "side": "svelte",
+      "name": "PickedFile.file",
+      "kind": "platform",
+      "reason": "The browser's own `File`, which `fetch` and `FormData` send without reading it into memory."
     },
     {
       "side": "compose",
@@ -568,10 +377,81 @@
       "side": "svelte",
       "name": [
         "Button.href",
-        "ListItem.href"
+        "ListItem.href",
+        "Chip.href",
+        "SelectionRow.href",
+        "IconButton.href",
+        "TextButton.href",
+        "TextIconButton.href",
+        "SplitButton.href",
+        "FloatingActionButton.href",
+        "ExtendedFloatingActionButton.href",
+        "Card.href",
+        "Tag.href"
       ],
       "kind": "platform",
       "reason": "On the web what goes somewhere is a link, which opens in a new tab and works before the JavaScript has loaded. In Compose a press navigates in code."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "TagGroupItem.children",
+        "TagGroupItem.onclick",
+        "TagGroupItem.href",
+        "TagGroupItem.disabled",
+        "TagGroupItem.tone",
+        "TagGroupItem.containerColour",
+        "TagGroupItem.aria-label",
+        "KeyValueItem.label",
+        "KeyValueItem.value",
+        "KeyValueItem.children",
+        "KeyValueItem.announcement",
+        "AvatarStatus.colour",
+        "AvatarStatus.aria-label",
+        "AvatarStatus.at",
+        "AvatarCount.value",
+        "AvatarCount.aria-label",
+        "AvatarCount.at",
+        "AvatarCount.max",
+        "AvatarIcon.icon",
+        "AvatarIcon.aria-label",
+        "AvatarIcon.at",
+        "AvatarIcon.containerColour",
+        "AvatarDecoration.children",
+        "AvatarDecoration.aria-label",
+        "AvatarDecoration.at"
+      ],
+      "kind": "idiom",
+      "reason": "What the functions of Compose's builders take, where each is a child component here, and `href`, which every button has here."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "AnimatedBanner.title",
+        "AnimatedBanner.leading",
+        "AnimatedBanner.action"
+      ],
+      "kind": "idiom",
+      "reason": "What Compose's `BannerScope` builds, which AnimatedBanner takes as Banner does. mapping.json puts the functions beside Banner's."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "AvatarSize.xSmall",
+        "AvatarSize.small",
+        "AvatarSize.medium",
+        "AvatarSize.large",
+        "AvatarSize.xLarge"
+      ],
+      "kind": "idiom",
+      "reason": "Compose's `AvatarSize` is a class around a diameter, with these five in its companion. A union can have the names, and `size` takes any other as a number."
+    },
+    {
+      "side": "compose",
+      "name": "AnimatedCounter.warnBefore",
+      "of": "default",
+      "kind": "idiom",
+      "reason": "The same nothing. Compose has a `Duration` and Svelte a number of milliseconds."
     },
     {
       "side": "svelte",
@@ -581,6 +461,19 @@
       ],
       "kind": "idiom",
       "reason": "Which HTML element it is. Compose says the same with `Modifier.semantics`."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "RangeSlider.startName",
+        "RangeSlider.endName",
+        "ColourPicker.name",
+        "ColourSwatchPicker.name",
+        "ColourSwatchPicker.required",
+        "ColourSwatchPicker.optionValue"
+      ],
+      "kind": "platform",
+      "reason": "What it is sent as in an HTML form, which has a name for every value. Compose has no forms."
     },
     {
       "side": "svelte",
@@ -607,10 +500,11 @@
         "Shape",
         "Slot",
         "IconData",
-        "IconSource"
+        "IconSource",
+        "ValueRange"
       ],
       "kind": "idiom",
-      "reason": "Types that props are written in. Compose uses its framework's: `Color`, `Dp`, `Shape`, `ImageVector`, a composable lambda."
+      "reason": "Types that props are written in. Compose uses its framework's: `Color`, `Dp`, `Shape`, `ImageVector`, a composable lambda, `ClosedFloatingPointRange`."
     },
     {
       "side": "svelte",
@@ -623,9 +517,185 @@
     },
     {
       "side": "svelte",
+      "name": [
+        "DayOfWeek",
+        "LocalDate",
+        "LocalTime"
+      ],
+      "kind": "idiom",
+      "reason": "Compose takes kotlinx.datetime's types of the same names. JavaScript's own, `Temporal`, isn't in every browser yet, and a `Temporal.PlainDate` is a `LocalDate` as it stands."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "pseudoLocalisedFormats.formats",
+        "pseudoLocalisedStrings.strings"
+      ],
+      "kind": "idiom",
+      "reason": "What Compose's extension function is called on, which a function has to be given."
+    },
+    {
+      "side": "svelte",
       "name": "TextOverflow",
       "kind": "idiom",
       "reason": "Compose Foundation has a type of the same name, which its Text takes."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "ButtonGroupItem.icon",
+        "ButtonGroupItem.aria-label",
+        "ButtonGroupItem.children",
+        "ButtonGroupItem.disabled",
+        "ButtonGroupItem.href",
+        "FabMenuItem.icon",
+        "FabMenuItem.label",
+        "FabMenuItem.disabled",
+        "FabMenuItem.href"
+      ],
+      "kind": "idiom",
+      "reason": "What `item()` takes in Compose's two builders, and `href`, which every button has here."
+    },
+    {
+      "side": "svelte",
+      "name": "fabHeights",
+      "kind": "idiom",
+      "reason": "Compose's `FabSize.height`. A string has no properties of its own, so it is a table: `fabHeights[size]`."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "toneIcon.icons",
+        "toHex.colour",
+        "toHsl.colour",
+        "toHsv.colour",
+        "hslToColour.hsl",
+        "hsvToColour.hsv",
+        "provideDifferentiateWithoutColour.asked",
+        "provideFileChooser.chooser"
+      ],
+      "kind": "idiom",
+      "reason": "What each is about is given to it. In Compose the functions are members of it, and the last two are composition locals."
+    },
+    {
+      "side": "svelte",
+      "name": "Span",
+      "kind": "idiom",
+      "reason": "Some of a Text's words. In Compose they are what `richText` builds, which mapping.json puts beside each of its props."
+    },
+    {
+      "side": "svelte",
+      "name": "concentric.orElse",
+      "kind": "idiom",
+      "reason": "Compose has two functions, and the one that isn't a shape does nothing outside a container, which here is an `orElse` of 0."
+    },
+    {
+      "side": "svelte",
+      "name": "useFeedback",
+      "kind": "idiom",
+      "reason": "How a component reaches what Compose has as `Feedback` and the `remember…Feedback` helpers."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "Feedback.perform",
+        "Feedback.sustain"
+      ],
+      "kind": "idiom",
+      "reason": "Compose's `Feedback` is the dispatcher itself, whose own these are. Here it is what the helpers and the dispatcher are reached through."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "DetentTicker.feedback",
+        "HoldFeedback.feedback"
+      ],
+      "kind": "idiom",
+      "reason": "Svelte's context can only be read while a component is being set up, so one made later has to be told where to play."
+    },
+    {
+      "side": "svelte",
+      "name": "KontourTheme.haptics",
+      "kind": "idiom",
+      "reason": "Compose provides `LocalHaptics` above the theme for this, and Svelte has no providers but components."
+    },
+    {
+      "side": "compose",
+      "name": "KontourTheme.hapticsLevel",
+      "of": "default",
+      "kind": "idiom",
+      "reason": "Left out, it is the enclosing theme's, as every prop of a nested theme is, and `standard` at the root."
+    },
+    {
+      "side": "svelte",
+      "name": "WebHaptics",
+      "kind": "platform",
+      "reason": "Compose makes a player with a function for each platform, `Haptics()`, which its manifest of common code doesn't have. This is the web's."
+    },
+    {
+      "side": "svelte",
+      "name": "noHaptics",
+      "kind": "idiom",
+      "reason": "Compose's `Haptics.None`. An interface has nowhere to keep a value."
+    },
+    {
+      "side": "svelte",
+      "name": "RumbleOptions",
+      "kind": "idiom",
+      "reason": "The type of what `startRumble` takes by name, where Kotlin names its arguments."
+    },
+    {
+      "side": "svelte",
+      "name": "scaled.effect",
+      "kind": "idiom",
+      "reason": "What Kotlin has as the receiver of `effect.scaled(factor)`."
+    },
+    {
+      "side": "svelte",
+      "name": "PageIndicatorState",
+      "kind": "idiom",
+      "reason": "What the dots read of a carousel's state, which is all they need. An app with pages of its own gives an object, where in Compose it makes a CarouselState."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "RadioGroup.name",
+        "RadioGroup.required",
+        "Rating.name",
+        "Rating.required",
+        "SegmentedControl.name",
+        "SegmentedControl.required",
+        "Stepper.name"
+      ],
+      "kind": "platform",
+      "reason": "What an HTML form calls the choice, and whether it can be sent without one. Compose has no forms. A control that is a single input has these from the browser."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "RadioGroup.optionValue",
+        "SegmentedControl.optionValue"
+      ],
+      "kind": "platform",
+      "reason": "A form sends text, so an option that is an object needs some."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "RadioOption",
+        "ToggleableState"
+      ],
+      "kind": "idiom",
+      "reason": "Types that props are written in: what a RadioGroup's builder builds, and what Compose takes from its framework and Kotlin as `ToggleableState` and `IntRange`."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "ChipTag.children",
+        "ChipTag.tone"
+      ],
+      "kind": "idiom",
+      "reason": "The parameters of Compose's `ChipScope.tag`, as props. That is a builder's function, whose own parameters the check doesn't list."
     }
   ]
 }

@@ -2,10 +2,101 @@
   "generated": "node svelte/scripts/api-manifest.mjs --write",
   "modules": {
     "ui": {
+      "Accordion": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "expanded?: boolean = false",
+        "onExpandedChange?: (expanded: boolean) => void",
+        "label: Slot",
+        "supporting?: Slot",
+        "leading?: Slot",
+        "disabled?: boolean = false",
+        "chevron?: IconSource | null = theme.icons.chevronDown"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "AnimatedBanner": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "title?: Slot",
+        "leading?: Slot",
+        "action?: Slot",
+        "tone?: Tone = 'info'",
+        "onDismissRequest?: () => void",
+        "dismissIcon?: IconSource | null",
+        "dismissLabel?: string",
+        "visible: boolean"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title'>"] },
+      "AnimatedCounter": { "kind": "component", "in": "components/display", "params": [
+        "value: number",
+        "format?: (value: number) => string = (number) => theme.formats.integer(number)",
+        "colour?: Colour",
+        "textStyle?: TypeStyleName",
+        "warnBefore?: number = 0",
+        "hapticWarning?: boolean = true",
+        "'aria-label'?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
+      "Avatar": { "kind": "component", "in": "components/display", "params": [
+        "name?: string",
+        "image?: string | Snippet",
+        "fallbackIcon?: IconSource",
+        "size?: AvatarSize | Length = 'medium'",
+        "'aria-label'?: string",
+        "border?: BorderStroke",
+        "decorations?: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
+      "AvatarCorner": { "kind": "enum", "in": "components/display", "entries": ["topStart", "topEnd", "bottomStart", "bottomEnd"] },
+      "AvatarCount": { "kind": "component", "in": "components/display", "params": [
+        "value: number",
+        "'aria-label'?: string",
+        "at?: AvatarCorner = 'topEnd'",
+        "max?: number = 99"
+      ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
+      "AvatarDecoration": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "at: AvatarCorner",
+        "'aria-label'?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
+      "AvatarGroup": { "kind": "component", "in": "components/display", "params": [
+        "names: readonly string[]",
+        "size?: AvatarSize | Length = 'small'",
+        "max?: number = 4",
+        "'aria-label'?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
+      "AvatarIcon": { "kind": "component", "in": "components/display", "params": [
+        "icon: IconSource",
+        "'aria-label'?: string",
+        "at?: AvatarCorner = 'bottomEnd'",
+        "containerColour?: Colour = 'accent.solid'"
+      ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
+      "AvatarSize": { "kind": "enum", "in": "components/display", "entries": ["xSmall", "small", "medium", "large", "xLarge"] },
+      "AvatarStatus": { "kind": "component", "in": "components/display", "params": [
+        "colour: Colour",
+        "'aria-label'?: string",
+        "at?: AvatarCorner = 'bottomEnd'"
+      ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
+      "Badge": { "kind": "component", "in": "components/display", "params": [
+        "count?: number",
+        "max?: number = 9",
+        "containerColour?: Colour",
+        "contentColour?: Colour",
+        "'aria-label'?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
+      "BadgedBox": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "badge: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
+      "Banner": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "title?: Slot",
+        "leading?: Slot",
+        "action?: Slot",
+        "tone?: Tone = 'info'",
+        "onDismissRequest?: () => void",
+        "dismissIcon?: IconSource | null = theme.icons.close",
+        "dismissLabel?: string = theme.strings.dismiss"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title'>"] },
       "BorderStroke": { "kind": "interface", "in": "theme", "properties": [
         "width?: Length",
         "colour: Colour"
       ] },
+      "BubbleSide": { "kind": "enum", "in": "components/display", "entries": ["incoming", "outgoing"] },
       "Button": { "kind": "component", "in": "components/action", "params": [
         "children: Snippet",
         "href?: string",
@@ -26,6 +117,20 @@
         "contentDisabled: Colour",
         "borderDisabled: Colour"
       ] },
+      "ButtonGroup": { "kind": "component", "in": "components/action", "params": [
+        "children: Snippet",
+        "disabled?: boolean = false",
+        "size?: ButtonSize = 'medium'",
+        "variant?: ButtonVariant = 'tertiary'",
+        "shape?: Shape = 'control'"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "ButtonGroupItem": { "kind": "component", "in": "components/action", "params": [
+        "href?: string",
+        "disabled?: boolean = false",
+        "icon?: IconSource",
+        "'aria-label'?: string",
+        "children?: Snippet"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
       "ButtonMetrics": { "kind": "interface", "in": "components/action", "properties": [
         "height: Length",
         "horizontalPadding: Length",
@@ -35,9 +140,100 @@
       ] },
       "ButtonSize": { "kind": "enum", "in": "components/action", "entries": ["xSmall", "small", "medium", "large", "xLarge"] },
       "ButtonVariant": { "kind": "enum", "in": "components/action", "entries": ["primary", "secondary", "tertiary", "accent", "ghost", "destructive", "destructiveGhost"] },
+      "Callout": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "tone?: Tone = 'accent'",
+        "icon?: IconSource | null = toneIcon(theme.icons, tone)"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "Card": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "onclick?: MouseEventHandler<HTMLElement>",
+        "href?: string",
+        "disabled?: boolean = false",
+        "variant?: CardVariant = 'elevated'",
+        "shape?: Shape = 'container'",
+        "containerColour?: Colour",
+        "border?: BorderStroke | null",
+        "shadow?: Shadow",
+        "contentPadding?: Length = 'var(--k-spacing-md)'"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'onclick' | 'type' | 'value' | 'name'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "CardVariant": { "kind": "enum", "in": "components/display", "entries": ["elevated", "outlined", "filled"] },
+      "ChatBubble": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "side: BubbleSide",
+        "position?: GroupPosition = 'only'",
+        "showTail?: boolean = true",
+        "containerColour?: Colour = side === 'outgoing' ? 'primary' : 'surfaceSunken'",
+        "contentColour?: Colour = side === 'outgoing' ? 'onPrimary' : 'content'",
+        "shape?: Shape = 'capsule'",
+        "joinedCorner?: Length = 4",
+        "maxWidthFraction?: number = 0.8",
+        "meta?: Slot"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "Checkbox": { "kind": "component", "in": "components/selection", "params": [
+        "checked?: boolean = false",
+        "onCheckedChange?: (checked: boolean) => void",
+        "disabled?: boolean = false"
+      ], "extends": ["Omit<HTMLInputAttributes, 'checked' | 'type' | 'children' | 'disabled'>"] },
+      "Chip": { "kind": "component", "in": "components/selection", "params": [
+        "children: Snippet",
+        "href?: string",
+        "disabled?: boolean = false",
+        "contentKey?: unknown"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "ChipGroup": { "kind": "component", "in": "components/selection", "params": [
+        "children: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "ChipTag": { "kind": "component", "in": "components/selection", "params": [
+        "children: Snippet",
+        "tone?: Tone = 'neutral'"
+      ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
+      "CircularProgress": { "kind": "component", "in": "components/display", "params": [
+        "progress: number | null",
+        "'aria-label'?: string",
+        "size?: Length = 40",
+        "colour?: Colour = 'primary'",
+        "trackColour?: Colour",
+        "strokeWidth?: Length = 4"
+      ], "extends": ["Omit<SVGAttributes<SVGSVGElement>, 'children' | 'role'>"] },
+      "CircularStepProgress": { "kind": "component", "in": "components/display", "params": [
+        "current: number | null",
+        "total: number",
+        "'aria-label'?: string",
+        "working?: boolean = false",
+        "stepProgress?: number",
+        "colour?: Colour = 'primary'",
+        "trackColour?: Colour",
+        "size?: Length = 40",
+        "strokeWidth?: Length = 4",
+        "weights?: readonly number[]",
+        "gap?: Length = 4"
+      ], "extends": ["Omit<SVGAttributes<SVGSVGElement>, 'children' | 'role'>"] },
       "Colour": { "kind": "type", "in": "theme", "properties": [
         "Colour: ColourName | (string & {})"
       ] },
+      "ColourBand": { "kind": "interface", "in": "components/display", "properties": [
+        "from: number",
+        "until?: number",
+        "colour: Colour"
+      ] },
+      "ColourChannel": { "kind": "enum", "in": "theme/generated", "entries": ["red", "green", "blue", "hue", "saturation", "value", "lightness", "alpha"] },
+      "ColourFormat": { "kind": "enum", "in": "theme/generated", "entries": ["hex", "rgb", "hsv", "hsl"] },
+      "ColourPicker": { "kind": "component", "in": "components/selection", "params": [
+        "colour?: string = '#1E88E5'",
+        "onColourChange?: (colour: string) => void",
+        "disabled?: boolean = false",
+        "mode?: ColourPickerMode = 'spectrum'",
+        "onModeChange?: (mode: ColourPickerMode) => void",
+        "showAlphaSlider?: boolean = false",
+        "showValueField?: boolean = true",
+        "format?: ColourFormat = 'hex'",
+        "onFormatChange?: (format: ColourFormat) => void",
+        "swatches?: readonly string[] = defaultSwatches",
+        "onColourChangeFinished?: () => void",
+        "name?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "ColourPickerMode": { "kind": "enum", "in": "components/selection", "entries": ["spectrum", "palette"] },
       "ColourScheme": { "kind": "interface", "in": "theme/generated", "properties": [
         "background: string",
         "surface: string",
@@ -69,6 +265,19 @@
         "code: CodeColours",
         "inactive: string"
       ] },
+      "ColourSwatchPicker": { "kind": "component", "in": "components/selection", "params": [
+        "options: readonly T[]",
+        "value?: T",
+        "onValueChange?: (value: T) => void",
+        "swatchColour: (option: T) => Colour | null",
+        "swatchLabel: (option: T) => string",
+        "disabled?: boolean = false",
+        "swatchSize?: Length = 40",
+        "automaticIcon?: IconSource",
+        "name?: string = `${uid}-colour`",
+        "required?: boolean = false",
+        "optionValue?: (option: T) => string = String"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
       "ContrastFailure": { "kind": "interface", "in": "a11y", "properties": [
         "pair: string",
         "ratio: number",
@@ -82,19 +291,418 @@
         "BodyTextEnhanced = 7",
         "LargeTextEnhanced = 4.5"
       ] },
+      "DateOrder": { "kind": "enum", "in": "locale", "entries": ["dayMonthYear", "monthDayYear", "yearMonthDay"] },
+      "DateStyle": { "kind": "enum", "in": "locale", "entries": ["short", "medium", "long", "full"] },
+      "DateTimeConventions": { "kind": "class", "in": "locale", "params": [
+        "hourCycle?: HourCycle = 'h23'",
+        "dateOrder?: DateOrder = 'dayMonthYear'",
+        "firstDayOfWeek?: DayOfWeek = 'monday'"
+      ], "properties": [
+        "hourCycle: HourCycle",
+        "dateOrder: DateOrder",
+        "firstDayOfWeek: DayOfWeek",
+        "is24Hour: boolean"
+      ] },
+      "DateTimeConventions.columnOf": { "kind": "function", "in": "locale", "params": [
+        "day: DayOfWeek"
+      ] },
+      "DateTimeConventions.weekdays": { "kind": "function", "in": "locale", "params": [] },
+      "DayOfWeek": { "kind": "enum", "in": "locale", "entries": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] },
+      "DetentTicker": { "kind": "class", "in": "interaction", "params": [
+        "intent?: FeedbackIntent = 'tick'",
+        "back?: FeedbackIntent = intent",
+        "feedback?: Feedback = useFeedback()"
+      ], "properties": [
+        "minimumTickInterval: number = 80"
+      ] },
+      "DetentTicker.at": { "kind": "function", "in": "interaction", "params": [
+        "index: number"
+      ] },
+      "DetentTicker.reset": { "kind": "function", "in": "interaction", "params": [] },
+      "DialColours": { "kind": "interface", "in": "components/display", "properties": [
+        "indicator: ScaleColours",
+        "track: Colour",
+        "tick: Colour",
+        "tickLabel: Colour",
+        "needle: Colour",
+        "thumb: Colour",
+        "thumbRing: Colour",
+        "contentBackground: Colour"
+      ] },
+      "DropStatus": { "kind": "enum", "in": "dragdrop", "entries": ["idle", "available", "over", "refused"] },
+      "DropTargetState": { "kind": "class", "in": "dragdrop", "params": [
+        "label: string",
+        "external?: ExternalDrops | (() => ExternalDrops | undefined)"
+      ], "properties": [
+        "label: string",
+        "external: () => ExternalDrops | undefined",
+        "status: DropStatus",
+        "isOver: boolean"
+      ] },
+      "DropZone": { "kind": "component", "in": "components/display", "params": [
+        "state: DropTargetState",
+        "disabled?: boolean = false",
+        "title?: Slot",
+        "message?: Slot",
+        "leading?: IconSource",
+        "action?: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title'>"] },
+      "DroppedData": { "kind": "class", "in": "dragdrop", "params": [
+        "files: readonly PickedFile[]",
+        "text?: string"
+      ], "properties": [
+        "files: readonly PickedFile[]",
+        "hasText: boolean"
+      ] },
+      "DroppedData.readText": { "kind": "function", "in": "dragdrop", "params": [] },
+      "EmailField": { "kind": "component", "in": "components/text", "params": [
+        "value?: string = ''",
+        "onValueChange?: (value: string) => void",
+        "disabled?: boolean",
+        "label?: string",
+        "placeholder?: string",
+        "supporting?: string",
+        "errorMessage?: string",
+        "variant?: TextFieldVariant = 'outlined'",
+        "shape?: Shape = 'field'",
+        "colours?: Partial<TextFieldColours>",
+        "metrics?: Partial<TextFieldMetrics>"
+      ], "extends": ["Omit<HTMLInputAttributes, 'children' | 'value' | 'size' | 'disabled' | 'placeholder' | 'type'>"] },
+      "EmptyState": { "kind": "component", "in": "components/display", "params": [
+        "title?: Slot",
+        "message?: Slot",
+        "leading?: Slot",
+        "action?: Slot"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title' | 'role'>"] },
+      "ErrorState": { "kind": "component", "in": "components/display", "params": [
+        "title?: Slot",
+        "message?: Slot",
+        "leading?: Slot",
+        "action?: Slot",
+        "onRetry?: () => void",
+        "retryLabel?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title' | 'role'>"] },
+      "ExtendedFloatingActionButton": { "kind": "component", "in": "components/action", "params": [
+        "icon: IconSource",
+        "children: Snippet",
+        "'aria-label': string",
+        "expanded?: boolean = true",
+        "href?: string",
+        "disabled?: boolean = false",
+        "loading?: boolean",
+        "loadingLabel?: string",
+        "size?: FabSize = 'medium'",
+        "shape?: Shape = 'pill'",
+        "containerColour?: Colour = 'primary'",
+        "contentColour?: Colour = 'onPrimary'",
+        "border?: BorderStroke | null"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "ExternalDragInfo": { "kind": "interface", "in": "dragdrop", "properties": [
+        "hasFiles: boolean",
+        "hasText: boolean",
+        "mimeTypes: readonly string[]"
+      ] },
+      "ExternalDrops": { "kind": "class", "in": "dragdrop", "params": [
+        "onDrop: (data: DroppedData, index: number | null) => void",
+        "accepts?: (info: ExternalDragInfo) => boolean"
+      ], "properties": [
+        "accepts: (info: ExternalDragInfo) => boolean",
+        "onDrop: (data: DroppedData, index: number | null) => void"
+      ] },
+      "ExternalDrops.files": { "kind": "function", "in": "dragdrop", "params": [
+        "onDrop: (files: PickedFile[], index: number | null) => void",
+        "types?: FileTypes"
+      ] },
+      "FabMenu": { "kind": "component", "in": "components/action", "params": [
+        "children: Snippet",
+        "expanded?: boolean = false",
+        "onExpandedChange?: (expanded: boolean) => void",
+        "icon: IconSource",
+        "'aria-label': string",
+        "disabled?: boolean = false",
+        "size?: FabSize = 'medium'",
+        "itemSize?: FabSize = 'small'",
+        "layout?: FabMenuLayout = 'vertical'",
+        "showLabels?: boolean = layout !== 'fan'",
+        "expandedIcon?: IconSource",
+        "expandedLabel?: string = theme.strings.close",
+        "shape?: Shape = 'pill'",
+        "containerColour?: Colour = 'primary'",
+        "contentColour?: Colour = 'onPrimary'",
+        "itemContainerColour?: Colour = 'surfaceRaised'",
+        "itemContentColour?: Colour = 'content'",
+        "itemBorder?: BorderStroke | null = { colour: 'outlineSubtle' }",
+        "scrim?: ScrimStyle = 'transparent'"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>"] },
+      "FabMenuItem": { "kind": "component", "in": "components/action", "params": [
+        "icon: IconSource",
+        "label: string",
+        "href?: string",
+        "disabled?: boolean = false"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'aria-label'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "FabMenuLayout": { "kind": "enum", "in": "components/action", "entries": ["vertical", "horizontal", "fan"] },
+      "FabSize": { "kind": "enum", "in": "components/action", "entries": ["small", "medium", "large"] },
+      "Feedback": { "kind": "interface", "in": "interaction", "properties": [
+        "tap: () => …",
+        "toggle: () => …",
+        "perform: () => …",
+        "sustain: () => …",
+        "level: HapticsLevel",
+        "haptics: Haptics"
+      ] },
+      "FeedbackDispatcher": { "kind": "interface", "in": "interaction", "properties": [
+        "perform: () => …",
+        "sustain?: () => …"
+      ] },
+      "FeedbackFeel": { "kind": "enum", "in": "interaction", "entries": ["light", "medium", "heavy", "success", "danger"] },
+      "FeedbackIntent": { "kind": "enum", "in": "interaction", "entries": ["selection", "tap", "tick", "scrub", "snap", "toggleOn", "toggleOff", "confirm", "reject", "warn", "longPress", "dragThreshold", "dragThresholdBack", "limit", "bump", "hold", "gestureEnd", "keyPress"] },
+      "FileChooser": { "kind": "interface", "in": "files", "properties": [
+        "choose: () => …"
+      ] },
+      "FileField": { "kind": "component", "in": "components/text", "params": [
+        "files?: readonly PickedFile[] = []",
+        "onFilesChange?: (files: readonly PickedFile[]) => void",
+        "disabled?: boolean = false",
+        "label?: string",
+        "placeholder?: string",
+        "supporting?: string",
+        "errorMessage?: string",
+        "leadingIcon?: IconSource",
+        "attachIcon?: IconSource = theme.icons.attach",
+        "removeIcon?: IconSource = theme.icons.close",
+        "types?: FileTypes = FileTypes.any",
+        "multiple?: boolean = false",
+        "sizeLabel?: (bytes: number) => string = (bytes) => fileSizeLabel(bytes, theme.strings, theme.formats)",
+        "acceptsDrops?: boolean = true",
+        "colours?: Partial<TextFieldColours>",
+        "metrics?: Partial<TextFieldMetrics>"
+      ], "extends": ["Omit< HTMLInputAttributes, 'children' | 'value' | 'files' | 'type' | 'accept' | 'multiple' | 'size' | 'disabled' | 'readonly' | 'placeholder' >"] },
+      "FilePicker": { "kind": "class", "in": "files", "params": [
+        "onResult: (files: PickedFile[]) => void"
+      ] },
+      "FilePicker.launch": { "kind": "function", "in": "files", "params": [
+        "types?: FileTypes = FileTypes.any",
+        "multiple?: boolean = false"
+      ] },
+      "FileTypes": { "kind": "class", "in": "files", "params": [
+        "patterns: readonly string[]"
+      ], "properties": [
+        "any: unknown",
+        "patterns: readonly string[]"
+      ] },
+      "FileTypes.accepts": { "kind": "function", "in": "files", "params": [
+        "file: string | PickedFile",
+        "mimeType?: string | null"
+      ] },
+      "FileTypes.of": { "kind": "function", "in": "files", "params": [
+        "mimeOrExtension: string[]"
+      ] },
+      "FillPattern": { "kind": "type", "in": "foundation", "properties": [
+        "FillPattern: | 'solid' | 'diagonal' | 'reverseDiagonal' | 'horizontal' | 'vertical' | 'crossHatch' | 'grid' | 'dots' | { lines: readonly PatternDirection[]; spacing?: number; weight?: number } | { dots: number | 'auto'; spacing?: number; staggered?: boolean } | { tile: string; width: number; height: number }"
+      ] },
+      "FilterChip": { "kind": "component", "in": "components/selection", "params": [
+        "children: Snippet",
+        "selected?: boolean = false",
+        "onSelectedChange?: (selected: boolean) => void",
+        "disabled?: boolean = false",
+        "selectedIcon?: IconSource"
+      ], "extends": ["Omit<HTMLInputAttributes, 'checked' | 'type' | 'children' | 'disabled'>"] },
+      "FloatingActionButton": { "kind": "component", "in": "components/action", "params": [
+        "'aria-label': string",
+        "href?: string",
+        "disabled?: boolean = false",
+        "loading?: boolean",
+        "loadingLabel?: string",
+        "size?: FabSize = 'medium'",
+        "shape?: Shape = 'pill'",
+        "containerColour?: Colour = 'primary'",
+        "contentColour?: Colour = 'onPrimary'",
+        "border?: BorderStroke | null",
+        "icon?: IconSource",
+        "children?: Snippet"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "Gauge": { "kind": "component", "in": "components/display", "params": [
+        "value: number",
+        "'aria-label'?: string",
+        "valueRange?: ValueRange = [0, 1]",
+        "origin?: number",
+        "size?: number = 160",
+        "sweepAngle?: number = 270",
+        "thickness?: number = 12",
+        "cap?: LineCap",
+        "colours?: Partial<DialColours>",
+        "indicator?: GaugeIndicator = 'none'",
+        "needleLength?: number = 0.8",
+        "needleMatchesFill?: boolean = false",
+        "majorTicks?: number = 0",
+        "minorTicks?: number = 0",
+        "tickLabel?: (value: number) => string",
+        "tickPlacement?: GaugeTickPlacement = 'inside'",
+        "showContentBackground?: boolean = false",
+        "animateValue?: boolean = true",
+        "stateDescription?: (value: number) => string",
+        "children?: Snippet",
+        "label?: Slot"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
+      "GaugeIndicator": { "kind": "enum", "in": "components/display", "entries": ["none", "needle", "thumb", "needleAndThumb"] },
+      "GaugeTickPlacement": { "kind": "enum", "in": "components/display", "entries": ["inside", "outside"] },
       "GroupPosition": { "kind": "enum", "in": "foundation", "entries": ["only", "first", "middle", "last"] },
+      "HapticsLevel": { "kind": "enum", "in": "interaction", "entries": ["off", "reduced", "standard", "full"] },
+      "HoldFeedback": { "kind": "class", "in": "interaction", "params": [
+        "intent?: FeedbackIntent = 'hold'",
+        "feedback?: Feedback"
+      ] },
+      "HoldFeedback.start": { "kind": "function", "in": "interaction", "params": [] },
+      "HoldFeedback.stop": { "kind": "function", "in": "interaction", "params": [] },
+      "HoldFeedback.update": { "kind": "function", "in": "interaction", "params": [
+        "fraction: number"
+      ] },
+      "HorizontalDivider": { "kind": "component", "in": "foundation", "params": [
+        "label?: string",
+        "thickness?: Length",
+        "colour?: Colour = 'outline'",
+        "startIndent?: Length = 0",
+        "endIndent?: Length = 0"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "HourCycle": { "kind": "enum", "in": "locale", "entries": ["h11", "h12", "h23", "h24"] },
+      "Hsl": { "kind": "interface", "in": "foundation", "properties": [
+        "hue: number",
+        "saturation: number",
+        "lightness: number"
+      ] },
+      "Hsv": { "kind": "interface", "in": "foundation", "properties": [
+        "hue: number",
+        "saturation: number",
+        "value: number"
+      ] },
       "Icon": { "kind": "component", "in": "foundation", "params": [
         "icon: IconSource",
         "tint?: Colour",
         "size?: Length",
         "'aria-label'?: string"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "IconButton": { "kind": "component", "in": "components/action", "params": [
+        "icon: IconSource",
+        "'aria-label': string",
+        "href?: string",
+        "disabled?: boolean",
+        "loading?: boolean",
+        "loadingLabel?: string",
+        "variant?: ButtonVariant = 'ghost'",
+        "size?: ButtonSize = 'medium'",
+        "shape?: Shape = 'pill'",
+        "rotation?: number = 0",
+        "colours?: Partial<ButtonColours>",
+        "metrics?: Partial<ButtonMetrics>"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
       "IconData": { "kind": "interface", "in": "icons", "properties": [
         "paths: readonly IconPath[]"
       ] },
       "IconSource": { "kind": "type", "in": "icons", "properties": [
         "IconSource: Component<any, any, any> | IconData"
       ] },
+      "IconToggleButton": { "kind": "component", "in": "components/action", "params": [
+        "checked?: boolean = false",
+        "onCheckedChange?: (checked: boolean) => void",
+        "icon: IconSource",
+        "'aria-label': string",
+        "disabled?: boolean = false",
+        "checkedIcon?: IconSource",
+        "strikethrough?: boolean = false",
+        "size?: ButtonSize = 'medium'",
+        "shape?: Shape = 'pill'",
+        "stateDescription?: string"
+      ], "extends": ["Omit<HTMLInputAttributes, 'checked' | 'children' | 'disabled' | 'size' | 'type'>"] },
+      "ImeChain": { "kind": "class", "in": "components/text", "params": [
+        "ids: readonly string[]",
+        "onSubmit?: () => void"
+      ] },
+      "ImeChain.focusFirst": { "kind": "function", "in": "components/text", "params": [] },
+      "ImeChain.get": { "kind": "function", "in": "components/text", "params": [
+        "id: string"
+      ] },
+      "ImeChainStep": { "kind": "type", "in": "components/text", "properties": [
+        "ImeChainStep: Pick<HTMLInputAttributes, 'enterkeyhint'> & Record<symbol, Attachment<HTMLElement>>"
+      ] },
+      "IndicatorEdge": { "kind": "enum", "in": "foundation", "entries": ["top", "bottom", "start", "end"] },
+      "IndicatorSizing": { "kind": "type", "in": "foundation", "properties": [
+        "IndicatorSizing: | 'fill' | { inset: number | { horizontal: number; vertical: number } } | { width: number; height: number; verticalBias?: number } | { edge: IndicatorEdge; thickness: number; inset?: number }"
+      ] },
+      "InputChip": { "kind": "component", "in": "components/selection", "params": [
+        "children: Snippet",
+        "onRemove: () => void",
+        "removeLabel: string",
+        "disabled?: boolean = false",
+        "removeIcon?: IconSource | null = theme.icons.close"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>"] },
+      "InputTransformation": { "kind": "object", "in": "components/text", "properties": [
+        "digitsOnly",
+        "decimal",
+        "integer",
+        "limit"
+      ] },
+      "Kbd": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "colour?: Colour = 'contentMuted'"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "KbdGlyphs": { "kind": "object", "in": "components/display", "properties": [
+        "Command = '\\u2318'",
+        "Option = '\\u2325'",
+        "Shift = '\\u21E7'",
+        "Control = '\\u2303'",
+        "Return = '\\u23CE'",
+        "Backspace = '\\u232B'",
+        "Delete = '\\u2326'",
+        "Escape = '\\u238B'",
+        "Tab = '\\u21E5'",
+        "CapsLock = '\\u21EA'",
+        "ArrowUp = '\\u2191'",
+        "ArrowDown = '\\u2193'",
+        "ArrowLeft = '\\u2190'",
+        "ArrowRight = '\\u2192'",
+        "PageUp = '\\u21DE'",
+        "PageDown = '\\u21DF'",
+        "Space = '\\u2423'"
+      ] },
+      "KbdIcons": { "kind": "object", "in": "components/display", "properties": [
+        "Command",
+        "Shift",
+        "Return",
+        "Backspace",
+        "Tab",
+        "CapsLock",
+        "PageUp",
+        "PageDown",
+        "Space"
+      ] },
+      "KeyValueItem": { "kind": "component", "in": "components/display", "params": [
+        "label: Slot",
+        "value?: string",
+        "children?: Snippet",
+        "announcement?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "KeyValueList": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "labelWidth?: Length",
+        "showDividers?: boolean = false",
+        "compact?: boolean = false"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDListElement>, 'children'>"] },
+      "Knob": { "kind": "component", "in": "components/selection", "params": [
+        "value?: number = 0",
+        "onValueChange?: (value: number) => void",
+        "disabled?: boolean = false",
+        "valueRange?: ValueRange = [0, 1]",
+        "steps?: number = 0",
+        "size?: number = 96",
+        "sweepAngle?: number = 270",
+        "thickness?: number = 6",
+        "colours?: Partial<DialColours>",
+        "stateDescription?: (value: number) => string",
+        "onValueChangeFinished?: () => void",
+        "editable?: boolean = true",
+        "children?: Snippet",
+        "label?: Slot"
+      ], "extends": ["Omit<HTMLInputAttributes, 'children' | 'value' | 'type' | 'min' | 'max' | 'step' | 'size' | 'disabled'>"] },
       "KontourTheme": { "kind": "component", "in": "theme", "params": [
         "colours?: ThemeColours",
         "typography?: Partial<Record<TypeStyleName, Partial<TypeStyle>>>",
@@ -108,12 +716,26 @@
         "darkTheme?: boolean",
         "contrast?: ContrastLevel",
         "reduceMotion?: boolean",
+        "animateThemeChanges?: boolean = false",
         "strings?: Partial<Strings>",
-        "icons?: Partial<SystemIcons>"
+        "icons?: Partial<SystemIcons>",
+        "hapticsLevel?: HapticsLevel",
+        "feedback?: FeedbackDispatcher",
+        "haptics?: Haptics",
+        "locale?: string",
+        "formats?: LocaleFormats",
+        "scriptTypography?: ScriptTypography"
       ] },
       "Length": { "kind": "type", "in": "theme", "properties": [
         "Length: number | string"
       ] },
+      "LinearProgress": { "kind": "component", "in": "components/display", "params": [
+        "progress: number | null",
+        "'aria-label'?: string",
+        "colour?: Colour = 'primary'",
+        "trackColour?: Colour",
+        "height?: Length = 6"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
       "ListItem": { "kind": "component", "in": "components/list", "params": [
         "label: Slot",
         "supporting?: Slot",
@@ -131,15 +753,572 @@
         "contentColour?: Colour = 'content'",
         "minHeight?: Length"
       ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'onclick' | 'type' | 'value' | 'name'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "ListStyle": { "kind": "enum", "in": "locale", "entries": ["and", "or", "unit"] },
+      "LoadingState": { "kind": "component", "in": "components/display", "params": [
+        "title?: Slot",
+        "message?: Slot",
+        "leading?: Slot",
+        "action?: Slot",
+        "loadingLabel?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title' | 'role'>"] },
+      "LocalDate": { "kind": "interface", "in": "locale", "properties": [
+        "year: number",
+        "month: number",
+        "day: number"
+      ] },
+      "LocalTime": { "kind": "interface", "in": "locale", "properties": [
+        "hour: number",
+        "minute: number"
+      ] },
+      "LocaleFormats": { "kind": "interface", "in": "locale", "properties": [
+        "locale: string",
+        "conventions: DateTimeConventions",
+        "symbols: NumberSymbols",
+        "timeLayout: TimeLayout",
+        "integer: () => …",
+        "digits: () => …",
+        "decimal: () => …",
+        "percent: () => …",
+        "currency: () => …",
+        "parseDecimal: () => …",
+        "pluralCategory: () => …",
+        "quantity: () => …",
+        "monthName: () => …",
+        "weekdayName: () => …",
+        "dayPeriod: () => …",
+        "date: () => …",
+        "monthAndYear: () => …",
+        "time: () => …",
+        "dateTime: () => …",
+        "relativeTime: () => …",
+        "relativeNow: () => …",
+        "list: () => …",
+        "foldForSearch: () => …",
+        "firstGrapheme: () => …",
+        "uppercase: () => …",
+        "lowercase: () => …",
+        "withConventions: () => …"
+      ] },
+      "MarkdownText": { "kind": "component", "in": "foundation", "params": [
+        "source: string",
+        "onLinkClick?: (url: string) => void"
+      ] },
+      "MarqueeTravel": { "kind": "enum", "in": "motion", "entries": ["loop", "backAndForth"] },
+      "MaskTransformation": { "kind": "class", "in": "components/text", "params": [
+        "groups: readonly number[]",
+        "separator?: string = ' '"
+      ] },
+      "Meter": { "kind": "component", "in": "components/display", "params": [
+        "value: number",
+        "'aria-label'?: string",
+        "valueRange?: ValueRange = [0, 1]",
+        "origin?: number",
+        "orientation?: MeterOrientation = 'horizontal'",
+        "thickness?: number = 8",
+        "cap?: LineCap",
+        "colours?: Partial<DialColours>",
+        "indicator?: GaugeIndicator = 'none'",
+        "needleLength?: number = 0.6",
+        "needleMatchesFill?: boolean = false",
+        "majorTicks?: number = 0",
+        "minorTicks?: number = 0",
+        "tickLabel?: (value: number) => string",
+        "tickPlacement?: GaugeTickPlacement = 'outside'",
+        "contentPlacement?: MeterContentPlacement = 'fixed'",
+        "showContentBackground?: boolean = false",
+        "animateValue?: boolean = true",
+        "stateDescription?: (value: number) => string",
+        "children?: Snippet",
+        "label?: Slot"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
+      "MeterContentPlacement": { "kind": "enum", "in": "components/display", "entries": ["fixed", "atValue"] },
+      "MeterOrientation": { "kind": "enum", "in": "components/display", "entries": ["horizontal", "vertical"] },
+      "NameWidth": { "kind": "enum", "in": "locale", "entries": ["wide", "abbreviated", "narrow"] },
+      "NumberField": { "kind": "component", "in": "components/text", "params": [
+        "value?: string = ''",
+        "onValueChange?: (value: string) => void",
+        "disabled?: boolean",
+        "label?: string",
+        "placeholder?: string",
+        "supporting?: string",
+        "errorMessage?: string",
+        "leadingIcon?: IconSource",
+        "allowDecimal?: boolean = false",
+        "allowNegative?: boolean = false",
+        "maxlength?: number",
+        "variant?: TextFieldVariant = 'outlined'",
+        "shape?: Shape = 'field'",
+        "colours?: Partial<TextFieldColours>",
+        "metrics?: Partial<TextFieldMetrics>"
+      ], "extends": ["Omit<HTMLInputAttributes, 'children' | 'value' | 'size' | 'disabled' | 'placeholder' | 'type' | 'maxlength'>"] },
+      "NumberSymbols": { "kind": "interface", "in": "locale", "properties": [
+        "zeroDigit: string",
+        "decimalSeparator: string",
+        "groupingSeparator: string",
+        "minusSign: string",
+        "percentSign: string",
+        "groupingSize: number",
+        "secondaryGroupingSize: number",
+        "minimumGroupingDigits: number"
+      ] },
+      "OutputTransformation": { "kind": "interface", "in": "components/text", "properties": [
+        "separators: () => …"
+      ] },
+      "PageIndicator": { "kind": "component", "in": "components/display", "params": [
+        "state: PageIndicatorState",
+        "disabled?: boolean = false",
+        "onPageClick?: (page: number) => void",
+        "indicatorStyle?: PageIndicatorStyle = 'pill'",
+        "orientation?: 'horizontal' | 'vertical' = 'horizontal'",
+        "activeColour?: Colour = 'primary'",
+        "inactiveColour?: Colour = 'inactive'",
+        "pageDescription?: (page: number, count: number) => string",
+        "previousIcon?: IconSource",
+        "nextIcon?: IconSource",
+        "previousLabel?: string",
+        "nextLabel?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "PageIndicatorState": { "kind": "interface", "in": "components/display", "properties": [
+        "pageCount: number",
+        "currentPage: number",
+        "pagePosition?: number"
+      ] },
+      "PageIndicatorStyle": { "kind": "enum", "in": "components/display", "entries": ["dots", "worm", "pill"] },
+      "Palette": { "kind": "object", "in": "theme/generated", "properties": [
+        "White = '#ffffff'",
+        "Black = '#000000'",
+        "Grey50 = '#f6f6f6'",
+        "Grey100 = '#efefef'",
+        "Grey200 = '#e5e5e5'",
+        "Grey300 = '#d0d0d0'",
+        "Grey400 = '#a3a3a3'",
+        "Grey500 = '#7c7c7c'",
+        "Grey600 = '#616161'",
+        "Grey700 = '#545454'",
+        "Grey800 = '#3a3a3a'",
+        "Ink = '#121212'",
+        "VioletReadable = '#7c37be'",
+        "VioletDeep = '#542482'",
+        "VioletDeeper = '#3d0d65'",
+        "VioletStrong = '#62259b'",
+        "VioletTintLight = '#e9d7fd'",
+        "VioletTintLightHc = '#eee1ff'",
+        "VioletTintDark = '#3d2e50'",
+        "VioletTintDarkHc = '#392b4c'",
+        "VioletLight = '#bb86fc'",
+        "VioletLightHc = '#d4b1ff'",
+        "VioletOnLight = '#1c0d2c'",
+        "VioletHcOnLight = '#12071e'",
+        "VioletPale = '#e2cbff'",
+        "VioletPaleHc = '#ecdcff'",
+        "SkySolid = '#0369a1'",
+        "SkyDeep = '#0c4a6e'",
+        "SkyTint = '#f0f9ff'",
+        "SkyBorderLight = '#bae0f5'",
+        "SkyLight = '#7dd3fc'",
+        "SkyOnLight = '#062534'",
+        "SkyDarkTint = '#0e2a3a'",
+        "SkyPale = '#bae6fd'",
+        "SkyBorderDark = '#1e4a63'",
+        "SkyHcSolid = '#0c4a6e'",
+        "SkyHcTint = '#dff2fd'",
+        "SkyHcLight = '#a5e8ff'",
+        "SkyHcOnLight = '#04202e'",
+        "SkyHcDarkTint = '#12354a'",
+        "SkyHcPale = '#c8ecff'",
+        "VioletBorderLight = '#dac7f8'",
+        "VioletBorderDark = '#4a3961'",
+        "Slate900 = '#1a1820'",
+        "Slate850 = '#221e29'",
+        "Slate800 = '#302b3b'",
+        "SlateIndicator = '#403852'",
+        "Slate700 = '#3c3547'",
+        "Slate600 = '#847c8d'",
+        "Slate500 = '#a49cac'",
+        "Slate400 = '#b2aabb'",
+        "Slate300 = '#5c5566'",
+        "Slate200 = '#e8e4ee'",
+        "Paper = '#f4f1f8'",
+        "GreenSolid = '#2e7d32'",
+        "GreenTint = '#e8f5e9'",
+        "GreenDeep = '#1b5e20'",
+        "GreenLight = '#7be08a'",
+        "GreenDarkTint = '#17301b'",
+        "GreenOnLight = '#0d2010'",
+        "GreenPale = '#9beba7'",
+        "AmberSolid = '#b45309'",
+        "AmberTint = '#fef3e2'",
+        "AmberDeep = '#92400e'",
+        "AmberLight = '#fdba74'",
+        "AmberDarkTint = '#3a2410'",
+        "AmberOnLight = '#2b1900'",
+        "AmberPale = '#fdd3a8'",
+        "RedSolid = '#b91c1c'",
+        "RedTint = '#fee9e9'",
+        "RedDeep = '#991b1b'",
+        "RedLight = '#fca5a5'",
+        "RedDarkTint = '#3a1620'",
+        "RedOnLight = '#2b0715'",
+        "RedPale = '#fdbdbd'",
+        "GreyHcMuted = '#3a3a3a'",
+        "GreyHcSubtle = '#4a4a4a'",
+        "GreyHcDisabled = '#6e6e6e'",
+        "GreyHcOutline = '#767676'",
+        "GreyHcInactive = '#6b6b6b'",
+        "GreyHcSunken = '#f0f0f0'",
+        "InkHcSurface = '#201b2a'",
+        "InkHcRaised = '#302942'",
+        "InkHcSunken = '#0b0910'",
+        "InkHcIndicator = '#453d58'",
+        "SlateHcMuted = '#d6cfe0'",
+        "SlateHcSubtle = '#bfb6cc'",
+        "SlateHcDisabled = '#8a8296'",
+        "SlateHcOutline = '#9c93aa'",
+        "SlateHcOutlineStrong = '#c6bdd4'",
+        "SlateHcInactive = '#9189a0'",
+        "GreenHcSolid = '#1b5e20'",
+        "GreenHcTint = '#dcefdd'",
+        "GreenHcDeep = '#10380f'",
+        "GreenHcLight = '#a9f0b4'",
+        "GreenHcDarkTint = '#123018'",
+        "GreenHcOnLight = '#04140a'",
+        "GreenHcPale = '#c5f5cc'",
+        "AmberHcSolid = '#8a3d06'",
+        "AmberHcTint = '#fcebd6'",
+        "AmberHcDeep = '#6b2f04'",
+        "AmberHcLight = '#ffd3a0'",
+        "AmberHcDarkTint = '#40280f'",
+        "AmberHcOnLight = '#1f1200'",
+        "AmberHcPale = '#ffe3c2'",
+        "RedHcSolid = '#8e1414'",
+        "RedHcTint = '#fbdddd'",
+        "RedHcDeep = '#6b0f0f'",
+        "RedHcLight = '#ffc2c2'",
+        "RedHcDarkTint = '#431a20'",
+        "RedHcOnLight = '#1f0409'",
+        "RedHcPale = '#ffd9d9'"
+      ] },
+      "PasswordField": { "kind": "component", "in": "components/text", "params": [
+        "value?: string = ''",
+        "onValueChange?: (value: string) => void",
+        "disabled?: boolean = false",
+        "label?: string",
+        "placeholder?: string",
+        "supporting?: string",
+        "errorMessage?: string",
+        "revealIcon?: IconSource | null = theme.icons.reveal",
+        "hideIcon?: IconSource | null = null",
+        "revealLabel?: string = theme.strings.showPassword",
+        "hideLabel?: string = theme.strings.hidePassword",
+        "newPassword?: boolean = false",
+        "variant?: TextFieldVariant = 'outlined'",
+        "shape?: Shape = 'field'",
+        "colours?: Partial<TextFieldColours>",
+        "metrics?: Partial<TextFieldMetrics>"
+      ], "extends": ["Omit<HTMLInputAttributes, 'children' | 'value' | 'size' | 'disabled' | 'placeholder' | 'type'>"] },
+      "PatternDirection": { "kind": "enum", "in": "foundation", "entries": ["rising", "falling", "horizontal", "vertical"] },
+      "PhoneField": { "kind": "component", "in": "components/text", "params": [
+        "value?: string = ''",
+        "onValueChange?: (value: string) => void",
+        "disabled?: boolean",
+        "label?: string",
+        "placeholder?: string",
+        "supporting?: string",
+        "errorMessage?: string",
+        "format?: PhoneFormat = PhoneFormat.none",
+        "variant?: TextFieldVariant = 'outlined'",
+        "shape?: Shape = 'field'",
+        "colours?: Partial<TextFieldColours>",
+        "metrics?: Partial<TextFieldMetrics>"
+      ], "extends": ["Omit<HTMLInputAttributes, 'children' | 'value' | 'size' | 'disabled' | 'placeholder' | 'type'>"] },
+      "PhoneFormat": { "kind": "class", "in": "components/text", "params": [
+        "groups: readonly number[]",
+        "maxDigits?: number = groups.reduce((sum, it) => sum + it, 0)"
+      ], "properties": [
+        "none: unknown",
+        "australianMobile: unknown",
+        "groups: readonly number[]",
+        "maxDigits: number"
+      ] },
+      "PickedFile": { "kind": "class", "in": "files", "params": [
+        "source: File | PickedFileParts"
+      ], "properties": [
+        "name: string",
+        "size: number | null",
+        "mimeType: string | null",
+        "file: File | undefined"
+      ] },
+      "PickedFile.readBytes": { "kind": "function", "in": "files", "params": [] },
+      "PickedFile.readText": { "kind": "function", "in": "files", "params": [] },
+      "PluralCategory": { "kind": "enum", "in": "theme", "entries": ["zero", "one", "two", "few", "many", "other"] },
+      "ProvideConcentric": { "kind": "component", "in": "theme", "params": [
+        "children?: Snippet",
+        "shape: Shape",
+        "padding: Length"
+      ] },
+      "PseudoLocale": { "kind": "enum", "in": "locale", "entries": ["accented", "bidi", "tall"] },
+      "PseudoLocalised": { "kind": "component", "in": "locale", "params": [
+        "children: Snippet",
+        "mode: PseudoLocale"
+      ] },
+      "Quantity": { "kind": "interface", "in": "theme", "properties": [
+        "value: number",
+        "formatted: string",
+        "category: PluralCategory",
+        "select: () => …"
+      ] },
+      "RadioButton": { "kind": "component", "in": "components/selection", "params": [
+        "selected?: boolean = false",
+        "disabled?: boolean = false"
+      ], "extends": ["Omit<HTMLInputAttributes, 'checked' | 'type' | 'children' | 'disabled'>"] },
+      "RadioGroup": { "kind": "component", "in": "components/selection", "params": [
+        "options: readonly T[]",
+        "value?: T",
+        "onValueChange?: (value: T) => void",
+        "disabled?: boolean = false",
+        "option?: (option: T) => RadioOption = (each) => ({ label: String(each) })",
+        "name?: string = `${uid}-choice`",
+        "required?: boolean = false",
+        "optionValue?: (option: T) => string = String"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
+      "RadioOption": { "kind": "type", "in": "components/selection", "properties": [
+        "RadioOption: Pick<SelectionRowProps, 'label' | 'supporting' | 'overline' | 'leading'>"
+      ] },
+      "RangeSlider": { "kind": "component", "in": "components/selection", "params": [
+        "value?: ValueRange = [0, 1]",
+        "onValueChange?: (value: ValueRange) => void",
+        "disabled?: boolean = false",
+        "valueRange?: ValueRange = [0, 1]",
+        "minDistance?: number = 0",
+        "steps?: number = 0",
+        "minorTicks?: number = 0",
+        "showTicks?: boolean = steps > 0",
+        "startLabel?: string = theme.strings.rangeStart",
+        "endLabel?: string = theme.strings.rangeEnd",
+        "stateDescription?: (value: ValueRange) => string",
+        "valueLabel?: (value: number) => string",
+        "onValueChangeFinished?: () => void",
+        "startName?: string",
+        "endName?: string",
+        "colours?: Partial<SliderColours>"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "Rating": { "kind": "component", "in": "components/selection", "params": [
+        "value?: number = 0",
+        "onValueChange?: (value: number) => void",
+        "onValueChangeFinished?: () => void",
+        "'aria-label': string",
+        "readonly?: boolean = false",
+        "disabled?: boolean = false",
+        "count?: number = 5",
+        "allowHalf?: boolean = false",
+        "allowZero?: boolean = true",
+        "icon?: IconSource",
+        "filledIcon?: IconSource",
+        "markSize?: Length",
+        "colours?: Partial<RatingColours>",
+        "stateDescription?: (value: number) => string",
+        "name?: string = `${uid}-score`",
+        "required?: boolean = false"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
+      "RatingColours": { "kind": "interface", "in": "components/selection", "properties": [
+        "filled: Colour",
+        "empty: Colour",
+        "filledDisabled: Colour",
+        "emptyDisabled: Colour"
+      ] },
+      "Redacted": { "kind": "component", "in": "foundation", "params": [
+        "children?: Snippet",
+        "enabled?: boolean = true"
+      ] },
+      "RelativeUnit": { "kind": "enum", "in": "locale", "entries": ["second", "minute", "hour", "day", "week", "month", "year"] },
+      "RubberBand": { "kind": "class", "in": "interaction", "params": [], "properties": [
+        "offset: number",
+        "stretched: boolean"
+      ] },
+      "RubberBand.bounce": { "kind": "function", "in": "interaction", "params": [
+        "velocity: number",
+        "limit: number",
+        "spec: Spring | Tween"
+      ] },
+      "RubberBand.payBack": { "kind": "function", "in": "interaction", "params": [
+        "by: number"
+      ] },
+      "RubberBand.pull": { "kind": "function", "in": "interaction", "params": [
+        "by: number",
+        "limit: number"
+      ] },
+      "RubberBand.release": { "kind": "function", "in": "interaction", "params": [
+        "spec: Spring | Tween"
+      ] },
+      "ScaleColours": { "kind": "type", "in": "components/display", "properties": [
+        "ScaleColours: Colour | readonly Colour[] | { bands: readonly ColourBand[]; smoothing?: number }"
+      ] },
+      "ScrimStyle": { "kind": "enum", "in": "components/action", "entries": ["none", "transparent", "dimmed"] },
+      "ScriptTypography": { "kind": "interface", "in": "locale", "properties": [
+        "families?: Readonly<Record<string, string>>",
+        "monoFamilies?: Readonly<Record<string, string>>",
+        "adjustMetrics?: boolean"
+      ] },
+      "Scrubber": { "kind": "component", "in": "components/selection", "params": [
+        "value?: number = 0",
+        "onValueChange?: (value: number) => void",
+        "disabled?: boolean = false",
+        "valueRange?: ValueRange = [0, 1]",
+        "steps?: number = 0",
+        "segments?: readonly ScrubberSegment[] = []",
+        "ticks?: readonly number[] = []",
+        "visibleSpan?: number | null = (valueRange[1] - valueRange[0]) * visibleShare",
+        "speeds?: Partial<ScrubberSpeeds> = {}",
+        "stateDescription?: (value: number) => string",
+        "onValueChangeFinished?: () => void",
+        "colours?: Partial<ScrubberColours>"
+      ], "extends": ["Omit<HTMLInputAttributes, 'children' | 'value' | 'type' | 'min' | 'max' | 'step' | 'size' | 'disabled'>"] },
+      "ScrubberColours": { "kind": "interface", "in": "components/selection", "properties": [
+        "track: Colour",
+        "segment: Colour",
+        "tick: Colour",
+        "playhead: Colour",
+        "playheadRing: Colour",
+        "trackDisabled: Colour",
+        "segmentDisabled: Colour",
+        "playheadDisabled: Colour"
+      ] },
+      "ScrubberSegment": { "kind": "interface", "in": "components/selection", "properties": [
+        "start: number",
+        "end: number",
+        "colour?: Colour",
+        "label?: string"
+      ] },
+      "ScrubberSpeed": { "kind": "interface", "in": "components/selection", "properties": [
+        "rate: number",
+        "from: number",
+        "label: string"
+      ] },
+      "ScrubberSpeeds": { "kind": "interface", "in": "components/selection", "properties": [
+        "slower: boolean | readonly ScrubberSpeed[]",
+        "faster: boolean | readonly ScrubberSpeed[]"
+      ] },
+      "SearchField": { "kind": "component", "in": "components/text", "params": [
+        "value?: string = ''",
+        "onValueChange?: (value: string) => void",
+        "disabled?: boolean = false",
+        "placeholder?: string = theme.strings.search",
+        "searchIcon?: IconSource | null = theme.icons.search",
+        "clearIcon?: IconSource | null = theme.icons.close",
+        "clearLabel?: string = theme.strings.clearSearch",
+        "supporting?: string",
+        "debounce?: number = 250",
+        "onQuery?: (query: string) => void",
+        "onSearch?: (query: string) => void",
+        "variant?: TextFieldVariant = 'filled'",
+        "shape?: Shape = 'field'",
+        "colours?: Partial<TextFieldColours>",
+        "metrics?: Partial<TextFieldMetrics>"
+      ], "extends": ["Omit<HTMLInputAttributes, 'children' | 'value' | 'size' | 'disabled' | 'readonly' | 'placeholder' | 'type'>"] },
+      "SecretField": { "kind": "component", "in": "components/text", "params": [
+        "value?: string = ''",
+        "onValueChange?: (value: string) => void",
+        "disabled?: boolean = false",
+        "label?: string",
+        "placeholder?: string",
+        "supporting?: string",
+        "errorMessage?: string",
+        "revealIcon?: IconSource | null = theme.icons.reveal",
+        "hideIcon?: IconSource | null = null",
+        "revealLabel?: string = theme.strings.show",
+        "hideLabel?: string = theme.strings.hide",
+        "variant?: TextFieldVariant = 'outlined'",
+        "shape?: Shape = 'field'",
+        "colours?: Partial<TextFieldColours>",
+        "metrics?: Partial<TextFieldMetrics>"
+      ], "extends": ["Omit<HTMLInputAttributes, 'children' | 'value' | 'size' | 'disabled' | 'placeholder' | 'type'>"] },
+      "SegmentedControl": { "kind": "component", "in": "components/selection", "params": [
+        "options: readonly T[]",
+        "value?: T",
+        "onValueChange?: (value: T) => void",
+        "disabled?: boolean = false",
+        "optionLabel?: (option: T) => string = String",
+        "optionIcon?: (option: T) => IconSource | undefined",
+        "name?: string = `${uid}-choice`",
+        "required?: boolean = false",
+        "optionValue?: (option: T) => string = String"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
+      "SelectionIndicatorBox": { "kind": "component", "in": "foundation", "params": [
+        "state?: SelectionIndicatorState",
+        "sizing: IndicatorSizing",
+        "indicator: Snippet",
+        "children: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "SelectionIndicatorState": { "kind": "class", "in": "foundation", "params": [] },
+      "SelectionRow": { "kind": "component", "in": "components/selection", "params": [
+        "label: Slot",
+        "supporting?: Slot",
+        "overline?: Slot",
+        "leading?: Slot",
+        "trailing?: Slot",
+        "role?: 'checkbox' | 'radio' | 'switch'",
+        "selected?: boolean = false",
+        "onSelectedChange?: (selected: boolean) => void",
+        "onclick?: MouseEventHandler<HTMLElement>",
+        "href?: string",
+        "disabled?: boolean = false",
+        "position?: GroupPosition"
+      ], "extends": ["Omit<HTMLInputAttributes, 'checked' | 'children' | 'disabled' | 'onclick' | 'role' | 'type'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
       "Shadow": { "kind": "type", "in": "theme", "properties": [
         "Shadow: ElevationName | 'none' | (string & {})"
       ] },
       "Shape": { "kind": "type", "in": "theme", "properties": [
         "Shape: ShapeName | number | (string & {})"
       ] },
+      "Skeleton": { "kind": "component", "in": "components/display", "params": [
+        "shape?: Shape = 'extraSmall'",
+        "angle?: number = 0"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "SkeletonListItem": { "kind": "component", "in": "components/display", "params": [
+        "showLeading?: boolean = true",
+        "showSupportingLine?: boolean = true"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "SkeletonText": { "kind": "component", "in": "components/display", "params": [
+        "lines?: number = 3",
+        "lineHeight?: Length = 12",
+        "lastLineFraction?: number = 0.6"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "Slider": { "kind": "component", "in": "components/selection", "params": [
+        "value?: number = 0",
+        "onValueChange?: (value: number) => void",
+        "disabled?: boolean = false",
+        "valueRange?: ValueRange = [0, 1]",
+        "steps?: number = 0",
+        "minorTicks?: number = 0",
+        "showTicks?: boolean = steps > 0",
+        "stateDescription?: (value: number) => string",
+        "valueLabel?: (value: number) => string",
+        "onValueChangeFinished?: () => void",
+        "colours?: Partial<SliderColours>"
+      ], "extends": ["Omit<HTMLInputAttributes, 'children' | 'value' | 'type' | 'min' | 'max' | 'step' | 'size' | 'disabled'>"] },
+      "SliderColours": { "kind": "interface", "in": "components/selection", "properties": [
+        "indicator: Colour",
+        "track: Colour",
+        "thumb: Colour",
+        "thumbRing: Colour",
+        "tick: Colour",
+        "tickOnIndicator: Colour",
+        "indicatorDisabled: Colour",
+        "trackDisabled: Colour",
+        "thumbDisabled: Colour",
+        "valueLabel: Colour",
+        "valueLabelContent: Colour"
+      ] },
       "Slot": { "kind": "type", "in": "foundation", "properties": [
         "Slot: string | Snippet"
       ] },
+      "Span": { "kind": "component", "in": "foundation", "params": [
+        "children?: Snippet",
+        "tone?: Tone",
+        "colour?: Colour",
+        "gradient?: readonly Colour[]",
+        "textStyle?: TypeStyleName"
+      ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
       "Spinner": { "kind": "component", "in": "components/display", "params": [
         "size?: Length",
         "colour?: Colour",
@@ -148,6 +1327,63 @@
         "initialAngle?: number = 0",
         "initialSweep?: number"
       ], "extends": ["Omit<SVGAttributes<SVGSVGElement>, 'children'>"] },
+      "SplitButton": { "kind": "component", "in": "components/action", "params": [
+        "children: Snippet",
+        "expanded?: boolean = false",
+        "onExpandedChange?: (expanded: boolean) => void",
+        "menuLabel: string",
+        "menu: Snippet",
+        "href?: string",
+        "disabled?: boolean = false",
+        "variant?: ButtonVariant = 'primary'",
+        "size?: ButtonSize = 'medium'",
+        "chevron?: IconSource = theme.icons.chevronDown",
+        "shape?: Shape = 'control'"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "Stat": { "kind": "component", "in": "components/display", "params": [
+        "label?: Slot",
+        "value?: Slot",
+        "supporting?: Slot",
+        "trend?: Slot",
+        "trendDirection?: StatTrend = 'neutral'",
+        "announcement?: string",
+        "alignment?: 'start' | 'center' | 'end' = 'start'"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "StatTrend": { "kind": "enum", "in": "components/display", "entries": ["positive", "negative", "neutral"] },
+      "StateSwitcher": { "kind": "component", "in": "components/display", "params": [
+        "target: T",
+        "contentAlignment?: `${'top' | 'bottom'}${Edge}` | `center${Edge}` | 'center' = 'topCenter'",
+        "children: Snippet<[T]>"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "StepProgress": { "kind": "component", "in": "components/display", "params": [
+        "current: number | null",
+        "total: number",
+        "'aria-label'?: string",
+        "working?: boolean = false",
+        "stepProgress?: number",
+        "colour?: Colour = 'primary'",
+        "trackColour?: Colour",
+        "height?: Length = 4",
+        "weights?: readonly number[]",
+        "gap?: Length = 4"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
+      "Stepper": { "kind": "component", "in": "components/selection", "params": [
+        "value?: number = 0",
+        "onValueChange?: (value: number) => void",
+        "'aria-label': string",
+        "disabled?: boolean = false",
+        "valueRange?: ValueRange = [0, 99]",
+        "step?: number = 1",
+        "size?: ButtonSize = 'medium'",
+        "valueWidth?: Length = 40",
+        "format?: (value: number) => string = (number) => theme.formats.integer(number)",
+        "decrementIcon?: IconSource = theme.icons.dash",
+        "incrementIcon?: IconSource = theme.icons.plus",
+        "decrementLabel?: string = theme.strings.decrease",
+        "incrementLabel?: string = theme.strings.increase",
+        "animateValue?: boolean = false",
+        "name?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
       "Strings": { "kind": "interface", "in": "theme/generated", "properties": [
         "dismiss: string",
         "close: string",
@@ -341,9 +1577,47 @@
         "border?: BorderStroke",
         "shadow?: Shadow = 'none'"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "SustainedFeedback": { "kind": "interface", "in": "interaction", "properties": [
+        "update: () => …",
+        "stop: () => …"
+      ] },
+      "Switch": { "kind": "component", "in": "components/selection", "params": [
+        "checked?: boolean = false",
+        "onCheckedChange?: (checked: boolean) => void",
+        "disabled?: boolean = false"
+      ], "extends": ["Omit<HTMLInputAttributes, 'checked' | 'type' | 'children' | 'disabled'>"] },
       "SystemIcons": { "kind": "type", "in": "icons", "properties": [
         "SystemIcons: { [Name in keyof typeof glyphs]: IconSource }"
       ] },
+      "Tag": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "onclick?: MouseEventHandler<HTMLElement>",
+        "href?: string",
+        "disabled?: boolean",
+        "tone?: Tone = 'neutral'",
+        "containerColour?: Colour",
+        "shape?: Shape",
+        "'aria-label'?: string"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'onclick' | 'type' | 'value' | 'name'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "TagFlow": { "kind": "enum", "in": "components/display", "entries": ["forward", "backward"] },
+      "TagGroup": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "disabled?: boolean = false",
+        "join?: TagJoin = 'straight'",
+        "spacing?: Length = 0",
+        "shape?: Shape = 'control'",
+        "flow?: TagFlow = 'forward'"
+      ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
+      "TagGroupItem": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "onclick?: MouseEventHandler<HTMLElement>",
+        "href?: string",
+        "disabled?: boolean = false",
+        "tone?: Tone = 'neutral'",
+        "containerColour?: Colour",
+        "'aria-label'?: string"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'onclick' | 'type' | 'value' | 'name'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "TagJoin": { "kind": "enum", "in": "components/display", "entries": ["straight", "diagonal", "flow"] },
       "Text": { "kind": "component", "in": "foundation", "params": [
         "children?: Snippet",
         "as?: keyof SvelteHTMLElements & string = 'span'",
@@ -351,8 +1625,34 @@
         "colour?: Colour",
         "overflow?: TextOverflow = 'clip'",
         "maxLines?: number",
-        "minLines?: number = 1"
+        "minLines?: number = 1",
+        "autoSize?: { min?: number; max?: number; step?: number }"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "TextArea": { "kind": "component", "in": "components/text", "params": [
+        "value?: string = ''",
+        "onValueChange?: (value: string) => void",
+        "disabled?: boolean = false",
+        "readonly?: boolean = false",
+        "label?: string",
+        "placeholder?: string",
+        "supporting?: string",
+        "errorMessage?: string",
+        "minLines?: number = 3",
+        "maxLines?: number = 8",
+        "code?: boolean = false",
+        "variant?: TextFieldVariant = 'outlined'",
+        "shape?: Shape = 'field'",
+        "inputTransformation?: InputTransformation | readonly InputTransformation[]",
+        "colours?: Partial<TextFieldColours>",
+        "metrics?: Partial<TextFieldMetrics>"
+      ], "extends": ["Omit<HTMLTextareaAttributes, 'children' | 'value' | 'disabled' | 'readonly' | 'placeholder' | 'rows' | 'cols'>"] },
+      "TextButton": { "kind": "component", "in": "components/action", "params": [
+        "children: Snippet",
+        "href?: string",
+        "disabled?: boolean = false",
+        "colour?: Colour = 'accent.solid'",
+        "shape?: Shape = 'small'"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
       "TextField": { "kind": "component", "in": "components/text", "params": [
         "value?: string = ''",
         "onValueChange?: (value: string) => void",
@@ -367,6 +1667,8 @@
         "trailingIcon?: IconSource",
         "trailing?: Snippet",
         "code?: boolean = false",
+        "inputTransformation?: InputTransformation | readonly InputTransformation[]",
+        "outputTransformation?: OutputTransformation",
         "variant?: TextFieldVariant = 'outlined'",
         "shape?: Shape = 'field'",
         "colours?: Partial<TextFieldColours>",
@@ -398,13 +1700,23 @@
         "gap: Length"
       ] },
       "TextFieldVariant": { "kind": "enum", "in": "components/text", "entries": ["outlined", "filled", "plain"] },
+      "TextIconButton": { "kind": "component", "in": "components/action", "params": [
+        "icon: IconSource",
+        "'aria-label': string",
+        "href?: string",
+        "disabled?: boolean",
+        "colour?: Colour",
+        "shape?: Shape"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
       "TextOverflow": { "kind": "enum", "in": "foundation", "entries": ["clip", "ellipsis", "visible"] },
       "Theme": { "kind": "interface", "in": "theme", "properties": [
         "isDark: boolean",
         "contrast: ContrastLevel",
         "reduceMotion: boolean",
         "strings: Strings",
-        "icons: SystemIcons"
+        "icons: SystemIcons",
+        "locale: string",
+        "formats: LocaleFormats"
       ] },
       "ThemeColours": { "kind": "type", "in": "theme", "properties": [
         "ThemeColours: SomeColours | { light: SomeColours; dark: SomeColours }"
@@ -419,8 +1731,67 @@
         "sizing?: Partial<Sizing>",
         "componentDefaults?: Partial<ComponentDefaults>"
       ] },
+      "TimeLayout": { "kind": "interface", "in": "locale", "properties": [
+        "parts: readonly TimePart[]",
+        "separator: string",
+        "hourPadded: boolean"
+      ] },
+      "TimePart": { "kind": "enum", "in": "locale", "entries": ["hour", "minute", "dayPeriod"] },
+      "ToggleableState": { "kind": "enum", "in": "components/selection", "entries": ["on", "off", "indeterminate"] },
+      "Tone": { "kind": "enum", "in": "theme", "entries": ["neutral", "info", "accent", "success", "warning", "danger"] },
+      "Toolbar": { "kind": "component", "in": "components/action", "params": [
+        "children: Snippet",
+        "shape?: Shape",
+        "containerColour?: Colour = 'surface'",
+        "shadow?: Shadow = 'medium'",
+        "contentPadding?: Length = 'var(--k-toolbar-padding)'"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "ToolbarDivider": { "kind": "component", "in": "components/action", "params": [], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "TriStateCheckbox": { "kind": "component", "in": "components/selection", "params": [
+        "state: ToggleableState",
+        "disabled?: boolean = false"
+      ], "extends": ["Omit<HTMLInputAttributes, 'checked' | 'type' | 'children' | 'disabled'>"] },
+      "ValueRange": { "kind": "type", "in": "components/selection", "properties": [
+        "ValueRange: readonly [least: number, most: number]"
+      ] },
+      "VerticalButtonGroup": { "kind": "component", "in": "components/action", "params": [
+        "children: Snippet",
+        "disabled?: boolean = false",
+        "size?: ButtonSize = 'medium'",
+        "variant?: ButtonVariant = 'tertiary'",
+        "shape?: Shape = 'control'"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "VerticalDivider": { "kind": "component", "in": "foundation", "params": [
+        "thickness?: Length",
+        "colour?: Colour = 'outline'",
+        "topIndent?: Length = 0",
+        "bottomIndent?: Length = 0"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "VerticalToolbar": { "kind": "component", "in": "components/action", "params": [
+        "children: Snippet",
+        "shape?: Shape",
+        "containerColour?: Colour = 'surface'",
+        "shadow?: Shadow = 'medium'",
+        "contentPadding?: Length = 'var(--k-toolbar-padding)'"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "bidiIsolated": { "kind": "function", "in": "locale", "params": [
+        "text: string"
+      ] },
       "brandIsSafeForText": { "kind": "function", "in": "a11y", "params": [
         "scheme: ColourScheme"
+      ] },
+      "cardMask": { "kind": "function", "in": "components/text", "params": [
+        "groups?: readonly number[] = [4, 4, 4, 4]"
+      ] },
+      "clearFocusOnTap": { "kind": "function", "in": "input", "params": [
+        "enabled?: boolean = true"
+      ] },
+      "colourFromHex": { "kind": "function", "in": "foundation", "params": [
+        "text: string"
+      ] },
+      "concentric": { "kind": "function", "in": "theme", "params": [
+        "extra?: Length = 0",
+        "orElse?: Shape = 'control'"
       ] },
       "contentColourFor": { "kind": "function", "in": "a11y", "params": [
         "background: string",
@@ -436,6 +1807,22 @@
         "background: string"
       ] },
       "darkColours": { "kind": "value", "in": "theme/generated" },
+      "defaultEffects": { "kind": "value", "in": "interaction" },
+      "differentiateWithoutColour": { "kind": "function", "in": "a11y", "params": [] },
+      "dropTarget": { "kind": "function", "in": "dragdrop", "params": [
+        "state: DropTargetState",
+        "disabled?: boolean"
+      ] },
+      "englishFormats": { "kind": "function", "in": "locale", "params": [
+        "conventions?: Conventions = {}"
+      ] },
+      "fabHeights": { "kind": "value", "in": "components/action" },
+      "feedbackFeels": { "kind": "value", "in": "interaction" },
+      "fillPattern": { "kind": "function", "in": "foundation", "params": [
+        "pattern: FillPattern",
+        "colour: Colour",
+        "scale?: number = 1"
+      ] },
       "groupPosition": { "kind": "function", "in": "foundation", "params": [
         "index: number",
         "count: number",
@@ -444,13 +1831,178 @@
       ] },
       "highContrastDarkColours": { "kind": "value", "in": "theme/generated" },
       "highContrastLightColours": { "kind": "value", "in": "theme/generated" },
+      "hslToColour": { "kind": "function", "in": "foundation", "params": [
+        "hsl: Hsl",
+        "alpha?: number = 1"
+      ] },
+      "hsvToColour": { "kind": "function", "in": "foundation", "params": [
+        "hsv: Hsv",
+        "alpha?: number = 1"
+      ] },
       "lightColours": { "kind": "value", "in": "theme/generated" },
+      "localeFormats": { "kind": "function", "in": "locale", "params": [
+        "locale: string"
+      ] },
+      "marquee": { "kind": "function", "in": "motion", "params": [
+        "iterations?: number = 3",
+        "pause?: number = 1600",
+        "velocity?: number = 40",
+        "gap?: Length = 'var(--k-marquee-gap)'",
+        "draggable?: boolean = false",
+        "travel?: MarqueeTravel = 'loop'"
+      ] },
       "meetsContrast": { "kind": "function", "in": "a11y", "params": [
         "foreground: string",
         "background: string",
         "threshold?: number = ContrastThreshold.BodyText"
       ] },
+      "onPressOutside": { "kind": "function", "in": "input", "params": [
+        "onPress: () => void",
+        "enabled?: boolean = true"
+      ] },
+      "phoneMask": { "kind": "function", "in": "components/text", "params": [
+        "format: PhoneFormat"
+      ] },
+      "platformFileChooser": { "kind": "value", "in": "files" },
+      "pressable": { "kind": "function", "in": "interaction", "params": [
+        "onlongpress?: () => void",
+        "longPressLabel?: string",
+        "pressScale?: number = 0.97",
+        "showsPress?: boolean = true",
+        "minimumTouchTarget?: boolean = true"
+      ] },
+      "provideDifferentiateWithoutColour": { "kind": "function", "in": "a11y", "params": [
+        "asked: () => boolean"
+      ] },
+      "provideFileChooser": { "kind": "function", "in": "files", "params": [
+        "chooser: () => FileChooser"
+      ] },
+      "pseudoLocalise": { "kind": "function", "in": "locale", "params": [
+        "text: string",
+        "mode: PseudoLocale"
+      ] },
+      "pseudoLocalisedFormats": { "kind": "function", "in": "locale", "params": [
+        "formats: LocaleFormats",
+        "mode: PseudoLocale"
+      ] },
+      "pseudoLocalisedStrings": { "kind": "function", "in": "locale", "params": [
+        "strings: Strings",
+        "mode: PseudoLocale"
+      ] },
+      "redacted": { "kind": "function", "in": "foundation", "params": [
+        "enabled?: boolean"
+      ] },
+      "selectionIndicatorItem": { "kind": "function", "in": "foundation", "params": [
+        "key: string | number",
+        "selected: boolean"
+      ] },
+      "shimmer": { "kind": "function", "in": "motion", "params": [
+        "colour?: Colour = 'surfaceSunken'",
+        "highlight?: Colour",
+        "duration?: number = 1200"
+      ] },
+      "squareShapes": { "kind": "function", "in": "theme", "params": [
+        "corner?: number = 0",
+        "roundPills?: boolean = false",
+        "lineCap?: Shapes['lineCap'] = 'butt'"
+      ] },
+      "timeMask": { "kind": "function", "in": "components/text", "params": [] },
+      "toHex": { "kind": "function", "in": "foundation", "params": [
+        "colour: string",
+        "includeAlpha?: boolean = false"
+      ] },
+      "toHsl": { "kind": "function", "in": "foundation", "params": [
+        "colour: string"
+      ] },
+      "toHsv": { "kind": "function", "in": "foundation", "params": [
+        "colour: string"
+      ] },
+      "toneIcon": { "kind": "function", "in": "theme", "params": [
+        "icons: SystemIcons",
+        "tone: Tone"
+      ] },
+      "useFeedback": { "kind": "function", "in": "interaction", "params": [] },
       "useTheme": { "kind": "function", "in": "theme", "params": [] }
+    },
+    "haptics": {
+      "HapticCapability": { "kind": "interface", "in": "", "properties": [
+        "richness: 'none' | 'basic' | 'rich'",
+        "honoursStrength: boolean",
+        "rumble: 'none' | 'pulsed' | 'continuous'",
+        "details?: readonly string[]"
+      ] },
+      "HapticEffect": { "kind": "type", "in": "", "properties": [
+        "HapticEffect: | HapticPrimitive | { readonly kind: 'selection'; readonly fine?: boolean; readonly strength?: number } | { readonly kind: 'impact'; readonly style?: ImpactStyle; readonly strength?: number } | { readonly kind: 'notification'; readonly type: NotificationType; readonly strength?: number } | { readonly kind: 'toggle'; readonly on: boolean; readonly strength?: number } | { readonly kind: 'threshold'; readonly activate: boolean; readonly strength?: number } | { readonly kind: 'longPress'; readonly strength?: number } | { readonly kind: 'keyPress'; readonly strength?: number }"
+      ] },
+      "HapticPattern": { "kind": "class", "in": "", "params": [
+        "steps: readonly HapticPatternStep[]"
+      ], "properties": [
+        "maxEvents: number = 64",
+        "maxDuration: number = 5000",
+        "events: readonly (HapticPrimitive & { readonly at: number })[]",
+        "duration: number"
+      ] },
+      "HapticPatternStep": { "kind": "type", "in": "", "properties": [
+        "HapticPatternStep: HapticPrimitive & ({ readonly at: number; readonly after?: never } | { readonly after: number; readonly at?: never })"
+      ] },
+      "HapticPrimitive": { "kind": "interface", "in": "", "properties": [
+        "kind: | 'tick' | 'lowTick' | 'click' | 'thud' | 'spin' | 'quickRise' | 'slowRise' | 'quickFall'",
+        "strength?: number"
+      ] },
+      "HapticRecord": { "kind": "type", "in": "", "properties": [
+        "HapticRecord: | { readonly kind: 'played'; readonly effect: HapticEffect } | { readonly kind: 'patternPlayed'; readonly pattern: HapticPattern } | { readonly kind: 'rumbleStarted'; readonly id: number; readonly intensity: number; readonly sharpness: number } | { readonly kind: 'rumbleUpdated'; readonly id: number; readonly intensity: number; readonly sharpness: number } | { readonly kind: 'rumbleStopped'; readonly id: number } | { readonly kind: 'cancelled' }"
+      ] },
+      "Haptics": { "kind": "interface", "in": "", "properties": [
+        "capability: HapticCapability",
+        "trace?: HapticsTrace",
+        "play: () => …",
+        "startRumble: () => …",
+        "cancel: () => …"
+      ] },
+      "HapticsTrace": { "kind": "class", "in": "", "params": [], "properties": [
+        "logLength: number = 50",
+        "counters: ReadonlyMap<string, number>",
+        "log: readonly string[]"
+      ] },
+      "HapticsTrace.clear": { "kind": "function", "in": "", "params": [] },
+      "HapticsTrace.count": { "kind": "function", "in": "", "params": [
+        "step: string"
+      ] },
+      "HapticsTrace.describe": { "kind": "function", "in": "", "params": [] },
+      "HapticsTrace.note": { "kind": "function", "in": "", "params": [
+        "message: string",
+        "step?: string"
+      ] },
+      "ImpactStyle": { "kind": "enum", "in": "", "entries": ["light", "medium", "heavy", "soft", "rigid"] },
+      "NotificationType": { "kind": "enum", "in": "", "entries": ["success", "warning", "error"] },
+      "RecordingHaptics": { "kind": "class", "in": "", "params": [
+        "capability?: HapticCapability = { richness: 'rich', honoursStrength: true, rumble: 'continuous', details: ['recording'] }"
+      ], "properties": [
+        "records: readonly HapticRecord[]"
+      ] },
+      "RecordingHaptics.clear": { "kind": "function", "in": "", "params": [] },
+      "Rumble": { "kind": "interface", "in": "", "properties": [
+        "isActive: boolean",
+        "update: () => …",
+        "stop: () => …"
+      ] },
+      "RumbleOptions": { "kind": "interface", "in": "", "properties": [
+        "intensity?: number",
+        "sharpness?: number",
+        "timeout?: number"
+      ] },
+      "TracingHaptics": { "kind": "class", "in": "", "params": [
+        "delegate: Haptics",
+        "trace?: HapticsTrace = new HapticsTrace()"
+      ], "properties": [
+        "platformTrace: HapticsTrace | undefined"
+      ] },
+      "WebHaptics": { "kind": "class", "in": "", "params": [] },
+      "noHaptics": { "kind": "value", "in": "" },
+      "scaled": { "kind": "function", "in": "", "params": [
+        "effect: Effect",
+        "factor: number"
+      ] }
     }
   }
 }

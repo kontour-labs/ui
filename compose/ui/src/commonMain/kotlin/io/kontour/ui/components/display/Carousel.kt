@@ -85,6 +85,7 @@ import io.kontour.ui.a11y.minimumTouchTarget
 import io.kontour.ui.components.action.ButtonSize
 import io.kontour.ui.components.action.IconButton
 import io.kontour.ui.foundation.Surface
+import io.kontour.ui.input.Cursor
 import io.kontour.ui.input.pointerCursor
 import io.kontour.ui.interaction.FeedbackIntent
 import io.kontour.ui.interaction.rememberDetentTicker
@@ -1059,7 +1060,7 @@ private fun PageDots(
                     // semantics below — is unaffected by how wide anything is.
                     Modifier
                         .minimumTouchTarget(fill = true)
-                        .pointerCursor(enabled = enabled)
+                        .pointerCursor(if (scrubbing) Cursor.Grabbing else Cursor.Pointer, enabled = enabled)
                         // **And one Tab stop**, with the arrows along it and
                         // Home and End, as a thumbnail strip has: the dots were
                         // a target for a finger and a screen reader and not for

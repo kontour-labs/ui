@@ -36,6 +36,7 @@
 </script>
 
 <script lang="ts">
+	import { provideNamedByContent } from '../../a11y/named-by-content.ts';
 	import SlotContent from '../../foundation/SlotContent.svelte';
 	import { press } from '../../interaction/press.ts';
 	import { colourValue, cornerValue, lengthValue, radiusValue, styles } from '../../theme/css.ts';
@@ -63,6 +64,7 @@
 	}: ListItemProps = $props();
 
 	const id = $props.id();
+	provideNamedByContent(() => true);
 	const interactive = $derived(onclick !== undefined || href !== undefined);
 
 	// A row of one line is too short for the theme's smoothed corner, which runs
@@ -306,7 +308,7 @@ A row: what it is, and what comes before and after it.
 		-webkit-line-clamp: 2;
 		line-clamp: 2;
 		overflow-wrap: break-word;
-		text-box: trim-both text;
+		text-box: var(--k-text-box, trim-both text);
 	}
 
 	.overline {

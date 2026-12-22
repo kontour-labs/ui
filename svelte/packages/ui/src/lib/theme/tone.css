@@ -1,0 +1,62 @@
+/*
+ * A tone's colours, for a component's own stylesheet: put `data-k-tone` on an
+ * element, and it and everything in it has `--k-tone-solid` and the rest. Import
+ * `theme/tone.ts` for the type, and this comes with it.
+ *
+ * `--k-tone-ink` is for words on the tone's container. It differs from
+ * `on-container` only for `neutral`, whose words are muted, so that they read as
+ * a label rather than as something said.
+ */
+:where([data-k-tone='neutral']) {
+	--k-tone-solid: var(--k-colour-surface-inverse);
+	--k-tone-on-solid: var(--k-colour-on-surface-inverse);
+	--k-tone-container: var(--k-colour-surface-sunken);
+	--k-tone-on-container: var(--k-colour-content);
+	--k-tone-border: var(--k-colour-outline);
+	--k-tone-ink: var(--k-colour-content-muted);
+}
+
+:where([data-k-tone='info']) {
+	--k-tone-solid: var(--k-colour-info-solid);
+	--k-tone-on-solid: var(--k-colour-info-on-solid);
+	--k-tone-container: var(--k-colour-info-container);
+	--k-tone-on-container: var(--k-colour-info-on-container);
+	--k-tone-border: var(--k-colour-info-border);
+	--k-tone-ink: var(--k-colour-info-on-container);
+}
+
+:where([data-k-tone='accent']) {
+	--k-tone-solid: var(--k-colour-accent-solid);
+	--k-tone-on-solid: var(--k-colour-accent-on-solid);
+	--k-tone-container: var(--k-colour-accent-container);
+	--k-tone-on-container: var(--k-colour-accent-on-container);
+	--k-tone-border: var(--k-colour-accent-border);
+	--k-tone-ink: var(--k-colour-accent-on-container);
+}
+
+:where([data-k-tone='success']) {
+	--k-tone-solid: var(--k-colour-success-solid);
+	--k-tone-on-solid: var(--k-colour-success-on-solid);
+	--k-tone-container: var(--k-colour-success-container);
+	--k-tone-on-container: var(--k-colour-success-on-container);
+	--k-tone-border: var(--k-colour-success-border);
+	--k-tone-ink: var(--k-colour-success-on-container);
+}
+
+:where([data-k-tone='warning']) {
+	--k-tone-solid: var(--k-colour-warning-solid);
+	--k-tone-on-solid: var(--k-colour-warning-on-solid);
+	--k-tone-container: var(--k-colour-warning-container);
+	--k-tone-on-container: var(--k-colour-warning-on-container);
+	--k-tone-border: var(--k-colour-warning-border);
+	--k-tone-ink: var(--k-colour-warning-on-container);
+}
+
+:where([data-k-tone='danger']) {
+	--k-tone-solid: var(--k-colour-danger-solid);
+	--k-tone-on-solid: var(--k-colour-danger-on-solid);
+	--k-tone-container: var(--k-colour-danger-container);
+	--k-tone-on-container: var(--k-colour-danger-on-container);
+	--k-tone-border: var(--k-colour-danger-border);
+	--k-tone-ink: var(--k-colour-danger-on-container);
+}

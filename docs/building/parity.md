@@ -62,6 +62,7 @@ marked *proposed* are settled when the first components are reviewed.
 | `ButtonVariant.Primary` | `variant="primary"` | *Proposed* |
 | `modifier` | `class` and `style` | On the outermost element in both. Other attributes go on the control inside, `<input>` for a `TextField` |
 | `Modifier.pressable()` | `{@attach pressable()}` | |
+| `Modifier.selectionIndicatorItem(…)` | `{...selectionIndicatorItem(…)}` | Where the server has to write it, attributes to spread |
 | `enabled = false` | `disabled` | *Proposed*. HTML's word |
 | `contentDescription` | `aria-label` | *Proposed* |
 | `ButtonVariant.DestructiveGhost`, `ButtonSize.XSmall` | `destructiveGhost`, `xSmall` | *Proposed*. The entry's name with a small first letter |
@@ -73,6 +74,8 @@ marked *proposed* are settled when the first components are reviewed.
 | A builder's calls, `item { }` | Child components, `<MenuItem>` | |
 | `Theme.colours.surface` | `var(--k-colour-surface)`, `useTheme()` | |
 | `Dp`, `Duration` | Numbers: pixels, milliseconds | |
+| `val tap = rememberTapFeedback()`, `tap()` | `const feedback = useFeedback()`, `feedback.tap()` | *Proposed*. The same for `toggle(on)`. A `DetentTicker` or `HoldFeedback` is made with `new` |
+| `HapticEffect.Tick(0.5f)` | `{ kind: 'tick', strength: 0.5 }` | *Proposed*. A sealed class of values is plain data |
 | `interactionSource` | None: CSS has hover, focus and active | |
 
 Spelling is British in both: `colour`, never `color`, except where HTML or CSS

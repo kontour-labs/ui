@@ -6,9 +6,13 @@
  * the way down, and with a bounce on the way back, which is what makes it feel
  * alive. A control sets `--_press-scale` for how far, and `1` for not at all.
  *
+ * A component of the library has the classes. `pressable()` can't, because Svelte
+ * writes an element's whole `class` when any of it changes, so it has
+ * `data-k-press` instead.
+ *
  * `:where()` throughout, so that a component's own rule always wins.
  */
-:where(.k-press) {
+:where(.k-press, [data-k-press]) {
 	--_pressed-scale: calc(1 - (1 - var(--_press-scale, 0.97)) * var(--k-motion-amount));
 	position: relative;
 	cursor: pointer;
@@ -17,7 +21,7 @@
 	transition: scale var(--k-motion-spring-bouncy);
 }
 
-:where(.k-press)::after {
+:where(.k-press, [data-k-press])::after {
 	content: '';
 	position: absolute;
 	inset: calc(var(--_border-width, 0px) * -1);
@@ -27,31 +31,37 @@
 	transition: background-color var(--k-motion-tween-fast);
 }
 
-:where(.k-press:disabled, .k-press[aria-disabled='true']) {
+:where(:is(.k-press, [data-k-press]):is(:disabled, [aria-disabled='true'])) {
 	cursor: default;
 }
 
 /* Only where the pointer can rest on something without pressing it. */
 @media (hover: hover) {
-	:where(.k-press:hover:not(:disabled, [aria-disabled='true']))::after {
+	:where(:is(.k-press, [data-k-press]):hover:not(:disabled, [aria-disabled='true']))::after {
 		background-color: var(--k-colour-overlay-hover);
 	}
 }
 
-:where(.k-press:is(:active, [data-k-pressed]):not(:disabled, [aria-disabled='true'])) {
+:where(:is(.k-press, [data-k-press]):is(:active, [data-k-pressed]):not(:disabled, [aria-disabled='true'])) {
 	scale: var(--_pressed-scale);
 	transition: scale var(--k-motion-spring-snappy);
 }
 
-:where(.k-press:is(:active, [data-k-pressed]):not(:disabled, [aria-disabled='true']))::after {
+:where(:is(.k-press, [data-k-press]):is(:active, [data-k-pressed]):not(:disabled, [aria-disabled='true']))::after {
 	background-color: var(--k-colour-overlay-pressed);
+}
+
+/* Something pressed that has turned out to be a drag, whatever the pointer has gone over. */
+[data-k-dragging],
+[data-k-dragging] * {
+	cursor: grabbing !important;
 }
 
 /*
  * The ring, for the keyboard only. The gap keeps it off the control, so that it
  * shows against any colour the control may be.
  */
-:where(.k-focus-ring:focus-visible) {
+:where(:is(.k-focus-ring, [data-k-press]):focus-visible) {
 	outline: var(--k-sizing-focus-ring-width) solid var(--k-colour-focus-ring);
 	outline-offset: var(--k-sizing-focus-ring-offset);
 }
@@ -61,10 +71,13 @@
  * kept clear and made pressable, as Compose's `minimumTouchTarget` does. A
  * control sets `--_height` to its own. Nothing happens for a mouse, where the
  * minimum is smaller than any control here.
+ *
+ * What joins several into one, a group or a toolbar, keeps the room clear itself
+ * and sets `--k-target-room` to 0, or the spare would open the seams between them.
  */
 :where(.k-touch-target) {
 	--_spare: max(0px, calc((var(--k-sizing-min-touch-target) - var(--_height)) / 2));
-	margin-block: var(--_spare);
+	margin-block: calc(var(--_spare) * var(--k-target-room, 1));
 }
 
 :where(.k-touch-target)::before {
@@ -72,4 +85,32 @@
 	position: absolute;
 	inset-inline: 0;
 	inset-block: calc((var(--_spare) + var(--_border-width, 0px)) * -1);
+}
+
+/* A control's label is pressed, and not read: a drag across a page picks up what is round it. */
+:where(.k-press, [data-k-press]) {
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+/* What `pressable()` puts on something that isn't one of the library's. */
+:where([data-k-press='quiet'])::after {
+	content: none;
+}
+
+/*
+ * Its height isn't known, so nothing is kept clear round it: the finger's reach
+ * is what grows, past its edges as far as the minimum. Two that are closer than
+ * that share what is between them.
+ */
+:where([data-k-press][data-k-reach])::before {
+	content: '';
+	position: absolute;
+	inset-block: min(0px, calc((100% - var(--k-sizing-min-touch-target)) / 2));
+	inset-inline: min(0px, calc((100% - var(--k-sizing-min-touch-target)) / 2));
+}
+
+/* The phone's own long press, which would open a menu over ours. */
+:where([data-k-holds]) {
+	-webkit-touch-callout: none;
 }

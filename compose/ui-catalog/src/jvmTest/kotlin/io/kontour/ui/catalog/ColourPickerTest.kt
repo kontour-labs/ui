@@ -204,7 +204,9 @@ class ColourPickerTest {
         val seen = picker(start) {
             drag(
                 from = Offset(x = (16 + 160) * 2f, y = trackY),
-                to = Offset(x = (16 + 318) * 2f, y = trackY),
+                // Just short of the end's middle, where the hue stops. At the stop itself
+                // it is 360, and a colour read back from that says 0.
+                to = Offset(x = (16 + 308) * 2f, y = trackY),
                 steps = 12,
             )
         }

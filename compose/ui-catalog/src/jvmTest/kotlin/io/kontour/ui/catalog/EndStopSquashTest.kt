@@ -115,6 +115,45 @@ class EndStopSquashTest {
     }
 
     /**
+     * Flicked to the end and held there, the thumb is squashed and never swells.
+     *
+     * It got there before it had finished growing, and went on growing against the
+     * wall: 40dp wide on the way to the 36 the same push holds it at. Reported as
+     * *"if you drag the slider too quickly and keep it held … it's still
+     * expanded"*. A settled frame can't see it, so this reads every one.
+     */
+    @Test
+    fun aThumbFlickedToTheEndDoesNotGrowAgainstTheWall() {
+        var value by mutableStateOf(0.3f)
+        var bounds = Rect.Zero
+
+        Scene(width = 700, height = 240) {
+            Box(Modifier.fillMaxSize().background(Color.White).padding(60.dp)) {
+                Slider(
+                    value = value,
+                    onValueChange = { value = it },
+                    modifier = Modifier.width(200.dp).reportBounds { bounds = it },
+                )
+            }
+        }.use { scene ->
+            scene.frames(3)
+            scene.press(bounds.alongX(0.35f))
+            val past = Offset(bounds.right + Overshoot, bounds.center.y)
+            scene.move(past)
+            val widths = List(Settle) { scene.frames(1).thumbRun(bounds)?.width() ?: 0 }
+            scene.release(past)
+
+            val settled = widths.last()
+            val widest = widths.drop(1).max()
+            assertTrue(
+                widest <= settled + Tolerance,
+                "flicked into the end the thumb reached ${widest}px wide before it settled " +
+                    "at ${settled}px, so it was growing against the wall: $widths",
+            )
+        }
+    }
+
+    /**
      * A slider's thumb narrows under a push and **does not pass the circle**.
      *
      * The amplitude, which is the half the shape tests cannot see. It was a

@@ -27,7 +27,7 @@ import kotlin.test.assertEquals
  */
 class StepperWidthTest {
 
-    private fun widthOf(value: Int, format: (Int) -> String, range: IntRange): Float {
+    private fun widthOf(value: Int, format: (Int) -> String, range: IntRange, animateValue: Boolean = false): Float {
         var width = Float.NaN
         val scene = ImageComposeScene(width = 600, height = 200, density = Density(2f)) {
             KontourTheme(darkTheme = false, reduceMotion = true) {
@@ -38,6 +38,7 @@ class StepperWidthTest {
                         contentDescription = "Bags",
                         valueRange = range,
                         format = format,
+                        animateValue = animateValue,
                         modifier = Modifier.onGloballyPositioned {
                             width = it.size.width.toFloat()
                         },
@@ -86,5 +87,19 @@ class StepperWidthTest {
             "the stepper is ${atOne}px at 1 and ${atMax}px at 99999, so a " +
                 "five-digit range does not reserve room for five digits",
         )
+    }
+
+    /**
+     * The same, with the digits rolling. They are cells each as wide as the widest
+     * digit, so the room kept has to be measured in cells too: measured as text, 1
+     * and 11 were kept less than they were drawn at.
+     */
+    @Test
+    fun rollingDigitsDoNotMoveTheButtonsEither() {
+        val bags: (Int) -> String = { if (it == 1) "1 bag" else "$it bags" }
+        for ((format, range) in listOf(bags to 1..11, { it: Int -> "$it passengers" } to 1..1111)) {
+            val widths = listOf(1, 2, range.last).map { widthOf(it, format, range, animateValue = true) }
+            assertEquals(1, widths.distinct().size, "the stepper is $widths wide at 1, 2 and ${range.last}, so its buttons move")
+        }
     }
 }

@@ -9,6 +9,26 @@
     { "compose": "highContrastLightColourScheme", "svelte": "highContrastLightColours", "why": "The same." },
     { "compose": "highContrastDarkColourScheme", "svelte": "highContrastDarkColours", "why": "The same." },
     { "compose": "*Defaults", "svelte": null, "why": "A component's own defaults are in its stylesheet and its props. Overriding some of them is a partial `colours` or `metrics`." },
+    { "compose": ["rememberTapFeedback", "TapFeedback", "TapFeedback.invoke"], "svelte": "Feedback.tap", "why": "`useFeedback().tap()`: a function can't be an object too, so the call is a method of what a component already has." },
+    { "compose": ["rememberToggleFeedback", "ToggleFeedback", "ToggleFeedback.invoke"], "svelte": "Feedback.toggle", "why": "The same, with the value being changed to." },
+    { "compose": ["LocalHaptics", "rememberHaptics"], "svelte": "Feedback.haptics", "why": "The player in force. KontourTheme's `haptics` replaces it." },
+    { "compose": "LocalHapticsLevel", "svelte": "Feedback.level", "why": "The level in force." },
+    { "compose": "FeedbackIntent.defaultEffect", "svelte": "defaultEffects", "why": "A string has no properties of its own, so it is a table: `defaultEffects[intent]`." },
+    { "compose": "FeedbackIntent.feel", "svelte": "feedbackFeels", "why": "The same: `feedbackFeels[intent]`." },
+    { "compose": ["HapticEffect.Primitive", "HapticEffect.Tick", "HapticEffect.LowTick", "HapticEffect.Click", "HapticEffect.Thud", "HapticEffect.Spin", "HapticEffect.QuickRise", "HapticEffect.SlowRise", "HapticEffect.QuickFall"], "svelte": ["HapticPrimitive", "HapticPrimitive.kind", "HapticPrimitive.strength"], "why": "An effect is plain data, `{ kind: 'tick', strength: 0.5 }`. Named one by one, so that a new one has to be added there too." },
+    { "compose": ["HapticEffect.Selection", "HapticEffect.Impact", "HapticEffect.Notification", "HapticEffect.Toggle", "HapticEffect.Threshold", "HapticEffect.LongPress", "HapticEffect.KeyPress"], "svelte": "HapticEffect", "why": "The same, with the parameters beside `kind`: `{ kind: 'impact', style: 'soft' }`." },
+    { "compose": "HapticEffect.scaled", "svelte": "scaled", "why": "Plain data has no methods, so it is a function." },
+    { "compose": ["HapticRecord.Played", "HapticRecord.PatternPlayed", "HapticRecord.RumbleStarted", "HapticRecord.RumbleUpdated", "HapticRecord.RumbleStopped", "HapticRecord.Cancelled"], "svelte": "HapticRecord", "why": "Plain data too, told apart by `kind`." },
+    { "compose": "HapticCapability.Richness", "svelte": "HapticCapability.richness", "why": "The strings are written where they are used." },
+    { "compose": "HapticCapability.RumbleSupport", "svelte": "HapticCapability.rumble", "why": "The same." },
+    { "compose": "hapticPattern", "svelte": "HapticPattern", "why": "A list of steps needs no builder: `new HapticPattern([{ at: 0, kind: 'tick' }])`." },
+    { "compose": "HapticPattern.Event", "svelte": "HapticPattern.events", "why": "Each is its primitive with an `at` beside it." },
+    { "compose": ["HapticPatternScope.at", "HapticPatternScope.after"], "svelte": "HapticPatternStep", "why": "A step says `at` or `after` for itself." },
+    { "compose": "HapticPatternDsl", "svelte": null, "why": "It keeps Kotlin's nested builders apart, and there are none." },
+    { "compose": "LocalDifferentiateWithoutColour", "svelte": "provideDifferentiateWithoutColour", "why": "An app's own answer is given to the components inside by a function, as any Svelte context is." },
+    { "compose": "LocalFileChooser", "svelte": "provideFileChooser", "why": "The same." },
+    { "compose": "rememberPlatformFileChooser", "svelte": "platformFileChooser", "why": "A browser's picker belongs to no component, so there is nothing to remember." },
+    { "compose": "InputTransformation.Companion.*", "svelte": "InputTransformation.*", "why": "A plain object of the same name as the type." },
     { "compose": "Local[A-Z]*", "svelte": null, "why": "What a composition local carries is inherited in CSS, or read with `useTheme()`." },
     { "compose": ["ProvideTokens", "ProvideContentColour", "ProvideTextStyle"], "svelte": null, "why": "CSS inherits these, and a nested KontourTheme changes only what it is given." },
     { "compose": ["platformPrefers*", "deviceInDarkTheme", "highContrast", "platformLocale"], "svelte": null, "why": "Media queries and the document's `lang` say this. `useTheme()` has it for script." },
@@ -24,15 +44,56 @@
     { "compose": "GroupPosition.of", "svelte": "groupPosition", "why": "A union of strings can't carry a function." },
     { "compose": "GroupPosition.shape", "svelte": null, "why": "The corners of each position are in the stylesheet." },
     { "compose": ["ButtonColours.*"], "svelte": null, "why": "`:disabled` in the stylesheet chooses between the two." },
+    { "compose": ["LocaleFormats.of", "rememberLocaleFormats"], "svelte": "localeFormats", "why": "LocaleFormats is an interface, which can't carry a function, and it keeps the ones it has made." },
+    { "compose": "LocaleFormats.english", "svelte": "englishFormats", "why": "The same." },
+    { "compose": "LocaleFormats.pseudoLocalised", "svelte": "pseudoLocalisedFormats", "why": "JavaScript has no extension functions, so what it is about is in the name." },
+    { "compose": "Strings.pseudoLocalised", "svelte": "pseudoLocalisedStrings", "why": "The same." },
     { "compose": "Strings.from", "svelte": null, "why": "An app gives `strings` an object made with whatever looks its words up." },
     { "compose": "StringLookup", "svelte": null, "why": "Only `Strings.from` takes one." },
+    { "compose": "SystemIcons.tone", "svelte": "toneIcon", "why": "The icons are a plain object, which can't carry a function, so one takes them." },
+    { "compose": "IndicatorSizing.*", "svelte": null, "why": "A union: `'fill'`, or one of three plain objects that differ by their keys." },
+    { "compose": "Color.*", "svelte": "*", "why": "A colour is a string, which can't carry a function, so one takes it." },
+    { "compose": "Hsl.toColour", "svelte": "hslToColour", "why": "A plain object, which can't carry a function, so one takes it." },
+    { "compose": "Hsv.toColour", "svelte": "hsvToColour", "why": "The same." },
+    { "compose": "Shapes.concentric", "svelte": "concentric", "why": "The shapes are a plain object, and the container is found by CSS, so one function gives the corner to a prop or to a style." },
+    { "compose": "FillPattern.*", "svelte": null, "why": "A union: the names of the usual ones, or one of three plain objects that differ by their keys." },
+    { "compose": "PatternBrushes", "svelte": null, "why": "It keeps bitmaps for a canvas to draw with. Here a pattern is CSS, which has nothing to keep." },
+    { "compose": "PatternBrushes.brush", "svelte": null, "why": "The same." },
+    { "compose": "SelectableText", "svelte": null, "why": "On a page words can be selected already, and the stylesheet leaves out a control's label. The theme colours the selection." },
+    { "compose": "richText", "svelte": null, "why": "What goes between a Text's tags is already words with elements among them." },
+    { "compose": "RichTextStyles", "svelte": null, "why": "Text's stylesheet draws `strong`, `code` and `a`, with no specificity, so an app's own rule for one of them wins." },
+    { "compose": "markdownText", "svelte": "MarkdownText", "why": "It draws elements, so it is a component, which goes in a Text." },
+    { "compose": ["RichTextScope.bold", "RichTextScope.italic", "RichTextScope.strikethrough", "RichTextScope.underline", "RichTextScope.highlight", "RichTextScope.code", "RichTextScope.link"], "svelte": null, "why": "HTML's own `strong`, `em`, `s`, `u`, `mark`, `code` and `a`, which a Text draws as the theme has them." },
+    { "compose": "RichTextScope.style", "svelte": "Span.textStyle", "why": "`Span` is some of a Text's words, and each of these is one of its props." },
+    { "compose": "RichTextScope.tone", "svelte": "Span.tone", "why": "The same." },
+    { "compose": "RichTextScope.colour", "svelte": "Span.colour", "why": "The same." },
+    { "compose": "RichTextScope.gradient", "svelte": "Span.gradient", "why": "The same. A list of colours, since a brush is Compose's own." },
+    { "compose": "RichTextScope.icon", "svelte": "Icon", "why": "An `<Icon>` among the words is drawn at their size." },
+    { "compose": "RichTextScope.markdown", "svelte": "MarkdownText", "why": "A component among the words." },
     { "compose": "SystemIcons.copy", "svelte": null, "why": "Object spread, and `icons` takes a part of them anyway." },
     { "compose": "*Scope.*.unaryPlus", "svelte": null, "why": "`+\"words\"` in a slot is only the words in a snippet." },
     { "compose": "ContentScope.icon", "svelte": "Icon", "why": "In a snippet an icon is an `<Icon>`." },
+    { "compose": "ChipScope.tag", "svelte": "ChipTag", "why": "A component among the chip's words, `<ChipTag>3</ChipTag>`, as an icon is an `<Icon>`." },
     { "compose": "ListItemScope.*", "svelte": "ListItem.*", "why": "Each part of a row is a prop that takes a string or a snippet." },
+    { "compose": ["ScaleColours.solid", "ScaleColours.gradient", "ScaleColours.bands"], "svelte": "ScaleColours", "why": "A union that tells them apart by shape: a colour, a list of them, or `{ bands }`." },
+    { "compose": "ColourBandScope.band", "svelte": ["ColourBand", "ColourBand.from", "ColourBand.until", "ColourBand.colour"], "why": "Each is an object in the list, where Kotlin has a builder." },
+    { "compose": ["ReadoutScope.value", "ReadoutScope.label"], "svelte": ["Knob.children", "Knob.label", "Gauge.children", "Gauge.label", "Meter.children", "Meter.label"], "why": "The figure goes between a dial's tags, and what it is of is a prop beside it." },
+    { "compose": "StatScope.trend", "svelte": ["Stat.trend", "Stat.trendDirection"], "why": "Its words, and which way they go." },
+    { "compose": "StatScope.*", "svelte": "Stat.*", "why": "Each part is a prop that takes a string or a snippet." },
+    { "compose": "StateScope.*", "svelte": ["EmptyState.*", "ErrorState.*", "LoadingState.*"], "why": "The same." },
+    { "compose": "ButtonGroupScope.item", "svelte": "ButtonGroupItem", "why": "A child component, which can be in an `{#if}` or an `{#each}`." },
+    { "compose": "FabMenuScope.item", "svelte": "FabMenuItem", "why": "The same." },
+    { "compose": "BannerScope.message", "svelte": "Banner.children", "why": "The words go between the tags." },
+    { "compose": "BannerScope.*", "svelte": "Banner.*", "why": "Each part of a banner is a prop that takes a string or a snippet." },
+    { "compose": "TagGroupScope.item", "svelte": "TagGroupItem", "why": "A child component, which can be in an `{#if}` or an `{#each}`." },
+    { "compose": "KeyValueScope.item", "svelte": "KeyValueItem", "why": "The same." },
+    { "compose": "AvatarDecorationScope.status", "svelte": "AvatarStatus", "why": "The same, in the avatar's `decorations` snippet." },
+    { "compose": "AvatarDecorationScope.count", "svelte": "AvatarCount", "why": "The same." },
+    { "compose": "AvatarDecorationScope.icon", "svelte": "AvatarIcon", "why": "The same." },
+    { "compose": "AvatarDecorationScope.custom", "svelte": "AvatarDecoration", "why": "The same." },
     { "compose": "*Scope", "svelte": null, "members": true, "why": "A builder's functions become props or child components, and each says which." },
     { "compose": "remember*", "svelte": "*", "why": "A state holder is a class with runes, made with `new`." },
-    { "compose": "Modifier.*", "svelte": "*", "why": "A modifier with behaviour is an attachment of the same name." }
+    { "compose": "Modifier.*", "svelte": "*", "why": "A modifier with behaviour is an attachment of the same name, or attributes to spread where the server has to write them." }
   ],
   "parameters": [
     { "compose": "modifier", "svelte": ["class", "style"], "native": true, "why": "How HTML is styled from outside." },
@@ -43,6 +104,7 @@
     { "compose": "role", "svelte": "role", "native": true, "why": "ARIA's attribute, which every element has." },
     { "compose": "onClick", "svelte": "onclick", "native": true, "why": "A DOM event, in lower case." },
     { "compose": "onLongClick", "svelte": "onlongpress", "why": "Named as a DOM event would be, since the DOM has none." },
+    { "compose": "onLongClickLabel", "svelte": "longPressLabel", "why": "What it names is a press here, and not a click." },
     { "compose": "content", "type": "@Composable|Scope\\.\\(", "svelte": "children", "why": "Svelte's name for what goes between the tags." },
     { "compose": ["imageVector", "painter"], "svelte": "icon", "why": "One prop takes any icon, whether a component or paths." },
     { "compose": "style", "type": "^TextStyle", "svelte": "textStyle", "why": "`style` is HTML's inline CSS." },
@@ -50,6 +112,7 @@
     { "compose": "keyboardType", "svelte": ["inputmode", "type"], "native": true, "why": "The two attributes that choose a phone's keyboard." },
     { "compose": "imeAction", "svelte": "enterkeyhint", "native": true, "why": "What the keyboard's last key says." },
     { "compose": "onKeyboardAction", "svelte": "onkeydown", "native": true, "why": "The keyboard's last key is Enter, and in a form it submits." },
+    { "compose": "imeChain", "svelte": null, "why": "`{...chain.get('from')}` on the field: attributes, so that the first HTML has the right `enterkeyhint`, and so that any input can be in a chain." },
     { "compose": "windowInsets", "svelte": null, "why": "`env(safe-area-inset-*)` in the stylesheet." }
   ],
   "components": {
@@ -58,17 +121,150 @@
       { "compose": ["fontSize", "fontStyle", "fontWeight", "fontFamily", "letterSpacing", "textDecoration", "textAlign", "lineHeight", "softWrap"], "svelte": "style", "native": true, "why": "Each is a CSS property of the same meaning." },
       { "compose": "inlineContent", "svelte": "children", "why": "A snippet can already have anything among its words." }
     ],
+    "Modifier.pressable": [
+      { "compose": ["onClick", "onDoubleClick", "enabled", "role", "selected"], "svelte": null, "why": "The element's own `onclick`, `ondblclick`, `disabled`, `role` and `aria-pressed`. It goes on a `<button>` or an `<a>`, which has them already." },
+      { "compose": "onClickLabel", "svelte": null, "why": "No screen reader on the web says what a press will do. The name says it." },
+      { "compose": "shape", "svelte": null, "why": "The wash and the ring follow the element's own `border-radius`." }
+    ],
+    "ProvideConcentric": [
+      { "compose": "padding", "type": "^PaddingValues", "svelte": "padding", "why": "One length. With uneven ones Compose publishes nothing either, so there it is left out." }
+    ],
+    "Redacted": [
+      { "compose": "enabled", "svelte": "enabled", "why": "Not an element's `disabled`, but whether to do it at all." }
+    ],
+    "Modifier.clearFocusOnTap": [
+      { "compose": "enabled", "svelte": "enabled", "why": "Not an element's `disabled`, but whether to do it at all." }
+    ],
+    "Modifier.onPressOutside": [
+      { "compose": "enabled", "svelte": "enabled", "why": "Not an element's `disabled`, but whether to do it at all." }
+    ],
+    "Modifier.redacted": [
+      { "compose": "enabled", "svelte": "enabled", "why": "Not an element's `disabled`, but whether to do it at all." },
+      { "compose": "shape", "svelte": null, "why": "The placeholder keeps the element's own `border-radius`." }
+    ],
+    "Modifier.fillPattern": [
+      { "compose": "shape", "svelte": null, "why": "The pattern is cut to the element's own `border-radius`." }
+    ],
+    "markdownText": [
+      { "compose": "styles", "svelte": null, "why": "Text's stylesheet, as for `RichTextStyles`." }
+    ],
     "Surface": [
       { "compose": ["contentAlignment", "propagateMinConstraints"], "svelte": "style", "native": true, "why": "Layout inside a box is CSS's." }
     ],
     "Theme": [
       { "compose": ["colours", "typography", "shapes", "spacing", "elevation", "motion", "sizing", "componentDefaults"], "svelte": null, "why": "Each token is a CSS variable, `--k-colour-surface`, and script seldom needs one." }
     ],
-    "TextField": [
-      { "compose": "inputTransformation", "svelte": null, "why": "`bind:value={get, set}` changes what was typed on its way in." }
+    "DetentTicker": [
+      { "compose": "MinimumTickInterval", "svelte": "minimumTickInterval", "why": "A constant in JavaScript's spelling." }
+    ],
+    "FeedbackDispatcher": [
+      { "compose": "None", "svelte": null, "why": "`hapticsLevel=\"off\"`, or an object whose `perform` does nothing." }
+    ],
+    "SustainedFeedback": [
+      { "compose": "None", "svelte": null, "why": "A dispatcher that can't sustain anything leaves `sustain` out." }
+    ],
+    "Haptics": [
+      { "compose": "None", "svelte": null, "why": "`noHaptics`, since an interface has no companion to keep it in." }
+    ],
+    "HapticCapability": [
+      { "compose": "None", "svelte": null, "why": "What `noHaptics.capability` is." }
+    ],
+    "hapticPattern": [
+      { "compose": "block", "svelte": "steps", "why": "A list where Kotlin has a builder." }
+    ],
+    "HapticPattern": [
+      { "compose": "MaxEvents", "svelte": "maxEvents", "why": "A constant in JavaScript's spelling." },
+      { "compose": "MaxDuration", "svelte": "maxDuration", "why": "The same." }
+    ],
+    "HapticsTrace": [
+      { "compose": "LogLength", "svelte": "logLength", "why": "A constant in JavaScript's spelling." }
+    ],
+    "Accordion": [
+      { "compose": "header", "svelte": ["label", "supporting", "leading"], "why": "The header's own builder. Each part of it is a prop that takes a string or a snippet." },
+      { "compose": ["expandedLabel", "collapsedLabel"], "svelte": null, "why": "The browser says whether a `<details>` is open, in the reader's own language." }
+    ],
+    "AnimatedCounter": [
+      { "compose": "horizontalArrangement", "svelte": "style", "native": true, "why": "`justify-content`, which means the same." }
     ],
     "ListItem": [
       { "compose": "content", "svelte": null, "why": "The builder itself. What it builds is the row's props, `label` and the rest." }
+    ],
+    "SplitButton": [
+      { "compose": "menuContentDescription", "svelte": "menuLabel", "why": "An `aria-label` for the second of its two buttons. The first has the attribute itself." }
+    ],
+    "FabMenu": [
+      { "compose": "expandedContentDescription", "svelte": "expandedLabel", "why": "What the `aria-label` is while it is open. An attribute has only the one value." },
+      { "compose": "key", "svelte": null, "why": "Its place in the overlay host's stack. The browser's top layer goes by the element." }
+    ],
+    "Toolbar": [
+      { "compose": "arrangement", "svelte": "style", "native": true, "why": "`gap` and `justify-content`, since the bar is a flex box." }
+    ],
+    "VerticalToolbar": [
+      { "compose": "arrangement", "svelte": "style", "native": true, "why": "The same." }
+    ],
+    "TextArea": [
+      { "compose": "lineLimits", "svelte": ["minLines", "maxLines"], "why": "Compose Foundation's class for two numbers, which are two props." }
+    ],
+    "NumberField": [
+      { "compose": "maxLength", "svelte": "maxlength", "why": "HTML's spelling." }
+    ],
+    "DropZone": [
+      { "compose": "content", "svelte": ["title", "message", "leading", "action"], "why": "Each part the builder makes is a prop that takes a string or a snippet." }
+    ],
+    "PhoneFormat": [
+      { "compose": "None", "svelte": "none", "why": "A constant in JavaScript's spelling." },
+      { "compose": "AustralianMobile", "svelte": "australianMobile", "why": "The same." }
+    ],
+    "FileTypes.accepts": [
+      { "compose": "name", "svelte": "file", "why": "The name, or the `PickedFile` itself, since JavaScript has no overloads." }
+    ],
+    "PickedFile": [
+      { "compose": "read", "svelte": "source", "why": "It is made of the same four in an object, or of a browser's `File`." }
+    ],
+    "rememberDropTargetState": [
+      { "compose": ["type", "onDrop", "accepts"], "svelte": null, "why": "For what is dragged from inside the app, which comes with `DragHost`." }
+    ],
+    "RangeSlider": [
+      { "compose": "startContentDescription", "svelte": "startLabel", "why": "An accessible name is a label on the web, and each thumb has one of its own." },
+      { "compose": "endContentDescription", "svelte": "endLabel", "why": "The same." }
+    ],
+    "ColourSwatchPicker": [
+      { "compose": ["horizontalArrangement", "verticalArrangement"], "svelte": "style", "native": true, "why": "Layout inside a box is CSS's: `gap` and `justify-content`." }
+    ],
+    "ScrubberSpeeds": [
+      { "compose": "None", "svelte": null, "why": "`{ slower: false }`. Each is `true` for the usual speeds, which Compose has as `ScrubberDefaults.slower()` and `faster()`, `false` for none, or a list." }
+    ],
+    "SelectionRow": [
+      { "compose": "content", "svelte": ["label", "supporting", "overline", "leading", "trailing"], "why": "What the builder builds, as `ListItem` has it." }
+    ],
+    "ChipGroup": [
+      { "compose": ["horizontalArrangement", "verticalArrangement"], "svelte": "style", "native": true, "why": "CSS's `gap` and `justify-content`." }
+    ],
+    "SegmentedControl": [
+      { "compose": "selectedIndex", "svelte": "value", "why": "The overload for plain strings. A string is its own label and its own value, so the one with values does for both." },
+      { "compose": "onSelectedIndexChange", "svelte": "onValueChange", "why": "The same." },
+      { "compose": "icons", "svelte": "optionIcon", "why": "The same, asked for each option." }
+    ],
+    "Rating": [
+      { "compose": "onValueChange", "svelte": ["onValueChange", "readonly"], "why": "No callback is how Compose says that a score is only shown. With `bind:value` there may be none on one that asks, so `readonly` says it." }
+    ],
+    "PageIndicator": [
+      { "compose": "style", "svelte": "indicatorStyle", "why": "`style` is CSS on every component here." }
+    ],
+    "SkeletonText": [
+      { "compose": "verticalArrangement", "svelte": "style", "native": true, "why": "`gap`, since the lines are in a flex box." }
+    ],
+    "Stat": [
+      { "compose": "content", "svelte": null, "why": "The builder itself. What it builds is props, `label` and the rest." }
+    ],
+    "EmptyState": [
+      { "compose": "content", "svelte": null, "why": "The builder itself. What it builds is props, `title` and the rest." }
+    ],
+    "ErrorState": [
+      { "compose": "content", "svelte": null, "why": "The builder itself. What it builds is props, `title` and the rest." }
+    ],
+    "LoadingState": [
+      { "compose": "content", "svelte": null, "why": "The builder itself. What it builds is props, `title` and the rest." }
     ]
   }
 }

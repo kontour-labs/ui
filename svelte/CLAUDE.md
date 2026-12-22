@@ -26,17 +26,18 @@ Compose shape is written in Svelte.
 
 | | |
 |---|---|
-| `packages/ui/` | `@kontour-labs/ui`. `src/lib/index.ts` is the whole of the public API |
+| `packages/ui/` | `@kontour-labs/ui`. `src/lib/index.ts` is the whole of the public API, through the `index.ts` of each folder |
+| `packages/haptics/` | `@kontour-labs/haptics`: effects, patterns and rumbles over the Vibration API. Plain TypeScript, and no Svelte in it. `ui` depends on it |
 | `packages/ui-catalog/` | A SvelteKit app: a page and knobs for each component, and the browser tests |
 | `scripts/api-manifest.mjs` | Writes the public API to `design/parity/svelte.json` |
 
 ```sh
 npm ci                # once, in svelte/
 npm run dev           # the catalog
-npm run check         # types, in both packages
+npm run check         # types, in every package
 npm run test:unit     # the parts that need no browser
 npm run test:browser  # the contract and the behaviour, in three browsers
-npm run build -w @kontour-labs/ui   # the package, and publint
+npm run build -w @kontour-labs/ui   # the package, and publint. The same for `haptics`
 ```
 
 **The pictures are drawn in Playwright's Linux container**, because every system
@@ -49,7 +50,12 @@ scripts/browsers.sh --project=screenshots --update-snapshots   # record, then lo
 ```
 
 They have the names, words, size and density of Compose's own in
-`compose/ui-catalog/screenshots/components/`. Lay the two side by side.
+`compose/ui-catalog/screenshots/components/`. Lay the two side by side, with the
+catalog running (`KONTOUR_URL` if it isn't on 5180), and look at the sheet:
+
+```sh
+node scripts/beside-compose.mjs switch 'chip*'
+```
 
 ## How a component is written
 
@@ -65,6 +71,25 @@ They have the names, words, size and density of Compose's own in
 - Class names come from `:where()` in shared stylesheets, so a component's own
   rule always wins over them.
 - What a press looks like is `interaction/press.css`, and works before JavaScript.
+- **What a press feels like is an intent**, through `useFeedback()`: `feedback.tap()`,
+  `feedback.toggle(on)`, `feedback.perform('snap')`. A drag has a `DetentTicker`,
+  `EndStopLatch` or `DragTexture`, and a hold a `HoldFeedback`, from
+  `interaction/detents.ts`. They already limit the rate and stay quiet for a hover,
+  so call them from any handler. The haptics table in
+  [`theming.md`](../docs/content/theming.md#what-the-library-buzzes-for) says which
+  control says what, and that a button, a row and a menu item say nothing.
+- **A tone's colours** are `--k-tone-solid`, `-container`, `-ink` and the rest, on
+  any element with `data-k-tone`. They come with `theme/tone.ts`.
+- **CSS moves whatever only goes from one state to another.** For what a finger
+  lets go of, or what is sent elsewhere on the way, there is `SpringValue` in
+  `theme/spring-value.ts`, with `useMotion()` for the theme's springs.
+  `animated()` beside it is Compose's `animateFloatAsState`.
+- **Words a component shows are redacted by it**, inside a `Redacted`: a string
+  through `SlotContent`, and a snippet's through `Words`. `Text` and `Icon` do it
+  themselves.
+- **A container with a padding that is the same all round** gives its content's
+  element `styles(concentricContainer(shape, padding))`, and then `concentric()`
+  inside it is the corner parallel to its own.
 
 ## Traps
 
@@ -72,11 +97,50 @@ They have the names, words, size and density of Compose's own in
   rewrites it for older browsers, and then a dark theme inside a light one keeps
   the light colours. So `tokens.css` declares the colours again on every
   `[data-k-theme]`. Don't declare a `light-dark()` variable on `:root` alone.
+- **`:dir(rtl)` works in development and not in a build.** Vite rewrites it for
+  older browsers as a list of languages, and an English page with `dir="rtl"` isn't
+  one. Use a logical property, or multiply by `var(--k-direction, 1)`, which is -1
+  there. A test catches it, because the tests run on a build.
 - **`scale: 1` is not `scale: none`.** Any value makes the element what its
   absolutely placed children are measured from, so `ListItem`'s press area shrank
   during a press and the click was lost.
 - **Giving an input its `value` wipes what was typed before hydration.**
   `TextField` reads it first.
+- **A form's reset clears an input that was only given `checked` or `value`**:
+  Svelte takes the server's attribute off as it hydrates. Give it a
+  `defaultChecked` or `defaultValue` as well, and listen for the reset, which
+  fires no `change`.
+- **A package's source is used, not its build**, in the catalog, the tests and the
+  type check. Another package needs its alias in `ui-catalog/vite.config.ts` and
+  `ui/vite.config.ts`, its path in `ui/tsconfig.json`, a volume in
+  `scripts/browsers.sh`, and its place in the root scripts.
+- **A haptic can only be tested with a motor of the test's own**: stub
+  `navigator.vibrate`, as `tests/interaction.spec.ts` does, or give the theme a
+  `RecordingHaptics`. Two within 80ms are one, so a test waits between them.
+- **Svelte writes an element's whole `class` or `style` when any of it changes**,
+  and an attachment's additions go with it. An attachment sets a `data-` attribute,
+  and an element that script moves has `style:` directives, one property each.
+- **An attachment does nothing on the server.** What has to be in the first HTML is
+  attributes to spread, as `selectionIndicatorItem` is, or a style to add to your
+  own, as `shimmer()` and `fillPattern()` are.
+- **`currentColor` goes with `color: transparent`.** To hide words and still draw in
+  their colour, `-webkit-text-fill-color: transparent`.
+- **A test that counts frames fails on a busy machine.** Install `page.clock` before
+  the page opens and step it, as `tests/foundation.spec.ts` does. It moves what
+  script moves, and not CSS.
+- **Only the end of a press fires `click`, with the item still shrunk.** Measure
+  what was pressed by its middle and its computed size, not `getBoundingClientRect`.
+- **`Intl` asked for a language it hasn't got answers in the machine's own**, so a
+  server and a browser differ. Go through `theme.formats`, never `Intl` or
+  `toLocaleString`, and read it where it is used, because the locale can change.
+- **The server can't see `<html lang>`.** A theme with no `locale` starts in
+  `en-AU` and changes to the page's once it is running.
+- **`text-box` is `var(--k-text-box, trim-both text)`**, or the marks of a tall
+  script are left with no room.
+- **A grid folded to `0fr` needs `overflow: hidden` on what is in it.** With
+  `clip`, Safari still gives the grid its content's whole width.
+- **What joins controls into one sets `--k-target-room: 0`**, as ButtonGroup and
+  Toolbar do, or on a phone each control's room for a finger opens the seams.
 - **SvelteKit 3 has no `$lib`.** The catalog imports from `#lib/…`, with the file's
   extension, and its settings are in `vite.config.ts`.
 - **TypeScript 7 checks `.svelte` files only through `contentMappers`** in the
@@ -92,10 +156,18 @@ goes into both.
 
 Then, in the same pull request:
 
-1. Export it from `index.ts`, and its props' type.
-2. A demo in `packages/ui-catalog/src/lib/demos/`, and a line in `registry.ts`.
-3. A specimen in `src/lib/specimens/`, and a line in `specimens.ts`: the contract
-   and the pictures then cover it. Use the words Compose's `ComponentRegistry`
-   uses.
-4. `node scripts/api-manifest.mjs --write`, and take its names out of `pending`
-   in `design/parity/exemptions.json`.
+1. Export it, and its props' type, from its folder's `index.ts`. The folders are
+   Compose's packages: `components/action`, `foundation` and so on.
+2. A demo, `packages/ui-catalog/src/lib/demos/<area>/<Name>Demo.svelte`. Its name
+   is all that registers it. One that shows several components names the others in
+   `export const also = [...]`.
+3. A specimen in `src/lib/specimens/<area>/`, and a line in that folder's
+   `index.ts`: the contract and the pictures then cover it. Use the slugs and the
+   words of Compose's `ComponentRegistry`, and its state (a checked checkbox, a
+   half-full meter), or the two can't be compared.
+4. What the contract can't know, in `packages/ui-catalog/tests/<area>.spec.ts`:
+   what Compose's own tests of it check, where it means something on the web.
+5. `node scripts/api-manifest.mjs --write`, and take its names out of `pending`
+   in `design/parity/exemptions.json`. Then `python3 docs/checks/check-parity.py`
+   from the top. A difference with a systematic cause goes in `mapping.json`, one
+   of its own in `exemptions`, with the reason.

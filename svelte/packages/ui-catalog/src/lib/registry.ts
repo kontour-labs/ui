@@ -1,18 +1,12 @@
 import type { Component } from 'svelte';
-import * as ButtonDemo from './demos/ButtonDemo.svelte';
-import * as IconDemo from './demos/IconDemo.svelte';
-import * as KontourThemeDemo from './demos/KontourThemeDemo.svelte';
-import * as ListItemDemo from './demos/ListItemDemo.svelte';
-import * as SpinnerDemo from './demos/SpinnerDemo.svelte';
-import * as SurfaceDemo from './demos/SurfaceDemo.svelte';
-import * as TextDemo from './demos/TextDemo.svelte';
-import * as TextFieldDemo from './demos/TextFieldDemo.svelte';
 import type { Knob, KnobValues } from './knobs.ts';
 
 /** A component's page in the catalog: one of it, and the knobs that change it. */
 export interface Demo {
 	name: string;
 	slug: string;
+	/** The folder it is in, which is the library's. */
+	area: string;
 	knobs: readonly Knob[];
 	component: Component<{ values: KnobValues }>;
 }
@@ -22,21 +16,18 @@ interface DemoModule {
 	knobs: readonly Knob[];
 }
 
-function demo(name: string, slug: string, module: DemoModule): Demo {
-	return { name, slug, knobs: module.knobs, component: module.default };
-}
+const modules = import.meta.glob<DemoModule>('./demos/*/*Demo.svelte', { eager: true });
 
 /**
- * Every component the library has. The parity check reads the names, and fails
- * for a component that isn't here.
+ * Every component the library has, from the names of the files in `demos/`:
+ * `demos/action/ButtonDemo.svelte` is `Button`. The parity check reads the same
+ * names, and fails for a component that isn't here. A demo that shows several
+ * says which others with `export const also = ['VerticalDivider']`.
  */
-export const registry: Demo[] = [
-	demo('Button', 'button', ButtonDemo),
-	demo('Icon', 'icon', IconDemo),
-	demo('KontourTheme', 'kontour-theme', KontourThemeDemo),
-	demo('ListItem', 'list-item', ListItemDemo),
-	demo('Spinner', 'spinner', SpinnerDemo),
-	demo('Surface', 'surface', SurfaceDemo),
-	demo('Text', 'text', TextDemo),
-	demo('TextField', 'text-field', TextFieldDemo),
-];
+export const registry: Demo[] = Object.entries(modules)
+	.map(([path, module]) => {
+		const [, area = '', name = ''] = /demos\/(\w+)\/(\w+)Demo\.svelte$/.exec(path) ?? [];
+		const slug = name.replace(/(?<=[a-z])(?=[A-Z])/g, '-').toLowerCase();
+		return { name, slug, area, knobs: module.knobs, component: module.default };
+	})
+	.sort((a, b) => a.name.localeCompare(b.name));

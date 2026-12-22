@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
@@ -273,25 +274,8 @@ fun AnimatedCounter(
     // it and nothing changes. Which is why the measured cell below stays: it is
     // the fallback, and against a font that honoured `tnum` it measures the
     // tabular advance and comes out exact.
-    val figures = remember(style) {
-        style.copy(
-            fontFeatureSettings = listOfNotNull(style.fontFeatureSettings, TabularFigures)
-                .joinToString(FeatureSeparator)
-        )
-    }
-
-    // Once per font, not per frame: the widest digit is a property of the type,
-    // and every cell is that wide whatever it currently holds. The reader's own
-    // digits as well as 0 to 9: the default format writes Arabic-Indic or
-    // Devanagari ones where the locale does, and a cell measured only from the
-    // Western digits clipped them.
-    val zero = Theme.formats.symbols.zeroDigit
-    val digitWidth: Dp = remember(figures, density, measurer, zero) {
-        with(density) {
-            val digits = ('0'..'9') + (0..9).map { zero + it }
-            digits.distinct().maxOf { measurer.measure(it.toString(), figures).size.width }.toDp()
-        }
-    }
+    val figures = remember(style) { style.tabular() }
+    val digitWidth: Dp = with(density) { rememberDigitWidth(figures, measurer).toDp() }
 
     // Which way the digits travel. Recomputed only when the value actually
     // changes, and the previous value is written *after* composition — so a
@@ -464,6 +448,46 @@ fun AnimatedCounter(
             }
         }
     }
+    }
+}
+
+/** With figures all of one width, where the face has them. */
+internal fun TextStyle.tabular(): TextStyle = copy(
+    fontFeatureSettings = listOfNotNull(fontFeatureSettings, TabularFigures).joinToString(FeatureSeparator)
+)
+
+/**
+ * The widest digit in [figures], in pixels.
+ *
+ * Once per font, not per frame: it is a property of the type, and every cell is
+ * that wide whatever it currently holds. The reader's own digits as well as 0 to
+ * 9: the default format writes Arabic-Indic or Devanagari ones where the locale
+ * does, and a cell measured only from the Western digits clipped them.
+ */
+@Composable
+private fun rememberDigitWidth(figures: TextStyle, measurer: TextMeasurer): Int {
+    val zero = Theme.formats.symbols.zeroDigit
+    return remember(figures, LocalDensity.current, measurer, zero) {
+        val digits = ('0'..'9') + (0..9).map { zero + it }
+        digits.distinct().maxOf { measurer.measure(it.toString(), figures).size.width }
+    }
+}
+
+/**
+ * How wide an [AnimatedCounter] in [style] draws a text, in pixels, for whatever
+ * keeps room for one: its digits are cells, each as wide as the widest, and wider
+ * together than the same number written out.
+ */
+@Composable
+internal fun rememberCounterWidth(style: TextStyle, measurer: TextMeasurer): (String) -> Int {
+    val figures = remember(style) { style.tabular() }
+    val digit = rememberDigitWidth(figures, measurer)
+    return remember(style, measurer, digit) {
+        { text ->
+            textRuns(text).sumOf { (_, run) ->
+                if (run.length == 1 && run[0].isDigit()) digit else measurer.measure(run, style).size.width
+            }
+        }
     }
 }
 

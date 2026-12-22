@@ -42,6 +42,8 @@ if either was forgotten.
   closest to the corner the Compose library draws, from
   `docs/checks/fit-corners.py`.
 - **`fixtures/` are run by both libraries' tests**, so a case added there is a
-  case for both.
+  case for both. `contrast.json` is how contrast is measured, and `locale.json`
+  how numbers, dates, times, lists, plurals and text are written: a case in it
+  has to be one that every release of CLDR answers alike.
 
 [`parity.md`](../docs/building/parity.md) has the rule this folder is for.

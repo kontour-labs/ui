@@ -25,7 +25,21 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 ## Unreleased
 
-On `main`, and in the next release. Nothing yet.
+On `main`, and in the next release.
+
+- **`ColourPicker`**: the colours end where the marker does. The marker stops short
+  of the edge, to share the corner's centre, and the colours ran on past it, so at
+  an end it stood on a colour that wasn't the one it had chosen. They now hold
+  steady from there to the edge, in the area and both tracks.
+- **`Meter`**: a vertical meter keeps the width of the widest number it has shown,
+  and its figures are tabular, so it no longer shifts about as the number changes.
+- **`Slider` and `RangeSlider`**: a thumb flicked into the end of its track is
+  squashed as soon as it gets there. It went on growing against the end first.
+- **`Stepper`**: with `animateValue`, the room kept for the value is measured as the
+  rolling digits are drawn, so the buttons stay where they are.
+- **Cursors**: `ColourPicker` has them, a crosshair over the area and a hand to grab
+  its tracks with, and a `Switch`, a `SegmentedControl` and a `PageIndicator` show
+  a closed hand while they are dragged.
 
 ---
 
