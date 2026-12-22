@@ -275,7 +275,7 @@ test.describe('FabMenu', () => {
 		await button(page, 'Add').press('Enter');
 		await expect(button(page, 'Save stop')).toBeFocused();
 		await knob(page, 'Labels').uncheck();
-		await expect(page.locator('.label')).toHaveCount(0);
+		await expect(page.locator('.item .label')).toHaveCount(0);
 		await expect(menu(page)).toBeVisible();
 		await button(page, 'Nearby').press('Escape');
 		await expect(menu(page)).toBeHidden();

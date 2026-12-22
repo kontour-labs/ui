@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Switch, Text } from '@kontour-labs/ui';
+	import { Select, Switch, Text } from '@kontour-labs/ui';
 	import { initialValues } from '#lib/knobs.ts';
 
 	let { data } = $props();
@@ -18,19 +18,21 @@
 	<section class="stage" aria-label="Demo">
 		<demo.component {values} />
 	</section>
-	<!-- A choice is the browser's own until `Select` is ported in phase 3. -->
 	<form aria-label="Knobs">
 		{#each demo.knobs as knob (knob.label)}
-			<label>
-				{knob.label}
-				{#if knob.kind === 'flag'}
+			{#if knob.kind === 'flag'}
+				<label>
+					{knob.label}
 					<Switch bind:checked={() => values[knob.label] === true, (on) => (values[knob.label] = on)} />
-				{:else}
-					<select value={values[knob.label]} onchange={(e) => (values[knob.label] = e.currentTarget.value)}>
-						{#each knob.options as option (option)}<option>{option}</option>{/each}
-					</select>
-				{/if}
-			</label>
+				</label>
+			{:else}
+				<Select
+					label={knob.label}
+					options={knob.options}
+					bind:value={() => String(values[knob.label]), (option) => (values[knob.label] = option)}
+					style="width: 180px"
+				/>
+			{/if}
 		{/each}
 	</form>
 </main>
@@ -55,11 +57,13 @@
 	form {
 		display: flex;
 		flex-wrap: wrap;
+		align-items: end;
 		gap: var(--k-spacing-sm) var(--k-spacing-lg);
 	}
 	label {
 		display: inline-flex;
 		align-items: center;
 		gap: var(--k-spacing-xs);
+		min-height: 52px;
 	}
 </style>

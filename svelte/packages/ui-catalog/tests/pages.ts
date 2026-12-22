@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import type { Specimen } from '../src/lib/specimen.ts';
 
 /** Opens a page and waits for its JavaScript, which is what a press needs. */
@@ -27,6 +27,10 @@ export function control(page: Page, specimen: Pick<Specimen, 'role' | 'accessibl
 
 /** Chooses one of a knob's options on a component's page. */
 export async function choose(page: Page, knob: string, option: string): Promise<void> {
-	const field = page.getByRole('form', { name: 'Knobs' }).getByLabel(new RegExp(`^\\s*${knob}\\b`));
-	await field.selectOption(option);
+	const field = page.getByRole('form', { name: 'Knobs' }).getByRole('combobox', { name: knob, exact: true });
+	await field.click();
+	await page.getByRole('listbox', { name: knob, exact: true }).getByRole('option', { name: option, exact: true }).click();
+	await expect(field).toHaveText(option);
+	// On its way out is far enough: under a test's own clock it only leaves as that is run.
+	await expect(page.locator('[data-k-overlay]:not([inert]) [role=listbox]')).toHaveCount(0);
 }
