@@ -3,6 +3,8 @@ import { MediaQuery } from 'svelte/reactivity';
 import type { Strings } from './generated/strings.ts';
 import type { ThemeTokens } from './variables.ts';
 import type { SystemIcons } from '../icons/system-icons.ts';
+import type { LocaleFormats } from '../locale/locale-formats.ts';
+import type { ScriptTypography } from '../locale/script-typography.ts';
 
 /** How strongly the theme separates one thing from another. */
 export type ContrastLevel = 'standard' | 'high';
@@ -29,6 +31,13 @@ export interface Theme {
 	readonly strings: Strings;
 	/** Every glyph the library draws that the caller did not give it. */
 	readonly icons: SystemIcons;
+	/** The locale numbers and dates are written for, as a language tag. */
+	readonly locale: string;
+	/**
+	 * How this reader writes numbers, dates, times and lists. Read it where it is
+	 * used, `theme.formats.integer(n)`, because it changes with the locale.
+	 */
+	readonly formats: LocaleFormats;
 }
 
 /** What a theme was given, where `undefined` means "whatever is round it". */
@@ -38,6 +47,10 @@ export interface ThemeChoices {
 	reduceMotion?: boolean;
 	strings: Strings;
 	icons: SystemIcons;
+	/** The language the page is in, which `formats` of an app's own needn't be for. */
+	locale: string;
+	formats: LocaleFormats;
+	scriptTypography?: ScriptTypography;
 	/** Every token an app has changed so far, from the outermost theme in. */
 	tokens: ThemeTokens;
 }
@@ -69,6 +82,12 @@ export class ThemeContext implements Theme {
 	}
 	get icons(): SystemIcons {
 		return this.choices.icons;
+	}
+	get locale(): string {
+		return this.choices.formats.locale;
+	}
+	get formats(): LocaleFormats {
+		return this.choices.formats;
 	}
 }
 

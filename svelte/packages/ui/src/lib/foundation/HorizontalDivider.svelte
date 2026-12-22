@@ -81,7 +81,7 @@ rows are too dense to be followed without one.
 		color: var(--k-colour-content-subtle);
 		text-transform: uppercase;
 		white-space: nowrap;
-		text-box: trim-both text;
+		text-box: var(--k-text-box, trim-both text);
 	}
 
 	.said {

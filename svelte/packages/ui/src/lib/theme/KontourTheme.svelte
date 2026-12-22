@@ -3,6 +3,8 @@
 	import type { Haptics } from '@kontour-labs/haptics';
 	import type { SystemIcons } from '../icons/system-icons.ts';
 	import type { FeedbackDispatcher, HapticsLevel } from '../interaction/feedback.ts';
+	import type { LocaleFormats } from '../locale/locale-formats.ts';
+	import type { ScriptTypography } from '../locale/script-typography.ts';
 	import type { ContrastLevel } from './context.svelte.ts';
 	import type { Strings } from './generated/strings.ts';
 	import type { ThemeTokens } from './variables.ts';
@@ -34,6 +36,21 @@
 		feedback?: FeedbackDispatcher;
 		/** What the theme's own feedback plays through: this browser, unless it is given, say, a test's recorder. */
 		haptics?: Haptics;
+		/**
+		 * The language the page is in, as a tag: `'de-DE'`. Numbers, dates and
+		 * lists follow it, and so do the direction and the type, but not `strings`,
+		 * which are the app's to translate. Left out, it is the enclosing theme's,
+		 * and at the root the `lang` of `<html>`.
+		 *
+		 * **Give it wherever the page isn't in Australian English**, the same one
+		 * that goes in `<html lang>`: a server draws the page before there is an
+		 * `<html>` to read, so without it the first paint has English numbers.
+		 */
+		locale?: string;
+		/** How numbers, dates and lists are written, where the locale's own way isn't wanted. */
+		formats?: LocaleFormats;
+		/** What the type scale does for a script that isn't Latin. */
+		scriptTypography?: ScriptTypography;
 	}
 </script>
 
@@ -41,11 +58,29 @@
 	import './generated/tokens.css';
 	import { systemIcons } from '../icons/system-icons.ts';
 	import { enclosingFeedback, FeedbackContext, provideFeedback } from '../interaction/use-feedback.ts';
+	import { localeFormats } from '../locale/locale-formats.ts';
+	import { defaultLocale, directionOf, usableTag } from '../locale/locale-tag.ts';
+	import { fittedTypography, scriptFit } from '../locale/script-typography.ts';
+	import { styles } from './css.ts';
 	import { enclosingTheme, provideTheme, ThemeContext } from './context.svelte.ts';
 	import { englishStrings } from './generated/strings.ts';
 	import { mergeTokens, tokenVariables } from './variables.ts';
 
-	let { children, darkTheme, contrast, reduceMotion, strings, icons, hapticsLevel, feedback, haptics, ...tokens }: KontourThemeProps = $props();
+	let {
+		children,
+		darkTheme,
+		contrast,
+		reduceMotion,
+		strings,
+		icons,
+		hapticsLevel,
+		feedback,
+		haptics,
+		locale,
+		formats,
+		scriptTypography,
+		...tokens
+	}: KontourThemeProps = $props();
 
 	const outer = enclosingTheme();
 
@@ -53,6 +88,21 @@
 	const allIcons = $derived({ ...(outer?.icons ?? systemIcons), ...icons });
 
 	const allTokens = $derived(mergeTokens(outer?.choices.tokens ?? {}, tokens));
+
+	const ownLocale = $derived(usableTag(locale));
+	// Only the outermost theme reads the page's `lang`, and only once it is
+	// running. The browser's first drawing has to be the server's over again, and
+	// the server can't see `<html>`: it is in `app.html`, outside every component.
+	let pageLocale = $state<string>();
+	const language = $derived(ownLocale ?? (outer ? outer.choices.locale : (pageLocale ?? defaultLocale)));
+	const allFormats = $derived.by(() => {
+		if (formats) return formats;
+		// The enclosing theme's own, unless this one is for somewhere else: they
+		// may be an app's, or the English that a test has pinned.
+		if (outer && (ownLocale === undefined || ownLocale === outer.locale)) return outer.formats;
+		return localeFormats(language);
+	});
+	const scripts = $derived(scriptTypography ?? outer?.choices.scriptTypography);
 
 	const theme = new ThemeContext({
 		get darkTheme() {
@@ -69,6 +119,15 @@
 		},
 		get icons() {
 			return allIcons;
+		},
+		get locale() {
+			return language;
+		},
+		get formats() {
+			return allFormats;
+		},
+		get scriptTypography() {
+			return scripts;
 		},
 		get tokens() {
 			return allTokens;
@@ -103,6 +162,42 @@
 		'data-k-motion': chosen.reduceMotion === undefined ? undefined : chosen.reduceMotion ? 'reduced' : 'full',
 	});
 
+	// The type scale for the script the page is in. A theme that changes neither
+	// the script nor the type leaves it to the one round it.
+	const fit = $derived(scriptFit(language, scripts));
+	const outerFit = $derived(outer && scriptFit(outer.choices.locale, outer.choices.scriptTypography));
+	const retyped = $derived(!outer || fresh || ownLocale !== undefined || scriptTypography !== undefined || tokens.typography !== undefined);
+	const ownTokens = $derived.by(() => {
+		const own = fresh ? allTokens : tokens;
+		return retyped && (fit || outerFit) ? { ...own, typography: fittedTypography(allTokens.typography, fit) } : own;
+	});
+	// A line that is trimmed to its Latin letters has nowhere for a tall script's marks.
+	const scriptStyles = $derived(
+		retyped && (fit || outerFit)
+			? { '--k-text-box': fit?.tall ? 'normal' : 'trim-both text', 'font-synthesis-style': fit?.upright ? 'none' : 'auto' }
+			: {},
+	);
+
+	// Set only where it turns the page round, so that an app that has laid itself
+	// out the other way for a reason keeps it.
+	const direction = $derived.by(() => {
+		const own = directionOf(language);
+		return ownLocale === undefined || own === directionOf(outer?.choices.locale ?? defaultLocale) ? undefined : own;
+	});
+
+	if (!outer) {
+		$effect(() => {
+			if (ownLocale !== undefined) return;
+			const root = document.documentElement;
+			const read = () => (pageLocale = usableTag(root.lang));
+			read();
+			// An app that changes its language without loading a page changes this.
+			const observer = new MutationObserver(read);
+			observer.observe(root, { attributes: true, attributeFilter: ['lang'] });
+			return () => observer.disconnect();
+		});
+	}
+
 	// The page's own edges, which no element inside it can reach: the scrollbars,
 	// the colour behind the content, and the address bar on a phone. The outermost
 	// theme's business alone, since a screen that is dark in a light app has no
@@ -135,8 +230,21 @@ Installs the design system. Once, in the root `+layout.svelte`, round everything
 
 Another inside it changes only what it is given and keeps the rest, so a screen
 that is always dark is `<KontourTheme darkTheme>`.
+
+A page that isn't in Australian English says what it is in, on the server too:
+
+```svelte
+<KontourTheme locale={data.locale} strings={data.strings}>
+```
 -->
-<div class="k-theme k-type-body-medium" {...attributes} data-k-root={outer ? undefined : ''} style={tokenVariables(fresh ? allTokens : tokens, { highContrast: theme.contrast === 'high', reduceMotion: theme.reduceMotion })}>
+<div
+	class="k-theme k-type-body-medium"
+	{...attributes}
+	data-k-root={outer ? undefined : ''}
+	lang={ownLocale}
+	dir={direction}
+	style={styles(scriptStyles, tokenVariables(ownTokens, { highContrast: theme.contrast === 'high', reduceMotion: theme.reduceMotion }))}
+>
 	{@render children?.()}
 </div>
 

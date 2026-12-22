@@ -306,7 +306,7 @@ A row: what it is, and what comes before and after it.
 		-webkit-line-clamp: 2;
 		line-clamp: 2;
 		overflow-wrap: break-word;
-		text-box: trim-both text;
+		text-box: var(--k-text-box, trim-both text);
 	}
 
 	.overline {

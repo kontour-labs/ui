@@ -18,7 +18,7 @@
 	const reduceMotion = $derived(asked('motion') === null ? undefined : asked('motion') === 'reduced');
 </script>
 
-<KontourTheme darkTheme={dark} {contrast} {reduceMotion}>
+<KontourTheme darkTheme={dark} {contrast} {reduceMotion} locale={asked('locale') ?? undefined}>
 	{@render children()}
 </KontourTheme>
 

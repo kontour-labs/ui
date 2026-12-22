@@ -78,7 +78,7 @@ Words, in one of the theme's type styles.
 		 * taken off, as Compose's type scale does, so that text sits where its
 		 * box says. A browser without it (Firefox) keeps the space.
 		 */
-		text-box: trim-both text;
+		text-box: var(--k-text-box, trim-both text);
 	}
 
 	:where(.text[style*='--_min-lines']) {

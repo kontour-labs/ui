@@ -122,6 +122,8 @@ def native(declaration: Declaration, targets: list[str]) -> bool:
 
 
 def lower_first(name: str) -> str:
+    if name.isupper():  # `DayOfWeek.MONDAY`, as kotlinx.datetime writes its entries.
+        return name.lower()
     return name[:1].lower() + name[1:]
 
 
