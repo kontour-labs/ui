@@ -27,6 +27,11 @@
 		 */
 		animateThemeChanges?: boolean;
 		/**
+		 * Whether a modal softens the page behind it as well as dimming it. It does,
+		 * unless it is turned off, for a page that is slow to draw.
+		 */
+		backdropBlur?: boolean;
+		/**
 		 * The words the library says on its own, for an app in another language.
 		 * Any left out are the enclosing theme's, and English at the root.
 		 */
@@ -80,6 +85,7 @@
 		contrast,
 		reduceMotion,
 		animateThemeChanges = false,
+		backdropBlur,
 		strings,
 		icons,
 		hapticsLevel,
@@ -137,6 +143,9 @@
 		},
 		get scriptTypography() {
 			return scripts;
+		},
+		get backdropBlur() {
+			return backdropBlur ?? outer?.choices.backdropBlur;
 		},
 		get tokens() {
 			return allTokens;

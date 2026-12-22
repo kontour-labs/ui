@@ -3,7 +3,8 @@
 	import type { HTMLButtonAttributes } from 'svelte/elements';
 	import type { IconSource } from '../../icons/icon-data.ts';
 	import type { BorderStroke, Colour, Shape } from '../../theme/css.ts';
-	import type { FabMenuLayout, ScrimStyle } from './fab-menu.ts';
+	import type { ScrimStyle } from '../../overlay/overlay-entry.ts';
+	import type { FabMenuLayout } from './fab-menu.ts';
 	import type { FabSize } from './fab.ts';
 
 	export interface FabMenuProps extends Omit<HTMLButtonAttributes, 'children' | 'disabled'> {
