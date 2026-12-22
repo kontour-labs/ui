@@ -124,6 +124,45 @@
         "index: number"
       ] },
       "DetentTicker.reset": { "kind": "function", "in": "interaction", "params": [] },
+      "DropStatus": { "kind": "enum", "in": "dragdrop", "entries": ["idle", "available", "over", "refused"] },
+      "DropTargetState": { "kind": "class", "in": "dragdrop", "params": [
+        "label: string",
+        "external?: ExternalDrops | (() => ExternalDrops | undefined)"
+      ], "properties": [
+        "label: string",
+        "external: () => ExternalDrops | undefined",
+        "status: DropStatus",
+        "isOver: boolean"
+      ] },
+      "DropZone": { "kind": "component", "in": "components/display", "params": [
+        "state: DropTargetState",
+        "disabled?: boolean = false",
+        "title?: Slot",
+        "message?: Slot",
+        "leading?: IconSource",
+        "action?: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title'>"] },
+      "DroppedData": { "kind": "class", "in": "dragdrop", "params": [
+        "files: readonly PickedFile[]",
+        "text?: string"
+      ], "properties": [
+        "files: readonly PickedFile[]",
+        "hasText: boolean"
+      ] },
+      "DroppedData.readText": { "kind": "function", "in": "dragdrop", "params": [] },
+      "EmailField": { "kind": "component", "in": "components/text", "params": [
+        "value?: string = ''",
+        "onValueChange?: (value: string) => void",
+        "disabled?: boolean",
+        "label?: string",
+        "placeholder?: string",
+        "supporting?: string",
+        "errorMessage?: string",
+        "variant?: TextFieldVariant = 'outlined'",
+        "shape?: Shape = 'field'",
+        "colours?: Partial<TextFieldColours>",
+        "metrics?: Partial<TextFieldMetrics>"
+      ], "extends": ["Omit<HTMLInputAttributes, 'children' | 'value' | 'size' | 'disabled' | 'placeholder' | 'type'>"] },
       "ExtendedFloatingActionButton": { "kind": "component", "in": "components/action", "params": [
         "icon: IconSource",
         "children: Snippet",
@@ -139,6 +178,22 @@
         "contentColour?: Colour = 'onPrimary'",
         "border?: BorderStroke | null"
       ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "ExternalDragInfo": { "kind": "interface", "in": "dragdrop", "properties": [
+        "hasFiles: boolean",
+        "hasText: boolean",
+        "mimeTypes: readonly string[]"
+      ] },
+      "ExternalDrops": { "kind": "class", "in": "dragdrop", "params": [
+        "onDrop: (data: DroppedData, index: number | null) => void",
+        "accepts?: (info: ExternalDragInfo) => boolean"
+      ], "properties": [
+        "accepts: (info: ExternalDragInfo) => boolean",
+        "onDrop: (data: DroppedData, index: number | null) => void"
+      ] },
+      "ExternalDrops.files": { "kind": "function", "in": "dragdrop", "params": [
+        "onDrop: (files: PickedFile[], index: number | null) => void",
+        "types?: FileTypes"
+      ] },
       "FabMenu": { "kind": "component", "in": "components/action", "params": [
         "children: Snippet",
         "expanded?: boolean = false",
@@ -182,6 +237,47 @@
       ] },
       "FeedbackFeel": { "kind": "enum", "in": "interaction", "entries": ["light", "medium", "heavy", "success", "danger"] },
       "FeedbackIntent": { "kind": "enum", "in": "interaction", "entries": ["selection", "tap", "tick", "scrub", "snap", "toggleOn", "toggleOff", "confirm", "reject", "warn", "longPress", "dragThreshold", "dragThresholdBack", "limit", "bump", "hold", "gestureEnd", "keyPress"] },
+      "FileChooser": { "kind": "interface", "in": "files", "properties": [
+        "choose: () => …"
+      ] },
+      "FileField": { "kind": "component", "in": "components/text", "params": [
+        "files?: readonly PickedFile[] = []",
+        "onFilesChange?: (files: readonly PickedFile[]) => void",
+        "disabled?: boolean = false",
+        "label?: string",
+        "placeholder?: string",
+        "supporting?: string",
+        "errorMessage?: string",
+        "leadingIcon?: IconSource",
+        "attachIcon?: IconSource = theme.icons.attach",
+        "removeIcon?: IconSource = theme.icons.close",
+        "types?: FileTypes = FileTypes.any",
+        "multiple?: boolean = false",
+        "sizeLabel?: (bytes: number) => string = (bytes) => fileSizeLabel(bytes, theme.strings, theme.formats)",
+        "acceptsDrops?: boolean = true",
+        "colours?: Partial<TextFieldColours>",
+        "metrics?: Partial<TextFieldMetrics>"
+      ], "extends": ["Omit< HTMLInputAttributes, 'children' | 'value' | 'files' | 'type' | 'accept' | 'multiple' | 'size' | 'disabled' | 'readonly' | 'placeholder' >"] },
+      "FilePicker": { "kind": "class", "in": "files", "params": [
+        "onResult: (files: PickedFile[]) => void"
+      ] },
+      "FilePicker.launch": { "kind": "function", "in": "files", "params": [
+        "types?: FileTypes = FileTypes.any",
+        "multiple?: boolean = false"
+      ] },
+      "FileTypes": { "kind": "class", "in": "files", "params": [
+        "patterns: readonly string[]"
+      ], "properties": [
+        "any: unknown",
+        "patterns: readonly string[]"
+      ] },
+      "FileTypes.accepts": { "kind": "function", "in": "files", "params": [
+        "file: string | PickedFile",
+        "mimeType?: string | null"
+      ] },
+      "FileTypes.of": { "kind": "function", "in": "files", "params": [
+        "mimeOrExtension: string[]"
+      ] },
       "FillPattern": { "kind": "type", "in": "foundation", "properties": [
         "FillPattern: | 'solid' | 'diagonal' | 'reverseDiagonal' | 'horizontal' | 'vertical' | 'crossHatch' | 'grid' | 'dots' | { lines: readonly PatternDirection[]; spacing?: number; weight?: number } | { dots: number | 'auto'; spacing?: number; staggered?: boolean } | { tile: string; width: number; height: number }"
       ] },
@@ -266,9 +362,26 @@
         "shape?: Shape = 'pill'",
         "stateDescription?: string"
       ], "extends": ["Omit<HTMLInputAttributes, 'checked' | 'children' | 'disabled' | 'size' | 'type'>"] },
+      "ImeChain": { "kind": "class", "in": "components/text", "params": [
+        "ids: readonly string[]",
+        "onSubmit?: () => void"
+      ] },
+      "ImeChain.focusFirst": { "kind": "function", "in": "components/text", "params": [] },
+      "ImeChain.get": { "kind": "function", "in": "components/text", "params": [
+        "id: string"
+      ] },
+      "ImeChainStep": { "kind": "type", "in": "components/text", "properties": [
+        "ImeChainStep: Pick<HTMLInputAttributes, 'enterkeyhint'> & Record<symbol, Attachment<HTMLElement>>"
+      ] },
       "IndicatorEdge": { "kind": "enum", "in": "foundation", "entries": ["top", "bottom", "start", "end"] },
       "IndicatorSizing": { "kind": "type", "in": "foundation", "properties": [
         "IndicatorSizing: | 'fill' | { inset: number | { horizontal: number; vertical: number } } | { width: number; height: number; verticalBias?: number } | { edge: IndicatorEdge; thickness: number; inset?: number }"
+      ] },
+      "InputTransformation": { "kind": "object", "in": "components/text", "properties": [
+        "digitsOnly",
+        "decimal",
+        "integer",
+        "limit"
       ] },
       "KontourTheme": { "kind": "component", "in": "theme", "params": [
         "colours?: ThemeColours",
@@ -357,7 +470,28 @@
         "onLinkClick?: (url: string) => void"
       ] },
       "MarqueeTravel": { "kind": "enum", "in": "motion", "entries": ["loop", "backAndForth"] },
+      "MaskTransformation": { "kind": "class", "in": "components/text", "params": [
+        "groups: readonly number[]",
+        "separator?: string = ' '"
+      ] },
       "NameWidth": { "kind": "enum", "in": "locale", "entries": ["wide", "abbreviated", "narrow"] },
+      "NumberField": { "kind": "component", "in": "components/text", "params": [
+        "value?: string = ''",
+        "onValueChange?: (value: string) => void",
+        "disabled?: boolean",
+        "label?: string",
+        "placeholder?: string",
+        "supporting?: string",
+        "errorMessage?: string",
+        "leadingIcon?: IconSource",
+        "allowDecimal?: boolean = false",
+        "allowNegative?: boolean = false",
+        "maxlength?: number",
+        "variant?: TextFieldVariant = 'outlined'",
+        "shape?: Shape = 'field'",
+        "colours?: Partial<TextFieldColours>",
+        "metrics?: Partial<TextFieldMetrics>"
+      ], "extends": ["Omit<HTMLInputAttributes, 'children' | 'value' | 'size' | 'disabled' | 'placeholder' | 'type' | 'maxlength'>"] },
       "NumberSymbols": { "kind": "interface", "in": "locale", "properties": [
         "zeroDigit: string",
         "decimalSeparator: string",
@@ -367,6 +501,9 @@
         "groupingSize: number",
         "secondaryGroupingSize: number",
         "minimumGroupingDigits: number"
+      ] },
+      "OutputTransformation": { "kind": "interface", "in": "components/text", "properties": [
+        "separators: () => …"
       ] },
       "Palette": { "kind": "object", "in": "theme/generated", "properties": [
         "White = '#ffffff'",
@@ -482,7 +619,58 @@
         "RedHcOnLight = '#1f0409'",
         "RedHcPale = '#ffd9d9'"
       ] },
+      "PasswordField": { "kind": "component", "in": "components/text", "params": [
+        "value?: string = ''",
+        "onValueChange?: (value: string) => void",
+        "disabled?: boolean = false",
+        "label?: string",
+        "placeholder?: string",
+        "supporting?: string",
+        "errorMessage?: string",
+        "revealIcon?: IconSource | null = theme.icons.reveal",
+        "hideIcon?: IconSource | null = null",
+        "revealLabel?: string = theme.strings.showPassword",
+        "hideLabel?: string = theme.strings.hidePassword",
+        "newPassword?: boolean = false",
+        "variant?: TextFieldVariant = 'outlined'",
+        "shape?: Shape = 'field'",
+        "colours?: Partial<TextFieldColours>",
+        "metrics?: Partial<TextFieldMetrics>"
+      ], "extends": ["Omit<HTMLInputAttributes, 'children' | 'value' | 'size' | 'disabled' | 'placeholder' | 'type'>"] },
       "PatternDirection": { "kind": "enum", "in": "foundation", "entries": ["rising", "falling", "horizontal", "vertical"] },
+      "PhoneField": { "kind": "component", "in": "components/text", "params": [
+        "value?: string = ''",
+        "onValueChange?: (value: string) => void",
+        "disabled?: boolean",
+        "label?: string",
+        "placeholder?: string",
+        "supporting?: string",
+        "errorMessage?: string",
+        "format?: PhoneFormat = PhoneFormat.none",
+        "variant?: TextFieldVariant = 'outlined'",
+        "shape?: Shape = 'field'",
+        "colours?: Partial<TextFieldColours>",
+        "metrics?: Partial<TextFieldMetrics>"
+      ], "extends": ["Omit<HTMLInputAttributes, 'children' | 'value' | 'size' | 'disabled' | 'placeholder' | 'type'>"] },
+      "PhoneFormat": { "kind": "class", "in": "components/text", "params": [
+        "groups: readonly number[]",
+        "maxDigits?: number = groups.reduce((sum, it) => sum + it, 0)"
+      ], "properties": [
+        "none: unknown",
+        "australianMobile: unknown",
+        "groups: readonly number[]",
+        "maxDigits: number"
+      ] },
+      "PickedFile": { "kind": "class", "in": "files", "params": [
+        "source: File | PickedFileParts"
+      ], "properties": [
+        "name: string",
+        "size: number | null",
+        "mimeType: string | null",
+        "file: File | undefined"
+      ] },
+      "PickedFile.readBytes": { "kind": "function", "in": "files", "params": [] },
+      "PickedFile.readText": { "kind": "function", "in": "files", "params": [] },
       "PluralCategory": { "kind": "enum", "in": "theme", "entries": ["zero", "one", "two", "few", "many", "other"] },
       "ProvideConcentric": { "kind": "component", "in": "theme", "params": [
         "children?: Snippet",
@@ -530,6 +718,40 @@
         "monoFamilies?: Readonly<Record<string, string>>",
         "adjustMetrics?: boolean"
       ] },
+      "SearchField": { "kind": "component", "in": "components/text", "params": [
+        "value?: string = ''",
+        "onValueChange?: (value: string) => void",
+        "disabled?: boolean = false",
+        "placeholder?: string = theme.strings.search",
+        "searchIcon?: IconSource | null = theme.icons.search",
+        "clearIcon?: IconSource | null = theme.icons.close",
+        "clearLabel?: string = theme.strings.clearSearch",
+        "supporting?: string",
+        "debounce?: number = 250",
+        "onQuery?: (query: string) => void",
+        "onSearch?: (query: string) => void",
+        "variant?: TextFieldVariant = 'filled'",
+        "shape?: Shape = 'field'",
+        "colours?: Partial<TextFieldColours>",
+        "metrics?: Partial<TextFieldMetrics>"
+      ], "extends": ["Omit<HTMLInputAttributes, 'children' | 'value' | 'size' | 'disabled' | 'readonly' | 'placeholder' | 'type'>"] },
+      "SecretField": { "kind": "component", "in": "components/text", "params": [
+        "value?: string = ''",
+        "onValueChange?: (value: string) => void",
+        "disabled?: boolean = false",
+        "label?: string",
+        "placeholder?: string",
+        "supporting?: string",
+        "errorMessage?: string",
+        "revealIcon?: IconSource | null = theme.icons.reveal",
+        "hideIcon?: IconSource | null = null",
+        "revealLabel?: string = theme.strings.show",
+        "hideLabel?: string = theme.strings.hide",
+        "variant?: TextFieldVariant = 'outlined'",
+        "shape?: Shape = 'field'",
+        "colours?: Partial<TextFieldColours>",
+        "metrics?: Partial<TextFieldMetrics>"
+      ], "extends": ["Omit<HTMLInputAttributes, 'children' | 'value' | 'size' | 'disabled' | 'placeholder' | 'type'>"] },
       "SelectionIndicatorBox": { "kind": "component", "in": "foundation", "params": [
         "state?: SelectionIndicatorState",
         "sizing: IndicatorSizing",
@@ -784,6 +1006,24 @@
         "minLines?: number = 1",
         "autoSize?: { min?: number; max?: number; step?: number }"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "TextArea": { "kind": "component", "in": "components/text", "params": [
+        "value?: string = ''",
+        "onValueChange?: (value: string) => void",
+        "disabled?: boolean = false",
+        "readonly?: boolean = false",
+        "label?: string",
+        "placeholder?: string",
+        "supporting?: string",
+        "errorMessage?: string",
+        "minLines?: number = 3",
+        "maxLines?: number = 8",
+        "code?: boolean = false",
+        "variant?: TextFieldVariant = 'outlined'",
+        "shape?: Shape = 'field'",
+        "inputTransformation?: InputTransformation | readonly InputTransformation[]",
+        "colours?: Partial<TextFieldColours>",
+        "metrics?: Partial<TextFieldMetrics>"
+      ], "extends": ["Omit<HTMLTextareaAttributes, 'children' | 'value' | 'disabled' | 'readonly' | 'placeholder' | 'rows' | 'cols'>"] },
       "TextButton": { "kind": "component", "in": "components/action", "params": [
         "children: Snippet",
         "href?: string",
@@ -805,6 +1045,8 @@
         "trailingIcon?: IconSource",
         "trailing?: Snippet",
         "code?: boolean = false",
+        "inputTransformation?: InputTransformation | readonly InputTransformation[]",
+        "outputTransformation?: OutputTransformation",
         "variant?: TextFieldVariant = 'outlined'",
         "shape?: Shape = 'field'",
         "colours?: Partial<TextFieldColours>",
@@ -908,6 +1150,9 @@
       "brandIsSafeForText": { "kind": "function", "in": "a11y", "params": [
         "scheme: ColourScheme"
       ] },
+      "cardMask": { "kind": "function", "in": "components/text", "params": [
+        "groups?: readonly number[] = [4, 4, 4, 4]"
+      ] },
       "clearFocusOnTap": { "kind": "function", "in": "input", "params": [
         "enabled?: boolean = true"
       ] },
@@ -934,6 +1179,10 @@
       "darkColours": { "kind": "value", "in": "theme/generated" },
       "defaultEffects": { "kind": "value", "in": "interaction" },
       "differentiateWithoutColour": { "kind": "function", "in": "a11y", "params": [] },
+      "dropTarget": { "kind": "function", "in": "dragdrop", "params": [
+        "state: DropTargetState",
+        "disabled?: boolean"
+      ] },
       "englishFormats": { "kind": "function", "in": "locale", "params": [
         "conventions?: Conventions = {}"
       ] },
@@ -981,6 +1230,10 @@
         "onPress: () => void",
         "enabled?: boolean = true"
       ] },
+      "phoneMask": { "kind": "function", "in": "components/text", "params": [
+        "format: PhoneFormat"
+      ] },
+      "platformFileChooser": { "kind": "value", "in": "files" },
       "pressable": { "kind": "function", "in": "interaction", "params": [
         "onlongpress?: () => void",
         "longPressLabel?: string",
@@ -990,6 +1243,9 @@
       ] },
       "provideDifferentiateWithoutColour": { "kind": "function", "in": "a11y", "params": [
         "asked: () => boolean"
+      ] },
+      "provideFileChooser": { "kind": "function", "in": "files", "params": [
+        "chooser: () => FileChooser"
       ] },
       "pseudoLocalise": { "kind": "function", "in": "locale", "params": [
         "text: string",
@@ -1020,6 +1276,7 @@
         "roundPills?: boolean = false",
         "lineCap?: Shapes['lineCap'] = 'butt'"
       ] },
+      "timeMask": { "kind": "function", "in": "components/text", "params": [] },
       "toHex": { "kind": "function", "in": "foundation", "params": [
         "colour: string",
         "includeAlpha?: boolean = false"
