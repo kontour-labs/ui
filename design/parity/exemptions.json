@@ -4,26 +4,9 @@
     "2": {
       "what": "Everyday: actions, selection, plain fields, the simpler display components, haptics",
       "names": [
-        "Accordion",
-        "AnimatedBanner",
-        "AnimatedCounter",
-        "Avatar",
-        "AvatarCorner",
-        "AvatarDecorationScope",
-        "AvatarGroup",
-        "AvatarSize",
-        "Badge",
-        "BadgedBox",
-        "Banner",
-        "BannerScope",
-        "BubbleSide",
         "ButtonGroup",
         "ButtonGroupScope",
-        "Callout",
-        "Card",
         "cardMask",
-        "CardVariant",
-        "ChatBubble",
         "Checkbox",
         "Chip",
         "ChipGroup",
@@ -64,11 +47,6 @@
         "InputTransformation.Companion.digitsOnly",
         "InputTransformation.Companion.integer",
         "InputTransformation.Companion.limit",
-        "Kbd",
-        "KbdGlyphs",
-        "KbdIcons",
-        "KeyValueList",
-        "KeyValueScope",
         "Knob",
         "LinearProgress",
         "LoadingState",
@@ -115,11 +93,6 @@
         "Stepper",
         "StepProgress",
         "Switch",
-        "Tag",
-        "TagFlow",
-        "TagGroup",
-        "TagGroupScope",
-        "TagJoin",
         "TextArea",
         "TextButton",
         "TextField.imeChain",
@@ -478,10 +451,73 @@
       "side": "svelte",
       "name": [
         "Button.href",
-        "ListItem.href"
+        "Card.href",
+        "ListItem.href",
+        "Tag.href"
       ],
       "kind": "platform",
       "reason": "On the web what goes somewhere is a link, which opens in a new tab and works before the JavaScript has loaded. In Compose a press navigates in code."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "TagGroupItem.children",
+        "TagGroupItem.onclick",
+        "TagGroupItem.href",
+        "TagGroupItem.disabled",
+        "TagGroupItem.tone",
+        "TagGroupItem.containerColour",
+        "TagGroupItem.aria-label",
+        "KeyValueItem.label",
+        "KeyValueItem.value",
+        "KeyValueItem.children",
+        "KeyValueItem.announcement",
+        "AvatarStatus.colour",
+        "AvatarStatus.aria-label",
+        "AvatarStatus.at",
+        "AvatarCount.value",
+        "AvatarCount.aria-label",
+        "AvatarCount.at",
+        "AvatarCount.max",
+        "AvatarIcon.icon",
+        "AvatarIcon.aria-label",
+        "AvatarIcon.at",
+        "AvatarIcon.containerColour",
+        "AvatarDecoration.children",
+        "AvatarDecoration.aria-label",
+        "AvatarDecoration.at"
+      ],
+      "kind": "idiom",
+      "reason": "What the functions of Compose's builders take, where each is a child component here, and `href`, which every button has here."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "AnimatedBanner.title",
+        "AnimatedBanner.leading",
+        "AnimatedBanner.action"
+      ],
+      "kind": "idiom",
+      "reason": "What Compose's `BannerScope` builds, which AnimatedBanner takes as Banner does. mapping.json puts the functions beside Banner's."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "AvatarSize.xSmall",
+        "AvatarSize.small",
+        "AvatarSize.medium",
+        "AvatarSize.large",
+        "AvatarSize.xLarge"
+      ],
+      "kind": "idiom",
+      "reason": "Compose's `AvatarSize` is a class around a diameter, with these five in its companion. A union can have the names, and `size` takes any other as a number."
+    },
+    {
+      "side": "compose",
+      "name": "AnimatedCounter.warnBefore",
+      "of": "default",
+      "kind": "idiom",
+      "reason": "The same nothing. Compose has a `Duration` and Svelte a number of milliseconds."
     },
     {
       "side": "svelte",

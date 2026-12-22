@@ -71,6 +71,14 @@
     { "compose": "*Scope.*.unaryPlus", "svelte": null, "why": "`+\"words\"` in a slot is only the words in a snippet." },
     { "compose": "ContentScope.icon", "svelte": "Icon", "why": "In a snippet an icon is an `<Icon>`." },
     { "compose": "ListItemScope.*", "svelte": "ListItem.*", "why": "Each part of a row is a prop that takes a string or a snippet." },
+    { "compose": "BannerScope.message", "svelte": "Banner.children", "why": "The words go between the tags." },
+    { "compose": "BannerScope.*", "svelte": "Banner.*", "why": "Each part of a banner is a prop that takes a string or a snippet." },
+    { "compose": "TagGroupScope.item", "svelte": "TagGroupItem", "why": "A child component, which can be in an `{#if}` or an `{#each}`." },
+    { "compose": "KeyValueScope.item", "svelte": "KeyValueItem", "why": "The same." },
+    { "compose": "AvatarDecorationScope.status", "svelte": "AvatarStatus", "why": "The same, in the avatar's `decorations` snippet." },
+    { "compose": "AvatarDecorationScope.count", "svelte": "AvatarCount", "why": "The same." },
+    { "compose": "AvatarDecorationScope.icon", "svelte": "AvatarIcon", "why": "The same." },
+    { "compose": "AvatarDecorationScope.custom", "svelte": "AvatarDecoration", "why": "The same." },
     { "compose": "*Scope", "svelte": null, "members": true, "why": "A builder's functions become props or child components, and each says which." },
     { "compose": "remember*", "svelte": "*", "why": "A state holder is a class with runes, made with `new`." },
     { "compose": "Modifier.*", "svelte": "*", "why": "A modifier with behaviour is an attachment of the same name, or attributes to spread where the server has to write them." }
@@ -160,6 +168,13 @@
     ],
     "HapticsTrace": [
       { "compose": "LogLength", "svelte": "logLength", "why": "A constant in JavaScript's spelling." }
+    ],
+    "Accordion": [
+      { "compose": "header", "svelte": ["label", "supporting", "leading"], "why": "The header's own builder. Each part of it is a prop that takes a string or a snippet." },
+      { "compose": ["expandedLabel", "collapsedLabel"], "svelte": null, "why": "The browser says whether a `<details>` is open, in the reader's own language." }
+    ],
+    "AnimatedCounter": [
+      { "compose": "horizontalArrangement", "svelte": "style", "native": true, "why": "`justify-content`, which means the same." }
     ],
     "ListItem": [
       { "compose": "content", "svelte": null, "why": "The builder itself. What it builds is the row's props, `label` and the rest." }

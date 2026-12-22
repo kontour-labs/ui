@@ -2,10 +2,101 @@
   "generated": "node svelte/scripts/api-manifest.mjs --write",
   "modules": {
     "ui": {
+      "Accordion": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "expanded?: boolean = false",
+        "onExpandedChange?: (expanded: boolean) => void",
+        "label: Slot",
+        "supporting?: Slot",
+        "leading?: Slot",
+        "disabled?: boolean = false",
+        "chevron?: IconSource | null = theme.icons.chevronDown"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "AnimatedBanner": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "title?: Slot",
+        "leading?: Slot",
+        "action?: Slot",
+        "tone?: Tone = 'info'",
+        "onDismissRequest?: () => void",
+        "dismissIcon?: IconSource | null",
+        "dismissLabel?: string",
+        "visible: boolean"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title'>"] },
+      "AnimatedCounter": { "kind": "component", "in": "components/display", "params": [
+        "value: number",
+        "format?: (value: number) => string = (number) => theme.formats.integer(number)",
+        "colour?: Colour",
+        "textStyle?: TypeStyleName",
+        "warnBefore?: number = 0",
+        "hapticWarning?: boolean = true",
+        "'aria-label'?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
+      "Avatar": { "kind": "component", "in": "components/display", "params": [
+        "name?: string",
+        "image?: string | Snippet",
+        "fallbackIcon?: IconSource",
+        "size?: AvatarSize | Length = 'medium'",
+        "'aria-label'?: string",
+        "border?: BorderStroke",
+        "decorations?: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
+      "AvatarCorner": { "kind": "enum", "in": "components/display", "entries": ["topStart", "topEnd", "bottomStart", "bottomEnd"] },
+      "AvatarCount": { "kind": "component", "in": "components/display", "params": [
+        "value: number",
+        "'aria-label'?: string",
+        "at?: AvatarCorner = 'topEnd'",
+        "max?: number = 99"
+      ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
+      "AvatarDecoration": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "at: AvatarCorner",
+        "'aria-label'?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
+      "AvatarGroup": { "kind": "component", "in": "components/display", "params": [
+        "names: readonly string[]",
+        "size?: AvatarSize | Length = 'small'",
+        "max?: number = 4",
+        "'aria-label'?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
+      "AvatarIcon": { "kind": "component", "in": "components/display", "params": [
+        "icon: IconSource",
+        "'aria-label'?: string",
+        "at?: AvatarCorner = 'bottomEnd'",
+        "containerColour?: Colour = 'accent.solid'"
+      ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
+      "AvatarSize": { "kind": "enum", "in": "components/display", "entries": ["xSmall", "small", "medium", "large", "xLarge"] },
+      "AvatarStatus": { "kind": "component", "in": "components/display", "params": [
+        "colour: Colour",
+        "'aria-label'?: string",
+        "at?: AvatarCorner = 'bottomEnd'"
+      ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
+      "Badge": { "kind": "component", "in": "components/display", "params": [
+        "count?: number",
+        "max?: number = 9",
+        "containerColour?: Colour",
+        "contentColour?: Colour",
+        "'aria-label'?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
+      "BadgedBox": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "badge: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
+      "Banner": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "title?: Slot",
+        "leading?: Slot",
+        "action?: Slot",
+        "tone?: Tone = 'info'",
+        "onDismissRequest?: () => void",
+        "dismissIcon?: IconSource | null = theme.icons.close",
+        "dismissLabel?: string = theme.strings.dismiss"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title'>"] },
       "BorderStroke": { "kind": "interface", "in": "theme", "properties": [
         "width?: Length",
         "colour: Colour"
       ] },
+      "BubbleSide": { "kind": "enum", "in": "components/display", "entries": ["incoming", "outgoing"] },
       "Button": { "kind": "component", "in": "components/action", "params": [
         "children: Snippet",
         "href?: string",
@@ -35,6 +126,36 @@
       ] },
       "ButtonSize": { "kind": "enum", "in": "components/action", "entries": ["xSmall", "small", "medium", "large", "xLarge"] },
       "ButtonVariant": { "kind": "enum", "in": "components/action", "entries": ["primary", "secondary", "tertiary", "accent", "ghost", "destructive", "destructiveGhost"] },
+      "Callout": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "tone?: Tone = 'accent'",
+        "icon?: IconSource | null = toneIcon(theme.icons, tone)"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "Card": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "onclick?: MouseEventHandler<HTMLElement>",
+        "href?: string",
+        "disabled?: boolean = false",
+        "variant?: CardVariant = 'elevated'",
+        "shape?: Shape = 'container'",
+        "containerColour?: Colour",
+        "border?: BorderStroke | null",
+        "shadow?: Shadow",
+        "contentPadding?: Length = 'var(--k-spacing-md)'"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'onclick' | 'type' | 'value' | 'name'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "CardVariant": { "kind": "enum", "in": "components/display", "entries": ["elevated", "outlined", "filled"] },
+      "ChatBubble": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "side: BubbleSide",
+        "position?: GroupPosition = 'only'",
+        "showTail?: boolean = true",
+        "containerColour?: Colour = side === 'outgoing' ? 'primary' : 'surfaceSunken'",
+        "contentColour?: Colour = side === 'outgoing' ? 'onPrimary' : 'content'",
+        "shape?: Shape = 'capsule'",
+        "joinedCorner?: Length = 4",
+        "maxWidthFraction?: number = 0.8",
+        "meta?: Slot"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
       "Colour": { "kind": "type", "in": "theme", "properties": [
         "Colour: ColourName | (string & {})"
       ] },
@@ -172,6 +293,52 @@
       "IndicatorSizing": { "kind": "type", "in": "foundation", "properties": [
         "IndicatorSizing: | 'fill' | { inset: number | { horizontal: number; vertical: number } } | { width: number; height: number; verticalBias?: number } | { edge: IndicatorEdge; thickness: number; inset?: number }"
       ] },
+      "Kbd": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "colour?: Colour = 'contentMuted'"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "KbdGlyphs": { "kind": "object", "in": "components/display", "properties": [
+        "Command = '\\u2318'",
+        "Option = '\\u2325'",
+        "Shift = '\\u21E7'",
+        "Control = '\\u2303'",
+        "Return = '\\u23CE'",
+        "Backspace = '\\u232B'",
+        "Delete = '\\u2326'",
+        "Escape = '\\u238B'",
+        "Tab = '\\u21E5'",
+        "CapsLock = '\\u21EA'",
+        "ArrowUp = '\\u2191'",
+        "ArrowDown = '\\u2193'",
+        "ArrowLeft = '\\u2190'",
+        "ArrowRight = '\\u2192'",
+        "PageUp = '\\u21DE'",
+        "PageDown = '\\u21DF'",
+        "Space = '\\u2423'"
+      ] },
+      "KbdIcons": { "kind": "object", "in": "components/display", "properties": [
+        "Command",
+        "Shift",
+        "Return",
+        "Backspace",
+        "Tab",
+        "CapsLock",
+        "PageUp",
+        "PageDown",
+        "Space"
+      ] },
+      "KeyValueItem": { "kind": "component", "in": "components/display", "params": [
+        "label: Slot",
+        "value?: string",
+        "children?: Snippet",
+        "announcement?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "KeyValueList": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "labelWidth?: Length",
+        "showDividers?: boolean = false",
+        "compact?: boolean = false"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDListElement>, 'children'>"] },
       "KontourTheme": { "kind": "component", "in": "theme", "params": [
         "colours?: ThemeColours",
         "typography?: Partial<Record<TypeStyleName, Partial<TypeStyle>>>",
@@ -662,6 +829,35 @@
       "SystemIcons": { "kind": "type", "in": "icons", "properties": [
         "SystemIcons: { [Name in keyof typeof glyphs]: IconSource }"
       ] },
+      "Tag": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "onclick?: MouseEventHandler<HTMLElement>",
+        "href?: string",
+        "disabled?: boolean",
+        "tone?: Tone = 'neutral'",
+        "containerColour?: Colour",
+        "shape?: Shape",
+        "'aria-label'?: string"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'onclick' | 'type' | 'value' | 'name'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "TagFlow": { "kind": "enum", "in": "components/display", "entries": ["forward", "backward"] },
+      "TagGroup": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "disabled?: boolean = false",
+        "join?: TagJoin = 'straight'",
+        "spacing?: Length = 0",
+        "shape?: Shape = 'control'",
+        "flow?: TagFlow = 'forward'"
+      ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
+      "TagGroupItem": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "onclick?: MouseEventHandler<HTMLElement>",
+        "href?: string",
+        "disabled?: boolean = false",
+        "tone?: Tone = 'neutral'",
+        "containerColour?: Colour",
+        "'aria-label'?: string"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'onclick' | 'type' | 'value' | 'name'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "TagJoin": { "kind": "enum", "in": "components/display", "entries": ["straight", "diagonal", "flow"] },
       "Text": { "kind": "component", "in": "foundation", "params": [
         "children?: Snippet",
         "as?: keyof SvelteHTMLElements & string = 'span'",
