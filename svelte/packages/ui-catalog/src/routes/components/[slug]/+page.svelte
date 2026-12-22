@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Text } from '@kontour-labs/ui';
+	import { Switch, Text } from '@kontour-labs/ui';
 	import { initialValues } from '#lib/knobs.ts';
 
 	let { data } = $props();
@@ -18,13 +18,13 @@
 	<section class="stage" aria-label="Demo">
 		<demo.component {values} />
 	</section>
-	<!-- The browser's own controls, until the library's are ported in phase 2. -->
+	<!-- A choice is the browser's own until `Select` is ported in phase 3. -->
 	<form aria-label="Knobs">
 		{#each demo.knobs as knob (knob.label)}
 			<label>
 				{knob.label}
 				{#if knob.kind === 'flag'}
-					<input type="checkbox" checked={values[knob.label] === true} onchange={(e) => (values[knob.label] = e.currentTarget.checked)} />
+					<Switch bind:checked={() => values[knob.label] === true, (on) => (values[knob.label] = on)} />
 				{:else}
 					<select value={values[knob.label]} onchange={(e) => (values[knob.label] = e.currentTarget.value)}>
 						{#each knob.options as option (option)}<option>{option}</option>{/each}
