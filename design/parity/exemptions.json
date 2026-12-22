@@ -12,7 +12,6 @@
     "4": {
       "what": "Navigation",
       "names": [
-        "AspectRatioBox",
         "BackStyle",
         "Breadcrumbs",
         "collapseProgress",
@@ -49,19 +48,16 @@
         "NavigationSuiteState",
         "NavigationSuiteType",
         "navigationSuiteTypeFor",
-        "NavMarkerDrag",
         "NavRail",
         "NavScope",
         "NavSearch",
         "NavSearchState",
-        "pageBack",
         "PageMotion",
         "PageTransition",
         "Pagination",
         "PaginationSlot",
         "paginationSlots",
         "PaneFocus",
-        "rememberPageBack",
         "RevealVariant",
         "Scaffold",
         "ScrollFeel",
@@ -71,14 +67,7 @@
         "TopBar",
         "TopBarCollapseState",
         "TopBarStyle",
-        "Transitions",
-        "WindowAdaptiveInfo",
-        "windowAdaptiveInfo",
-        "WindowHeightClass",
-        "WindowSizeClass",
-        "windowSizeClass",
-        "WindowSizeClassProvider",
-        "WindowWidthClass"
+        "Transitions"
       ]
     },
     "6": {
@@ -731,6 +720,64 @@
       "name": "Rect",
       "kind": "idiom",
       "reason": "Compose UI has a type of the same name. A `DOMRect` is one."
+    },
+    {
+      "side": "compose",
+      "name": [
+        "rememberPageBack.enabled",
+        "rememberPageBack.fallback"
+      ],
+      "kind": "idiom",
+      "reason": "One function that gives a way back, or `undefined`, says both."
+    },
+    {
+      "side": "compose",
+      "name": [
+        "WindowSizeClass.widthDp",
+        "WindowSizeClass.heightDp"
+      ],
+      "kind": "idiom",
+      "reason": "`widthPx` and `heightPx`: the web has no other unit."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "WindowSizeClass.widthPx",
+        "WindowSizeClass.heightPx"
+      ],
+      "kind": "idiom",
+      "reason": "Compose's `widthDp` and `heightDp`."
+    },
+    {
+      "side": "compose",
+      "name": "WindowAdaptiveInfo.modality",
+      "kind": "idiom",
+      "reason": "`isPrecise` asks the browser whether what points can hover. Whether a key or a pointer was last is `:focus-visible`'s to know."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "isCurrentPage",
+        "provideCurrentPage",
+        "CurrentMatch"
+      ],
+      "kind": "idiom",
+      "reason": "Links are how a web app navigates, so a destination with an `href` can tell for itself whether it is the page. In Compose an app says `selected`."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "hasRoomBeside",
+        "hasRoomForTwoPanes"
+      ],
+      "kind": "idiom",
+      "reason": "Compose's `WindowWidthClass.hasRoomBeside` and `.hasRoomForTwoPanes`: a string has no properties, so each is a function of it."
+    },
+    {
+      "side": "svelte",
+      "name": "providePageBack.back",
+      "kind": "idiom",
+      "reason": "Compose's `enabled` and `fallback` in one function."
     }
   ]
 }

@@ -56,6 +56,12 @@
         "hapticWarning?: boolean = true",
         "'aria-label'?: string"
       ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
+      "AspectRatioBox": { "kind": "component", "in": "adaptive", "params": [
+        "ratio: number",
+        "contentAlignment?: string = 'center'",
+        "matchHeightConstraintsFirst?: boolean = false",
+        "children?: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
       "Avatar": { "kind": "component", "in": "components/display", "params": [
         "name?: string",
         "image?: string | Snippet",
@@ -387,6 +393,7 @@
       "ControlGroup": { "kind": "component", "in": "sheet", "params": [
         "children: Snippet"
       ], "extends": ["HTMLAttributes<HTMLDivElement>"] },
+      "CurrentMatch": { "kind": "enum", "in": "nav", "entries": ["page", "section"] },
       "DateOrder": { "kind": "enum", "in": "locale", "entries": ["dayMonthYear", "monthDayYear", "yearMonthDay"] },
       "DateStyle": { "kind": "enum", "in": "locale", "entries": ["short", "medium", "long", "full"] },
       "DateTimeConventions": { "kind": "class", "in": "locale", "params": [
@@ -1081,6 +1088,7 @@
         "valueContent?: Snippet<[ReadonlySet<T>]>"
       ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'value' | 'type' | 'disabled' | 'name'>"] },
       "NameWidth": { "kind": "enum", "in": "locale", "entries": ["wide", "abbreviated", "narrow"] },
+      "NavMarkerDrag": { "kind": "enum", "in": "nav", "entries": ["off", "selectOnRelease", "selectWhileDragging"] },
       "NumberField": { "kind": "component", "in": "components/text", "params": [
         "value?: string = ''",
         "onValueChange?: (value: string) => void",
@@ -1180,6 +1188,9 @@
         "repeatable?: boolean"
       ] },
       "OverlaySide": { "kind": "enum", "in": "overlay", "entries": ["top", "bottom", "start", "end"] },
+      "PageBack": { "kind": "interface", "in": "motion", "properties": [
+        "current: (() => void) | undefined"
+      ] },
       "PageIndicator": { "kind": "component", "in": "components/display", "params": [
         "state: PageIndicatorState",
         "disabled?: boolean = false",
@@ -2304,6 +2315,38 @@
         "shadow?: Shadow = 'medium'",
         "contentPadding?: Length = 'var(--k-toolbar-padding)'"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "WindowAdaptiveInfo": { "kind": "interface", "in": "adaptive", "properties": [
+        "size: WindowSizeClass",
+        "hasRoomBeside: boolean",
+        "hasRoomForTwoPanes: boolean",
+        "isPrecise: boolean"
+      ] },
+      "WindowHeightClass": { "kind": "enum", "in": "adaptive", "entries": ["compact", "medium", "expanded"] },
+      "WindowSize": { "kind": "interface", "in": "adaptive", "properties": [
+        "current: WindowSizeClass",
+        "known: boolean",
+        "isRegion: boolean"
+      ] },
+      "WindowSizeClass": { "kind": "class", "in": "adaptive", "params": [
+        "width: WindowWidthClass",
+        "height: WindowHeightClass",
+        "widthPx: number",
+        "heightPx: number"
+      ], "properties": [
+        "width: WindowWidthClass",
+        "height: WindowHeightClass",
+        "widthPx: number",
+        "heightPx: number",
+        "isLandscape: boolean"
+      ] },
+      "WindowSizeClass.of": { "kind": "function", "in": "adaptive", "params": [
+        "width: number",
+        "height: number"
+      ] },
+      "WindowSizeClassProvider": { "kind": "component", "in": "adaptive", "params": [
+        "children: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "WindowWidthClass": { "kind": "enum", "in": "adaptive", "entries": ["compact", "medium", "expanded", "large"] },
       "anchorBounds": { "kind": "function", "in": "overlay", "params": [
         "onBounds: (bounds: Rect | undefined) => void"
       ] },
@@ -2367,6 +2410,12 @@
         "items: readonly T[]",
         "runOf: (item: T) => unknown"
       ] },
+      "hasRoomBeside": { "kind": "function", "in": "adaptive", "params": [
+        "width: WindowWidthClass"
+      ] },
+      "hasRoomForTwoPanes": { "kind": "function", "in": "adaptive", "params": [
+        "width: WindowWidthClass"
+      ] },
       "highContrastDarkColours": { "kind": "value", "in": "theme/generated" },
       "highContrastLightColours": { "kind": "value", "in": "theme/generated" },
       "hslToColour": { "kind": "function", "in": "foundation", "params": [
@@ -2376,6 +2425,11 @@
       "hsvToColour": { "kind": "function", "in": "foundation", "params": [
         "hsv: Hsv",
         "alpha?: number = 1"
+      ] },
+      "isCurrentPage": { "kind": "function", "in": "nav", "params": [
+        "href: string",
+        "current: URL",
+        "match?: CurrentMatch = 'section'"
       ] },
       "lightColours": { "kind": "value", "in": "theme/generated" },
       "localeFormats": { "kind": "function", "in": "locale", "params": [
@@ -2409,11 +2463,18 @@
         "showsPress?: boolean = true",
         "minimumTouchTarget?: boolean = true"
       ] },
+      "provideCurrentPage": { "kind": "function", "in": "nav", "params": [
+        "url: () => URL",
+        "pending?: () => URL | undefined = () => undefined"
+      ] },
       "provideDifferentiateWithoutColour": { "kind": "function", "in": "a11y", "params": [
         "asked: () => boolean"
       ] },
       "provideFileChooser": { "kind": "function", "in": "files", "params": [
         "chooser: () => FileChooser"
+      ] },
+      "providePageBack": { "kind": "function", "in": "motion", "params": [
+        "back: () => (() => void) | undefined"
       ] },
       "pseudoLocalise": { "kind": "function", "in": "locale", "params": [
         "text: string",
@@ -2474,7 +2535,16 @@
       "useOverlayQueue": { "kind": "function", "in": "overlay", "params": [
         "sessionCount?: number = 0"
       ] },
-      "useTheme": { "kind": "function", "in": "theme", "params": [] }
+      "usePageBack": { "kind": "function", "in": "motion", "params": [] },
+      "useTheme": { "kind": "function", "in": "theme", "params": [] },
+      "useWindowAdaptiveInfo": { "kind": "function", "in": "adaptive", "params": [] },
+      "useWindowSizeClass": { "kind": "function", "in": "adaptive", "params": [] },
+      "windowHeightClassFor": { "kind": "function", "in": "adaptive", "params": [
+        "height: number"
+      ] },
+      "windowWidthClassFor": { "kind": "function", "in": "adaptive", "params": [
+        "width: number"
+      ] }
     },
     "haptics": {
       "HapticCapability": { "kind": "interface", "in": "", "properties": [
@@ -2555,6 +2625,9 @@
         "effect: Effect",
         "factor: number"
       ] }
+    },
+    "ui-kit": {
+
     }
   }
 }

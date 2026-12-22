@@ -3,12 +3,16 @@ export const dragSlop = 4;
 
 /** Takes the click the browser makes of a drag's end, which belongs to nothing. Call it as the pointer is let go. */
 export function swallowClick(): void {
+	const stop = () => window.removeEventListener('click', swallow, { capture: true });
 	const swallow = (click: Event) => {
+		// A script's own is meant: a marker let go over a link clicks it.
+		if (!click.isTrusted) return;
 		click.preventDefault();
 		click.stopImmediatePropagation();
+		stop();
 	};
-	window.addEventListener('click', swallow, { capture: true, once: true });
-	setTimeout(() => window.removeEventListener('click', swallow, { capture: true }));
+	window.addEventListener('click', swallow, { capture: true });
+	setTimeout(stop);
 }
 
 export interface DragHandlers {
@@ -20,8 +24,8 @@ export interface DragHandlers {
 	start: (event: PointerEvent) => void;
 	/** How far it moved since the last. */
 	move: (dx: number, dy: number, event: PointerEvent) => void;
-	/** Let go, or taken away by the browser. */
-	end: () => void;
+	/** Let go, or, where it wasn't `lifted`, taken away by the browser. */
+	end: (lifted: boolean) => void;
 }
 
 /**
@@ -68,7 +72,7 @@ export function drags(element: HTMLElement, { accepts, claims, start, move, end 
 		finish();
 		if (!dragged) return;
 		swallowClick();
-		end();
+		end(event.type === 'pointerup');
 	};
 	const finish = () => {
 		element.removeAttribute('data-k-dragging');

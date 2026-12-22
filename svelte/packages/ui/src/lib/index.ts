@@ -11,6 +11,8 @@ export * from './input/index.ts';
 export * from './motion/index.ts';
 export * from './overlay/index.ts';
 export * from './sheet/index.ts';
+export * from './adaptive/index.ts';
+export * from './nav/index.ts';
 export * from './files/index.ts';
 export * from './dragdrop/index.ts';
 export * from './components/action/index.ts';
