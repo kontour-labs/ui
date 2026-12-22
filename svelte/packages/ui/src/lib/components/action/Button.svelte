@@ -29,9 +29,8 @@
 	import { press } from '../../interaction/press.ts';
 	import { colourValue, cornerValue, lengthValue, radiusValue, styles, typeClass } from '../../theme/css.ts';
 	import { useTheme } from '../../theme/context.svelte.ts';
-	import Words from '../../foundation/Words.svelte';
-	import Spinner from '../display/Spinner.svelte';
 	import { buttonTextStyles } from './button.ts';
+	import LoadingSwap from './LoadingSwap.svelte';
 
 	const theme = useTheme();
 
@@ -81,14 +80,15 @@
 				'--_padding': lengthValue(metrics?.horizontalPadding),
 				'--_icon': lengthValue(metrics?.iconSize),
 				'--_gap': lengthValue(metrics?.gap),
-				'border-radius': radiusValue(shape),
-				'corner-shape': cornerValue(shape),
+				// With its unit, for a group to take the smaller of it and its own.
+				'--_radius': shape === 0 ? '0px' : radiusValue(shape),
+				'--_corner': cornerValue(shape),
 			},
 			style,
 		),
 		'data-variant': variant,
 		'data-size': size,
-		'data-loading': loading ? '' : undefined,
+		'data-disabled': disabled ? '' : undefined,
 		'aria-label': label && loading ? `${label}, ${loadingLabel}` : label,
 		'aria-busy': loading || undefined,
 		'aria-disabled': inert || undefined,
@@ -111,11 +111,7 @@ A button.
 ```
 -->
 {#snippet content()}
-	<span class="content"><Words>{@render children()}</Words></span>
-	{#if loading}
-		<span class="spinner"><Spinner /></span>
-		{#if !label}<span class="said">{loadingLabel}</span>{/if}
-	{/if}
+	<LoadingSwap {loading} said={label ? undefined : loadingLabel}>{@render children()}</LoadingSwap>
 {/snippet}
 
 {#if href !== undefined}
@@ -180,50 +176,27 @@ A button.
 			scale var(--k-motion-spring-snappy);
 	}
 
-	.button[aria-disabled='true'] {
+	/* Not while it is only loading: a button at work is still that button. */
+	.button[data-disabled] {
 		border-color: var(--_border-disabled);
 		background-color: var(--_container-disabled);
 		color: var(--_content-disabled);
 	}
 
-	.content {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: var(--_gap);
-		grid-area: 1 / 1;
-		transition:
-			opacity var(--k-motion-tween-fast),
-			scale var(--k-motion-tween-fast);
+	/* Its corners weigh nothing, so that a group can square the ones that meet. */
+	:where(.button) {
+		border-radius: var(--_radius);
+		corner-shape: var(--_corner);
 	}
 
-	/* Still there underneath, and still measured, so that the button keeps its width. */
-	[data-loading] > .content {
-		opacity: 0;
-		scale: 0.6;
+	/* A glyph and nothing else: as wide as it is tall, with a finger's room at its sides as well. */
+	.button[data-icon-only] {
+		padding-inline: 0;
+		min-width: var(--_height);
+		margin-inline: calc(var(--_spare) * var(--k-target-room, 1));
 	}
-
-	.spinner {
-		grid-area: 1 / 1;
-		transition:
-			opacity var(--k-motion-tween-fast),
-			scale var(--k-motion-tween-fast);
-	}
-
-	@starting-style {
-		.spinner {
-			opacity: 0;
-			scale: 0.6;
-		}
-	}
-
-	.said {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
+	.button[data-icon-only]::before {
+		inset-inline: calc((var(--_spare) * var(--k-target-room, 1) + var(--_border-width)) * -1);
 	}
 
 	/* Sizes. */
@@ -290,7 +263,8 @@ A button.
 	}
 	/*
 	 * The two ghosts have no ground, so their words don't shrink when they are
-	 * pressed: with nothing round it, a shrinking label reads as text jumping.
+	 * pressed: with nothing round it, a shrinking label reads as text jumping. A
+	 * glyph is a shape, and does.
 	 */
 	.button[data-variant='ghost'] {
 		--_container: transparent;
@@ -298,13 +272,14 @@ A button.
 		--_border: color-mix(in srgb, currentColor var(--_edge), transparent);
 		--_container-disabled: transparent;
 		--_content-disabled: var(--k-disabled-ink);
-		--_press-scale: 1;
 	}
 	.button[data-variant='destructiveGhost'] {
 		--_container: transparent;
 		--_content: var(--k-colour-danger-on-container);
 		--_border: color-mix(in srgb, var(--k-colour-danger-border) var(--_edge), transparent);
 		--_container-disabled: transparent;
+	}
+	.button:is([data-variant='ghost'], [data-variant='destructiveGhost']):not([data-icon-only]) {
 		--_press-scale: 1;
 	}
 </style>

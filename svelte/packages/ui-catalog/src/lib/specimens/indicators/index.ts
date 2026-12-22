@@ -21,4 +21,13 @@ export const indicators: Specimen[] = [
 	{ name: 'ErrorState', slug: 'errorstate', draw: 'ErrorState', role: 'button', accessibleName: 'Try again' },
 	{ name: 'LoadingState', slug: 'loadingstate', draw: 'LoadingState', role: 'status' },
 	{ name: 'Stat', slug: 'stat', draw: 'Stat', role: null },
+	{
+		name: 'PageIndicator',
+		slug: 'pageindicator',
+		draw: 'PageIndicator',
+		role: 'radio',
+		accessibleName: 'Page 1 of 5',
+		reportsDisabled: true,
+		minimumTarget: true,
+	},
 ];

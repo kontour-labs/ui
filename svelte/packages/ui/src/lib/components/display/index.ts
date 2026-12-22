@@ -4,6 +4,7 @@ export { default as EmptyState, type EmptyStateProps } from './EmptyState.svelte
 export { default as ErrorState, type ErrorStateProps } from './ErrorState.svelte';
 export { default as LinearProgress, type LinearProgressProps } from './LinearProgress.svelte';
 export { default as LoadingState, type LoadingStateProps } from './LoadingState.svelte';
+export { default as PageIndicator, type PageIndicatorProps, type PageIndicatorState, type PageIndicatorStyle } from './PageIndicator.svelte';
 export { default as Skeleton, type SkeletonProps } from './Skeleton.svelte';
 export { default as SkeletonListItem, type SkeletonListItemProps } from './SkeletonListItem.svelte';
 export { default as SkeletonText, type SkeletonTextProps } from './SkeletonText.svelte';
