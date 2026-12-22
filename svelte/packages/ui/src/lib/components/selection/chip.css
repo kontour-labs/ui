@@ -1,0 +1,47 @@
+/*
+ * What every chip is, whatever its element: `Chip`, `FilterChip` and
+ * `InputChip` each say only how they differ.
+ */
+:where(.k-chip) {
+	--k-icon-size: var(--k-sizing-icon-small);
+	--k-chip-tag: var(--k-colour-surface);
+	--_height: 34px;
+	--_edge: calc(var(--k-high-contrast) * 100%);
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	box-sizing: border-box;
+	/* A minimum, not a height: a tall script, or text at 200%, makes it taller. */
+	min-height: var(--_height);
+	max-width: 100%;
+	margin-inline: 0;
+	padding-block: 0;
+	padding-inline: var(--k-spacing-sm);
+	border: 0;
+	border-radius: var(--k-shape-control);
+	corner-shape: var(--k-corner-shape-capsule);
+	background-color: var(--k-colour-surface-sunken);
+	color: var(--k-colour-content);
+	text-align: start;
+	text-decoration: none;
+	text-transform: var(--k-label-case);
+	vertical-align: middle;
+	user-select: none;
+	-webkit-user-select: none;
+	transition:
+		background-color var(--k-motion-tween-fast),
+		color var(--k-motion-tween-fast),
+		scale var(--k-motion-spring-bouncy);
+}
+
+/* A tag is a pill in a pill, and sits evenly in the end of it. */
+:where(.k-chip:has([data-k-chip-tag])) {
+	padding-inline-end: var(--k-spacing-xs);
+}
+
+/* The edge is drawn over the chip, so that one at high contrast is the same size. */
+:where(.k-chip)::after {
+	box-sizing: border-box;
+	border: var(--k-sizing-border-width) solid var(--_line, color-mix(in srgb, var(--k-colour-outline) var(--_edge), transparent));
+}

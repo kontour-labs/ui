@@ -95,6 +95,10 @@ node scripts/beside-compose.mjs switch 'chip*'
   during a press and the click was lost.
 - **Giving an input its `value` wipes what was typed before hydration.**
   `TextField` reads it first.
+- **A form's reset clears an input that was only given `checked` or `value`**:
+  Svelte takes the server's attribute off as it hydrates. Give it a
+  `defaultChecked` or `defaultValue` as well, and listen for the reset, which
+  fires no `change`.
 - **A package's source is used, not its build**, in the catalog, the tests and the
   type check. Another package needs its alias in `ui-catalog/vite.config.ts` and
   `ui/vite.config.ts`, its path in `ui/tsconfig.json`, a volume in
