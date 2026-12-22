@@ -243,3 +243,157 @@ test.describe('Slider', () => {
 		await page.mouse.up();
 	});
 });
+
+test.describe('RangeSlider', () => {
+	const demo = '/components/range-slider';
+	const start = (page: Page) => page.getByRole('slider', { name: 'Range start' });
+	const end = (page: Page) => page.getByRole('slider', { name: 'Range end' });
+	const both = async (page: Page) => [await valueOf(start(page)), await valueOf(end(page))].map((it) => Math.round(it * 100) / 100);
+	/** A place along the track, which is the group's and not either input's. */
+	const on = (page: Page, at: number) => along(page.locator('.k-slider'), at);
+
+	/** A second finger, which Playwright's mouse hasn't got: pointers of our own. */
+	async function finger(page: Page, id: number, type: 'pointerdown' | 'pointermove' | 'pointerup', at: number) {
+		const [clientX, clientY] = await on(page, at);
+		await page.locator('.k-slider').evaluate(
+			(root, { type, ...init }) => {
+				// A pointer the browser never saw can't be captured.
+				root.setPointerCapture = () => {};
+				root.dispatchEvent(new PointerEvent(type, { ...init, bubbles: true, cancelable: true, button: 0, pointerType: 'touch' }));
+			},
+			{ type, pointerId: id, clientX, clientY },
+		);
+	}
+
+	test('is a group with two named thumbs, each kept clear of the other', async ({ page }) => {
+		await open(page, demo);
+		await page.getByLabel('Stepped').check();
+		await expect(page.getByRole('group', { name: 'Depart between' })).toBeVisible();
+		await expect(start(page)).toHaveAttribute('aria-valuetext', '8:00 to 17:00');
+		await expect(end(page)).toHaveAttribute('aria-valuetext', '8:00 to 17:00');
+		// An hour between them, always.
+		await expect(start(page)).toHaveAttribute('max', '19');
+		await expect(end(page)).toHaveAttribute('min', '7');
+	});
+
+	test('a press takes the nearer thumb, which moves when the finger does or lifts', async ({ page }) => {
+		await open(page, demo);
+		await page.mouse.move(...(await on(page, 0.35)));
+		await page.mouse.down();
+		expect(await both(page)).toEqual([0.25, 0.7]);
+		await expect(start(page)).toBeFocused();
+		await page.mouse.move(...(await on(page, 0.4)), { steps: 3 });
+		expect((await both(page))[0]).toBeCloseTo(0.4, 1);
+		await page.mouse.up();
+		await page.mouse.click(...(await on(page, 0.9)));
+		const [from, to] = await both(page);
+		expect(from).toBeCloseTo(0.4, 1);
+		expect(to).toBeCloseTo(0.9, 1);
+	});
+
+	test('a thumb pushes the other along, and leaves it where it was pushed to', async ({ page }) => {
+		const played = await withMotor(page);
+		await open(page, demo);
+		await page.mouse.move(...(await on(page, 0.25)));
+		await page.mouse.down();
+		await page.mouse.move(...(await on(page, 0.85)), { steps: 12 });
+		const [from, to] = await both(page);
+		expect(from).toBeCloseTo(0.85, 1);
+		expect(to).toBe(from);
+		// The bump of the two meeting is among the grains of the drag.
+		expect((await played()).length).toBeGreaterThan(0);
+		await page.mouse.move(...(await on(page, 0.5)), { steps: 5 });
+		expect((await both(page))[0]).toBeCloseTo(0.5, 1);
+		expect((await both(page))[1]).toBeCloseTo(0.85, 1);
+		await page.mouse.up();
+	});
+
+	test('where the two are together, the way the finger goes says which', async ({ page }) => {
+		await open(page, demo);
+		for (const [name, to] of [['start', 0.2], ['end', 0.8]] as const) {
+			await start(page).focus();
+			await page.keyboard.press('End');
+			await end(page).focus();
+			await page.keyboard.press('End');
+			await start(page).focus();
+			await page.keyboard.press('Home');
+			for (let i = 0; i < 5; i++) await page.keyboard.press('PageUp');
+			await end(page).focus();
+			await page.keyboard.press('Home');
+			for (let i = 0; i < 5; i++) await page.keyboard.press('PageUp');
+			// Home took the start with it.
+			await start(page).focus();
+			for (let i = 0; i < 5; i++) await page.keyboard.press('PageUp');
+			expect(await both(page), name).toEqual([0.5, 0.5]);
+			await page.mouse.move(...(await on(page, 0.5)));
+			await page.mouse.down();
+			await page.mouse.move(...(await on(page, to)), { steps: 4 });
+			await page.mouse.up();
+			const [from, until] = await both(page);
+			expect(name === 'start' ? from : until).toBeCloseTo(to, 1);
+			expect(name === 'start' ? until : from).toBe(0.5);
+		}
+	});
+
+	test('a key moves its own thumb, and pushes the other', async ({ page }) => {
+		await open(page, demo);
+		await page.getByLabel('Stepped').check();
+		await end(page).focus();
+		await page.keyboard.press('ArrowRight');
+		expect(await both(page)).toEqual([8, 18]);
+		await page.keyboard.press('Home');
+		expect(await both(page)).toEqual([6, 7]);
+		await start(page).focus();
+		await page.keyboard.press('End');
+		expect(await both(page)).toEqual([19, 20]);
+	});
+
+	test('two fingers have a thumb each, and neither pushes the other’s', async ({ page }) => {
+		await open(page, demo);
+		await finger(page, 11, 'pointerdown', 0.3);
+		await finger(page, 12, 'pointerdown', 0.6);
+		await finger(page, 11, 'pointermove', 0.1);
+		await finger(page, 12, 'pointermove', 0.9);
+		let [from, to] = await both(page);
+		expect(from).toBeCloseTo(0.1, 1);
+		expect(to).toBeCloseTo(0.9, 1);
+		await finger(page, 11, 'pointermove', 0.98);
+		[from, to] = await both(page);
+		expect(to).toBeCloseTo(0.9, 1);
+		expect(from).toBe(to);
+		await finger(page, 11, 'pointerup', 0.98);
+		await finger(page, 12, 'pointerup', 0.9);
+		expect(await both(page)).toEqual([from, to]);
+	});
+
+	test('right to left, the start is on the right', async ({ page }) => {
+		await open(page, '/specimen/rangeslider?dir=rtl');
+		await page.mouse.move(...(await on(page, 0.75)));
+		await page.mouse.down();
+		await page.mouse.move(...(await on(page, 0.9)), { steps: 4 });
+		await page.mouse.up();
+		const [from, to] = await both(page);
+		expect(from).toBeCloseTo(0.1, 1);
+		expect(to).toBe(0.75);
+	});
+
+	test('disabled, both thumbs are', async ({ page }) => {
+		await open(page, '/specimen/rangeslider?disabled');
+		await expect(start(page)).toBeDisabled();
+		await expect(end(page)).toBeDisabled();
+		await page.mouse.click(...(await on(page, 0.1)));
+		expect(await both(page)).toEqual([0.25, 0.75]);
+	});
+
+	test('with no JavaScript it is two of the browser’s own', async ({ browser }) => {
+		const context = await browser.newContext({ javaScriptEnabled: false });
+		const page = await context.newPage();
+		await page.goto('/specimen/rangeslider');
+		const [a, b] = [await start(page).boundingBox(), await end(page).boundingBox()];
+		expect(b!.y).toBeGreaterThanOrEqual(a!.y + a!.height);
+		expect(a!.width).toBeGreaterThan(200);
+		await start(page).press('Home');
+		expect(await valueOf(start(page))).toBe(0);
+		await context.close();
+	});
+});

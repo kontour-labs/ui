@@ -26,4 +26,19 @@ export const sliders: Specimen[] = [
 		role: 'slider',
 		accessibleName: 'Level',
 	},
+	{
+		name: 'RangeSlider',
+		slug: 'rangeslider',
+		draw: 'RangeSlider',
+		role: 'group',
+		accessibleName: 'Between',
+	},
+	{
+		name: 'RangeSlider (stepped)',
+		slug: 'rangeslider-stepped',
+		draw: 'RangeSlider',
+		props: { steps: 4, minorTicks: 1 },
+		role: 'group',
+		accessibleName: 'Between',
+	},
 ];

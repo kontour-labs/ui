@@ -263,6 +263,24 @@
         "category: PluralCategory",
         "select: () => …"
       ] },
+      "RangeSlider": { "kind": "component", "in": "components/selection", "params": [
+        "value?: ValueRange = [0, 1]",
+        "onValueChange?: (value: ValueRange) => void",
+        "disabled?: boolean = false",
+        "valueRange?: ValueRange = [0, 1]",
+        "minDistance?: number = 0",
+        "steps?: number = 0",
+        "minorTicks?: number = 0",
+        "showTicks?: boolean = steps > 0",
+        "startLabel?: string = theme.strings.rangeStart",
+        "endLabel?: string = theme.strings.rangeEnd",
+        "stateDescription?: (value: ValueRange) => string",
+        "valueLabel?: (value: number) => string",
+        "onValueChangeFinished?: () => void",
+        "startName?: string",
+        "endName?: string",
+        "colours?: Partial<SliderColours>"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
       "RelativeUnit": { "kind": "enum", "in": "locale", "entries": ["second", "minute", "hour", "day", "week", "month", "year"] },
       "RubberBand": { "kind": "class", "in": "interaction", "params": [], "properties": [
         "offset: number",

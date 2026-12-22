@@ -162,3 +162,17 @@ export function sliderTicks(steps: number, minorTicks: number): Tick[] {
 	const divisions = (steps + 1) * every;
 	return Array.from({ length: divisions + 1 }, (_, i) => ({ at: i / divisions, major: i % every === 0 }));
 }
+
+/**
+ * The least space between a range's two ends, as it can really be kept: no more
+ * than the whole range, and a whole number of steps where there are steps.
+ */
+export function rangeGap(minDistance: number, [start, end]: ValueRange, steps: number): number {
+	const span = end - start;
+	const asked = clamp(minDistance, 0, Math.max(0, span));
+	if (steps <= 0 || span === 0 || asked === 0) return asked;
+	const step = span / (steps + 1);
+	const notches = asked / step;
+	// Without the allowance, three steps of 0.1 would ask for four.
+	return Math.min(span, Math.ceil(notches - Math.max(notches, 1) * 1e-6) * step);
+}

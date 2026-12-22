@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { checkRange, fractionOf, sliderKeyTarget, sliderTicks, snapFraction, snapValue, thumbBox, thumbRadius, valueAt } from './slider.ts';
+import { checkRange, fractionOf, rangeGap, sliderKeyTarget, sliderTicks, snapFraction, snapValue, thumbBox, thumbRadius, valueAt } from './slider.ts';
 
 it('gives both ends back exactly', () => {
 	// `start + span * fraction` misses this one: 0.1 + 0.6 is not 0.7.
@@ -67,4 +67,13 @@ it('flattens the thumb against the end it is pushed into, whose edge doesn’t m
 	// Narrower than tall is an egg, with its blunt end on the wall.
 	expect(end.egg).toBeUndefined();
 	expect(thumbBox({ scale: 1, aspect: 1, squash: 26 }).egg).toMatch(/^6\.4\d*px 12\.\d*px|^7\.\d*px 12px/);
+});
+
+it('keeps a least distance that its steps can keep', () => {
+	expect(rangeGap(5, [0, 100], 0)).toBe(5);
+	expect(rangeGap(500, [0, 100], 0)).toBe(100);
+	expect(rangeGap(-5, [0, 100], 0)).toBe(0);
+	// Three and a bit of ten is four, and three is three however it was written.
+	expect(rangeGap(35, [0, 100], 9)).toBeCloseTo(40);
+	expect(rangeGap(0.1 + 0.2, [0, 1], 9)).toBeCloseTo(0.3);
 });

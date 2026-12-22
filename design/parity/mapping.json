@@ -121,6 +121,10 @@
     "HapticsTrace": [
       { "compose": "LogLength", "svelte": "logLength", "why": "A constant in JavaScript's spelling." }
     ],
+    "RangeSlider": [
+      { "compose": "startContentDescription", "svelte": "startLabel", "why": "An accessible name is a label on the web, and each thumb has one of its own." },
+      { "compose": "endContentDescription", "svelte": "endLabel", "why": "The same." }
+    ],
     "ListItem": [
       { "compose": "content", "svelte": null, "why": "The builder itself. What it builds is the row's props, `label` and the rest." }
     ]

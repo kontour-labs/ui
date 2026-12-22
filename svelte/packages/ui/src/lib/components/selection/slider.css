@@ -27,6 +27,7 @@
 	--_ring-now: var(--_thumb-ring);
 
 	position: relative;
+	isolation: isolate;
 	box-sizing: border-box;
 	width: 100%;
 	min-width: 0;
@@ -134,8 +135,13 @@
 	corner-shape: round;
 }
 
+:where(.k-slider-thumb.raised) {
+	z-index: 1;
+}
+
 :where(.k-slider-label) {
 	position: absolute;
+	z-index: 2;
 	box-sizing: border-box;
 	/* Never narrower than it is tall, so that one digit is a circle. */
 	display: grid;
@@ -154,6 +160,27 @@
 }
 
 /*
+ * Two inputs can't both be over everything, so each is a finger's room round its
+ * own thumb, which is where a screen reader's finger looks for it. Which of the
+ * two a press is for is the control's to say.
+ */
+:where(.k-slider.two) {
+	cursor: grab;
+}
+:where(.k-slider.two[data-held]) {
+	cursor: grabbing;
+}
+:where(.k-slider.two[data-disabled]) {
+	cursor: default;
+}
+:where(.k-slider.two .k-slider-input) {
+	inset-inline: auto;
+	width: 44px;
+	margin-inline-start: -22px;
+	cursor: inherit;
+}
+
+/*
  * With no script nothing would move what is drawn, so the browser's own slider
  * is shown in its place, in our colour.
  */
@@ -164,5 +191,13 @@
 	}
 	:where(.k-slider-rail) {
 		display: none;
+	}
+	:where(.k-slider.two) .k-slider-input {
+		position: static;
+		display: block;
+		width: 100%;
+		height: 50%;
+		margin: 0;
+		pointer-events: auto !important;
 	}
 }

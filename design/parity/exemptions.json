@@ -107,7 +107,6 @@
         "ProvideConcentric",
         "RadioButton",
         "RadioGroup",
-        "RangeSlider",
         "Rating",
         "RatingColours",
         "ReadoutScope",
@@ -517,6 +516,12 @@
       ],
       "kind": "idiom",
       "reason": "Which HTML element it is. Compose says the same with `Modifier.semantics`."
+    },
+    {
+      "side": "svelte",
+      "name": ["RangeSlider.startName", "RangeSlider.endName"],
+      "kind": "platform",
+      "reason": "What each end is sent as in an HTML form, which has a name for every value. Compose has no forms."
     },
     {
       "side": "svelte",
