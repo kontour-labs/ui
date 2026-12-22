@@ -9,3 +9,9 @@ export { default as HorizontalDivider, type HorizontalDividerProps } from './Hor
 export { default as VerticalDivider, type VerticalDividerProps } from './VerticalDivider.svelte';
 export { default as SelectionIndicatorBox, type SelectionIndicatorBoxProps } from './SelectionIndicatorBox.svelte';
 export { SelectionIndicatorState, selectionIndicatorItem, type IndicatorEdge, type IndicatorSizing } from './selection-indicator.ts';
+export { colourFromHex, hslToColour, hsvToColour, toHex, toHsl, toHsv, type Hsl, type Hsv } from './colour-spaces.ts';
+export { fillPattern, type FillPattern, type PatternDirection } from './fill-pattern.ts';
+export { default as MarkdownText, type MarkdownTextProps } from './MarkdownText.svelte';
+export { default as Redacted, type RedactedProps } from './Redacted.svelte';
+export { redacted } from './redaction.ts';
+export { default as Span, type SpanProps } from './Span.svelte';

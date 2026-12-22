@@ -1,0 +1,28 @@
+{
+  "$comment": "A colour as hex, as hue, saturation and value, and as hue, saturation and lightness, for both libraries. A hue is in degrees and the rest are from 0 to 1, to four places. `reads` is what somebody types and the colour it is, with an alpha only where it was given one. `refuses` is what isn't a colour, or isn't one yet.",
+  "colours": [
+    { "hex": "#FFFFFF", "hsv": [0.0, 0.0, 1.0], "hsl": [0.0, 0.0, 1.0], "why": "White has no hue and no saturation: HSL divides by the room left at either end, which is none." },
+    { "hex": "#000000", "hsv": [0.0, 0.0, 0.0], "hsl": [0.0, 0.0, 0.0], "why": "The same at the other end." },
+    { "hex": "#808080", "hsv": [0.0, 0.0, 0.502], "hsl": [0.0, 0.0, 0.502], "why": "A grey has no hue, so it says 0." },
+    { "hex": "#FF0000", "hsv": [0.0, 1.0, 1.0], "hsl": [0.0, 1.0, 0.5], "why": "A pure hue is full value and half lightness." },
+    { "hex": "#00FF00", "hsv": [120.0, 1.0, 1.0], "hsl": [120.0, 1.0, 0.5], "why": "The second third of the wheel." },
+    { "hex": "#0000FF", "hsv": [240.0, 1.0, 1.0], "hsl": [240.0, 1.0, 0.5], "why": "The last." },
+    { "hex": "#FFFF00", "hsv": [60.0, 1.0, 1.0], "hsl": [60.0, 1.0, 0.5], "why": "Halfway between two." },
+    { "hex": "#FF0005", "hsv": [358.8235, 1.0, 1.0], "hsl": [358.8235, 1.0, 0.5], "why": "A shade anticlockwise of red is near 360, not below 0." },
+    { "hex": "#7C37BE", "hsv": [270.6667, 0.7105, 0.7451], "hsl": [270.6667, 0.551, 0.4804], "why": "The accent in light." },
+    { "hex": "#BB86FC", "hsv": [266.9492, 0.4683, 0.9882], "hsl": [266.9492, 0.9516, 0.7569], "why": "The accent in dark." },
+    { "hex": "#3355AA", "hsv": [222.8571, 0.7, 0.6667], "hsl": [222.8571, 0.5385, 0.4333], "why": "Nothing in particular." },
+    { "hex": "#0A7D4F", "hsv": [156.0, 0.92, 0.4902], "hsl": [156.0, 0.8519, 0.2647], "why": "Nor this." },
+    { "hex": "#1A0D02", "hsv": [27.5, 0.9231, 0.102], "hsl": [27.5, 0.8571, 0.0549], "why": "Nearly black." }
+  ],
+  "reads": [
+    { "text": "#3355AA", "hex": "#3355AA" },
+    { "text": "3355aa", "hex": "#3355AA" },
+    { "text": "  #3355AA  ", "hex": "#3355AA" },
+    { "text": "#0f8", "hex": "#00FF88" },
+    { "text": "#0f88", "hex": "#00FF8888" },
+    { "text": "#3355AA80", "hex": "#3355AA80" },
+    { "text": "#3355AA00", "hex": "#3355AA00" }
+  ],
+  "refuses": ["", "#", "#3", "#33", "#33559", "#zzz", "#3355AAFF00", "rebeccapurple"]
+}
