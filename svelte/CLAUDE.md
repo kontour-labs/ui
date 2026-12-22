@@ -26,7 +26,7 @@ Compose shape is written in Svelte.
 
 | | |
 |---|---|
-| `packages/ui/` | `@kontour-labs/ui`. `src/lib/index.ts` is the whole of the public API |
+| `packages/ui/` | `@kontour-labs/ui`. `src/lib/index.ts` is the whole of the public API, through the `index.ts` of each folder |
 | `packages/ui-catalog/` | A SvelteKit app: a page and knobs for each component, and the browser tests |
 | `scripts/api-manifest.mjs` | Writes the public API to `design/parity/svelte.json` |
 
@@ -49,7 +49,12 @@ scripts/browsers.sh --project=screenshots --update-snapshots   # record, then lo
 ```
 
 They have the names, words, size and density of Compose's own in
-`compose/ui-catalog/screenshots/components/`. Lay the two side by side.
+`compose/ui-catalog/screenshots/components/`. Lay the two side by side, with the
+catalog running (`KONTOUR_URL` if it isn't on 5180), and look at the sheet:
+
+```sh
+node scripts/beside-compose.mjs switch 'chip*'
+```
 
 ## How a component is written
 
@@ -92,10 +97,18 @@ goes into both.
 
 Then, in the same pull request:
 
-1. Export it from `index.ts`, and its props' type.
-2. A demo in `packages/ui-catalog/src/lib/demos/`, and a line in `registry.ts`.
-3. A specimen in `src/lib/specimens/`, and a line in `specimens.ts`: the contract
-   and the pictures then cover it. Use the words Compose's `ComponentRegistry`
-   uses.
-4. `node scripts/api-manifest.mjs --write`, and take its names out of `pending`
-   in `design/parity/exemptions.json`.
+1. Export it, and its props' type, from its folder's `index.ts`. The folders are
+   Compose's packages: `components/action`, `foundation` and so on.
+2. A demo, `packages/ui-catalog/src/lib/demos/<area>/<Name>Demo.svelte`. Its name
+   is all that registers it. One that shows several components names the others in
+   `export const also = [...]`.
+3. A specimen in `src/lib/specimens/<area>/`, and a line in that folder's
+   `index.ts`: the contract and the pictures then cover it. Use the slugs and the
+   words of Compose's `ComponentRegistry`, and its state (a checked checkbox, a
+   half-full meter), or the two can't be compared.
+4. What the contract can't know, in `packages/ui-catalog/tests/<area>.spec.ts`:
+   what Compose's own tests of it check, where it means something on the web.
+5. `node scripts/api-manifest.mjs --write`, and take its names out of `pending`
+   in `design/parity/exemptions.json`. Then `python3 docs/checks/check-parity.py`
+   from the top. A difference with a systematic cause goes in `mapping.json`, one
+   of its own in `exemptions`, with the reason.

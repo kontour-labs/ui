@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import { choice, flag } from '../knobs.ts';
+	import { choice, flag } from '../../knobs.ts';
 
 	export const knobs = [
 		choice('Variant', ['primary', 'secondary', 'tertiary', 'accent', 'ghost', 'destructive', 'destructiveGhost']),
@@ -14,7 +14,7 @@
 <script lang="ts">
 	import { Button, Icon, type ButtonSize, type ButtonVariant } from '@kontour-labs/ui';
 	import { IconRoute } from '@tabler/icons-svelte-runes';
-	import type { KnobValues } from '../knobs.ts';
+	import type { KnobValues } from '../../knobs.ts';
 
 	let { values }: { values: KnobValues } = $props();
 	let presses = $state(0);

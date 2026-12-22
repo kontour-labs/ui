@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { ListItem } from '@kontour-labs/ui';
-	import type { SpecimenProps } from '../specimens.ts';
+	import type { SpecimenProps } from '../../specimen.ts';
 
 	let { disabled, onactivate, ...rest }: SpecimenProps = $props();
 </script>

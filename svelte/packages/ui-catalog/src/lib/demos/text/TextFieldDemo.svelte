@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import { choice, flag } from '../knobs.ts';
+	import { choice, flag } from '../../knobs.ts';
 
 	export const knobs = [
 		choice('Variant', ['outlined', 'filled', 'plain']),
@@ -15,7 +15,7 @@
 <script lang="ts">
 	import { TextField, type TextFieldVariant } from '@kontour-labs/ui';
 	import { IconMapPin } from '@tabler/icons-svelte-runes';
-	import type { KnobValues } from '../knobs.ts';
+	import type { KnobValues } from '../../knobs.ts';
 
 	let { values }: { values: KnobValues } = $props();
 	let stop = $state('');

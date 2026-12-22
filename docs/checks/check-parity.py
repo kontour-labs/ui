@@ -42,7 +42,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PARITY = ROOT / "design/parity"
 MAPPING = "design/parity/mapping.json"
 EXEMPTIONS = "design/parity/exemptions.json"
-REGISTRY = "svelte/packages/ui-catalog/src/lib/registry.ts"
+REGISTRY = "svelte/packages/ui-catalog/src/lib/demos"
 KINDS = ("platform", "idiom", "pending")
 TYPES = ("class", "interface", "object", "enum")
 
@@ -664,8 +664,11 @@ def main() -> int:
     if "--self-test" in arguments:
         return self_test()
     files = {name: json.loads((PARITY / f"{name}.json").read_text()) for name in ("compose", "svelte", "mapping", "exemptions")}
-    registry = ROOT / REGISTRY
-    demos = set(re.findall(r"""(?:\bname:\s*|\bdemo\(\s*)['"]([A-Z]\w*)['"]""", registry.read_text())) if registry.is_file() else set()
+    demos = set()
+    for demo in sorted((ROOT / REGISTRY).glob("*/*Demo.svelte")):
+        demos.add(demo.name.removesuffix("Demo.svelte"))
+        also = re.search(r"export const also = \[([^\]]*)\]", demo.read_text())
+        demos.update(re.findall(r"['\"](\w+)['\"]", also.group(1)) if also else ())
     comparison = Comparison(*files.values(), demos)
     problems = comparison.run()
     if "--release" in arguments:

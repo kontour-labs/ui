@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import { choice } from '../knobs.ts';
+	import { choice } from '../../knobs.ts';
 
 	export const knobs = [
 		choice('Size', ['16', '20', '24', '40'], '24'),
@@ -10,7 +10,7 @@
 <script lang="ts">
 	import { Icon, useTheme } from '@kontour-labs/ui';
 	import { IconBus, IconMapPin, IconTrain } from '@tabler/icons-svelte-runes';
-	import type { KnobValues } from '../knobs.ts';
+	import type { KnobValues } from '../../knobs.ts';
 
 	let { values }: { values: KnobValues } = $props();
 	const theme = useTheme();

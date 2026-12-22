@@ -1,12 +1,12 @@
 <script lang="ts" module>
-	import { flag } from '../knobs.ts';
+	import { flag } from '../../knobs.ts';
 
 	export const knobs = [flag('Dark', true), flag('High contrast'), flag('Own accent'), flag('Square')];
 </script>
 
 <script lang="ts">
 	import { Button, KontourTheme, Surface, Text, TextField } from '@kontour-labs/ui';
-	import type { KnobValues } from '../knobs.ts';
+	import type { KnobValues } from '../../knobs.ts';
 
 	let { values }: { values: KnobValues } = $props();
 </script>

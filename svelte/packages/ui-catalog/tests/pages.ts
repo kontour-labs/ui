@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import type { Specimen } from '../src/lib/specimens.ts';
+import type { Specimen } from '../src/lib/specimen.ts';
 
 /** Opens a page and waits for its JavaScript, which is what a press needs. */
 export async function open(page: Page, path: string): Promise<void> {

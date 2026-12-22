@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import { flag } from '../knobs.ts';
+	import { flag } from '../../knobs.ts';
 
 	export const knobs = [
 		flag('Supporting', true),
@@ -14,7 +14,7 @@
 <script lang="ts">
 	import { Button, groupPosition, Icon, ListItem } from '@kontour-labs/ui';
 	import { IconTrain } from '@tabler/icons-svelte-runes';
-	import type { KnobValues } from '../knobs.ts';
+	import type { KnobValues } from '../../knobs.ts';
 
 	let { values }: { values: KnobValues } = $props();
 	const stops = ['Perth Underground', 'Elizabeth Quay', 'Canning Bridge'];

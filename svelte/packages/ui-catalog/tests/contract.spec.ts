@@ -1,7 +1,17 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { specimens } from '../src/lib/specimens.ts';
+import type { SpecimenRole } from '../src/lib/specimen.ts';
 import { control, open } from './pages.ts';
+
+/** The keys that work each kind of control, beside a click. */
+const pressedWith: Partial<Record<SpecimenRole, string[]>> = {
+	button: ['Enter', 'Space'],
+	checkbox: ['Space'],
+	switch: ['Space'],
+	// A radio button that is chosen stays chosen, so a second press is not a change.
+	radio: [],
+};
 
 // What every component promises, whoever wrote it: Compose's
 // `ComponentContractTest`, for the web.
@@ -54,18 +64,18 @@ for (const specimen of specimens) {
 			});
 		}
 
-		if (specimen.role === 'button') {
-			const refuses = specimen.slug === 'button-loading';
+		const keys = specimen.role ? pressedWith[specimen.role] : undefined;
+		if (keys) {
+			const refuses = specimen.refuses === true;
 
-			test(refuses ? 'refuses a press' : 'answers a click, Enter and Space', async ({ page }) => {
+			test(refuses ? 'refuses a press' : ['answers a click', ...keys].join(' and '), async ({ page }) => {
 				await open(page, at);
-				const button = control(page, specimen);
+				const it = control(page, specimen);
 				const main = page.locator('main');
-				await button.click({ force: refuses });
-				await button.focus();
-				await page.keyboard.press('Enter');
-				await page.keyboard.press('Space');
-				await expect(main).toHaveAttribute('data-activations', refuses ? '0' : '3');
+				await it.click({ force: refuses });
+				await it.focus();
+				for (const key of keys) await page.keyboard.press(key);
+				await expect(main).toHaveAttribute('data-activations', refuses ? '0' : String(1 + keys.length));
 			});
 		}
 
@@ -99,8 +109,8 @@ for (const specimen of specimens) {
 /** How tall the part of the page that answers for `specimen` is, asked of the page point by point. */
 async function pressableHeight(page: import('@playwright/test').Page, specimen: (typeof specimens)[number]): Promise<number> {
 	return control(page, specimen).evaluate((element) => {
-		// A field's label and frame hand their press on, so the whole field counts.
-		const owner = element.tagName === 'INPUT' ? element.closest('.frame')! : element;
+		// A field's frame, and the label round a checkbox, hand their press on, so the whole of it counts.
+		const owner = (element.matches('input, textarea') && element.closest('.frame, label')) || element;
 		const box = owner.getBoundingClientRect();
 		const x = box.left + box.width / 2;
 		const middle = box.top + box.height / 2;

@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import { choice, flag } from '../knobs.ts';
+	import { choice, flag } from '../../knobs.ts';
 
 	export const knobs = [
 		choice('Colour', ['surface', 'surfaceSunken', 'surfaceInverse', 'accent.container', 'danger.solid', '#00629b', '#ffd400']),
@@ -11,7 +11,7 @@
 
 <script lang="ts">
 	import { Button, Surface, Text } from '@kontour-labs/ui';
-	import type { KnobValues } from '../knobs.ts';
+	import type { KnobValues } from '../../knobs.ts';
 
 	let { values }: { values: KnobValues } = $props();
 </script>

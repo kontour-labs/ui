@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import { choice, flag } from '../knobs.ts';
+	import { choice, flag } from '../../knobs.ts';
 
 	export const knobs = [flag('One line'), choice('Overflow', ['ellipsis', 'clip', 'visible'])];
 
@@ -12,7 +12,7 @@
 
 <script lang="ts">
 	import { Text, type TextOverflow } from '@kontour-labs/ui';
-	import type { KnobValues } from '../knobs.ts';
+	import type { KnobValues } from '../../knobs.ts';
 
 	let { values }: { values: KnobValues } = $props();
 </script>
