@@ -4,7 +4,7 @@
 # for a newer version of kontour's tabler icon library and updates to it". On
 # every push to `main`, once a day, and by hand, this reads the newest release
 # from maven.kontour.io. When it is newer than the one pinned, the bump goes on a
-# branch of its own (`docs/bump-tabler-icons.py --write` moves the catalogue,
+# branch of its own (`docs/checks/bump-tabler-icons.py --write` moves the catalogue,
 # the docs' icon-data pin and the changelog), a pull request is opened for it,
 # and CI is run on that branch with the slow classes — so a redrawn icon shows
 # up as a golden diff, and a renamed or removed one as a failed compile, on the
@@ -49,13 +49,13 @@ jobs:
       - name: Is there a newer release?
         id: check
         run: |
-          current=$(python3 docs/bump-tabler-icons.py --current)
-          latest=$(python3 docs/bump-tabler-icons.py --latest)
+          current=$(python3 docs/checks/bump-tabler-icons.py --current)
+          latest=$(python3 docs/checks/bump-tabler-icons.py --latest)
           echo "current=$current" >> "$GITHUB_OUTPUT"
           echo "latest=$latest" >> "$GITHUB_OUTPUT"
           branch="bot/tabler-icons-$latest"
           echo "branch=$branch" >> "$GITHUB_OUTPUT"
-          if ! python3 docs/bump-tabler-icons.py --is-newer "$latest"; then
+          if ! python3 docs/checks/bump-tabler-icons.py --is-newer "$latest"; then
             echo "Tabler $current is the newest release."
             echo "newer=false" >> "$GITHUB_OUTPUT"
           elif git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
@@ -74,8 +74,8 @@ jobs:
           LATEST: ${{ steps.check.outputs.latest }}
           BRANCH: ${{ steps.check.outputs.branch }}
         run: |
-          summary=$(python3 docs/bump-tabler-icons.py --write "$LATEST")
-          integrity=$(grep -oE "\"$LATEST\": \"[^\"]+\"" docs/icondata.py | cut -d'"' -f4)
+          summary=$(python3 docs/checks/bump-tabler-icons.py --write "$LATEST")
+          integrity=$(grep -oE "\"$LATEST\": \"[^\"]+\"" docs/checks/icondata.py | cut -d'"' -f4)
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCH"
@@ -87,8 +87,8 @@ jobs:
           A newer release of \`io.kontour:tabler-icons-*\` is out: **$LATEST**, from $CURRENT.
 
           This moves:
-          - \`gradle/libs.versions.toml\`, \`tabler-icons\`
-          - \`docs/icondata.py\`, the docs' icon browser's pin on the \`@tabler/icons\` $LATEST tarball: \`$integrity\` (npm's own \`dist.integrity\` — check it against \`kontour-labs/tabler\`'s \`gradle.properties\`)
+          - \`compose/gradle/libs.versions.toml\`, \`tabler-icons\`
+          - \`docs/checks/icondata.py\`, the docs' icon browser's pin on the \`@tabler/icons\` $LATEST tarball: \`$integrity\` (npm's own \`dist.integrity\` — check it against \`kontour-labs/tabler\`'s \`gradle.properties\`)
           - the changelog, under Unreleased
 
           CI is running on this branch with the slow classes. A redrawn icon shows as a golden diff (the run's \`screenshot-diffs\` artifact); if those are the icons' own changes, re-record with \`-Pkontour.screenshots.update=true\` and push to this branch. A renamed or removed icon fails the compile.

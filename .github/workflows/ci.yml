@@ -101,8 +101,9 @@ jobs:
   # ### Nothing twice
   #
   # Each gate has a **fingerprint**: a hash of the git trees of exactly the
-  # directories it reads, and of everything at the top of the repository that
-  # every build reads — `buildSrc/`, `gradle/`, the build scripts, this file.
+  # directories it reads, and of everything that every build reads: `buildSrc/`,
+  # `gradle/` and the build scripts in `compose/`, and this file. The modules
+  # below are in `compose/` too; `docs/` and the README are at the top.
   #
   #   checks   the Python checks: the whole tree, since between them they read
   #            all of it
@@ -211,8 +212,15 @@ jobs:
           # anything added there later, which counts for every gate until it
           # is placed. The README, CONTRIBUTING, CLAUDE.md, the changelog and
           # the IDE's run configurations are read by nothing Gradle runs.
-          own='ui|ui-nav3|ui-charts|haptics|ui-catalog|ui-samples|ui-docs|showcase|probes|docs|README\.md|CONTRIBUTING\.md|CLAUDE\.md|CHANGELOG\.md|\.run|\.gitignore'
-          shared=$(git ls-tree --name-only HEAD | grep -vxE "$own")
+          #
+          # The Gradle build is under `compose/`, so the same is asked of what
+          # is directly in there. `svelte/` and `design/` are read by no Gradle
+          # task yet: `design/` joins the library's gate when the tokens are
+          # generated from it, and `svelte/` gets gates of its own.
+          own='compose|svelte|design|docs|README\.md|CONTRIBUTING\.md|CLAUDE\.md|CHANGELOG\.md|\.gitignore'
+          own_compose='compose/(ui|ui-nav3|ui-charts|haptics|ui-catalog|ui-samples|ui-docs|showcase|probes|CLAUDE\.md|\.run)'
+          shared="$(git ls-tree --name-only HEAD | grep -vxE "$own")
+          $(git ls-tree --name-only HEAD compose/ | grep -vxE "$own_compose")"
           fingerprint() {
             for path in $shared "$@"; do
               echo "$path $(git rev-parse --verify --quiet "HEAD:$path" || echo absent)"
@@ -220,10 +228,10 @@ jobs:
           }
           declare -A fp=(
             [checks]=$(git rev-parse 'HEAD^{tree}')
-            [library]=$(fingerprint ui ui-nav3 ui-charts haptics)
-            [catalog]=$(fingerprint ui ui-nav3 ui-charts haptics ui-catalog)
-            [docs]=$(fingerprint ui ui-nav3 ui-charts haptics ui-catalog ui-samples ui-docs probes docs README.md)
-            [targets]=$(fingerprint ui ui-nav3 ui-charts haptics ui-catalog showcase docs/check-xcode-host.py)
+            [library]=$(fingerprint compose/{ui,ui-nav3,ui-charts,haptics})
+            [catalog]=$(fingerprint compose/{ui,ui-nav3,ui-charts,haptics,ui-catalog})
+            [docs]=$(fingerprint compose/{ui,ui-nav3,ui-charts,haptics,ui-catalog,ui-samples,ui-docs,probes} docs README.md)
+            [targets]=$(fingerprint compose/{ui,ui-nav3,ui-charts,haptics,ui-catalog,showcase} docs/checks/check-xcode-host.py)
           )
 
           for gate in checks library catalog docs targets; do out "$gate-fp=${fp[$gate]}"; done
@@ -261,8 +269,8 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: |
-            ui-docs/build/dist/wasmJs/productionExecutable
-            ui-docs/build/generated/apiTables/ApiTables.kt
+            compose/ui-docs/build/dist/wasmJs/productionExecutable
+            compose/ui-docs/build/generated/apiTables/ApiTables.kt
           key: ${{ steps.keys.outputs.bundle-name }}
           lookup-only: true
       - id: hit-site
@@ -335,7 +343,7 @@ jobs:
 
           # A rename counts at both ends.
           changed=$(jq -r '.files[] | .filename, (.previous_filename // empty)' <<<"$compare")
-          grep -qvE '^(showcase/|README\.md$|CONTRIBUTING\.md$|CLAUDE\.md$|CHANGELOG\.md$|\.run/|\.gitignore$)' <<<"$changed" ||
+          grep -qvE '^(compose/showcase/|compose/\.run/|svelte/|design/|README\.md$|CONTRIBUTING\.md$|(compose/)?CLAUDE\.md$|CHANGELOG\.md$|\.gitignore$)' <<<"$changed" ||
             { echo "deploy=false" >> "$GITHUB_OUTPUT"; say "Nothing the site is made from changed since ${BEFORE:0:7}: not deploying."; exit 0; }
           yes "The site's inputs changed since ${BEFORE:0:7}."
 
@@ -369,29 +377,29 @@ jobs:
       # passed them, and one of them is what holds the README's counts.
       - name: Check the docs' links resolve
         if: env.CHECKS == 'true'
-        run: python3 docs/check-links.py
+        run: python3 docs/checks/check-links.py
 
       # Ten rules over the documentation: a page per public component, an index
       # entry, an interactive demo, a compiled example, accessibility notes, and
       # a README whose component count is the tree's.
       - name: Check every component has a page
         if: env.CHECKS == 'true'
-        run: python3 docs/check-components.py
+        run: python3 docs/checks/check-components.py
 
       # The source patterns that break high contrast, reduced motion and
       # localisation one call site at a time, each with a named allow-list.
       - name: Check components honour the reader's settings
         if: env.CHECKS == 'true'
-        run: python3 docs/check-settings.py
+        run: python3 docs/checks/check-settings.py
       - name: Check every string has its English for translators
         if: env.CHECKS == 'true'
-        run: python3 docs/export-strings.py --check
+        run: python3 docs/checks/export-strings.py --check
 
       # The Markdown mirror agents read, without building the site: every page
       # mirrored, `llms.txt` listing each exactly once.
       - name: Check the text mirror
         if: env.CHECKS == 'true'
-        run: python3 docs/lay-out-site.py --text-only --out build/text-mirror
+        run: python3 docs/checks/lay-out-site.py --text-only --out build/text-mirror
 
       - uses: actions/setup-java@v4
         if: env.LIBRARY == 'true' || env.CATALOG == 'true' || env.DOCS == 'true'
@@ -486,10 +494,10 @@ jobs:
             tasks+=(:ui-docs:jvmTest :ui-samples:checkDocSamples :ui:checkKdocSamples)
           fi
           echo "${compile[*]}"
-          ./gradlew --no-daemon "${compile[@]}"
+          compose/gradlew -p compose --no-daemon "${compile[@]}"
           pkill -f '[K]otlinCompileDaemon' || true
           echo "${tasks[*]}"
-          ./gradlew --no-daemon "${tasks[@]}"
+          compose/gradlew -p compose --no-daemon "${tasks[@]}"
 
       # A real window under a real pointer: the one cursor check that reaches the
       # screen. It needs a display, which the runner does not have until
@@ -497,7 +505,7 @@ jobs:
       # headless `jvmTest` above.
       - name: Test the cursors on a real window
         if: env.LIBRARY == 'true'
-        run: xvfb-run -a ./gradlew --no-daemon :ui:jvmOnScreenTest
+        run: xvfb-run -a compose/gradlew -p compose --no-daemon :ui:jvmOnScreenTest
 
       # The markers `changes` looks for, one for each gate this job ran: these
       # inputs passed it. Only once everything above has passed, and only
@@ -533,7 +541,7 @@ jobs:
         continue-on-error: true
         with:
           name: screenshot-diffs
-          path: ui-catalog/build/screenshot-diffs/
+          path: compose/ui-catalog/build/screenshot-diffs/
           if-no-files-found: ignore
           retention-days: 1
 
@@ -568,7 +576,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.konan
-          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          key: konan-${{ runner.os }}-${{ hashFiles('compose/gradle/libs.versions.toml') }}
           restore-keys: konan-${{ runner.os }}-
 
       # The iOS host is the one thing here nothing can build: linking a framework
@@ -577,7 +585,7 @@ jobs:
       # is the one `:ui-catalog` names — which is the half that rots. First in
       # this job because it is instantaneous and the compiles are not.
       - name: Check the iOS host's Xcode project
-        run: python3 docs/check-xcode-host.py
+        run: python3 docs/checks/check-xcode-host.py
 
       # The whole point of the module. A component that compiles on the JVM and
       # not on Wasm ships broken, and `commonMain` will not say which — only the
@@ -587,7 +595,7 @@ jobs:
       # needs macOS, which is a slower job than this gate should be.
       #
       # Both iOS targets, not just the device one. The **simulator** target is
-      # what `showcase/ios` builds against when it runs on a laptop, and until
+      # what `compose/showcase/ios` builds against when it runs on a laptop, and until
       # the host existed nothing compiled it anywhere — a `iosSimulatorArm64`
       # source set could have been broken for months without a red build. It is
       # nearly free: Linux, klib only, and `~/.konan` is already warm from the
@@ -596,8 +604,8 @@ jobs:
       # `checkKotlinAbi` holds each library's public API to the dump checked in
       # under its `api/` directory. A change it catches is either a mistake or a
       # deliberate break, and a deliberate one is `updateKotlinAbi` in the same
-      # commit, a line under Unreleased in ui-docs/content/changelog.md, and its
-      # step in ui-docs/content/migrating.md. Here rather than in `test`
+      # commit, a line under Unreleased in docs/content/changelog.md, and its
+      # step in docs/content/migrating.md. Here rather than in `test`
       # because it reads the klib of every target, and this is the job that
       # compiles them. So are the Android host tests, which need the Android
       # compile `:ui:assemble` already does. They are last, because `--tests`
@@ -608,7 +616,7 @@ jobs:
       # variant someone installs to judge performance is the one checked here.
       - name: Compile
         run: |
-          ./gradlew --no-daemon \
+          compose/gradlew -p compose --no-daemon \
             :ui:compileKotlinJs \
             :ui:compileKotlinWasmJs \
             :ui:compileKotlinIosArm64 \
@@ -682,13 +690,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Draw every page
-        run: ./gradlew --no-daemon :ui-docs:siteRenders
+        run: compose/gradlew -p compose --no-daemon :ui-docs:siteRenders
 
       - uses: actions/upload-artifact@v4
         continue-on-error: true
         with:
           name: site-shots
-          path: ui-docs/build/site-shots/
+          path: compose/ui-docs/build/site-shots/
           if-no-files-found: error
           # 76 MB a run, and the point of them is that somebody scrolls through
           # them while the change is fresh: a day.
@@ -753,8 +761,8 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: |
-            ui-docs/build/dist/wasmJs/productionExecutable
-            ui-docs/build/generated/apiTables/ApiTables.kt
+            compose/ui-docs/build/dist/wasmJs/productionExecutable
+            compose/ui-docs/build/generated/apiTables/ApiTables.kt
           key: ${{ needs.changes.outputs.bundle-name }}
 
       - uses: actions/setup-java@v4
@@ -771,7 +779,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.konan
-          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          key: konan-${{ runner.os }}-${{ hashFiles('compose/gradle/libs.versions.toml') }}
           restore-keys: konan-${{ runner.os }}-
 
       # Node is 210 MB and binaryen is 322 MB, and Kotlin downloads both from
@@ -795,33 +803,33 @@ jobs:
             ~/.gradle/nodejs
             ~/.gradle/yarn
             ~/.gradle/binaryen
-          key: kotlin-js-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          key: kotlin-js-${{ runner.os }}-${{ hashFiles('compose/gradle/libs.versions.toml') }}
           restore-keys: kotlin-js-${{ runner.os }}-
 
       # The prose is generated into Kotlin at build time by
-      # `docs/generate-doc-pages.py`, which the Gradle task calls — so a
+      # `docs/checks/generate-doc-pages.py`, which the Gradle task calls — so a
       # malformed page fails here rather than in a reader's browser.
       - name: Build the site
         if: steps.bundle.outputs.cache-hit != 'true'
-        run: ./gradlew --no-daemon :ui-docs:wasmJsBrowserDistribution
+        run: compose/gradlew -p compose --no-daemon :ui-docs:wasmJsBrowserDistribution
 
       # What a reader downloads, against ceilings that only go down. Cheap — it
       # gzips eleven files and prints a table — and it is the only assertion in
       # the repository on the size of anything, which is why a bundle that had
       # grown to 5.8 MB was never news to anybody.
       #
-      # `docs/measure-web.mjs` is the other half and does not run here: it opens
+      # `docs/checks/measure-web.mjs` is the other half and does not run here: it opens
       # a browser, and a timing taken on a shared runner would be a number to
       # ignore. This one is bytes, and bytes are the same everywhere.
       - name: Check the bundle size
         if: steps.bundle.outputs.cache-hit != 'true'
-        run: python3 docs/check-bundle-size.py
+        run: python3 docs/checks/check-bundle-size.py
 
       # What an *app* ships, which the site's figure above cannot say: the site
       # holds every component and every demo. Each probe is one small app on
       # the library, and the differences between them say whether the theme
       # grew, and whether unused components and icons are still being left out.
-      # See `probes/README.md`. Only the compile and Binaryen run, not webpack:
+      # See `compose/probes/README.md`. Only the compile and Binaryen run, not webpack:
       # what is weighed is each probe's own `.wasm`.
       #
       # In a fresh Kotlin daemon, as the reference below is, and for the same
@@ -830,7 +838,7 @@ jobs:
         if: steps.bundle.outputs.cache-hit != 'true'
         run: |
           pkill -f '[K]otlinCompileDaemon' || true
-          ./gradlew --no-daemon \
+          compose/gradlew -p compose --no-daemon \
             :probes:empty:compileProductionExecutableKotlinWasmJsOptimize \
             :probes:theme:compileProductionExecutableKotlinWasmJsOptimize \
             :probes:button:compileProductionExecutableKotlinWasmJsOptimize \
@@ -840,8 +848,8 @@ jobs:
       - name: Check the probes
         if: steps.bundle.outputs.cache-hit != 'true'
         run: |
-          python3 docs/probe-attribution.py probes/theme --top 20 || true
-          python3 docs/check-bundle-size.py --probes
+          python3 docs/checks/probe-attribution.py compose/probes/theme --top 20 || true
+          python3 docs/checks/check-bundle-size.py --probes
 
       # For a later run of the same inputs, in the runners' cache: see
       # `changes`. One unused for a week is evicted, and built again.
@@ -851,8 +859,8 @@ jobs:
         continue-on-error: true
         with:
           path: |
-            ui-docs/build/dist/wasmJs/productionExecutable
-            ui-docs/build/generated/apiTables/ApiTables.kt
+            compose/ui-docs/build/dist/wasmJs/productionExecutable
+            compose/ui-docs/build/generated/apiTables/ApiTables.kt
           key: ${{ needs.changes.outputs.bundle-name }}
 
       # A gate, not a report: `failOnWarning` is on, so a malformed `@param` or a
@@ -881,7 +889,7 @@ jobs:
       - name: Build the API reference
         run: |
           pkill -f '[K]otlinCompileDaemon' || true
-          ./gradlew --no-daemon :ui:dokkaGenerateHtml :ui-nav3:dokkaGenerateHtml :ui-charts:dokkaGenerateHtml :haptics:dokkaGenerateHtml
+          compose/gradlew -p compose --no-daemon :ui:dokkaGenerateHtml :ui-nav3:dokkaGenerateHtml :ui-charts:dokkaGenerateHtml :haptics:dokkaGenerateHtml
 
       # Only here, and only in this order: it compares the paths the site
       # derived when it was built against the pages the reference published a
@@ -890,17 +898,17 @@ jobs:
       # being a guess — it caught 24 paths for declarations with no page at all
       # the first time it ran.
       - name: Check the API reference links
-        run: python3 docs/check-api-links.py
+        run: python3 docs/checks/check-api-links.py
 
       # The site, the reference under `api/`, the Markdown mirror under `md/`
       # with `llms.txt`, preloads generated from what the build produced — and
       # then the upload, with all of that under `ui/` and Cloudflare's own files
-      # at the root. In `docs/lay-out-site.py` rather than inline here, because
+      # at the root. In `docs/checks/lay-out-site.py` rather than inline here, because
       # this used to be thirty lines of shell that only existed on a runner — so
       # the arrangement a reader is actually served could not be produced,
       # inspected or measured anywhere else.
       - name: Lay the site out
-        run: python3 docs/lay-out-site.py --out site --api ui/build/dokka/html --api-module ui-charts/build/dokka/html --deploy dist
+        run: python3 docs/checks/lay-out-site.py --out site --api compose/ui/build/dokka/html --api-module compose/ui-charts/build/dokka/html --deploy dist
 
       # Into the runners' cache, which `deploy` reads minutes later, and so
       # does a tag on the same commit, which deploys this rather than building
@@ -928,7 +936,7 @@ jobs:
           echo "$msg" >> "$GITHUB_STEP_SUMMARY"
 
   # Cloudflare Pages, Direct Upload, behind Cloudflare Access — see
-  # `ui-docs/content/agents.md` for how an agent gets in.
+  # `docs/content/agents.md` for how an agent gets in.
   #
   # From `main`, and from a release tag, so the reference names the new version
   # as soon as it is tagged rather than at the next push to `main`. A manual run
@@ -1027,7 +1035,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.konan
-          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          key: konan-${{ runner.os }}-${{ hashFiles('compose/gradle/libs.versions.toml') }}
           restore-keys: konan-${{ runner.os }}-
 
       # Say what is about to be uploaded before uploading it. The version is
@@ -1035,7 +1043,7 @@ jobs:
       # package registry has no undo.
       - name: Show the coordinate
         run: |
-          ./gradlew --no-daemon --quiet \
+          compose/gradlew -p compose --no-daemon --quiet \
             ${{ inputs.version && format('-Pkontour.version={0}', inputs.version) || '' }} \
             :ui:coordinate :ui-nav3:coordinate :ui-charts:coordinate :haptics:coordinate
 
@@ -1045,7 +1053,7 @@ jobs:
       # publishable version out of that logic.
       #
       # **It compiles nothing.** Every compile in it comes `FROM-CACHE`, from
-      # `targets`' Gradle home. It publishes into `build/release-repo` and
+      # `targets`' Gradle home. It publishes into `compose/build/release-repo` and
       # uploads that to maven.kontour.io, an R2 bucket public through its
       # custom domain. `prepare` refuses a version already there — a release is
       # never replaced, so a fix is the next patch — and fetches each
@@ -1060,10 +1068,10 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: |
           set -euo pipefail
-          .github/scripts/r2-release.sh prepare build/release-repo "${VERSION#v}" \
+          .github/scripts/r2-release.sh prepare compose/build/release-repo "${VERSION#v}" \
             io/kontour/ui io/kontour/ui-nav3 io/kontour/ui-charts io/kontour/haptics \
             -- 'ui' 'ui-*' 'haptics' 'haptics-*'
-          ./gradlew --no-daemon \
+          compose/gradlew -p compose --no-daemon \
             ${{ inputs.version && format('-Pkontour.version={0}', inputs.version) || '' }} \
             publishAllPublicationsToReleaseRepository
-          .github/scripts/r2-release.sh upload build/release-repo
+          .github/scripts/r2-release.sh upload compose/build/release-repo

@@ -16,17 +16,17 @@ Before tagging:
 
 1. The changelog's `## Unreleased` becomes `## 0.4.5 — <date>`, with a
    paragraph under it saying what the release is mostly about and a fresh
-   empty `## Unreleased` above it, and [`migrating.md`](../../ui-docs/content/migrating.md)
+   empty `## Unreleased` above it, and [`migrating.md`](../content/migrating.md)
    has a section for every break in it. The README and
-   [`installing.md`](../../ui-docs/content/installing.md) install the new
+   [`installing.md`](../content/installing.md) install the new
    version: they name the last release, so they move in the release's own
    commit and not before.
-2. `./gradlew :ui:coordinate -Pkontour.version=0.4.5` shows what the tag will
+2. `compose/gradlew -p compose :ui:coordinate -Pkontour.version=0.4.5` shows what the tag will
    publish; without the property it is the snapshot an untagged build is.
-3. The API dumps are current: `./gradlew checkKotlinAbi`.
+3. The API dumps are current: `compose/gradlew -p compose checkKotlinAbi`.
 
 The version rule — a tag, `-Pkontour.version`, or a snapshot — and the reasons
-for it are in [`buildSrc/src/main/kotlin/KontourPublishing.kt`](../../buildSrc/src/main/kotlin/KontourPublishing.kt).
+for it are in [`compose/buildSrc/src/main/kotlin/KontourPublishing.kt`](../../compose/buildSrc/src/main/kotlin/KontourPublishing.kt).
 What CI runs for a tag, and what it skips because `main` already ran it, is in
 [`testing.md`](testing.md#what-ci-actually-runs-and-what-it-does-not-run-twice).
 
@@ -36,17 +36,17 @@ What CI runs for a tag, and what it skips because `main` already ran it, is in
 nothing but files laid out the way Maven lays them out — the same bucket
 serves `kontour-labs/tabler`'s icons. An app reads it with no token, and it
 is the only place Gradle is told to look for `io.kontour`
-([installing](../../ui-docs/content/installing.md#the-repositories)).
+([installing](../content/installing.md#the-repositories)).
 
 The `publish` job, through [`.github/scripts/r2-release.sh`](../../.github/scripts/r2-release.sh):
 
 1. **Refuses a version that is already there.** A released version is never
    replaced: an app that resolved it once must get the same files every time.
    A release that went out wrong is fixed forward, with the next patch.
-2. **Fetches each artifact's `maven-metadata.xml`** into `build/release-repo`,
+2. **Fetches each artifact's `maven-metadata.xml`** into `compose/build/release-repo`,
    so that Gradle publishing there adds the new version to the list rather than
    writing a list of one.
-3. **Publishes** into `build/release-repo` — `publishAllPublicationsToReleaseRepository`.
+3. **Publishes** into `compose/build/release-repo` — `publishAllPublicationsToReleaseRepository`.
 4. **Uploads** the new files, cached for a year, and then the version lists,
    cached for five minutes, so a list never names a version whose files are not
    there yet.
@@ -118,12 +118,12 @@ whose release workflow uses the same bucket and secrets. Organisation secrets on
 
 The upload is the AWS CLI that GitHub's Ubuntu runners have, pointed at R2's
 S3-compatible endpoint. To publish into the folder without uploading, on any
-machine and with no secrets: `./gradlew publishAllPublicationsToReleaseRepository`,
-then look in `build/release-repo`.
+machine and with no secrets: `compose/gradlew -p compose publishAllPublicationsToReleaseRepository`,
+then look in `compose/build/release-repo`.
 
 ## Before 0.4.5
 
 Releases up to 0.4.4 went to GitHub Packages, which needs a token even to read,
 and the icons came from there too. Those versions stay there and are not on
-`maven.kontour.io`; [`migrating.md`](../../ui-docs/content/migrating.md#044-to-045)
+`maven.kontour.io`; [`migrating.md`](../content/migrating.md#044-to-045)
 has what an app changes to move.

@@ -1,5 +1,9 @@
 # Adding a component
 
+**A component goes into both libraries, Compose and Svelte, or into neither.**
+[`parity.md`](parity.md) has the rule and how to do it. This page is the Compose
+half, and its words and naming rules are both libraries'.
+
 Read this once before your first component. After that the checklist at the
 bottom is enough.
 
@@ -8,7 +12,7 @@ bottom is enough.
 ## Where it goes
 
 ```
-app/ui/src/commonMain/kotlin/io/kontour/ui/
+compose/ui/src/commonMain/kotlin/io/kontour/ui/
   components/
     action/       buttons, FABs, links
     selection/    checkboxes, switches, sliders, chips
@@ -72,7 +76,7 @@ already knows it:
 7. `interactionSource` — after every non-slot parameter
 8. slots — trailing lambda last
 
-Rules 2, 3 and 7 are checked by `./gradlew :ui:checkApiConventions`, which
+Rules 2, 3 and 7 are checked by `compose/gradlew -p compose :ui:checkApiConventions`, which
 `check` depends on. They were established in one sweep and would otherwise drift
 apart again one component at a time, which is exactly how they got out of order
 the first time.
@@ -200,7 +204,7 @@ with the slot it most resembles.
 ### If it gets a shorthand
 
 Some components also carry a scope of small builder functions — see
-[`dsls.md`](../../ui-docs/content/dsls.md). Three rules, and they are what stops a shorthand turning
+[`dsls.md`](../content/dsls.md). Three rules, and they are what stops a shorthand turning
 into a second, worse copy of the component:
 
 1. **The scope extends the receiver the content lambda already had.** `MenuScope`
@@ -230,7 +234,7 @@ object ButtonDefaults {
 ## The rules
 
 These are asserted by the shared contract suite
-(`ui-catalog/src/commonTest/…/contract/`) over every component in
+(`compose/ui-catalog/src/commonTest/…/contract/`) over every component in
 `componentRegistry`. A component that skips one fails CI.
 
 They are not hypothetical. The suite failed on its first run and found six real
@@ -320,7 +324,7 @@ Inside the library there are three more, for the continuous kinds: a drag
 texture for a control without steps, an end-stop latch that knocks once per
 wall entered, and the long-press report. The policy for which kind of gesture
 gets which — and why a drag across a rating ticks rather than taps — is in
-[`theming.md`](../../ui-docs/content/theming.md).
+[`theming.md`](../content/theming.md).
 
 A one-shot that is none of those is `feedback.perform(intent)` on
 `LocalFeedback.current`, and the build counts those calls.
@@ -352,7 +356,7 @@ Every component needs:
 Run them with:
 
 ```sh
-./gradlew :ui:jvmTest :ui-catalog:jvmTest -Pkontour.tests.full=true
+compose/gradlew -p compose :ui:jvmTest :ui-catalog:jvmTest -Pkontour.tests.full=true
 ```
 
 Without `-Pkontour.tests.full=true` the catalog leaves out its 26 slowest
@@ -418,7 +422,7 @@ was recorded.
 
 - **KDoc on every public declaration**, with a usage snippet on the component
   itself. Say when to use it rather than restating the signature.
-- **A row in the relevant page** under `ui-docs/content/`.
+- **A row in the relevant page** under `docs/content/`.
 - **A worked example in `ui-samples/`**, marked into the page with
   `<!--sample:Name-->` above its fenced block. It is a public top-level function
   there — visibility is what separates an example from its scaffolding — and it
@@ -426,13 +430,13 @@ was recorded.
   the rest.
 - If the component introduces a concept — a new state holder, a new overlay
   layer — it gets a section explaining the concept, not just the API.
-- **The API dump.** `./gradlew :ui:updateKotlinAbi` (and `:ui-nav3`, `:haptics`)
+- **The API dump.** `compose/gradlew -p compose :ui:updateKotlinAbi` (and `:ui-nav3`, `:haptics`)
   rewrites the dump under the module's `api/` directory, and CI's
   `checkKotlinAbi` fails on any difference from it. Adding to the API is a new
   line in the dump; changing or removing something is a break, and gets a
   line under **Breaking** in the
-  [changelog](../../ui-docs/content/changelog.md)'s Unreleased section, and
-  the code before and after in [`migrating.md`](../../ui-docs/content/migrating.md)'s
+  [changelog](../content/changelog.md)'s Unreleased section, and
+  the code before and after in [`migrating.md`](../content/migrating.md)'s
   section for the next release. A change that compiles but looks or behaves
   differently gets one under **Changed**, and an addition one under
   **Added**.
@@ -442,6 +446,7 @@ was recorded.
 ## Checklist
 
 ```
+[ ] in both libraries, or an exception parity.md allows
 [ ] modifier: Modifier = Modifier, first optional parameter
 [ ] interactionSource accepted; enabled honoured
 [ ] semantics: Role, stateDescription, contentDescription where icon-only
@@ -455,7 +460,7 @@ was recorded.
 [ ] screenshot golden reviewed, not just accepted
 [ ] a RenderState, where the resting picture is not the telling one
 [ ] KDoc with a usage snippet and a "when to use this" paragraph
-[ ] documented in ui-docs/content/
+[ ] documented in docs/content/
 [ ] a compiled example in ui-samples/, marked into the page
 [ ] updateKotlinAbi run, and the dump diff read
 [ ] checked at 200% font scale and in RTL
