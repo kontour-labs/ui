@@ -22,7 +22,6 @@
         "HeroImages",
         "isPageTransitionActive",
         "ListDetailPaneScaffold",
-        "ModalNavRail",
         "Modifier.atmosphere",
         "Modifier.contentSwipeBack",
         "Modifier.edgeVignette",
@@ -34,24 +33,6 @@
         "Modifier.tabSwipe",
         "Modifier.topBarCollapse",
         "MotionAxis",
-        "NavBar",
-        "NavBarItemWidth",
-        "NavBarMarker",
-        "NavBarScope",
-        "NavBarStyle",
-        "NavColours",
-        "NavExpandingSlot",
-        "NavExpandPlacement",
-        "NavExpansion",
-        "navigationSuitePadding",
-        "NavigationSuiteScaffold",
-        "NavigationSuiteState",
-        "NavigationSuiteType",
-        "navigationSuiteTypeFor",
-        "NavRail",
-        "NavScope",
-        "NavSearch",
-        "NavSearchState",
         "PageMotion",
         "PageTransition",
         "Pagination",
@@ -778,6 +759,78 @@
       "name": "providePageBack.back",
       "kind": "idiom",
       "reason": "Compose's `enabled` and `fallback` in one function."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "NavItem.label",
+        "NavItem.onclick",
+        "NavItem.selected",
+        "NavItem.key",
+        "NavItem.icon",
+        "NavItem.selectedIcon",
+        "NavItem.disabled",
+        "NavItem.badge",
+        "NavItem.trailing",
+        "NavSection.title",
+        "NavSection.children",
+        "NavGroup.label",
+        "NavGroup.children",
+        "NavGroup.expanded",
+        "NavGroup.onExpandedChange",
+        "NavGroup.key",
+        "NavGroup.icon",
+        "NavGroup.disabled",
+        "NavGroup.badge",
+        "NavMore.children",
+        "NavMore.badge",
+        "NavSlot.children",
+        "NavSlot.weight"
+      ],
+      "kind": "idiom",
+      "reason": "What `item`, `section`, `group`, `more` and `slot` take in Compose's NavScope and NavBarScope, as props."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "NavItem.href",
+        "NavItem.match"
+      ],
+      "kind": "idiom",
+      "reason": "A destination that is a page is a link, so that it opens in a new tab and works before the script has loaded, and it knows by its address whether it is the current one. Compose has no addresses."
+    },
+    {
+      "side": "svelte",
+      "name": "NavBarArrangement",
+      "kind": "idiom",
+      "reason": "Compose's own `Arrangement.Horizontal`, as the words CSS has for it."
+    },
+    {
+      "side": "svelte",
+      "name": "NavigationSuitePadding",
+      "kind": "idiom",
+      "reason": "Compose's own `PaddingValues`, which the content is handed there."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "NavExpansion.expanded",
+        "NavExpansion.onSurface"
+      ],
+      "kind": "idiom",
+      "reason": "Compose has both. Its manifest leaves out what a private constructor declares."
+    },
+    {
+      "side": "svelte",
+      "name": "NavSearchState.text",
+      "kind": "idiom",
+      "reason": "Compose has it, a TextFieldState that an internal constructor declares, which its manifest leaves out. Here the text is a string."
+    },
+    {
+      "side": "svelte",
+      "name": "provideNavExpansion.expansion",
+      "kind": "idiom",
+      "reason": "The value that Compose gives to LocalNavExpansion."
     }
   ]
 }

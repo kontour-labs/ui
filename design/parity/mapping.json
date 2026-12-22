@@ -42,6 +42,15 @@
     { "compose": "windowAdaptiveInfo", "svelte": "useWindowAdaptiveInfo", "why": "The same shape as `useWindowSizeClass()`." },
     { "compose": ["pageBack", "LocalPageBack"], "svelte": ["usePageBack", "PageBack", "PageBack.current"], "why": "The same: `usePageBack().current`." },
     { "compose": "rememberPageBack", "svelte": "providePageBack", "why": "Whatever hosts pages says how to go back from them, and `undefined` where it can't. The browser's own back is the dispatcher." },
+    { "compose": "LocalNavExpansion", "svelte": ["useNavExpansion", "provideNavExpansion"], "why": "Asked for as a component is set up, and given to those inside by a function." },
+    { "compose": "NavScope.item", "svelte": "NavItem", "why": "What the scope builds is a component here, which asks what it is in and draws itself for that." },
+    { "compose": "NavScope.section", "svelte": "NavSection", "why": "The same." },
+    { "compose": "NavScope.group", "svelte": "NavGroup", "why": "The same." },
+    { "compose": "NavScope.divider", "svelte": "NavDivider", "why": "The same." },
+    { "compose": "NavScope.more", "svelte": "NavMore", "why": "The same." },
+    { "compose": "NavBarScope.slot", "svelte": "NavSlot", "why": "The same." },
+    { "compose": ["NavScope", "NavBarScope"], "svelte": null, "members": true, "why": "What each builds is above." },
+    { "compose": ["NavBarMarker.Destination", "NavBarMarker.Glyph"], "svelte": "NavBarMarker", "why": "A string, or an object where it says more: `{ around: 'glyph', width: 56, height: 32 }`." },
     { "compose": "Local[A-Z]*", "svelte": null, "why": "What a composition local carries is inherited in CSS, or read with `useTheme()`." },
     { "compose": ["ProvideTokens", "ProvideContentColour", "ProvideTextStyle"], "svelte": null, "why": "CSS inherits these, and a nested KontourTheme changes only what it is given." },
     { "compose": ["platformPrefers*", "deviceInDarkTheme", "highContrast", "platformLocale"], "svelte": null, "why": "Media queries and the document's `lang` say this. `useTheme()` has it for script." },
@@ -329,6 +338,9 @@
     "Modifier.tooltip": [
       { "compose": ["text", "content"], "svelte": "content", "why": "One argument that takes words or a snippet, where Compose has an overload for each." },
       { "compose": "enabled", "svelte": "enabled", "why": "Not an element's `disabled`, but whether to do it at all." }
+    ],
+    "NavBar": [
+      { "compose": "style", "svelte": "barStyle", "why": "`style` is CSS on every component here, and NavigationSuiteScaffold calls it this in both." }
     ]
   }
 }
