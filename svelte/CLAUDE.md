@@ -14,8 +14,12 @@ Compose shape is written in Svelte.
 
 - SvelteKit 3 and Svelte 5.57.1 or newer. Runes only: no legacy stores, no
   `export let`, no slots.
-- Native HTML first: a real `<button>`, `<input>`, `<dialog>` or `<a>` before
-  anything with a role on it.
+- Native HTML first: a real `<button>`, `<input>` or `<a>` before anything with a
+  role on it.
+- **Overlays are the exception.** They are drawn in `OverlayHost`'s own stack beside
+  the page, not in the browser's top layer, so that toasts, menus and dialogs keep
+  Compose's order. The page is `inert` under a dimmed one, and nothing says
+  `aria-modal`, because a menu or toast over a dialog is outside its element.
 - Browsers from about the last two years. Newer CSS needs a fallback that works.
 - CSS variables (`--k-…`) and scoped styles. No Tailwind, no CSS framework.
 - Only `ui-kit` imports SvelteKit's `$app` modules. `ui`, `ui-charts` and
@@ -144,6 +148,14 @@ node scripts/beside-compose.mjs switch 'chip*'
 - **A script can't have a component's name in lower case**: `dialog.svelte.ts` and
   `Dialog.svelte` are both described by a `dialog.svelte.d.ts`, which is one file on
   a Mac's disk. Hence `dialog-parts.svelte.ts`.
+- **A phone's keyboard is only known through `overlay/window-room.ts`.** On an iPhone
+  Safari also moves the whole page, `position: fixed` with it, and `innerHeight`
+  changes. Anything that keeps clear of the window's edges asks `windowInsets()` and
+  listens with `onWindowRoom()`, or it moves twice.
+- **Safari zooms in on a field with text under 16px.** `field-input.css` makes it 16
+  there, and only there.
+- **A control with a `z-index` inside needs `isolation: isolate`.** Without it an
+  invisible input is above the sheet that covers it, and takes its touches.
 - **SvelteKit 3 has no `$lib`.** The catalog imports from `#lib/…`, with the file's
   extension, and its settings are in `vite.config.ts`.
 - **TypeScript 7 checks `.svelte` files only through `contentMappers`** in the

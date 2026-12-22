@@ -72,6 +72,9 @@ marked *proposed* are settled when the first components are reviewed.
 | `colours = ButtonDefaults.colours(container = …)` | `colours={{ container: … }}` | *Proposed*. Whatever is left out is the variant's |
 | A slot, and `+"text"` in it | A snippet, or a string | |
 | A builder's calls, `item { }` | Child components, `<MenuItem>` | |
+| `Modifier.atFullHeight(Top)`, `part { }` in a sheet | `<FloatingControl atFullHeight="top">`, `<SheetPart>` | *Proposed*. What a scope adds to its content is a component round it |
+| `onClose = null` | `onClose={null}` | Leaving it out keeps the default close button |
+| `Modifier.tooltip("…")` | `{@attach tooltip('…')}` | It finds the host and the theme by itself |
 | `Theme.colours.surface` | `var(--k-colour-surface)`, `useTheme()` | |
 | `Dp`, `Duration` | Numbers: pixels, milliseconds | |
 | `val tap = rememberTapFeedback()`, `tap()` | `const feedback = useFeedback()`, `feedback.tap()` | *Proposed*. The same for `toggle(on)`. A `DetentTicker` or `HoldFeedback` is made with `new` |
