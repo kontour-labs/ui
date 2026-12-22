@@ -1,0 +1,219 @@
+/*
+ * What the progress indicators share. How far along they are is a number, and a
+ * registered one can be eased like any other, so the bars and rings are drawn at
+ * their value in the server's HTML and need no script to move.
+ */
+@property --k-progress {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+
+/* The steps filled, which is a fraction while the fill springs from one to the next. */
+@property --k-steps-filled {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+
+/* How far the steps have run together into one: 1 when there is no saying which it is on. */
+@property --k-steps-melt {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+
+@property --k-chase-front {
+	syntax: '<number>';
+	inherits: false;
+	initial-value: 0;
+}
+
+@property --k-chase-back {
+	syntax: '<number>';
+	inherits: false;
+	initial-value: 0;
+}
+
+/*
+ * Two bars that chase each other along whatever they are given: `front` and
+ * `back` are how far along it each end is. The second sets off before the first
+ * has gone, and every end has a pace of its own, so no two crossings look alike
+ * while one is watched, and yet each is the same 1.8 seconds.
+ */
+@keyframes k-chase-front-1 {
+	0% {
+		--k-chase-front: 0;
+		animation-timing-function: cubic-bezier(0.2, 0, 0.8, 1);
+	}
+	41.667%,
+	100% {
+		--k-chase-front: 1;
+	}
+}
+
+@keyframes k-chase-back-1 {
+	0%,
+	18.5% {
+		--k-chase-back: 0;
+		animation-timing-function: cubic-bezier(0.4, 0, 1, 1);
+	}
+	65.722%,
+	100% {
+		--k-chase-back: 1;
+	}
+}
+
+@keyframes k-chase-front-2 {
+	0%,
+	55.556% {
+		--k-chase-front: 0;
+		animation-timing-function: cubic-bezier(0, 0, 0.65, 1);
+	}
+	87.056%,
+	100% {
+		--k-chase-front: 1;
+	}
+}
+
+@keyframes k-chase-back-2 {
+	0%,
+	70.389% {
+		--k-chase-back: 0;
+		animation-timing-function: cubic-bezier(0.1, 0, 0.45, 1);
+	}
+	100% {
+		--k-chase-back: 1;
+	}
+}
+
+/* Not run at all under reduced motion, where `.k-chase-rest` stands in for them. */
+.k-chase {
+	animation-duration: 1800ms;
+	animation-timing-function: linear;
+	animation-delay: var(--_chase-delay, 0ms);
+	animation-iteration-count: calc(1000000 * var(--k-motion-amount));
+	animation-name: k-chase-front-1, k-chase-back-1;
+}
+
+.k-chase + .k-chase {
+	animation-name: k-chase-front-2, k-chase-back-2;
+}
+
+/* A part filled and still: "in progress" for a reader who asked for nothing to move. */
+.k-chase-rest {
+	opacity: calc(1 - var(--k-motion-amount));
+}
+
+/* A chasing bar along a straight track. One shorter than it is tall is a dot. */
+.k-chase-bar {
+	position: absolute;
+	inset-block: 0;
+	inset-inline: calc(var(--k-chase-back) * 100%) calc((1 - var(--k-chase-front)) * 100%);
+}
+
+.k-chase-bar::before {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 0;
+	width: 100%;
+	/* WebKit takes the most it may be tall for the most it may be wide too, but not below this. */
+	min-width: 100%;
+	aspect-ratio: 1;
+	max-height: 100%;
+	translate: 0 -50%;
+	border-radius: var(--k-shape-capsule);
+	background: var(--_colour);
+}
+
+/*
+ * A ring, which is a rect as round as the theme's `pill`: a circle, unless the
+ * theme is squarer. Either way its outline starts at the left of the top edge,
+ * which on a circle is twelve o'clock, and goes clockwise.
+ *
+ * Everything on it is measured in lengths along that outline, because CSS can't
+ * yet turn a length into an angle everywhere. They are registered so that each is
+ * worked out once, where it is declared, and not again in everything that uses it.
+ */
+@property --k-ring-side {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0px;
+}
+
+@property --k-ring-corner {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0px;
+}
+
+@property --k-ring-round {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0px;
+}
+
+@property --k-ring-top {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0px;
+}
+
+@property --k-ring-from {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0px;
+}
+
+@property --k-ring-to {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0px;
+}
+
+@property --k-ring-ink {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0px;
+}
+
+.k-ring {
+	--k-ring-side: calc(var(--_size) - var(--_line));
+	--k-ring-corner: min(var(--k-shape-pill), var(--k-ring-side) / 2);
+	--k-ring-round: calc(var(--k-ring-side) * 4 - var(--k-ring-corner) * (8 - 2 * pi));
+	/* From where the outline starts to twelve o'clock. */
+	--k-ring-top: calc(var(--k-ring-side) / 2 - var(--k-ring-corner));
+	display: block;
+	flex: none;
+	width: var(--_size);
+	height: var(--_size);
+	overflow: visible;
+}
+
+.k-ring rect {
+	x: calc(var(--_line) / 2);
+	y: calc(var(--_line) / 2);
+	width: var(--k-ring-side);
+	height: var(--k-ring-side);
+	rx: var(--k-ring-corner);
+	ry: var(--k-ring-corner);
+	fill: none;
+	stroke: var(--_colour);
+	stroke-width: var(--_line);
+}
+
+/*
+ * A part of the ring whose ink, round ends and all, is from `--k-ring-from` to
+ * `--k-ring-to` past twelve o'clock. One too short for both ends is a dot of its
+ * own length.
+ */
+.k-ring .k-ring-part {
+	--k-ring-ink: max(0px, var(--k-ring-to) - var(--k-ring-from));
+	--_end: calc(min(var(--_line), var(--k-ring-ink)) / 2 * var(--_ends));
+	--_dash: max(0.01px, var(--k-ring-ink) - 2 * var(--_end));
+	stroke-width: min(var(--_line), var(--k-ring-ink) * (1 + (1 - var(--_ends)) * 10000));
+	stroke-linecap: var(--k-line-cap);
+	stroke-dasharray: var(--_dash) max(0px, var(--k-ring-round) - var(--_dash));
+	stroke-dashoffset: calc(var(--k-ring-round) * 2 - var(--k-ring-top) - var(--k-ring-from) - var(--_end));
+}

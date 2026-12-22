@@ -67,6 +67,27 @@
         "children: Snippet",
         "tone?: Tone = 'neutral'"
       ], "extends": ["Omit<HTMLAttributes<HTMLSpanElement>, 'children'>"] },
+      "CircularProgress": { "kind": "component", "in": "components/display", "params": [
+        "progress: number | null",
+        "'aria-label'?: string",
+        "size?: Length = 40",
+        "colour?: Colour = 'primary'",
+        "trackColour?: Colour",
+        "strokeWidth?: Length = 4"
+      ], "extends": ["Omit<SVGAttributes<SVGSVGElement>, 'children' | 'role'>"] },
+      "CircularStepProgress": { "kind": "component", "in": "components/display", "params": [
+        "current: number | null",
+        "total: number",
+        "'aria-label'?: string",
+        "working?: boolean = false",
+        "stepProgress?: number",
+        "colour?: Colour = 'primary'",
+        "trackColour?: Colour",
+        "size?: Length = 40",
+        "strokeWidth?: Length = 4",
+        "weights?: readonly number[]",
+        "gap?: Length = 4"
+      ], "extends": ["Omit<SVGAttributes<SVGSVGElement>, 'children' | 'role'>"] },
       "Colour": { "kind": "type", "in": "theme", "properties": [
         "Colour: ColourName | (string & {})"
       ] },
@@ -226,6 +247,20 @@
         "colours?: Partial<TextFieldColours>",
         "metrics?: Partial<TextFieldMetrics>"
       ], "extends": ["Omit<HTMLInputAttributes, 'children' | 'value' | 'size' | 'disabled' | 'placeholder' | 'type'>"] },
+      "EmptyState": { "kind": "component", "in": "components/display", "params": [
+        "title?: Slot",
+        "message?: Slot",
+        "leading?: Slot",
+        "action?: Slot"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title' | 'role'>"] },
+      "ErrorState": { "kind": "component", "in": "components/display", "params": [
+        "title?: Slot",
+        "message?: Slot",
+        "leading?: Slot",
+        "action?: Slot",
+        "onRetry?: () => void",
+        "retryLabel?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title' | 'role'>"] },
       "ExtendedFloatingActionButton": { "kind": "component", "in": "components/action", "params": [
         "icon: IconSource",
         "children: Snippet",
@@ -365,6 +400,31 @@
         "icon?: IconSource",
         "children?: Snippet"
       ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "Gauge": { "kind": "component", "in": "components/display", "params": [
+        "value: number",
+        "'aria-label'?: string",
+        "valueRange?: ValueRange = [0, 1]",
+        "origin?: number",
+        "size?: number = 160",
+        "sweepAngle?: number = 270",
+        "thickness?: number = 12",
+        "cap?: LineCap",
+        "colours?: Partial<DialColours>",
+        "indicator?: GaugeIndicator = 'none'",
+        "needleLength?: number = 0.8",
+        "needleMatchesFill?: boolean = false",
+        "majorTicks?: number = 0",
+        "minorTicks?: number = 0",
+        "tickLabel?: (value: number) => string",
+        "tickPlacement?: GaugeTickPlacement = 'inside'",
+        "showContentBackground?: boolean = false",
+        "animateValue?: boolean = true",
+        "stateDescription?: (value: number) => string",
+        "children?: Snippet",
+        "label?: Slot"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
+      "GaugeIndicator": { "kind": "enum", "in": "components/display", "entries": ["none", "needle", "thumb", "needleAndThumb"] },
+      "GaugeTickPlacement": { "kind": "enum", "in": "components/display", "entries": ["inside", "outside"] },
       "GroupPosition": { "kind": "enum", "in": "foundation", "entries": ["only", "first", "middle", "last"] },
       "HapticsLevel": { "kind": "enum", "in": "interaction", "entries": ["off", "reduced", "standard", "full"] },
       "HoldFeedback": { "kind": "class", "in": "interaction", "params": [
@@ -502,6 +562,13 @@
       "Length": { "kind": "type", "in": "theme", "properties": [
         "Length: number | string"
       ] },
+      "LinearProgress": { "kind": "component", "in": "components/display", "params": [
+        "progress: number | null",
+        "'aria-label'?: string",
+        "colour?: Colour = 'primary'",
+        "trackColour?: Colour",
+        "height?: Length = 6"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
       "ListItem": { "kind": "component", "in": "components/list", "params": [
         "label: Slot",
         "supporting?: Slot",
@@ -520,6 +587,13 @@
         "minHeight?: Length"
       ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'onclick' | 'type' | 'value' | 'name'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
       "ListStyle": { "kind": "enum", "in": "locale", "entries": ["and", "or", "unit"] },
+      "LoadingState": { "kind": "component", "in": "components/display", "params": [
+        "title?: Slot",
+        "message?: Slot",
+        "leading?: Slot",
+        "action?: Slot",
+        "loadingLabel?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title' | 'role'>"] },
       "LocalDate": { "kind": "interface", "in": "locale", "properties": [
         "year: number",
         "month: number",
@@ -567,6 +641,31 @@
         "groups: readonly number[]",
         "separator?: string = ' '"
       ] },
+      "Meter": { "kind": "component", "in": "components/display", "params": [
+        "value: number",
+        "'aria-label'?: string",
+        "valueRange?: ValueRange = [0, 1]",
+        "origin?: number",
+        "orientation?: MeterOrientation = 'horizontal'",
+        "thickness?: number = 8",
+        "cap?: LineCap",
+        "colours?: Partial<DialColours>",
+        "indicator?: GaugeIndicator = 'none'",
+        "needleLength?: number = 0.6",
+        "needleMatchesFill?: boolean = false",
+        "majorTicks?: number = 0",
+        "minorTicks?: number = 0",
+        "tickLabel?: (value: number) => string",
+        "tickPlacement?: GaugeTickPlacement = 'outside'",
+        "contentPlacement?: MeterContentPlacement = 'fixed'",
+        "showContentBackground?: boolean = false",
+        "animateValue?: boolean = true",
+        "stateDescription?: (value: number) => string",
+        "children?: Snippet",
+        "label?: Slot"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
+      "MeterContentPlacement": { "kind": "enum", "in": "components/display", "entries": ["fixed", "atValue"] },
+      "MeterOrientation": { "kind": "enum", "in": "components/display", "entries": ["horizontal", "vertical"] },
       "NameWidth": { "kind": "enum", "in": "locale", "entries": ["wide", "abbreviated", "narrow"] },
       "NumberField": { "kind": "component", "in": "components/text", "params": [
         "value?: string = ''",
@@ -598,6 +697,26 @@
       "OutputTransformation": { "kind": "interface", "in": "components/text", "properties": [
         "separators: () => …"
       ] },
+      "PageIndicator": { "kind": "component", "in": "components/display", "params": [
+        "state: PageIndicatorState",
+        "disabled?: boolean = false",
+        "onPageClick?: (page: number) => void",
+        "indicatorStyle?: PageIndicatorStyle = 'pill'",
+        "orientation?: 'horizontal' | 'vertical' = 'horizontal'",
+        "activeColour?: Colour = 'primary'",
+        "inactiveColour?: Colour = 'inactive'",
+        "pageDescription?: (page: number, count: number) => string",
+        "previousIcon?: IconSource",
+        "nextIcon?: IconSource",
+        "previousLabel?: string",
+        "nextLabel?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "PageIndicatorState": { "kind": "interface", "in": "components/display", "properties": [
+        "pageCount: number",
+        "currentPage: number",
+        "pagePosition?: number"
+      ] },
+      "PageIndicatorStyle": { "kind": "enum", "in": "components/display", "entries": ["dots", "worm", "pill"] },
       "Palette": { "kind": "object", "in": "theme/generated", "properties": [
         "White = '#ffffff'",
         "Black = '#000000'",
@@ -984,6 +1103,19 @@
       "Shape": { "kind": "type", "in": "theme", "properties": [
         "Shape: ShapeName | number | (string & {})"
       ] },
+      "Skeleton": { "kind": "component", "in": "components/display", "params": [
+        "shape?: Shape = 'extraSmall'",
+        "angle?: number = 0"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "SkeletonListItem": { "kind": "component", "in": "components/display", "params": [
+        "showLeading?: boolean = true",
+        "showSupportingLine?: boolean = true"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "SkeletonText": { "kind": "component", "in": "components/display", "params": [
+        "lines?: number = 3",
+        "lineHeight?: Length = 12",
+        "lastLineFraction?: number = 0.6"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
       "Slider": { "kind": "component", "in": "components/selection", "params": [
         "value?: number = 0",
         "onValueChange?: (value: number) => void",
@@ -1041,6 +1173,33 @@
         "chevron?: IconSource = theme.icons.chevronDown",
         "shape?: Shape = 'control'"
       ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "Stat": { "kind": "component", "in": "components/display", "params": [
+        "label?: Slot",
+        "value?: Slot",
+        "supporting?: Slot",
+        "trend?: Slot",
+        "trendDirection?: StatTrend = 'neutral'",
+        "announcement?: string",
+        "alignment?: 'start' | 'center' | 'end' = 'start'"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "StatTrend": { "kind": "enum", "in": "components/display", "entries": ["positive", "negative", "neutral"] },
+      "StateSwitcher": { "kind": "component", "in": "components/display", "params": [
+        "target: T",
+        "contentAlignment?: `${'top' | 'bottom'}${Edge}` | `center${Edge}` | 'center' = 'topCenter'",
+        "children: Snippet<[T]>"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "StepProgress": { "kind": "component", "in": "components/display", "params": [
+        "current: number | null",
+        "total: number",
+        "'aria-label'?: string",
+        "working?: boolean = false",
+        "stepProgress?: number",
+        "colour?: Colour = 'primary'",
+        "trackColour?: Colour",
+        "height?: Length = 4",
+        "weights?: readonly number[]",
+        "gap?: Length = 4"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
       "Stepper": { "kind": "component", "in": "components/selection", "params": [
         "value?: number = 0",
         "onValueChange?: (value: number) => void",

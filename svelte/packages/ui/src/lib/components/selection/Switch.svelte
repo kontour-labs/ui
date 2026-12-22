@@ -321,10 +321,16 @@ switch draws it:
 		--_wall: min(12px, var(--_width) * 2 / 3);
 		--_free: calc(var(--_width) - var(--_wall));
 		corner-shape: round;
-		border-radius: var(--_free) var(--_wall) var(--_wall) var(--_free) / 50%;
+		border-start-start-radius: var(--_at-start) 50%;
+		border-end-start-radius: var(--_at-start) 50%;
+		border-start-end-radius: var(--_at-end) 50%;
+		border-end-end-radius: var(--_at-end) 50%;
+		--_at-start: var(--_free);
+		--_at-end: var(--_wall);
 	}
-	.track:global(:is([data-wall='start']:dir(ltr), [data-wall='end']:dir(rtl))) .thumb {
-		border-radius: var(--_wall) var(--_free) var(--_free) var(--_wall) / 50%;
+	.track:global([data-wall='start']) .thumb {
+		--_at-start: var(--_wall);
+		--_at-end: var(--_free);
 	}
 
 	.track:not([data-driven]),

@@ -14,10 +14,7 @@
 	box-shadow: 0 0 0 var(--_stroke) rgb(0 0 0 / calc(0.28 + 0.72 * var(--k-high-contrast)));
 	forced-color-adjust: none;
 	pointer-events: none;
-	translate: -50% -50%;
-}
-:where(.k-colour-marker):dir(rtl) {
-	translate: 50% -50%;
+	translate: calc(-50% * var(--k-direction, 1)) -50%;
 }
 
 /* What is behind a colour that can be seen through. */

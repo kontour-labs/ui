@@ -596,3 +596,23 @@ test.describe('Rating', () => {
 		});
 	});
 });
+
+// In a build, which is where Vite's rewriting of `:dir()` once left these as they were.
+test.describe('Right to left', () => {
+	test('a rating is filled from the right', async ({ page }) => {
+		const lastMark = page.locator('.filled').last();
+		// Nothing of the last is filled, so all of it is cut away from its end.
+		const cut = () => lastMark.evaluate((it) => getComputedStyle(it).clipPath.match(/[\d.]+(?=%)/g)?.map(Number).filter(Boolean).length && getComputedStyle(it).clipPath);
+		await open(page, '/specimen/rating');
+		expect(await cut()).toMatch(/^inset\(0px 100%/);
+		await open(page, '/specimen/rating?dir=rtl');
+		expect(await cut()).toMatch(/ 100%\)$/);
+	});
+
+	test('a colour’s marker is in the middle of its place', async ({ page }) => {
+		for (const [dir, translate] of Object.entries({ ltr: '-50% -50%', rtl: '50% -50%' })) {
+			await open(page, `/specimen/colourpicker?dir=${dir}`);
+			await expect(page.locator('.k-colour-marker').first()).toHaveCSS('translate', translate);
+		}
+	});
+});

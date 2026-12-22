@@ -353,13 +353,12 @@ Pressing the score again takes it away, unless `allowZero` is off.
 	}
 	.filled {
 		color: var(--_filled-now);
-		clip-path: inset(0 calc(100% - var(--_fill) * 100%) 0 0);
+		--_rest: calc(50% - var(--_fill) * 50%);
+		/* All of the rest at the end, whichever side that is. */
+		clip-path: inset(0 calc(var(--_rest) * (1 + var(--k-direction, 1))) 0 calc(var(--_rest) * (1 - var(--k-direction, 1))));
 		transition:
 			clip-path var(--k-motion-spring-snappy),
 			scale var(--k-motion-spring-bouncy);
-	}
-	.filled:dir(rtl) {
-		clip-path: inset(0 0 0 calc(100% - var(--_fill) * 100%));
 	}
 	.rating[data-asks] .filled {
 		scale: calc(0.92 + 0.08 * min(1, var(--_fill) * 1000));

@@ -115,9 +115,7 @@
 		border-radius: inherit;
 		corner-shape: inherit;
 		forced-color-adjust: none;
-	}
-	.paint:dir(rtl) {
-		scale: -1 1;
+		scale: var(--k-direction, 1) 1;
 	}
 	input {
 		position: absolute;

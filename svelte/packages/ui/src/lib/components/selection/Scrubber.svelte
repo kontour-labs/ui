@@ -693,7 +693,7 @@ Goes through a recording: a timeline to drag, throw and slow down.
 
 	.contents {
 		--_width: min(24px, 40%);
-		--_towards: to right;
+		--_towards: calc(90deg * var(--k-direction, 1));
 		/* More contrast is for seeing where things end, so nothing fades out then. */
 		mask-image: linear-gradient(
 			var(--_towards),
@@ -702,9 +702,6 @@ Goes through a recording: a timeline to drag, throw and slow down.
 			#000 calc(100% - var(--_width)),
 			rgb(0 0 0 / max(var(--k-high-contrast), 1 - var(--_fade-after))) 100%
 		);
-	}
-	.contents:dir(rtl) {
-		--_towards: to left;
 	}
 
 	.run {

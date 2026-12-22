@@ -29,7 +29,7 @@
 	--_ground: var(--k-shimmer);
 	--_light: var(--k-shimmer-highlight, light-dark(var(--k-colour-surface), var(--k-colour-outline)));
 	background-image: linear-gradient(
-		var(--_way, 90deg),
+		calc(180deg - 90deg * var(--k-direction, 1)),
 		var(--_ground) calc(var(--k-sweep) * 160% - 60%),
 		color-mix(in srgb, var(--_light) calc(var(--k-motion-amount) * 100%), var(--_ground)) calc(var(--k-sweep) * 160% - 30%),
 		var(--_ground) calc(var(--k-sweep) * 160%)
@@ -48,7 +48,7 @@
 	--_ground: color-mix(in srgb, currentColor 10%, transparent);
 	--_light: color-mix(in srgb, currentColor 18%, transparent);
 	background-image: linear-gradient(
-		var(--_way, 90deg),
+		calc(180deg - 90deg * var(--k-direction, 1)),
 		var(--_ground) calc(var(--k-sweep) * 160% - 60%),
 		color-mix(in srgb, var(--_light) calc(var(--k-motion-amount) * 100%), var(--_ground)) calc(var(--k-sweep) * 160% - 30%),
 		var(--_ground) calc(var(--k-sweep) * 160%)
@@ -88,7 +88,7 @@
 		--_ground: color-mix(in srgb, currentColor 10%, transparent);
 		--_light: color-mix(in srgb, currentColor 18%, transparent);
 		background-image: linear-gradient(
-			var(--_way, 90deg),
+			calc(180deg - 90deg * var(--k-direction, 1)),
 			var(--_ground) calc(var(--k-sweep) * 160% - 60%),
 			color-mix(in srgb, var(--_light) calc(var(--k-motion-amount) * 100%), var(--_ground)) calc(var(--k-sweep) * 160% - 30%),
 			var(--_ground) calc(var(--k-sweep) * 160%)
@@ -114,7 +114,7 @@
 	--_ground: color-mix(in srgb, currentColor 10%, transparent);
 	--_light: color-mix(in srgb, currentColor 18%, transparent);
 	background-image: linear-gradient(
-		var(--_way, 90deg),
+		calc(180deg - 90deg * var(--k-direction, 1)),
 		var(--_ground) calc(var(--k-sweep) * 160% - 60%),
 		color-mix(in srgb, var(--_light) calc(var(--k-motion-amount) * 100%), var(--_ground)) calc(var(--k-sweep) * 160% - 30%),
 		var(--_ground) calc(var(--k-sweep) * 160%)
@@ -131,8 +131,4 @@
 
 :where([data-k-redacts='on']) {
 	border-radius: var(--k-shape-extra-small-round);
-}
-
-:where([style*='--k-shimmer'], .k-bars, [data-k-redacts]):dir(rtl) {
-	--_way: 270deg;
 }

@@ -176,15 +176,9 @@ One action in a `FabMenu`. Pressing it closes the menu.
 	/* A row has no room beside its items, so these lean away above it: at 45° they clear one another. */
 	.turned {
 		bottom: calc(100% + 12px);
-		left: 50%;
-		rotate: -45deg;
-		transform-origin: bottom left;
-	}
-	.turned:dir(rtl) {
-		right: 50%;
-		left: auto;
-		rotate: 45deg;
-		transform-origin: bottom right;
+		inset-inline-start: 50%;
+		rotate: calc(-45deg * var(--k-direction, 1));
+		transform-origin: calc(50% - 50% * var(--k-direction, 1)) 100%;
 	}
 
 	.words {
