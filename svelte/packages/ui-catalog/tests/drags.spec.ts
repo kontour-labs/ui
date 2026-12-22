@@ -149,6 +149,14 @@ test('Meter: upright, it doesn’t move as its number changes', async ({ page })
 	}
 });
 
+test('Stepper: a rolling number is level with its buttons', async ({ page }) => {
+	await open(page, '/components/stepper');
+	const bags = page.getByRole('group', { name: 'Bags' });
+	const middle = (it: Element) => ((box) => box.top + box.height / 2)(it.getBoundingClientRect());
+	const button = await bags.getByRole('button').first().evaluate(middle);
+	expect(Math.abs((await bags.locator('.digit').first().evaluate(middle)) - button)).toBeLessThan(1.5);
+});
+
 test('Stepper: rolling, neither it nor the room between a number and its word changes', async ({ page }) => {
 	await open(page, '/components/stepper');
 	const bags = page.getByRole('group', { name: 'Bags' });

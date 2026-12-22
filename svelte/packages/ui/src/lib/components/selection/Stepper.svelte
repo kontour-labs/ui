@@ -150,6 +150,10 @@ For a number that is quicker to type than to count to, use a text field.
 		grid-area: 1 / 1;
 		white-space: nowrap;
 	}
+	/* A counter is a box in a line, and would sit on the line's baseline and not in its middle. */
+	.now:has(> :global(*)) {
+		display: flex;
+	}
 	/* Room for the longest there will be, written by CSS so that nothing reads it. */
 	.room {
 		visibility: hidden;

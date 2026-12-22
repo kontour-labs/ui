@@ -8,9 +8,11 @@ one is a change to both.
 Written 2026-12-22 against 0.5.19. *Decided* means Aaron chose it that day;
 *proposed* means nobody has objected yet.
 
-**Where it is:** phases 0 and 1 are merged: the layout, the parity rule and its
-check, the foundations, and `Button`, `ListItem` and `TextField` as the pattern
-for the rest. Phase 2, the everyday components, is under way.
+**Where it is:** phases 0, 1 and 2 are done: the layout, the parity rule and its
+check, the foundations, and the everyday components, which are the actions, the
+selection controls, the plain fields, the simpler display components and haptics.
+What each still leaves out waits for a later phase and is `pending` in
+`design/parity/`. Phase 3, overlays and sheets, is next.
 
 ## What was decided
 
