@@ -111,7 +111,7 @@ test.describe('a masked field', () => {
 		expect(await sent(field)).toEqual([['mobile', '0412345678']]);
 	});
 
-	test('holds what it shows once its form is reset', async ({ page }) => {
+	test('goes back to what it started with when its form is reset', async ({ page }) => {
 		await open(page, '/components/phone-field');
 		const field = page.getByLabel('Mobile');
 		await field.fill('0498765432');
@@ -122,8 +122,8 @@ test.describe('a masked field', () => {
 			it.setAttribute('form', (form.id = 'again'));
 			form.reset();
 		});
-		await expect(field).toHaveValue('');
-		await expect(page.getByText('Held as nothing yet')).toBeVisible();
+		await expect(field).toHaveValue('0412 345 678');
+		await expect(page.getByText('Held as 0412345678')).toBeVisible();
 	});
 
 	test('keeps and masks what was typed before the JavaScript arrived', async ({ page }) => {
@@ -412,15 +412,16 @@ test.describe('FileField', () => {
 		await expect(page.getByText('times.pdf')).toBeHidden();
 	});
 
-	test('a press anywhere in it opens the picker', async ({ page }) => {
-		await open(page, '/components/file-field');
-		for (const spot of [page.getByText('platform.jpg', { exact: true }), page.locator('.stage .frame .end')]) {
-			const box = (await spot.boundingBox())!;
+	// A page each: Chromium doesn't always open a second picker straight after a first.
+	for (const [where, spot] of Object.entries({ 'on a file': '.name', 'at its end': '.frame .end' })) {
+		test(`a press ${where} opens the picker`, async ({ page }) => {
+			await open(page, '/components/file-field');
+			const box = (await page.locator(`.stage ${spot}`).first().boundingBox())!;
 			const picker = page.waitForEvent('filechooser');
 			await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 			await picker;
-		}
-	});
+		});
+	}
 });
 
 test.describe('DropZone', () => {

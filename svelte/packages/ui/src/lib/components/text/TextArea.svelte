@@ -79,6 +79,9 @@
 		change,
 	});
 
+	// As in TextField: what a form's reset goes back to.
+	const first = untrack(() => value);
+
 	// As in TextField: what was typed before the page's JavaScript arrived is kept.
 	const early = untrack(() => {
 		const typed = typedEarly(id ?? uid);
@@ -133,6 +136,7 @@ Several lines of text to fill in. It grows with what is typed, from `minLines` t
 			{...rest}
 			{id}
 			{value}
+			defaultValue={first}
 			{disabled}
 			{readonly}
 			{placeholder}

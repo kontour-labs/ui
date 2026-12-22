@@ -92,6 +92,10 @@
 		change,
 	});
 
+	// What a form's reset goes back to: Svelte takes the server's `value` attribute
+	// off as it hydrates, and without this a reset would empty the field.
+	const first = untrack(() => new ShownText(value, outputTransformation).text);
+
 	// What was typed before the page's JavaScript arrived is the reader's, and is
 	// kept. Taken now, because giving the input its `value` wipes it.
 	const early = untrack(() => {
@@ -153,6 +157,7 @@ A line of text to fill in.
 		{...rest}
 		{id}
 		value={shown}
+		defaultValue={first}
 		{disabled}
 		{readonly}
 		{placeholder}
