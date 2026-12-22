@@ -125,6 +125,11 @@ node scripts/beside-compose.mjs switch 'chip*'
 - **Svelte writes an element's whole `class` or `style` when any of it changes**,
   and an attachment's additions go with it. An attachment sets a `data-` attribute,
   and an element that script moves has `style:` directives, one property each.
+- **The server writes a page once, from the top.** What a parent has to know of its
+  children, in the first HTML, has to have been drawn before it: `NavGroup` draws
+  its destinations in a hidden element first, to know if it holds the current one.
+- **A flex container as wide as its contents ignores their `flex-basis`** and goes by
+  their `width`. Give a cell both.
 - **An attachment does nothing on the server.** What has to be in the first HTML is
   attributes to spread, as `selectionIndicatorItem` is, or a style to add to your
   own, as `shimmer()` and `fillPattern()` are.
@@ -167,6 +172,11 @@ node scripts/beside-compose.mjs switch 'chip*'
   isn't there is `undefined`, with no error.
 - **SvelteKit 3's `page.url` isn't a `URL`**, but a read-only copy of one. Take a
   `PageUrl` where an address is only read, or an app has a type error.
+- **What is over the page needs `data-k-still`**, or a page that moves through a view
+  transition is drawn over it. `motion/view-transitions.css` has the names, each of
+  which only one thing in the window can have.
+- **On the server `resolve()` may answer with a relative address**, `../trips`. Put it
+  through `new URL(…, page.url)` before comparing it with anything.
 - **SvelteKit draws a frame before it follows a link**, so in the link's own `onclick`
   there is no navigation yet to ask about.
 - **A script hears that the window has changed a frame after CSS does.** Even

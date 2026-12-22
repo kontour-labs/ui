@@ -42,6 +42,15 @@
     { "compose": "windowAdaptiveInfo", "svelte": "useWindowAdaptiveInfo", "why": "The same shape as `useWindowSizeClass()`." },
     { "compose": ["pageBack", "LocalPageBack"], "svelte": ["usePageBack", "PageBack", "PageBack.current"], "why": "The same: `usePageBack().current`." },
     { "compose": "rememberPageBack", "svelte": "providePageBack", "why": "Whatever hosts pages says how to go back from them, and `undefined` where it can't. The browser's own back is the dispatcher." },
+    { "compose": "LocalNavExpansion", "svelte": ["useNavExpansion", "provideNavExpansion"], "why": "Asked for as a component is set up, and given to those inside by a function." },
+    { "compose": "NavScope.item", "svelte": "NavItem", "why": "What the scope builds is a component here, which asks what it is in and draws itself for that." },
+    { "compose": "NavScope.section", "svelte": "NavSection", "why": "The same." },
+    { "compose": "NavScope.group", "svelte": "NavGroup", "why": "The same." },
+    { "compose": "NavScope.divider", "svelte": "NavDivider", "why": "The same." },
+    { "compose": "NavScope.more", "svelte": "NavMore", "why": "The same." },
+    { "compose": "NavBarScope.slot", "svelte": "NavSlot", "why": "The same." },
+    { "compose": ["NavScope", "NavBarScope"], "svelte": null, "members": true, "why": "What each builds is above." },
+    { "compose": ["NavBarMarker.Destination", "NavBarMarker.Glyph"], "svelte": "NavBarMarker", "why": "A string, or an object where it says more: `{ around: 'glyph', width: 56, height: 32 }`." },
     { "compose": "LocalBackStyle", "svelte": ["provideBackStyle", "PageMotion.style"], "why": "An app's own answer is given to the pages inside by a function, as any Svelte context is. `usePageMotion().style` reads it." },
     { "compose": "rememberPageMotion", "svelte": "usePageMotion", "why": "It asks for the theme and the style it is under, so it is a function called as a component is set up. `push()` and `pop()` answer a pair of Svelte transitions, for `in:` and `out:`." },
     { "compose": ["Transitions", "Transitions.fadeThrough", "Transitions.sharedAxis", "Transitions.containerTransform"], "svelte": ["useTransitions", "Transitions", "Transitions.fadeThrough", "Transitions.sharedAxis", "Transitions.containerTransform", "ContentTransform", "ContentTransform.enter", "ContentTransform.exit"], "why": "They need the theme's speeds, so a function called as a component is set up answers the presets. Each is a pair of Svelte transitions, where Compose has a `ContentTransform` of its own." },
@@ -353,6 +362,9 @@
     "rememberTopBarCollapseState": [
       { "compose": ["list", "scroll"], "svelte": null, "why": "The bar follows whatever scrolls it by itself. A list that scrolls beside the bar says so with `topBarCollapse(state)`." },
       { "compose": "initialOpenHeight", "svelte": null, "why": "It pads the first frame, before the bar is measured. Here the bar takes its own room in the page, which the browser lays out in the first." }
+    ],
+    "NavBar": [
+      { "compose": "style", "svelte": "barStyle", "why": "`style` is CSS on every component here, and NavigationSuiteScaffold calls it this in both." }
     ]
   }
 }

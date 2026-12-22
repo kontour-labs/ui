@@ -136,7 +136,7 @@ under the bar as the rest scrolls has `top: var(--k-scaffold-top)`.
 	{@attach keepsClear}
 	{@attach measured}
 >
-	<div class="top" bind:this={top} style:--k-bar-clear={px(clearAbove)}>{@render topBar?.()}</div>
+	<div class="top" data-k-still="top" bind:this={top} style:--k-bar-clear={px(clearAbove)}>{@render topBar?.()}</div>
 	<div
 		class="content"
 		bind:this={content}
@@ -145,7 +145,7 @@ under the bar as the rest scrolls has `top: var(--k-scaffold-top)`.
 	>
 		{@render children(taken ?? { top: 0, bottom: 0, start: 0, end: 0 })}
 	</div>
-	<div class="bottom" style:--k-bar-clear={px(taken?.bottom)}>
+	<div class="bottom" data-k-still="foot" style:--k-bar-clear={px(taken?.bottom)}>
 		{#if floatingActionButton}<div class="fab" data-position={fabPosition}>{@render floatingActionButton()}</div>{/if}
 		<div class="foot" bind:this={bottom} {@attach bottomBar && clearance}>{@render bottomBar?.()}</div>
 	</div>

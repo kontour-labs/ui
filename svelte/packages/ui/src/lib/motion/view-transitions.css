@@ -12,8 +12,25 @@
  *
  * Everything else stands still, so a bar beside the page doesn't move. **One that
  * is over the page needs a name of its own**, or the page is drawn over it: any
- * `view-transition-name`, with `view-transition-class: k-still`.
+ * `view-transition-name`, with `view-transition-class: k-still`. The scaffolds'
+ * bars and the overlays have theirs from `data-k-still`, only for as long as the
+ * page moves, and not where they are in it and go with it.
  */
+:root[data-k-page-motion] [data-k-still]:not([data-k-page] *) {
+	view-transition-class: k-still;
+}
+:root[data-k-page-motion] [data-k-still='top']:not([data-k-page] *) {
+	view-transition-name: k-top;
+}
+:root[data-k-page-motion] [data-k-still='foot']:not([data-k-page] *) {
+	view-transition-name: k-foot;
+}
+:root[data-k-page-motion] [data-k-still='rail']:not([data-k-page] *) {
+	view-transition-name: k-rail;
+}
+:root[data-k-page-motion] [data-k-still='overlays']:not([data-k-page] *) {
+	view-transition-name: k-overlays;
+}
 :root[data-k-page-motion]::view-transition-group(root),
 :root[data-k-page-motion]::view-transition-group(*.k-still),
 :root[data-k-page-motion]::view-transition-group(k-page) {

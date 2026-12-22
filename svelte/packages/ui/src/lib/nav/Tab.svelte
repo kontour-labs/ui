@@ -125,6 +125,10 @@ One of a `TabBar`'s tabs.
 	.tab[data-marked] {
 		color: var(--k-colour-accent-on-container);
 	}
+	/* A press that has become a drag of the pill isn't one of the tab it began on. */
+	:global([data-k-dragging]) .tab::after {
+		background-color: transparent;
+	}
 	.tab:is(:disabled, [aria-disabled='true']) {
 		color: var(--k-colour-content-disabled);
 	}

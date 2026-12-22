@@ -18,11 +18,7 @@ export const provideWays = (ways: Ways) => setContext(key, ways);
  * list, which is where the scaffold goes back to where there is one pane:
  *
  * ```svelte
- * <script lang="ts">
- *   const toList = provideListPage('/trips');
- *   let { children } = $props();
- * </script>
- *
+ * <!-- const toList = provideListPage('/trips'); as the layout is set up -->
  * <ListDetailPaneScaffold focus={page.params.id ? 'detail' : 'list'} onBack={toList}>
  *   {#snippet list()}…{/snippet}
  *   {#snippet detail()}{@render children()}{/snippet}

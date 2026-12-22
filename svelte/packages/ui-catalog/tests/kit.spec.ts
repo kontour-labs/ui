@@ -22,7 +22,7 @@ const said = (page: Page) => page.evaluate(() => (window as unknown as { said: s
 test.describe('KontourKit', () => {
 	test('a destination knows it is the page, and the section of one', async ({ page }) => {
 		await open(page, '/app/stops');
-		const main = page.getByRole('navigation', { name: 'Main' });
+		const main = page.getByRole('navigation', { name: 'Navigation' });
 		await expect(main.getByRole('link', { name: 'Stops' })).toHaveAttribute('aria-current', 'page');
 		await page.getByRole('link', { name: 'Perth Busport' }).click();
 		await title(page, 'Perth Busport');
@@ -47,6 +47,15 @@ test.describe('KontourKit', () => {
 		expect(await said(page)).toEqual(['push predictive', 'push predictive', 'pop predictive', 'fade predictive']);
 		// Taken off again, or the next thing to use a view transition would move as a page.
 		await expect(page.locator('html[data-k-page-motion]')).toHaveCount(0);
+	});
+
+	test('what is over the page is over it while it moves', async ({ page }) => {
+		await open(page, '/app/stops');
+		test.skip(!(await page.evaluate(() => CSS.supports('view-transition-class', 'a'))), 'This browser cuts from page to page.');
+		const names = () => page.evaluate(() => [...document.querySelectorAll('[data-k-still], [data-k-page]')].map((it) => getComputedStyle(it).viewTransitionName));
+		expect(new Set(await names())).toEqual(new Set(['none']));
+		await page.evaluate(() => (document.documentElement.dataset.kPageMotion = 'push'));
+		expect((await names()).toSorted()).toEqual(['k-overlays', 'k-page', page.viewportSize()!.width < 600 ? 'k-foot' : 'k-rail'].toSorted());
 	});
 
 	test('a detail beside its list changes without the page moving', async ({ page }) => {
