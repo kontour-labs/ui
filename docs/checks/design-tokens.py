@@ -715,6 +715,9 @@ def tokens_ts(t: dict) -> str:
         "export type CubicBezier = readonly [number, number, number, number];\n",
         interface("Motion", {n: "number" for n in motion["durations"]} | {n: "CubicBezier" for n in motion["easings"]} |
                   {f"spring{n.capitalize()}": "Spring" for n in motion["springs"]}, "Durations in ms, easings and springs."),
+        "/**\n * Every colour the built-in schemes are made of, by name, for a scheme of an app's own. Each is one\n"
+        " * colour whatever the reader's settings, so a component takes a scheme's instead: `accent.solid`.\n */\n"
+        f"export const Palette = {ts(palette)} as const;\n",
         *[f"export const {name}Colours: ColourScheme = {scheme(name)};\n" for name in SCHEMES],
         f"export const typography: Typography = {ts(t['typography']['styles'])};\n",
         "/** The font stacks `family` names. */\n"

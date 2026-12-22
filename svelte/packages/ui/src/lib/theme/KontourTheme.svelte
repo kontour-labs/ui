@@ -17,6 +17,12 @@
 		/** Whether movement is reduced. The reader's setting where it is left out. */
 		reduceMotion?: boolean;
 		/**
+		 * Whether going from light to dark, or to another set of colours, fades
+		 * rather than cuts. Off, because every element that has a colour is drawn
+		 * again on every frame of it. A change of contrast always cuts.
+		 */
+		animateThemeChanges?: boolean;
+		/**
 		 * The words the library says on its own, for an app in another language.
 		 * Any left out are the enclosing theme's, and English at the root.
 		 */
@@ -30,10 +36,12 @@
 	import './generated/tokens.css';
 	import { systemIcons } from '../icons/system-icons.ts';
 	import { enclosingTheme, provideTheme, ThemeContext } from './context.svelte.ts';
+	import { styles } from './css.ts';
 	import { englishStrings } from './generated/strings.ts';
+	import { cutFades, fadedColours, registerColours } from './theme-fade.ts';
 	import { mergeTokens, tokenVariables } from './variables.ts';
 
-	let { children, darkTheme, contrast, reduceMotion, strings, icons, ...tokens }: KontourThemeProps = $props();
+	let { children, darkTheme, contrast, reduceMotion, animateThemeChanges = false, strings, icons, ...tokens }: KontourThemeProps = $props();
 
 	const outer = enclosingTheme();
 
@@ -92,6 +100,17 @@
 			};
 		});
 	}
+
+	let element: HTMLElement;
+	$effect(() => {
+		if (animateThemeChanges) registerColours();
+	});
+	$effect(() => {
+		void theme.contrast;
+		if (animateThemeChanges) cutFades(element);
+	});
+
+	const variables = $derived(tokenVariables(fresh ? allTokens : tokens, { highContrast: theme.contrast === 'high', reduceMotion: theme.reduceMotion }));
 </script>
 
 <!--
@@ -107,7 +126,13 @@ Installs the design system. Once, in the root `+layout.svelte`, round everything
 Another inside it changes only what it is given and keeps the rest, so a screen
 that is always dark is `<KontourTheme darkTheme>`.
 -->
-<div class="k-theme k-type-body-medium" {...attributes} data-k-root={outer ? undefined : ''} style={tokenVariables(fresh ? allTokens : tokens, { highContrast: theme.contrast === 'high', reduceMotion: theme.reduceMotion })}>
+<div
+	bind:this={element}
+	class="k-theme k-type-body-medium"
+	{...attributes}
+	data-k-root={outer ? undefined : ''}
+	style={styles({ transition: animateThemeChanges && fadedColours }, variables)}
+>
 	{@render children?.()}
 </div>
 
@@ -116,5 +141,9 @@ that is always dark is `<KontourTheme darkTheme>`.
 	.k-theme {
 		display: contents;
 		color: var(--k-colour-content);
+	}
+
+	:global(:where(.k-theme) ::selection) {
+		background-color: color-mix(in srgb, var(--k-colour-accent-solid) 35%, transparent);
 	}
 </style>

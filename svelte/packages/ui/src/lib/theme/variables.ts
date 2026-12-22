@@ -88,6 +88,9 @@ function colourVariables(colours: ThemeColours, highContrast: boolean, into: Var
 /** Shapes that are drawn on the capsule's curve, whose radius is not adjusted for a smoothed corner. */
 const capsules = new Set(['pill', 'capsule', 'field', 'control']);
 
+/** The shapes that are also there for a plain round corner, `--k-shape-medium-round`, as the ends of a group are. */
+const rounds = new Set(['extraSmall', 'small', 'medium', 'large', 'extraLarge', 'container', 'panel']);
+
 function shapeVariables(shapes: Partial<Shapes>, into: Variables): void {
 	const radius = (name: string, value: number) =>
 		value === Infinity ? 'calc(infinity * 1px)' : capsules.has(name) ? `${value}px` : `calc(${value}px * var(--k-corner-scale))`;
@@ -98,12 +101,14 @@ function shapeVariables(shapes: Partial<Shapes>, into: Variables): void {
 		}
 		const corners = Array.isArray(value) ? (value as readonly number[]) : [value as number];
 		into[`--k-shape-${kebab(name)}`] = corners.map((corner) => radius(name, corner)).join(' ');
+		if (rounds.has(name) && corners.length === 1) into[`--k-shape-${kebab(name)}-round`] = `${corners[0]}px`;
 	}
 	for (const [name, { from, corners }] of Object.entries(shapeAliases) as [keyof Shapes, { from: keyof Shapes; corners?: string }][]) {
 		if (shapes[from] === undefined || shapes[name] !== undefined) continue;
 		const source = `var(--k-shape-${kebab(from)})`;
 		into[`--k-shape-${kebab(name)}`] =
 			corners === 'top' ? `${source} ${source} 0 0` : corners === 'leading' ? `${source} 0 0 ${source}` : source;
+		if (rounds.has(name)) into[`--k-shape-${kebab(name)}-round`] = `var(--k-shape-${kebab(from)}-round)`;
 	}
 }
 
