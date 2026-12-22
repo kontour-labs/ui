@@ -38,7 +38,9 @@ export function clearFocusOnTap({ enabled = true }: ClearFocusOnTapOptions = {})
 			// This element may take focus itself, to be scrolled to, and that is no reason to keep it elsewhere.
 			if (taker && taker !== element && element.contains(taker)) return;
 			const { activeElement } = document;
-			if (activeElement instanceof HTMLElement && element.contains(activeElement)) activeElement.blur();
+			if (!(activeElement instanceof HTMLElement) || !element.contains(activeElement)) return;
+			// A slider's track is a plain element, and the press on it has just given its slider the focus.
+			if (!activeElement.hasAttribute('data-k-press-focus')) activeElement.blur();
 		};
 		element.addEventListener('pointerdown', down, { capture: true });
 		element.addEventListener('pointercancel', cancel, { capture: true });
