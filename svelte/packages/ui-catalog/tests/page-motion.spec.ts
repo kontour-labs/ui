@@ -6,7 +6,7 @@ const card = (page: Page) => page.getByRole('button', { name: 'Perth Underground
 const back = (page: Page) => page.getByRole('button', { name: 'Back', exact: true });
 const pages = (page: Page) => page.locator('[data-k-page]');
 
-/** Every animation there is as soon as there are any, held where `ms` puts them. */
+/** Every animation there is, held where `ms` puts them, as soon as what travels has set off: the card's own press comes before it. */
 const hold = (page: Page, ms: number, transition = false) =>
 	page.evaluate(
 		async ([ms, transition]) => {
@@ -15,7 +15,7 @@ const hold = (page: Page, ms: number, transition = false) =>
 					const { target, pseudoElement } = effect as KeyframeEffect;
 					return transition ? pseudoElement?.startsWith('::view-transition') : target?.closest('.page-window');
 				});
-				if (all.length > 0) {
+				if (transition ? all.length > 0 : all.some(({ effect }) => (effect as KeyframeEffect).target?.closest('.k-flight'))) {
 					for (const each of all) {
 						each.pause();
 						each.currentTime = ms as number;

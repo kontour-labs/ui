@@ -217,8 +217,8 @@ test.describe('DocumentTabs', () => {
 		await order(page, 'Fares', 'Route map', 'Timetable', 'Service alerts');
 		await settled(page);
 
-		// Past the end is the end.
-		await dragTo(page, await middle(tab(page, 'Fares')), { x: 3000, y: from.y });
+		// Past the end is the end. To the window's edge and no further, where Firefox stops saying where the mouse is.
+		await dragTo(page, await middle(tab(page, 'Fares')), { x: page.viewportSize()!.width - 1, y: from.y });
 		await page.mouse.up();
 		await order(page, 'Route map', 'Timetable', 'Service alerts', 'Fares');
 		await expect(chosen(page)).toHaveText('Fares');
