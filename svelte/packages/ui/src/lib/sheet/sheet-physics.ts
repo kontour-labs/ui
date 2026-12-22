@@ -4,6 +4,13 @@ export interface SheetAnchor {
 	at: number;
 }
 
+/** Which detent is where, by the ids of the detents. Two at the same height are one, under the first's name. */
+export function resolveAnchors(detents: readonly { id: string; at: number }[]): SheetAnchor[] {
+	const anchors: SheetAnchor[] = [];
+	for (const { id, at } of detents) if (!anchors.some((each) => Math.abs(each.at - at) < 0.5)) anchors.push({ id, at });
+	return anchors;
+}
+
 /** A release slower than this, in pixels a second, is not a flick: the sheet goes to the nearest detent. */
 export const flickVelocity = 300;
 /** Nor is one whose last run in one direction was shorter than this, which is a finger rolling off the glass. */
