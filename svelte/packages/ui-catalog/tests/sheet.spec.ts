@@ -19,6 +19,8 @@ const rests = (page: Page, at: number) => expect.poll(() => top(page), { timeout
 
 /** By the handle, and stopped before it is let go of. */
 async function drag(page: Page, by: number, { lift = true } = {}) {
+	// Choosing a knob may have scrolled the page past it.
+	await page.locator('.window').scrollIntoViewIfNeeded();
 	const at = (await page.locator('[data-k-sheet-handle]').boundingBox())!;
 	const [x, y] = [at.x + at.width / 2, at.y + at.height / 2];
 	await page.mouse.move(x, y);

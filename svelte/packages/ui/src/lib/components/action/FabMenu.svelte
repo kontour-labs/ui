@@ -91,6 +91,8 @@
 	let shown = $state(false);
 	/** Whether the items are out, or on their way. */
 	let out = $state(false);
+	/** On its way in, when what is left is only a picture. */
+	let folding = $state(false);
 	/** In the order they are in, and not known until they have been drawn. */
 	let items = $state.raw<HTMLElement[]>();
 	let room = $state.raw({ x: 0, y: 0, width: 0, height: 0, anchorWidth: 0, anchorHeight: 0, corner: 0, footprint: 0 });
@@ -218,6 +220,7 @@
 	async function unfold() {
 		const mine = ++turn;
 		inner.takeBack(key);
+		folding = false;
 		shown = true;
 		void opening.animateTo(1, motion.tween('fast'));
 		// Drawn, and then moved into the stack, which lets go of the focus and of any movement.
@@ -245,6 +248,7 @@
 		// The page is the reader's again from here and not from when the last item is
 		// home. What is left is only a picture of them, still over everything.
 		inner.letGo(key);
+		folding = true;
 		out = false;
 		const gone = opening.animateTo(0, motion.tween('exit'));
 		await tick();
@@ -328,7 +332,7 @@ actions: more is a list, which belongs in a sheet.
 	visibility={() => openness}
 	onDismiss={dismiss}
 >
-	<div bind:this={layer} class="layer" role="dialog" aria-label={label} data-out={out ? '' : undefined}>
+	<div bind:this={layer} class="layer" role="dialog" aria-label={label} data-out={out ? '' : undefined} inert={folding}>
 		<div class="items" style:--_x0="{room.x}px" style:--_y0="{room.y}px" style:clip-path={room.width ? hole : undefined} {@attach found}>
 			{@render children()}
 		</div>

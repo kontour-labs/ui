@@ -246,7 +246,7 @@ test.describe('FabMenu', () => {
 			const layer = document.querySelector<HTMLElement>('[data-k-overlay=menu]')!;
 			const last = layer.querySelector('.items')!.lastElementChild!;
 			return {
-				inert: layer.inert,
+				inert: layer.querySelector<HTMLElement>('[role=dialog]')!.inert,
 				shown: layer.checkVisibility(),
 				moving: last.getAnimations().length > 0,
 				reached: document.elementFromPoint(5, 5)?.closest('[data-k-overlay]') === null,
