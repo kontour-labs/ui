@@ -605,3 +605,146 @@ test.describe('Scrubber', () => {
 		await context.close();
 	});
 });
+
+test.describe('Knob', () => {
+	const demo = '/components/knob';
+	const volume = (page: Page) => page.getByRole('slider', { name: 'Volume' });
+	const field = (page: Page) => page.getByRole('textbox', { name: 'Edit value' });
+	const middle = async (page: Page) => {
+		const box = await boxOf(page.locator('.knob').first());
+		return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+	};
+	const drag = async (page: Page, dx: number, dy: number) => {
+		const { x, y } = await middle(page);
+		await page.mouse.move(x, y);
+		await page.mouse.down();
+		await page.mouse.move(x + dx, y + dy, { steps: 10 });
+	};
+
+	test('it is dragged up for more, and says so once it is let go', async ({ page }) => {
+		await open(page, demo);
+		await listen(volume(page));
+		await drag(page, 0, -50);
+		expect(await valueOf(volume(page))).toBeCloseTo(65, 0);
+		await expect(page.locator('.knob').first()).toContainText('65');
+		await page.waitForTimeout(150);
+		await page.mouse.up();
+		expect(await valueOf(volume(page))).toBeCloseTo(65, 0);
+		const events = await heard(page);
+		expect(events.filter((it) => it === 'change')).toHaveLength(1);
+		await expect(volume(page)).toBeFocused();
+	});
+
+	test('thrown, it spins on, and stops at its end', async ({ page }) => {
+		await open(page, demo);
+		const { x, y } = await middle(page);
+		await page.mouse.move(x, y + 40);
+		await page.mouse.down();
+		await page.mouse.move(x, y - 40, { steps: 4 });
+		await page.mouse.up();
+		await expect.poll(() => valueOf(volume(page))).toBe(100);
+	});
+
+	test('with steps it goes from one to the next', async ({ page }) => {
+		await open(page, demo);
+		await page.getByLabel('Steps').check();
+		await drag(page, 27, 0);
+		expect(await valueOf(volume(page))).toBeCloseTo(50, 3);
+		await page.mouse.up();
+		await expect(page.locator('.knob').first().locator('.tick')).toHaveCount(11);
+	});
+
+	test('its keys turn it, and right is more in any language', async ({ page }) => {
+		await open(page, '/specimen/knob?dir=rtl');
+		const it = volume(page);
+		await it.focus();
+		await page.keyboard.press('ArrowRight');
+		expect(await valueOf(it)).toBeCloseTo(0.5, 5);
+		await page.keyboard.press('ArrowDown');
+		await page.keyboard.press('ArrowDown');
+		expect(await valueOf(it)).toBeCloseTo(0.3, 5);
+		await page.keyboard.press('End');
+		expect(await valueOf(it)).toBe(1);
+		await page.keyboard.press('Home');
+		expect(await valueOf(it)).toBe(0);
+		// It shows no figure, so there is nothing to type.
+		await page.keyboard.press('Enter');
+		await expect(field(page)).toHaveCount(0);
+	});
+
+	test('a tap opens its value to be typed, and Enter sets it', async ({ page }) => {
+		await open(page, demo);
+		const { x, y } = await middle(page);
+		await page.mouse.click(x, y);
+		await expect(field(page)).toBeFocused();
+		await expect(field(page)).toHaveValue('40');
+		// All of it is selected, so typing replaces it.
+		await page.keyboard.type('72');
+		await page.keyboard.press('Enter');
+		await expect(field(page)).toHaveCount(0);
+		expect(await valueOf(volume(page))).toBe(72);
+		await expect(volume(page)).toBeFocused();
+	});
+
+	test('what is typed is kept to its range and its steps', async ({ page }) => {
+		await open(page, demo);
+		await page.getByLabel('Steps').check();
+		await volume(page).focus();
+		for (const [typed, value] of [['47', 50], ['150', 100]] as const) {
+			await page.keyboard.press('Enter');
+			await field(page).fill(typed);
+			await page.keyboard.press('Enter');
+			expect(await valueOf(volume(page))).toBeCloseTo(value, 3);
+		}
+	});
+
+	test('a word, or Escape, leaves it as it was, and leaving the field sets it', async ({ page }) => {
+		await open(page, demo);
+		await listen(volume(page));
+		await volume(page).focus();
+		await page.keyboard.press('Enter');
+		await field(page).fill('loud');
+		await page.keyboard.press('Enter');
+		await page.keyboard.press('Enter');
+		await field(page).fill('90');
+		await page.keyboard.press('Escape');
+		await expect(field(page)).toHaveCount(0);
+		expect(await valueOf(volume(page))).toBe(40);
+		expect(await heard(page)).toEqual([]);
+
+		await page.keyboard.press('Enter');
+		await field(page).fill('15');
+		await page.getByRole('slider', { name: 'Balance' }).focus();
+		await expect(field(page)).toHaveCount(0);
+		expect(await valueOf(volume(page))).toBe(15);
+	});
+
+	test('its corners scroll the page, and its face does not', async ({ browser, browserName }) => {
+		// Only Chromium can be sent a finger that scrolls.
+		test.skip(browserName !== 'chromium');
+		const context = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 420 } });
+		const page = await context.newPage();
+		await open(page, demo);
+		await page.evaluate(() => {
+			document.body.style.minHeight = '3000px';
+		});
+		const client = await context.newCDPSession(page);
+		const swipe = async (corner: boolean) => {
+			const box = await boxOf(page.locator('.knob').first());
+			const x = corner ? box.x + 3 : box.x + box.width / 2 + 20;
+			const y = corner ? box.y + 3 : box.y + box.height / 2;
+			const touch = (type: string, touchPoints: { x: number; y: number }[]) => client.send('Input.dispatchTouchEvent', { type: type as 'touchStart', touchPoints });
+			await touch('touchStart', [{ x, y }]);
+			for (let i = 1; i <= 8; i++) await touch('touchMove', [{ x, y: y - i * 8 }]);
+			await page.waitForTimeout(150);
+			await touch('touchEnd', []);
+			return page.evaluate(() => scrollY);
+		};
+		expect(await swipe(false)).toBe(0);
+		expect(await valueOf(volume(page))).toBeGreaterThan(60);
+		const value = await valueOf(volume(page));
+		expect(await swipe(true)).toBeGreaterThan(20);
+		expect(await valueOf(volume(page))).toBe(value);
+		await context.close();
+	});
+});

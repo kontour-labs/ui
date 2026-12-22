@@ -38,6 +38,11 @@
       "Colour": { "kind": "type", "in": "theme", "properties": [
         "Colour: ColourName | (string & {})"
       ] },
+      "ColourBand": { "kind": "interface", "in": "components/display", "properties": [
+        "from: number",
+        "until?: number",
+        "colour: Colour"
+      ] },
       "ColourScheme": { "kind": "interface", "in": "theme/generated", "properties": [
         "background: string",
         "surface: string",
@@ -110,6 +115,16 @@
         "index: number"
       ] },
       "DetentTicker.reset": { "kind": "function", "in": "interaction", "params": [] },
+      "DialColours": { "kind": "interface", "in": "components/display", "properties": [
+        "indicator: ScaleColours",
+        "track: Colour",
+        "tick: Colour",
+        "tickLabel: Colour",
+        "needle: Colour",
+        "thumb: Colour",
+        "thumbRing: Colour",
+        "contentBackground: Colour"
+      ] },
       "Feedback": { "kind": "interface", "in": "interaction", "properties": [
         "tap: () => …",
         "toggle: () => …",
@@ -159,6 +174,22 @@
       "IndicatorSizing": { "kind": "type", "in": "foundation", "properties": [
         "IndicatorSizing: | 'fill' | { inset: number | { horizontal: number; vertical: number } } | { width: number; height: number; verticalBias?: number } | { edge: IndicatorEdge; thickness: number; inset?: number }"
       ] },
+      "Knob": { "kind": "component", "in": "components/selection", "params": [
+        "value?: number = 0",
+        "onValueChange?: (value: number) => void",
+        "disabled?: boolean = false",
+        "valueRange?: ValueRange = [0, 1]",
+        "steps?: number = 0",
+        "size?: number = 96",
+        "sweepAngle?: number = 270",
+        "thickness?: number = 6",
+        "colours?: Partial<DialColours>",
+        "stateDescription?: (value: number) => string",
+        "onValueChangeFinished?: () => void",
+        "editable?: boolean = true",
+        "children?: Snippet",
+        "label?: Slot"
+      ], "extends": ["Omit<HTMLInputAttributes, 'children' | 'value' | 'type' | 'min' | 'max' | 'step' | 'size' | 'disabled'>"] },
       "KontourTheme": { "kind": "component", "in": "theme", "params": [
         "colours?: ThemeColours",
         "typography?: Partial<Record<TypeStyleName, Partial<TypeStyle>>>",
@@ -300,6 +331,9 @@
       ] },
       "RubberBand.release": { "kind": "function", "in": "interaction", "params": [
         "spec: Spring | Tween"
+      ] },
+      "ScaleColours": { "kind": "type", "in": "components/display", "properties": [
+        "ScaleColours: Colour | readonly Colour[] | { bands: readonly ColourBand[]; smoothing?: number }"
       ] },
       "ScriptTypography": { "kind": "interface", "in": "locale", "properties": [
         "families?: Readonly<Record<string, string>>",
@@ -680,7 +714,7 @@
       "TimePart": { "kind": "enum", "in": "locale", "entries": ["hour", "minute", "dayPeriod"] },
       "Tone": { "kind": "enum", "in": "theme", "entries": ["neutral", "info", "accent", "success", "warning", "danger"] },
       "ValueRange": { "kind": "type", "in": "components/selection", "properties": [
-        "ValueRange: readonly [start: number, end: number]"
+        "ValueRange: readonly [least: number, most: number]"
       ] },
       "VerticalDivider": { "kind": "component", "in": "foundation", "params": [
         "thickness?: Length",

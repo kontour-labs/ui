@@ -74,4 +74,20 @@ export const sliders: Specimen[] = [
 		role: 'slider',
 		accessibleName: 'Replay',
 	},
+	{
+		name: 'Knob',
+		slug: 'knob',
+		draw: 'Knob',
+		role: 'slider',
+		accessibleName: 'Volume',
+		reportsDisabled: true,
+		minimumTarget: true,
+	},
+	{
+		name: 'Knob (disabled)',
+		slug: 'knob-disabled',
+		draw: 'KnobDisabled',
+		role: 'slider',
+		accessibleName: 'Volume',
+	},
 ];

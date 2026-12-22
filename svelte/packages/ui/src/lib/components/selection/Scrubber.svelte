@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import type { ScrubberColours, ScrubberSegment, ScrubberSpeeds } from './scrubber.ts';
-	import type { ValueRange } from './slider.ts';
+	import type { ValueRange } from './value-range.ts';
 
 	/**
 	 * `class` and `style` go on the whole control. Everything else that isn't named

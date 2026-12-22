@@ -1,9 +1,7 @@
 import type { Colour } from '../../theme/css.ts';
 import { colourValue } from '../../theme/css.ts';
 import { clamp } from '../../interaction/clamp.ts';
-
-/** The least and the greatest a control can be set to. */
-export type ValueRange = readonly [start: number, end: number];
+import type { ValueRange } from './value-range.ts';
 
 /** A slider's colours, and a range slider's. Any left out is the theme's. */
 export interface SliderColours {

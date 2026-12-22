@@ -1,6 +1,7 @@
 <script lang="ts" module>
 	import type { HTMLAttributes } from 'svelte/elements';
-	import type { SliderColours, ValueRange } from './slider.ts';
+	import type { SliderColours } from './slider.ts';
+	import type { ValueRange } from './value-range.ts';
 
 	/**
 	 * `class`, `style` and everything that isn't named here go on the group that
