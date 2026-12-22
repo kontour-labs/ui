@@ -66,6 +66,8 @@ The same `name` is what makes them one group, to the arrow keys and to a form.
 		--_line: var(--k-colour-outline-strong);
 		--_dot: var(--k-colour-primary);
 		--_stroke: var(--k-sizing-border-width-strong);
+		/* What is over what in here is its own affair, and never over what covers the page. */
+		isolation: isolate;
 		position: relative;
 		display: inline-grid;
 		flex: none;

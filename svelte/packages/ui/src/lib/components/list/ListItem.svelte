@@ -173,6 +173,8 @@ A row: what it is, and what comes before and after it.
 		--_edge: calc(var(--k-high-contrast) * 100%);
 		--_line: color-mix(in srgb, var(--k-colour-outline) var(--_edge), transparent);
 		--_flat: calc(4px * var(--k-corner-scale));
+		/* What is over what in here is its own affair, and never over what covers the page. */
+		isolation: isolate;
 		position: relative;
 		display: flex;
 		align-items: center;

@@ -8,11 +8,11 @@ one is a change to both.
 Written 2026-12-22 against 0.5.19. *Decided* means Aaron chose it that day;
 *proposed* means nobody has objected yet.
 
-**Where it is:** phases 0, 1 and 2 are done: the layout, the parity rule and its
-check, the foundations, and the everyday components, which are the actions, the
-selection controls, the plain fields, the simpler display components and haptics.
-What each still leaves out waits for a later phase and is `pending` in
-`design/parity/`. Phase 3, overlays and sheets, is next.
+**Where it is:** phases 0 to 3 are done: the layout, the parity rule and its
+check, the foundations, the everyday components (the actions, the selection
+controls, the plain fields, the simpler display components and haptics), and the
+overlays and sheets. What each still leaves out waits for a later phase and is
+`pending` in `design/parity/`. Phase 4, navigation, is next.
 
 ## What was decided
 
@@ -57,7 +57,7 @@ Size is by those lines, and says where the work is rather than how long it takes
 | Event calendar | 5,600 | `EventCalendar`: day, week, month, year and schedule views, dragging and zooming | The largest single component |
 | Display | 6,800 | Cards, tags, avatars, banners, progress, gauges, meters, timelines, `Carousel`, skeletons, counters | Many, mostly small. SVG for the drawn ones |
 | Collections | 5,600 | List items and sections, swipe actions, reordering, pull to refresh, index scroller, scrollbar, tables | Real lists and tables. Gestures must share with native scrolling |
-| Overlays | 6,300 | Dialogs, menus, popovers, tooltips, toasts, coachmarks, command palette | `<dialog>` and popover for the top layer. Anchoring is our own code |
+| Overlays | 6,300 | Dialogs, menus, popovers, tooltips, toasts, coachmarks, command palette | Our own layers beside the page, which is `inert` under a dimmed one. Anchoring is our own code |
 | Sheets | 4,100 | Bottom, side and modal sheets, detents, pinned parts, floating controls | **The hardest part.** See the risks |
 | Navigation and adaptive | 5,800 | Bars, rails, tabs, document tabs, search, top bar, pane scaffolds, size classes | Links and landmarks. Container queries do much of the adapting |
 | Drag and drop, files | 1,900 | Lists that exchange items, drops from outside, file picking | Pointer events inside the app, native events for files |
@@ -207,7 +207,7 @@ before the last two phases so their pages are written once.
 
 | | |
 |---|---|
-| **A sheet and its content share one drag.** Browsers decide early whether a touch scrolls and won't hand it over midway | Prototype this first in phase 3, on real phones, before writing the component |
+| **A sheet and its content share one drag.** Browsers decide early whether a touch scrolls and won't hand it over midway | Settled in phase 3: the drag was prototyped and tried on real phones before the component was written |
 | **Anchor positioning is too new**: Chrome 125 and Safari 26, but Firefox only from 147 | Port the Compose placement logic, which is pure arithmetic, and test it with shared fixtures |
 | **Server and browser disagree** about locale, time zone or window size | The theme takes locale and time zone from the server; layout adapts in CSS, not in JavaScript |
 | **Long lists.** Compose's lazy lists have no web equivalent | `content-visibility` first. Windowing only for menus and pickers that need it |
@@ -221,4 +221,3 @@ before the last two phases so their pages are written once.
   trusted publishing, with no token to store.
 - Start the CI run that checks phase 0, since Android and every other target
   should compile after the move.
-- Try the sheets on real phones in phase 3.

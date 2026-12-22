@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { open } from './pages.ts';
+import { choose, open } from './pages.ts';
 
 const caret = (field: Locator) => field.evaluate((it: HTMLInputElement) => it.selectionStart);
 const place = (field: Locator, at: number, to = at) =>
@@ -29,7 +29,7 @@ const paste = (field: Locator, text: string) =>
 test.describe('a masked field', () => {
 	const card = async (page: Page) => {
 		await open(page, '/components/phone-field');
-		await page.getByLabel('Show').selectOption('card');
+		await choose(page, 'Show', 'card');
 		return page.getByLabel('Card number');
 	};
 
@@ -254,7 +254,7 @@ test.describe('PasswordField and SecretField', () => {
 
 	test('a secret is hidden without being a password, and can’t be copied until it is shown', async ({ page }) => {
 		await open(page, '/components/password-field');
-		await page.getByLabel('Kind').selectOption('secret');
+		await choose(page, 'Kind', 'secret');
 		const field = page.getByLabel('Timetable API key');
 		await expect(field).toHaveAttribute('type', 'text');
 		await expect(field).toHaveAttribute('autocomplete', 'off');
@@ -302,7 +302,7 @@ test.describe('SearchField', () => {
 test.describe('TextArea', () => {
 	test('grows with its lines, and then scrolls', async ({ page }) => {
 		await open(page, '/components/text-area');
-		await page.getByLabel('Lines').selectOption('1 to 4');
+		await choose(page, 'Lines', '1 to 4');
 		const field = page.getByLabel('What went wrong?');
 		await field.fill('one');
 		const height = () => field.evaluate((it) => it.clientHeight);

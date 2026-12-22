@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { open } from './pages.ts';
+import { choose, open } from './pages.ts';
 
 const demo = '/components/locale-formats';
 const value = (page: Page, name: string) => page.locator('.stage dl > dt', { hasText: name }).locator('xpath=following-sibling::dd[1]');
@@ -62,7 +62,7 @@ test.describe('the locale', () => {
 		await expect(root).toHaveAttribute('dir', 'rtl');
 		await expect(value(page, 'Number')).toHaveText('١٬٢٣٤٬٥٦٧');
 		// And back, for a part of it in another.
-		await knob(page, 'Locale').selectOption('de-DE');
+		await choose(page, 'Locale', 'de-DE');
 		await expect(page.locator('.stage .k-theme')).toHaveAttribute('dir', 'ltr');
 		await expect(value(page, 'Number')).toHaveText('1.234.567');
 	});
@@ -92,7 +92,7 @@ test.describe('ScriptTypography', () => {
 		await open(page, demo);
 		const latin = await eyebrow(page, '.stage');
 		await open(page, `${demo}?locale=ar-EG`);
-		await knob(page, 'Locale').selectOption('de-DE');
+		await choose(page, 'Locale', 'de-DE');
 		await expect(page.locator('.stage .k-theme')).toHaveAttribute('lang', 'de-DE');
 		expect(await eyebrow(page, '.stage .k-theme')).toEqual(latin);
 	});
@@ -102,13 +102,12 @@ test.describe('PseudoLocalised', () => {
 	test('reaches the words, the numbers and the direction', async ({ page }) => {
 		await open(page, demo);
 		await expect(value(page, 'Phrase')).toHaveText('Page 2 of 1,000');
-		const mode = knob(page, 'Pseudo-locale');
-		await mode.selectOption('accented');
+		await choose(page, 'Pseudo-locale', 'accented');
 		await expect(value(page, 'Phrase')).toHaveText(/^\[Þàĝé 2 öƒ 1,000 ·+\]$/);
-		await mode.selectOption('bidi');
+		await choose(page, 'Pseudo-locale', 'bidi');
 		await expect(value(page, 'Number')).toHaveText('١,٢٣٤,٥٦٧');
 		expect(await page.locator('.stage dl').evaluate((it) => getComputedStyle(it).direction)).toBe('rtl');
-		await mode.selectOption('tall');
+		await choose(page, 'Pseudo-locale', 'tall');
 		await expect(value(page, 'Phrase')).toHaveText(/^P\u0302\u0301\u0323/);
 	});
 });

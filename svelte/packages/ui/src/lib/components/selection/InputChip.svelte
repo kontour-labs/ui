@@ -71,6 +71,10 @@ With an `onclick` the chip itself can be pressed as well, to change it.
 </span>
 
 <style>
+	/* What is over what in here is its own affair, and never over what covers the page. */
+	.input-chip {
+		isolation: isolate;
+	}
 	.input-chip[data-removable] {
 		padding-inline-end: 0;
 	}

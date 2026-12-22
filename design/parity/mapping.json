@@ -29,6 +29,13 @@
     { "compose": "LocalFileChooser", "svelte": "provideFileChooser", "why": "The same." },
     { "compose": "rememberPlatformFileChooser", "svelte": "platformFileChooser", "why": "A browser's picker belongs to no component, so there is nothing to remember." },
     { "compose": "InputTransformation.Companion.*", "svelte": "InputTransformation.*", "why": "A plain object of the same name as the type." },
+    { "compose": "LocalOverlayHost", "svelte": "useOverlayHost", "why": "The host in force, asked for while a component is being set up." },
+    { "compose": ["LocalOverlayQueue", "rememberOverlayQueue"], "svelte": "useOverlayQueue", "why": "It waits for the host it is under, so it is made by a function that finds that host." },
+    { "compose": "SheetContentScope.part", "svelte": "SheetPart", "why": "What the scope adds to a column is a component here, to write among the rest." },
+    { "compose": "FloatingControlsScope.ControlGroup", "svelte": "ControlGroup", "why": "The same." },
+    { "compose": "FloatingControlsScope.Modifier.atFullHeight", "svelte": "FloatingControl", "why": "It moves its child as that is laid out, which on the web takes an element round it: `<FloatingControl atFullHeight='top'>`." },
+    { "compose": ["SheetContentScope", "FloatingControlsScope"], "svelte": null, "members": true, "why": "What each adds is above." },
+    { "compose": ["FloatingControlPlacement.top", "FloatingControlPlacement.beside"], "svelte": "FloatingControlPlacement", "why": "A string, or an object where it says more: `{ kind: 'top', scrolls: false }`." },
     { "compose": "Local[A-Z]*", "svelte": null, "why": "What a composition local carries is inherited in CSS, or read with `useTheme()`." },
     { "compose": ["ProvideTokens", "ProvideContentColour", "ProvideTextStyle"], "svelte": null, "why": "CSS inherits these, and a nested KontourTheme changes only what it is given." },
     { "compose": ["platformPrefers*", "deviceInDarkTheme", "highContrast", "platformLocale"], "svelte": null, "why": "Media queries and the document's `lang` say this. `useTheme()` has it for script." },
@@ -80,6 +87,7 @@
     { "compose": ["ReadoutScope.value", "ReadoutScope.label"], "svelte": ["Knob.children", "Knob.label", "Gauge.children", "Gauge.label", "Meter.children", "Meter.label"], "why": "The figure goes between a dial's tags, and what it is of is a prop beside it." },
     { "compose": "StatScope.trend", "svelte": ["Stat.trend", "Stat.trendDirection"], "why": "Its words, and which way they go." },
     { "compose": "StatScope.*", "svelte": "Stat.*", "why": "Each part is a prop that takes a string or a snippet." },
+    { "compose": ["DialogActionsScope.cancel", "DialogActionsScope.confirm", "DialogActionsScope.neutral"], "svelte": ["DialogCancel", "DialogConfirm", "DialogNeutral"], "why": "Child components in the dialog's `actions` snippet, each named for its dialog as `ButtonGroupItem` is for its group. Their labels go between their tags." },
     { "compose": "StateScope.*", "svelte": ["EmptyState.*", "ErrorState.*", "LoadingState.*"], "why": "The same." },
     { "compose": "ButtonGroupScope.item", "svelte": "ButtonGroupItem", "why": "A child component, which can be in an `{#if}` or an `{#each}`." },
     { "compose": "FabMenuScope.item", "svelte": "FabMenuItem", "why": "The same." },
@@ -91,6 +99,12 @@
     { "compose": "AvatarDecorationScope.count", "svelte": "AvatarCount", "why": "The same." },
     { "compose": "AvatarDecorationScope.icon", "svelte": "AvatarIcon", "why": "The same." },
     { "compose": "AvatarDecorationScope.custom", "svelte": "AvatarDecoration", "why": "The same." },
+    { "compose": "MenuScope.item", "svelte": "MenuItem", "why": "A child component, which can be in an `{#if}` or an `{#each}`. In a menu it closes the menu, as `item` does." },
+    { "compose": "MenuScope.section", "svelte": "MenuSectionHeader", "why": "The same." },
+    { "compose": "MenuScope.divider", "svelte": "MenuDivider", "why": "The same." },
+    { "compose": "MenuScope.actionRow", "svelte": "MenuActionRow", "why": "The same." },
+    { "compose": "MenuScope.submenu", "svelte": "SubMenu", "why": "The same." },
+    { "compose": "MenuActionRowScope.action", "svelte": "MenuAction", "why": "The same, in a MenuActionRow." },
     { "compose": "*Scope", "svelte": null, "members": true, "why": "A builder's functions become props or child components, and each says which." },
     { "compose": "remember*", "svelte": "*", "why": "A state holder is a class with runes, made with `new`." },
     { "compose": "Modifier.*", "svelte": "*", "why": "A modifier with behaviour is an attachment of the same name, or attributes to spread where the server has to write them." }
@@ -116,6 +130,9 @@
     { "compose": "windowInsets", "svelte": null, "why": "`env(safe-area-inset-*)` in the stylesheet." }
   ],
   "components": {
+    "OverlayEntry": [
+      { "compose": "content", "svelte": "content", "why": "An entry is an object handed to `show`, so there are no tags for it to go between." }
+    ],
     "Text": [
       { "compose": "text", "svelte": "children", "why": "Words go between the tags." },
       { "compose": ["fontSize", "fontStyle", "fontWeight", "fontFamily", "letterSpacing", "textDecoration", "textAlign", "lineHeight", "softWrap"], "svelte": "style", "native": true, "why": "Each is a CSS property of the same meaning." },
@@ -192,9 +209,24 @@
     "SplitButton": [
       { "compose": "menuContentDescription", "svelte": "menuLabel", "why": "An `aria-label` for the second of its two buttons. The first has the attribute itself." }
     ],
+    "MenuItem": [
+      { "compose": "content", "svelte": ["label", "leading", "trailing", "shortcut"], "why": "Each part of a row is a prop that takes a string or a snippet." }
+    ],
+    "AnchoredDropdownMenu": [
+      { "compose": "key", "svelte": null, "why": "Its place in the overlay host's stack, which a component has by being one." }
+    ],
+    "Select": [
+      { "compose": "optionEnabled", "svelte": "optionDisabled", "why": "HTML says it the other way round, as for `enabled`." }
+    ],
+    "MultiSelect": [
+      { "compose": "optionEnabled", "svelte": "optionDisabled", "why": "The same." }
+    ],
+    "rememberSelectState": [
+      { "compose": "initialExpanded", "svelte": "expanded", "why": "`new SelectState({ expanded: true })`, which there is no later value to tell it from." }
+    ],
     "FabMenu": [
       { "compose": "expandedContentDescription", "svelte": "expandedLabel", "why": "What the `aria-label` is while it is open. An attribute has only the one value." },
-      { "compose": "key", "svelte": null, "why": "Its place in the overlay host's stack. The browser's top layer goes by the element." }
+      { "compose": "key", "svelte": null, "why": "Its place in the overlay host's stack, which a component has by being one." }
     ],
     "Toolbar": [
       { "compose": "arrangement", "svelte": "style", "native": true, "why": "`gap` and `justify-content`, since the bar is a flex box." }
@@ -265,6 +297,32 @@
     ],
     "LoadingState": [
       { "compose": "content", "svelte": null, "why": "The builder itself. What it builds is props, `title` and the rest." }
+    ],
+    "SheetDetent": [
+      { "compose": "Hidden", "svelte": "hidden", "why": "A constant of a class is in lower case here, as every other member is." },
+      { "compose": "Expanded", "svelte": "expanded", "why": "The same." },
+      { "compose": "Full", "svelte": "full", "why": "The same." },
+      { "compose": "Half", "svelte": "half", "why": "The same." }
+    ],
+    "SheetEdgeMorph": [
+      { "compose": "DefaultNearTop", "svelte": null, "why": "An object with `nearTop` left out has the 64 that it is." }
+    ],
+    "SheetHeader": [
+      { "compose": "content", "svelte": ["label", "supporting", "leading"], "why": "What the builder builds, as `ListItem` has it." },
+      { "compose": "style", "svelte": "headerStyle", "why": "`style` is CSS on every component here." }
+    ],
+    "Dialog": [
+      { "compose": "key", "svelte": null, "why": "Its place in the overlay host's stack, which each `<Dialog>` has for itself for as long as it is on the page." }
+    ],
+    "AlertDialog": [
+      { "compose": "content", "svelte": ["title", "message"], "why": "What the builder builds. Each part is a prop that takes a string or a snippet." }
+    ],
+    "Tooltip": [
+      { "compose": "style", "svelte": "tooltipStyle", "why": "`style` is CSS on every component here." }
+    ],
+    "Modifier.tooltip": [
+      { "compose": ["text", "content"], "svelte": "content", "why": "One argument that takes words or a snippet, where Compose has an overload for each." },
+      { "compose": "enabled", "svelte": "enabled", "why": "Not an element's `disabled`, but whether to do it at all." }
     ]
   }
 }

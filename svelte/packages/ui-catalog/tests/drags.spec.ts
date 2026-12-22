@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { open } from './pages.ts';
+import { choose, open } from './pages.ts';
 
 /** Everything that is dragged: where to take hold of it on its demo's page, and what the pointer says there and then. */
 const draggable = [
@@ -131,10 +131,8 @@ test('ColourPicker: the hue is read, marked and painted between the middles of t
 
 test('Meter: upright, it doesn’t move as its number changes', async ({ page }) => {
 	await open(page, '/components/meter');
-	await page.getByLabel('Orientation').getByText('vertical').or(page.getByRole('combobox', { name: 'Orientation' })).first().waitFor();
-	const orientation = page.getByRole('combobox', { name: 'Orientation' });
-	await orientation.selectOption('vertical');
-	await page.getByRole('combobox', { name: 'Content' }).selectOption('atValue');
+	await choose(page, 'Orientation', 'vertical');
+	await choose(page, 'Content', 'atValue');
 	const meter = page.locator('main [role="meter"]').first();
 	const slider = page.getByRole('slider', { name: 'Charge' });
 	await slider.fill('100');

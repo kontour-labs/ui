@@ -17,6 +17,7 @@ export type SpecimenRole =
 	| 'group'
 	| 'img'
 	| 'link'
+	| 'menuitem'
 	| 'meter'
 	| 'progressbar'
 	| 'radio'

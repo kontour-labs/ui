@@ -9,16 +9,12 @@
 </script>
 
 <script lang="ts">
-	import { ListItem, SplitButton, Surface, type ButtonSize, type ButtonVariant } from '@kontour-labs/ui';
+	import { MenuItem, SplitButton, type ButtonSize, type ButtonVariant } from '@kontour-labs/ui';
 	import type { KnobValues } from '../../knobs.ts';
 
 	let { values }: { values: KnobValues } = $props();
 	let open = $state(false);
 	let said = $state('');
-	const choose = (what: string) => {
-		said = what;
-		open = false;
-	};
 </script>
 
 <SplitButton
@@ -27,14 +23,12 @@
 	variant={values['Variant'] as ButtonVariant}
 	size={values['Size'] as ButtonSize}
 	disabled={values['Disabled'] === true}
-	onclick={() => choose('Saved')}
+	onclick={() => (said = 'Saved')}
 >
 	Save
 	{#snippet menu()}
-		<Surface shape="medium" containerColour="surfaceRaised" shadow="medium" style="display: grid; gap: 2px; padding: var(--k-spacing-xs)">
-			<ListItem label="Save and close" onclick={() => choose('Saved and closed')} />
-			<ListItem label="Save a copy" onclick={() => choose('Saved a copy')} />
-		</Surface>
+		<MenuItem label="Save and close" onclick={() => (said = 'Saved and closed')} />
+		<MenuItem label="Save a copy" onclick={() => (said = 'Saved a copy')} />
 	{/snippet}
 </SplitButton>
 <output style="position: absolute; inset-block-end: 12px">{said}</output>

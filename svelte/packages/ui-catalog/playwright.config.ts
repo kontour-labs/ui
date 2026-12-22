@@ -1,3 +1,4 @@
+import { availableParallelism } from 'node:os';
 import { defineConfig, devices } from '@playwright/test';
 
 const port = Number(process.env.PORT ?? 4173);
@@ -10,6 +11,8 @@ const port = Number(process.env.PORT ?? 4173);
 export default defineConfig({
 	testDir: 'tests',
 	fullyParallel: true,
+	// Nine Firefoxes, on a machine with eighteen cores, are more than the container's memory holds, and tests fail as they are killed.
+	workers: Math.max(1, Math.min(4, Math.floor(availableParallelism() / 2))),
 	forbidOnly: Boolean(process.env.CI),
 	reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
 	// One set, drawn in Playwright's Linux container: see svelte/CLAUDE.md.

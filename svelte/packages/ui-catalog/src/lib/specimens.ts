@@ -5,7 +5,12 @@ import { text } from './specimens/text/index.ts';
 import { display } from './specimens/display/index.ts';
 import { indicators } from './specimens/indicators/index.ts';
 import { list } from './specimens/list/index.ts';
+import { overlay } from './specimens/overlay/index.ts';
+import { menu } from './specimens/menu/index.ts';
+import { dialog } from './specimens/dialog/index.ts';
+import { toast } from './specimens/toast/index.ts';
+import { sheet } from './specimens/sheet/index.ts';
 import type { Specimen } from './specimen.ts';
 
 /** Every specimen there is, which the contract and the pictures go through. */
-export const specimens: Specimen[] = [...foundation, ...action, ...selection, ...text, ...display, ...indicators, ...list];
+export const specimens: Specimen[] = [...foundation, ...action, ...selection, ...text, ...display, ...indicators, ...list, ...overlay, ...menu, ...dialog, ...toast, ...sheet];

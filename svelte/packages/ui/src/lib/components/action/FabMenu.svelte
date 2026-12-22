@@ -3,7 +3,8 @@
 	import type { HTMLButtonAttributes } from 'svelte/elements';
 	import type { IconSource } from '../../icons/icon-data.ts';
 	import type { BorderStroke, Colour, Shape } from '../../theme/css.ts';
-	import type { FabMenuLayout, ScrimStyle } from './fab-menu.ts';
+	import type { ScrimStyle } from '../../overlay/overlay-entry.ts';
+	import type { FabMenuLayout } from './fab-menu.ts';
 	import type { FabSize } from './fab.ts';
 
 	export interface FabMenuProps extends Omit<HTMLButtonAttributes, 'children' | 'disabled'> {
@@ -45,8 +46,11 @@
 	import { onDestroy, tick, untrack } from 'svelte';
 	import Icon from '../../foundation/Icon.svelte';
 	import { useFeedback } from '../../interaction/use-feedback.ts';
+	import Overlay from '../../overlay/Overlay.svelte';
+	import { innerHost, useOverlayHost } from '../../overlay/overlay-host-state.svelte.ts';
 	import { useTheme } from '../../theme/context.svelte.ts';
 	import { styles } from '../../theme/css.ts';
+	import { SpringValue } from '../../theme/spring-value.ts';
 	import { useMotion } from '../../theme/theme-motion.ts';
 	import { fabMenuGeometry, labelGap, landingStrength, landingTime, provideFabMenu, screenMargin, stagger } from './fab-menu.ts';
 	import FloatingActionButton from './FloatingActionButton.svelte';
@@ -54,6 +58,8 @@
 	const theme = useTheme();
 	const motion = useMotion();
 	const feedback = useFeedback();
+	const inner = innerHost(useOverlayHost());
+	const key = {};
 
 	let {
 		children,
@@ -80,7 +86,13 @@
 	}: FabMenuProps = $props();
 
 	let anchor: HTMLElement | undefined;
-	let layer: HTMLDialogElement;
+	let layer = $state.raw<HTMLElement>();
+	/** Whether it is there at all, which it is until the last item is home. */
+	let shown = $state(false);
+	/** Whether the items are out, or on their way. */
+	let out = $state(false);
+	/** On its way in, when what is left is only a picture. */
+	let folding = $state(false);
 	/** In the order they are in, and not known until they have been drawn. */
 	let items = $state.raw<HTMLElement[]>();
 	let room = $state.raw({ x: 0, y: 0, width: 0, height: 0, anchorWidth: 0, anchorHeight: 0, corner: 0, footprint: 0 });
@@ -201,23 +213,27 @@
 		landings = [];
 	};
 
-	async function unfold(modal: boolean) {
+	/** How far the whole menu is out, for the scrim. */
+	let openness = $state(0);
+	const opening = new SpringValue(0, { onframe: () => (openness = opening.value) });
+
+	async function unfold() {
 		const mine = ++turn;
-		if (layer.matches(':popover-open')) layer.hidePopover();
-		layer.inert = false;
-		layer.dataset.shown = '';
-		// Safari doesn't focus a button that is clicked, and it is where the focus goes back to.
-		anchor?.focus({ preventScroll: true });
-		if (modal) layer.showModal();
-		else layer.showPopover();
-		// A dialog does this for itself, but not in Safari for one that was inert until just now.
+		inner.takeBack(key);
+		folding = false;
+		shown = true;
+		void opening.animateTo(1, motion.tween('fast'));
+		// Drawn, and then moved into the stack, which lets go of the focus and of any movement.
+		await tick();
+		await tick();
+		if (mine !== turn || !layer) return;
 		if (!layer.contains(document.activeElement)) layer.querySelector<HTMLElement>(':any-link, button:enabled')?.focus({ preventScroll: true });
 		measure();
 		await tick();
 		if (mine !== turn) return;
 		// Where they set off from has to have been drawn, or there is nothing to move from.
 		void layer.offsetWidth;
-		layer.dataset.out = '';
+		out = true;
 		const [first, count] = [landingTime(motion.spring('default')), items?.length ?? 0];
 		// Under reduced motion they arrive together, and that is one tick.
 		landings = Array.from({ length: motion.reduceMotion ? 1 : count }, (_, index) =>
@@ -228,22 +244,17 @@
 	async function foldAway() {
 		const mine = ++turn;
 		quiet();
-		if (layer.dataset.shown === undefined) return;
+		if (!shown) return;
 		// The page is the reader's again from here and not from when the last item is
 		// home. What is left is only a picture of them, still over everything.
-		const inside = layer.contains(document.activeElement);
-		if (layer.open) {
-			layer.close();
-			layer.showPopover();
-		}
-		layer.inert = true;
-		if (inside) anchor?.focus({ preventScroll: true });
-		delete layer.dataset.out;
-		const moving = layer.getAnimations({ subtree: true }).filter((each) => each instanceof CSSTransition);
-		await Promise.allSettled(moving.map((each) => each.finished));
-		if (mine !== turn) return;
-		if (layer.matches(':popover-open')) layer.hidePopover();
-		delete layer.dataset.shown;
+		inner.letGo(key);
+		folding = true;
+		out = false;
+		const gone = opening.animateTo(0, motion.tween('exit'));
+		await tick();
+		const moving = layer?.getAnimations({ subtree: true }).filter((each) => each instanceof CSSTransition) ?? [];
+		await Promise.allSettled([gone, ...moving.map((each) => each.finished)]);
+		if (mine === turn) shown = false;
 	}
 
 	$effect(() => {
@@ -251,7 +262,7 @@
 			untrack(foldAway);
 			return;
 		}
-		untrack(() => unfold(scrim !== 'none'));
+		untrack(unfold);
 		window.addEventListener('resize', measure);
 		window.addEventListener('scroll', measure, { capture: true, passive: true });
 		return () => {
@@ -263,6 +274,7 @@
 	onDestroy(() => {
 		turn++;
 		quiet();
+		opening.stop();
 	});
 </script>
 
@@ -305,87 +317,35 @@ actions: more is a list, which belongs in a sheet.
 	/>
 </FloatingActionButton>
 
-<!--
-	The browser's own top layer, so that nothing the button is in can clip the
-	items, with a dialog's focus, Escape and stillness behind it. The library's
-	overlay stack is phase 3's, and this should join it then.
--->
-<dialog
-	bind:this={layer}
-	class="layer"
-	popover="manual"
-	aria-label={label}
-	data-scrim={scrim}
-	oncancel={(event) => {
-		event.preventDefault();
-		dismiss();
-	}}
-	onclose={() => open && !layer.open && !layer.matches(':popover-open') && dismiss()}
-	onkeydown={(event) => {
-		if (event.key !== 'Escape' || scrim !== 'none') return;
-		event.stopPropagation();
-		dismiss();
-	}}
+{#if !shown}
+	<!-- How many there are has to be known before it is opened. -->
+	<div hidden {@attach found}>{@render children()}</div>
+{/if}
+<Overlay
+	{key}
+	visible={shown}
+	layer="menu"
+	{scrim}
+	trapFocus={scrim !== 'none'}
+	dismissLabel={theme.strings.dismiss}
+	managesOwnExit
+	visibility={() => openness}
+	onDismiss={dismiss}
 >
-	<div class="items" style:--_x0="{room.x}px" style:--_y0="{room.y}px" style:clip-path={room.width ? hole : undefined} {@attach found}>
-		{@render children()}
+	<div bind:this={layer} class="layer" role="dialog" aria-label={label} data-out={out ? '' : undefined} inert={folding}>
+		<div class="items" style:--_x0="{room.x}px" style:--_y0="{room.y}px" style:clip-path={room.width ? hole : undefined} {@attach found}>
+			{@render children()}
+		</div>
 	</div>
-	{#if scrim !== 'none'}
-		<!-- Escape is the keyboard's, and this is for a pointer, and a screen reader that has no Escape. -->
-		<button class="scrim" type="button" tabindex="-1" aria-label={theme.strings.dismiss} onclick={dismiss}></button>
-	{/if}
-</dialog>
+</Overlay>
 
 <style>
-	.layer {
-		position: fixed;
-		inset: 0;
-		display: none;
-		box-sizing: border-box;
-		width: 100%;
-		max-width: none;
-		height: 100%;
-		max-height: none;
-		margin: 0;
-		padding: 0;
-		overflow: hidden;
-		border: 0;
-		background: none;
-		color: inherit;
-		pointer-events: none;
-	}
-	/* Whatever the browser has it as, or going from a dialog to a popover would cut the movement short. */
-	.layer:global([data-shown]) {
-		display: block;
-	}
-	.layer::backdrop {
-		display: none;
-	}
-
 	.items {
 		--k-target-room: 1;
+	}
+	.layer,
+	.items {
 		position: absolute;
 		inset: 0;
-		z-index: 1;
-	}
-
-	.scrim {
-		position: absolute;
-		inset: 0;
-		margin: 0;
-		padding: 0;
-		border: 0;
-		opacity: 0;
-		background: none;
-		-webkit-tap-highlight-color: transparent;
-		transition: opacity var(--k-motion-tween-exit);
-	}
-	.layer:global([data-out]) .scrim {
-		opacity: 1;
-		pointer-events: auto;
-		transition: opacity var(--k-motion-tween-fast);
-	}
-	[data-scrim='dimmed'] .scrim {
-		background: var(--k-colour-scrim);
 	}
 </style>

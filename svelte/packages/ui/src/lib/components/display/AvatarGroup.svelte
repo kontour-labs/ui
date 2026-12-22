@@ -81,6 +81,8 @@ Several people, overlapping, with a count for those there isn't room for.
 		border-radius: var(--k-shape-pill);
 	}
 	.more {
+		/* What is over what in here is its own affair, and never over what covers the page. */
+		isolation: isolate;
 		align-items: center;
 		justify-content: center;
 		border-radius: var(--k-shape-pill);

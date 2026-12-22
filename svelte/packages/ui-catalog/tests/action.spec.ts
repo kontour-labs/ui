@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { open } from './pages.ts';
+import { arrived, choose, open } from './pages.ts';
 
 const box = async (it: Locator) => (await it.boundingBox())!;
 const knob = (page: Page, name: string) => page.getByRole('form', { name: 'Knobs' }).getByLabel(new RegExp(`^\\s*${name}\\b`));
@@ -16,7 +16,7 @@ test.describe('IconButton', () => {
 	test('is as wide as it is tall, at every size', async ({ page }) => {
 		await open(page, '/components/icon-button');
 		for (const [size, side] of Object.entries({ xSmall: 28, small: 36, medium: 44, large: 52, xLarge: 60 })) {
-			await knob(page, 'Size').selectOption(size);
+			await choose(page, 'Size', size);
 			expect(await box(button(page, 'Expand')), size).toMatchObject({ width: side, height: side });
 		}
 	});
@@ -115,7 +115,7 @@ test.describe('ButtonGroup', () => {
 		const phone = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 800 } });
 		const page = await phone.newPage();
 		await open(page, '/components/button-group');
-		await knob(page, 'Size').selectOption('small');
+		await choose(page, 'Size', 'small');
 		const [out, centre] = [await box(button(page, 'Zoom out')), await box(button(page, 'Recentre'))];
 		expect(centre.x - out.x - out.width).toBe(1);
 		expect((await box(page.getByRole('group', { name: 'Zoom' }))).height).toBeGreaterThanOrEqual(44);
@@ -124,7 +124,7 @@ test.describe('ButtonGroup', () => {
 
 	test('stood up, makes every button as wide as the widest', async ({ page }) => {
 		await open(page, '/components/button-group');
-		await knob(page, 'Orientation').selectOption('vertical');
+		await choose(page, 'Orientation', 'vertical');
 		await knob(page, 'Labels').check();
 		const widths = await page.getByRole('group', { name: 'Zoom' }).getByRole('button').evaluateAll((all) => all.map((it) => it.getBoundingClientRect().width));
 		expect(new Set(widths).size).toBe(1);
@@ -139,11 +139,30 @@ test.describe('SplitButton', () => {
 		const more = button(page, 'Other save options');
 		await expect(more).toHaveAttribute('aria-expanded', 'false');
 		await more.click();
-		await expect(more).toHaveAttribute('aria-expanded', 'true');
-		await button(page, 'Save a copy').click();
+		await expect(page.locator('[aria-haspopup=menu]')).toHaveAttribute('aria-expanded', 'true');
+		await page.getByRole('menuitem', { name: 'Save a copy' }).click();
 		await expect(page.locator('output')).toHaveText('Saved a copy');
 		await expect(more).toHaveAttribute('aria-expanded', 'false');
 	});
+
+	for (const [dir, locale] of [['ltr', 'en'], ['rtl', 'ar']] as const) {
+		test(`its menu hangs from the end of the pair, and the keyboard goes there and back, ${dir}`, async ({ page }) => {
+			await open(page, `/components/split-button?locale=${locale}&motion=reduced`);
+			const more = button(page, 'Other save options');
+			await more.focus();
+			await page.keyboard.press('Enter');
+			await expect(page.getByRole('menuitem', { name: 'Save and close' })).toBeFocused();
+			await arrived(page);
+			const [pair, menu] = [await box(page.locator('.k-joined')), await box(page.getByRole('menu', { name: 'Other save options' }))];
+			expect(menu.y).toBeCloseTo(pair.y + pair.height + 4, 0);
+			// To the pixel: a panel is put on a whole one.
+			if (dir === 'ltr') expect(Math.abs(menu.x + menu.width - pair.x - pair.width)).toBeLessThanOrEqual(1);
+			else expect(Math.abs(menu.x - pair.x)).toBeLessThanOrEqual(1);
+			await page.keyboard.press('Escape');
+			await expect(page.getByRole('menu')).toHaveCount(0);
+			await expect(more).toBeFocused();
+		});
+	}
 });
 
 test.describe('ExtendedFloatingActionButton', () => {
@@ -222,18 +241,18 @@ test.describe('FabMenu', () => {
 		await expect(button(page, 'Directions')).toBeVisible();
 		await expect.poll(() => page.locator('.item').last().evaluate((it) => getComputedStyle(it).opacity)).toBe('1');
 		const during = await page.evaluate(async () => {
-			document.querySelector<HTMLElement>('dialog .scrim')!.click();
+			document.querySelector<HTMLElement>('[data-k-overlay=menu] .scrim')!.click();
 			await new Promise((done) => setTimeout(done));
-			const layer = document.querySelector('dialog')!;
+			const layer = document.querySelector<HTMLElement>('[data-k-overlay=menu]')!;
 			const last = layer.querySelector('.items')!.lastElementChild!;
 			return {
-				modal: layer.matches(':modal'),
-				shown: layer.matches(':popover-open'),
+				inert: layer.querySelector<HTMLElement>('[role=dialog]')!.inert,
+				shown: layer.checkVisibility(),
 				moving: last.getAnimations().length > 0,
-				reached: document.elementFromPoint(5, 5)?.closest('dialog') === null,
+				reached: document.elementFromPoint(5, 5)?.closest('[data-k-overlay]') === null,
 			};
 		});
-		expect(during).toEqual({ modal: false, shown: true, moving: true, reached: true });
+		expect(during).toEqual({ inert: true, shown: true, moving: true, reached: true });
 		await expect(menu(page)).toBeHidden();
 	});
 
@@ -241,7 +260,7 @@ test.describe('FabMenu', () => {
 		await open(page, at);
 		await button(page, 'Add').click();
 		await page.evaluate(async () => {
-			document.querySelector<HTMLElement>('dialog .scrim')!.click();
+			document.querySelector<HTMLElement>('[data-k-overlay=menu] .scrim')!.click();
 			await new Promise((done) => setTimeout(done));
 			document.querySelector<HTMLElement>('[aria-haspopup=dialog]')!.click();
 		});
@@ -252,11 +271,11 @@ test.describe('FabMenu', () => {
 
 	test('with no scrim, the page behind is still there to use', async ({ page }) => {
 		await open(page, at);
-		await knob(page, 'Scrim').selectOption('none');
+		await choose(page, 'Scrim', 'none');
 		await button(page, 'Add').press('Enter');
 		await expect(button(page, 'Save stop')).toBeFocused();
 		await knob(page, 'Labels').uncheck();
-		await expect(page.locator('.label')).toHaveCount(0);
+		await expect(page.locator('.item .label')).toHaveCount(0);
 		await expect(menu(page)).toBeVisible();
 		await button(page, 'Nearby').press('Escape');
 		await expect(menu(page)).toBeHidden();
@@ -268,7 +287,7 @@ test.describe('FabMenu', () => {
 		await button(page, 'Add').click();
 		const across = async () => {
 			const [from, to] = [await box(add(page)), await box(button(page, 'Save stop'))];
-			return Math.round(to.x + to.width / 2 - from.x - from.width / 2);
+			return Math.abs(Math.round(to.x + to.width / 2 - from.x - from.width / 2));
 		};
 		await expect.poll(across).toBe(0);
 		await page.setViewportSize({ width: 500, height: 700 });

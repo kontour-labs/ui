@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { KontourTheme, type ContrastLevel } from '@kontour-labs/ui';
+	import { KontourTheme, OverlayHost, type ContrastLevel } from '@kontour-labs/ui';
 	import '@kontour-labs/ui/fonts.css';
 
 	let { children } = $props();
@@ -19,7 +19,8 @@
 </script>
 
 <KontourTheme darkTheme={dark} {contrast} {reduceMotion} locale={asked('locale') ?? undefined}>
-	{@render children()}
+	<!-- The host does what this one demo is of, for the whole page. -->
+	<OverlayHost clearFocusOnTap={!page.url.pathname.endsWith('/clear-focus-on-tap')}>{@render children()}</OverlayHost>
 </KontourTheme>
 
 <style>

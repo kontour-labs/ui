@@ -15,7 +15,7 @@ export { default as ExtendedFloatingActionButton, type ExtendedFloatingActionBut
 export { fabHeights, type FabSize } from './fab.ts';
 export { default as FabMenu, type FabMenuProps } from './FabMenu.svelte';
 export { default as FabMenuItem, type FabMenuItemProps } from './FabMenuItem.svelte';
-export type { FabMenuLayout, ScrimStyle } from './fab-menu.ts';
+export type { FabMenuLayout } from './fab-menu.ts';
 
 export { default as Toolbar, type ToolbarProps } from './Toolbar.svelte';
 export { default as VerticalToolbar, type VerticalToolbarProps } from './VerticalToolbar.svelte';

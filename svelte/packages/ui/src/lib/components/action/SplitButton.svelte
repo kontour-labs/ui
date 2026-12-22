@@ -15,7 +15,7 @@
 		onExpandedChange?: (expanded: boolean) => void;
 		/** What the chevron half is called: "Other save options". It has no words of its own. */
 		menuLabel: string;
-		/** The alternatives, shown under the pair while it is `expanded`. */
+		/** The alternatives: a `MenuItem` each, and whatever else a `DropdownMenu` takes. One closes the menu when it is pressed. */
 		menu: Snippet;
 		/** Where the main half goes, which makes it a link. */
 		href?: string;
@@ -29,6 +29,8 @@
 </script>
 
 <script lang="ts">
+	import MenuOverlay from '../../overlay/MenuOverlay.svelte';
+	import { boundsOf } from '../../overlay/written-in.ts';
 	import { useTheme } from '../../theme/context.svelte.ts';
 	import Button from './Button.svelte';
 	import IconButton from './IconButton.svelte';
@@ -52,9 +54,12 @@
 		...rest
 	}: SplitButtonProps = $props();
 
-	const toggle = () => {
-		expanded = !expanded;
-		onExpandedChange?.(expanded);
+	let pair = $state<HTMLElement>();
+
+	const set = (to: boolean) => {
+		if (expanded === to) return;
+		expanded = to;
+		onExpandedChange?.(to);
 	};
 </script>
 
@@ -67,8 +72,8 @@ at once, and the chevron shows the rest.
 <SplitButton onclick={save} bind:expanded={open} menuLabel="Other save options">
 	Save
 	{#snippet menu()}
-		<ListItem label="Save and close" onclick={saveAndClose} />
-		<ListItem label="Save a copy" onclick={saveCopy} />
+		<MenuItem label="Save and close" onclick={saveAndClose} />
+		<MenuItem label="Save a copy" onclick={saveCopy} />
 	{/snippet}
 </SplitButton>
 ```
@@ -77,43 +82,34 @@ Where none of them is the usual one, use a `ButtonGroup`, which doesn't say that
 one is.
 -->
 <div class={['split', className]} {style}>
-	<div class="k-joined" role="group">
+	<div bind:this={pair} class="k-joined" role="group">
 		<Button {...rest} {disabled} {variant} {size} {shape}>{@render children()}</Button>
 		<IconButton
 			icon={chevron}
 			aria-label={menuLabel}
+			aria-haspopup="menu"
 			aria-expanded={expanded}
 			rotation={expanded ? 180 : 0}
 			{disabled}
 			{variant}
 			{size}
 			{shape}
-			onclick={toggle}
+			onclick={() => set(!expanded)}
 		/>
 	</div>
-	<!--
-		Where the menu goes, and no more. Being over everything, closing on Escape
-		or a press outside, and the arrow keys are a DropdownMenu's, which is ported
-		with the overlays in phase 3 and takes this box's place.
-	-->
-	{#if expanded}
-		<div class="menu">{@render menu()}</div>
-	{/if}
+	<!-- By the whole pair: a menu that hangs from the chevron alone looks like something else's. -->
+	<MenuOverlay
+		visible={expanded}
+		anchor={() => boundsOf(pair)}
+		ondismiss={() => set(false)}
+		alignment="end"
+		aria-label={menuLabel}
+		children={menu}
+	/>
 </div>
 
 <style>
 	.split {
-		position: relative;
 		display: inline-flex;
-	}
-
-	.menu {
-		--k-target-room: 1;
-		position: absolute;
-		inset-block-start: calc(100% + var(--k-menu-gap));
-		inset-inline-end: 0;
-		z-index: 1;
-		min-width: 100%;
-		width: max-content;
 	}
 </style>

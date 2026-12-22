@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { open } from './pages.ts';
+import { choose, open } from './pages.ts';
 
 /** From a slider's edge to its track. */
 const inset = 18;
@@ -535,7 +535,7 @@ test.describe('Scrubber', () => {
 
 	test('all of it in view, it is set where the finger lands', async ({ page }) => {
 		await open(page, demo);
-		await page.getByLabel('Across the width').selectOption('The whole day');
+		await choose(page, 'Across the width', 'The whole day');
 		const box = await boxOf(at(page));
 		const x = (share: number) => box.x + 6 + (box.width - 12) * share;
 		const y = box.y + box.height / 2;

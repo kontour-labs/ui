@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { open } from './pages.ts';
+import { choose, open } from './pages.ts';
 
 const box = async (it: Locator) => (await it.boundingBox())!;
 const knob = (page: Page, name: string) => page.getByRole('form', { name: 'Knobs' }).getByLabel(new RegExp(`^\\s*${name}\\b`));
@@ -70,7 +70,7 @@ test.describe('Banner', () => {
 	test('waits its turn, unless it is danger', async ({ page }) => {
 		await open(page, '/components/banner');
 		await expect(page.locator('.stage').getByRole('status')).toContainText('Delays on the Armadale line');
-		await knob(page, 'Tone').selectOption('danger');
+		await choose(page, 'Tone', 'danger');
 		await expect(page.locator('.stage').getByRole('alert')).toContainText('Delays on the Armadale line');
 	});
 
@@ -245,7 +245,7 @@ test.describe('Avatar', () => {
 	test('says who it is, and what is on its rim', async ({ page }) => {
 		await open(page, '/components/avatar');
 		await expect(page.getByRole('img', { name: 'Jamie Lee', exact: true })).toHaveText(/JL/);
-		await knob(page, 'Decorations').selectOption('Status');
+		await choose(page, 'Decorations', 'Status');
 		// A sentence each, so that they are not run together.
 		await expect(page.getByRole('img', { name: 'Jamie Lee. Online.', exact: true })).toBeVisible();
 	});

@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
-import { open } from './pages.ts';
+import { choose, open } from './pages.ts';
 
 const stage = (page: Page) => page.locator('.stage');
 const output = (page: Page) => stage(page).locator('output').last();
@@ -457,7 +457,7 @@ test.describe('SegmentedControl', () => {
 	test('stacks when its labels don’t fit, and is dragged by its thumb', async ({ page }) => {
 		await page.setViewportSize({ width: 390, height: 800 });
 		await open(page, at);
-		await page.getByLabel('Options').selectOption('Six');
+		await choose(page, 'Options', 'Six');
 		const [first, second] = [segment(page, 0), segment(page, 1)];
 		await expect.poll(async () => (await second.boundingBox())!.y > (await first.boundingBox())!.y).toBe(true);
 		const from = await middle(first);
@@ -466,7 +466,7 @@ test.describe('SegmentedControl', () => {
 		await expect(output(page)).toHaveText('Day');
 		await drag(page, from, { y: from.height * 2 });
 		await expect(output(page)).toHaveText('Month');
-		await page.getByLabel('Options').selectOption('Three');
+		await choose(page, 'Options', 'Three');
 		await expect.poll(async () => (await second.boundingBox())!.y === (await first.boundingBox())!.y).toBe(true);
 	});
 
@@ -615,4 +615,20 @@ test.describe('Right to left', () => {
 			await expect(page.locator('.k-colour-marker').first()).toHaveCSS('translate', translate);
 		}
 	});
+});
+
+test('what covers the page covers the part of a control that isn’t seen', async ({ page }) => {
+	for (const slug of ['switch', 'checkbox', 'radio-button', 'colour-swatch-picker']) {
+		await open(page, `/components/${slug}`);
+		const over = await page.evaluate(() => {
+			const cover = document.body.appendChild(document.createElement('div'));
+			cover.style.cssText = 'position:fixed;inset:0;z-index:1';
+			document.body.prepend(cover);
+			return [...document.querySelectorAll('.stage input')].filter((input) => {
+				const at = input.getBoundingClientRect();
+				return at.width && document.elementFromPoint(at.x + at.width / 2, at.y + at.height / 2) === input;
+			}).length;
+		});
+		expect(over, slug).toBe(0);
+	}
 });

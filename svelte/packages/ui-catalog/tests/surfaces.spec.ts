@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { open } from './pages.ts';
+import { choose, open } from './pages.ts';
 
 test.describe('fillPattern', () => {
 	test('is under the words and over the ground, and heavier at high contrast', async ({ page }) => {
@@ -11,7 +11,7 @@ test.describe('fillPattern', () => {
 		expect(await drawn('solid', 'content')).toBe('none');
 		expect(await drawn('plus', 'mask-image')).toContain('data:image/svg+xml');
 		const light = await drawn('vertical', 'background-image');
-		await page.getByLabel('Scale').selectOption('2');
+		await choose(page, 'Scale', '2');
 		expect(await drawn('diagonal', 'background-size')).toBe('14px 14px');
 		expect(await drawn('plus', 'background-size')).toBe('20px 20px');
 		await open(page, '/components/fill-pattern?contrast=high');
@@ -34,8 +34,19 @@ test.describe('clearFocusOnTap', () => {
 		await phone.close();
 	});
 
+	// An `OverlayHost` does it for the whole app, and the track isn't what has the focus.
+	test('a slider pressed on its track keeps the focus the press gave it', async ({ browser }) => {
+		const phone = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 800 } });
+		const page = await phone.newPage();
+		await open(page, '/components/slider');
+		await page.locator('main .k-slider').first().tap({ position: { x: 100, y: 20 } });
+		await expect(page.getByRole('slider').first()).toBeFocused();
+		await phone.close();
+	});
+
 	// A mouse press moves the focus by itself, so what this does alone is seen with the browser's own part taken away.
 	test('does it itself, and only for a tap', async ({ page }) => {
+		// Without the host's own, which is round every page here.
 		await open(page, at);
 		await page.locator('.stage').evaluate((it) => it.addEventListener('mousedown', (event) => event.preventDefault()));
 		const field = page.getByRole('textbox', { name: 'Stop name' });

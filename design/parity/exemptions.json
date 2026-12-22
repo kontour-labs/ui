@@ -7,70 +7,7 @@
     },
     "3": {
       "what": "Overlays and sheets",
-      "names": [
-        "AlertDialog",
-        "AnchoredDropdownMenu",
-        "BackdropStyle",
-        "BottomSheet",
-        "closeEnclosingSheet",
-        "Combobox",
-        "ConfirmHost",
-        "ConfirmHostState",
-        "ContextMenuArea",
-        "Dialog",
-        "DialogActionsScope",
-        "DragHandle",
-        "DropdownMenu",
-        "FloatingControlPlacement",
-        "FloatingControlsScope",
-        "KontourTheme.backdropBlur",
-        "LoadingOverlay",
-        "MenuActionRow",
-        "MenuActionRowScope",
-        "MenuDivider",
-        "MenuItem",
-        "MenuScope",
-        "MenuSectionHeader",
-        "ModalBottomSheet",
-        "ModalSideSheet",
-        "Modifier.anchorBounds",
-        "Modifier.atVisibleFoot",
-        "Modifier.floatingControlsRoom",
-        "Modifier.sheetPeekAnchor",
-        "Modifier.toastClearance",
-        "Modifier.tooltip",
-        "MultiSelect",
-        "OverlayAlignment",
-        "OverlayEntry",
-        "OverlayHost",
-        "OverlayHostState",
-        "OverlayLayer",
-        "OverlayQueue",
-        "OverlayRequest",
-        "OverlaySide",
-        "Popover",
-        "Scrim",
-        "Select",
-        "SelectState",
-        "SheetContentScope",
-        "SheetDetent",
-        "SheetEdgeMorph",
-        "SheetHeader",
-        "SheetHeaderStyle",
-        "SheetPartPin",
-        "SheetPresentation",
-        "SheetSide",
-        "SheetState",
-        "SideSheet",
-        "SubMenu",
-        "ToastCountdown",
-        "ToastHost",
-        "ToastHostState",
-        "ToastPosition",
-        "Tooltip",
-        "TooltipStyle",
-        "WheelSelect"
-      ]
+      "names": []
     },
     "4": {
       "what": "Navigation",
@@ -221,7 +158,8 @@
         "TextFieldListItem",
         "TimeField",
         "TimePicker",
-        "WheelPicker"
+        "WheelPicker",
+        "WheelSelect"
       ]
     },
     "7": {
@@ -387,7 +325,8 @@
         "FloatingActionButton.href",
         "ExtendedFloatingActionButton.href",
         "Card.href",
-        "Tag.href"
+        "Tag.href",
+        "MenuItem.href"
       ],
       "kind": "platform",
       "reason": "On the web what goes somewhere is a link, which opens in a new tab and works before the JavaScript has loaded. In Compose a press navigates in code."
@@ -470,7 +409,16 @@
         "ColourPicker.name",
         "ColourSwatchPicker.name",
         "ColourSwatchPicker.required",
-        "ColourSwatchPicker.optionValue"
+        "ColourSwatchPicker.optionValue",
+        "Select.name",
+        "Select.required",
+        "Select.optionValue",
+        "MultiSelect.name",
+        "MultiSelect.required",
+        "MultiSelect.optionValue",
+        "Combobox.name",
+        "Combobox.required",
+        "Combobox.optionValue"
       ],
       "kind": "platform",
       "reason": "What it is sent as in an HTML form, which has a name for every value. Compose has no forms."
@@ -551,10 +499,16 @@
         "FabMenuItem.icon",
         "FabMenuItem.label",
         "FabMenuItem.disabled",
-        "FabMenuItem.href"
+        "FabMenuItem.href",
+        "MenuAction.icon",
+        "MenuAction.onclick",
+        "MenuAction.label",
+        "MenuAction.disabled",
+        "MenuAction.destructive",
+        "MenuAction.href"
       ],
       "kind": "idiom",
-      "reason": "What `item()` takes in Compose's two builders, and `href`, which every button has here."
+      "reason": "What `item()` takes in Compose's builders, and `href`, which every button has here."
     },
     {
       "side": "svelte",
@@ -627,6 +581,13 @@
       "reason": "Left out, it is the enclosing theme's, as every prop of a nested theme is, and `standard` at the root."
     },
     {
+      "side": "compose",
+      "name": "KontourTheme.backdropBlur",
+      "of": "default",
+      "kind": "idiom",
+      "reason": "The same: left out, it is the enclosing theme's, and on at the root."
+    },
+    {
       "side": "svelte",
       "name": "WebHaptics",
       "kind": "platform",
@@ -681,6 +642,12 @@
     },
     {
       "side": "svelte",
+      "name": "ToastOptions",
+      "kind": "idiom",
+      "reason": "The named arguments of Compose's `ToastHostState.show` after the message, which are the same ones. JavaScript has none, so they are an object, and this is its type."
+    },
+    {
+      "side": "svelte",
       "name": [
         "RadioOption",
         "ToggleableState"
@@ -696,6 +663,74 @@
       ],
       "kind": "idiom",
       "reason": "The parameters of Compose's `ChipScope.tag`, as props. That is a builder's function, whose own parameters the check doesn't list."
+    },
+    {
+      "side": "svelte",
+      "name": "OverlayQueue.sessionCount",
+      "kind": "idiom",
+      "reason": "Compose keeps its constructor to itself and gives it to `rememberOverlayQueue`. A Svelte class made in a module, or a test, has no such function to go through."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "DialogCancel.children",
+        "DialogCancel.disabled",
+        "DialogConfirm.children",
+        "DialogConfirm.disabled",
+        "DialogConfirm.destructive",
+        "DialogConfirm.loading",
+        "DialogConfirm.hapticWarning",
+        "DialogNeutral.children",
+        "DialogNeutral.disabled"
+      ],
+      "kind": "idiom",
+      "reason": "What `cancel()`, `confirm()` and `neutral()` take in Compose's `DialogActionsScope`, as props, with the label between the tags."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "ConfirmOptions",
+        "TooltipOptions"
+      ],
+      "kind": "idiom",
+      "reason": "The type of the settings that `confirm()` and `tooltip()` take in one object, where Kotlin names arguments. Each setting is checked as a parameter of its function."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "SheetPart.children",
+        "SheetPart.from",
+        "SheetPart.pin",
+        "ControlGroup.children",
+        "FloatingControl.children",
+        "FloatingControl.atFullHeight"
+      ],
+      "kind": "idiom",
+      "reason": "What `part()`, `ControlGroup` and `Modifier.atFullHeight()` take in Compose's two scopes."
+    },
+    {
+      "side": "svelte",
+      "name": "sheetPeekAnchor.state",
+      "kind": "idiom",
+      "reason": "An attachment is run by the element and not by a component, so it can't look for the sheet that it is in."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "MenuItem.leadingIcon",
+        "MenuItem.trailingIcon",
+        "MenuItem.closeOnClick",
+        "SubMenu.leading",
+        "SubMenu.leadingIcon"
+      ],
+      "kind": "idiom",
+      "reason": "What `item` and `submenu` take, or build, in Compose's MenuScope. An icon by itself is a prop as well, because a snippet for each is a lot to write in a menu of them."
+    },
+    {
+      "side": "svelte",
+      "name": "Rect",
+      "kind": "idiom",
+      "reason": "Compose UI has a type of the same name. A `DOMRect` is one."
     }
   ]
 }

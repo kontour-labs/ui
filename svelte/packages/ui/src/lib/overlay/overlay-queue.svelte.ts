@@ -1,0 +1,100 @@
+import { SvelteMap, SvelteSet } from 'svelte/reactivity';
+import { useOverlayHost } from './overlay-host-state.svelte.ts';
+
+/** One thing that wants the reader's attention, and when it may have it. */
+export interface OverlayRequest {
+	id: string;
+	/** The highest goes first: a forced update before a welcome, before a request for a review. */
+	priority: number;
+	/** What must have been shown and dismissed before it. */
+	prerequisites?: readonly string[];
+	/** How many times the app must have been opened. */
+	minSessions?: number;
+	/** Whether it can come back once it has been dismissed. */
+	repeatable?: boolean;
+}
+
+/**
+ * Chooses which of several things to show, one at a time: an update, a welcome,
+ * what's new. `OverlayHostState` is a stack, for things that go together, and this
+ * is for things that never may.
+ *
+ * ```ts
+ * const queue = useOverlayQueue({ sessionCount: visits });
+ * queue.request({ id: 'update', priority: 100 }, () => updateRequired);
+ * queue.request({ id: 'review', priority: 10, prerequisites: ['welcome'], minSessions: 5 }, () => !reviewed);
+ * ```
+ * ```svelte
+ * <Dialog visible={queue.current?.id === 'review'} onDismissRequest={() => queue.dismiss('review')} …>
+ * ```
+ */
+export class OverlayQueue {
+	#requests = new SvelteMap<string, { request: OverlayRequest; condition: () => boolean }>();
+	#dismissed = new SvelteSet<string>();
+	#sessions: () => number;
+	#suppressed: () => boolean;
+
+	constructor(sessionCount: () => number = () => 0, suppressed: () => boolean = () => false) {
+		this.#sessions = sessionCount;
+		this.#suppressed = suppressed;
+	}
+
+	/** Whether it is waiting for something in the stack to go. */
+	get suppressed(): boolean {
+		return this.#suppressed();
+	}
+
+	/** What should be showing: the highest whose condition holds and whose turn has come. */
+	get current(): OverlayRequest | undefined {
+		if (this.suppressed) return undefined;
+		let first: OverlayRequest | undefined;
+		for (const { request, condition } of this.#requests.values()) {
+			if (first && first.priority >= request.priority) continue;
+			if (this.#eligible(request) && condition()) first = request;
+		}
+		return first;
+	}
+
+	#eligible({ id, prerequisites = [], minSessions = 0, repeatable = false }: OverlayRequest): boolean {
+		if (!repeatable && this.#dismissed.has(id)) return false;
+		return this.#sessions() >= minSessions && prerequisites.every((each) => this.#dismissed.has(each));
+	}
+
+	/** Asks for it to be shown while `condition` holds. Asking again with the same id replaces the first. */
+	request(request: OverlayRequest, condition: () => boolean): void {
+		this.#requests.set(request.id, { request, condition });
+	}
+
+	/** Takes a request back, whether or not it has been shown. */
+	withdraw(id: string): void {
+		this.#requests.delete(id);
+	}
+
+	/** The reader is finished with it, however it was closed, and the next can come. */
+	dismiss(id: string): void {
+		this.#dismissed.add(id);
+	}
+
+	/** Forgets that it was dismissed. */
+	reset(id: string): void {
+		this.#dismissed.delete(id);
+	}
+
+	wasDismissed(id: string): boolean {
+		return this.#dismissed.has(id);
+	}
+}
+
+/**
+ * A queue that waits while a sheet, a dialog or a menu is showing. Call it while
+ * a component is being set up.
+ *
+ * `sessionCount` is how many times the app has been opened, for `minSessions`.
+ */
+export function useOverlayQueue({ sessionCount = 0 }: { sessionCount?: number } = {}): OverlayQueue {
+	const host = useOverlayHost();
+	return new OverlayQueue(
+		() => sessionCount,
+		() => host.isBusy,
+	);
+}

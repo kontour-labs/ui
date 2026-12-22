@@ -23,6 +23,8 @@
 		leading?: Snippet;
 		trailingIcon?: IconSource;
 		trailing?: Snippet;
+		/** What is under the control, within the same outline. Given or not for good: one that comes and goes folds itself. */
+		inside?: Snippet;
 		variant?: TextFieldVariant;
 		shape?: Shape;
 		colours?: Partial<TextFieldColours>;
@@ -50,6 +52,7 @@
 		leading,
 		trailingIcon,
 		trailing,
+		inside,
 		variant = 'outlined',
 		shape = 'field',
 		colours,
@@ -59,6 +62,7 @@
 		...rest
 	}: FieldScaffoldProps = $props();
 
+	const row = $derived(['row', { led: leading || leadingIcon, trailed: trailing || trailingIcon }]);
 	const message = $derived(errorMessage ?? supporting);
 	// What was last said, for as long as the line under the field takes to close.
 	let lastMessage = $state('');
@@ -93,6 +97,12 @@
 The frame every field shares: the label above, the box, and the line of help or
 error under it.
 -->
+{#snippet parts()}
+	{@render leading?.()}
+	{#if leadingIcon}<Icon icon={leadingIcon} class="glyph" />{/if}
+	{@render children()}
+	{#if trailing}{@render trailing()}{:else if trailingIcon}<Icon icon={trailingIcon} class="glyph" />{/if}
+{/snippet}
 <div
 	{...rest}
 	class={['field', className]}
@@ -131,14 +141,16 @@ error under it.
 		<label class="label k-type-label-medium" for={control}><SlotContent content={label} /></label>
 	{/if}
 	<div
-		class={['frame', { led: leading || leadingIcon, trailed: trailing || trailingIcon }]}
+		class={['frame', inside ? 'holds' : row]}
 		style={styles({ 'border-radius': radiusValue(shape), 'corner-shape': cornerValue(shape) })}
 		{@attach focusesInput}
 	>
-		{@render leading?.()}
-		{#if leadingIcon}<Icon icon={leadingIcon} class="glyph" />{/if}
-		{@render children()}
-		{#if trailing}{@render trailing()}{:else if trailingIcon}<Icon icon={trailingIcon} class="glyph" />{/if}
+		{#if inside}
+			<div class={row}>{@render parts()}</div>
+			{@render inside()}
+		{:else}
+			{@render parts()}
+		{/if}
 	</div>
 	<!--
 		Always there, and empty when there is nothing to say: a screen reader only
@@ -236,7 +248,7 @@ error under it.
 		transition: color var(--k-motion-tween-fast);
 	}
 
-	.frame {
+	.row {
 		position: relative;
 		display: flex;
 		align-items: center;
@@ -244,6 +256,15 @@ error under it.
 		box-sizing: border-box;
 		min-height: var(--_min-height);
 		padding-inline: var(--_padding);
+	}
+	.holds {
+		position: relative;
+	}
+	.holds > .row {
+		border-radius: inherit;
+		corner-shape: inherit;
+	}
+	.frame {
 		background-color: var(--_ground);
 		color: var(--_ink);
 		cursor: text;
@@ -273,7 +294,7 @@ error under it.
 			border-width var(--k-motion-tween-fast);
 	}
 
-	.frame > :global(.glyph) {
+	.row > :global(.glyph) {
 		color: var(--_icon-now);
 	}
 

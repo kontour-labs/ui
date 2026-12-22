@@ -1,5 +1,10 @@
 const modifiers = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock']);
 
+let given = 0;
+
+/** How many times a press has given something the focus, for whoever has to tell one that did from one that nothing wanted. */
+export const pressFocuses = (): number => given;
+
 /**
  * Gives the focus to something that a press has taken hold of, with no ring.
  *
@@ -11,6 +16,7 @@ const modifiers = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock']);
  */
 export function focusFromPress(element: HTMLElement | null | undefined): void {
 	if (!element) return;
+	given++;
 	if (!element.hasAttribute('data-k-press-focus')) {
 		element.setAttribute('data-k-press-focus', '');
 		const clear = () => {

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { resolveIndicatorBounds, type IndicatorSizing } from '../../ui/src/lib/foundation/selection-indicator.ts';
-import { open } from './pages.ts';
+import { choose, open } from './pages.ts';
 
 type Box = { left: number; top: number; width: number; height: number };
 
@@ -67,7 +67,7 @@ test.describe('SelectionIndicatorBox', () => {
 		for (const rightToLeft of [false, true]) {
 			await page.getByLabel('Right to left').setChecked(rightToLeft);
 			for (const [name, sizing] of Object.entries(sizings)) {
-				await page.getByLabel('Marker').selectOption(name);
+				await choose(page, 'Marker', name);
 				for (const tab of ['Alerts', 'Departures']) {
 					await page.getByRole('tab', { name: tab }).click();
 					await settled(page);
@@ -93,7 +93,7 @@ test.describe('SelectionIndicatorBox', () => {
 
 	test('leans toward an item that is held, and comes back if it is let go of elsewhere', async ({ page }) => {
 		await open(page, at);
-		await page.getByLabel('Marker').selectOption('pill');
+		await choose(page, 'Marker', 'pill');
 		await settled(page);
 		const rest = await box(page, marker);
 		const target = await box(page, '[role=tab]:nth-of-type(3)');

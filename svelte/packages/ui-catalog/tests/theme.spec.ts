@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { open } from './pages.ts';
+import { choose, open } from './pages.ts';
 
 test.describe('concentric', () => {
 	const at = '/components/provide-concentric';
@@ -14,20 +14,20 @@ test.describe('concentric', () => {
 		await open(page, at);
 		// `large` is 28.
 		for (const it of await corner(page)) expect(it).toBeCloseTo(16, 1);
-		await page.getByLabel('Padding').selectOption('4');
+		await choose(page, 'Padding', '4');
 		for (const it of await corner(page)) expect(it).toBeCloseTo(24, 1);
-		await page.getByLabel('Padding').selectOption('40');
+		await choose(page, 'Padding', '40');
 		expect(await corner(page)).toEqual([0, 0, 0, 0]);
 	});
 
 	test('keeps the corners the container has, and is a pill in a pill', async ({ page }) => {
 		await open(page, at);
-		await page.getByRole('combobox', { name: 'Container' }).selectOption('sheet');
+		await choose(page, 'Container', 'sheet');
 		const [a, b, c, d] = await corner(page);
 		expect(a).toBeCloseTo(22, 1);
 		expect(b).toBeCloseTo(22, 1);
 		expect([c, d]).toEqual([0, 0]);
-		await page.getByRole('combobox', { name: 'Container' }).selectOption('pill');
+		await choose(page, 'Container', 'pill');
 		expect((await corner(page))[0]).toBeGreaterThan(1000);
 	});
 

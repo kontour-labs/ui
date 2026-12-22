@@ -14,15 +14,6 @@ import type { FabSize } from './fab.ts';
  */
 export type FabMenuLayout = 'vertical' | 'horizontal' | 'fan';
 
-/**
- * What is behind something that is over the page.
- *
- * - `none`: nothing. The page is as it was, and can still be used.
- * - `transparent`: nothing that is seen, but a press anywhere outside closes.
- * - `dimmed`: the same, with the page darkened.
- */
-export type ScrimStyle = 'none' | 'transparent' | 'dimmed';
-
 export interface Point {
 	x: number;
 	y: number;
