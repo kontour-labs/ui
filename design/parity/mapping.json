@@ -220,7 +220,7 @@
     ],
     "FabMenu": [
       { "compose": "expandedContentDescription", "svelte": "expandedLabel", "why": "What the `aria-label` is while it is open. An attribute has only the one value." },
-      { "compose": "key", "svelte": null, "why": "Its place in the overlay host's stack. The browser's top layer goes by the element." }
+      { "compose": "key", "svelte": null, "why": "Its place in the overlay host's stack, which a component has by being one." }
     ],
     "Toolbar": [
       { "compose": "arrangement", "svelte": "style", "native": true, "why": "`gap` and `justify-content`, since the bar is a flex box." }
