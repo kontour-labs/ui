@@ -12,6 +12,7 @@ export default defineConfig({
 			alias: {
 				'@kontour-labs/haptics': '../haptics/src/lib/index.ts',
 				'@kontour-labs/ui/fonts.css': '../ui/src/lib/fonts/fonts.css',
+				'@kontour-labs/ui/view-transitions.css': '../ui/src/lib/motion/view-transitions.css',
 				'@kontour-labs/ui-kit': '../ui-kit/src/lib/index.ts',
 				'@kontour-labs/ui': '../ui/src/lib/index.ts',
 			},

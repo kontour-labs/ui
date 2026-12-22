@@ -18,6 +18,10 @@ const nowhere: PageBack = { current: undefined };
  *
  * where `back` is `const back = usePageBack();`, as the component is set up.
  *
+ * Put `data-k-page-back` on a button of your own that is only there for it. The
+ * server can't tell a phone from a desktop, where a detail beside its list has no
+ * way back, and the scaffold's stylesheet hides what is marked until it is known.
+ *
  * A one-pane `ListDetailPaneScaffold` gives its detail one, and `ui-kit`'s
  * `KontourKit` gives one to every page there is somewhere to go back from.
  */
