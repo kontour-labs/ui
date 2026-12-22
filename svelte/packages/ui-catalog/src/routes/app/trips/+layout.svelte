@@ -1,15 +1,16 @@
 <!-- A list and what is chosen from it, each with an address: side by side where there is room. -->
 <script lang="ts">
 	import { page } from '$app/state';
-	import { ListDetailPaneScaffold, ListItem, usePageBack } from '@kontour-labs/ui';
+	import { ListDetailPaneScaffold, ListItem } from '@kontour-labs/ui';
+	import { provideListPage } from '@kontour-labs/ui-kit';
 	import { stops } from '#lib/stops.ts';
 
 	let { children } = $props();
-	const back = usePageBack();
+	const toList = provideListPage('/app/trips');
 </script>
 
 <div class="room">
-	<ListDetailPaneScaffold focus={page.params.id ? 'detail' : 'list'} onBack={() => back.current?.()}>
+	<ListDetailPaneScaffold focus={page.params.id ? 'detail' : 'list'} onBack={toList}>
 		{#snippet list()}
 			{#each stops as stop (stop.id)}
 				<ListItem href="/app/trips/{stop.id}" label="From {stop.name}" selected={page.params.id === stop.id} />

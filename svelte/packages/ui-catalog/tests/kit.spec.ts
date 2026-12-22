@@ -106,6 +106,17 @@ test.describe('KontourKit', () => {
 		await expect(page.getByRole('button', { name: 'Back' })).toBeVisible();
 		await context.close();
 	});
+
+	test('and not on a detail that is beside its list', async ({ browser }) => {
+		for (const [width, count] of [[1200, 0], [390, 1]] as const) {
+			const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width, height: 800 } });
+			const page = await context.newPage();
+			await page.goto('/app/trips/377');
+			await expect(page.getByRole('heading', { level: 2 })).toBeVisible();
+			await expect(page.getByRole('button', { name: 'Back' })).toHaveCount(count);
+			await context.close();
+		}
+	});
 });
 
 test.describe('OverlayHistory', () => {

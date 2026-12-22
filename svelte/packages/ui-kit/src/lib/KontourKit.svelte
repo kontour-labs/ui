@@ -30,6 +30,7 @@
 	import { navigating, page } from '$app/state';
 	import { provideBackStyle, provideCurrentPage, providePageBack } from '@kontour-labs/ui';
 	import { pageAbove as nearestAbove } from './page-above.ts';
+	import { provideWays } from './list-page.ts';
 	import { pageMotionFor } from './page-motion.ts';
 
 	let { children, pageMotion, backStyle = 'predictive', pageAbove }: KontourKitProps = $props();
@@ -58,11 +59,15 @@
 		if (pageAbove) {
 			for (let at: string | undefined; (at = pageAbove(new URL(paths.at(-1)!, url))) !== undefined && !paths.includes(bare(at)); ) paths.push(bare(at));
 		} else {
-			for (let id: string | undefined = route.id ?? undefined; id !== undefined && (id = nearestAbove(id, pages)) !== undefined; ) paths.push(bare(pathOf(id, params ?? {})));
+			for (let id: string | undefined = route.id ?? undefined; id !== undefined && (id = nearestAbove(id, pages)) !== undefined; ) {
+				// On the server an address may be written as from this page, `../trips`.
+				paths.push(bare(new URL(pathOf(id, params ?? {}), url).pathname));
+			}
 		}
 		return paths;
 	}
-	const above = $derived(trail(page as unknown as Place)[1]);
+	const here = $derived(trail(page as unknown as Place));
+	const above = $derived(here[1]);
 
 	/** Where one step back leads. The browser knows, in the ones that say; otherwise only what came before this page is. */
 	let before: URL | undefined;
@@ -77,17 +82,19 @@
 		return url ? new URL(url) : undefined;
 	}
 
-	providePageBack(() => {
-		const to = above;
-		if (to === undefined) return undefined;
-		return () => {
-			const target = new URL(to, page.url.href);
-			const last = previous();
-			// Back to the list as it was left, scrolled and sorted, and not to a new one.
-			if (last && last.origin === target.origin && bare(last.pathname) === bare(target.pathname)) history.back();
-			else void goto(target);
-		};
-	});
+	function go(to: string) {
+		const target = new URL(to, page.url.href);
+		const last = previous();
+		// Back to the list as it was left, scrolled and sorted, and not to a new one.
+		if (last && last.origin === target.origin && bare(last.pathname) === bare(target.pathname)) history.back();
+		else void goto(target);
+	}
+	// The same one each time, so that a bar can tell that it is the page's.
+	const back = () => {
+		if (above !== undefined) go(above);
+	};
+	providePageBack(() => (above === undefined ? undefined : back));
+	provideWays({ trail: () => here, go });
 
 	onNavigate((navigation) => {
 		const { from, to, shallow, type } = navigation;

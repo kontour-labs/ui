@@ -1,7 +1,9 @@
 <script lang="ts">
-	import { Text } from '@kontour-labs/ui';
+	import { ListItem, TopBar, usePageBack } from '@kontour-labs/ui';
 
 	let { data } = $props();
+	const back = usePageBack();
 </script>
 
-<Text as="h2" textStyle="titleLarge">The trip from {data.stop.name}</Text>
+<TopBar label="The trip from {data.stop.name}" onBack={back.current} headingLevel={2} />
+<ListItem label="Route {data.stop.routes}" supporting="Leaves in 6 min" />

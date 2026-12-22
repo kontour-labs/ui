@@ -858,7 +858,8 @@
       "side": "svelte",
       "name": [
         "KontourKit",
-        "PageMotionKind"
+        "PageMotionKind",
+        "provideListPage"
       ],
       "kind": "idiom",
       "reason": "`ui-kit` is to SvelteKit what `ui-nav3` is to Navigation 3: a component in the root layout, where Compose gives a `NavDisplay` its strategies."
