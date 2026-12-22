@@ -1,4 +1,7 @@
 export { default as BottomSheet, type BottomSheetProps, type SheetEdgeMorph, type SheetPresentation } from './BottomSheet.svelte';
+export { default as ControlGroup, type ControlGroupProps } from './ControlGroup.svelte';
+export { floatingControlsRoom, type FloatingControlKind, type FloatingControlPlacement } from './controls-room.svelte.ts';
+export { default as FloatingControl, type FloatingControlProps } from './FloatingControl.svelte';
 export { default as ModalBottomSheet, type ModalBottomSheetProps } from './ModalBottomSheet.svelte';
 export { SheetDetent } from './sheet-detent.ts';
 export { default as SheetHeader } from './SheetHeader.svelte';

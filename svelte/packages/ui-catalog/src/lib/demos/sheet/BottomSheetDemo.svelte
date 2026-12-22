@@ -1,11 +1,15 @@
 <script lang="ts" module>
 	import { choice, flag } from '../../knobs.ts';
 
-	export const also = ['SheetPart'];
+	export const also = ['SheetPart', 'FloatingControl', 'ControlGroup'];
 	export const knobs = [
 		choice('Presentation', ['floating', 'edge']),
 		flag('Expands to edge', true),
 		choice('Align', ['centre', 'start', 'end']),
+		choice('Controls', ['end', 'centre', 'start']),
+		choice('At full height', ['Rides off', 'Split', 'Split, beside', 'Top', 'Bottom', 'Beside']),
+		flag('Buttons stack beside'),
+		flag('Top stays put'),
 		choice('Search bar', ['none', 'top', 'bottom', 'collapsed']),
 		flag('No fade under it'),
 		flag('List scrolls in place'),
@@ -17,6 +21,10 @@
 		atVisibleFoot,
 		Banner,
 		BottomSheet,
+		Button,
+		ControlGroup,
+		FloatingControl,
+		type FloatingControlPlacement,
 		FloatingActionButton,
 		groupPosition,
 		Icon,
@@ -32,7 +40,7 @@
 		type SheetPartPin,
 		type SheetPresentation,
 	} from '@kontour-labs/ui';
-	import { IconPlus, IconStar, IconTrain } from '@tabler/icons-svelte-runes';
+	import { IconCurrentLocation, IconPlus, IconStack2, IconStar, IconTrain } from '@tabler/icons-svelte-runes';
 	import type { KnobValues } from '../../knobs.ts';
 	import Departures from './Departures.svelte';
 	import Screen from './Screen.svelte';
@@ -42,6 +50,10 @@
 
 	const pin = $derived(values['Search bar'] as SheetPartPin);
 	const inPlace = $derived(values['List scrolls in place'] === true);
+	const full = $derived(values['At full height'] as string);
+	const top = $derived<FloatingControlPlacement>({ kind: 'top', scrolls: !values['Top stays put'] });
+	const status = $derived(full === 'Bottom' ? 'bottom' : full === 'Beside' ? 'beside' : top);
+	const buttons = $derived(full === 'Top' ? top : full === 'Split' || full === 'Bottom' ? 'bottom' : 'beside');
 	let query = $state('');
 	const found = $derived(stops.filter((stop) => stop.toLowerCase().includes(query.trim().toLowerCase())));
 
@@ -53,6 +65,26 @@
 	const sheet = $derived(make(pin !== 'none'));
 </script>
 
+{#snippet layers()}<IconButton icon={IconStack2} variant="secondary" aria-label="Layers" />{/snippet}
+{#snippet recentre()}<IconButton icon={IconCurrentLocation} variant="secondary" aria-label="Recentre" />{/snippet}
+
+{#snippet floatingControls()}
+	{#if full === 'Rides off'}
+		{@render recentre()}
+	{:else}
+		<FloatingControl atFullHeight={status}><Button variant="secondary" size="small">Live · 2 min</Button></FloatingControl>
+		<span class="between"></span>
+		{#if values['Buttons stack beside']}
+			<ControlGroup>
+				<FloatingControl atFullHeight={buttons}>{@render layers()}</FloatingControl>
+				<FloatingControl atFullHeight={buttons}>{@render recentre()}</FloatingControl>
+			</ControlGroup>
+		{:else}
+			<FloatingControl atFullHeight={buttons}>{@render layers()}{@render recentre()}</FloatingControl>
+		{/if}
+	{/if}
+{/snippet}
+
 <Screen>
 	{#key sheet}
 		<BottomSheet
@@ -61,6 +93,8 @@
 			presentation={values['Presentation'] as SheetPresentation}
 			edgeMorph={values['Expands to edge'] ? {} : null}
 			alignment={values['Align'] as OverlayAlignment}
+			{floatingControls}
+			floatingControlsAlignment={values['Controls'] as OverlayAlignment}
 			scrollExpands={!inPlace}
 			fadeUnder={!values['No fade under it']}
 		>
@@ -98,6 +132,9 @@
 </Screen>
 
 <style>
+	.between {
+		flex: 1;
+	}
 	.news {
 		padding: 0 var(--k-spacing-md) var(--k-spacing-sm);
 	}

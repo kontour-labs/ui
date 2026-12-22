@@ -54,6 +54,10 @@
 		state: SheetState;
 		/** Whether drawing a list up opens the sheet before it scrolls. False scrolls it where it is, over a map. */
 		scrollExpands?: boolean;
+		/** What rides on its top edge: a map's recentre button. Give each a `FloatingControl` to say where it goes at full height. */
+		floatingControls?: Snippet;
+		/** Which end of the sheet they gather at. */
+		floatingControlsAlignment?: OverlayAlignment;
 	}
 </script>
 
@@ -69,6 +73,7 @@
 	import { colourValue, cornerValue, radiusValue, styles } from '../theme/css.ts';
 	import { componentDefaults } from '../theme/generated/tokens.ts';
 	import { useMotion } from '../theme/theme-motion.ts';
+	import { controlsGap, ControlsRoom, provideControlsRoom } from './controls-room.svelte.ts';
 	import DragHandle from './DragHandle.svelte';
 	import { isHidden } from './sheet-detent.ts';
 	import { sheetDrag } from './sheet-drag.ts';
@@ -93,6 +98,8 @@
 		fadeUnder = true,
 		dragHandle,
 		dragHandleFloats = false,
+		floatingControls,
+		floatingControlsAlignment = 'end',
 		style,
 		...rest
 	}: BottomSheetProps = $props();
@@ -129,6 +136,7 @@
 	let place: HTMLElement;
 	let element = $state.raw<HTMLElement>();
 	let column: HTMLElement;
+	let content: HTMLElement;
 	let insets = $state.raw(none);
 	let indicator = $state(0);
 	let width = $state(0);
@@ -165,6 +173,49 @@
 		return { raw, container, floating: floats, margin, lowest: inner.lowest, edgeness: edgenessAt(raw) };
 	});
 	const top = $derived(sheetTop(at));
+	const room = new ControlsRoom({
+		get offset() {
+			return sheet.offset;
+		},
+		get resting() {
+			return inner.anchors.filter(({ id }) => id !== 'hidden');
+		},
+		get bare() {
+			return inner.bare;
+		},
+		get container() {
+			return measured.container;
+		},
+		get width() {
+			return width;
+		},
+		get left() {
+			return left;
+		},
+		get across() {
+			return across;
+		},
+		get safeTop() {
+			return notch;
+		},
+		get lift() {
+			return floatingLift(at);
+		},
+		get handle() {
+			return handleHeight;
+		},
+		get foot() {
+			return footRoom;
+		},
+		get reduceMotion() {
+			return motion.reduceMotion;
+		},
+		topAt: (raw) => sheetTop({ ...at, raw, edgeness: edgenessAt(raw) }),
+	});
+	provideControlsRoom(room);
+	/** Room at the top that isn't wanted yet, and is kept out of sight above. */
+	const unused = $derived(room.pages.size || dragHandleFloats ? 0 : room.reserved - room.top);
+
 	const height = $derived(
 		floats ? floatingHeight(at) : Math.min(measured.container, Math.max(0, measured.container - Math.min(inner.highest, measured.container) + measured.container / 12)),
 	);
@@ -174,6 +225,8 @@
 	const shift = $derived(topShift(notch, top));
 	const safeBottom = $derived(floats ? Math.max(0, insets.bottom - margin.bottom * kept) : insets.bottom);
 	const safeAtRest = $derived(floats ? Math.max(0, insets.bottom - margin.bottom) : insets.bottom);
+	/** What is kept clear at the foot of what is in it, for what is over that. */
+	const footRoom = $derived(safeBottom + (slots.bottom ? bottomHeight + 16 : 0));
 	const collapsing = $derived(sheet.detents.find((each) => !isHidden(each))?.id === 'parts' ? inner.collapse : 0);
 
 	/** The most what is in it may take: up to the notch, and no taller than the most a sheet of fixed sizes shows. */
@@ -198,6 +251,7 @@
 	});
 	$effect(() => {
 		inner.paddedBelow = below;
+		inner.raised = unused;
 	});
 
 	const measure = () => {
@@ -212,14 +266,18 @@
 		atWindowTop = over.top <= 0.5;
 	};
 	const measureContent = () => {
-		inner.measured.sheet = column.offsetHeight;
+		// All of the room, though a page that takes it for itself only has what is wanted of it yet.
+		const later = room.pages.size || dragHandleFloats ? room.reserved - room.top : 0;
+		const natural = column.offsetHeight - content.offsetHeight + content.scrollHeight;
+		inner.measured.sheet = Math.min(ceiling?.most ?? Infinity, column.offsetHeight + later);
+		inner.measured.bare = Math.min(ceiling?.most ?? Infinity, natural + later - room.reserved);
 		const anchor = inner.peekAnchor;
 		if (anchor?.isConnected && element) {
 			// Computed where it is laid out, and not where it is drawn, since either may be on its way somewhere.
 			let foot = anchor.offsetHeight;
 			let each: HTMLElement | null = anchor;
 			for (; each && each !== column; each = each.offsetParent as HTMLElement | null) foot += each.offsetTop;
-			if (each === column) inner.measured.peek = foot;
+			if (each === column) inner.measured.peek = foot - (room.pages.size || dragHandleFloats ? room.top : room.reserved);
 		}
 	};
 
@@ -266,8 +324,8 @@
 	});
 	$effect(() => {
 		void inner.peekAnchor;
-		void ceiling;
-		measureContent();
+		void [ceiling, room.reserved, room.pages.size];
+		untrack(measureContent);
 	});
 	onDestroy(() => inner.forget());
 
@@ -356,16 +414,17 @@
 	const within = $derived(floats ? (morph ? at.edgeness : 0) : 1);
 
 	/** Where it is before anything has been measured, for a page that hasn't run any script yet: how much shows, in CSS. */
-	const shownFirst = $derived.by(() => {
+	const shownFirst = $derived.by((): { height: string; translate: string; shows?: string } => {
 		const { currentDetent: detent } = sheet;
 		const [some, twice] = [detent.resolve(1e4, 0), detent.resolve(2e4, 0)];
 		if (some !== detent.resolve(1e4, 1e4)) return { height: 'auto', translate: '0 max(0px, 100cqh - 100%)' };
 		const shows = Math.abs(twice - some * 2) < 1 ? `${some / 100}cqh` : `${some}px`;
-		return { height: '100cqh', translate: `0 calc(100cqh - ${shows})` };
+		return { shows, height: '100cqh', translate: `0 calc(100cqh - ${shows})` };
 	});
 	const px = (value: number) => `${Math.round(value * 100) / 100}px`;
 	const ground = $derived(colourValue(containerColour));
-	const collapsedTop = $derived(handleHeight + shift + topHeight);
+	const pinnedTop = $derived(handleHeight + shift + (room.pages.size || dragHandleFloats ? 0 : room.shownTop));
+	const collapsedTop = $derived(pinnedTop + topHeight);
 	/** Where the collapsed part's own place in the content is, if that is in view. */
 	let flow = $state(NaN);
 	$effect(() => {
@@ -414,6 +473,19 @@ fills what it is written in, which has a height and is `position: relative`:
 For a task that owns the screen until it is finished, `ModalBottomSheet`.
 -->
 <div class={['place', alignment, ready && 'placed']} bind:this={place} {@attach watch(measure)}>
+	{#if floatingControls && (!ready || sheet.isVisible || sheet.isMoving)}
+		<!-- First, where they are drawn above it, and where a reader finds them wherever they have gone. -->
+		<div
+			class="controls {floatingControlsAlignment}"
+			style:width={ready ? px(across) : `min(100%, ${wide}px)`}
+			style:translate={ready ? `${px(left)} ${px(room.rowTop)}` : shownFirst.shows && `0 calc(100cqh - ${shownFirst.shows} - 100% - ${controlsGap}px)`}
+			style:visibility={ready || shownFirst.shows ? undefined : 'hidden'}
+			style:opacity={ready ? Math.min(1, sheet.visibleHeight / (room.span || 1)) * inner.presence : undefined}
+			{@attach watch((it) => (room.rowHeight = it.offsetHeight))}
+		>
+			{@render floatingControls()}
+		</div>
+	{/if}
 	<section
 		{...rest}
 		class={['sheet', rest.class]}
@@ -433,8 +505,8 @@ For a task that owns the screen until it is finished, `ModalBottomSheet`.
 				'background-color': ground,
 				color: contentColour ? colourValue(contentColour) : contentColourOn(containerColour),
 				'--k-ground': ground,
-				'--k-sheet-top': px(topHeight + (dragHandleFloats ? handleHeight + shift : 0)),
-				'--k-sheet-bottom': px(safeBottom + (slots.bottom ? bottomHeight + 16 : 0) + below),
+				'--k-sheet-top': px(topHeight + (dragHandleFloats ? handleHeight + shift + (room.pages.size ? 0 : room.top) : 0)),
+				'--k-sheet-bottom': px(footRoom + room.bottom + below),
 				'--k-sheet-reach': dragHandleFloats && px(handleHeight + shift),
 				'--k-sheet-corner-start': px(cornerRoom[0]!),
 				'--k-sheet-corner-end': px(cornerRoom[1]!),
@@ -455,7 +527,17 @@ For a task that owns the screen until it is finished, `ModalBottomSheet`.
 						{#if dragHandle}{@render dragHandle()}{:else}<DragHandle />{/if}
 					</div>
 				{/if}
-				<div class="content" style:margin-top={dragHandleFloats ? px(-shift) : undefined} onscrollcapture={slots.collapsed ? followPlace : undefined}>
+				{#if room.fixed && !room.pages.size && !dragHandleFloats}<div class="room" style:height={px(room.fixed)}></div>{/if}
+				<div
+					class="content"
+					bind:this={content}
+					style:margin-top={dragHandleFloats ? px(-shift) : undefined}
+					style:translate={unused ? `0 ${px(-unused)}` : undefined}
+					style:clip-path={unused ? `inset(${px(unused)} 0 0)` : undefined}
+					onscroll={() => (room.scrolled = content.scrollTop)}
+					onscrollcapture={slots.collapsed ? followPlace : undefined}
+				>
+					{#if room.reserved > room.fixed && !room.pages.size && !dragHandleFloats}<div class="room" style:height={px(room.reserved - room.fixed)}></div>{/if}
 					{@render children()}
 				</div>
 			</div>
@@ -466,7 +548,7 @@ For a task that owns the screen until it is finished, `ModalBottomSheet`.
 				<div class="home">
 					<div
 						class={['part', 'top', fadeUnder && 'fades']}
-						style:translate="0 {px(handleHeight + shift)}"
+						style:translate="0 {px(pinnedTop)}"
 						style:--_ruled={1 - collapsing}
 						{@attach toFront}
 						{@attach watch((it) => (topHeight = it.offsetHeight))}
@@ -520,6 +602,33 @@ For a task that owns the screen until it is finished, `ModalBottomSheet`.
 	}
 	.end {
 		justify-content: flex-end;
+	}
+
+	.controls {
+		position: absolute;
+		z-index: 1;
+		top: 0;
+		display: flex;
+		align-items: flex-end;
+		gap: var(--k-spacing-xs);
+		box-sizing: border-box;
+		padding-inline: var(--k-spacing-md);
+	}
+	.controls.start {
+		justify-content: flex-start;
+	}
+	.controls > :global(*) {
+		pointer-events: auto;
+	}
+	.controls > :global(.control),
+	.controls > :global(.group) {
+		pointer-events: none;
+	}
+	.placed .controls {
+		left: 0;
+	}
+	.room {
+		flex: none;
 	}
 
 	.sheet {

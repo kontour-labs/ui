@@ -37,6 +37,8 @@ interface Measured {
 	container: number;
 	/** All of what is in it, from its top. */
 	sheet: number;
+	/** The same without the room its floating controls take. */
+	bare: number;
 	/** The foot of the peek anchor, or `NaN`. */
 	peek: number;
 	/** The pinned parts, or nothing. */
@@ -54,6 +56,10 @@ export interface InnerSheet extends DraggedSheet {
 	readonly measured: Measured;
 	readonly anchors: readonly SheetAnchor[];
 	readonly allowed: readonly SheetDetent[];
+	/** Where it would rest with no room made in it for floating controls. */
+	readonly bare: readonly SheetAnchor[];
+	/** How far up what is in it is drawn from where it is laid out. */
+	raised: number;
 	readonly stretch: number;
 	readonly lowest: number;
 	readonly highest: number;
@@ -101,7 +107,7 @@ export class SheetState {
 	#releasedTo = $state.raw<SheetDetent>();
 	#dismissible = $state(true);
 	#scrollExpands = $state(true);
-	#measured: Measured = $state({ container: 0, sheet: 0, peek: NaN, parts: 0, ceiling: NaN, fullTop: NaN });
+	#measured: Measured = $state({ container: 0, sheet: 0, bare: 0, peek: NaN, parts: 0, ceiling: NaN, fullTop: NaN });
 	#peekAnchor = $state.raw<HTMLElement>();
 	#paddedBelow = $state(0);
 	#motion: ThemeMotion | undefined;
@@ -120,10 +126,16 @@ export class SheetState {
 
 	readonly #allowed = $derived(this.#detents.filter((each) => each.id === this.#settled.id || this.#confirm(each)));
 	/** What `expanded` is worked out from: all the room there is, for something that has reached the most it may take. */
-	readonly #resolving = $derived.by(() => {
-		const { sheet, ceiling, fullTop, container } = this.#measured;
+	readonly #resolving = $derived(this.#fullOf(this.#measured.sheet));
+	#fullOf(sheet: number): number {
+		const { ceiling, fullTop, container } = this.#measured;
 		return ceiling > 0 && sheet >= ceiling - 0.5 ? Math.max(container - fullTop, sheet) : sheet;
+	}
+	readonly #bare = $derived.by(() => {
+		const full = this.#fullOf(this.#measured.bare);
+		return this.#allowed.filter((each) => !isHidden(each)).map((each) => ({ id: each.id, at: this.#resolve(each, full) }));
 	});
+	#raised = $state(0);
 	readonly #anchors = $derived(this.#measured.container > 0 ? resolveAnchors(this.#allowed.map((each) => ({ id: each.id, at: this.#resolve(each) }))) : []);
 	readonly #resting = $derived(this.#anchors.filter(({ id }) => id !== SheetDetent.hidden.id).map(({ at }) => at));
 	readonly #lowest = $derived(this.#resting.length ? Math.max(...this.#resting) : NaN);
@@ -233,9 +245,9 @@ export class SheetState {
 	#at(detent: SheetDetent): number | undefined {
 		return this.#anchors.find(({ id }) => id === detent.id)?.at;
 	}
-	#resolve(detent: SheetDetent): number {
+	#resolve(detent: SheetDetent, sheet = this.#resolving): number {
 		const { container, peek, parts } = this.#measured;
-		const shown = detent.id === peekId && peek > 0 ? peek : detent.id === partsId && parts > 0 ? parts : detent.resolve(container, this.#resolving);
+		const shown = detent.id === peekId && peek > 0 ? peek : detent.id === partsId && parts > 0 ? parts : detent.resolve(container, sheet);
 		return container - Math.min(container, Math.max(0, shown));
 	}
 	/** Itself, or the one that is standing in for it because they are the same height. */
@@ -404,6 +416,15 @@ export class SheetState {
 			get allowed() {
 				return state.#allowed;
 			},
+			get bare() {
+				return state.#bare;
+			},
+			get raised() {
+				return state.#raised;
+			},
+			set raised(by) {
+				state.#raised = by;
+			},
 			// One that fills what it is in has nothing under it to show, and gives without being seen to.
 			get stretch() {
 				return state.#highest > 0.5 ? state.#band.offset : 0;
@@ -475,7 +496,7 @@ export class SheetState {
 				state.#moving = state.#held = false;
 				state.#settled = state.#target;
 				state.#offset = NaN;
-				state.#measured = { container: 0, sheet: 0, peek: NaN, parts: 0, ceiling: NaN, fullTop: NaN };
+				state.#measured = { container: 0, sheet: 0, bare: 0, peek: NaN, parts: 0, ceiling: NaN, fullTop: NaN };
 			},
 		};
 	}
@@ -547,7 +568,7 @@ export const atVisibleFoot =
 	(element) => {
 		const inner = innerSheet(state);
 		$effect(() => {
-			element.style.translate = `0 ${inner.paddedBelow - Math.max(0, inner.measured.sheet - state.visibleHeight)}px`;
+			element.style.translate = `0 ${inner.paddedBelow - Math.max(0, inner.measured.sheet - state.visibleHeight) + inner.raised}px`;
 		});
 		return () => (element.style.translate = '');
 	};
