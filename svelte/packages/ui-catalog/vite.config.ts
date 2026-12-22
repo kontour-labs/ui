@@ -10,10 +10,11 @@ export default defineConfig({
 			// The library's source rather than its build, so that an edit to a
 			// component shows at once and a test never reads a stale package.
 			alias: {
+				'@kontour-labs/haptics': '../haptics/src/lib/index.ts',
 				'@kontour-labs/ui/fonts.css': '../ui/src/lib/fonts/fonts.css',
 				'@kontour-labs/ui': '../ui/src/lib/index.ts',
 			},
 		}),
 	],
-	server: { fs: { allow: ['../ui/src'] } },
+	server: { fs: { allow: ['../haptics/src', '../ui/src'] } },
 });
