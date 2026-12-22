@@ -12,6 +12,8 @@ const draggable = [
 	{ slug: 'page-indicator', on: '.strip[data-pressable]', rest: 'pointer', held: 'grabbing' },
 	{ slug: 'switch', on: '.switch', rest: 'pointer', held: 'grabbing' },
 	{ slug: 'segmented-control', on: '.control', rest: 'pointer', held: 'grabbing', from: 0.15 },
+	{ slug: 'tab-bar', on: '#station-tabs', rest: 'pointer', held: 'grabbing' },
+	{ slug: 'document-tabs', on: '[data-k-strip-tab]', rest: 'pointer', held: 'grabbing' },
 	{ slug: 'rating', on: '.rating[data-asks]', rest: 'pointer', held: 'pointer' },
 ] as const;
 
