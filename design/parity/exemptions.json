@@ -12,7 +12,6 @@
     "4": {
       "what": "Navigation",
       "names": [
-        "BackStyle",
         "Breadcrumbs",
         "collapseProgress",
         "Crumb",
@@ -20,20 +19,13 @@
         "DocumentTabsColours",
         "FabPosition",
         "HeroImages",
-        "isPageTransitionActive",
-        "ListDetailPaneScaffold",
         "ModalNavRail",
         "Modifier.atmosphere",
-        "Modifier.contentSwipeBack",
         "Modifier.edgeVignette",
-        "Modifier.pageEffects",
         "Modifier.parallax",
         "Modifier.revealOnScroll",
-        "Modifier.sharedBounds",
-        "Modifier.sharedElement",
         "Modifier.tabSwipe",
         "Modifier.topBarCollapse",
-        "MotionAxis",
         "NavBar",
         "NavBarItemWidth",
         "NavBarMarker",
@@ -52,22 +44,17 @@
         "NavScope",
         "NavSearch",
         "NavSearchState",
-        "PageMotion",
-        "PageTransition",
         "Pagination",
         "PaginationSlot",
         "paginationSlots",
-        "PaneFocus",
         "RevealVariant",
         "Scaffold",
         "ScrollFeel",
-        "SupportingPaneScaffold",
         "TabBar",
         "TabBarScope",
         "TopBar",
         "TopBarCollapseState",
-        "TopBarStyle",
-        "Transitions"
+        "TopBarStyle"
       ]
     },
     "6": {
@@ -515,10 +502,11 @@
         "hslToColour.hsl",
         "hsvToColour.hsv",
         "provideDifferentiateWithoutColour.asked",
-        "provideFileChooser.chooser"
+        "provideFileChooser.chooser",
+        "provideBackStyle.style"
       ],
       "kind": "idiom",
-      "reason": "What each is about is given to it. In Compose the functions are members of it, and the last two are composition locals."
+      "reason": "What each is about is given to it. In Compose the functions are members of it, and the last three are composition locals."
     },
     {
       "side": "svelte",
@@ -778,6 +766,24 @@
       "name": "providePageBack.back",
       "kind": "idiom",
       "reason": "Compose's `enabled` and `fallback` in one function."
+    },
+    {
+      "side": "compose",
+      "name": "Modifier.contentSwipeBack",
+      "kind": "platform",
+      "reason": "It drags the page under a finger with the last one drawn beneath it. A SvelteKit app has only one page at a time, and going back between them by a swipe is the browser's own gesture, which tells a page nothing until it is over. A one-pane `ListDetailPaneScaffold` has both, and its detail is swiped back by itself where the style is `swipe`."
+    },
+    {
+      "side": "compose",
+      "name": "PageMotion.predictivePop",
+      "kind": "platform",
+      "reason": "It is moved along by the system's back gesture as it happens. No browser gives a page that gesture's progress."
+    },
+    {
+      "side": "svelte",
+      "name": "SharedBoundsOptions",
+      "kind": "idiom",
+      "reason": "The type of `sharedBounds`'s options, which are an object here and arguments in Compose."
     }
   ]
 }

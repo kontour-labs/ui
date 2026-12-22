@@ -156,6 +156,12 @@ node scripts/beside-compose.mjs switch 'chip*'
   there, and only there.
 - **A control with a `z-index` inside needs `isolation: isolate`.** Without it an
   invisible input is above the sheet that covers it, and takes its touches.
+- **A script hears that the window has changed a frame after CSS does.** Even
+  once `useWindowSizeClass()` is `known`, let the stylesheet choose the layout,
+  or one frame of a phone's width is laid out as a desktop's: everything wraps,
+  and what was scrolled loses its place. `adaptive/panes.css` has the pattern.
+- **No script tag in a `.ts` file's comments.** `api-manifest.mjs` takes it for a
+  component's, and fails with "Unterminated comment".
 - **SvelteKit 3 has no `$lib`.** The catalog imports from `#lib/…`, with the file's
   extension, and its settings are in `vite.config.ts`.
 - **TypeScript 7 checks `.svelte` files only through `contentMappers`** in the
