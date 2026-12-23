@@ -56,9 +56,19 @@ On `main`, and in the next release.
 - **Cursors**: `ColourPicker` has them, a crosshair over the area and a hand to grab
   its tracks with, and a `Switch`, a `SegmentedControl` and a `PageIndicator` show
   a closed hand while they are dragged.
-- **`ConfirmHostState.confirm`**: a second question asked while the first is up takes
-  its place. It was taken off the screen as the first ended, and its caller waited
-  for ever.
+- **`PullToRefresh`**: with `pullsWithMouse` on, a wheel or a trackpad scrolled up from
+  the top of the list pulls it too. A scroll that began further down still stops at the
+  top.
+- **`SwipeActions`**: a trackpad's swipe can be taken back past the point of no return,
+  by scrolling the other way before the row reaches the edge. It ran the action as it
+  passed the point. It is now let go of when the fingers lift, or once it has stopped
+  for a moment.
+- **`SwipeActions`**: a row taken on its way home from a full swipe and swiped again runs
+  its action again. It stayed at the edge.
+- **`ConfirmHostState.confirm`**: a second question asked while the first is up waits
+  for it to be answered and to leave. It took the first's place in the same dialog,
+  under a finger that might have been on its way to answer it, and the first was
+  answered no.
 - **`OverlayQueue`**: what it is showing stays until it is dismissed. A dialog or a
   sheet shown from the queue suspended the queue, which closed it as it opened. Nothing
   new is shown while something else is up, as before.

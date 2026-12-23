@@ -47,8 +47,8 @@ keeps the browser's own pull to refresh from answering the same finger.
 <!--/svelte-->
 
 **A finger pulls, and a mouse does not.** A mouse pulls only with `pullsWithMouse`
-on, because a desktop's lists do not drag. A laptop with a touchscreen pulls by
-touch.
+on, because a desktop's lists do not drag. It then pulls by dragging, and by its wheel
+or a trackpad scrolled up. A laptop with a touchscreen pulls by touch.
 
 <!--compose-->
 A pen pulls as a finger does. With `pullsWithMouse` on, a mouse pulls only where `scrollState` says the list is at its top.
@@ -71,9 +71,10 @@ platform's bounce settling. A pull is heard at once, without waiting for iOS's b
 to finish.
 <!--/compose-->
 
-**A wheel is not a pull.** Spinning a wheel at the top of a list asks for what is
-above, and there is nothing there, so nothing happens. A pull needs a held
-pointer: press, drag, decide, let go.
+**A scroll pulls only from the top.** With `pullsWithMouse` on, a scroll up that begins
+with the list at its top pulls, and is let go of when the fingers lift or the wheel
+stops. One that began further down stops at the top, so reading your way back up never
+refreshes by accident.
 
 **The ring stops at three quarters, and the spinner contracts out of it.** The arc
 grows and turns with the finger to about 270° at the threshold. The spinner then

@@ -243,20 +243,33 @@ test.describe('ConfirmHost', () => {
 		await ask();
 		await button(page, 'Cancel').click();
 		await expect(page.getByText('Perth: yes, Perth: no', { exact: true })).toBeVisible();
+		await expect(page.getByRole('alertdialog')).toHaveCount(0);
 		await ask();
 		await expect(page.getByRole('alertdialog')).toBeVisible();
 		await page.keyboard.press('Escape');
 		await expect(page.getByText('Perth: yes, Perth: no, Perth: no')).toBeVisible();
 	});
 
-	test('a second question answers the first no, and can be answered itself', async ({ page }) => {
-		await open(page, at);
-		await button(page, 'Ask two at once').click();
-		await expect(page.getByRole('alertdialog', { name: 'Delete Perth?' })).toBeVisible();
-		await expect(page.getByRole('alertdialog', { name: 'Delete Fremantle?' })).toBeVisible();
-		await expect(page.getByText('Perth: no', { exact: true })).toBeAttached();
+	test('a second question waits for the first to be answered, and to go', async ({ page }) => {
+		await open(page, '/components/confirm-host?motion=full');
+		await page.evaluate(() => {
+			const seen = ((window as unknown as { seen: string[] }).seen = []) as string[];
+			const look = () => {
+				const all = [...document.querySelectorAll('[role=alertdialog]')].map((each) => each.querySelector('[role=heading]')!.textContent!).join(' and ');
+				if (all && seen.at(-1) !== all) seen.push(all);
+				requestAnimationFrame(look);
+			};
+			look();
+		});
+		await button(page, 'Ask two, one after the other').click();
 		await button(page, 'Delete').click();
-		await expect(page.getByText('Perth: no, Fremantle: yes')).toBeVisible();
+		await expect(page.getByText('Perth: yes', { exact: true })).toBeAttached();
+		await expect(page.getByRole('alertdialog', { name: 'Delete Fremantle?' })).toBeVisible();
+		await button(page, 'Cancel').click();
+		await expect(page.getByText('Perth: yes, Fremantle: no')).toBeVisible();
+		await expect(page.getByRole('alertdialog')).toHaveCount(0);
+		// Never both, and never one that turned into the other.
+		expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual(['Delete Perth?', 'Delete Fremantle?']);
 	});
 
 	test('says what it asked until it has gone', async ({ page }) => {

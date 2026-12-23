@@ -23,7 +23,7 @@
 		refreshLabel?: string;
 		/** Room round the indicator, for one that is under a bar: `'56px 0 0'`. */
 		indicatorPadding?: Length;
-		/** Whether a mouse pulls it as well. It then selects no text in the list. */
+		/** Whether a mouse pulls it as well, by dragging it or by scrolling up from its top. It then selects no text in the list. */
 		pullsWithMouse?: boolean;
 	}
 </script>
@@ -105,7 +105,7 @@
 	const gesture = pullGesture({
 		enabled: () => !disabled && !refreshing,
 		withMouse: () => pullsWithMouse,
-		start: () => (holding = true),
+		start: (inSteps = false) => (holding = !inSteps),
 		move: (by) => pull.drag(by),
 		end: (lifted) => {
 			holding = false;

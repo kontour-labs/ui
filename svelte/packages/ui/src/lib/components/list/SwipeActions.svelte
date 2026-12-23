@@ -297,7 +297,11 @@
 				releasedToCommit = true;
 			}
 		}
-		void inner.settle(target, motion.spring(action ? 'snappy' : 'default'), velocity);
+		// Taken on its way home from one full swipe and let go of in another, it never rested between them, and nothing says that it has arrived.
+		const again = action !== undefined && swipe.currentValue === target;
+		void inner.settle(target, motion.spring(action ? 'snappy' : 'default'), velocity).then((arrived) => {
+			if (arrived && again) void settled(target);
+		});
 	}
 
 	const free = () => swipeable && !tapped && !finishing;

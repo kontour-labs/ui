@@ -16,6 +16,8 @@ interface Question extends ConfirmOptions {
 
 /** What is being asked, for the host that draws it. */
 export let pendingQuestion: (state: ConfirmHostState) => Question | undefined;
+/** Answers no to all there is, asked or waiting: the host has gone, and nobody ever will. */
+export let abandonQuestions: (state: ConfirmHostState) => void;
 
 /**
  * A question whose answer can be waited for where it is asked.
@@ -30,29 +32,37 @@ export let pendingQuestion: (state: ConfirmHostState) => Question | undefined;
  * ```
  */
 export class ConfirmHostState {
-	#pending = $state.raw<Question>();
+	/** The first is the one being asked. */
+	#questions = $state.raw<Question[]>([]);
 
 	static {
-		pendingQuestion = (state) => state.#pending;
+		pendingQuestion = (state) => state.#questions[0];
+		abandonQuestions = (state) => {
+			for (const each of [...state.#questions]) each.answer(false);
+		};
 	}
 
-	/** Asks, and answers whether they said yes. One already being asked is answered no. */
+	/**
+	 * Asks, and answers whether they said yes. Where something is being asked already
+	 * it waits its turn: put in the other's place, it would be under a finger that was
+	 * on its way to answer the first.
+	 */
 	confirm(title: string, options: ConfirmOptions = {}): Promise<boolean> {
-		this.dismiss();
 		return new Promise((resolve) => {
-			this.#pending = {
+			const question: Question = {
 				...options,
 				title,
 				answer: (yes) => {
-					this.#pending = undefined;
+					this.#questions = this.#questions.filter((each) => each !== question);
 					resolve(yes);
 				},
 			};
+			this.#questions = [...this.#questions, question];
 		});
 	}
 
-	/** Answers no to whatever is being asked, as cancelling it does. */
+	/** Answers no to what is being asked, as cancelling it does. The next is then asked. */
 	dismiss(): void {
-		this.#pending?.answer(false);
+		this.#questions[0]?.answer(false);
 	}
 }

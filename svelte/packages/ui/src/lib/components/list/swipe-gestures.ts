@@ -1,6 +1,7 @@
 import type { Attachment } from 'svelte/attachments';
 import { takesDrags } from '../../nav/tab-swipe.ts';
 import { clamp } from '../../interaction/clamp.ts';
+import { Coasting } from '../../interaction/coasting.ts';
 import { dragSlop, drags } from '../selection/drag.ts';
 import { Velocity } from '../selection/velocity.ts';
 
@@ -105,28 +106,41 @@ const sidewaysRatio = 2;
 /** How long a scroll is quiet before the row settles, and before the next is another gesture. */
 const settleAfter = 120;
 const quietAfter = 250;
+/**
+ * And past the point of no return, where being quiet runs the action. Fingers that
+ * have stopped to think send nothing, as fingers that have gone do.
+ */
+const commitsAfter = 300;
+/** How far back a scroll goes to undo what its coasting had decided. Fingers slip a little as they lift. */
+const undoesAt = 8;
 
 /**
  * A trackpad pushed sideways, or a wheel with Shift held, which is a swipe where
- * there is no finger. It has no end, so it is let go of once it has been quiet, or
- * at once when it passes the point of no return; what comes after that is the
- * trackpad coasting, and moves nothing.
+ * there is no finger. It has no end, so it is let go of once it has been quiet or,
+ * past the point of no return, once it is only coasting. What comes after that moves
+ * nothing, unless it goes the other way: those are fingers, and the swipe is theirs
+ * to take back until the row is at the edge.
  */
 export const rowScroll =
 	(on: RowScroll): Attachment<HTMLElement> =>
 	(element) => {
 		let ours: boolean | undefined;
 		let [acrossSoFar, downSoFar, last] = [0, 0, -Infinity];
-		let coasting = false;
+		const momentum = new Coasting();
+		/** Which way it was going when it was let go of for coasting, and how far it has been back since. */
+		let coasting = 0;
+		let back = 0;
 		let settledQuietly = false;
+		let committed = false;
 		let waiting: ReturnType<typeof setTimeout> | undefined;
 
-		const settleWhenQuiet = () => {
+		const settleWhenQuiet = (after: number) => {
 			clearTimeout(waiting);
 			waiting = setTimeout(() => {
+				waiting = undefined;
 				settledQuietly = true;
 				on.settle();
-			}, settleAfter);
+			}, after);
 		};
 		const wheel = (event: WheelEvent) => {
 			if (event.ctrlKey || event.defaultPrevented) return;
@@ -135,13 +149,19 @@ export const rowScroll =
 			const notches = event.deltaMode !== WheelEvent.DOM_DELTA_PIXEL;
 			const quiet = event.timeStamp - last > quietAfter;
 			last = event.timeStamp;
-			if (coasting && !quiet) {
+			const letGo = coasting !== 0 && !quiet;
+			if (letGo) {
 				if (Math.abs(across) >= Math.abs(down)) event.preventDefault();
-				return;
+				back = Math.max(back === -Infinity ? back : 0, back - across * coasting * (notches ? undoesAt : 1));
+				if (back < undoesAt) return;
+				// Too late: it is at the edge. The rest of this isn't for the row on its way home either.
+				if (!on.enabled()) return void (back = -Infinity);
 			}
-			coasting = false;
+			coasting = back = 0;
 			if (!on.enabled()) return;
-			if (quiet || settledQuietly) {
+			// Taken back, it is the same swipe. So is one that stopped past the point of no return, and hasn't been let go of.
+			if (!letGo && ((quiet && waiting === undefined) || settledQuietly)) {
+				momentum.reset();
 				ours = undefined;
 				acrossSoFar = downSoFar = 0;
 				on.begin();
@@ -160,13 +180,17 @@ export const rowScroll =
 			}
 			if (!ours) return;
 			event.preventDefault();
-			if (across && on.move(-clamp(notches ? across * scrollStep : across * trackpadGain, -scrollStep, scrollStep))) {
+			const runs = across !== 0 && on.move(-clamp(notches ? across * scrollStep : across * trackpadGain, -scrollStep, scrollStep));
+			if (runs && momentum.hear(across)) {
 				clearTimeout(waiting);
-				coasting = true;
+				waiting = undefined;
+				coasting = Math.sign(across);
+				momentum.reset();
 				on.settle();
 				return;
 			}
-			settleWhenQuiet();
+			committed = across ? runs : committed;
+			settleWhenQuiet(committed ? commitsAfter : settleAfter);
 		};
 		element.addEventListener('wheel', wheel, { passive: false });
 		return () => {

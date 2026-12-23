@@ -1,17 +1,25 @@
 import type { Attachment } from 'svelte/attachments';
+import { Coasting } from '../../interaction/coasting.ts';
 import { enclosingScroller, holdStyle } from '../../foundation/scroller.ts';
 import { dragSlop, drags } from '../selection/drag.ts';
 
 export interface Pull {
 	enabled: () => boolean;
-	/** Whether a mouse pulls as well. */
+	/** Whether a mouse pulls as well, and a wheel or a trackpad scrolled up. */
 	withMouse: () => boolean;
-	start(): void;
+	/** Whether it goes with the hand, or in the steps a wheel does and has to be carried between them. */
+	start(inSteps?: boolean): void;
 	/** Pulled by this many pixels, down being more. Answers how many of them it went. */
 	move(by: number): number;
 	/** Let go of, or, where it wasn't `lifted`, taken away. */
 	end(lifted: boolean): void;
 }
+
+/** How long a scroll is quiet before it is let go of, and before the next is another gesture. */
+const quietAfter = 250;
+/** What each pixel of a trackpad is worth, whose pixels are faster than a finger's, and the most that one turn of a wheel is. */
+const wheelGain = 0.6;
+const wheelStep = 24;
 
 const page = () => document.scrollingElement ?? document.documentElement;
 
@@ -56,14 +64,16 @@ export const pullGesture =
 		};
 		contain(enclosingScroller(area) ?? document.documentElement);
 
+		/** Answers how far it scrolled the list, which is what the pull had no use for. */
 		const move = (by: number) => {
-			if (!scroller) return;
+			if (!scroller) return 0;
 			// Down, the list is brought back to its top first. Up, the pull is let in first.
 			const back = by > 0 ? Math.min(by, scroller.scrollTop) : 0;
 			const left = by - back;
 			const pulled = left > 0 ? on.move(left) && left : left < 0 ? on.move(left) : 0;
 			const rest = back + (left - pulled);
 			if (rest) scroller.scrollBy({ top: -rest, behavior: 'instant' });
+			return rest;
 		};
 		const finish = (lifted: boolean) => {
 			const pulled = pulling;
@@ -129,10 +139,61 @@ export const pullGesture =
 				pulling = true;
 				on.start();
 			},
-			move: (_dx, dy) => move(dy),
+			move: (_dx, dy) => void move(dy),
 			end: finish,
 		});
+
+		// A wheel or a trackpad. Only a scroll that begins at the top is a pull, so that
+		// one on its way up to there stops there.
+		let last = -Infinity;
+		let scroll: 'begun' | 'pulling' | 'over' = 'over';
+		let quiet: ReturnType<typeof setTimeout> | undefined;
+		/** Whether what is left of the scroll is still a pull's, though that has been let go of. */
+		let pulledLast = false;
+		const momentum = new Coasting();
+		const letGo = () => {
+			clearTimeout(quiet);
+			const pulled = scroll === 'pulling';
+			scroll = 'over';
+			if (pulled) on.end(true);
+		};
+		const wheel = (event: WheelEvent) => {
+			if (event.ctrlKey || event.defaultPrevented || !event.deltaY || !on.withMouse()) return;
+			const by = -event.deltaY;
+			const begins = event.timeStamp - last > quietAfter;
+			last = event.timeStamp;
+			if (begins && scroll !== 'pulling') {
+				momentum.reset();
+				scroller = on.enabled() && by > 0 && by > Math.abs(event.deltaX) ? scrollerFor(event.target as Element, area) : undefined;
+				scroll = scroller ? 'begun' : 'over';
+			}
+			if (scroll === 'over') {
+				// What is left of a pull that has been let go of would move the page.
+				if (pulledLast && !begins && by > 0) event.preventDefault();
+				else pulledLast = false;
+				return;
+			}
+			event.preventDefault();
+			const steps = event.deltaMode !== WheelEvent.DOM_DELTA_PIXEL || Math.abs(by) * wheelGain >= wheelStep;
+			scroll = 'pulling';
+			pulledLast = true;
+			on.start(steps);
+			const rest = move(steps ? Math.sign(by) * wheelStep : by * wheelGain);
+			clearTimeout(quiet);
+			if (by < 0 && rest) {
+				// Back to where it was and on down the list, which is the browser's to scroll.
+				letGo();
+				pulledLast = false;
+				return;
+			}
+			// The fingers have gone, whether or not it was far enough.
+			if (momentum.hear(by)) letGo();
+			else quiet = setTimeout(letGo, quietAfter);
+		};
+		area.addEventListener('wheel', wheel, { passive: false });
 		return () => {
+			clearTimeout(quiet);
+			area.removeEventListener('wheel', wheel);
 			stopMouse();
 			for (const release of held.values()) release();
 			area.removeEventListener('dragstart', carried);

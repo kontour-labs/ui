@@ -154,11 +154,81 @@ test.describe('SwipeActions', () => {
 		await rests(row, 0);
 	});
 
-	test('a trackpad carries it past the point of no return, and its coasting does nothing more', async ({ page }) => {
+	/** Scrolls a row sideways by each of these in turn, a frame apart, as a trackpad does. Answers where the row was after each. */
+	const push = (row: Locator, deltas: number[]) =>
+		row.evaluate(async (element, each) => {
+			const content = element.querySelector<HTMLElement>('.content')!;
+			const places: number[] = [];
+			for (const deltaX of each) {
+				content.dispatchEvent(new WheelEvent('wheel', { deltaX, bubbles: true, cancelable: true }));
+				await new Promise(requestAnimationFrame);
+				places.push(content.getBoundingClientRect().left - element.getBoundingClientRect().left);
+			}
+			return places;
+		}, deltas);
+	const steady = (by: number, times: number) => Array.from({ length: times }, () => by);
+	const coasts = (from: number, times: number) => Array.from({ length: times }, (_, i) => from * 0.95 ** i);
+
+	test('a trackpad carries it past the point of no return, and it goes while that is still coasting', async ({ page }) => {
 		await open(page, demo);
 		const row = rowOf(page, 'Perth Busport');
-		await row.hover();
-		for (let i = 0; i < 25; i++) await page.mouse.wheel(40, 0);
+		const places = await push(row, [...steady(24, 24), ...coasts(24, 60)]);
+		expect(Math.min(...places)).toBeLessThan(-(await row.boundingBox())!.width + 20);
+		await expect(said(page)).toHaveText('Removed');
+		await rests(row, 0);
+	});
+
+	test('past it, a trackpad that turns round takes the swipe back', async ({ page }) => {
+		await open(page, demo);
+		const row = rowOf(page, 'Perth Busport');
+		// Straight round, slowing down to it, and after stopping to think.
+		await push(row, [...steady(24, 24), ...steady(-24, 24)]);
+		await rests(row, 0);
+		await page.waitForTimeout(400);
+		await push(row, [...steady(24, 20), 20, 15, 9, 4, 1, ...steady(-24, 22)]);
+		// Wherever it had got to, it is let go of short of that.
+		await expect.poll(async () => Math.abs(await place(row))).toBeLessThanOrEqual(88);
+		await page.waitForTimeout(400);
+		await page.mouse.click(5, 5);
+		await rests(row, 0);
+		await push(row, steady(24, 24));
+		await page.waitForTimeout(150);
+		await push(row, steady(-24, 24));
+		await rests(row, 0);
+		await page.waitForTimeout(800);
+		await expect(said(page)).toHaveText('');
+	});
+
+	test('taken on its way home from a full swipe, it can be swiped again', async ({ page }) => {
+		await open(page, demo);
+		const row = rowOf(page, 'Perth Busport');
+		// In one go, or it would be home before the second.
+		const places = await row.evaluate(async (element) => {
+			const content = element.querySelector<HTMLElement>('.content')!;
+			const place = () => Math.round(content.getBoundingClientRect().left - element.getBoundingClientRect().left);
+			const push = async (times: number) => {
+				for (let i = 0; i < times; i++) {
+					content.dispatchEvent(new WheelEvent('wheel', { deltaX: 24, bubbles: true, cancelable: true }));
+					await new Promise(requestAnimationFrame);
+				}
+			};
+			await push(24);
+			while (place() > -395) await new Promise(requestAnimationFrame);
+			while (place() < -395) await new Promise(requestAnimationFrame);
+			const taken = place();
+			await push(3);
+			await new Promise((done) => setTimeout(done, 600));
+			return [taken, place()];
+		});
+		expect(places[0]).toBeLessThan(-250);
+		expect(places[1]).toBe(-400);
+		await rests(row, 0);
+	});
+
+	test('past it, one that stops there runs it', async ({ page }) => {
+		await open(page, demo);
+		const row = rowOf(page, 'Perth Busport');
+		await push(row, steady(24, 24));
 		await expect(said(page)).toHaveText('Removed');
 		await rests(row, 0);
 	});
@@ -504,6 +574,46 @@ test.describe('PullToRefresh', () => {
 		expect(await times(page)).toBe(1);
 		await expect(button).not.toHaveAttribute('aria-busy', 'true');
 		await expect(button).toBeFocused();
+	});
+
+	test('a wheel or a trackpad scrolled up from the top pulls it, where a mouse does', async ({ page }) => {
+		await open(page, '/components/pull-to-refresh');
+		const list = page.getByRole('region', { name: 'Stops' });
+		const said = page.getByText(/^Refreshed/);
+		/** Scrolls by each in turn, a frame apart. */
+		const scroll = (deltas: number[]) =>
+			list.evaluate(async (element, each) => {
+				for (const deltaY of each) {
+					// What the browser would do with one that nothing took.
+					if (element.firstElementChild!.dispatchEvent(new WheelEvent('wheel', { deltaY, bubbles: true, cancelable: true }))) element.scrollBy(0, deltaY);
+					await new Promise(requestAnimationFrame);
+				}
+			}, deltas);
+		const steady = (by: number, times: number) => Array.from({ length: times }, () => by);
+		const coasts = (from: number, times: number) => Array.from({ length: times }, (_, i) => from * 0.95 ** i);
+		await scroll(steady(-100, 5));
+		await page.waitForTimeout(400);
+		await expect(said).toHaveCount(0);
+
+		await page.getByRole('switch', { name: 'Pulls with a mouse' }).click();
+		// Not far enough, taken back, and arriving from further down.
+		await scroll(steady(-100, 2));
+		await page.waitForTimeout(400);
+		await scroll([...steady(-20, 12), ...steady(20, 14)]);
+		await page.waitForTimeout(400);
+		await scroll([...steady(40, 5), ...steady(-40, 20)]);
+		await page.waitForTimeout(400);
+		await expect(said).toHaveCount(0);
+		expect(await list.evaluate((element) => element.scrollTop)).toBe(0);
+
+		await scroll(steady(-100, 5));
+		await expect(said).toHaveText('Refreshed 1');
+		// Once, and not again by the coasting.
+		await page.waitForTimeout(300);
+		await scroll([...steady(-20, 12), ...coasts(-20, 40)]);
+		await expect(said).toHaveText('Refreshed 2');
+		await page.waitForTimeout(1800);
+		await expect(said).toHaveText('Refreshed 2');
 	});
 
 	test('a mouse pulls it only where it was asked to', async ({ page }) => {

@@ -25,6 +25,7 @@ import io.kontour.ui.components.list.SwipeActionsState
 import io.kontour.ui.components.list.SwipeValue
 import io.kontour.ui.components.list.rememberSwipeActionsState
 import kotlin.math.abs
+import kotlin.math.pow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -183,8 +184,8 @@ class SwipeScrollTest {
     }
 
     /**
-     * Swiped all the way across on a trackpad, the row is let go of as it
-     * passes the point of no return, not once the trackpad's coasting has died
+     * Swiped all the way across on a trackpad, the row is let go of once the
+     * trackpad is only coasting past the point of no return, not once that has died
      * away, nor at the far edge, a whole row's width off, which it never reaches.
      * Reported as *"if you swipe it all the way across, it just stays there for
      * a bit before it decides to respond"*: each coasting event put the settle
@@ -201,13 +202,70 @@ class SwipeScrollTest {
                 scene.frame()
             }
             repeat(60) {
-                scene.scroll(at, Offset(0.05f, 0f))
+                scene.scroll(at, Offset(0.9f * 0.95f.pow(it), 0f))
                 scene.frame()
             }
             whileCoasting = ran
         }
         assertEquals(1, whileCoasting, "carried past the point of no return, the row waited out the coasting")
         assertEquals(1, ran, "the coasting after a full swipe ran the action again")
+    }
+
+    /**
+     * And a trackpad that turns round past the point takes the swipe back: straight
+     * away, and once it had slowed enough to have been taken for coasting. It ran
+     * the action the moment it passed the point, until 2026-12-23.
+     */
+    @Test
+    fun aScrollThatTurnsRoundPastThePointOfNoReturnRunsNothing() {
+        for (slowing in listOf(emptyList(), List(9) { 0.9f * 0.93f.pow(it) })) {
+            var ran = 0
+            var furthest = 0f
+            val (_, settled) = row(onArchive = { ran++ }, settleFrames = 120) { scene, at, state ->
+                repeat(11) {
+                    scene.scroll(at, Offset(1f, 0f))
+                    scene.frame()
+                }
+                for (each in slowing) {
+                    scene.scroll(at, Offset(each, 0f))
+                    scene.frame()
+                }
+                furthest = abs(state.offset)
+                repeat(40) {
+                    scene.scroll(at, Offset(-1f, 0f))
+                    scene.frame()
+                }
+            }
+            assertTrue(furthest > 448f, "the row got to $furthest, short of the point of no return")
+            assertEquals(0, ran, "a swipe taken back after ${slowing.size} slower events ran the action")
+            assertTrue(settled != SwipeValue.EndCommitted, "it was left at the edge")
+        }
+    }
+
+    /**
+     * Taken on its way home from a full swipe and let go of past the point again,
+     * the row runs the action again and goes home. It stayed at the edge.
+     */
+    @Test
+    fun aRowTakenOnItsWayHomeCanBeSwipedAgain() {
+        var ran = 0
+        val (_, settled) = row(onArchive = { ran++ }, settleFrames = 160) { scene, at, _ ->
+            fun swipe(pans: Int) {
+                scene.pan(PointerEventType.PanStart, at)
+                repeat(pans) {
+                    scene.pan(PointerEventType.PanMove, at, Offset(-24f, 0f))
+                    scene.frame()
+                }
+                scene.pan(PointerEventType.PanEnd, at)
+            }
+            swipe(40)
+            var waited = 0
+            while (ran == 0 && waited++ < 200) scene.frame()
+            scene.frames(2)
+            swipe(3)
+        }
+        assertEquals(2, ran, "taken on its way home and swiped again, the row ran its action $ran time(s)")
+        assertEquals(SwipeValue.Resting, settled)
     }
 
     /**
