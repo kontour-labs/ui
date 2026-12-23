@@ -105,6 +105,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawOutline
 import io.kontour.ui.a11y.contrastEdge
 import kotlin.math.abs
+import kotlin.math.floor
 
 /** What a [Carousel] takes by default. */
 object CarouselDefaults {
@@ -402,6 +403,7 @@ fun Carousel(
             dragging = held > 0
         }
     }
+    val fling = firmSnapFlingBehaviour(state.listState)
     val ticker = rememberDetentTicker(FeedbackIntent.Snap)
     LaunchedEffect(state) {
         // The fling a release starts is still the hand's gesture, as a wheel's and
@@ -465,10 +467,14 @@ fun Carousel(
                         // drag towards the next page is a drag to the right.
                         reverseDirection = direction == LayoutDirection.Rtl,
                         interactionSource = dragInteractions,
-                        // `currentPage` is the page nearest the viewport centre,
-                        // so this settles on whichever one the drag left showing
-                        // — the same answer the fling behaviour would give.
-                        onDragStopped = { scope.launch { state.animateScrollToPage(state.currentPage) } },
+                        // The list's own fling, so a mouse turns a page by the
+                        // same quarter a finger does, and by a flick. It went to
+                        // the page nearest the middle, which took half of one.
+                        onDragStopped = { velocity ->
+                            scope.launch {
+                                state.listState.scroll { with(fling) { performFling(-velocity) } }
+                            }
+                        },
                     )
                 } else {
                     Modifier
@@ -510,7 +516,7 @@ fun Carousel(
         // Snapping rather than free scroll: a carousel that stops between two
         // pages is showing neither, and the indicator below it is then lying
         // whatever it says.
-        flingBehavior = firmSnapFlingBehaviour(state.listState),
+        flingBehavior = fling,
     ) {
         items(count) { page ->
             // **The slot is always the same width**, whatever the box inside it is
@@ -580,7 +586,7 @@ enum class CarouselStyle {
  * Both in pixels, and both derived from `d` — how many pages ahead of the
  * viewport this one is, fractionally. Null for a page with no box at all.
  */
-private class HeroBox(val width: Float, val shift: Float)
+internal class HeroBox(val width: Float, val shift: Float)
 
 /**
  * The whole of the hero layout, as a table.
@@ -629,7 +635,7 @@ private class HeroBox(val width: Float, val shift: Float)
  * being one picture is the only honest thing for it to look like. With a zero peek
  * the cap is already the frame, so the last page is like every other one.
  */
-private fun heroBoxOf(
+internal fun heroBoxOf(
     d: Float,
     frame: Float,
     metrics: HeroMetrics,
@@ -643,7 +649,7 @@ private fun heroBoxOf(
 }
 
 /** The hero's own width and how far apart the slots are, both in pixels. */
-private class HeroMetrics(val hero: Float, val pitch: Float)
+internal class HeroMetrics(val hero: Float, val pitch: Float)
 
 /**
  * The two numbers the style is derived from, taken from the frame and nothing else.
@@ -669,7 +675,7 @@ private class HeroMetrics(val hero: Float, val pitch: Float)
  * at least says which number to change. The pitch is left alone by it: the pitch is
  * the arrangement's, not this function's to correct.
  */
-private fun heroMetrics(frame: Float, gap: Float, peek: Float): HeroMetrics {
+internal fun heroMetrics(frame: Float, gap: Float, peek: Float): HeroMetrics {
     val reserve = if (peek > 0f) gap + peek else 0f
     return HeroMetrics(
         hero = (frame - reserve).coerceAtLeast(frame / 3f),
@@ -677,6 +683,43 @@ private fun heroMetrics(frame: Float, gap: Float, peek: Float): HeroMetrics {
     )
 }
 
+/**
+ * Where a page's content starts inside its [box], which is [width] wide of the
+ * [natural] width the content was measured at. Why is where it is placed, below.
+ */
+internal fun heroContentOffset(box: HeroBox?, width: Float, natural: Float, drift: Float): Float {
+    val shift = box?.shift ?: 0f
+    return if (shift > 0f) -drift * shift else -(natural - width) * (1f - drift)
+}
+
+/**
+ * The page a carousel goes to when it is let go at [position], a page and a
+ * fraction, having last moved [forward] or back.
+ *
+ * A finger still going at [flick] or faster turns the page it was turning,
+ * however little of it has been dragged in. Anything slower has to have come
+ * [CarouselDefaults.SnapThreshold] of the way from where it started.
+ *
+ * The threshold was asked of a flick as well, so the short quick one that most
+ * people turn a card with went back to where it began. Found porting it to the
+ * web, 2026-12-23. `design/fixtures/carousel.json` holds the Svelte library's to
+ * the same answers.
+ */
+internal fun settledPage(position: Float, forward: Boolean, velocity: Float, flick: Float): Int {
+    val page = floor(position).toInt()
+    val past = position - page
+    if (past < SettledWithin) return page
+    if (past > 1f - SettledWithin) return page + 1
+    if (abs(velocity) >= flick) return if (velocity > 0f) page + 1 else page
+    val turned = (if (forward) past else 1f - past) >= CarouselDefaults.SnapThreshold
+    return if (turned == forward) page + 1 else page
+}
+
+/** How near a page counts as on it, as a share of one. */
+private const val SettledWithin = 0.001f
+
+/** How fast a page is let go of for it to be a flick, a second: Compose's own for a snap. */
+private val FlickSpeed = 400.dp
 
 private fun Modifier.heroPage(
     state: CarouselState,
@@ -771,12 +814,7 @@ private fun Modifier.heroPage(
             // and one standing still. At `0` it is end-aligned and holds still; at `1`
             // it is start-aligned and rides in with its box.
             if (width > 0) {
-                val shift = box?.shift ?: 0f
-                val x = if (shift > 0f) {
-                    -drift * shift
-                } else {
-                    -(natural - width) * (1f - drift)
-                }
+                val x = heroContentOffset(box, width.toFloat(), natural.toFloat(), drift)
                 placeable.placeRelative(x.roundToInt(), 0)
             }
         }
@@ -1520,7 +1558,8 @@ private fun firmSnapFlingBehaviour(listState: LazyListState): FlingBehavior {
                 last = position
             }
     }
-    val provider = remember(listState, direction) {
+    val flick = with(LocalDensity.current) { FlickSpeed.toPx() }
+    val provider = remember(listState, direction, flick) {
         val base = SnapLayoutInfoProvider(listState)
         object : SnapLayoutInfoProvider by base {
             override fun calculateApproachOffset(velocity: Float, decayOffset: Float): Float = 0f
@@ -1558,12 +1597,8 @@ private fun firmSnapFlingBehaviour(listState: LazyListState): FlingBehavior {
                 // third of the way along is a third forward from this page or
                 // two thirds back from the next, and the threshold counts from
                 // wherever the gesture began.
-                val travelled = if (direction.backward) short else past
-                return if (travelled >= pitch * CarouselDefaults.SnapThreshold) {
-                    if (direction.backward) -past else short
-                } else {
-                    if (direction.backward) short else -past
-                }
+                val on = settledPage(past / pitch, forward = !direction.backward, velocity, flick) > 0
+                return if (on) short else -past
             }
 
         }

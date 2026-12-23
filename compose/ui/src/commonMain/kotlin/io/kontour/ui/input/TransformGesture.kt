@@ -266,7 +266,7 @@ internal class TransformTracker {
 private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.detectTransforms(tracker: TransformTracker) {
     val slop = viewConfiguration.touchSlop
     awaitPointerEventScope {
-        var touchMoved = 0f
+        var touchMoved = Wandered()
         while (true) {
             val wheeling = tracker.device == GestureDevice.Wheel
             val event = if (wheeling) {
@@ -300,8 +300,12 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.detectTr
                     if (tracker.device != null && !wheeling) continue
                     val delta = first.scrollDelta.y
                     if (delta == 0f) continue
+                    // The innermost, as for a pinch below. This pass is the
+                    // outermost's first, so a map in a page that zooms went
+                    // without. Found porting it to the web, 2026-12-23.
+                    if (!wheeling && !innermostAt(tracker, first.position, zoom = true)) continue
                     // Down, or toward the user, is out, as every browser and map has it.
-                    val zoom = exp(-delta * if (platformScrollDeltaInPixels) PixelZoom else NotchZoom)
+                    val zoom = wheelZoom(delta, platformScrollDeltaInPixels)
                     tracker.move(GestureDevice.Wheel, first.position, zoom, 0f, Offset.Zero)
                     event.changes.forEach { it.consume() }
                 }
@@ -310,10 +314,7 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.detectTr
                     // The innermost node under the pointer, as a platform's own
                     // pinch goes: this pass reaches the outermost first, and a
                     // map in a zoomable page went unpinched.
-                    if (tracker.device != GestureDevice.Trackpad) {
-                        val at = tracker.coordinates?.takeIf { it.isAttached }?.localToWindow(first.position)
-                        if (at != null && !PlatformGestures.isInnermost(tracker, at)) continue
-                    }
+                    if (tracker.device != GestureDevice.Trackpad && !innermostAt(tracker, first.position, zoom = true)) continue
                     if (wheeling) tracker.end()
                     tracker.move(GestureDevice.Trackpad, first.position, first.scaleFactor, 0f, Offset.Zero)
                     event.changes.forEach { it.consume() }
@@ -331,34 +332,63 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.detectTr
     }
 }
 
+/**
+ * What a scroll of [delta] with Ctrl held scales by, down being out.
+ *
+ * In a browser a mouse's notch is a hundred pixels or more, which at a pinch's
+ * rate was nearly three times the size: one event is a notch at the most. A
+ * trackpad's pinch comes as many small ones and is well inside that.
+ */
+internal fun wheelZoom(delta: Float, inPixels: Boolean): Float =
+    exp(-if (inPixels) (delta * PixelZoom).coerceIn(-NotchZoom, NotchZoom) else delta * NotchZoom)
+
+/** Whether [tracker]'s node is the innermost at [position], in its own pixels, that takes such a change. */
+private fun innermostAt(tracker: TransformTracker, position: Offset, zoom: Boolean = false, turn: Boolean = false, pan: Boolean = false): Boolean {
+    val at = tracker.coordinates?.takeIf { it.isAttached }?.localToWindow(position) ?: return true
+    return PlatformGestures.isInnermost(tracker, at, zoom, turn, pan)
+}
+
+/**
+ * How far two fingers have gone before a gesture begins, in each of the ways
+ * that count, as a distance on the screen: apart, round each other, and together.
+ */
+private class Wandered(val apart: Float = 0f, val round: Float = 0f, val together: Float = 0f)
+
 /** A touch event's part in the gesture; returns how far two fingers have moved before it began. */
-private fun touches(event: PointerEvent, tracker: TransformTracker, slop: Float, moved: Float): Float {
+private fun touches(event: PointerEvent, tracker: TransformTracker, slop: Float, moved: Wandered): Wandered {
     val down = event.changes.count { it.pressed && it.type != PointerType.Mouse }
     val mine = tracker.device == GestureDevice.Touch
     if (down < 2) {
         if (mine) tracker.end()
-        return 0f
+        return Wandered()
     }
     if (tracker.device != null && !mine) return moved
-    if (!mine && event.changes.any { it.isConsumed }) return 0f
+    if (!mine && event.changes.any { it.isConsumed }) return Wandered()
     val zoom = event.calculateZoom()
     val turn = event.calculateRotation()
     val pan = event.calculatePan()
     val centroid = event.calculateCentroid(useCurrent = true)
     if (!mine) {
-        if (!tracker.takes(zoom = zoom != 1f, turn = turn != 0f, pan = pan != Offset.Zero)) return moved
-        // How far the fingers have gone in each of the ways that count: apart,
-        // round each other, and together, as a distance on the screen.
         val span = event.calculateCentroidSize(centroid)
-        val total = moved +
-            (if (tracker.magnifies) abs(1f - zoom) * span else 0f) +
-            (if (tracker.rotates) abs(turn) * PI.toFloat() / 180f * span else 0f) +
-            (if (tracker.pans) pan.getDistance() else 0f)
-        if (total < slop) return total
+        val gone = Wandered(
+            apart = moved.apart + abs(1f - zoom) * span,
+            round = moved.round + abs(turn) * PI.toFloat() / 180f * span,
+            together = moved.together + pan.getDistance(),
+        )
+        val total = (if (tracker.magnifies) gone.apart else 0f) +
+            (if (tracker.rotates) gone.round else 0f) +
+            (if (tracker.pans) gone.together else 0f)
+        if (!tracker.enabled || total < slop) return gone
+        // Left to a node inside this one that takes what the fingers are mostly
+        // doing: the outermost hears them first and took every one of them. What
+        // a twist has of a pinch in it doesn't make it the pinch-only node's.
+        val most = maxOf(gone.apart, gone.round, gone.together)
+        val innermost = innermostAt(tracker, centroid, zoom = gone.apart == most, turn = gone.round == most, pan = gone.together == most)
+        if (!innermost) return gone
     }
     tracker.move(GestureDevice.Touch, centroid, zoom, turn, pan)
     event.changes.forEach { if (it.positionChanged()) it.consume() }
-    return 0f
+    return Wandered()
 }
 
 /** The fingers' mean distance from their middle. */
@@ -460,9 +490,9 @@ internal object PlatformGestures {
     /** Whether [active] was already in a gesture when the platform's began: an iPad's twist joining Compose's pinch. */
     private var joined = false
 
-    /** Whether [tracker]'s is the innermost node under [point] that takes a pinch, whatever any of them is doing. */
-    fun isInnermost(tracker: TransformTracker, point: Offset): Boolean =
-        innermost(point) { it.takes(zoom = true, turn = false, pan = false) }.let { it == null || it === tracker }
+    /** Whether [tracker]'s is the innermost node under [point] that takes such a change, whatever any of them is doing. */
+    fun isInnermost(tracker: TransformTracker, point: Offset, zoom: Boolean, turn: Boolean, pan: Boolean): Boolean =
+        innermost(point) { it.takes(zoom, turn, pan) }.let { it == null || it === tracker }
 
     /**
      * The innermost node under [point] that takes such a change: the smallest

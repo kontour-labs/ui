@@ -1,0 +1,54 @@
+{
+  "$comment": "How a carousel lays out its pages and settles, and its strip of thumbnails, for both libraries. In `hero`, a frame of `frame` pixels with `gap` between two boxes and `peek` of the next page shown is `at` a page and a fraction. Each of `pages` is [where its box starts, how wide the box is, where its picture starts], in pixels from the frame's start, or null where there is no box. In `settles`, [name, let go at, last moved forward, pixels a second, the page it goes to], with a flick at 400. In `strips`, thumbnails from page `first` are [start, width] in a strip `width` wide, each 28 wide and `wide` in the middle by its page, over and over, with 2 between. `widths` is [the picture's ratio or null, how wide its thumbnail grows], 48 tall, from 28 to 112 and 64 by default.",
+  "hero": [
+    {"name": "one page at a time, at 0", "frame": 400, "gap": 20, "peek": 0, "parallax": 0, "at": 0, "pages": [[0, 400, 0], null, null, null]},
+    {"name": "one page at a time, at 0.25", "frame": 400, "gap": 20, "peek": 0, "parallax": 0, "at": 0.25, "pages": [[0, 295.0, 0.0], [315.0, 85.0, 0.0], null, null]},
+    {"name": "one page at a time, at 0.5", "frame": 400, "gap": 20, "peek": 0, "parallax": 0, "at": 0.5, "pages": [[0, 190.0, 0.0], [210.0, 190.0, 0.0], null, null]},
+    {"name": "one page at a time, at 1", "frame": 400, "gap": 20, "peek": 0, "parallax": 0, "at": 1, "pages": [null, [0, 400, 0], null, null]},
+    {"name": "one page at a time, at 2.7", "frame": 400, "gap": 20, "peek": 0, "parallax": 0, "at": 2.7, "pages": [null, null, [0, 106.0, 0.0], [126.0, 274.0, -0.0]]},
+    {"name": "one page at a time, at 3", "frame": 400, "gap": 20, "peek": 0, "parallax": 0, "at": 3, "pages": [null, null, null, [0, 400, 0]]},
+    {"name": "a peek of the next page, at 0", "frame": 400, "gap": 20, "peek": 100, "parallax": 0, "at": 0, "pages": [[0, 280, 0], [300, 100, 120], null, null]},
+    {"name": "a peek of the next page, at 0.3", "frame": 400, "gap": 20, "peek": 100, "parallax": 0, "at": 0.3, "pages": [[0, 190.0, 0.0], [210.0, 190.0, 120.0], null, null]},
+    {"name": "a peek of the next page, at 0.5", "frame": 400, "gap": 20, "peek": 100, "parallax": 0, "at": 0.5, "pages": [[0, 130.0, 0.0], [150.0, 250.0, 120.0], null, null]},
+    {"name": "a peek of the next page, at 0.9", "frame": 400, "gap": 20, "peek": 100, "parallax": 0, "at": 0.9, "pages": [[0, 10.0, 0.0], [30.0, 280, 30.0], [330.0, 70.0, 120.0], null]},
+    {"name": "a peek of the next page, at 1", "frame": 400, "gap": 20, "peek": 100, "parallax": 0, "at": 1, "pages": [null, [0, 280, 0], [300, 100, 120], null]},
+    {"name": "a peek of the next page, at 2.5", "frame": 400, "gap": 20, "peek": 100, "parallax": 0, "at": 2.5, "pages": [null, null, [0, 130.0, 0.0], [150.0, 250.0, 0.0]]},
+    {"name": "a peek of the next page, at 3", "frame": 400, "gap": 20, "peek": 100, "parallax": 0, "at": 3, "pages": [null, null, null, [0, 400, 0]]},
+    {"name": "the pictures drift, at 0.5", "frame": 400, "gap": 20, "peek": 0, "parallax": 0.3, "at": 0.5, "pages": [[0, 190.0, -63.0], [210.0, 190.0, 63.0], null]},
+    {"name": "the pictures drift, at 1.25", "frame": 400, "gap": 20, "peek": 0, "parallax": 0.3, "at": 1.25, "pages": [null, [0, 295.0, -31.5], [315.0, 85.0, 94.5]]},
+    {"name": "a peek, and they drift all the way, at 0.5", "frame": 400, "gap": 20, "peek": 100, "parallax": 1, "at": 0.5, "pages": [[0, 130.0, -150.0], [150.0, 250.0, 150.0], null, null]},
+    {"name": "a peek, and they drift all the way, at 2.4", "frame": 400, "gap": 20, "peek": 100, "parallax": 1, "at": 2.4, "pages": [null, null, [0, 160.0, -120.0], [180.0, 220.0, 180.0]]},
+    {"name": "a peek that leaves no room for the page, at 0", "frame": 300, "gap": 20, "peek": 250, "parallax": 0, "at": 0, "pages": [[0, 100.0, 0.0], [50, 100.0, 50.0], [100, 200, 0]]},
+    {"name": "a peek that leaves no room for the page, at 0.5", "frame": 300, "gap": 20, "peek": 250, "parallax": 0, "at": 0.5, "pages": [[0, 75.0, 0.0], [25.0, 100.0, 25.0], [75.0, 225.0, 0.0]]},
+    {"name": "a peek that leaves no room for the page, at 2", "frame": 300, "gap": 20, "peek": 250, "parallax": 0, "at": 2, "pages": [null, [0, 50.0, 0], [0, 300, 0]]}
+  ],
+  "settles": [
+    ["at rest", 1, true, 0, 1],
+    ["an eighth, and back", 0.125, true, 0, 0],
+    ["a quarter", 0.25, true, 0, 1],
+    ["four tenths", 0.4, true, 0, 1],
+    ["back by an eighth", 1.875, false, 0, 2],
+    ["back by a quarter", 1.75, false, 0, 1],
+    ["back by four tenths", 0.6, false, 0, 0],
+    ["a flick, however short", 2.05, true, 900, 3],
+    ["a flick back, however short", 1.95, false, -900, 1],
+    ["thrown back after going forward", 0.6, true, -900, 0],
+    ["a slow push is not a flick", 0.1, true, 300, 0],
+    ["between two by nothing but rounding", 0.9996, false, 0, 1]
+  ],
+  "strips": [
+    {"name": "at a page", "first": 3, "at": 5, "width": 400, "wide": [64], "thumbnails": [[108.0, 28], [138.0, 28], [168.0, 64], [234.0, 28], [264.0, 28]]},
+    {"name": "halfway to the next", "first": 4, "at": 5.5, "width": 400, "wide": [64], "thumbnails": [[123.0, 28], [153.0, 46.0], [201.0, 46.0], [249.0, 28]]},
+    {"name": "each its own shape", "first": 0, "at": 1.25, "width": 360, "wide": [64, 100, 40, 72], "thumbnails": [[94.375, 28], [124.375, 82.0], [208.375, 31.0], [241.375, 28]]},
+    {"name": "from the first", "first": 0, "at": 0, "width": 320, "wide": [36], "thumbnails": [[142.0, 36], [180.0, 28], [210.0, 28], [240.0, 28], [270.0, 28], [300.0, 28]]}
+  ],
+  "widths": [
+    [null, 64],
+    [1.5, 72],
+    [0.75, 36],
+    [0.3, 28],
+    [3, 112],
+    [0, 64],
+    [-1, 64]
+  ]
+}
