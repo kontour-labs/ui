@@ -10,10 +10,36 @@
 | [`NavSearch`](nav-search.md) | A search in a bar or a rail | A search screen for the bar's one field |
 | [`TopBar`](top-bar.md) | A title and its actions | Anything holding destinations |
 | [`TabBar`](tab-bar.md) | Views of *one* screen | `SegmentedControl`, when switching a value |
-| [`DocumentTabs`](document-tabs.md) | Open documents, a browser's or an editor's, closed and dragged between panes | `TabBar`, whose views are fixed |
+| [`DocumentTabs`](document-tabs.md) | Open documents, a browser's or an editor's, closed and moved along the strip | `TabBar`, whose views are fixed |
 | [Navigation 3 scenes](../navigation3.md) | A list and its detail, or a supporting pane, from a back stack | Laying the panes out by hand in every destination |
 | [`Breadcrumbs`](breadcrumbs.md) | Where you are in a hierarchy | — |
 | [`Pagination`](pagination.md) | Numbered pages | `LoadMore`, in an app |
 
+<!--compose-->
+`DocumentTabs` can also be dragged between panes.
+
 Routes and the back stack are not in `:ui` — they are in `:core:navigation`.
 These are the surfaces that draw them.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte the routes are SvelteKit's, and these are the surfaces that draw them.
+`KontourKit`, from `@kontour-labs/ui-kit`, ties the two together. Put it once in the
+root layout, and mark the element that holds the page:
+
+```svelte
+<KontourTheme>
+	<KontourKit>
+		<OverlayHost>
+			<main data-k-page>{@render children()}</main>
+		</OverlayHost>
+	</KontourKit>
+</KontourTheme>
+```
+
+A destination or a tab with an `href` then knows when it is the page that is open,
+the marked element moves as pages change while the bars outside it stay where they
+are, and `usePageBack()` has the way back for a `TopBar`. For a phone's back button
+to close a sheet or a full dialog rather than leave the page, bind its `visible` to
+that of a `new OverlayHistory('filters')`, from the same package.
+<!--/svelte-->

@@ -546,7 +546,7 @@ export const sheetMaxWidth = (): (() => number) | undefined => getContext<(() =>
  * the header, whatever that is at the reader's size of text.
  *
  * ```svelte
- * <SheetHeader title="Perth Underground" {@attach sheetPeekAnchor(sheet)} />
+ * <SheetHeader label="Perth Underground" {@attach sheetPeekAnchor(sheet)} />
  * ```
  */
 export const sheetPeekAnchor =

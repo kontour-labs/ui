@@ -33,6 +33,33 @@ NavigationSuiteScaffold(
 }
 ```
 
+<!--sample:NavigationSuiteScaffoldBasics-->
+```svelte
+<script lang="ts">
+	import { Badge, NavigationSuiteScaffold, NavItem } from '@kontour-labs/ui';
+	import { IconBell, IconHome, IconStar } from '@tabler/icons-svelte-runes';
+	import type { Snippet } from 'svelte';
+
+	let { children }: { children: Snippet } = $props();
+</script>
+
+<!-- A bar on a phone, a rail on a tablet, a sidebar on a desktop, chosen from
+     the window's width, so the page in it says nothing about which. -->
+<NavigationSuiteScaffold railExpandable>
+	{#snippet destinations()}
+		<NavItem label="Home" icon={IconHome} href="/" />
+		<NavItem label="Saved" icon={IconStar} href="/saved" />
+		<NavItem label="Alerts" icon={IconBell} href="/alerts">
+			{#snippet badge()}<Badge count={3} />{/snippet}
+		</NavItem>
+	{/snippet}
+
+	<main data-k-page style="padding-bottom: var(--k-navigation-suite-bottom)">
+		{@render children()}
+	</main>
+</NavigationSuiteScaffold>
+```
+
 | Window | Surface | Placement |
 |---|---|---|
 | Compact (< 600dp) | `NavBar` | **Bottom of the screen**, over the content |
@@ -45,18 +72,30 @@ window because a bar there eats the dimension there is least of. A
 [`TopBar`](top-bar.md) is a title and its actions, never a place for destinations.
 
 **The bar overlays the content** rather than sitting below it; the scaffold hands
-your content the padding to inset by — and to anything inside it, a page a
-navigation host shows, through `navigationSuitePadding()`. With Navigation 3,
+your content the padding to inset by. A rail sits beside the content and hands it
+none.
+
+<!--compose-->
+Anything inside the content, a page a navigation host shows, has the padding
+through `navigationSuitePadding()`. With Navigation 3,
 [`rememberNavigationSuiteSceneStrategy`](../navigation3.md#pages-inside-the-nav-bar-and-pages-over-it)
-puts the scaffold round one back stack, with pages over it as well. A rail sits beside the content and hands it
-none. The bar is measured before the content is laid out, so the padding is the
+puts the scaffold round one back stack, with pages over it as well.
+The bar is measured before the content is laid out, so the padding is the
 bar's real height from the first frame — margins, labels, type size and the inset
 under it — and not a guess that the content then jumps clear of.
+<!--/compose-->
 
-**The content is the same composable whichever surface it is beside.** A phone
+<!--svelte-->
+In Svelte the padding is `var(--k-navigation-suite-bottom)`, which is right from the
+first paint, before any script has run. `navigationSuitePadding()` has it in
+pixels, once the bar is measured. Put the scaffold in a `+layout.svelte`, and the
+destinations stay where they are as the page changes.
+<!--/svelte-->
+
+**The content is the same whichever surface it is beside.** A phone
 turned on its side, a foldable opened or a window dragged past 600dp swaps the
-bar for a rail, and the screen inside carries on: what it remembers, its saved
-state and its scroll position are all still there. Only the navigation is
+bar for a rail, and the screen inside carries on: what was typed in it and its
+scroll position are all still there. Only the navigation is
 rebuilt.
 
 ### The modal rail
@@ -80,9 +119,30 @@ NavigationSuiteScaffold(
 }
 ```
 
-`NavigationSuiteType.ModalRail` is never chosen automatically. It is for a phone
+<!--sample:NavigationSuiteModalRail-->
+```svelte
+<script lang="ts">
+	import { IconButton, NavigationSuiteScaffold, NavigationSuiteState, NavItem } from '@kontour-labs/ui';
+	import { IconHome, IconMenu2, IconStar } from '@tabler/icons-svelte-runes';
+
+	const suite = new NavigationSuiteState();
+</script>
+
+<!-- No navigation on screen until the app asks for it: a top bar's menu
+     button calls `suite.showModal()`. -->
+<NavigationSuiteScaffold state={suite} type="modalRail">
+	{#snippet destinations()}
+		<NavItem label="Home" icon={IconHome} href="/" />
+		<NavItem label="Saved" icon={IconStar} href="/saved" />
+	{/snippet}
+
+	<IconButton icon={IconMenu2} aria-label="Destinations" onclick={() => suite.showModal()} />
+</NavigationSuiteScaffold>
+```
+
+The modal rail is never chosen automatically. It is for a phone
 whose destinations are too many or too nested for a bar: no navigation on screen
-until a menu button calls `state.showModal()`. `NavigationSuiteState` also holds
+until a menu button calls the state's `showModal()`. `NavigationSuiteState` also holds
 whether the rail is expanded, so it persists while the window stays a rail.
 
 `markerDrag` is the bar's and the rail's alike — see
@@ -90,7 +150,7 @@ whether the rail is expanded, so it persists while the window stays a rail.
 dragging suits depends on how cheap the app's pages are to show, and they are
 the same pages whichever surface the window has. `barStyle` reaches the bar;
 `search` goes in the bar
-after `searchIndex` destinations, counted — `null`, or a number at or past the
+after `searchIndex` destinations, counted — none, or a number at or past the
 count, puts it at the end; `action` goes beside a floating bar, after everything
 in a docked one, and at the foot of a rail — see
 [`NavBar`](nav-bar.md#a-floating-action-beside-it); `header` goes above a rail's
@@ -101,9 +161,18 @@ destinations.
 ## Accessibility
 
 The surface changes with the window and the destinations do not, so what is
-announced is the same on a phone, a tablet and a desktop. Each surface groups its
-destinations, so a screen reader announces "2 of 4"; a search and an action sit
-outside that count.
+announced is the same on a phone, a tablet and a desktop.
+
+<!--compose-->
+Each surface groups its destinations, so a screen reader announces "2 of 4"; a
+search and an action sit outside that count.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte the destinations are links in a `<nav>`, and the current one says so with
+`aria-current`: that is what a browser's screen reader expects of a site's
+navigation.
+<!--/svelte-->
 
 At [high contrast](../accessibility.md#what-high-actually-changes) the bar, the
 rail and the modal rail each take an edge in the scheme's `outline`, and the

@@ -14,7 +14,16 @@ export const keepsPresses: Attachment<HTMLElement> = (bar) => {
 		const control = (event.target as Element).closest(controls);
 		return !control || control.contains(bar);
 	};
-	const keep = (event: Event) => {
+	// A release that ends something else, such as a drag of the marker, is not the bar's.
+	let began = false;
+	const down = (event: Event) => {
+		began = onNothing(event);
+		if (began) event.stopPropagation();
+	};
+	const up = (event: Event) => {
+		if (began && onNothing(event)) event.stopPropagation();
+	};
+	const click = (event: Event) => {
 		if (onNothing(event)) event.stopPropagation();
 	};
 	const keepFocus = (event: Event) => {
@@ -22,11 +31,9 @@ export const keepsPresses: Attachment<HTMLElement> = (bar) => {
 		event.stopPropagation();
 		event.preventDefault();
 	};
-	const kept = ['pointerdown', 'pointerup', 'mouseup', 'click', 'dblclick'] as const;
-	for (const name of kept) bar.addEventListener(name, keep);
-	bar.addEventListener('mousedown', keepFocus);
+	const heard = { pointerdown: down, pointerup: up, mousedown: keepFocus, mouseup: up, click, dblclick: click };
+	for (const [name, hear] of Object.entries(heard)) bar.addEventListener(name, hear);
 	return () => {
-		for (const name of kept) bar.removeEventListener(name, keep);
-		bar.removeEventListener('mousedown', keepFocus);
+		for (const [name, hear] of Object.entries(heard)) bar.removeEventListener(name, hear);
 	};
 };

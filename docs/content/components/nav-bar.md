@@ -19,11 +19,33 @@ NavBar(style = NavBarStyle.Docked, showLabels = true) {
 }
 ```
 
-The content is a [`NavScope`](nav-scope.md) with one addition: `slot`, for anything
-else that belongs inside the bar — a search, a button.
-A slot at `weight = 0f` takes its content's width; above zero it takes that share
-of what is left, which is what a search wants — up to `NavBarDefaults.SlotMaxWidth`,
-320dp. Without the cap a search on a wide window took all of the room the
+<!--sample:NavBarBasics-->
+```svelte
+<script lang="ts">
+	import { NavBar, NavItem } from '@kontour-labs/ui';
+	import { IconCalendar, IconMap, IconUser } from '@tabler/icons-svelte-runes';
+</script>
+
+<!-- Docked to the bottom edge rather than floating over the page, with a word
+     under each icon for an app whose icons are not obvious. -->
+<NavBar barStyle="docked" showLabels>
+	<NavItem label="Map" icon={IconMap} href="/map" />
+	<NavItem label="Plan" icon={IconCalendar} href="/plan" />
+	<NavItem label="Me" icon={IconUser} href="/me" />
+</NavBar>
+```
+
+<!--svelte-->
+In Svelte the bar takes its place in the page like anything else. Pin it to the foot
+of the window yourself, or let a
+[`NavigationSuiteScaffold`](navigation-suite-scaffold.md) do it.
+<!--/svelte-->
+
+The content is a [`NavScope`](nav-scope.md) with one addition: a slot, for anything
+else that belongs inside the bar — a search, a button. It is `slot` in Compose and
+`NavSlot` in Svelte.
+A slot with a `weight` of zero takes its content's width; above zero it takes that
+share of what is left, which is what a search wants — up to 320dp. Without the cap a search on a wide window took all of the room the
 destinations left, and a floating bar ran from one edge of the window to the other
 around three circles; with it, the bar hugs what it holds on anything wider than a
 phone.
@@ -55,9 +77,15 @@ of a list, so over a list the bar was a shadow apart from what it sat on. With
 the window's foot and thins out a little above the capsule, so what scrolls
 under the bar fades away rather than running behind it, and its shadow,
 a little deeper than the theme's `high`, is all that parts it from the page. The
-colour is the one the bar sits on — `LocalContainerColour`, which a `Surface` and
-a `NavigationSuiteScaffold` set — so a page painted with `Modifier.background` in
-anything but `background` should say so the same way. `fadeUnder = false` leaves
+colour is the one the bar sits on, which a `Surface` and a
+`NavigationSuiteScaffold` set, so a page in anything but `background` should be one
+of those rather than painted by hand.
+
+<!--compose-->
+The colour is `LocalContainerColour`, which `Modifier.background` does not set.
+<!--/compose-->
+
+Turning `fadeUnder` off leaves
 the page as it is, and gives the capsule a rim instead: a hairline of its own
 ink, to part it from rows running behind it. At high contrast nothing fades, and
 the bar has its edge.
@@ -80,8 +108,8 @@ ends in an ellipsis where the marker's shape does. A badge sits on its icon's
 top-trailing corner and moves inward as far as it has to so that it stays inside the
 marker. It used to poke out over the bar.
 
-With circles rather than cells (see below), `NavBarDefaults.arrangementFor(spans)`
-spreads them across a phone's width and gathers them in the middle of anything
+With circles rather than cells (see below), the default `arrangement` spreads
+them across a phone's width and gathers them in the middle of anything
 wider.
 
 ### A search in the middle of it
@@ -102,10 +130,30 @@ NavBar {
 }
 ```
 
+<!--sample:NavBarCentreSearch-->
+```svelte
+<script lang="ts">
+	import { NavBar, NavItem, NavSearch, NavSearchState, NavSlot } from '@kontour-labs/ui';
+	import { IconCalendar, IconHome, IconMap, IconUser } from '@tabler/icons-svelte-runes';
+
+	const search = new NavSearchState();
+</script>
+
+<!-- The search in the middle, two destinations either side: the thing people
+     came to do between the places they might go. -->
+<NavBar>
+	<NavItem label="Home" icon={IconHome} href="/" />
+	<NavItem label="Map" icon={IconMap} href="/map" />
+	<NavSlot weight={1}><NavSearch state={search} /></NavSlot>
+	<NavItem label="Plan" icon={IconCalendar} href="/plan" />
+	<NavItem label="Me" icon={IconUser} href="/me" />
+</NavBar>
+```
+
 Two destinations either side of the thing people came to do. The search is a
 [`NavSearch`](nav-search.md), a pill that opens a field over the screen rather than
 raising the keyboard inside the bar. `NavigationSuiteScaffold` puts one there by
-counting destinations: `searchIndex = 2`.
+counting destinations: a `searchIndex` of 2.
 
 ### A floating action beside it
 
@@ -126,6 +174,25 @@ NavBar(
 }
 ```
 
+<!--sample:NavBarAction-->
+```svelte
+<script lang="ts">
+	import { FloatingActionButton, NavBar, NavItem } from '@kontour-labs/ui';
+	import { IconCalendar, IconMap, IconPlus, IconUser } from '@tabler/icons-svelte-runes';
+</script>
+
+<!-- Beside the capsule, not in it: a floating action button has a surface of
+     its own, and on a phone the capsule narrows to make room for it. -->
+<NavBar>
+	<NavItem label="Map" icon={IconMap} href="/map" />
+	<NavItem label="Plan" icon={IconCalendar} href="/plan" />
+	<NavItem label="Me" icon={IconUser} href="/me" />
+	{#snippet action()}
+		<FloatingActionButton icon={IconPlus} aria-label="New trip" href="/trips/new" />
+	{/snippet}
+</NavBar>
+```
+
 A floating action button goes in `action`, not in a slot. A floating bar puts it
 **beside** the capsule, a small gap after it, on the page and centred on the
 capsule's height: a round button squeezed into a capsule of round destinations
@@ -136,7 +203,7 @@ right-to-left layout it is on the left.
 
 Beside the capsule the action is on the page, with nothing behind it, so it has
 to bring its own surface, which a floating action button does. A plain icon
-button belongs in a `slot`.
+button belongs in a slot.
 
 A `Docked` bar has no beside: it puts the action inside, after everything else.
 
@@ -170,13 +237,43 @@ NavBar(
 }
 ```
 
+<!--sample:NavBarCircles-->
+```svelte
+<script lang="ts">
+	import { NavBar, NavItem } from '@kontour-labs/ui';
+	import { IconBasket, IconCar, IconUser } from '@tabler/icons-svelte-runes';
+</script>
+
+<!-- Circles rather than cells: each destination as wide as it needs, spread
+     across a phone and gathered in the middle of anything wider, and the
+     marker a circle behind the glyph. -->
+<NavBar itemWidth="natural" marker="glyph">
+	<NavItem label="Drive" icon={IconCar} href="/drive" />
+	<NavItem label="Shop" icon={IconBasket} href="/shop" />
+	<NavItem label="You" icon={IconUser} href="/you" />
+</NavBar>
+```
+
 Three parameters change how the bar is drawn without changing what it holds:
 
 | | |
 |---|---|
-| `shape` | The bar's own outline. `null` is a capsule when floating and square when docked; `RoundedCornerShape(20.dp)` is a floating rounded rectangle. |
-| `itemWidth` | `Equal`, the default: cells that share the bar, touching, up to `NavBarDefaults.EqualItemMaxWidth` each. Beside a search they are only as wide as the widest destination needs, and the search has the rest. Or `Natural`: each destination as wide as it needs, spread across a phone and gathered on anything wider. |
-| `marker` | `NavBarDefaults.destinationMarker(shape, inset)`, the default: a highlight round the whole destination, in the bar's shape unless given one. Or `NavBarDefaults.glyphMarker(size, shape)`: the circle behind the glyph, in any size or shape. |
+| `shape` | The bar's own outline. Left out, it is a capsule when floating and square when docked; a 20dp corner is a floating rounded rectangle. |
+| `itemWidth` | `Equal`, the default: cells that share the bar, touching, up to 168dp each. Beside a search they are only as wide as the widest destination needs, and the search has the rest. Or `Natural`: each destination as wide as it needs, spread across a phone and gathered on anything wider. |
+| `marker` | A destination marker, the default: a highlight round the whole destination, in the bar's shape unless given one. Or a glyph marker: the circle behind the glyph, in any size or shape. |
+
+<!--compose-->
+The markers are `NavBarDefaults.destinationMarker(shape, inset)` and
+`NavBarDefaults.glyphMarker(size, shape)`. The caps are
+`NavBarDefaults.EqualItemMaxWidth` and `SlotMaxWidth`, and
+`NavBarDefaults.arrangementFor(spans)` is the arrangement of circles.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte `marker` is `'destination'` or `'glyph'`, or one with a shape or a size of
+its own: `{ around: 'destination', shape, inset }` and
+`{ around: 'glyph', width, height, shape }`.
+<!--/svelte-->
 
 A destination marker wants cells to fill: on natural widths it only outlines each
 word. With cells, the capsule's padding at the ends is the same as at its top and
@@ -203,8 +300,8 @@ The marker can be dragged, as a segmented control's thumb can. Put a finger on
 a destination and slide it sideways: the marker comes with the finger, leaning
 and stretching toward it, and snaps from destination to destination with a tick at each, the
 colours following. A drag that starts on another destination than the chosen one
-ticks as the marker jumps to it, too. Let go on one and it is chosen — its `onClick` runs then,
-once.
+ticks as the marker jumps to it, too. Let go on one and it is chosen, once, as a
+press on it would be.
 
 **By default the choice waits for the finger to lift.** A segmented control
 changes its value at every boundary it crosses, because a value is cheap to
@@ -213,9 +310,8 @@ would build and throw away every screen on the way. A drag that comes back to
 where it started, or that something else takes away, chooses nothing, and a tap
 is still a tap.
 
-**`markerDrag = NavMarkerDrag.SelectWhileDragging` chooses each destination
-as the marker reaches it**, once, the way a segmented control does, and the lift
-chooses nothing more. Use it for pages cheap enough to scrub across, where
+**Choosing while dragging chooses each destination as the marker reaches it**, once, the way a segmented control does, and the lift
+chooses nothing more. It is for pages cheap enough to scrub across, where
 seeing each one as the finger passes is the point. Asked for as an option:
 *"when you drag the navbar selection indicator, it can switch tabs as you're
 dragging"*.
@@ -232,7 +328,17 @@ destination, so a drag across a group to the one beyond opens nothing and, while
 choosing as it goes, skips the group.
 
 Only sideways, and only from a destination or a group: a slot — a search — keeps
-its own gestures. `NavMarkerDrag.Off` turns it off.
+its own gestures.
+
+<!--compose-->
+`markerDrag` is a `NavMarkerDrag`: `SelectOnRelease`, `SelectWhileDragging`, or
+`Off`, which turns dragging off.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte `markerDrag` is `'selectOnRelease'`, `'selectWhileDragging'`, or `'off'`,
+which turns dragging off.
+<!--/svelte-->
 
 The same setting drags a [rail's marker](nav-rail.md#dragging-the-marker) and a
 [tab bar's](tab-bar.md#dragging-the-marker), whenever the row they are in has
@@ -240,7 +346,7 @@ nothing to scroll. A bar never scrolls, so a bar's always can.
 
 ### A group in a bar
 
-A `group` is a circle that opens a menu of its destinations above the bar. While
+A group is a circle that opens a menu of its destinations above the bar. While
 the selected destination is inside it, the group's circle carries the marker,
 and the marker can be dragged to it to open it.
 
@@ -265,38 +371,69 @@ NavBar {
 }
 ```
 
-**`more { }` is the end of a bar with too many destinations**: a circle of the
-library's three dots, named `Theme.strings.more`, that opens a menu of what is
+<!--sample:NavBarMore-->
+```svelte
+<script lang="ts">
+	import { NavBar, NavItem, NavMore } from '@kontour-labs/ui';
+	import { IconBell, IconCalendar, IconHome, IconMap, IconStar, IconUser } from '@tabler/icons-svelte-runes';
+</script>
+
+<!-- The destinations with no room of their own go in `NavMore`, at the end: a
+     circle of three dots that opens a menu of them. In a rail there is room,
+     and they are drawn in line with the rest. -->
+<NavBar>
+	<NavItem label="Home" icon={IconHome} href="/" />
+	<NavItem label="Map" icon={IconMap} href="/map" />
+	<NavItem label="Plan" icon={IconCalendar} href="/plan" />
+	<NavMore>
+		<NavItem label="Alerts" icon={IconBell} href="/alerts" />
+		<NavItem label="Saved" icon={IconStar} href="/saved" />
+		<NavItem label="Me" icon={IconUser} href="/me" />
+	</NavMore>
+</NavBar>
+```
+
+**More is the end of a bar with too many destinations**: a circle of the library's
+three dots, named "More" in the theme's words, that opens a menu of what is
 written inside it. A group with nothing left to decide — no icon, no name and no
 key to choose — asked for as *"an easy api to add a '…' menu to the end with one
 of those dropdown options. this is useful for lots of nav items"*. A bar has
 room for about five destinations; an app with eight puts the first four in the
-bar and the rest in `more`.
+bar and the rest in it.
 
-It is a [`NavScope`](nav-scope.md) call rather than a bar's, so the same block
-reads right in a `NavigationSuiteScaffold`: in a rail, which has room, the
-destinations inside it are drawn in line with the rest, as if `more` were not
-there. Like any group it carries the marker while the current destination is
+It belongs to every [surface](nav-scope.md) rather than to a bar, so the same
+destinations read right in a `NavigationSuiteScaffold`: in a rail, which has room, the
+destinations inside it are drawn in line with the rest, as if it were not there. Like any group it carries the marker while the current destination is
 inside it. One per surface.
 
 ---
 
 ## Accessibility
 
+<!--compose-->
 Destinations are `Role.Tab` inside a `selectableGroup()`. A slot is outside the
 count, so a search is not announced as "3 of 5" among four destinations. A group
 is a `Role.Button` that opens a menu, and `more` is one named "More" — the
 theme's word, so a translation reaches it.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte the destinations are links in a `<nav>`, and the current one says so with
+`aria-current`: that is what a browser's screen reader expects of a site's
+navigation. The bar is called "Navigation" unless it has
+an `aria-label`. A group is a button that opens a menu, and so is `NavMore`, which
+is named "More" in the theme's words, so a translation reaches it.
+<!--/svelte-->
 
 Dragging the marker is a shortcut for a finger and adds nothing to the tree:
-each destination is still its own tab, chosen by a screen reader's activation,
-a switch or a key exactly as before, and a group still opens by its own
+each destination is still its own, chosen by a screen reader's activation, a
+switch or a key exactly as before, and a group still opens by its own
 activation.
 
 At high contrast the bar takes an edge, in place of its rim or its deeper
 shadow, and the page does not fade out under it: a fade is a gradient of
 nearly-the-same colour, which is what that tier exists to remove. The travelling
-marker takes an accent outline, `selectionEdge()`, because a tint alone is too
+marker takes an accent outline, because a tint alone is too
 faint at that tier, and the focus ring is drawn thicker.
 
 The fade under a floating bar is drawn, not laid out: nothing under it becomes

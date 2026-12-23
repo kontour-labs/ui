@@ -20,8 +20,25 @@ NavRail(expanded = railOpen, onExpandedChange = { railOpen = it }) {
 }
 ```
 
-Pass `onExpandedChange` for the toggle; leave it null for a rail fixed at whatever
-`expanded` says — `NavRail(expanded = true)` is a permanent sidebar.
+<!--sample:NavRailExpanding-->
+```svelte
+<script lang="ts">
+	import { NavItem, NavRail } from '@kontour-labs/ui';
+	import { IconMap, IconStar } from '@tabler/icons-svelte-runes';
+
+	let railOpen = $state(false);
+</script>
+
+<!-- A column of icons that grows into a sidebar. The icons stay where they
+     are; the labels are revealed beside them. -->
+<NavRail expanded={railOpen} onExpandedChange={(expanded) => (railOpen = expanded)}>
+	<NavItem label="Plan" icon={IconMap} href="/plan" />
+	<NavItem label="Saved" icon={IconStar} href="/saved" />
+</NavRail>
+```
+
+Pass `onExpandedChange` for the toggle; leave it out for a rail fixed at whatever
+`expanded` says. One that is always expanded is a permanent sidebar.
 
 **The icons do not move as the rail grows.** A destination is an icon beside its
 label at every width, in a glyph box that is always the same size, so the growing
@@ -40,8 +57,10 @@ becoming the names a screen reader reads — and both at halfway. It was all at
 halfway, in one frame, which is the step that was reported as the section names
 "not fluid".
 
+<!--compose-->
 The width is applied in layout, so a rail growing lays out and draws every frame
 and composes twice.
+<!--/compose-->
 
 **Expanded, it reads at a drawer's density.** A row is its icon and `sm` above
 and below — 48dp, the touch target — rows are `xxs` apart, and a label sits `md`
@@ -78,9 +97,33 @@ NavRail(expanded = true) {
 }
 ```
 
-Wide, a `section` is a title over its destinations and a `group` is a row that
-opens and closes its destinations below it, indented by
-`NavRailDefaults.NestIndent`. Narrow, a section is a hairline of the same height,
+<!--sample:NavRailTree-->
+```svelte
+<script lang="ts">
+	import { NavDivider, NavGroup, NavItem, NavRail, NavSection } from '@kontour-labs/ui';
+	import { IconBell, IconHome, IconRoute, IconStar } from '@tabler/icons-svelte-runes';
+
+	let routesOpen = $state(true);
+</script>
+
+<!-- A sidebar, which is a rail fixed at its widest, with a section and a group.
+     The group opens in place here; in a collapsed rail it opens a menu instead. -->
+<NavRail expanded>
+	<NavItem label="Home" icon={IconHome} href="/" />
+	<NavSection title="Saved">
+		<NavItem label="Stops" icon={IconStar} href="/stops" />
+		<NavGroup label="Routes" icon={IconRoute} bind:expanded={routesOpen}>
+			<NavItem label="950" href="/routes/950" />
+			<NavItem label="998" href="/routes/998" />
+		</NavGroup>
+	</NavSection>
+	<NavDivider />
+	<NavItem label="Alerts" icon={IconBell} href="/alerts" />
+</NavRail>
+```
+
+Wide, a section is a title over its destinations and a group is a row that opens
+and closes its destinations below it, indented. Narrow, a section is a hairline of the same height,
 so nothing below it moves, and a group is an icon that opens a menu of its
 destinations beside the rail.
 
@@ -89,9 +132,8 @@ selected destination into view as the rail first appears, snapped rather than
 animated, for a list longer than the rail is tall — which then scrolls rather than
 squashing its rows.
 
-`header` and `footer` are columns at the rows' leading edge, and
-[`LocalNavExpansion`](nav-search.md) tells what is in them how wide the rail
-currently is.
+`header` and `footer` are columns at the rows' leading edge, and what is in them
+can [ask how wide the rail currently is](nav-search.md#slot-content-that-knows-how-much-room-it-has).
 
 ### Dragging the marker
 
@@ -99,8 +141,8 @@ currently is.
 it, as the [bar's](nav-bar.md#dragging-the-marker) is along the bar: it follows
 the finger, snaps from destination to destination with a tick at each, and by
 default the destination under the finger when it lifts is chosen, once.
-`markerDrag` takes the same `NavMarkerDrag` as the bar's — `SelectWhileDragging`
-chooses each as the marker reaches it, and `Off` turns it off. Narrow, a group's
+`markerDrag` takes the same choices as the bar's: to choose each as the marker
+reaches it, or to turn it off. Narrow, a group's
 icon is somewhere to drag it, and its menu opens on the lift; wide, a group is a
 disclosure, and its open destinations are each somewhere of their own.
 
@@ -122,10 +164,21 @@ puts it away.
 
 ## Accessibility
 
+<!--compose-->
 Destinations are `Role.Tab` inside a `selectableGroup()`. The toggle is a
 `Role.Button` with its own label and a `stateDescription` of expanded or
 collapsed. A group is a disclosure — a `Role.Button` that says whether it is open —
 or, narrow, a button that opens a menu. A section title is a heading.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte the destinations are links in a `<nav>`, and the current one says so with
+`aria-current`: that is what a browser's screen reader expects of a site's
+navigation. The rail's toggle is a button with a label
+of its own that says whether the rail is expanded. A group is a button that says
+whether it is open or, narrow, one that opens a menu, and a section is a group
+named by its title.
+<!--/svelte-->
 
 At [high contrast](../accessibility.md#what-high-actually-changes) the rail takes
 an edge against the page beside it, and the marker on the current destination is

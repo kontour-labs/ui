@@ -22,9 +22,30 @@ TabBar {
 }
 ```
 
+<!--sample:TabBarBasics-->
+```svelte
+<script lang="ts">
+	import { Tab, TabBar } from '@kontour-labs/ui';
+
+	let view = $state('departures');
+</script>
+
+<TabBar aria-label="Perth Underground">
+	<Tab key="departures" selected={view === 'departures'} onclick={() => (view = 'departures')} aria-controls="view">Departures</Tab>
+	<Tab key="arrivals" selected={view === 'arrivals'} onclick={() => (view = 'arrivals')} aria-controls="view">Arrivals</Tab>
+</TabBar>
+<div id="view" role="tabpanel" aria-label={view} tabindex="0">…</div>
+```
+
 **`TabBar` is not app navigation.** Tabs stay within one screen — the stop you
 are looking at, seen three ways. A tab bar used for destinations leaves the user
 with no back stack and no sense of where they are.
+
+<!--svelte-->
+In Svelte the views can be pages of their own. Give the bar `links` and each tab an
+`href`, and the one for the page that is open is chosen by itself. The bar is then
+a `<nav>` of links rather than a list of tabs.
+<!--/svelte-->
 
 Its indicator is one **pill** that *slides*, for the same reason
 [`SegmentedControl`](segmented-control.md)'s thumb does: the row reads as a
@@ -44,15 +65,15 @@ sliding-underline bar wearing a different hat, and it is the one thing this bar
 had that no other navigation surface in the library does.
 
 **Reach for `SegmentedControl` instead** when you are switching a *value* rather
-than a view. Tabs announce `Role.Tab`; segments announce `Role.RadioButton`, and
-a screen reader user acts on that difference.
+than a view. Tabs are announced as tabs and segments as radio buttons, and a
+screen reader user acts on that difference.
 
 ### The marker is sized to the bar, not to the label
 
-`TabBar` is `TabBarDefaults.Height` tall and each tab fills it, so the pill
-is that height less one grid step of air above and below — 40dp in a 48dp bar,
-on every platform.
+`TabBar` is 48dp tall and each tab fills it, so the pill is that height less one
+grid step of air above and below: 40dp, on every platform.
 
+<!--compose-->
 That last clause is the point. The pill used to be inset from the tab's *own*
 box, and a tab is only as tall as its label plus padding unless
 `minimumTouchTarget()` grows it — which it does to `Sizing.minTouchTarget`:
@@ -64,6 +85,7 @@ height. Every other marker in the library is either a constant (the nav bar's
 `Fixed(56, 32)`) or exactly the row it marks (the rail's and drawer's
 `Inset(vertical = 0.dp)`); this was the only one whose proportions were a
 platform guideline.
+<!--/compose-->
 
 ### A squeezed tab keeps its label
 
@@ -86,7 +108,7 @@ last tab: three tabs and an overflow button on a 360dp phone rendered "Alerts" a
 a single "A" with its badge shaved to a red sliver. A badge always keeps its full
 size — the label is what gives way.
 
-Set `scrollable = true` where the labels matter more than seeing them all at
+Turn `scrollable` on where the labels matter more than seeing them all at
 once: a scrollable bar's tabs are as wide as their own labels rather than a
 share of the bar, so nothing is ellipsised. It is off by default because a
 scrolling row hides options past the edge.
@@ -95,17 +117,24 @@ A scrollable bar draws a hairline under its tabs showing how much of the row you
 are looking at — including on a touch screen, where a scrollbar is normally
 hidden. That is the one place the usual rule is wrong: a bar over content you can
 already see and drag is clutter, and a bar over tabs you *cannot* see is the only
-thing saying they are there. It appears only when the tabs actually overflow, and
+thing saying they are there. It appears only when the tabs actually overflow.
+
+<!--compose-->
 `scrollState` is hoisted so an app can drive or read the position itself.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte `bind:scroller` gives you the element that scrolls, for the same.
+<!--/svelte-->
 
 ### Dragging the marker
 
 The pill can be dragged from tab to tab, as the
 [nav bar's marker](nav-bar.md#dragging-the-marker) can: it follows the finger,
 snaps from tab to tab with a tick at each, and by default the tab under the
-finger when it lifts is chosen, once. `markerDrag` takes the same `NavMarkerDrag`
-— `SelectWhileDragging` chooses each tab as the pill reaches it, for views cheap
-enough to scrub across, and `Off` turns it off.
+finger when it lifts is chosen, once. `markerDrag` takes the same choices: to
+choose each tab as the pill reaches it, for views cheap enough to scrub across, or
+to turn it off.
 
 **Only while the row has nothing to scroll.** A fixed bar never scrolls, so its
 pill can always be dragged. A scrollable bar can be dragged while its tabs fit,
@@ -115,7 +144,7 @@ begins, so a window that narrows, or a tab added, changes it.
 
 ### Swiping between tabs
 
-`Modifier.tabSwipe` goes on the **content**, not on the bar — nobody swipes a tab
+A tab swipe goes on the **content**, not on the bar — nobody swipes a tab
 bar, they swipe the thing it is describing.
 
 ```kotlin
@@ -128,30 +157,73 @@ Box(Modifier.tabSwipe(selectedIndex = tab, count = 2, onSelectedIndexChange = { 
 }
 ```
 
+<!--sample:TabSwipeBasics-->
+```svelte
+<script lang="ts">
+	import { Tab, TabBar, tabSwipe, Text } from '@kontour-labs/ui';
+
+	let tab = $state(0);
+</script>
+
+<TabBar aria-label="Perth Underground">
+	<Tab key="departures" selected={tab === 0} onclick={() => (tab = 0)} aria-controls="pane">Departures</Tab>
+	<Tab key="map" selected={tab === 1} onclick={() => (tab = 1)} aria-controls="pane">Route map</Tab>
+</TabBar>
+<div
+	id="pane"
+	role="tabpanel"
+	aria-label={tab === 0 ? 'Departures' : 'Route map'}
+	tabindex="0"
+	{@attach tabSwipe({ selectedIndex: tab, count: 2, onSelectedIndexChange: (index) => (tab = index) })}
+>
+	{#if tab === 0}<Text>Departures</Text>{:else}<Text>Route map</Text>{/if}
+</div>
+```
+
 It commits every quarter of the pane's width *while the finger is down*, so the
 indicator travels with the drag instead of appearing at the far end once it is
-over, and a long drag steps through several tabs. Each of those steps is a
-**tick** — a detent crossed — and the **selection** fires once, when the finger
-lifts. It used to spend a selection on every step, which made a three-tab drag
-feel like three decisions rather than one.
+over, and a long drag steps through several tabs. Each of those steps chooses its
+tab and is felt as a detent crossed, and the lift adds nothing. It used to spend a
+selection's haptic on every step, which made a three-tab drag feel like three
+decisions rather than one.
 
+<!--compose-->
 It also does not steal from what it wraps. Being an ancestor of the content is
 the whole mechanism: a child gets the main pointer pass first, so a carousel or a
 scrolling row inside the tab keeps its own drags and the swipe picks up only what
 nothing inside wanted.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte it doesn't steal from what it wraps either: a carousel, a slider or a
+scrolling row inside the tab keeps its own drags, and the page still scrolls up and
+down. A mouse selects the words, as it does anywhere on a page.
+<!--/svelte-->
 
 ---
 
 ## Accessibility
 
+<!--compose-->
 Tabs are `Role.Tab` inside a `selectableGroup()`, so a screen reader announces
 "2 of 3" and which one is selected. The travelling pill is drawn by the bar and
 carries no semantics — selection is reported by the tab.
+<!--/compose-->
 
+<!--compose-->
 In a browser under Compose 1.12 this is announced as a button, with no state —
 see [In the browser](../accessibility.md#in-the-browser).
+<!--/compose-->
 
-The overflow menu button sits **outside** the group deliberately: inside it, it
+<!--svelte-->
+In Svelte the bar is a `tablist` and each tab a `tab`, one stop for the Tab key with
+the arrows, Home and End going between them. Name the bar with `aria-label`, and say
+which panel each shows with `aria-controls`: the `id` of an element with
+`role="tabpanel"` and a name of its own. With `links` it is a `<nav>`, and the
+current link says so with `aria-current`.
+<!--/svelte-->
+
+The overflow menu button, in `actions`, sits **outside** the group deliberately: inside it, it
 would be counted as a tab, and the bar would announce four tabs when it has
 three.
 
@@ -159,8 +231,7 @@ A tab bar changes what is below it. Where that content is a separate scrolling
 region, give it a heading so a user who has switched tabs can find where they
 have arrived.
 
-At high contrast the travelling pill takes an accent outline, `selectionEdge()`,
-round its tint. A scrolling bar's scrollbar stays at full ink when idle rather
+At high contrast the travelling pill takes an accent outline round its tint. A scrolling bar's scrollbar stays at full ink when idle rather
 than half, and the focus ring and the rule `showDivider` draws are thicker.
 
 Under reduced motion the pill does not slide between tabs: it fades out and

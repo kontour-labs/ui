@@ -2,8 +2,7 @@
 
 *Also on this page: `HeroImages`.*
 
-Title and actions. Four styles from `TopBarStyle`: `Small`, `Centred`, `Large`
-and `Hero`. `Centred` centres the title on the bar where it fits — the title alone
+Title and actions. Four styles: `Small`, `Centred`, `Large` and `Hero`. `Centred` centres the title on the bar where it fits — the title alone
 decides, and a subtitle under it is fitted to the same width with an ellipsis —
 and where the controls leave it too little room it is laid out exactly as
 `Small`, against the leading controls — never centred in what was left over.
@@ -30,12 +29,26 @@ Column(Modifier.topBarCollapse(collapse)) {
 }
 ```
 
+<!--sample:TopBarCollapsing-->
+```svelte
+<script lang="ts">
+	import { TopBar, TopBarCollapseState } from '@kontour-labs/ui';
+
+	const collapse = new TopBarCollapseState();
+</script>
+
+<!-- The bar stays at the top of whatever scrolls it, the page or a box, and
+     collapses as that scrolls. -->
+<TopBar barStyle="large" label="Perth Underground" supporting="Platform 2" backHref="/stops" collapseState={collapse} />
+<StopRows />
+```
+
 ### `Large`, and how it collapses
 
 `Large` puts the actions on a first line and a large title on a second, and
 collapses into a `Small` bar as the content scrolls. **With nothing for the
 first line** — no back button, navigation or actions — the line is left out,
-and the title keeps the margin it has at its sides above it: `Theme.spacing.md`,
+and the title keeps the margin it has at its sides above it: the theme's `md`,
 or the status bar where that is deeper, not the two added. In a desktop window,
 with no status bar, the title used to start on the window's top edge. **The title travels**: it
 rises into the first line, shrinking from the large type to the small as it
@@ -50,6 +63,22 @@ too**, under the title the whole way, and lands under the small title as a
 `Small` bar has it: collapsed, the bar is a `Small` bar with its subtitle. It
 used to fade out early, and the collapsed bar lost it.
 
+<!--svelte-->
+In Svelte the bar follows whatever scrolls it by itself, the document or the box it
+is in, once it is given a `new TopBarCollapseState()`. It keeps the room it had
+open, so nothing under it jumps. For a list that scrolls by itself under the bar,
+write the list straight after it in a column and put the collapse on the list:
+
+```svelte
+<TopBar barStyle="large" label="Departures" collapseState={collapse} />
+<div class="list" {@attach topBarCollapse(collapse)}>…</div>
+```
+
+To drive it from anything else, pass `collapseProgress` instead: 0 open, 1
+collapsed. The function of the same name works one out from any two numbers.
+<!--/svelte-->
+
+<!--compose-->
 The bar does not own the scroll. `rememberTopBarCollapseState()` is the usual
 way to drive it: put `Modifier.topBarCollapse(state)` on something that holds
 both the bar and the list, as above, and hand the state to the bar. The bar then
@@ -88,6 +117,7 @@ numbers. For a bar drawn over its list rather than above it, hand the bar
 `collapseProgress(listState)`: the state follows the list where the bar lays
 out, and the function reads the scroll in composition, so the screen that calls
 it recomposes on every frame of the scroll.
+<!--/compose-->
 
 ### `Hero`: a large bar over a picture
 
@@ -121,10 +151,26 @@ Box {
 }
 ```
 
+<!--sample:TopBarHeroCollapsing-->
+```svelte
+<script lang="ts">
+	import { TopBar, TopBarCollapseState } from '@kontour-labs/ui';
+
+	const collapse = new TopBarCollapseState();
+</script>
+
+<!-- The picture runs under the status bar and fades into the bar's colour under
+     the title, and the bar collapses as the rows go up under it. -->
+<TopBar barStyle="hero" label="Kings Park" supporting="Fraser Avenue" backHref="/stops" collapseState={collapse}>
+	{#snippet image()}<img src={photo} alt="" />{/snippet}
+</TopBar>
+<StopRows />
+```
+
 A `Large` bar with a picture behind it, for the page of a place, a person or an
-album: `style = TopBarStyle.Hero` and the picture as `image`. The picture runs to
+album: the `Hero` style, and the picture as `image`. The picture runs to
 the window's top, under the status bar, and is `expandedHeight` tall —
-`TopBarDefaults.HeroHeight`, 360dp, about half a phone, unless you say — or
+360dp, about half a phone, unless you say — or
 taller if the title needs it. The controls stay below the status bar, and the
 title rests at the foot, as a `Large` bar's does.
 
@@ -140,6 +186,7 @@ read as a dark band that the picture stopped short of.
 each action sit on a disc of the bar's colour, so a dark glyph is not lost on a
 dark photograph. The discs go as the bar collapses.
 
+<!--compose-->
 **It is drawn over its list, and follows the list's scroll.**
 `rememberTopBarCollapseState(list)` — or `(scrollState)` for a `verticalScroll`
 — reads how far the list has gone, and the list pads its top by the state's
@@ -165,6 +212,13 @@ the list, and on iOS a short page can still slide under it. Put round a box
 that holds the bar as well — where it once went — it moves that box, and a bar
 inside its own collapse puts itself back, so the list still goes up and the bar
 stays where it is; on the list is still the place for it.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte it is written above its rows like any other bar, and follows the page's
+scroll: as the rows go up, the bar's foot goes with them, the picture going as the
+title comes in.
+<!--/svelte-->
 
 Collapsed it is a `Small` bar to the pixel: the title travels into the first
 line, the picture rises behind the bar at half the speed and fades out over the
@@ -190,6 +244,23 @@ TopBar(
 }
 ```
 
+<!--sample:TopBarHeroImages-->
+```svelte
+<script lang="ts">
+	import { HeroImages, TopBar } from '@kontour-labs/ui';
+</script>
+
+<!-- Several pictures, swiped between, with the carousel's dots over the fade
+     beside the end of the title. -->
+<TopBar barStyle="hero" label="Kings Park" supporting="Fraser Avenue" backHref="/stops">
+	{#snippet image()}
+		<HeroImages pageCount={photos.length}>
+			{#snippet children(page)}<img src={photos[page]} alt="" />{/snippet}
+		</HeroImages>
+	{/snippet}
+</TopBar>
+```
+
 It is a [`Carousel`](carousel.md) filling the picture, one page at a time, and
 the carousel's [`PageIndicator`](page-indicator.md) at the bottom end of the bar,
 over the fade, on the last line of the title block — the subtitle, or the title
@@ -205,24 +276,27 @@ page whose picture is sometimes missing keeps its shape. `expandedHeight` works
 on `Large` too, as the least it opens to, with the title resting at the foot of
 the extra; `Small` and `Centred` ignore it, and only `Hero` draws an `image`.
 
-**In a sheet**, give the sheet `dragHandleFloats = true`, and the hero at the
+**In a sheet**, give the sheet `dragHandleFloats`, and the hero at the
 top of its content runs to the sheet's edge under the handle, and under the
 status bar at full height, with its controls and title clear of both: see
 [the bottom sheet](bottom-sheet.md#draghandlefloats--content-to-the-sheets-edge-under-the-handle).
-Without it the hero starts below the handle's band, and its default
-`windowInsets` is the status bar.
+Without it the hero starts below the handle's band.
 
 ### Content fading under the bar
 
-`fadeUnder = true` lets content pass *under* the bar fading out, rather than
+`fadeUnder` lets content pass *under* the bar fading out, rather than
 stopping square at its foot: the bar's ground thins out over its last 12dp, so
 content shows faintly through there, and is gone 4dp past the foot — about
 where a divider would be. Any style; a collapsing bar's fade follows its foot.
 Off by default.
 
-The content has to be under the bar for it to fade there, so put the bar over
-it rather than above it in a `Column`. A [`Scaffold`](scaffold.md) does, and
-hands the content the bar's height to pad by:
+The content has to be under the bar for it to fade there. A
+[`Scaffold`](scaffold.md) puts it there:
+
+<!--compose-->
+Outside one, put the bar over the content rather than above it in a `Column`. The
+scaffold hands the content the bar's height to pad by.
+<!--/compose-->
 
 ```kotlin
 Scaffold(
@@ -232,35 +306,76 @@ Scaffold(
 }
 ```
 
+<!--sample:TopBarFadeUnder-->
+```svelte
+<script lang="ts">
+	import { Scaffold, TopBar } from '@kontour-labs/ui';
+</script>
+
+<Scaffold>
+	{#snippet topBar()}<TopBar label="Departures" fadeUnder />{/snippet}
+	<StopRows />
+</Scaffold>
+```
+
 The fade is only drawn: a tap on a row under it reaches the row. A
 `showDivider` line at the foot is where the fade starts, so the two rarely want
 to be together.
 
 ### The back button
 
-`onBack = null` draws no back button. In a page that a navigation host shows,
-pass `pageBack()`, which is null exactly when back would not leave the page:
+Without an `onBack` there is no back button.
+
+<!--compose-->
+In a page that a navigation host shows, pass `pageBack()`, which is null exactly
+when back would not leave the page:
+<!--/compose-->
+
+<!--svelte-->
+In Svelte give it a `backHref` where you know what the page is under: it is a link,
+and works before any script has run. Under [`KontourKit`](navigation.md),
+`usePageBack()` has the way back of the page it is in, and nothing where there is
+none:
+<!--/svelte-->
 
 ```kotlin
 TopBar(onBack = pageBack()) { +"Perth Busport" }
 ```
 
+<!--sample:TopBarBack-->
+```svelte
+<script lang="ts">
+	import { TopBar, usePageBack } from '@kontour-labs/ui';
+
+	const back = usePageBack();
+</script>
+
+<TopBar label="Perth Busport" onBack={back.current} />
+```
+
+<!--compose-->
 Not `backStack.size > 1`. During a back gesture the back stack still holds the
 page being swiped away, and the page under it is already on screen, so a button
 shown by the stack's size appears on the root page while the gesture runs. See
 [Navigation 3](../navigation3.md#a-back-button-from-the-page).
+<!--/compose-->
 
 ---
 
 ## Accessibility
 
-The title is marked `heading()`, so a screen reader can jump straight to it —
+The title is marked as a heading, so a screen reader can jump straight to it —
 which is how a user finds out what screen they are on after navigating.
 
-The back button carries `backLabel`. Action icons need their own
-`contentDescription`; the bar cannot invent one.
+<!--svelte-->
+In Svelte it is an `<h1>`, or the level you give as `headingLevel`: 2 for a bar in
+a sheet, whose page has a title already.
+<!--/svelte-->
 
-`windowInsets` defaults to the top edge, so the bar is not under the status bar
+The back button carries `backLabel`. Action icons need a name of their own; the
+bar cannot invent one.
+
+The bar keeps clear of the top edge by default, so it is not under the status bar
 on an iOS PWA. A `Large` bar's collapse moves the title and changes nothing about
 what is announced: the title is heard once, from the large one, however far the
 bar has collapsed.
@@ -282,10 +397,12 @@ under the words, with nothing of the picture behind them, and the discs behind
 the controls take an edge. Under reduced motion the
 picture does not rise as the bar collapses; it fades where it is.
 
+<!--compose-->
 `windowInsets` is for a bar at the top of the window. **A bar anywhere else — in
 a card, a sheet, a demo on a page — passes `WindowInsets(0)`**, or it pads itself
 by the status bar's height wherever it is; over a `Hero` picture that put the
 buttons well down it.
+<!--/compose-->
 
 Reduced motion leaves the large title's collapse as it is: it is driven by the
 scroll position rather than by a clock, so the title moves only as the content
