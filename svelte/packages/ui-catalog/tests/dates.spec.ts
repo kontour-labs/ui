@@ -377,5 +377,5 @@ test('a form is sent dates as they are written everywhere, one for each day, and
 		expect(await form.sent()).toEqual(before);
 	}
 	await open(page, '/components/date-field');
-	expect(await (await inForm()).sent()).toEqual(['posted=2026-03-14', 'suits=2026-06-15', 'suits=2026-06-16']);
+	expect(await (await inForm()).sent()).toEqual(['posted=2026-03-14', 'publish=2026-03-14T09:30', 'suits=2026-06-15', 'suits=2026-06-16']);
 });
