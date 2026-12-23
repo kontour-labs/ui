@@ -35,9 +35,9 @@ class SheetHandleKeysTest {
     private lateinit var state: SheetState
     private var labels: List<String> = emptyList()
 
-    private fun ComposeUiTest.sheet(detents: List<SheetDetent>) {
+    private fun ComposeUiTest.sheet(detents: List<SheetDetent>, reduceMotion: Boolean = true) {
         setContent {
-            KontourTheme(reduceMotion = true) {
+            KontourTheme(reduceMotion = reduceMotion) {
                 labels = listOf(Theme.strings.expandSheet, Theme.strings.collapseSheet)
                 OverlayHost(Modifier.fillMaxSize()) {
                     state = rememberSheetState(detents = detents, initialDetent = SheetDetent.Hidden)
@@ -73,6 +73,27 @@ class SheetHandleKeysTest {
         assertEquals(SheetDetent.Expanded, press(Key.MoveHome), "Home at the tallest went somewhere")
         assertEquals(SheetDetent.Half, press(Key.MoveEnd))
         assertEquals(SheetDetent.Expanded, press(Key.MoveHome))
+    }
+
+    /**
+     * Pressed before the sheet has come to rest, a key is a step from where it is
+     * going. It was one from where it had last rested, so Up and then Down in quick
+     * succession left it a place lower than it began.
+     */
+    @Test
+    fun aKeyPressedOnTheWayIsAStepFromWhereItIsGoing() = runComposeUiTest {
+        sheet(listOf(SheetDetent.Hidden, SheetDetent.Peek(100.dp), SheetDetent.Half, SheetDetent.Expanded), reduceMotion = false)
+        handle().requestFocus()
+        press(Key.MoveEnd)
+        assertEquals(SheetDetent.Half, press(Key.DirectionUp))
+        mainClock.autoAdvance = false
+        handle().performKeyInput { pressKey(Key.DirectionUp) }
+        mainClock.advanceTimeBy(80)
+        assertEquals(SheetDetent.Half, state.currentDetent, "it had already arrived, so this says nothing")
+        handle().performKeyInput { pressKey(Key.DirectionDown) }
+        mainClock.autoAdvance = true
+        waitForIdle()
+        assertEquals(SheetDetent.Half, state.currentDetent)
     }
 
     /** A sheet with one size to open to has nothing for the keys to do, and is not a Tab stop. */

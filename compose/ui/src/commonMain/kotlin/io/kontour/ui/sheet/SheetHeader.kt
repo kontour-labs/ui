@@ -237,7 +237,9 @@ fun DragHandle(
 private fun sheetKeyTarget(key: Key, state: SheetState): SheetDetent? {
     val open = state.allowedDetents.filter { it != SheetDetent.Hidden }
     if (open.isEmpty()) return null
-    val current = state.currentDetent
+    // Where it is going, not where it last rested: a key pressed while it is still
+    // moving is one more step from there.
+    val current = state.targetDetent
     val here = state.offsetOf(current)
     val offsets = open.map { state.offsetOf(it) }
     // Tallest first: the smallest offset, or the end of the list.

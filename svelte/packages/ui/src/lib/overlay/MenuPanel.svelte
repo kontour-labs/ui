@@ -95,6 +95,17 @@ the one element an `Anchored` is given.
 			});
 		});
 	});
+	// Into each level as it opens. The row that was pressed is out of reach under it, and
+	// the browser lets go of a focus left there: Escape then closed every menu, not one.
+	$effect(() => {
+		const { top } = levels;
+		if (!top) return;
+		void tick().then(() => {
+			if (levels.top !== top || !top.surface || top.surface.contains(document.activeElement)) return;
+			if (byKeyboard()) keys.enter(top.list!);
+			else park(top.surface);
+		});
+	});
 	onDestroy(() => {
 		keys.stop();
 		levels.stop();

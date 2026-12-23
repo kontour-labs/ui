@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { SheetDetent } from './sheet-detent.ts';
 import { handleKey, handleMoves } from './sheet-handle.ts';
 import { innerSheet, SheetState, type SheetStateOptions } from './sheet-state.svelte.ts';
@@ -51,4 +51,18 @@ test('what it offers is what it can do from here', () => {
 test('before it has been laid out, they are in the order they were given', () => {
 	expect(handleKey('ArrowUp', new SheetState({ initialDetent: half }))?.id).toBe(expanded.id);
 	expect(handleKey('End', new SheetState({ initialDetent: expanded }))?.id).toBe(half.id);
+});
+
+test('a key pressed while it is still moving is a step from where it is going', () => {
+	// No frame ever comes, so it stays on its way.
+	vi.stubGlobal('requestAnimationFrame', () => 1);
+	vi.stubGlobal('cancelAnimationFrame', () => {});
+	const state = laidOut({ initialDetent: half });
+	innerSheet(state).follow(innerSheet(state).anchors);
+	void state.animateTo(expanded);
+	expect(state.currentDetent.id).toBe(half.id);
+	expect(handleKey('ArrowDown', state)?.id).toBe(half.id);
+	expect(handleKey('ArrowUp', state)).toBeNull();
+	innerSheet(state).forget();
+	vi.unstubAllGlobals();
 });

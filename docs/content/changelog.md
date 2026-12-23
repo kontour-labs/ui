@@ -48,6 +48,8 @@ On `main`, and in the next release.
   new is shown while something else is up, as before.
 - **`Scrubber`**: moved by a screen reader while it was still travelling to a tap, it
   is drawn at the value again. It stayed where it had stopped.
+- **`DragHandle`**: an arrow key pressed while the sheet is still moving is a step from
+  where it is going. Up and then Down quickly left it a place too low.
 - **`Pagination`**: the last arrow keeps its width in a row that only just fits. The
   arrows were counted as page numbers, which are narrower.
 - **`FabMenu`**: a long label is cut short in the room beside its button, and no longer

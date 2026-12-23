@@ -415,9 +415,10 @@ test.describe('FileField', () => {
 	// A page each: Chromium doesn't always open a second picker straight after a first.
 	for (const [where, spot] of Object.entries({ 'on a file': '.name', 'at its end': '.frame .end' })) {
 		test(`a press ${where} opens the picker`, async ({ page }) => {
+			// Listened for before the page is there: told to as the press is on its way, Chromium may be too late.
+			const picker = page.waitForEvent('filechooser');
 			await open(page, '/components/file-field');
 			const box = (await page.locator(`.stage ${spot}`).first().boundingBox())!;
-			const picker = page.waitForEvent('filechooser');
 			await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 			await picker;
 		});
