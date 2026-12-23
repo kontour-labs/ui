@@ -6,7 +6,7 @@ import { DetentTicker, HoldFeedback } from '../../interaction/detents.ts';
 import { drags, dragSlop } from '../selection/drag.ts';
 import { isRtl } from '../selection/track-drag.ts';
 import { Velocity } from '../selection/velocity.ts';
-import { drawnOn, goesByDays, type CalendarScope, type Drawn } from './calendar-scope.svelte.ts';
+import { drawnOn, goesByDays, hasEdges, type CalendarScope, type Drawn } from './calendar-scope.svelte.ts';
 import { dayAt, onDays, placeOfDay } from './day-places.ts';
 import { inDays } from './periods.ts';
 import { floorTo, minutesPerDay, momentOf } from './wall-time.ts';
@@ -105,7 +105,8 @@ export function takesUpEvents(scope: CalendarScope): Attachment<HTMLElement> {
 			pressed = { by, point, drawn, chip, handle: taken, dismisses };
 		};
 
-		const boxed = () => scope.state.view === 'month';
+		/** Whether empty space is a day of its own, and not an hour of one. */
+		const boxed = () => scope.state.view === 'month' || (inDays(scope.state.view) && given.daysStyle === 'condensed');
 		const onEmpty = (point: Point) => !!scope.root && (onDays(scope.root, 'hours', point) || (boxed() && onDays(scope.root, 'days', point)));
 
 		/** The event nearest a held finger, for one that is beside a line half as tall as it is. */
@@ -126,14 +127,14 @@ export function takesUpEvents(scope: CalendarScope): Attachment<HTMLElement> {
 			if (!pressed || given.disabled || pressed.dismisses || (edit.live && edit.pointer)) return false;
 			const { by, drawn, point } = pressed;
 			if (pressed.handle) return true;
-			if (drawn) return scope.movable(drawn.at.event) || (by === 'touch' && scope.offersMenu(drawn.at.event, true, 'touch'));
+			if (drawn) return (!drawn.stays && scope.movable(drawn.at.event)) || (by === 'touch' && scope.offersMenu(drawn.at.event, hasEdges(drawn), 'touch'));
 			if (element !== scope.root || !onEmpty(point)) return false;
 			return by === 'mouse' ? scope.creates : scope.creates || scope.offersEmptyMenu || !!given.onEventMove;
 		};
 
 		const takeUp = (drawn: Drawn, chip: HTMLElement, from: Point, held: boolean): boolean => {
 			const byDays = goesByDays(drawn);
-			if (!scope.movable(drawn.at.event)) {
+			if (drawn.stays || !scope.movable(drawn.at.event)) {
 				if (!held) return false;
 				scope.feedback.perform('longPress');
 				scope.openMenu(drawn, 'touch', pointAnchor(from));
@@ -290,7 +291,7 @@ export function takesUpEvents(scope: CalendarScope): Attachment<HTMLElement> {
 			const drawn = drawnBy(chipOf(event.target));
 			if (!drawn || !(event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) || edit.live) return;
 			byKey = performance.now();
-			if (scope.openMenu(drawn, 'keyboard', chipOf(event.target)!.getBoundingClientRect())) event.preventDefault();
+			if (scope.openMenu(drawn, drawn.stays ? 'mouse' : 'keyboard', chipOf(event.target)!.getBoundingClientRect())) event.preventDefault();
 		};
 		const contextmenu = (event: MouseEvent) => {
 			// The browser's own, for a key we have just answered.

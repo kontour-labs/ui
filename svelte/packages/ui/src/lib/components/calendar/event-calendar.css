@@ -50,6 +50,7 @@
 	display: inline-grid;
 	place-items: center;
 	box-sizing: border-box;
+	border: 0;
 	border-radius: var(--k-shape-pill);
 	corner-shape: var(--k-corner-shape-capsule);
 }
@@ -65,4 +66,21 @@
 	background: var(--k-colour-accent-solid);
 	opacity: 0;
 	animation: k-event-today 520ms linear;
+}
+
+/* An event on a line of a row of days, with a gap round it but where it goes on. */
+.k-event-calendar .k-event-piece {
+	--_before: var(--_gap);
+	--_after: var(--_gap);
+	position: absolute;
+	z-index: 1;
+	inset-inline-start: calc(var(--_from) * 100% + var(--_before));
+	width: calc(var(--_across) * 100% - var(--_before) - var(--_after));
+	height: calc(var(--_event) - var(--_gap));
+}
+.k-event-calendar .k-event-piece[data-cut-start] {
+	--_before: 0px;
+}
+.k-event-calendar .k-event-piece[data-cut-end] {
+	--_after: 0px;
 }

@@ -173,9 +173,8 @@ events or the shapes that you leave as they are.
 		flex: none;
 	}
 	.first > .words {
-		flex: 0 1 auto;
+		flex: 1 1 0;
 		min-width: 0;
-		padding-inline-end: 0.2em;
 	}
 	.dot {
 		width: var(--k-spacing-xs);
@@ -212,7 +211,7 @@ events or the shapes that you leave as they are.
 		color: var(--k-colour-content-muted);
 	}
 	/* Two lines or more, in a month that is zoomed in: the time has one of its own. */
-	@container (height >= calc(1.8rem + 7px)) {
+	@container (height >= calc(1.8rem + 5px)) {
 		.detail {
 			display: block;
 		}

@@ -60,13 +60,15 @@ export interface Drawn {
 	readonly presentation: EventPresentation;
 	/** The day whose list it is in, for one that is. */
 	readonly listedOn?: number;
+	/** In the schedule, which has nowhere to carry it to. */
+	readonly stays?: boolean;
 }
 /** Each event's element, for what is pressed to be known by. */
 export const drawnOn = new WeakMap<Element, Drawn>();
 
 /** A bar goes by whole days, and so does a line in a month. */
 export const goesByDays = ({ presentation }: Drawn): boolean => presentation !== 'block';
-export const hasEdges = ({ presentation, listedOn }: Drawn): boolean => presentation !== 'line' && listedOn === undefined;
+export const hasEdges = ({ presentation, listedOn, stays }: Drawn): boolean => presentation !== 'line' && listedOn === undefined && !stays;
 
 /** Everything a calendar's parts share. */
 export class CalendarScope {
@@ -102,7 +104,10 @@ export class CalendarScope {
 		return this.given.state;
 	}
 	/** Every event, counted, in the order they were given. */
-	readonly all: readonly Counted[] = $derived.by(() => this.given.events.map(counted));
+	readonly all: readonly Counted[] = $derived.by(() => {
+		const all = this.given.events.map(counted);
+		return this.given.showTimedEvents ? all : all.filter((it) => !it.timed);
+	});
 	/** The line each bar has in the strip over the hours, and in a month. */
 	readonly stripRows: ReadonlyMap<Counted, number> = $derived.by(() => barRows(this.all, false));
 	readonly monthRows: ReadonlyMap<Counted, number> = $derived.by(() => barRows(this.all, true));
