@@ -1,0 +1,16 @@
+<script lang="ts">
+	import { Scrollbar, Text } from '@kontour-labs/ui';
+	import type { SpecimenProps } from '../../specimen.ts';
+
+	let { disabled: _, onactivate: __, ...rest }: SpecimenProps = $props();
+	let scroller = $state<HTMLElement>();
+</script>
+
+<!-- Always there, or there would be no picture of it under a finger. -->
+<div style="position: relative; width: max-content; height: 96px">
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+	<div bind:this={scroller} tabindex="0" role="region" aria-label="Stops" style="height: 100%; overflow-y: auto">
+		{#each { length: 12 }, index (index)}<Text>Stop {index + 1}</Text>{/each}
+	</div>
+	<Scrollbar {scroller} alwaysVisible {...rest} />
+</div>
