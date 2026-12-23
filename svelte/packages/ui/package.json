@@ -19,6 +19,11 @@
 			"svelte": "./dist/src/index.js",
 			"default": "./dist/src/index.js"
 		},
+		"./internal": {
+			"types": "./dist/types/internal.d.ts",
+			"svelte": "./dist/src/internal.js",
+			"default": "./dist/src/internal.js"
+		},
 		"./tokens.css": "./dist/src/theme/generated/tokens.css",
 		"./fonts.css": "./dist/src/fonts/fonts.css",
 		"./view-transitions.css": "./dist/src/motion/view-transitions.css"

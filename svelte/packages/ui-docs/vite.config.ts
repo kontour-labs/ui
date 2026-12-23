@@ -32,6 +32,8 @@ export default defineConfig({
 				'@kontour-labs/haptics': '../haptics/src/lib/index.ts',
 				'@kontour-labs/ui/fonts.css': '../ui/src/lib/fonts/fonts.css',
 				'@kontour-labs/ui/view-transitions.css': '../ui/src/lib/motion/view-transitions.css',
+				'@kontour-labs/ui/internal': '../ui/src/lib/internal.ts',
+				'@kontour-labs/ui-charts': '../ui-charts/src/lib/index.ts',
 				'@kontour-labs/ui-kit': '../ui-kit/src/lib/index.ts',
 				'@kontour-labs/ui': '../ui/src/lib/index.ts',
 			},
@@ -41,6 +43,6 @@ export default defineConfig({
 	// load, which was 156 files on each page and 86 KB; all there are, together, are 47,
 	// and the next page has them already.
 	build: { rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'styles', test: /\.css($|\?)|[?&]type=style/ }] } } } },
-	server: { fs: { allow: ['../haptics/src', '../ui/src', '../ui-kit/src', '../ui-catalog/src'] } },
+	server: { fs: { allow: ['../haptics/src', '../ui/src', '../ui-charts/src', '../ui-kit/src', '../ui-catalog/src'] } },
 	test: { include: ['{src,content}/**/*.test.ts'] },
 });

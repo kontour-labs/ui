@@ -9,6 +9,7 @@
 	"devDependencies": {
 		"@kontour-labs/haptics": "^0.6.0-alpha.0",
 		"@kontour-labs/ui": "^0.6.0-alpha.0",
+		"@kontour-labs/ui-charts": "^0.6.0-alpha.0",
 		"@kontour-labs/ui-kit": "^0.6.0-alpha.0",
 		"@sveltejs/kit": "^3.6.0",
 		"@tabler/icons-svelte-runes": "^3.57.0",
