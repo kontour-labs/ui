@@ -45,9 +45,10 @@ class ReorderableTest {
     /**
      * Three rows, 72dp each, and with [footer] an item after them that is not
      * a row. [Probe.moves] records every `onMove`; only one inside the rows is
-     * applied, so a move past them is recorded rather than thrown.
+     * applied, so a move past them is recorded rather than thrown. The rows in
+     * [tall] are 200dp.
      */
-    private fun ComposeUiTest.list(footer: Boolean = false): Probe {
+    private fun ComposeUiTest.list(footer: Boolean = false, tall: Set<String> = emptySet()): Probe {
         val probe = Probe()
         setContent {
             KontourTheme(reduceMotion = true) {
@@ -66,7 +67,7 @@ class ReorderableTest {
                             enabled = probe.enabled,
                             itemCount = probe.order.size,
                         ) {
-                            Box(Modifier.fillMaxWidth().height(72.dp).testTag(name))
+                            Box(Modifier.fillMaxWidth().height(if (name in tall) 200.dp else 72.dp).testTag(name))
                         }
                     }
                     if (footer) {
@@ -79,6 +80,35 @@ class ReorderableTest {
         }
         waitForIdle()
         return probe
+    }
+
+    /**
+     * A row held where it meets a taller one changes places with it once.
+     *
+     * The tall row was under the held one's middle again from its new place, so
+     * the two traded places on every layout for as long as the row was held
+     * there: the list flickered, and it was chance which order was let go.
+     */
+    @Test
+    fun aRowHeldAgainstATallerOneTradesPlacesOnce() = runComposeUiTest {
+        val probe = list(tall = setOf("B"))
+        val dp = density.density
+        runOnIdle { probe.reorder.start(0) }
+        // A's middle, at 36, to just inside B, which is from 72 to 272.
+        for (step in listOf(20f, 20f, 20f, 40f, 40f, 40f)) {
+            runOnIdle { probe.reorder.drag(step * dp) }
+            waitForIdle()
+        }
+        // The middle is at 216, and B ends at 200 once A has gone after it.
+        assertEquals(listOf(0 to 1), probe.moves, "going down past a taller row")
+
+        // And back up: B goes from 0 to 200, and will be from 72.
+        for (step in 1..7) {
+            runOnIdle { probe.reorder.drag(-22f * dp) }
+            waitForIdle()
+        }
+        assertEquals(listOf(0 to 1, 1 to 0), probe.moves, "going back up past it")
+        runOnIdle { probe.reorder.stop() }
     }
 
     /**

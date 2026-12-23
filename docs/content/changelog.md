@@ -44,6 +44,8 @@ On `main`, and in the next release.
   off with its month still in the header. It did nothing there.
   `CalendarNavigationState.jumpTo` does the same for any date in the month on show.
   The days of the months either side are a little stronger, so that they can be read.
+- **`ReorderableItem`**: a row held against a taller one changes places with it once.
+  They traded places over and over for as long as it was held there.
 - **Cursors**: `ColourPicker` has them, a crosshair over the area and a hand to grab
   its tracks with, and a `Switch`, a `SegmentedControl` and a `PageIndicator` show
   a closed hand while they are dragged.
