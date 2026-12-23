@@ -28,7 +28,7 @@
 <script lang="ts">
 	import TimelineListRow from './TimelineListRow.svelte';
 
-	let { ...rest }: TimelineRowProps = $props();
+	let { loading = false, connector = 'solid', ...rest }: TimelineRowProps = $props();
 </script>
 
 <!--
@@ -40,4 +40,4 @@ rail beside it.
 <TimelineRow label="Perth Station" supporting="Platform 3" trailing="08:12" onclick={open} />
 ```
 -->
-<TimelineListRow {...rest} />
+<TimelineListRow {...rest} {loading} {connector} />

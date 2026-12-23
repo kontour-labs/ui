@@ -193,6 +193,27 @@
         "floatingControls?: Snippet",
         "floatingControlsAlignment?: OverlayAlignment = 'end'"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children' | 'draggable'>"] },
+      "BranchProgress": { "kind": "interface", "in": "components/display", "properties": [
+        "reached: unknown",
+        "towards?: unknown"
+      ] },
+      "BranchTimeline": { "kind": "component", "in": "components/display", "params": [
+        "items: readonly T[]",
+        "key: (item: T) => string | number",
+        "parents: (item: T) => readonly (string | number)[]",
+        "children: Snippet<[item: T]>",
+        "disabled?: boolean = false",
+        "progress?: BranchProgress",
+        "progressMotion?: TimelineMotion = 'band'",
+        "colours?: Partial<BranchTimelineColours>",
+        "nodeSize?: Length = 12",
+        "laneWidth?: Length = 20",
+        "gutterWidth?: Length = 28"
+      ], "extends": ["Omit<HTMLOlAttributes, 'children' | 'reversed' | 'start' | 'type'>"] },
+      "BranchTimelineColours": { "kind": "interface", "in": "components/display", "properties": [
+        "lanes: readonly Colour[]",
+        "muted: Colour"
+      ] },
       "Breadcrumbs": { "kind": "component", "in": "nav", "params": [
         "crumbs: readonly Crumb[]",
         "separator?: IconSource",
@@ -448,6 +469,7 @@
         "cancelLabel?: string",
         "destructive?: boolean"
       ] },
+      "ConnectorStyle": { "kind": "enum", "in": "components/display", "entries": ["solid", "dashed", "dotted", "none"] },
       "ContentTransform": { "kind": "interface", "in": "motion", "properties": [
         "enter: (element: Element) => TransitionConfig",
         "exit: (element: Element) => TransitionConfig"
@@ -1028,6 +1050,16 @@
         "startIndent?: Length = 0",
         "endIndent?: Length = 0"
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "HorizontalTimeline": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "progress?: number",
+        "progressMotion?: TimelineMotion = 'band'",
+        "progressReversed?: boolean = false",
+        "colours?: Partial<TimelineColours>",
+        "labelPlacement?: TimelineLabelPlacement = 'below'",
+        "equalWidths?: boolean = false",
+        "scroller?: HTMLElement"
+      ], "extends": ["Omit<HTMLOlAttributes, 'children' | 'reversed' | 'start' | 'type'>"] },
       "HourCycle": { "kind": "enum", "in": "locale", "entries": ["h11", "h12", "h23", "h24"] },
       "Hsl": { "kind": "interface", "in": "foundation", "properties": [
         "hue: number",
@@ -3176,6 +3208,79 @@
         "onValueChangeFinished?: () => void",
         "name?: string"
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "Timeline": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "progress?: number",
+        "progressMotion?: TimelineMotion = 'band'",
+        "progressReversed?: boolean = false",
+        "colours?: Partial<TimelineColours>"
+      ], "extends": ["Omit<HTMLOlAttributes, 'children' | 'reversed' | 'start' | 'type'>"] },
+      "TimelineColours": { "kind": "interface", "in": "components/display", "properties": [
+        "node: Colour",
+        "rail: Colour",
+        "progress: Colour"
+      ] },
+      "TimelineGroupRow": { "kind": "component", "in": "components/display", "params": [
+        "count: number",
+        "filled?: boolean = false"
+      ], "extends": ["Omit<TimelineRowProps, 'loading' | 'icon' | 'iconColour' | 'selected'>"] },
+      "TimelineItem": { "kind": "component", "in": "components/display", "params": [
+        "label?: Slot",
+        "supporting?: Slot",
+        "overline?: Slot",
+        "trailing?: Slot",
+        "connector?: ConnectorStyle = 'solid'",
+        "nodeColour?: Colour",
+        "connectorColour?: Colour",
+        "filled?: boolean = true",
+        "loading?: boolean = false",
+        "icon?: IconSource",
+        "iconColour?: Colour",
+        "nodeSize?: Length = 12",
+        "gutterWidth?: Length = 28",
+        "connectorWidth?: Length"
+      ], "extends": ["Omit<HTMLLiAttributes, 'children' | 'value'>"] },
+      "TimelineLabelPlacement": { "kind": "enum", "in": "components/display", "entries": ["below", "above", "alternating"] },
+      "TimelineList": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "disabled?: boolean = false",
+        "listStyle?: TimelineListStyle = 'plain'",
+        "progress?: number",
+        "progressMotion?: TimelineMotion = 'band'",
+        "progressReversed?: boolean = false",
+        "leadIn?: ConnectorStyle = 'none'",
+        "leadOut?: ConnectorStyle = 'none'",
+        "colours?: Partial<TimelineColours>",
+        "containerColour?: Colour = 'surfaceSunken'",
+        "nodeSize?: Length = 12",
+        "gutterWidth?: Length = 28"
+      ], "extends": ["Omit<HTMLOlAttributes, 'children' | 'reversed' | 'start' | 'type'>"] },
+      "TimelineListStyle": { "kind": "enum", "in": "components/display", "entries": ["plain", "grouped"] },
+      "TimelineMotion": { "kind": "enum", "in": "components/display", "entries": ["band", "arrow", "arrows"] },
+      "TimelineNodeGroup": { "kind": "component", "in": "components/display", "params": [
+        "count: number",
+        "label?: Slot",
+        "supporting?: Slot",
+        "overline?: Slot",
+        "trailing?: Slot",
+        "connector?: ConnectorStyle = 'solid'",
+        "nodeColour?: Colour",
+        "connectorColour?: Colour",
+        "filled?: boolean = false",
+        "nodeSize?: Length = 12",
+        "gutterWidth?: Length = 28",
+        "connectorWidth?: Length"
+      ], "extends": ["Omit<HTMLLiAttributes, 'children' | 'value'>"] },
+      "TimelineRow": { "kind": "component", "in": "components/display", "params": [
+        "nodeColour?: Colour",
+        "filled?: boolean",
+        "loading?: boolean = false",
+        "icon?: IconSource",
+        "iconColour?: Colour",
+        "connector?: ConnectorStyle = 'solid'",
+        "connectorColour?: Colour",
+        "connectorWidth?: Length"
+      ], "extends": ["Omit<ListItemProps, 'position' | 'shape' | 'containerColour' | 'selectedContainerColour' | 'contentColour' | 'minHeight'>"] },
       "ToastCountdown": { "kind": "enum", "in": "overlay", "entries": ["none", "wipe", "bar"] },
       "ToastHost": { "kind": "component", "in": "overlay", "params": [
         "state: ToastHostState",

@@ -133,6 +133,10 @@
     { "compose": "BannerScope.*", "svelte": "Banner.*", "why": "Each part of a banner is a prop that takes a string or a snippet." },
     { "compose": "TagGroupScope.item", "svelte": "TagGroupItem", "why": "A child component, which can be in an `{#if}` or an `{#each}`." },
     { "compose": "KeyValueScope.item", "svelte": "KeyValueItem", "why": "The same." },
+    { "compose": "TimelineRowScope.item", "svelte": "TimelineRow", "why": "A child component, which can be in an `{#if}` or an `{#each}`. It is a `ListItem` with the rail beside it." },
+    { "compose": "TimelineRowScope.nodeGroup", "svelte": "TimelineGroupRow", "why": "The same." },
+    { "compose": "LazyListScope.timelineList", "svelte": "TimelineList", "why": "One component round an `{#each}`, in a list that scrolls or not. A key on it is what its rows move by." },
+    { "compose": "LazyListScope.branchTimeline", "svelte": "BranchTimeline", "why": "The same component, in a list that scrolls or not." },
     { "compose": "AvatarDecorationScope.status", "svelte": "AvatarStatus", "why": "The same, in the avatar's `decorations` snippet." },
     { "compose": "AvatarDecorationScope.count", "svelte": "AvatarCount", "why": "The same." },
     { "compose": "AvatarDecorationScope.icon", "svelte": "AvatarIcon", "why": "The same." },
@@ -439,6 +443,22 @@
     ],
     "Modifier.fadingEdges": [
       { "compose": "state", "svelte": null, "why": "It is on the scroller, which has it." }
+    ],
+    "LazyListScope.timelineList": [
+      { "compose": "style", "svelte": "listStyle", "why": "`style` is CSS on every component here." },
+      { "compose": ["items", "key"], "svelte": null, "why": "The `{#each}` inside it has them." }
+    ],
+    "TimelineItem": [
+      { "compose": "content", "svelte": ["label", "supporting", "overline", "trailing"], "why": "Each part the builder makes is a prop that takes a string or a snippet." }
+    ],
+    "TimelineNodeGroup": [
+      { "compose": "content", "svelte": ["label", "supporting", "overline", "trailing"], "why": "The same." }
+    ],
+    "HorizontalTimeline": [
+      { "compose": "scrollState", "svelte": "scroller", "why": "The element that scrolls, to bind, which has its own `scrollLeft` and `scrollTo`." }
+    ],
+    "TimelineList": [
+      { "compose": "style", "svelte": "listStyle", "why": "`style` is CSS on every component here." }
     ],
     "LazyListScope.listGroup": [
       { "compose": ["items", "key"], "svelte": null, "why": "The `{#each}` inside it has them." }

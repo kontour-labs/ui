@@ -40,7 +40,23 @@
 <script lang="ts">
 	import TimelineStop from './TimelineStop.svelte';
 
-	let { ...rest }: TimelineItemProps = $props();
+	let {
+		label,
+		supporting,
+		overline,
+		trailing,
+		connector = 'solid',
+		nodeColour,
+		connectorColour,
+		filled = true,
+		loading = false,
+		icon,
+		iconColour,
+		nodeSize = 12,
+		gutterWidth = 28,
+		connectorWidth,
+		...rest
+	}: TimelineItemProps = $props();
 </script>
 
 <!--
@@ -51,4 +67,20 @@ One event in a `Timeline` or a `HorizontalTimeline`.
 <TimelineItem label="Perth Busport" supporting="08:29 · Stand 24" filled={false} connector="none" />
 ```
 -->
-<TimelineStop {...rest} />
+<TimelineStop
+	{...rest}
+	{label}
+	{supporting}
+	{overline}
+	{trailing}
+	{connector}
+	{nodeColour}
+	{connectorColour}
+	{filled}
+	{loading}
+	{icon}
+	{iconColour}
+	{nodeSize}
+	{gutterWidth}
+	{connectorWidth}
+/>
