@@ -154,7 +154,7 @@ test.describe('The month', () => {
 
 	test('Ctrl and the wheel, or a key, zoom a week at a time', async ({ page }) => {
 		await open(page, path);
-		const tall = () => calendar(page).locator('.week').first().evaluate((it) => it.offsetHeight);
+		const tall = () => calendar(page).locator('.week').first().evaluate((it) => (it as HTMLElement).offsetHeight);
 		expect(await tall()).toBe(85);
 		await day(page, 'Monday, 12 October 2026').hover({ position: { x: 60, y: 10 } });
 		await page.keyboard.down('Control');
@@ -215,7 +215,7 @@ test.describe('The month', () => {
 		await scroller(page).scrollIntoViewIfNeeded();
 		const [x, y] = await middle(scroller(page));
 		const { send } = await touches(page);
-		const tall = () => calendar(page).locator('.week').first().evaluate((it) => it.offsetHeight);
+		const tall = () => calendar(page).locator('.week').first().evaluate((it) => (it as HTMLElement).offsetHeight);
 		const before = await tall();
 		await send('touchStart', [[x, y - 40], [x, y + 40]]);
 		for (let step = 1; step <= 10; step++) await send('touchMove', [[x, y - 40 - step * 5], [x, y + 40 + step * 5]]);
@@ -245,7 +245,7 @@ test.describe('The month', () => {
 		await finger.move(from, [from[0], from[1] - 280]);
 		await finger.up();
 		await titled(page, 'November 2026');
-		const tall = await calendar(page).locator('.week').first().evaluate((it) => it.offsetHeight);
+		const tall = await calendar(page).locator('.week').first().evaluate((it) => (it as HTMLElement).offsetHeight);
 		await expect.poll(async () => (await scroller(page).evaluate((it) => it.scrollTop)) % tall).toBeLessThan(1);
 		await context.close();
 	});
@@ -551,4 +551,35 @@ test.describe('The header', () => {
 		await day(page, 'Thursday, 8 October 2026').click();
 		await expect(calendar(page).locator('[data-days="hours"]:not([inert], [inert] *)')).toHaveAttribute('data-count', '3');
 	});
+});
+
+test('right to left, the days run the other way, and an English title still fades at its own end', async ({ page }) => {
+	await open(page, path);
+	await page.evaluate(() => (document.documentElement.dir = 'rtl'));
+	const [monday, tuesday] = [await middle(day(page, 'Monday, 12 October 2026')), await middle(day(page, 'Tuesday, 13 October 2026'))];
+	expect(tuesday[0]).toBeLessThan(monday[0]);
+	const title = event(page, /^Perth trip/).locator('.k-event-fades').first();
+	await expect(title).toHaveAttribute('dir', 'ltr');
+	expect(await title.evaluate((it) => getComputedStyle(it).maskImage)).toContain('90deg');
+	expect(await title.evaluate((it) => getComputedStyle(it).maskImage)).not.toContain('-90deg');
+	// The arrow that points on is the one at the left.
+	await day(page, 'Wednesday, 14 October 2026').focus();
+	await page.keyboard.press('ArrowLeft');
+	await expect(day(page, 'Thursday, 15 October 2026')).toBeFocused();
+});
+
+test('under reduced motion the next days are there at once', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await open(page, path);
+	await calendar(page).getByRole('radio', { name: 'Week' }).click();
+	const first = calendar(page).locator('[data-days="hours"]:not([inert], [inert] *)');
+	await expect(first).toBeVisible();
+	const at = (await first.boundingBox())!.x;
+	const seen = await calendar(page).evaluate(async (it) => {
+		(it.querySelector('button[aria-label="Next week"]') as HTMLElement).click();
+		await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+		return it.querySelectorAll('[data-days="hours"]').length;
+	});
+	expect(seen).toBe(1);
+	expect((await first.boundingBox())!.x).toBeCloseTo(at, 0);
 });

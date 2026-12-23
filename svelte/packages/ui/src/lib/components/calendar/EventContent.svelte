@@ -13,6 +13,7 @@
 	import { useTheme } from '../../theme/context.svelte.ts';
 	import './event-calendar.css';
 	import { eventTimes } from './event-words.ts';
+	import { directionOf } from './words-direction.ts';
 
 	let { event, presentation }: EventContentProps = $props();
 
@@ -43,7 +44,7 @@ events or the shapes that you leave as they are.
 			<span class="words" dir="auto">{event.title}</span>
 		</span>
 		<span class="small k-event-fades">{times[0]}{#if times[1]}<span class="k-event-days-on">{times[1]}</span>{/if}{times[2]}</span>
-		{#if event.location}<span class="small k-event-fades" dir="auto">{event.location}</span>{/if}
+		{#if event.location}<span class="small k-event-fades" dir={directionOf(event.location)}>{event.location}</span>{/if}
 	</span>
 {:else}
 	<span class="lines {presentation}" data-details={presentation === 'line' || event.location ? '' : undefined}>
@@ -54,10 +55,10 @@ events or the shapes that you leave as they are.
 				<span class="dot"></span>
 			{/if}
 			{#if presentation === 'line'}<span class="time" data-long={start.length > 5 ? '' : undefined}>{start}</span>{/if}
-			<span class="k-event-fades k-event-fits" dir="auto">{event.title}</span>
+			<span class="k-event-fades k-event-fits" dir={directionOf(event.title)}>{event.title}</span>
 		</span>
 		{#if presentation === 'line'}<span class="detail k-event-fades">{start}</span>{/if}
-		{#if event.location}<span class="detail k-event-fades" dir="auto">{event.location}</span>{/if}
+		{#if event.location}<span class="detail k-event-fades" dir={directionOf(event.location)}>{event.location}</span>{/if}
 	</span>
 {/if}
 

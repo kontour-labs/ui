@@ -3,11 +3,13 @@
 	import '../../interaction/press.css';
 	import { press } from '../../interaction/press.ts';
 	import { useCalendar } from './calendar-scope.svelte.ts';
+	import { directionOf } from './words-direction.ts';
 
 	let { count, muted = false, class: className, ...rest }: Omit<HTMLButtonAttributes, 'children'> & { count: number; muted?: boolean } = $props();
 
 	const { given } = useCalendar('More events');
 	const counted = $derived(given.formats.quantity(count));
+	const shown = $derived(given.strings.moreCount(counted));
 </script>
 
 <!-- How many more there are on a day than it has room for. -->
@@ -21,7 +23,7 @@
 	{@attach press}
 >
 	<!-- Isolated, so that the plus stays before the number in a line that reads the other way. -->
-	<bdi class="k-event-fades k-event-fits" aria-hidden="true">{given.strings.moreCount(counted)}</bdi>
+	<bdi class="k-event-fades k-event-fits" dir={directionOf(shown)} aria-hidden="true">{shown}</bdi>
 </button>
 
 <style>

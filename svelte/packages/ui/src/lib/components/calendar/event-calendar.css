@@ -25,10 +25,7 @@
 .k-event-fades {
 	overflow: clip;
 	white-space: nowrap;
-	mask-image: linear-gradient(90deg, #000 calc(100% - 0.8em), transparent);
-}
-.k-event-fades:dir(rtl) {
-	mask-image: linear-gradient(-90deg, #000 calc(100% - 0.8em), transparent);
+	mask-image: linear-gradient(calc(90deg * var(--k-direction, 1)), #000 calc(100% - 0.8em), transparent);
 }
 /* As wide as they are, beside what is before them. The fade is past their end, and reaches them only where they have run out of room. */
 .k-event-fits {
