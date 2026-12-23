@@ -20,9 +20,6 @@
     "7": {
       "what": "The large ones",
       "names": [
-        "BranchProgress",
-        "BranchTimeline",
-        "BranchTimelineColours",
         "CalendarDaysStyle",
         "CalendarEvent",
         "CalendarSwitcher",
@@ -56,7 +53,6 @@
         "commandMatches",
         "CommandPalette",
         "commandSimilarity",
-        "ConnectorStyle",
         "EmptyMenuScope",
         "EventCalendar",
         "EventCalendarState",
@@ -64,9 +60,6 @@
         "EventPresentation",
         "GestureDevice",
         "GesturePhase",
-        "HorizontalTimeline",
-        "LazyListScope.branchTimeline",
-        "LazyListScope.timelineList",
         "LinePattern",
         "Modifier.coachmark",
         "Modifier.coachmarkStep",
@@ -79,15 +72,6 @@
         "SeriesStyle",
         "Sparkline",
         "ThumbnailStrip",
-        "Timeline",
-        "TimelineColours",
-        "TimelineItem",
-        "TimelineLabelPlacement",
-        "TimelineList",
-        "TimelineListStyle",
-        "TimelineMotion",
-        "TimelineNodeGroup",
-        "TimelineRowScope",
         "TransformGestureValue"
       ]
     }
@@ -201,6 +185,16 @@
         "KeyValueItem.value",
         "KeyValueItem.children",
         "KeyValueItem.announcement",
+        "TimelineRow.nodeColour",
+        "TimelineRow.filled",
+        "TimelineRow.loading",
+        "TimelineRow.icon",
+        "TimelineRow.iconColour",
+        "TimelineRow.connector",
+        "TimelineRow.connectorColour",
+        "TimelineRow.connectorWidth",
+        "TimelineGroupRow.count",
+        "TimelineGroupRow.filled",
         "AvatarStatus.colour",
         "AvatarStatus.aria-label",
         "AvatarStatus.at",
@@ -264,6 +258,13 @@
       ],
       "kind": "idiom",
       "reason": "Compose's own four, the list among them, taken in order before the options."
+    },
+    {
+      "side": "compose",
+      "name": "LazyListScope.timelineList.containerColour",
+      "of": "default",
+      "kind": "idiom",
+      "reason": "The same `surfaceSunken`, which a function that isn't composable has no theme to read, and so leaves until a row is drawn."
     },
     {
       "side": "compose",

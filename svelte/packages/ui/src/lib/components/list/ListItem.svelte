@@ -41,6 +41,7 @@
 	import SlotContent from '../../foundation/SlotContent.svelte';
 	import { press } from '../../interaction/press.ts';
 	import { colourValue, cornerValue, lengthValue, radiusValue, styles } from '../../theme/css.ts';
+	import { takeRail } from './rail-context.ts';
 
 	let {
 		label,
@@ -67,6 +68,7 @@
 	const id = $props.id();
 	provideNamedByContent(() => true);
 	const grouped = inGroup();
+	const rail = takeRail();
 	const interactive = $derived(onclick !== undefined || href !== undefined);
 
 	// A row of one line is too short for the theme's smoothed corner, which runs
@@ -95,6 +97,7 @@ A row: what it is, and what comes before and after it.
 ```
 -->
 {#snippet words()}
+	{@render rail?.rail()}
 	{#if leading}
 		<span class="leading"><SlotContent content={leading} /></span>
 	{/if}
@@ -114,6 +117,7 @@ A row: what it is, and what comes before and after it.
 	data-selected={selected ? '' : undefined}
 	data-disabled={disabled ? '' : undefined}
 	data-interactive={interactive ? '' : undefined}
+	data-rail={rail ? (rail.clear ? 'clear' : 'on') : undefined}
 	style={styles(
 		{
 			'--_container': colourValue(containerColour),
@@ -284,6 +288,50 @@ A row: what it is, and what comes before and after it.
 			gap: var(--k-spacing-xs);
 			& > .words {
 				flex: 0 1 auto;
+			}
+		}
+	}
+
+	/*
+	 * A timeline's row, with its rail down the start. The rail starts and stops at the
+	 * middle of the label's first line, wherever that is, so the words' lines are lines of
+	 * a grid that the rail's cells are in too, and it is as tall as the row.
+	 */
+	.row[data-rail] {
+		padding-inline-start: 0;
+	}
+	/* With no ground there is nothing to edge, but the chosen one has its tint. */
+	.row[data-rail='clear']:is(:not([data-selected]), [data-disabled]) {
+		--_edge: 0%;
+	}
+	.row[data-rail='clear'][data-disabled] {
+		--_ground: transparent;
+	}
+	.row[data-rail] > .action {
+		display: grid;
+		grid-template: 1fr [overline] auto [label] auto [supporting] auto 1fr / auto minmax(0, 1fr);
+		align-self: stretch;
+		align-items: start;
+		gap: 0;
+		padding-inline-start: var(--_rail-width);
+		& > .leading {
+			grid-area: 1 / 1 / -1;
+			align-self: center;
+			margin-inline-end: var(--k-spacing-md);
+		}
+		& > .words {
+			display: contents;
+			& > * {
+				grid-column: 2;
+			}
+			& > .overline {
+				grid-row: overline;
+			}
+			& > .label {
+				grid-row: label;
+			}
+			& > .supporting {
+				grid-row: supporting;
 			}
 		}
 	}

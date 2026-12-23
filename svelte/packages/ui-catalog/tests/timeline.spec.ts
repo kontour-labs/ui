@@ -1,0 +1,442 @@
+import { readFileSync } from 'node:fs';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { choose, open } from './pages.ts';
+
+const flip = (page: Page, knob: string) => page.getByRole('form', { name: 'Knobs' }).getByRole('switch', { name: knob, exact: true }).click();
+
+interface Box {
+	left: number;
+	top: number;
+	right: number;
+	bottom: number;
+	x: number;
+	y: number;
+}
+const boxOf = (it: Element): Box => {
+	const { left, top, right, bottom } = it.getBoundingClientRect();
+	return { left, top, right, bottom, x: (left + right) / 2, y: (top + bottom) / 2 };
+};
+/** Where each stop's node and legs are, leaving out a leg that isn't drawn. */
+const railOf = (list: Locator) =>
+	list.evaluate((ol, box) => {
+		const read = new Function(`return ${box}`)() as (it: Element) => Box;
+		return [...ol.children].map((stop) => ({
+			box: read(stop),
+			node: read(stop.querySelector('.k-rail-node')!),
+			here: stop.querySelector('.k-rail-halo') !== null,
+			legs: [...stop.querySelectorAll<HTMLElement>('.k-rail-leg')].filter((leg) => leg.checkVisibility()).map((leg) => ({ ...read(leg), style: leg.dataset.style, seams: leg.dataset.seams })),
+		}));
+	}, boxOf.toString());
+
+const stage = (page: Page) => page.locator('.stage');
+const listIn = (page: Page) => stage(page).locator('ol').first();
+
+test.describe('Timeline', () => {
+	test('each leg goes from clear of its node to clear of the next, whatever the words between them do', async ({ page }) => {
+		await open(page, '/components/timeline');
+		const list = listIn(page);
+		for (const css of ['', 'width: 110px', 'width: 160px; font-size: 200%; --k-type-body-small-size: 2rem']) {
+			await list.evaluate((it, css) => (it.style.cssText = css), css);
+			const stops = await railOf(list);
+			expect(stops).toHaveLength(4);
+			stops.forEach(({ node, legs }, at) => {
+				const next = stops[at + 1];
+				if (!next) return expect(legs).toHaveLength(0);
+				expect(legs).toHaveLength(1);
+				expect(legs[0]!.top).toBeCloseTo(node.bottom + 2, 0);
+				expect(legs[0]!.bottom).toBeCloseTo(next.node.top - 2, 0);
+				expect(legs[0]!.left).toBeCloseTo(node.x, 0);
+			});
+		}
+	});
+
+	test('it is a list of its stops, and says nothing of its rail', async ({ page }) => {
+		await open(page, '/components/timeline');
+		await flip(page, 'Walk in progress');
+		await flip(page, 'Icons');
+		const list = stage(page).getByRole('list');
+		await expect(list.getByRole('listitem')).toHaveCount(4);
+		await expect(list).toMatchAriaSnapshot(
+			['- list:', '  - /children: equal', ...['Perth Station 08:12 — Platform 3', 'Walking — 4 min', 'Elizabeth Quay 08:21 — Route 950', 'Perth Busport 08:29 — Stand 24'].map((it) => `  - listitem: "${it}"`)].join('\n'),
+		);
+		await expect(stage(page).getByRole('progressbar')).toHaveCount(0);
+		await expect(list.getByRole('listitem').nth(1).locator('.k-rail-node .spinner')).toBeVisible();
+	});
+
+	test('the whole of it is in the server’s HTML', async ({ browser, baseURL }) => {
+		const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+		const page = await context.newPage();
+		await page.goto('/specimen/timelinelist');
+		const stops = page.locator('main li');
+		await expect(stops).toHaveCount(3);
+		// Half a stop along: the first node is reached, the others aren't, and the first leg is being travelled.
+		const colours = await stops.locator('.k-rail-dot').evaluateAll((dots) => dots.map((it) => getComputedStyle(it).borderTopColor));
+		expect(colours[0]).not.toBe(colours[1]);
+		expect(colours[1]).toBe(colours[2]);
+		await expect(page.locator('main .k-rail-leg[data-moves]')).toHaveCount(2);
+		// Which row is last is known without counting.
+		expect(await stops.last().locator('.k-rail-leg').evaluateAll((legs) => legs.filter((it) => it.checkVisibility()).length)).toBe(1);
+
+		await page.goto('/specimen/branchtimeline');
+		await expect(page.locator('main .k-rail-leg[data-bends]')).not.toHaveCount(0);
+		await context.close();
+	});
+
+	test('a group of stops is one stop, whose legs are clear of all its nodes', async ({ page }) => {
+		await open(page, '/components/timeline');
+		await flip(page, 'Stops between');
+		await choose(page, 'Progress', 'Arrived');
+		const stops = await railOf(listIn(page));
+		expect(stops.map((it) => it.here)).toEqual([false, false, false, false, true]);
+		const group = stops[3]!;
+		expect(group.node.bottom - group.node.top).toBeCloseTo(24, 0);
+		expect(group.legs[0]!.top).toBeCloseTo(group.node.bottom + 2, 0);
+		expect(group.legs[0]!.bottom).toBeGreaterThan(group.legs[0]!.top);
+		await expect(listIn(page).locator('.k-rail-bunch > g')).toHaveCount(3);
+	});
+
+	test('a node with an icon is big enough for it', async ({ page }) => {
+		await open(page, '/components/timeline');
+		await flip(page, 'Icons');
+		const sizes = await listIn(page).locator('.k-rail-node').evaluateAll((all) => all.map((it) => (it as HTMLElement).offsetWidth));
+		expect(sizes).toEqual([20, 20, 20, 20]);
+	});
+
+	test('at high contrast what hasn’t been reached is a ring', async ({ page }) => {
+		const alphas = async (query: string) => {
+			await page.goto(`/specimen/timelinelist?${query}`);
+			return page.locator('main .k-rail-dot').evaluateAll((all) =>
+				all.map((it) => {
+					const ink = document.createElement('canvas').getContext('2d')!;
+					ink.fillStyle = getComputedStyle(it).backgroundColor;
+					ink.fillRect(0, 0, 1, 1);
+					return ink.getImageData(0, 0, 1, 1).data[3];
+				}),
+			);
+		};
+		expect(await alphas('contrast=standard')).toEqual([255, 0, 255]);
+		expect(await alphas('contrast=high')).toEqual([255, 0, 0]);
+	});
+});
+
+test.describe('the legs', () => {
+	const { spacing } = JSON.parse(readFileSync(new URL('../../../../design/fixtures/timelines.json', import.meta.url), 'utf8')) as {
+		spacing: { run: number; stroke: number; start: string; end: string; dots: number[]; dash: [number, number] | null }[];
+	};
+	const css = readFileSync(new URL('../../ui/src/lib/components/display/rail.css', import.meta.url), 'utf8');
+
+	test('dots and dashes fit the length there is', async ({ page }) => {
+		const legs = spacing.flatMap(({ run, stroke, start, end }) => {
+			const seams = [start === 'seam' && 'start', end === 'seam' && 'end'].filter(Boolean).join(' ');
+			return ['dotted', 'dashed'].map(
+				(style) =>
+					`<div class="k-rail-cell" style="height:${run}px"><span class="k-rail-leg" data-style="${style}" ${seams && `data-seams="${seams}"`} style="--_width:${stroke}px;--_lane-from:0">` +
+					`<svg class="k-rail-path" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0V100"/></svg></span></div>`,
+			);
+		});
+		await page.setContent(`<style>:root{--k-line-cap:round;--k-motion-amount:1}${css}</style>${legs.join('')}`);
+		const drawn = await page.locator('.k-rail-path').evaluateAll((all) =>
+			all.map((it) => {
+				const { strokeDasharray, strokeDashoffset } = getComputedStyle(it);
+				return { dashes: strokeDasharray.split(/[, ]+/).map(parseFloat), offset: parseFloat(strokeDashoffset) };
+			}),
+		);
+		spacing.forEach(({ run, start, end, dots, dash }, at) => {
+			const what = `${run}px, ${start} to ${end}`;
+			const [dotted, dashed] = [drawn[at * 2]!, drawn[at * 2 + 1]!];
+			const pitch = dots.length > 1 ? dots[1]! - dots[0]! : undefined;
+			if (pitch) expect(dotted.dashes[0]! + dotted.dashes[1]!, `dots over ${what}`).toBeCloseTo(pitch, 2);
+			if (start === 'seam') expect(dotted.offset, `first dot of ${what}`).toBeCloseTo(dots[0]!, 1);
+			expect(dashed.dashes[1], `gaps over ${what}`).toBeCloseTo(dash?.[1] ?? 0, 2);
+			if (start === 'seam' && dash) expect(dashed.offset, `first dash of ${what}`).toBeCloseTo(dash[0] + dash[1] / 2, 2);
+		});
+	});
+
+	for (const style of ['plain', 'grouped']) {
+		test(`${style} rows have half of each leg, and the halves meet`, async ({ page }) => {
+			await open(page, '/components/timeline-list');
+			await choose(page, 'Style', style);
+			const stops = await railOf(listIn(page));
+			stops.forEach(({ node, legs }, at) => {
+				const above = legs.find((leg) => leg.seams === 'start')!;
+				expect(above.bottom).toBeCloseTo(node.top - 2, 0);
+				if (at === 0) expect(above.style).toBe('dotted');
+				const next = stops[at + 1];
+				if (!next) return expect(legs).toHaveLength(1);
+				const below = legs.find((leg) => leg.seams === 'end')!;
+				expect(below.top).toBeCloseTo(node.bottom + 2, 0);
+				const taken = next.legs.find((leg) => leg.seams === 'start')!;
+				expect(below.bottom).toBeCloseTo(taken.top, 1);
+				expect(taken.style).toBe(below.style);
+			});
+			expect(stops.map((it) => it.legs.at(-1)!.style)).toEqual(['solid', 'dashed', 'solid', 'solid']);
+		});
+	}
+});
+
+test.describe('TimelineList', () => {
+	test('a node is on the middle of its label’s first line', async ({ page }) => {
+		await open(page, '/components/timeline-list');
+		const list = listIn(page);
+		for (const width of ['', '190px']) {
+			await list.evaluate((it, width) => (it.style.width = width), width);
+			const apart = await list.locator('> li').evaluateAll((rows) =>
+				rows.map((row) => {
+					const text = document.createRange();
+					text.selectNodeContents(row.querySelector('.label')!);
+					const line = text.getClientRects()[0]!;
+					const node = row.querySelector('.k-rail-node')!.getBoundingClientRect();
+					return node.top + node.height / 2 - (line.top + line.height / 2);
+				}),
+			);
+			for (const by of apart) expect(Math.abs(by)).toBeLessThan(1);
+		}
+	});
+
+	test('its rows are pressed as any others are', async ({ page }) => {
+		await open(page, '/components/timeline-list');
+		const row = listIn(page).getByRole('button', { name: /Walk to Elizabeth Quay/ });
+		const { x, y, height } = (await listIn(page).locator('> li').nth(1).boundingBox())!;
+		// On the rail, which is the row's too.
+		await page.mouse.click(x + 20, y + height - 6);
+		await expect(stage(page).locator('output')).toHaveText('Opened the walk');
+		await expect(row).toBeVisible();
+		await listIn(page).getByRole('button', { name: /Elizabeth Quay Stand C/ }).focus();
+		await page.keyboard.press('Enter');
+		await expect(stage(page).locator('output')).toHaveText('Opened Elizabeth Quay');
+	});
+
+	test('stops that are folded open where they were, and the journey stays where it is', async ({ page }) => {
+		await open(page, '/components/timeline-list');
+		await flip(page, 'Fold stops');
+		const list = listIn(page);
+		await expect(list.locator('> li')).toHaveCount(5);
+		const here = () => list.locator('> li:has(.k-rail-halo) .label');
+		await expect(here()).toHaveText('Elizabeth Quay Bus Station');
+		await list.getByRole('button', { name: 'Show 3 past stops' }).click();
+		await expect(list.locator('> li')).toHaveCount(7);
+		await expect(here()).toHaveText('Elizabeth Quay Bus Station');
+		// Four reached before it, and it, and none after.
+		const colours = await list.locator('.k-rail-node').evaluateAll((all) => all.map((it) => getComputedStyle(it.querySelector('.k-rail-dot') ?? it).getPropertyValue('--_node').trim()));
+		expect(new Set(colours.slice(0, 5)).size).toBe(1);
+		expect(new Set(colours.slice(5)).size).toBe(1);
+		expect(colours[4]).not.toBe(colours[5]);
+		await list.getByRole('button', { name: 'Show 4 upcoming stops' }).click();
+		await expect(list.locator('> li')).toHaveCount(10);
+		expect((await railOf(list)).at(-1)!.legs).toHaveLength(1);
+	});
+
+	test('none can be used in one that is disabled', async ({ page }) => {
+		await open(page, '/specimen/timelinelist?disabled=true');
+		await expect(page.locator('main li [data-disabled]')).toHaveCount(3);
+	});
+});
+
+test.describe('BranchTimeline', () => {
+	test('its lanes are unbroken from row to row', async ({ page }) => {
+		await open(page, '/components/branch-timeline');
+		for (const history of ['Two branches', 'Feature merged', 'Linear']) {
+			await choose(page, 'History', history);
+			const ends = await listIn(page).evaluate((ol) =>
+				[...ol.children].map((row) => {
+					const [starts, stops] = [new Set<number>(), new Set<number>()];
+					for (const leg of row.querySelectorAll<HTMLElement>('.k-rail-leg')) {
+						// Where the drawn path's own two ends are on the page, whichever way up it is.
+						const path = leg.querySelector('path')!;
+						const matrix = path.getScreenCTM()!;
+						const points = [0, path.getTotalLength()].map((at) => path.getPointAtLength(at).matrixTransform(matrix)).sort((a, b) => a.y - b.y);
+						if (leg.dataset.seams!.includes('start')) starts.add(Math.round(points[0]!.x));
+						if (leg.dataset.seams!.includes('end')) stops.add(Math.round(points[1]!.x));
+					}
+					const sorted = (from: Set<number>) => [...from].sort((a, b) => a - b);
+					return { starts: sorted(starts), stops: sorted(stops) };
+				}),
+			);
+			expect(ends[0]!.starts).toEqual([]);
+			expect(ends.at(-1)!.stops).toEqual([]);
+			for (let at = 1; at < ends.length; at++) expect(ends[at]!.starts, `${history}, row ${at}`).toEqual(ends[at - 1]!.stops);
+		}
+	});
+
+	test('a merge is a ring, unless it says otherwise', async ({ page }) => {
+		await open(page, '/components/branch-timeline');
+		const filled = () => listIn(page).locator('.k-rail-node').evaluateAll((all) => all.map((it) => getComputedStyle(it).getPropertyValue('--_filled').trim()));
+		expect(await filled()).toEqual(['1', '0', '1', '1', '1', '1', '1', '1', '1']);
+		await flip(page, 'Ring merges');
+		expect(new Set(await filled())).toEqual(new Set(['1']));
+	});
+
+	test('at high contrast only the chosen row has an edge, as the others have no ground', async ({ page }) => {
+		await page.goto('/specimen/branchtimeline?contrast=high');
+		const edges = () =>
+			page.locator('main li .row').evaluateAll((all) =>
+				all.map((it) => {
+					const ink = document.createElement('canvas').getContext('2d')!;
+					const probe = it.appendChild(document.createElement('i'));
+					probe.style.color = 'var(--_line)';
+					ink.fillStyle = getComputedStyle(probe).color;
+					probe.remove();
+					ink.fillRect(0, 0, 1, 1);
+					return ink.getImageData(0, 0, 1, 1).data[3];
+				}),
+			);
+		expect(new Set(await edges())).toEqual(new Set([0]));
+		await page.locator('main li .row').nth(1).evaluate((it) => it.setAttribute('data-selected', ''));
+		await expect.poll(async () => (await edges()).slice(0, 3)).toEqual([0, 255, 0]);
+	});
+
+	test('what is being deployed moves the whole way up to it', async ({ page }) => {
+		await open(page, '/components/branch-timeline');
+		await choose(page, 'Progress', 'Deploying the tip');
+		// The tip is four rows over its parent, and every one of them draws its part.
+		const moving = await listIn(page).locator('> li').evaluateAll((rows) => rows.map((row) => row.querySelectorAll('.k-rail-leg[data-moves]').length));
+		expect(moving).toEqual([1, 1, 1, 1, 1, 0, 0, 0, 0]);
+	});
+});
+
+test.describe('HorizontalTimeline', () => {
+	test.beforeEach(async ({ page }) => {
+		await open(page, '/components/timeline');
+		await flip(page, 'Horizontal');
+	});
+
+	test('its nodes are on one line, and each leg runs to the next', async ({ page }) => {
+		await flip(page, 'Icons');
+		await flip(page, 'Stops between');
+		for (const labels of ['below', 'above', 'alternating']) {
+			await choose(page, 'Labels', labels);
+			const stops = await railOf(listIn(page));
+			stops.forEach(({ node, legs }, at) => {
+				expect(node.y).toBeCloseTo(stops[0]!.node.y, 0);
+				const next = stops[at + 1];
+				if (!next) return;
+				expect(legs[0]!.left).toBeCloseTo(node.right + 2, 0);
+				expect(legs[0]!.right).toBeCloseTo(next.node.left - 2, 0);
+				// Never so short that there is nothing to see.
+				expect(legs[0]!.right - legs[0]!.left).toBeGreaterThanOrEqual(23.5);
+			});
+			const words = await listIn(page).locator('> li > .words').evaluateAll((all) => all.map((it) => it.getBoundingClientRect().top));
+			const above = words.map((top) => top < stops[0]!.node.y);
+			expect(above).toEqual({ below: [0, 0, 0, 0, 0], above: [1, 1, 1, 1, 1], alternating: [0, 1, 0, 1, 0] }[labels]!.map(Boolean));
+		}
+	});
+
+	test('taking turns, no words are over any others, and it is shorter', async ({ page }) => {
+		const width = () => listIn(page).evaluate((it) => [...it.children].at(-1)!.getBoundingClientRect().left - it.getBoundingClientRect().left);
+		const before = await width();
+		await choose(page, 'Labels', 'alternating');
+		expect(await width()).toBeLessThan(before);
+		const boxes = await listIn(page).locator('> li > .words').evaluateAll((all) => all.map((it) => it.getBoundingClientRect()).map(({ left, right }) => ({ left, right })));
+		expect(boxes[0]!.right).toBeLessThanOrEqual(boxes[2]!.left + 0.5);
+		expect(boxes[1]!.right).toBeLessThanOrEqual(boxes[3]!.left + 0.5);
+	});
+
+	test('its nodes are evenly apart where it is asked for', async ({ page }) => {
+		await flip(page, 'Equal widths');
+		for (const labels of ['below', 'alternating']) {
+			await choose(page, 'Labels', labels);
+			const stops = await railOf(listIn(page));
+			const apart = stops.slice(1).map((stop, at) => stop.node.x - stops[at]!.node.x);
+			for (const by of apart) expect(by).toBeCloseTo(apart[0]!, 0);
+			const room = await listIn(page).evaluate((it) => it.parentElement!.clientWidth);
+			expect(apart[0]).toBeCloseTo(room / 4, 0);
+		}
+	});
+
+	test('from right to left it is the other way round', async ({ page }) => {
+		await choose(page, 'Progress', 'On the bus');
+		await page.evaluate(() => (document.documentElement.dir = 'rtl'));
+		const stops = await railOf(listIn(page));
+		stops.slice(1).forEach((next, at) => {
+			const { node, legs } = stops[at]!;
+			expect(next.node.x).toBeLessThan(node.x);
+			expect(legs[0]!.right).toBeCloseTo(node.left - 2, 0);
+			expect(legs[0]!.left).toBeCloseTo(next.node.right + 2, 0);
+		});
+	});
+
+	test('one that doesn’t fit scrolls, from the keyboard too, and the page doesn’t', async ({ page, browserName }) => {
+		const scroller = stage(page).locator('.scroller');
+		await expect(scroller).not.toHaveAttribute('tabindex');
+		await page.setViewportSize({ width: 360, height: 800 });
+		await expect(scroller).toHaveAttribute('tabindex', '0');
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+		await scroller.focus();
+		await page.keyboard.press('ArrowRight', { delay: 80 });
+		if (browserName !== 'webkit') await expect.poll(() => scroller.evaluate((it) => it.scrollLeft)).toBeGreaterThan(0);
+	});
+});
+
+test.describe('a journey', () => {
+	const phases = (page: Page) =>
+		listIn(page).locator('.k-rail-leg[data-moves]').evaluateAll((legs) => legs.map((leg) => Number(getComputedStyle(leg).getPropertyValue('--k-rail-phase'))));
+
+	test('both halves of the leg it is on move as one', async ({ page }) => {
+		await open(page, '/components/timeline-list');
+		await choose(page, 'Progress', 'Walking');
+		for (const motion of ['band', 'arrow', 'arrows']) {
+			await choose(page, 'Motion', motion);
+			await expect.poll(async () => (await phases(page)).length).toBe(2);
+			const first = await phases(page);
+			expect(first[0]).toBeCloseTo(first[1]!, 5);
+			await expect.poll(async () => (await phases(page))[0]).not.toBe(first[0]);
+		}
+	});
+
+	test('without movement, what has been travelled is drawn and nothing runs', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await open(page, '/components/timeline-list');
+		await choose(page, 'Progress', 'Walking');
+		const drawn = () =>
+			listIn(page).evaluate((it) => ({
+				running: it.getAnimations({ subtree: true }).filter((each) => each.playState === 'running' && String((each as CSSAnimation).animationName).startsWith('k-rail-')).length,
+				still: [...it.querySelectorAll('.k-rail-still')].map((each) => getComputedStyle(each).opacity),
+				moving: [...it.querySelectorAll('.k-rail-moving')].map((each) => getComputedStyle(each).opacity),
+			}));
+		// Half of it, which is all of the first row's piece and none of the second's.
+		expect(await drawn()).toEqual({ running: 0, still: ['1'], moving: ['0', '0'] });
+		await choose(page, 'Motion', 'arrows');
+		expect(await drawn()).toEqual({ running: 0, still: ['1', '1', '1'], moving: ['0', '0'] });
+		// They stand on what is left, and not on what has been covered.
+		const standing = await listIn(page).locator('.k-rail-still.k-rail-arrows').evaluateAll((all) => all.map((it) => [...it.children].filter((arrow) => Number(getComputedStyle(arrow).opacity) > 0.1).length));
+		expect(standing[0]).toBe(0);
+		expect(standing[1]).toBeGreaterThan(0);
+	});
+
+	test('turned round, its arrows turn where they are and go back', async ({ page }) => {
+		await open(page, '/components/timeline-list');
+		await choose(page, 'Progress', 'Walking');
+		await choose(page, 'Motion', 'arrows');
+		const heading = () => listIn(page).evaluate((it) => parseFloat(getComputedStyle(it).getPropertyValue('--k-rail-heading')));
+		expect(await heading()).toBe(0);
+		await listIn(page).evaluate((it) => {
+			const seen: number[] = [];
+			(window as unknown as { seen: number[] }).seen = seen;
+			const watch = () => {
+				seen.push(parseFloat(getComputedStyle(it).getPropertyValue('--k-rail-heading')));
+				requestAnimationFrame(watch);
+			};
+			watch();
+		});
+		await flip(page, 'Reversed');
+		await expect(stage(page).locator('[data-k-turning]')).toHaveCount(1);
+		await expect.poll(heading).toBe(180);
+		// Every way between, and past it, since the spring bounces.
+		const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
+		expect(seen.some((it) => it > 30 && it < 150)).toBe(true);
+		expect(Math.max(...seen)).toBeGreaterThan(182);
+		// Then it is CSS's again, and the two rows are still in step.
+		await expect(stage(page).locator('[data-k-turning]')).toHaveCount(0, { timeout: 6000 });
+		const [one, other] = await phases(page);
+		expect(one).toBeCloseTo(other!, 5);
+	});
+
+	test('what has been reached is counted back from the end when it runs back', async ({ page }) => {
+		await open(page, '/components/timeline');
+		await choose(page, 'Progress', 'Walking');
+		const reached = () => listIn(page).locator('.k-rail-node').evaluateAll((all) => all.map((it) => getComputedStyle(it).getPropertyValue('--_ahead').trim() === '0'));
+		expect(await reached()).toEqual([true, true, false, false]);
+		await flip(page, 'Reversed');
+		await expect.poll(reached).toEqual([false, false, true, true]);
+	});
+});
