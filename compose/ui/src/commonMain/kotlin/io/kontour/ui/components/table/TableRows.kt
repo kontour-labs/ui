@@ -285,6 +285,9 @@ internal fun <T> HeaderCellContent(env: TableEnv<T>, column: TableColumn<T>, mod
             if (sortable && column.align == TableAlign.End) arrow()
             Text(
                 column.title,
+                // The title gives way in a narrow column, and not the arrow,
+                // which was squashed to nothing beside a long one.
+                Modifier.weight(1f, fill = false),
                 colour = colour,
                 style = Theme.typography.labelMedium,
                 maxLines = HeaderMaxLines,

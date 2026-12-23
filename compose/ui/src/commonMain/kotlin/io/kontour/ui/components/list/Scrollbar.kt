@@ -132,6 +132,9 @@ object ScrollbarDefaults {
         @Composable @ReadOnlyComposable get() = Theme.componentDefaults.scrollbarHoveredThickness
     val MinThumbLength: Dp = 32.dp
 
+    /** The hairline over a strip of tabs, which has no room of its own for a bar, and doesn't widen under a pointer. */
+    internal val StripThickness: Dp = 2.dp
+
     /**
      * How thick the bar is under touch, where it is an indicator rather than a
      * handle: thinner than a pointer's, as every phone's is.
@@ -364,11 +367,14 @@ fun Scrollbar(
                     Modifier
                 }
             )
+            // As wide as the thumb gets, and its margins. It was only as wide as
+            // the thumb, so the margins squeezed the thumb to 2dp, whatever
+            // `thickness` was.
             .then(
                 if (orientation == Orientation.Vertical) {
-                    Modifier.fillMaxHeight().width(hoveredThickness)
+                    Modifier.fillMaxHeight().width(hoveredThickness + Theme.spacing.xxs * 2)
                 } else {
-                    Modifier.fillMaxWidth().height(hoveredThickness)
+                    Modifier.fillMaxWidth().height(hoveredThickness + Theme.spacing.xxs * 2)
                 }
             )
             .padding(Theme.spacing.xxs)

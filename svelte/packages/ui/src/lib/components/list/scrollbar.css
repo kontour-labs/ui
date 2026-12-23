@@ -18,7 +18,7 @@
 	--_thick: var(--_thickness, var(--k-scrollbar-thickness));
 	--_wide: var(--_hovered, var(--k-scrollbar-hovered-thickness));
 	--_margin: var(--k-spacing-xxs);
-	--_across: var(--_wide);
+	--_across: calc(var(--_wide) + 2 * var(--_margin));
 	--_rest: calc(0.5 + 0.5 * var(--k-high-contrast));
 	--_strength: var(--_rest);
 	position: absolute;
@@ -30,9 +30,6 @@
 }
 .k-scrollbar[hidden] {
 	display: none;
-}
-.k-scrollbar[data-over] {
-	--_across: calc(var(--_wide) + 2 * var(--_margin));
 }
 .k-scrollbar[data-axis='vertical'] {
 	inset-block: 0;
@@ -71,7 +68,7 @@
 }
 
 .k-scrollbar-thumb {
-	--_thumb: min(var(--_thick), var(--_across) - 2 * var(--_margin));
+	--_thumb: var(--_thick);
 	position: absolute;
 	border-radius: var(--k-shape-pill);
 	background-color: var(--_colour, var(--k-colour-outline-strong));

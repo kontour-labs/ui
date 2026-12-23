@@ -298,6 +298,17 @@ test.describe('scrollbar', () => {
 	});
 
 	for (const kind of ['Column', 'Its own']) {
+		test(`it is as thick as the theme says, and more under a mouse: ${kind}`, async ({ page }) => {
+			await open(page, '/components/scrollbar');
+			await choose(page, 'Scroller', kind);
+			const { thumb } = parts(page);
+			await expect(thumb).toHaveCSS('width', '6px');
+			await thumb.hover();
+			await expect(thumb).toHaveCSS('width', '10px');
+		});
+	}
+
+	for (const kind of ['Column', 'Its own']) {
 		test(`a mouse drags it, to both ends: ${kind}`, async ({ page }) => {
 			await open(page, '/components/scrollbar');
 			await choose(page, 'Scroller', kind);
@@ -305,7 +316,7 @@ test.describe('scrollbar', () => {
 			const { x, y } = await middle(thumb);
 			const before = await thumb.evaluate((it: HTMLElement) => it.offsetWidth);
 			await page.mouse.move(x, y);
-			await expect.poll(() => thumb.evaluate((it: HTMLElement) => it.offsetWidth)).toBeGreaterThanOrEqual(before);
+			await expect.poll(() => thumb.evaluate((it: HTMLElement) => it.offsetWidth)).toBeGreaterThan(before);
 			await page.mouse.down();
 			await page.mouse.move(x, y + 40);
 			const partly = await top(list);
