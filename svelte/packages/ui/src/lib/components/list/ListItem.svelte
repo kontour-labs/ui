@@ -7,8 +7,8 @@
 	export interface ListItemProps
 		extends Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'onclick' | 'type' | 'value' | 'name'>,
 			Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'> {
-		/** What the row is. It is also the row's name. */
-		label: Slot;
+		/** What the row is. It is also the row's name, so a row without one, a glyph in half of a `SplitListItem`, needs an `aria-label`. */
+		label?: Slot;
 		/** A second line, under the label. */
 		supporting?: Slot;
 		/** A small line over the label. */
@@ -24,7 +24,7 @@
 		disabled?: boolean;
 		/** Whether this is the chosen one. A screen reader hears it as pressed, checked or selected, as the `role` has it. */
 		selected?: boolean;
-		/** Where the row sits in a run of them, which decides its corners. */
+		/** Where the row sits in a run of them, which decides its corners. In a `ListGroup` it knows by itself. */
 		position?: GroupPosition;
 		shape?: Shape;
 		containerColour?: Colour;
@@ -37,6 +37,7 @@
 
 <script lang="ts">
 	import { provideNamedByContent } from '../../a11y/named-by-content.ts';
+	import { inGroup } from '../../foundation/group-context.ts';
 	import SlotContent from '../../foundation/SlotContent.svelte';
 	import { press } from '../../interaction/press.ts';
 	import { colourValue, cornerValue, lengthValue, radiusValue, styles } from '../../theme/css.ts';
@@ -52,7 +53,7 @@
 		disabled = false,
 		selected,
 		role,
-		position = 'only',
+		position,
 		shape = 'container',
 		containerColour = 'surfaceSunken',
 		selectedContainerColour = 'accent.container',
@@ -65,6 +66,7 @@
 
 	const id = $props.id();
 	provideNamedByContent(() => true);
+	const grouped = inGroup();
 	const interactive = $derived(onclick !== undefined || href !== undefined);
 
 	// A row of one line is too short for the theme's smoothed corner, which runs
@@ -96,16 +98,18 @@ A row: what it is, and what comes before and after it.
 	{#if leading}
 		<span class="leading"><SlotContent content={leading} /></span>
 	{/if}
-	<span class="words">
-		{#if overline}<span class="overline k-type-label-small"><SlotContent content={overline} /></span>{/if}
-		<span class="label k-type-body-medium"><SlotContent content={label} /></span>
-		{#if supporting}<span class="supporting k-type-body-small"><SlotContent content={supporting} /></span>{/if}
-	</span>
+	{#if label || overline || supporting}
+		<span class="words">
+			{#if overline}<span class="overline k-type-label-small"><SlotContent content={overline} /></span>{/if}
+			{#if label}<span class="label k-type-body-medium"><SlotContent content={label} /></span>{/if}
+			{#if supporting}<span class="supporting k-type-body-small"><SlotContent content={supporting} /></span>{/if}
+		</span>
+	{/if}
 {/snippet}
 
 <div
-	class={['row', className]}
-	data-position={position}
+	class={['row', 'k-group-row', className]}
+	data-position={position ?? (grouped ? 'grouped' : 'only')}
 	data-lines={supporting || overline ? 'two' : 'one'}
 	data-selected={selected ? '' : undefined}
 	data-disabled={disabled ? '' : undefined}
@@ -132,6 +136,7 @@ A row: what it is, and what comes before and after it.
 			{...rest as HTMLAnchorAttributes}
 			{...chosen}
 			class="action k-press"
+			data-k-covers
 			href={disabled ? undefined : href}
 			role={role ?? (disabled ? 'link' : undefined)}
 			aria-disabled={disabled || undefined}
@@ -146,6 +151,7 @@ A row: what it is, and what comes before and after it.
 			{...rest}
 			{...chosen}
 			class="action k-press"
+			data-k-covers
 			type="button"
 			{role}
 			{disabled}
@@ -156,7 +162,7 @@ A row: what it is, and what comes before and after it.
 			{@render words()}
 		</button>
 	{:else}
-		<div {...rest as object} class="action" {role}>
+		<div {...rest as object} class="action" data-k-covers {role}>
 			{@render words()}
 		</div>
 	{/if}
@@ -172,7 +178,6 @@ A row: what it is, and what comes before and after it.
 		--_ground: var(--_container);
 		--_edge: calc(var(--k-high-contrast) * 100%);
 		--_line: color-mix(in srgb, var(--k-colour-outline) var(--_edge), transparent);
-		--_flat: calc(4px * var(--k-corner-scale));
 		/* What is over what in here is its own affair, and never over what covers the page. */
 		isolation: isolate;
 		position: relative;
@@ -211,16 +216,6 @@ A row: what it is, and what comes before and after it.
 	}
 	.row[data-interactive][data-lines='two'] {
 		min-height: max(var(--_min-height, var(--k-list-item-two-line-min-height)), var(--k-sizing-min-touch-target));
-	}
-
-	/* The corners that meet a neighbour are nearly square. */
-	.row:is([data-position='first'], [data-position='middle']) {
-		border-end-start-radius: min(var(--_flat), var(--_radius));
-		border-end-end-radius: min(var(--_flat), var(--_radius));
-	}
-	.row:is([data-position='last'], [data-position='middle']) {
-		border-start-start-radius: min(var(--_flat), var(--_radius));
-		border-start-end-radius: min(var(--_flat), var(--_radius));
 	}
 
 	.row[data-selected] {
@@ -273,17 +268,24 @@ A row: what it is, and what comes before and after it.
 		outline: var(--k-sizing-focus-ring-width) solid var(--k-colour-focus-ring);
 		outline-offset: var(--k-sizing-focus-ring-offset);
 	}
+	/* The row's own, by the variables: this is measured from the row, and is no child of it. */
 	.row > .action.k-press::after {
-		border-radius: var(--_radius);
+		border-radius: var(--_radius-start, var(--_radius)) var(--_radius-start, var(--_radius)) var(--_radius-end, var(--_radius)) var(--_radius-end, var(--_radius));
 		pointer-events: auto;
 	}
-	.row:is([data-position='first'], [data-position='middle']) > .action.k-press::after {
-		border-end-start-radius: min(var(--_flat), var(--_radius));
-		border-end-end-radius: min(var(--_flat), var(--_radius));
-	}
-	.row:is([data-position='last'], [data-position='middle']) > .action.k-press::after {
-		border-start-start-radius: min(var(--_flat), var(--_radius));
-		border-start-end-radius: min(var(--_flat), var(--_radius));
+
+	/* The square half of a split: what it holds is in its middle, and its words are as wide as they are. */
+	:global([data-k-square='start']) > .row:first-child,
+	:global([data-k-square='end']) > .row:last-child {
+		padding-inline: var(--k-spacing-xs);
+		gap: var(--k-spacing-xs);
+		& > .action {
+			justify-content: center;
+			gap: var(--k-spacing-xs);
+			& > .words {
+				flex: 0 1 auto;
+			}
+		}
 	}
 
 	.leading {
@@ -313,6 +315,10 @@ A row: what it is, and what comes before and after it.
 		text-box: var(--k-text-box, trim-both text);
 	}
 
+	.label {
+		-webkit-line-clamp: var(--k-label-lines, 2);
+		line-clamp: var(--k-label-lines, 2);
+	}
 	.overline {
 		-webkit-line-clamp: 1;
 		line-clamp: 1;

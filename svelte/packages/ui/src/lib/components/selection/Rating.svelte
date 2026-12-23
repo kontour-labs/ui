@@ -261,6 +261,7 @@ Pressing the score again takes it away, unless `allowZero` is off.
 		{#each marks as index (index)}
 			<label class="mark">
 				<input
+					class="score"
 					type="radio"
 					{name}
 					{required}
@@ -318,7 +319,7 @@ Pressing the score again takes it away, unless `allowZero` is off.
 		corner-shape: var(--k-corner-shape);
 		cursor: inherit;
 	}
-	.mark:has(> input:focus-visible) {
+	.mark:has(> .score:focus-visible) {
 		outline: var(--k-sizing-focus-ring-width) solid var(--k-colour-focus-ring);
 		outline-offset: var(--k-sizing-focus-ring-offset);
 	}
@@ -365,10 +366,10 @@ Pressing the score again takes it away, unless `allowZero` is off.
 	}
 
 	/* Chosen before the page's JavaScript arrived, which the marks can work out for themselves. */
-	.rating[data-asks]:not([data-ready]):has(input:checked):not(:has(input:checked:default)) .glyphs {
+	.rating[data-asks]:not([data-ready]):has(.score:checked):not(:has(.score[checked]:checked)) .glyphs {
 		--_fill: 0;
 	}
-	.rating[data-asks]:not([data-ready]):not(:has(input:checked:default)) .mark:is(:has(> input:checked), :has(~ .mark > input:checked)) .glyphs {
+	.rating[data-asks]:not([data-ready]):not(:has(.score[checked]:checked)) .mark:is(:has(> .score:checked), :has(~ .mark > .score:checked)) .glyphs {
 		--_fill: 1;
 	}
 </style>

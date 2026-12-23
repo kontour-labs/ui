@@ -24,10 +24,31 @@ MultiDatePicker(
 )
 ```
 
+<!--sample:MultiDatePickerBasics-->
+```svelte
+<script lang="ts">
+	import { dayOfWeek, isoDate, MultiDatePicker, sameDate, type LocalDate } from '@kontour-labs/ui';
+
+	const today: LocalDate = { year: 2026, month: 12, day: 11 };
+	const full: LocalDate = { year: 2026, month: 12, day: 17 };
+	let suits = $state<readonly LocalDate[]>([]);
+</script>
+
+<!-- Every day that suits; the workshop calls to settle on one of them.
+     Nothing past, not a Sunday, and not a day that is already full. -->
+<MultiDatePicker
+	bind:values={suits}
+	{today}
+	isDateSelectable={(date) => isoDate(date) >= isoDate(today) && dayOfWeek(date) !== 'sunday' && !sameDate(date, full)}
+	decorationFor={(date) => (sameDate(date, full) ? { text: 'Full' } : null)}
+	maxSelected={5}
+/>
+```
+
 **A tap toggles one day.** There is no drag, as a
-[`DateRangePicker`](date-range-picker.md) has: the days are not a run, and a
-drag has no keyboard equivalent. Chosen days stay chosen as the weeks scroll
-into other months.
+[`DateRangePicker`](date-range-picker.md) has: the days are not a run, and a drag
+has no keyboard equivalent. Chosen days stay chosen as the weeks scroll into other
+months.
 
 **Every chosen day is its own circle**, the shape of a lone chosen day, even
 beside another one. Monday and Tuesday here means either, not both, and a band
@@ -43,13 +64,19 @@ the rest stop taking taps and are greyed until one is cleared, and the line
 under the weeks says why: "Up to 5 days".
 
 **The line under the weeks says what is chosen**, "2 days chosen: Mon 14 and
-Tue 15 Dec", written with `Theme.formats` and `Theme.strings.daysChosen`. The
+Tue 15 Dec", written with the theme's formats and its string `daysChosen`. The
 month is written once for each run of days in it.
 
 Everything else is a `DatePicker`'s: the header's arrows, the today button, the
 month-and-year wheels behind `chooserIcon`, the scrolling weeks, and
 `decorationFor`, whose decorations keep their colours on a chosen day only
 with `keepColours`.
+
+<!--svelte-->
+In Svelte `values` is a list of [plain objects](date-time.md) in any order, and what the
+picker gives back is in date order. With a `name` a form is sent each day under it, as
+`2026-12-14`.
+<!--/svelte-->
 
 ## In a form: `MultiDateField`
 
@@ -69,12 +96,29 @@ FieldPicker(visible = picking, onDismissRequest = { picking = false }, title = "
 }
 ```
 
+<!--sample:MultiDateFieldBasics-->
+```svelte
+<script lang="ts">
+	import { FieldPicker, MultiDateField, MultiDatePicker, type LocalDate } from '@kontour-labs/ui';
+
+	let suits = $state<readonly LocalDate[]>([]);
+	let picking = $state(false);
+</script>
+
+<MultiDateField values={suits} onclick={() => (picking = true)} label="Days that suit" />
+
+<!-- Several presses, so the picker stays open, and a phone's sheet ends in Done. -->
+<FieldPicker bind:visible={picking} title="Days that suit" done>
+	<MultiDatePicker bind:values={suits} today={{ year: 2026, month: 12, day: 11 }} />
+</FieldPicker>
+```
+
 The field writes the days as a list, and when they don't fit on its line, as
 many as do and how many more: "Mon 14, Tue 15 Dec and 2 more". A screen reader
 hears every day.
 
 A tap on a day doesn't close the picker, as a `DatePicker`'s can, because
-choosing several days takes several taps. Give the `FieldPicker` `done = true`,
+choosing several days takes several taps. Set `done` on the `FieldPicker`,
 so that on a phone its sheet ends in Done. A close button would look as if it
 threw the taps away. A dialog has Done either way.
 
@@ -84,9 +128,9 @@ threw the taps away. A dialog has Done either way.
 
 Everything on [`DatePicker`](date-picker.md) applies to the grid.
 
-Each day is a selectable node that says "selected" after its date when it is
-chosen, and a tap that toggles it announces its new state. Chosen neighbours
-say nothing about a range, because they aren't one.
+Each day says that it is selected when it is chosen, and a tap that toggles it
+announces its new state. Chosen neighbours say nothing about a range, because they
+aren't one.
 
 The total isn't read inside the grid. It is in the line under the weeks, "2 days
 chosen: Mon 14 and Tue 15 Dec", which a screen reader reaches after the last
@@ -107,6 +151,6 @@ Japanese. The month is written once for each run of days in it, on the first
 day where the locale puts the month first and on the last where it puts it
 after, and the year joins it only when the days go into more than one.
 
-The words around them are `Theme.strings`: `daysChosen`, `noDaysChosen`,
+The words around them are the theme's strings: `daysChosen`, `noDaysChosen`,
 `upToDays` and `countMore` ("and 2 more"), each a plural, with "No days chosen"
 apart from the count because most languages' plurals have no case for none.

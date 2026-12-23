@@ -20,6 +20,9 @@ Compose shape is written in Svelte.
   the page, not in the browser's top layer, so that toasts, menus and dialogs keep
   Compose's order. The page is `inert` under a dimmed one, and nothing says
   `aria-modal`, because a menu or toast over a dialog is outside its element.
+  Only what is being dragged is in the top layer (`dragdrop/carried.ts`): it is over
+  all of those in any order, and stays where it was in the page, where a finger's
+  events and its own styles still reach it.
 - Browsers from about the last two years. Newer CSS needs a fallback that works.
 - CSS variables (`--k-…`) and scoped styles. No Tailwind, no CSS framework.
 - Only `ui-kit` imports SvelteKit's `$app` modules. `ui`, `ui-charts` and
@@ -168,6 +171,14 @@ node scripts/beside-compose.mjs switch 'chip*'
 - **A sticky bar and `scroll-padding` don't know of each other.** Focusing a button in
   the bar scrolls the page, as if the button were behind it. `Scaffold` and `TopBar`
   undo that for what is in them with `scroll-margin`.
+- **Safari has no `scroll-margin` when it is focus that scrolls**, though it has it for
+  `scrollIntoView`. In a scroller with `scroll-padding`, what is in the part that stays
+  put would be scrolled to as if it were behind it. `Table` takes the padding away while
+  the focus is there, with `:has(… :focus)`.
+- **`:has(input:checked)` slows every checkbox on the page in Safari**, whether or not
+  the component is there: a third of a second for a thousand. Give the input a class
+  and ask for that. The way to it, `> .mark > input`, doesn't help, though a single
+  `> input` is cheap.
 - **Safari zooms in on a field with text under 16px.** `field-input.css` makes it 16
   there, and only there.
 - **A control with a `z-index` inside needs `isolation: isolate`.** Without it an
@@ -189,6 +200,17 @@ node scripts/beside-compose.mjs switch 'chip*'
   once `useWindowSizeClass()` is `known`, let the stylesheet choose the layout,
   or one frame of a phone's width is laid out as a desktop's: everything wraps,
   and what was scrolled loses its place. `adaptive/panes.css` has the pattern.
+- **Script that writes `scrollTop` ends a flick in Safari**, and an element moved in the
+  document, as an overlay is into the stack, has every scroller in it back at the top.
+  `datetime/wheel-motion.svelte.ts` waits for the first and watches for the second.
+- **A tap while anything is still scrolling is no `click` in Safari on an iPhone**, on
+  any button on the page: there is a `touchend` and nothing more, even if the scroll is
+  stopped as the finger lands. It is Safari's, so a calendar's Today needs a second tap.
+- **What is moved with `translate` past the end of a list makes it longer**, so a list
+  that scrolls after what is dragged never stops. `ScrollRegion.limit` is the end it had.
+- **A scroller is a Tab stop of its own in Firefox**, even with buttons in it. Inside
+  something that is one stop, as a calendar is, give it `tabindex="-1"`.
+- **Playwright's Firefox loses a mouse that leaves the window**: the drag never ends.
 - **No script tag in a `.ts` file's comments.** `api-manifest.mjs` takes it for a
   component's, and fails with "Unterminated comment".
 - **SvelteKit 3 has no `$lib`.** The catalog imports from `#lib/…`, with the file's

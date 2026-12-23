@@ -15,85 +15,7 @@
     },
     "6": {
       "what": "Collections and dates",
-      "names": [
-        "DocumentTabs.movesBetweenStrips",
-        "ActivityCalendar",
-        "ActivityCalendarColours",
-        "ActivityLegend",
-        "ActivityLevels",
-        "ActivityMark",
-        "CalendarMonth",
-        "CalendarNavigationState",
-        "DateField",
-        "DatePicker",
-        "DateRangePicker",
-        "DateTimeField",
-        "DateTimePicker",
-        "DayDecoration",
-        "DisclosureListItem",
-        "DragItemScope",
-        "DragStart",
-        "DragType",
-        "DropEvent",
-        "DropListState",
-        "ExpandingListItem",
-        "FieldPicker",
-        "IndexAlphabet",
-        "IndexedGroup",
-        "IndexedItems",
-        "IndexScroller",
-        "IndexScrollerColours",
-        "IndexSection",
-        "LazyItemScope.ReorderableItem",
-        "LazyListScope.dragItems",
-        "LazyListScope.listGroup",
-        "LazyListScope.listSection",
-        "List.indexedBy",
-        "ListGroup",
-        "ListGroupScope",
-        "ListItemSplit",
-        "listPositions",
-        "ListSection",
-        "LoadMore",
-        "LoadMoreStatus",
-        "Modifier.dragAutoScroll",
-        "Modifier.dragSource",
-        "Modifier.dropList",
-        "Modifier.fadingEdges",
-        "Modifier.scrollbar",
-        "MultiDateField",
-        "MultiDatePicker",
-        "PullToRefresh",
-        "PullToRefreshState",
-        "RangePosition",
-        "RelativeTimeText",
-        "rememberScrollbarListState",
-        "ReorderableState",
-        "ReorderHandleSide",
-        "Scrollbar",
-        "SectionHeader",
-        "SortDirection",
-        "SplitListItem",
-        "SplitListItemScope",
-        "SwipeAction",
-        "SwipeActions",
-        "SwipeActionsState",
-        "SwipeToDismiss",
-        "SwipeValue",
-        "Table",
-        "TableAlign",
-        "TableColours",
-        "TableLines",
-        "TableScope",
-        "TableSelection",
-        "TableSort",
-        "TableState",
-        "TextFieldListItem",
-        "TimeField",
-        "TimePicker",
-        "WheelPicker",
-        "WheelSelect"
-      ]
+      "names": []
     },
     "7": {
       "what": "The large ones",
@@ -259,7 +181,8 @@
         "ExtendedFloatingActionButton.href",
         "Card.href",
         "Tag.href",
-        "MenuItem.href"
+        "MenuItem.href",
+        "Table.rowHref"
       ],
       "kind": "platform",
       "reason": "On the web what goes somewhere is a link, which opens in a new tab and works before the JavaScript has loaded. In Compose a press navigates in code."
@@ -320,6 +243,30 @@
     },
     {
       "side": "compose",
+      "name": [
+        "ListItem.position",
+        "DisclosureListItem.position",
+        "ExpandingListItem.position",
+        "SplitListItem.position",
+        "TextFieldListItem.position"
+      ],
+      "of": "default",
+      "kind": "idiom",
+      "reason": "By itself it is the same `only`. Left out in a `ListGroup`, the row finds its place there, which Compose's builder passes to it."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "indexedBy.items",
+        "indexedBy.alphabet",
+        "indexedBy.formats",
+        "indexedBy.text"
+      ],
+      "kind": "idiom",
+      "reason": "Compose's own four, the list among them, taken in order before the options."
+    },
+    {
+      "side": "compose",
       "name": "AnimatedCounter.warnBefore",
       "of": "default",
       "kind": "idiom",
@@ -339,6 +286,14 @@
       "name": [
         "RangeSlider.startName",
         "RangeSlider.endName",
+        "DateField.name",
+        "DatePicker.name",
+        "DateTimeField.name",
+        "DateTimePicker.name",
+        "DateRangePicker.startName",
+        "DateRangePicker.endName",
+        "MultiDateField.name",
+        "MultiDatePicker.name",
         "ColourPicker.name",
         "ColourSwatchPicker.name",
         "ColourSwatchPicker.required",
@@ -351,7 +306,11 @@
         "MultiSelect.optionValue",
         "Combobox.name",
         "Combobox.required",
-        "Combobox.optionValue"
+        "Combobox.optionValue",
+        "WheelSelect.name",
+        "WheelSelect.optionValue",
+        "TimeField.name",
+        "TimePicker.name"
       ],
       "kind": "platform",
       "reason": "What it is sent as in an HTML form, which has a name for every value. Compose has no forms."
@@ -401,10 +360,36 @@
       "name": [
         "DayOfWeek",
         "LocalDate",
+        "LocalDateTime",
         "LocalTime"
       ],
       "kind": "idiom",
       "reason": "Compose takes kotlinx.datetime's types of the same names. JavaScript's own, `Temporal`, isn't in every browser yet, and a `Temporal.PlainDate` is a `LocalDate` as it stands."
+    },
+    {
+      "side": "svelte",
+      "name": "currentDate",
+      "kind": "idiom",
+      "reason": "Compose's is `DatePickerDefaults.currentDate()`. Defaults are the props' own here, so it is a function by itself."
+    },
+    {
+      "side": "svelte",
+      "name": "currentDateTime",
+      "kind": "idiom",
+      "reason": "Compose's is `DateTimePickerDefaults.currentDateTime()`. Defaults are the props' own here, so it is a function by itself."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "compareDates",
+        "dayOfWeek",
+        "isoDate",
+        "parseIsoDate",
+        "plusDays",
+        "sameDate"
+      ],
+      "kind": "idiom",
+      "reason": "What kotlinx.datetime's LocalDate does itself: `<`, `dayOfWeek`, `toString`, `parse`, `plus` and `==`. Here a date is a plain object, and two of the same day aren't `===`."
     },
     {
       "side": "svelte",
@@ -830,7 +815,11 @@
     },
     {
       "side": "svelte",
-      "name": "TopBar.headingLevel",
+      "name": [
+        "TopBar.headingLevel",
+        "SectionHeader.headingLevel",
+        "ListSection.headingLevel"
+      ],
       "kind": "platform",
       "reason": "A heading on the web has a level, and only the page knows which. Compose says no more than that it is one."
     },
@@ -942,6 +931,52 @@
       ],
       "kind": "platform",
       "reason": "A server draws the page before the reader's browser has it, so a choice of dark or light has to reach it in a cookie. A Compose app passes its own setting to the theme."
+    },
+    {
+      "side": "svelte",
+      "name": ["Table.aria-label", "ActivityCalendar.aria-label"],
+      "kind": "idiom",
+      "reason": "In Compose a name for the whole of one goes on its modifier, `Modifier.semantics`. Here it has to reach the table or the grid inside, which is not the element that the other attributes go on."
+    },
+    {
+      "side": "svelte",
+      "name": ["ActivityCalendarColours.empty", "ActivityCalendarColours.full"],
+      "kind": "idiom",
+      "reason": "`ActivityCalendarDefaults.colours()` takes both, and makes the levels between them. A partial `colours` is where that function's arguments go."
+    },
+    {
+      "side": "svelte",
+      "name": ["TableColumn.title", "TableColumn.text", "TableColumn.cell", "TableColumn.key", "TableColumn.width", "TableColumn.weight", "TableColumn.minWidth", "TableColumn.maxWidth", "TableColumn.numeric", "TableColumn.align", "TableColumn.sortable", "TableColumn.maxLines", "TableColumn.footer"],
+      "kind": "idiom",
+      "reason": "What `TableScope.column` takes, where a column is an object here. `text` is the cell that is only words, since a function that gives words and a snippet can't be told apart."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "DragSourceOptions",
+        "DropListOptions",
+        "DropTargetOptions",
+        "ReorderableStateOptions"
+      ],
+      "kind": "idiom",
+      "reason": "The type of the settings each takes in one object, where Kotlin names arguments. Each setting is checked as a parameter of its function or class."
+    },
+    {
+      "side": "svelte",
+      "name": "DragOrientation",
+      "kind": "idiom",
+      "reason": "Compose Foundation's own `Orientation`, which `dragAutoScroll` takes there. The web has no type for it."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "DropEvent.payload",
+        "DropEvent.index",
+        "DropEvent.fromIndex",
+        "DropEvent.fromList"
+      ],
+      "kind": "idiom",
+      "reason": "Compose's has the same four. They are declared in its constructor, which is internal, so its manifest doesn't list them."
     }
   ]
 }

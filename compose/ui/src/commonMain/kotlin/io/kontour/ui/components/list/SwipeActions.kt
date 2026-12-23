@@ -44,6 +44,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import io.kontour.ui.input.Coasting
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -102,8 +103,11 @@ import io.kontour.ui.platform.platformPreciseScrollDp
 import io.kontour.ui.platform.platformScrollDeltaInPixels
 import io.kontour.ui.theme.Theme
 import kotlin.math.abs
+import kotlin.math.sign
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
@@ -623,8 +627,19 @@ fun SwipeActions(
     fun confirmed() = feedback.perform(FeedbackIntent.Confirm)
     var releasedToCommit by remember { mutableStateOf(false) }
 
+    /** The row is at the edge and its action has yet to run. */
+    var finishing by remember { mutableStateOf(false) }
+
+    /**
+     * Counts the full swipes that arrived where the row had last settled: one taken
+     * on its way home from a full swipe and let go of in another never rested
+     * between them. The settled value said nothing of the second, so its action
+     * never ran and the row stayed at the edge. Found 2026-12-23, for 0.6.0.
+     */
+    var arrivedAgain by remember { mutableIntStateOf(0) }
+
     LaunchedEffect(state) {
-        snapshotFlow { state.anchoredState.settledValue }.collect { settledAt ->
+        snapshotFlow { state.anchoredState.settledValue to arrivedAgain }.collect { (settledAt, _) ->
             val action = when (settledAt) {
                 SwipeValue.StartCommitted -> currentFullStart
                 SwipeValue.EndCommitted -> currentFullEnd
@@ -635,6 +650,7 @@ fun SwipeActions(
                 return@collect
             }
             fullSwipe = true
+            finishing = true
             if (action.fullSwipeConfirmation ?: confirm) {
                 // The drawing the release set off, finished; a row sent to the
                 // edge in code had no release, so its drawing starts here.
@@ -651,6 +667,7 @@ fun SwipeActions(
             }
             releasedToCommit = false
             onFull(action)
+            finishing = false
             // **The way home can be taken over**, and that must not end this
             // collector. A tap on the row as it slides back, a finger taking it,
             // or the app's own `reset()` each start a move of their own, and the
@@ -717,7 +734,11 @@ fun SwipeActions(
     val settleSpec: AnimationSpec<Float> = motion.springOrTween(motion.springDefault)
     val commitSpec: AnimationSpec<Float> = motion.springOrTween(motion.springSnappy)
 
-    fun settle(velocity: Float, flickVelocity: Float = flickVelocityPx) {
+    // [guessed] where nothing said that the row was let go of, and it only looks it.
+    // A full swipe is then this long in arriving at least, so that there is always
+    // time to take it back. A row already pushed as far as the edge had no way to go,
+    // and ran its action there and then. Found 2026-12-23, for 0.6.0.
+    fun settle(velocity: Float, flickVelocity: Float = flickVelocityPx, guessed: Boolean = false) {
         // The give comes home on the row's own spring, from rest: it was never a
         // place the row was, so there is nothing to carry through it.
         if (band.stretched) scope.launch { band.release(motion.springOrTween(motion.springDefault)) }
@@ -745,6 +766,7 @@ fun SwipeActions(
         committing = false
         pointOfNoReturn.reset()
         settling?.cancel()
+        val again = committed && !finishing && state.anchoredState.settledValue == target
         settling = scope.launch {
             val anchors = state.anchoredState.anchors
             val to = anchors.positionOf(target)
@@ -770,9 +792,27 @@ fun SwipeActions(
             // started with the finger's speed from there overshoots and comes
             // back — the jump. From rest, it stays.
             val thrown = if (abs(to - from) < 0.5f) 0f else velocity
-            state.anchoredState.anchoredDrag(target) { _, _ ->
-                animate(from, to, thrown, spec) { value, speed -> dragTo(value, speed) }
+            val held = if (committed && guessed) {
+                async { Animatable(0f).animateTo(1f, tween(SwipeCommitsAfter.inWholeMilliseconds.toInt())) }
+            } else {
+                null
             }
+            state.anchoredState.anchoredDrag(target) { _, _ ->
+                if (held == null) {
+                    animate(from, to, thrown, spec) { value, speed -> dragTo(value, speed) }
+                } else {
+                    // A pixel short until then: one interrupted within half a pixel
+                    // of an anchor has settled there, and taking the row back would
+                    // be what ran its action.
+                    val short = abs(to) - 1f
+                    animate(from, to, thrown, spec) { value, speed -> dragTo(value.coerceIn(-short, short), speed) }
+                    // Awaited and not joined: cancelled along with this, a job is
+                    // over like any other, and the row went on to the edge.
+                    held.await()
+                    dragTo(to)
+                }
+            }
+            if (again) arrivedAgain++
         }
     }
 
@@ -963,11 +1003,17 @@ fun SwipeActions(
              *
              * A pan ends with an event of its own and settles then, flicked by
              * how it was moving; a scroll has no end, and settles once it has
-             * been quiet for [SwipeActionsDefaults.SettleAfterScroll] — or at
-             * once, carried past its point of no return. What scroll follows a
-             * pan's end, or a scroll let go of past that point, before a quiet
-             * spell is a trackpad coasting after its fingers lifted, and moves
-             * nothing. A scroll let go of for being quiet was a wheel's notch,
+             * been quiet for [SwipeActionsDefaults.SettleAfterScroll] — or, past
+             * its point of no return, once it is only [Coasting]. What scroll
+             * follows either before a quiet spell moves nothing, unless it goes
+             * the other way: those are fingers, and the swipe is theirs to take
+             * back until the row is at the edge.
+             *
+             * It was let go of the moment it passed that point until 2026-12-23,
+             * for 0.6.0. Reported as *"if i go past the threshold and decide i
+             * don't want to complete the swipe, and i start going in the other
+             * direction, then it completes the swipe regardless"*.
+             * A scroll let go of for being quiet was a wheel's notch,
              * or a trackpad stopped, and the next notch moves the row again.
              */
             .then(
@@ -990,7 +1036,7 @@ fun SwipeActions(
                         var gathered = Offset.Zero
                         var lastScroll = 0L
                         // The gesture has been let go of — its pan ended, or its
-                        // scroll carried past the point of no return — and what
+                        // scroll died away past the point of no return — and what
                         // scroll follows before a quiet spell is its momentum: a
                         // trackpad's fingers have lifted and it is still coasting.
                         // It used to be taken as more of the gesture, and each
@@ -998,6 +1044,13 @@ fun SwipeActions(
                         // way and started the wait again: a row swiped all the way
                         // across sat at the edge until the coasting had died away.
                         var coasting = false
+                        val momentum = Coasting()
+                        // Which way it was going when it was let go of, and how far
+                        // the scroll has been back since.
+                        var letGoWay = 0f
+                        var back = 0f
+                        // Past the point of no return and not let go of yet.
+                        var armed = false
                         // Whether this gesture's scroll has come in fractions of a
                         // notch: a Mac's trackpad, which is then followed as the
                         // fingers go, not counted in notches. See below.
@@ -1010,6 +1063,14 @@ fun SwipeActions(
                             if (!state.hasAnchors) return
                             settling?.cancel()
                             waiting?.cancel()
+                            // A row on its way somewhere in code, home from a full
+                            // swipe say, is taken from that as a finger takes it. A
+                            // raw delta alone leaves the two moving it at once.
+                            if (state.anchoredState.isAnimationRunning) {
+                                scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                                    state.anchoredState.anchoredDrag { }
+                                }
+                            }
                             state.anchoredState.dispatchRawDelta(if (isRtl) -physical else physical)
                             // The drag's own line, latch and buzz: past it, the
                             // settle this gesture ends in runs the action.
@@ -1033,9 +1094,14 @@ fun SwipeActions(
                         // first was taken and ignored, and the row never opened.
                         // Now the next notch moves the row on from wherever the
                         // settle has got it to.
+                        //
+                        // Past the point of no return, where being quiet runs the
+                        // action, it is quiet for longer first: fingers that have
+                        // stopped to think send nothing, as fingers that have gone do.
                         fun settleWhenQuiet() {
                             waiting = scope.launch {
-                                delay(SwipeActionsDefaults.SettleAfterScroll)
+                                delay(if (armed) SwipeCommitsAfter else SwipeActionsDefaults.SettleAfterScroll)
+                                armed = false
                                 dealt.reset()
                                 settledQuietly = true
                                 settle(0f)
@@ -1055,6 +1121,8 @@ fun SwipeActions(
                         fun begin() {
                             ours = null
                             precise = false
+                            armed = false
+                            momentum.reset()
                             gathered = Offset.Zero
                             pointOfNoReturn.reset()
                             pointOfNoReturn.at(0)
@@ -1069,6 +1137,7 @@ fun SwipeActions(
                                     PointerEventType.PanStart -> {
                                         begin()
                                         coasting = false
+                                        letGoWay = 0f
                                         panned = 0f
                                         panVelocity.resetTracking()
                                     }
@@ -1081,7 +1150,13 @@ fun SwipeActions(
                                         // and a finger's are not. The speed is
                                         // the row's, so it is what the throw is
                                         // judged on.
-                                        val moved = pan.x * SwipeActionsDefaults.TrackpadGain
+                                        //
+                                        // Which way is a scroll's, and not a finger's:
+                                        // more of what is at the end, for more than 0.
+                                        // It was read as a finger's until 0.6.0, and an
+                                        // iPad's or an Android trackpad moved the row
+                                        // against the way it moves a list.
+                                        val moved = -pan.x * SwipeActionsDefaults.TrackpadGain
                                         move(moved)
                                         panned += moved
                                         panVelocity.addDataPoint(changes.first().uptimeMillis, panned)
@@ -1110,11 +1185,31 @@ fun SwipeActions(
                                             // the row's, and it moves nothing.
                                             if (!quiet) {
                                                 if (abs(delta.x) >= abs(delta.y)) changes.forEach { it.consume() }
-                                                continue
+                                                back = (back - delta.x * letGoWay).coerceAtLeast(0f)
+                                                val undoesAt = when {
+                                                    platformScrollDeltaInPixels -> SwipeUndoDistance.value
+                                                    delta.x.hasFraction() && platformPreciseScrollDp > 0f ->
+                                                        SwipeUndoDistance.value / platformPreciseScrollDp
+                                                    else -> 1f
+                                                }
+                                                // `letGoWay` is 0 after a pan, which said when it ended.
+                                                if (letGoWay == 0f || back < undoesAt) continue
+                                                if (finishing) {
+                                                    // Too late: it is at the edge. And the rest of this
+                                                    // is not for the row on its way home either.
+                                                    letGoWay = 0f
+                                                    continue
+                                                }
+                                                // Taken back, and the same swipe still.
+                                                ours = true
                                             }
                                             coasting = false
+                                            letGoWay = 0f
+                                            back = 0f
+                                            if (quiet) begin()
+                                        } else if ((quiet && !armed) || settledQuietly) {
+                                            begin()
                                         }
-                                        if (quiet || settledQuietly) begin()
                                         settledQuietly = false
                                         // A Mac's trackpad, in fractions of a notch:
                                         // reported 2026-10-21 as feeling *"even
@@ -1163,18 +1258,18 @@ fun SwipeActions(
                                             }
                                         )
                                         // Carried past the point of no return, it is let
-                                        // go of now, not once the scroll has been quiet,
-                                        // which on a trackpad is once its coasting has
-                                        // died away. It waited for the far edge first,
-                                        // which is the row's whole width away and which
-                                        // a swipe on a trackpad never reaches: the row
-                                        // sat past the point until the coasting stopped.
-                                        // A scroll says nothing of the fingers lifting,
-                                        // so there is no later moment to wait for.
-                                        if (committing) {
+                                        // go of as soon as it is only coasting, not once
+                                        // the coasting has died away: the row sat past the
+                                        // point until then. Not on the point itself, or
+                                        // there is no changing one's mind.
+                                        armed = committing
+                                        if (committing && momentum.hear(delta.x)) {
                                             dealt.reset()
+                                            armed = false
                                             coasting = true
-                                            settle(0f)
+                                            letGoWay = sign(delta.x)
+                                            momentum.reset()
+                                            settle(0f, guessed = true)
                                             continue
                                         }
                                         settleWhenQuiet()
@@ -1699,8 +1794,9 @@ private fun SwipeActionButton(
             modifier = Modifier
                 .fillMaxSize()
                 // In the action's own content colour: the scheme's ring is not
-                // made for a red or green ground.
-                .insetFocusRing(interactions, shape, colour = content)
+                // made for a red or green ground. In from the edge, so that the
+                // ground is seen on both sides of it: see [insetFocusRing].
+                .insetFocusRing(interactions, shape, colour = content, gap = Theme.sizing.focusRingOffset)
                 .clickableAction(onClick, action.label, interactions)
                 .graphicsLayer {
                     val shown = arrival()
@@ -1856,6 +1952,15 @@ private val SwipeFlickVelocity: Dp = 400.dp
  * settles by where it is.
  */
 private val SwipeTrackpadFlickVelocity: Dp = 1200.dp
+
+/** How long a scroll past the point of no return is quiet before the row goes. */
+private val SwipeCommitsAfter: Duration = 300.milliseconds
+
+/**
+ * How far back a scroll goes, in the fingers' own dp, to undo what its coasting had
+ * decided. Fingers slip a little as they lift.
+ */
+private val SwipeUndoDistance: Dp = 8.dp
 
 /** How far a flick has to have travelled for its direction to mean anything. */
 private val SwipeFlickTravel: Dp = 12.dp

@@ -8,6 +8,8 @@
     { "compose": "darkColourScheme", "svelte": "darkColours", "why": "The same." },
     { "compose": "highContrastLightColourScheme", "svelte": "highContrastLightColours", "why": "The same." },
     { "compose": "highContrastDarkColourScheme", "svelte": "highContrastDarkColours", "why": "The same." },
+    { "compose": "TimePickerDefaults", "svelte": null, "members": true, "why": "The clock an app can also read is a function of its own." },
+    { "compose": "TimePickerDefaults.currentTime", "svelte": "currentTime", "why": "What a component does by itself has no object to be in, so it is a function." },
     { "compose": "*Defaults", "svelte": null, "why": "A component's own defaults are in its stylesheet and its props. Overriding some of them is a partial `colours` or `metrics`." },
     { "compose": ["rememberTapFeedback", "TapFeedback", "TapFeedback.invoke"], "svelte": "Feedback.tap", "why": "`useFeedback().tap()`: a function can't be an object too, so the call is a method of what a component already has." },
     { "compose": ["rememberToggleFeedback", "ToggleFeedback", "ToggleFeedback.invoke"], "svelte": "Feedback.toggle", "why": "The same, with the value being changed to." },
@@ -49,12 +51,28 @@
     { "compose": "NavScope.divider", "svelte": "NavDivider", "why": "The same." },
     { "compose": "NavScope.more", "svelte": "NavMore", "why": "The same." },
     { "compose": "NavBarScope.slot", "svelte": "NavSlot", "why": "The same." },
+    { "compose": "ListGroupScope.item", "svelte": "ListItem", "why": "What the group's builder makes is a component here, which finds its own corners from where it is in the group." },
+    { "compose": "ListGroupScope.setting", "svelte": "SelectionRow", "why": "The row that `setting` makes." },
+    { "compose": "ListGroupScope.field", "svelte": "TextFieldListItem", "why": "The row that `field` makes." },
+    { "compose": "ListGroupScope.split", "svelte": "SplitListItem", "why": "The row that `split` makes." },
+    { "compose": ["SplitListItemScope", "SplitListItemScope.*"], "svelte": "ListItem", "why": "Its halves are two `ListItem`s, the first at the start and the second at the end." },
+    { "compose": "LazyListScope.listGroup", "svelte": "ListGroup", "why": "One component round an `{#each}`, in a list that scrolls or not. Its rows find their own corners." },
+    { "compose": "LazyListScope.listSection", "svelte": "ListSection", "why": "The same: a key on the `{#each}` is what its rows move by." },
+    { "compose": "List.indexedBy", "svelte": ["indexedBy", "IndexedByOptions"], "why": "A function that takes the list first, and what can be left out by name." },
+    { "compose": "Modifier.scrollbar", "svelte": ["scrollbar", "ScrollbarOptions"], "why": "An attachment, with its options in an object." },
+    { "compose": "Modifier.fadingEdges", "svelte": ["fadingEdges", "FadingEdgesOptions"], "why": "The same." },
+    { "compose": "ListItemSplit.ratio", "svelte": null, "why": "`{ start: 3, end: 1 }`, one of the forms of the union." },
+    { "compose": "rememberScrollbarListState", "svelte": null, "why": "It measures rows that a lazy list hasn't drawn, for the bar to know how long they all are. The browser has laid out every row, and `scrollHeight` is that." },
     { "compose": ["NavScope", "NavBarScope"], "svelte": null, "members": true, "why": "What each builds is above." },
     { "compose": ["NavBarMarker.Destination", "NavBarMarker.Glyph"], "svelte": "NavBarMarker", "why": "A string, or an object where it says more: `{ around: 'glyph', width: 56, height: 32 }`." },
     { "compose": "LocalBackStyle", "svelte": ["provideBackStyle", "PageMotion.style"], "why": "An app's own answer is given to the pages inside by a function, as any Svelte context is. `usePageMotion().style` reads it." },
     { "compose": "rememberPageMotion", "svelte": "usePageMotion", "why": "It asks for the theme and the style it is under, so it is a function called as a component is set up. `push()` and `pop()` answer a pair of Svelte transitions, for `in:` and `out:`." },
     { "compose": ["Transitions", "Transitions.fadeThrough", "Transitions.sharedAxis", "Transitions.containerTransform"], "svelte": ["useTransitions", "Transitions", "Transitions.fadeThrough", "Transitions.sharedAxis", "Transitions.containerTransform", "ContentTransform", "ContentTransform.enter", "ContentTransform.exit"], "why": "They need the theme's speeds, so a function called as a component is set up answers the presets. Each is a pair of Svelte transitions, where Compose has a `ContentTransform` of its own." },
     { "compose": "isPageTransitionActive", "svelte": ["usePageTransition", "PageTransitionStatus", "PageTransitionStatus.active"], "why": "The same: `usePageTransition().active`." },
+    { "compose": "LazyListScope.dragItems", "svelte": "DragItems", "why": "A lazy list's builder is a component here, in the element that has `dropList`." },
+    { "compose": "DragItemScope", "svelte": "DragItemScope", "why": "The third thing an item's snippet is given." },
+    { "compose": "DragItemScope.Modifier.dragHandle", "svelte": "DragItemScope.dragHandle", "why": "An attachment on what the item's snippet is given: `{@attach drag.dragHandle}`." },
+    { "compose": "LazyItemScope.ReorderableItem", "svelte": "ReorderableItem", "why": "Any list will do, so it needs no scope of a lazy one." },
     { "compose": "Modifier.pageEffects", "svelte": null, "why": "The dim and the shadow are part of what `usePageMotion()` answers, since a Svelte transition can draw them on the page it moves." },
     { "compose": "Local[A-Z]*", "svelte": null, "why": "What a composition local carries is inherited in CSS, or read with `useTheme()`." },
     { "compose": ["ProvideTokens", "ProvideContentColour", "ProvideTextStyle"], "svelte": null, "why": "CSS inherits these, and a nested KontourTheme changes only what it is given." },
@@ -127,6 +145,10 @@
     { "compose": "MenuActionRowScope.action", "svelte": "MenuAction", "why": "The same, in a MenuActionRow." },
     { "compose": "TabBarScope.Tab", "svelte": "Tab", "why": "A child component, which can be in an `{#if}` or an `{#each}`." },
     { "compose": ["PaginationSlot.Page", "PaginationSlot.Gap"], "svelte": "PaginationSlot", "why": "An object whose `type` is `page` or `gap`, where Kotlin has a class for each." },
+    { "compose": "TableScope.column", "svelte": "TableColumn", "why": "A plain object in `columns`. The server has to know every column before it writes the header, and `<Table>` can then tell each what its rows are." },
+    { "compose": "TableSort.toggled", "svelte": null, "why": "`onSortChange` is handed the sort a press asks for, already turned round." },
+    { "compose": ["TableState", "rememberTableState"], "svelte": null, "why": "The element that scrolls, which `scroller` binds, has its own `scrollTop`, `scrollLeft` and `scrollTo`." },
+    { "compose": ["ActivityLevels.Quantiles", "ActivityLevels.Thresholds"], "svelte": "ActivityLevels", "why": "`'quantiles'`, or the thresholds themselves: `[1, 3, 6, 10]`." },
     { "compose": "*Scope", "svelte": null, "members": true, "why": "A builder's functions become props or child components, and each says which." },
     { "compose": "remember*", "svelte": "*", "why": "A state holder is a class with runes, made with `new`." },
     { "compose": "Modifier.*", "svelte": "*", "why": "A modifier with behaviour is an attachment of the same name, or attributes to spread where the server has to write them." }
@@ -152,11 +174,24 @@
     { "compose": "windowInsets", "svelte": null, "why": "`env(safe-area-inset-*)` in the stylesheet." }
   ],
   "components": {
+    "DateField": [
+      { "compose": "style", "svelte": "dateStyle", "why": "`style` is HTML's inline CSS." }
+    ],
+    "DayDecoration": [
+      { "compose": "contentDescription", "svelte": "contentDescription", "why": "An object handed to the calendar, and not an element with attributes." }
+    ],
+    "Table": [
+      { "compose": "state", "svelte": "scroller", "why": "The element that scrolls, to bind, which has its own `scrollTop`, `scrollLeft` and `scrollTo`." },
+      { "compose": "content", "svelte": "columns", "why": "A list of objects, typed by the rows. A child component could not know the type of a row, and the server would draw the header before it had met the columns." }
+    ],
     "TabBar": [
       { "compose": "scrollState", "svelte": "scroller", "why": "The element that scrolls, to bind, which has its own `scrollLeft` and `scrollTo`." }
     ],
+    "PullToRefresh": [
+      { "compose": "scrollState", "svelte": null, "why": "The browser knows what scrolls a list, so it is found from what the finger lands on: the list's own box, or the page." }
+    ],
     "DocumentTabs": [
-      { "compose": "state", "svelte": ["items", "key", "itemLabel", "aria-label", "onDrop"], "why": "What a DropListState is made from, given to the strip itself: the list, a key and a name for each tab, the strip's name, and what a drop calls." }
+      { "compose": "state", "svelte": ["items", "key", "itemLabel", "aria-label", "onDrop", "type"], "why": "What a DropListState is made from, given to the strip itself: the list, a key and a name for each tab, the strip's name, what a drop calls, and what kind of thing its tabs are." }
     ],
     "OverlayEntry": [
       { "compose": "content", "svelte": "content", "why": "An entry is an object handed to `show`, so there are no tags for it to go between." }
@@ -281,8 +316,18 @@
     "PickedFile": [
       { "compose": "read", "svelte": "source", "why": "It is made of the same four in an object, or of a browser's `File`." }
     ],
-    "rememberDropTargetState": [
-      { "compose": ["type", "onDrop", "accepts"], "svelte": null, "why": "For what is dragged from inside the app, which comes with `DragHost`." }
+    "LazyListScope.dragItems": [
+      { "compose": "contentType", "svelte": null, "why": "It says which rows of a lazy list can be used again for another. Every row is in the page here." },
+      { "compose": "itemContent", "svelte": "children", "why": "The same, as a snippet: `{#snippet children(item, index, drag)}`." }
+    ],
+    "rememberDropListState": [
+      { "compose": "listState", "svelte": null, "why": "The element that has `dropList` is what scrolls, or what it is in." }
+    ],
+    "rememberReorderableState": [
+      { "compose": "listState", "svelte": null, "why": "The rows are in the page, which says what they are in and what scrolls." }
+    ],
+    "Modifier.dragAutoScroll": [
+      { "compose": "state", "svelte": null, "why": "The element it is attached to is what scrolls." }
     ],
     "RangeSlider": [
       { "compose": "startContentDescription", "svelte": "startLabel", "why": "An accessible name is a label on the web, and each thumb has one of its own." },
@@ -365,6 +410,44 @@
     ],
     "NavBar": [
       { "compose": "style", "svelte": "barStyle", "why": "`style` is CSS on every component here, and NavigationSuiteScaffold calls it this in both." }
+    ],
+    "ExpandingListItem": [
+      { "compose": "header", "svelte": ["label", "supporting", "overline", "leading"], "why": "What the builder builds, as `ListItem` has it." },
+      { "compose": ["expandedLabel", "collapsedLabel"], "svelte": null, "why": "The browser says whether a `<details>` is open, in the reader's own language." }
+    ],
+    "DisclosureListItem": [
+      { "compose": "header", "svelte": ["label", "supporting", "overline", "leading"], "why": "What the builder builds, as `ListItem` has it." },
+      { "compose": ["expandedLabel", "collapsedLabel"], "svelte": null, "why": "The browser says whether a `<details>` is open, in the reader's own language." }
+    ],
+    "IndexAlphabet": [
+      { "compose": "Latin", "svelte": "latin", "why": "A constant in JavaScript's spelling." },
+      { "compose": "Cyrillic", "svelte": "cyrillic", "why": "The same." },
+      { "compose": "Greek", "svelte": "greek", "why": "The same." },
+      { "compose": "Hebrew", "svelte": "hebrew", "why": "The same." },
+      { "compose": "Arabic", "svelte": "arabic", "why": "The same." },
+      { "compose": "Kana", "svelte": "kana", "why": "The same." },
+      { "compose": "Hangul", "svelte": "hangul", "why": "The same." }
+    ],
+    "IndexScroller": [
+      { "compose": "state", "svelte": "list", "why": "The element itself, which has all that the list's state is asked for." }
+    ],
+    "Scrollbar": [
+      { "compose": "state", "svelte": "scroller", "why": "The element itself, which has all that a scroller's state is asked for." }
+    ],
+    "Modifier.scrollbar": [
+      { "compose": "state", "svelte": null, "why": "It is on the scroller, which has it." }
+    ],
+    "Modifier.fadingEdges": [
+      { "compose": "state", "svelte": null, "why": "It is on the scroller, which has it." }
+    ],
+    "LazyListScope.listGroup": [
+      { "compose": ["items", "key"], "svelte": null, "why": "The `{#each}` inside it has them." }
+    ],
+    "LazyListScope.listSection": [
+      { "compose": ["items", "key", "sectionKey"], "svelte": null, "why": "The `{#each}` inside it has the first two, and one round it the third." }
+    ],
+    "List.indexedBy": [
+      { "compose": ["alphabet", "formats", "text"], "svelte": null, "why": "The function's own arguments, after the list." }
     ]
   }
 }

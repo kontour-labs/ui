@@ -1,0 +1,81 @@
+/*
+ * What is being carried, in the browser's top layer and where it always was in the
+ * page: over everything, and still in its own theme, with its focus, its scroll and
+ * the rules of the app's own that reach it. A browser gives a popover a look and a
+ * place of its own, and all of that is undone here.
+ */
+.k-carried.k-carried {
+	position: fixed;
+	inset: 0 auto auto 0;
+	/* For a browser with no popovers. */
+	z-index: 2147483647;
+	display: block;
+	box-sizing: border-box;
+	max-width: none;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	overflow: visible;
+	background: none;
+	color: inherit;
+	pointer-events: none;
+}
+
+.k-carried::before,
+.k-carried::after {
+	content: '';
+	position: absolute;
+	/* What is drawn may be less than what is held: a tab stands below a gap. */
+	inset: var(--_carried-inset, 0);
+	border-radius: var(--_carried-shape);
+	corner-shape: var(--k-corner-shape);
+	pointer-events: none;
+}
+.k-carried::before {
+	z-index: -1;
+	box-shadow: var(--k-elevation-high);
+	opacity: var(--_lift, 0);
+}
+.k-carried::after {
+	border: var(--k-sizing-border-width) solid color-mix(in srgb, var(--k-colour-outline-strong) calc(var(--k-high-contrast) * 100%), transparent);
+}
+
+/* What was pressed has turned out to be carried, and is no longer about to be anything else. The browser has it pressed for as long as the mouse is down. */
+.k-carried :where(.k-press, [data-k-press]) {
+	scale: none;
+}
+.k-carried :where(.k-press, [data-k-press])::after {
+	background-color: transparent;
+}
+
+/* What a plain source leaves where it was. A list closes up instead, or keeps a gap. */
+[data-k-ghost] {
+	opacity: 0.35 !important;
+}
+
+/* It is held, and not read: a drag across a page would pick up the words round it. */
+:where([data-k-carries]) {
+	/* What a screen reader has in it is measured from here, and not from the page. */
+	position: relative;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+}
+/* Nothing waits, so a finger on it can't scroll. */
+:where([data-k-carries='immediate']) {
+	touch-action: none;
+}
+:where([data-k-grip]) {
+	cursor: grab;
+}
+
+html[data-k-dragging='refused'],
+html[data-k-dragging='refused'] * {
+	cursor: not-allowed !important;
+}
+
+/* The browser would scroll a list back to what it was showing, each time a gap opened over it. */
+:where([data-k-drop-list]) {
+	overflow-anchor: none;
+}

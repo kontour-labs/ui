@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import io.kontour.ui.theme.Theme
 import io.kontour.ui.theme.inset
 import io.kontour.ui.theme.outset
@@ -139,6 +141,9 @@ fun rememberFocusRingVisible(interactionSource: InteractionSource): Boolean {
  * @param colour The ring's colour. The scheme's focus ring clears 3:1 on every
  *   ground in the scheme; a component on a ground of its own — a red delete
  *   action — passes its content colour instead.
+ * @param gap How far in from the edge the ring starts. For a ring in the content
+ *   colour, which may be the page's own: at the very edge, a white one on a red
+ *   action on a white page was only a smaller red button.
  */
 @Composable
 internal fun Modifier.insetFocusRing(
@@ -146,23 +151,25 @@ internal fun Modifier.insetFocusRing(
     shape: Shape = RectangleShape,
     enabled: Boolean = true,
     colour: Color = Theme.colours.focusRing,
+    gap: Dp = 0.dp,
 ): Modifier {
     val visible = rememberFocusRingVisible(interactionSource) && enabled
     if (!visible) return this
     val width = Theme.sizing.focusRingWidth
     return drawWithCache {
         val stroke = width.toPx()
-        val half = stroke / 2f
+        // To the middle of the stroke.
+        val into = gap.toPx() + stroke / 2f
         // Concentric with the component: its corner, less the distance in.
-        val ringShape = (shape as? CornerBasedShape)?.inset(half.toDp()) ?: shape
+        val ringShape = (shape as? CornerBasedShape)?.inset(into.toDp()) ?: shape
         val outline = ringShape.createOutline(
-            Size((size.width - stroke).coerceAtLeast(0f), (size.height - stroke).coerceAtLeast(0f)),
+            Size((size.width - into * 2f).coerceAtLeast(0f), (size.height - into * 2f).coerceAtLeast(0f)),
             layoutDirection,
             this,
         )
         onDrawWithContent {
             drawContent()
-            translate(left = half, top = half) {
+            translate(left = into, top = into) {
                 drawOutline(outline = outline, color = colour, style = Stroke(width = stroke))
             }
         }

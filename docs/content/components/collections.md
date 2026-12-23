@@ -24,14 +24,32 @@ Rows, and the things that happen to them.
 ---
 
 ## Gestures are shortcuts, never routes
-Swiping, pulling and dragging are invisible and have no keyboard or pointer
-equivalent. Anyone who cannot make a sustained drag cannot reach them. So each
-action needs another way in, and part of that is yours to add:
+Swiping, pulling and dragging are invisible, and anyone who cannot make a
+sustained drag cannot perform them. So each action needs another way in, and part
+of that is yours to add:
 
+<!--compose-->
 - `SwipeActions` puts every action on the row as a custom accessibility action,
   so a screen reader can reach it. That does not help a sighted mouse user, so
   put the same actions in a menu.
 - `ReorderableItem` exposes **move up** and **move down** the same way, since a
   screen reader cannot perform a drag. Without them nobody using one could
   reorder the list.
+<!--/compose-->
+<!--svelte-->
+- In Svelte each of a `SwipeActions` row's actions is a real button, which the Tab
+  key and a screen reader find with the row still over it. Nothing shows a mouse
+  user that it is there, so put the same actions in a menu.
+- In Svelte `ReorderableItem` has a **move up** and a **move down** button on each
+  row, for a screen reader alone. They are not drawn and the Tab key passes them
+  by, so a sighted reader with only a keyboard needs a control of yours, or the
+  grips of a [drop list](../drag-and-drop.md), which the keyboard works.
+- In Svelte `PullToRefresh` has a "Refresh" button, which shows only while the
+  keyboard is on it.
+<!--/svelte-->
 - `PullToRefresh` needs a refresh action in the toolbar as well.
+
+<!--svelte-->
+In Svelte `Modifier.fadingEdges` and `Modifier.scrollbar` are attachments, on the
+element that scrolls: `{@attach fadingEdges()}` and `{@attach scrollbar()}`.
+<!--/svelte-->

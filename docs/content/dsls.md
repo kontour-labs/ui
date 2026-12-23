@@ -527,9 +527,27 @@ else can go beside it. Two of them know what they are in, and each prevents a mi
 A destination's `label` is a string, because it is drawn where there is room and
 spoken where there isn't.
 
-**The rows of a group are shaped by position**: the first rounds its top, the last its
-bottom, and the rest are square. All you need is
-`position={groupPosition(index, count)}` on each row.
+**The rows of a group are shaped by where they are**: the first rounds its top, the last
+its bottom, and the rest are square. Put them in a `ListGroup`, or a
+[`ListSection`](components/list-section.md) for a title over them, and each works that
+out for itself. The rows are components too, and a list of them is an `{#each}` with a
+key:
+
+```svelte
+<ListGroup>
+	{#each stops as stop (stop.id)}
+		<ListItem label={stop.name} supporting={stop.detail} href="/stops/{stop.id}" />
+	{/each}
+	<SplitListItem split="halves">
+		<ListItem label="Wi-Fi" onclick={openWifi} />
+		<ListItem label="Bluetooth" onclick={openBluetooth} />
+	</SplitListItem>
+	<TextFieldListItem label="Nickname" bind:value={nickname} />
+</ListGroup>
+```
+
+A row that opens onto more rows, an
+[`ExpandingListItem`](components/expanding-list-item.md), holds them the same way.
 [Patterns](patterns.md#a-list-the-groups-hairline-and-no-gap-of-your-own) has the whole
 list.
 

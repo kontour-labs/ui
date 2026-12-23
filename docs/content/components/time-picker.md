@@ -12,6 +12,18 @@ var departAt by remember { mutableStateOf(LocalTime(8, 15)) }
 TimePicker(value = departAt, onValueChange = { departAt = it }, minuteStep = 5)
 ```
 
+<!--sample:TimePickerBasics-->
+```svelte
+<script lang="ts">
+	import { TimePicker, type LocalTime } from '@kontour-labs/ui';
+
+	let departAt = $state.raw<LocalTime>({ hour: 8, minute: 15 });
+</script>
+
+<!-- Five-minute steps, because a timetable has no use for 08:17. -->
+<TimePicker bind:value={departAt} minuteStep={5} />
+```
+
 On a 12-hour clock a day period appears as a third wheel. It goes before the
 time where the locale writes it there, as Korean and Japanese do. That comes
 from [`LocaleFormats`](locale-formats.md), not a parameter. So does what sits
@@ -19,15 +31,24 @@ between the hour and the minute (`.` in Finnish), and the digits.
 
 `onValueChange` follows every row a wheel passes. `onValueChangeFinished` comes
 once a wheel has come to rest, so put a save or a request there. A `value`
-between two of `minuteStep`'s rows is put on the row before it, in the same
-hour, and reported: 9:58 by fives opens on 9:55.
+between two of `minuteStep`'s rows is put on the row after it, and reported: 9:52
+by fives opens on 9:55. Past the hour's last row it is put on that one, so 9:58
+opens on 9:55 too and stays in its hour.
 
 **Now, under the wheels.** A small button scrolls the wheels to the time now,
 rounded to the nearest `minuteStep`. They turn through the rows to get there, so
 the reader sees where the time went, and `onValueChangeFinished` comes once they
-arrive. `now` is the clock it reads, `TimePickerDefaults.currentTime()` by
-default. Pass `null` for no button on a picker whose time has nothing to do with
-the present.
+arrive. `now` is the clock it reads, the device's own by default. Pass `null` for
+no button on a picker whose time has nothing to do with the present.
+
+<!--compose-->
+The default is `TimePickerDefaults.currentTime()`.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte the default is `currentTime`. `value` is `{ hour, minute }`, on a 24-hour clock
+whatever is shown, and with a `name` the picker sends it in a form as `08:15`.
+<!--/svelte-->
 
 **An earliest and a latest.** `earliest` keeps the wheels from being turned
 before a time, and `latest` after one: *leave at* no sooner than now, *arrive
@@ -44,6 +65,19 @@ TimePicker(
     minuteStep = 5,
     earliest = TimePickerDefaults.currentTime(),
 )
+```
+
+```svelte
+<script lang="ts">
+	import { currentTime, TimePicker } from '@kontour-labs/ui';
+
+	// No sooner than now: the hours start at this one, and on this hour the
+	// minutes start at the next step.
+	const now = currentTime();
+	let leaveAt = $state.raw(now);
+</script>
+
+<TimePicker bind:value={leaveAt} minuteStep={5} earliest={now} />
 ```
 
 The hour wheel starts at the earliest's hour. On that hour the minute wheel
@@ -64,8 +98,8 @@ the other.
 0, with no end to reach: 23:30 to half past midnight is one row on, not
 twenty-three back. On a 12-hour clock the day period turns with the hour, so 11
 PM turned on is 12 AM, as an iOS picker's does. Only the wheel goes round: the
-minutes passing :00 leave the hour as it is. `infinite = false` gives each wheel
-its ends back, as they were before 0.5.1.
+minutes passing :00 leave the hour as it is. Turning `infinite` off gives each
+wheel its ends back.
 
 ---
 
@@ -96,6 +130,14 @@ and the rows either side stay legible: they fade to no less than 0.6 of the ink,
 where the standard tier takes them down to 0.2.
 
 Under reduced motion the wheels still turn under the finger and settle on the
-nearest row when it lets go. A value set from code puts the drum straight on it
-at every setting, and a tap on a row above or below the band puts it there at
-once.
+nearest row when it lets go. With `infinite` off, a tap on a row above or below the
+band puts it there at once. A wheel that goes round turns to it over a short tween.
+
+<!--compose-->
+A value set from code puts the drum straight on it at every setting.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte a value set from code turns a wheel that goes round to its row, over the same
+short tween, and puts one with ends straight on it.
+<!--/svelte-->

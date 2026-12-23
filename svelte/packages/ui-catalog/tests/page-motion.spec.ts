@@ -67,6 +67,39 @@ test.describe('PageTransition', () => {
 		await expect(page.getByRole('heading', { name: 'Perth Underground' })).toBeVisible();
 	});
 
+	test('what travels is the whole card, and it is never see-through', async ({ page }) => {
+		await open(page, at);
+		// How much of the page shows through the card on every frame, both ways.
+		const watch = () =>
+			page.evaluate(async () => {
+				const frames: number[] = [];
+				const through = (it: Element) => {
+					let shown = 1;
+					for (let each: Element | null = it; each; each = each.parentElement) {
+						const { opacity, visibility } = getComputedStyle(each);
+						if (each === it && visibility === 'hidden') return 1;
+						shown *= Number(opacity);
+					}
+					return 1 - shown;
+				};
+				for (let started = false; ; ) {
+					await new Promise(requestAnimationFrame);
+					const cards = [...document.querySelectorAll('.pages .card')].filter((it) => getComputedStyle(it).backgroundColor !== 'rgba(0, 0, 0, 0)');
+					const moving = document.querySelectorAll('.pages > [data-k-page]').length > 1 || document.querySelector('.k-flight') !== null;
+					if (moving) frames.push(cards.reduce((left, it) => left * through(it), 1));
+					else if (started) return frames;
+					started ||= moving;
+				}
+			});
+		for (const press of [card(page), back(page)]) {
+			const seen = watch();
+			await press.click();
+			const frames = await seen;
+			expect(frames.length).toBeGreaterThan(3);
+			expect(Math.max(...frames)).toBeLessThan(0.03);
+		}
+	});
+
 	test('can be turned round on the way', async ({ page }) => {
 		await open(page, at);
 		await card(page).click();

@@ -540,14 +540,13 @@ BottomSheet(state = sheet, scrollExpands = false) { padding ->
   It is measured only as the sheet comes to rest, so a moving sheet doesn't lay its list
   out again on every frame.
 
-**A mouse's wheel or a trackpad scrolls the content and leaves the sheet where it is**,
-whatever `scrollExpands` says. A wheel opens the sheet a detent only in two cases: when
-it is carried on past the end of a list it has scrolled, so a reader at the foot of a
-long list sees the rest, or over content shorter than the sheet's full height, such as a
-form, that the screen cuts off. A list too short to scroll leaves the sheet alone, as
-does a turn of the wheel up, so a wheel never closes a sheet or drops it. A list that
-fits without scrolling but runs under the screen at half is opened by a drag, because
-the sheet can't see where the rows in a list that fills it end.
+**A mouse's wheel and a trackpad are turned off with it.** By default they move the sheet
+before its content too, a size at a time: see
+[Sheets](sheets.md#nested-scrolling). With `scrollExpands` off they scroll
+the content and leave the sheet where it is, both ways, and open it in only two cases:
+when the wheel is carried on past the end of a list it has scrolled, so a reader at the
+foot of a long list sees the rest, or over content shorter than the sheet's full height,
+such as a form, that the screen cuts off.
 
 <!--compose-->
 Until 0.5.8 every finger on a moving sheet caught it, so the list couldn't be scrolled

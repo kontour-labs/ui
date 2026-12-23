@@ -37,6 +37,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.flow.first
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
@@ -706,6 +709,9 @@ class ConfirmHostState internal constructor() {
     internal var pending: PendingConfirmation? by mutableStateOf(null)
         private set
 
+    /** Whose turn it is to ask. First come, first asked. */
+    private val turn = Mutex()
+
     internal class PendingConfirmation(
         val title: String,
         val message: String?,
@@ -717,6 +723,11 @@ class ConfirmHostState internal constructor() {
 
     /**
      * Shows a confirmation and suspends until the user answers.
+     *
+     * Asked while another is up, it waits its turn. It used to answer the first
+     * "no" and take its place, in the same dialog under the same finger: a tap
+     * meant for "Delete Perth?" could land on "Delete Fremantle?". Changed
+     * 2026-12-23 for 0.6.0, and `SnackbarHostState` queues the same way.
      *
      * @param confirmLabel `null` — the default — takes the theme's word for it.
      *   Resolved where the dialog is drawn rather than here, because this is a
@@ -731,11 +742,7 @@ class ConfirmHostState internal constructor() {
         cancelLabel: String? = null,
         destructive: Boolean = false,
     ): Boolean {
-        // Any confirmation already waiting is answered "no" rather than left
-        // suspended forever — an abandoned coroutine is a leak that presents as
-        // a screen that never responds.
-        pending?.result?.complete(false)
-
+        turn.lock()
         val deferred = CompletableDeferred<Boolean>()
         pending = PendingConfirmation(
             title = title,
@@ -748,16 +755,17 @@ class ConfirmHostState internal constructor() {
         return try {
             deferred.await()
         } finally {
-            // Only its own. Asking a second question answers the first, whose
-            // coroutine gets here after the second is up, and clearing that
-            // one took it off the screen and left it waiting for ever.
-            if (pending?.result === deferred) pending = null
+            // Before the next is let in, and for a caller that was cancelled as
+            // well: nobody is waiting for that answer.
+            pending = null
+            turn.unlock()
         }
     }
 
     /**
-     * Answers whatever is being asked with "no", as the user would by cancelling.
-     * Nothing happens if nothing is being asked.
+     * Answers whatever is being asked with "no", as the user would by cancelling,
+     * and the next that is waiting is asked. Nothing happens if nothing is being
+     * asked.
      */
     fun dismiss() {
         answer(false)
@@ -776,21 +784,38 @@ fun rememberConfirmHostState(): ConfirmHostState = remember { ConfirmHostState()
 @Composable
 fun ConfirmHost(state: ConfirmHostState, modifier: Modifier = Modifier) {
     val pending = state.pending
+    // What was asked is still what it says as it leaves, and the next waits
+    // until it has: put straight in its place, a second tap on the first would
+    // answer the second.
+    var asked by remember { mutableStateOf<ConfirmHostState.PendingConfirmation?>(null) }
+    var there by remember { mutableStateOf(false) }
+    LaunchedEffect(pending) {
+        if (pending == null) return@LaunchedEffect
+        snapshotFlow { there }.first { !it }
+        asked = pending
+    }
 
     // Each question its own, so a destructive one asked straight after another
-    // — in a dialog that never closed between them — still warns.
-    CompositionLocalProvider(LocalAlertQuestion provides pending) {
+    // still warns.
+    CompositionLocalProvider(LocalAlertQuestion provides asked) {
         AlertDialog(
-            visible = pending != null,
-            confirmLabel = pending?.let { it.confirmLabel ?: Theme.strings.confirm },
-            cancelLabel = pending?.let { it.cancelLabel ?: Theme.strings.cancel },
-            destructive = pending?.destructive == true,
+            visible = pending != null && pending === asked,
+            confirmLabel = asked?.let { it.confirmLabel ?: Theme.strings.confirm },
+            cancelLabel = asked?.let { it.cancelLabel ?: Theme.strings.cancel },
+            destructive = asked?.destructive == true,
             onConfirm = { state.answer(true) },
             onDismissRequest = { state.answer(false) },
             modifier = modifier,
         ) {
-            +pending?.title.orEmpty()
-            pending?.message?.let { text -> message { +text } }
+            title {
+                // For as long as the dialog is drawn, its way out included.
+                DisposableEffect(Unit) {
+                    there = true
+                    onDispose { there = false }
+                }
+                +asked?.title.orEmpty()
+            }
+            asked?.message?.let { text -> message { +text } }
         }
     }
 }

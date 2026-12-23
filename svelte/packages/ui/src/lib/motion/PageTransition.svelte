@@ -63,7 +63,10 @@
 			const now = current();
 			if (!before || !now || now === before) return;
 			if (motion.reduceMotion) flights.land();
-			else flights.arrive(now, sharedTiming(motion));
+			else {
+				const over = motion.tween('exit').duration;
+				flights.arrive(now, sharedTiming(motion), { over, gone: Math.max(0, motion.tween('default').duration - over) });
+			}
 		});
 	});
 	$effect(() => () => flights.land());
@@ -99,7 +102,10 @@ that takes another's place gives it to its own heading.
 			in:enter
 			out:exit
 			onintrostart={() => running++}
-			onintroend={() => running--}
+			onintroend={() => {
+				running--;
+				flights.entered();
+			}}
 			onoutrostart={() => running++}
 			onoutroend={() => running--}
 		>

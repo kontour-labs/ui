@@ -88,7 +88,9 @@ function share(shared: Shared): () => void {
 
 const mark =
 	(key: string, kind: Shared['kind'], clip?: string): Attachment<HTMLElement> =>
-	(element) => {
+	(marked) => {
+		// A card's or a row's attachments go on the control that is laid over it, and what travels is all of it.
+		const element = marked.hasAttribute('data-k-covers') && marked.parentElement ? marked.parentElement : marked;
 		// An attachment runs in the component it is written in, so these are what is round it.
 		const flights = enclosingFlights();
 		const motion = enclosingTheme() ? useMotion() : undefined;

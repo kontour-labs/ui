@@ -28,8 +28,8 @@
 		variant="secondary"
 		onclick={() => {
 			void ask('Perth');
-			setTimeout(() => ask('Fremantle'), 400);
-		}}>Ask two at once</Button
+			void ask('Fremantle');
+		}}>Ask two, one after the other</Button
 	>
 	<Text textStyle="bodySmall" colour="contentMuted">{said.join(', ') || 'Nothing answered yet'}</Text>
 </div>

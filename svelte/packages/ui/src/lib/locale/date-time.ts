@@ -24,6 +24,9 @@ export interface LocalTime {
 	readonly minute: number;
 }
 
+/** A day and a time of it, with no time zone: `{ year: 2026, month: 6, day: 5, hour: 14, minute: 5 }`. A `Temporal.PlainDateTime` is one, and it is a `LocalDate` and a `LocalTime` both. */
+export interface LocalDateTime extends LocalDate, LocalTime {}
+
 /** A day of the week. By name, since `Date` counts them from Sunday and nearly everything else from Monday. */
 export type DayOfWeek = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
 

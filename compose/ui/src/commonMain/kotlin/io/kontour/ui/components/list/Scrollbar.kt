@@ -364,11 +364,14 @@ fun Scrollbar(
                     Modifier
                 }
             )
+            // As wide as the thumb gets, and its margins. It was only as wide as
+            // the thumb, so the margins squeezed the thumb to 2dp, whatever
+            // `thickness` was.
             .then(
                 if (orientation == Orientation.Vertical) {
-                    Modifier.fillMaxHeight().width(hoveredThickness)
+                    Modifier.fillMaxHeight().width(hoveredThickness + Theme.spacing.xxs * 2)
                 } else {
-                    Modifier.fillMaxWidth().height(hoveredThickness)
+                    Modifier.fillMaxWidth().height(hoveredThickness + Theme.spacing.xxs * 2)
                 }
             )
             .padding(Theme.spacing.xxs)
@@ -678,6 +681,9 @@ private fun rememberShownWhileScrolling(state: ScrollableState, held: Boolean): 
     }
     return scrolling || lingering
 }
+
+/** The hairline over a strip of tabs, which has no room of its own for a bar, and doesn't widen under a pointer. */
+internal val StripScrollbarThickness: Dp = 2.dp
 
 /**
  * How long a touch scroller's bar stays after the scroll stops, before it

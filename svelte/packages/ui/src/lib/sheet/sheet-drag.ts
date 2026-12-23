@@ -1,5 +1,6 @@
 import type { Attachment } from 'svelte/attachments';
 import { coast, FingerTrack } from './sheet-physics.ts';
+import { WheelTurns } from './sheet-wheel.ts';
 
 /** What a drag moves: the sheet, which knows where it may go. */
 export interface DraggedSheet {
@@ -13,6 +14,10 @@ export interface DraggedSheet {
 	readonly landing: boolean;
 	/** Whether there is more in it than shows. */
 	readonly cutOff: boolean;
+	/** Whether scrolling moves it before what is in it. */
+	readonly scrollExpands: boolean;
+	/** Whether there is more than one place for it to rest, so that a wheel has something to do with it. */
+	readonly steps: boolean;
 	/** A finger has caught it, or is about to move it. */
 	hold(): void;
 	/** Moves it, down being positive, and answers how much of that it used. Anything past its ends it may stretch by. */
@@ -29,8 +34,10 @@ export interface SheetDragOptions {
 	onGesture?: (gesture: SheetGesture) => void;
 	/** The drag went on from the sheet into the list. */
 	onHandOver?: () => void;
-	/** Goes up to the next place it rests, and answers whether there is one. */
-	onStepUp?: () => boolean;
+	/** Whether there is a place for it to rest above where it is, or below it, that isn't out of sight. */
+	canStep?: (way: 'up' | 'down') => boolean;
+	/** Goes on to that place. */
+	onStep?: (way: 'up' | 'down') => void;
 	/** How far down from the top edge is the sheet's own to be dragged by, and not its list's. */
 	grabBand?: () => number;
 }
@@ -64,6 +71,11 @@ function onWords(target: Element, x: number, y: number): boolean {
 
 const pressable = 'a, button, input, textarea, select, label, summary, video, audio, [role="button"], [role="slider"], [contenteditable="true"], [draggable="true"], [tabindex]:not([tabindex="-1"])';
 
+/** Marks what is turned or pulled up and down by itself, such as a wheel: a drag that begins on it is never the sheet's. */
+const ownsDrags = '[data-k-own-drag]';
+/** What the reader is in, rather than what the sheet holds, and which scrolls by itself while it can. */
+const ownsWheel = 'textarea, select, [contenteditable]:not([contenteditable="false"])';
+
 /**
  * One finger, moving a sheet and then scrolling what is in it.
  *
@@ -77,10 +89,19 @@ const pressable = 'a, button, input, textarea, select, label, summary, video, au
  *   It stops at the top of the list and doesn't go on to the sheet, which is
  *   Compose's rule as well.
  *
- * A mouse drags it by whatever isn't a control or a word, and a wheel that has
- * nothing left to scroll brings it up.
+ * A mouse drags it by whatever isn't a control or a word.
+ *
+ * **A wheel or a trackpad moves the sheet first too**, a place at a time: down, it
+ * opens it until it is as far up as it goes, and only then scrolls the list. Up,
+ * from the top of the list, it lowers it, and never out of sight. Until
+ * 2026-12-23, for 0.6.0, it only scrolled, and opened the sheet at the list's end,
+ * as was asked for in October: *"i don't want that, i want it to just scroll"*.
+ * Having used it, the owner asked for the opposite: *"if there's scrolling content
+ * within a sheet, it'll scroll that instead of expanding or collapsing the
+ * sheet"*. The old way is what `scrollExpands={false}` still does. `WheelTurns`
+ * tells one gesture from the next.
  */
-export function sheetDrag({ sheet, onGesture, onHandOver, onStepUp, grabBand }: SheetDragOptions): Attachment<HTMLElement> {
+export function sheetDrag({ sheet, onGesture, onHandOver, canStep, onStep, grabBand }: SheetDragOptions): Attachment<HTMLElement> {
 	return (element) => {
 		let finger: number | undefined;
 		let whose: SheetGesture | undefined;
@@ -132,7 +153,7 @@ export function sheetDrag({ sheet, onGesture, onHandOver, onStepUp, grabBand }: 
 
 		const down = (event: TouchEvent) => {
 			stopCoasting();
-			if (finger !== undefined) return;
+			if (finger !== undefined || (event.target as Element).closest?.(ownsDrags)) return;
 			const touch = event.changedTouches[0]!;
 			finger = touch.identifier;
 			whose = undefined;
@@ -162,7 +183,8 @@ export function sheetDrag({ sheet, onGesture, onHandOver, onStepUp, grabBand }: 
 			if (whose === undefined) {
 				const [dx, dy] = [touch.clientX - start.x, touch.clientY - start.y];
 				if (Math.hypot(dx, dy) < slop) return;
-				whose = decide(event, dx, dy);
+				// Something in it has this one already: a row being swiped, a list being pulled.
+				whose = event.defaultPrevented ? 'across' : decide(event, dx, dy);
 				// Too late to ask: the browser is scrolling already.
 				if (whose === 'sheet' && !event.cancelable) whose = 'browser';
 				onGesture?.(whose);
@@ -213,6 +235,7 @@ export function sheetDrag({ sheet, onGesture, onHandOver, onStepUp, grabBand }: 
 		const mouseDown = (event: PointerEvent) => {
 			if (event.pointerType !== 'mouse' || event.button !== 0 || mouse || event.defaultPrevented) return;
 			const target = event.target as Element;
+			if (target.closest(ownsDrags)) return;
 			const grip = target.closest('[data-k-sheet-handle]');
 			if (!grip && target.closest(pressable) !== element.closest(pressable)) return;
 			const held = grip ?? target.closest('[data-k-sheet-header]');
@@ -250,19 +273,55 @@ export function sheetDrag({ sheet, onGesture, onHandOver, onStepUp, grabBand }: 
 			sheet.release(event.type === 'pointerup' ? track.throw(event.timeStamp) : 0);
 		};
 
-		const wheel = (event: WheelEvent) => {
-			stopCoasting();
-			if (event.deltaY <= 0 || Math.abs(event.deltaY) < Math.abs(event.deltaX) || event.ctrlKey || event.defaultPrevented) return;
+		/** From what is under the pointer out to the sheet. */
+		const scrollersAt = function* (target: EventTarget | null) {
+			for (let each = target as Element | null; each && each !== element.parentElement; each = each.parentElement) if (scrolls(each, 'y')) yield each;
+		};
+
+		/** With `scrollExpands` off: what is in it scrolls, and the sheet only opens once that is at its end. */
+		const wheelInPlace = (event: WheelEvent) => {
+			if (event.deltaY <= 0) return;
 			let scrolled = false;
 			let anything = false;
-			for (let each = event.target as Element | null; each && each !== element.parentElement; each = each.parentElement) {
-				if (!scrolls(each, 'y')) continue;
+			for (const each of scrollersAt(event.target)) {
 				if (each.scrollTop + each.clientHeight < each.scrollHeight - 1) return;
 				anything = true;
 				scrolled ||= each.scrollTop > 0;
 			}
 			if (!sheet.cutOff || (anything && !scrolled)) return;
-			if (sheet.moving || onStepUp?.()) event.preventDefault();
+			if (sheet.moving) return event.preventDefault();
+			if (!canStep?.('up')) return;
+			onStep?.('up');
+			event.preventDefault();
+		};
+
+		const turns = new WheelTurns();
+		/** Whether what is under the pointer has somewhere to scroll before the sheet moves. */
+		const contentFirst = (event: WheelEvent) => {
+			for (const each of scrollersAt(event.target)) {
+				if (event.deltaY < 0 ? each.scrollTop > 0.5 : each.matches(ownsWheel) && each.scrollTop + each.clientHeight < each.scrollHeight - 1) return true;
+			}
+			return false;
+		};
+		const wheel = (event: WheelEvent) => {
+			stopCoasting();
+			// Across, a zoom, or something in it has had it already.
+			if (!event.deltaY || Math.abs(event.deltaY) < Math.abs(event.deltaX) || event.shiftKey || event.ctrlKey || event.defaultPrevented) return;
+			if ((event.target as Element).closest(ownsDrags)) return;
+			if (!sheet.scrollExpands) return wheelInPlace(event);
+			if (!sheet.steps) return;
+			// Turned down it goes up, as what is in it would.
+			const way = event.deltaY > 0 ? 'up' : 'down';
+			const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? element.clientHeight : 1;
+			const busy = sheet.moving || finger !== undefined || mouse?.dragging === true;
+			let turn = turns.turn(event.timeStamp, event.deltaY * unit, busy, (way === 'down' || sheet.cutOff) && canStep?.(way) === true);
+			if (turn === 'ask') {
+				if (contentFirst(event)) return turns.leave();
+				turn = turns.claim() ? 'step' : 'hold';
+			}
+			if (turn === 'content') return;
+			event.preventDefault();
+			if (turn === 'step') onStep?.(way);
 		};
 
 		element.addEventListener('pointerdown', mouseDown);

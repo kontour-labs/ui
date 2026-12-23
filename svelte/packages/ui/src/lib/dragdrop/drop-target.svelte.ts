@@ -1,46 +1,87 @@
 import type { Attachment } from 'svelte/attachments';
 import { dragInfo, droppedData, type ExternalDrops } from './external-drops.ts';
+import { enclosingDragHost, Target, type DragSession, type DragType, type DropStatus } from './drag-host.svelte.ts';
+
+/** What takes drags from outside the page. */
+export interface TakesOutside {
+	external: () => ExternalDrops | undefined;
+	mark: (status: DropStatus) => void;
+	/** Where in a list it is over. */
+	over?: (at: { x: number; y: number }) => void;
+	index?: () => number | null;
+}
+
+/** The two halves of a state that only this folder may use. */
+let inside: (state: DropTargetState<never>) => TakesOutside & { target: Target };
+
+export interface DropTargetOptions<T> {
+	/** What it takes from inside the app. Nothing, where it is left out. */
+	type?: DragType<T>;
+	/** Something it takes was let go on it. */
+	onDrop?: (payload: T) => void;
+	/** Whether it would take this one. What it turns away can still be seen to be over it. */
+	accepts?: (payload: T) => boolean;
+	/** What it takes from outside the page. It can be a function, for terms that change. */
+	external?: ExternalDrops | (() => ExternalDrops | undefined);
+}
+
+class Place<T> extends Target {
+	readonly #options: DropTargetOptions<T>;
+
+	constructor(label: string, options: DropTargetOptions<T>) {
+		super(options.type as DragType<never> | undefined, () => label);
+		this.#options = options;
+	}
+	accepts(payload: unknown): boolean {
+		return this.#options.accepts?.(payload as T) ?? true;
+	}
+	drop(session: DragSession): void {
+		this.#options.onDrop?.(session.payload as T);
+	}
+}
 
 /**
- * Where a target stands with what is being dragged: nothing is, something it
- * would take is, that is over it, or something is over it that it turns away.
+ * A place to drop things on, which `dropTarget` joins to an element.
+ *
+ * ```ts
+ * const bin = new DropTargetState('Bin', { type: taskType, onDrop: (task) => remove(task) });
+ * ```
  */
-export type DropStatus = 'idle' | 'available' | 'over' | 'refused';
-
-/** Moves a state on, which only this file may. */
-let mark: (state: DropTargetState, status: DropStatus) => void;
-
-/** A place to drop things on, which `dropTarget` joins to an element. */
-export class DropTargetState {
+export class DropTargetState<T = unknown> {
 	/** What it is called: "Timetables". */
 	readonly label: string;
 	/** What it takes from outside the page, read as each drag arrives. */
 	readonly external: () => ExternalDrops | undefined;
-	#status = $state<DropStatus>('idle');
+	readonly #target: Target;
+	#outside = $state<DropStatus>('idle');
 
 	static {
-		mark = (state, status) => (state.#status = status);
+		inside = (state) => ({
+			target: state.#target,
+			external: () => state.external(),
+			mark: (status) => (state.#outside = status),
+		});
 	}
 
-	/** `external` can be a function, for terms that change. */
-	constructor(label: string, options: { external?: ExternalDrops | (() => ExternalDrops | undefined) } = {}) {
+	constructor(label: string, options: DropTargetOptions<T> = {}) {
 		this.label = label;
 		const { external } = options;
 		this.external = typeof external === 'function' ? external : () => external;
+		this.#target = new Place(label, options);
 	}
 
 	get status(): DropStatus {
-		return this.#status;
+		return this.#outside === 'idle' ? this.#target.status : this.#outside;
 	}
 
 	/** Whether something it would take is over it. */
 	get isOver(): boolean {
-		return this.#status === 'over';
+		return this.status === 'over';
 	}
 }
 
-/** Takes drags on `element` until the function it returns is called. */
-function takeDrags(state: DropTargetState, element: HTMLElement): () => void {
+/** Takes drags from outside the page on `element` until the function it returns is called. */
+export function takeOutside(state: TakesOutside, element: HTMLElement): () => void {
 	const taken = (event: DragEvent): ExternalDrops | undefined => {
 		const external = state.external();
 		const info = external && dragInfo(event.dataTransfer);
@@ -49,34 +90,39 @@ function takeDrags(state: DropTargetState, element: HTMLElement): () => void {
 	// The last thing entered. Moving on to something else enters that before it
 	// leaves this, so leaving this one while it is still the last leaves the window.
 	let last: EventTarget | null = null;
+	/** Where in a list it was let go, since every target is idle again before one of them hears of it. */
+	let landed: number | null = null;
 
 	const listeners: { [Name in keyof HTMLElementEventMap]?: (event: HTMLElementEventMap[Name]) => void } = {
 		dragenter: (event) => {
 			last = event.target;
-			mark(state, taken(event) ? 'available' : 'idle');
+			state.mark(taken(event) ? 'available' : 'idle');
 		},
 		dragleave: (event) => {
-			if (event.target === last) mark(state, 'idle');
+			if (event.target === last) state.mark('idle');
 		},
-		drop: () => mark(state, 'idle'),
-		dragend: () => mark(state, 'idle'),
+		drop() {
+			landed = state.index?.() ?? null;
+			state.mark('idle');
+		},
+		dragend: () => state.mark('idle'),
 	};
 	const over = (event: DragEvent) => {
 		// One inside this one has taken it.
-		if (event.defaultPrevented) return void mark(state, taken(event) ? 'available' : 'idle');
+		if (event.defaultPrevented) return state.mark(taken(event) ? 'available' : 'idle');
 		if (!state.external()) return;
 		// Turned away as well, or the browser opens the file in place of the page.
 		event.preventDefault();
 		const takes = taken(event);
 		if (event.dataTransfer) event.dataTransfer.dropEffect = takes ? 'copy' : 'none';
-		mark(state, takes ? 'over' : 'idle');
+		if (takes) state.over?.({ x: event.clientX, y: event.clientY });
+		state.mark(takes ? 'over' : 'idle');
 	};
 	const drop = (event: DragEvent) => {
 		if (event.defaultPrevented) return;
 		const external = taken(event);
 		if (state.external()) event.preventDefault();
-		mark(state, 'idle');
-		if (external && event.dataTransfer) external.onDrop(droppedData(event.dataTransfer), null);
+		if (external && event.dataTransfer) external.onDrop(droppedData(event.dataTransfer), landed);
 	};
 
 	const all = Object.entries(listeners) as [string, EventListener][];
@@ -89,17 +135,40 @@ function takeDrags(state: DropTargetState, element: HTMLElement): () => void {
 		element.removeEventListener('dragenter', over);
 		element.removeEventListener('dragover', over);
 		element.removeEventListener('drop', drop);
-		mark(state, 'idle');
+		state.mark('idle');
+	};
+}
+
+/** Joins a target to its element, and to whatever is dragged round it. */
+export function registers(target: Target, element: HTMLElement, found = enclosingDragHost()): (() => void) | undefined {
+	target.element = element;
+	if (!found) return undefined;
+	found.host.begin();
+	target.layer = found.layer;
+	const stop = found.host.register(target);
+	return () => {
+		stop();
+		if (target.element === element) target.element = undefined;
 	};
 }
 
 /**
- * Makes an element somewhere to drop things.
+ * Makes an element somewhere to drop things: what is dragged inside the app, or
+ * files from outside it, or both.
  *
  * ```svelte
- * <div {@attach dropTarget(photos, { disabled: full })}>…</div>
+ * <div {@attach dropTarget(bin, { disabled: full })}>…</div>
  * ```
  */
-export function dropTarget(state: DropTargetState, options: { disabled?: boolean } = {}): Attachment<HTMLElement> {
-	return (element) => (options.disabled ? undefined : takeDrags(state, element));
+export function dropTarget<T>(state: DropTargetState<T>, options: { disabled?: boolean } = {}): Attachment<HTMLElement> {
+	return (element) => {
+		if (options.disabled) return;
+		const own = inside(state as DropTargetState<never>);
+		const stopInside = own.target.type && registers(own.target, element);
+		const stopOutside = takeOutside(own, element);
+		return () => {
+			stopInside?.();
+			stopOutside();
+		};
+	};
 }

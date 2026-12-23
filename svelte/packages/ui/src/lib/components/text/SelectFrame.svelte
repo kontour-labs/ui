@@ -6,6 +6,7 @@ says what the field shows and what the rows are.
 	import type { Snippet } from 'svelte';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
 	import type { IconSource } from '../../icons/icon-data.ts';
+	import type { Rect } from '../../overlay/anchoring.ts';
 	import type { NativeOption } from './select.ts';
 	import type { SelectState } from './select-state.svelte.ts';
 	import type { TextFieldColours, TextFieldMetrics, TextFieldVariant } from './text-field.ts';
@@ -17,6 +18,7 @@ says what the field shows and what the rows are.
 		valueLabel: string | undefined;
 		/** The same, drawn. */
 		valueContent: Snippet | undefined;
+		/** Nothing, for a field that always has something chosen. */
 		placeholder: string;
 		disabled: boolean;
 		label: string | undefined;
@@ -40,7 +42,9 @@ says what the field shows and what the rows are.
 		/** What a combobox is searched for. Left out, the field isn't typed in. */
 		query?: string;
 		onquery?: (query: string) => void;
-		rows: Snippet;
+		rows?: Snippet;
+		/** What it opens instead of a list of rows: a wheel. It is given its id, and where the field is. */
+		panel?: Snippet<[id: string, field: () => Rect | undefined]>;
 		/** Says that nothing matches what was typed. */
 		nothing?: string;
 		/** What is under the value, within the outline. */
@@ -85,6 +89,7 @@ says what the field shows and what the rows are.
 		query,
 		onquery,
 		rows,
+		panel,
 		nothing,
 		inside,
 		id,
@@ -117,7 +122,7 @@ says what the field shows and what the rows are.
 	let resting = $state(0);
 
 	const turn = animated(
-		() => (expanded ? 180 : 0),
+		() => (expanded && !panel ? 180 : 0),
 		// Past the half turn and back, as every chevron that turns does.
 		() => (motion.reduceMotion ? null : motion.spring('bouncy')),
 		0.05,
@@ -237,7 +242,7 @@ says what the field shows and what the rows are.
 			if (ready) setTimeout(() => document.activeElement === select && (trigger ?? editor)?.focus());
 		}}
 	>
-		{#if !multiple}<option value="" selected={!native.some((each) => each.chosen)}>{valueLabel !== undefined && !native.some((each) => each.chosen) ? valueLabel : placeholder}</option>{/if}
+		{#if !multiple && placeholder}<option value="" selected={!native.some((each) => each.chosen)}>{valueLabel !== undefined && !native.some((each) => each.chosen) ? valueLabel : placeholder}</option>{/if}
 		{#each native as each, index (index)}
 			<option value={each.value} data-at={index} disabled={each.disabled} selected={each.chosen}>{each.label}</option>
 		{/each}
@@ -274,7 +279,7 @@ says what the field shows and what the rows are.
 			role="combobox"
 			class="trigger k-field-picker k-type-body-medium"
 			{disabled}
-			aria-haspopup="listbox"
+			aria-haspopup={panel ? 'dialog' : 'listbox'}
 			aria-expanded={expanded}
 			aria-controls={expanded ? list : undefined}
 			onclick={press}
@@ -311,27 +316,31 @@ says what the field shows and what the rows are.
 	{/if}
 {/snippet}
 
-<MenuOverlay
-	bind:this={overlay}
-	id={list}
-	aria-label={label ?? rest['aria-label'] ?? placeholder}
-	aria-multiselectable={multiple || undefined}
-	visible={expanded && ready}
-	anchor={outline}
-	ondismiss={() => held.collapse()}
-	matchAnchorWidth
-	options
-	anchorTakesPresses={searches}
-	focus={searches ? 'leave' : undefined}
-	typeInto={searches
-		? (typed) => {
-				editor?.focus({ preventScroll: true });
-				onquery?.((query ?? '') + typed);
-			}
-		: undefined}
-	opener={searches ? () => trigger : undefined}
-	children={rows}
-/>
+{#if panel}
+	{@render panel(list, outline)}
+{:else if rows}
+	<MenuOverlay
+		bind:this={overlay}
+		id={list}
+		aria-label={label ?? rest['aria-label'] ?? placeholder}
+		aria-multiselectable={multiple || undefined}
+		visible={expanded && ready}
+		anchor={outline}
+		ondismiss={() => held.collapse()}
+		matchAnchorWidth
+		options
+		anchorTakesPresses={searches}
+		focus={searches ? 'leave' : undefined}
+		typeInto={searches
+			? (typed) => {
+					editor?.focus({ preventScroll: true });
+					onquery?.((query ?? '') + typed);
+				}
+			: undefined}
+		opener={searches ? () => trigger : undefined}
+		children={rows}
+	/>
+{/if}
 
 <style>
 	/*

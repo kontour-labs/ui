@@ -7,7 +7,7 @@ for (const [name, path, width, colorScheme] of [
 	['component-svelte', '/ui/components/button?library=svelte', 1360, 'light'],
 	['component-compose-dark', '/ui/components/button', 1360, 'dark'],
 	['component-phone', '/ui/components/button?library=svelte', 390, 'light'],
-	['not-in-svelte-phone', '/ui/components/date-picker?library=svelte', 390, 'dark'],
+	['not-in-svelte-phone', '/ui/components/event-calendar?library=svelte', 390, 'dark'],
 	['not-found', '/ui/components/buton', 800, 'light'],
 ] as const) {
 	test(name, async ({ page }) => {

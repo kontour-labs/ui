@@ -27,6 +27,7 @@
 </script>
 
 <script lang="ts">
+	import { scrollbar } from '../components/list/scrollbar.ts';
 	import { useTheme } from '../theme/context.svelte.ts';
 	import { lengthValue, styles } from '../theme/css.ts';
 	import Anchored from './Anchored.svelte';
@@ -89,7 +90,7 @@ before anything else, `Dialog`.
 			edged={!showArrow || theme.contrast === 'high'}
 			style={styles({ 'max-width': lengthValue(maxWidth), display: 'flex', 'flex-direction': 'column', outline: 'none' }, style)}
 		>
-			<div class="body">
+			<div class="body" {@attach scrollbar({ cornerInset: 'container' })}>
 				{#if title !== undefined}
 					<OverlayTitle id="{id}-title" content={title} textStyle="titleSmall" />
 				{/if}

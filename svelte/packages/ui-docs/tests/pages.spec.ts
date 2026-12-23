@@ -51,7 +51,7 @@ for (const [name, path] of [
 	['a component', '/ui/components/button?library=svelte'],
 	['a guide', '/ui/tokens'],
 	['the icons', '/ui/icons'],
-	['a component that is only in Compose', '/ui/components/date-picker?library=svelte'],
+	['a component that is only in Compose', '/ui/components/event-calendar?library=svelte'],
 ] as const) {
 	for (const colorScheme of ['light', 'dark'] as const) {
 		test(`axe has nothing to say about ${name}, ${colorScheme}`, async ({ page }) => {

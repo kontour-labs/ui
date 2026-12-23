@@ -9,9 +9,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -259,8 +261,17 @@ internal fun <T> HeaderCellContent(env: TableEnv<T>, column: TableColumn<T>, mod
         sorted != null -> env.colours.content
         else -> env.colours.headerContent
     }
-    val arrow: @Composable () -> Unit = {
-        Box(Modifier.size(Theme.sizing.iconSmall), contentAlignment = Alignment.Center) {
+    // In a narrow column the title has the room first, and the arrow is drawn
+    // whole over the padding beside it. It was squashed into what was left.
+    val beside = if (column.align == TableAlign.End) Alignment.End else Alignment.Start
+    val arrow: @Composable RowScope.() -> Unit = {
+        Box(
+            Modifier
+                .weight(1f, fill = false)
+                .size(Theme.sizing.iconSmall)
+                .wrapContentWidth(beside, unbounded = true),
+            contentAlignment = Alignment.Center,
+        ) {
             if (sorted != null) {
                 Icon(
                     imageVector = if (sorted.direction == SortDirection.Ascending) {

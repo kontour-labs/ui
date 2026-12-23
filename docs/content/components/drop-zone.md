@@ -28,11 +28,35 @@ Column {
 }
 ```
 
-<!--svelte-->
-In Svelte a drop zone takes files and text from outside the app. It does not take
-things carried within the app yet, so the example is the
-[upload area](#files-from-outside-the-app) below.
-<!--/svelte-->
+<!--sample:DropZoneArchive-->
+```svelte
+<script lang="ts">
+	import { Card, dragSource, DropTargetState, DropZone, Text } from '@kontour-labs/ui';
+	import { IconArchive } from '@tabler/icons-svelte-runes';
+
+	let tasks = $state<Task[]>([{ id: 1, title: 'Timetable' }, { id: 2, title: 'Fares' }]);
+	let archived = $state<Task[]>([]);
+
+	// A drop target, drawn: dashed at rest, the accent while a task is
+	// carried, its ground once one is over it.
+	const archive = new DropTargetState('Archive', {
+		type: taskType,
+		onDrop(task) {
+			tasks = tasks.filter((each) => each.id !== task.id);
+			archived.push(task);
+		},
+	});
+</script>
+
+{#each tasks as task (task.id)}
+	<Card {@attach dragSource({ type: taskType, payload: task, label: task.title })}>
+		<Text>{task.title}</Text>
+	</Card>
+{/each}
+<DropZone state={archive} leading={IconArchive} title="Archive" message="Drop a task here to put it away." />
+```
+
+
 
 **It shows four things**, from the target's `status`:
 
@@ -43,16 +67,10 @@ things carried within the app yet, so the example is the
 | `Over` | That thing is over it and would be taken: a solid accent edge on the accent's ground. |
 | `Refused` | The thing is over it, but is turned away: the same in the danger colour. |
 
-<!--compose-->
 What turns a thing away is the state's `accepts`. When it is let go, the thing goes
 home. A `dropList` that refuses makes no room for it either: a full column's items
-stay where they are.
-<!--/compose-->
-
-<!--svelte-->
-In Svelte a zone is not `refused` yet: a drag from outside that it does not take
-leaves it `idle`.
-<!--/svelte-->
+stay where they are. A drag from outside the app that the zone does not take leaves it
+idle.
 
 Disabled, it takes nothing and is drawn as a disabled control is.
 
@@ -63,8 +81,8 @@ drop, and what it turns away.
 <!--/compose-->
 
 <!--svelte-->
-**The state decides what it takes.** In Svelte, make a `DropTargetState` with what
-the zone is called and what to do with a drop.
+**The state decides what it takes.** In Svelte, make a `DropTargetState` with what the
+zone is called, the type it takes, what to do with a drop, and what it turns away.
 <!--/svelte-->
 
 ## Files from outside the app
@@ -76,8 +94,9 @@ Files app, and nothing carried within the app:
 <!--/compose-->
 
 <!--svelte-->
-In Svelte, give the state an `ExternalDrops` as its `external`. It takes files
-dragged in from the desktop, another window, or the Files app:
+In Svelte, give the state an `ExternalDrops` as its `external`, and no `type`. It takes
+files dragged in from the desktop, another window, or the Files app, and nothing carried
+within the app:
 <!--/svelte-->
 
 <!--sample:DropZoneUpload-->
@@ -146,6 +165,12 @@ A drop zone that takes things carried within the app is reached from the thing t
 be moved: "Move to Archive" is among its actions, from its target's label, and the
 move is announced as any other is.
 <!--/compose-->
+
+<!--svelte-->
+In Svelte a drop zone that takes things carried within the app is reached from the thing
+to be moved: after it is a button a screen reader finds, "Move to Archive" and the
+thing's name, from the zone's label. The move is announced as any other is.
+<!--/svelte-->
 
 The status is not colour alone: the edge goes from dashed to solid as a thing comes
 over it, and a refused thing goes home when let go. At rest the edge is an outlined

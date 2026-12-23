@@ -525,7 +525,9 @@ fun BottomSheet(
     draggable: Boolean = true,
     /**
      * Whether dragging the content up opens the sheet further before the
-     * content scrolls — UIKit's default, and this one's.
+     * content scrolls — UIKit's default, and this one's. So do a wheel and a
+     * trackpad, a detent at a time, and up from the content's top lowers it.
+     * `false` leaves both to the content.
      *
      * `false` leaves the sheet where it is and scrolls the content instead,
      * at any open size above its lowest: a sheet at half over a map keeps the
@@ -1012,7 +1014,7 @@ fun BottomSheet(
                     if (draggable) {
                         Modifier
                             .followSheetFinger(state.finger)
-                            // A wheel scrolls the content, not the sheet: see
+                            // A wheel moves the sheet a detent at a time: see
                             // `sheetWheel`. Before the connection, so the
                             // notch is known for one before it gets there.
                             .sheetWheel(state)

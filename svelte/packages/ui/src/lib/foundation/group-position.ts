@@ -26,3 +26,6 @@ export function groupPosition<T>(first: number | readonly T[], second: number, r
 	if (before) return after ? 'middle' : 'last';
 	return after ? 'first' : 'only';
 }
+
+/** Where each of `count` things sits, for a list that asks once and not for each. */
+export const listPositions = (count: number): GroupPosition[] => Array.from({ length: count }, (_, index) => groupPosition(index, count));

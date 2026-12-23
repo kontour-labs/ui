@@ -1,0 +1,58 @@
+/*
+ * The corners of rows that read as one group. A list says where each of its
+ * children is, in two variables that go down to the row whatever it is wrapped in,
+ * such as a swipe or a reordering row. It is CSS that counts them, so a row that is
+ * added, taken away or moved is right at once, and right in the server's HTML.
+ *
+ * The list is a `k-group`. The row is a `k-group-row` with a `data-position`, which
+ * is `grouped` in a list and otherwise what it was given, and a `--_radius`.
+ */
+:where(.k-group) > :where(*) {
+	--k-joined-start: 1;
+	--k-joined-end: 1;
+}
+:where(.k-group) > :where(:first-child) {
+	--k-joined-start: 0;
+}
+:where(.k-group) > :where(:last-child) {
+	--k-joined-end: 0;
+}
+
+:where([data-position='only']) {
+	--k-joined-start: 0;
+	--k-joined-end: 0;
+}
+:where([data-position='first']) {
+	--k-joined-start: 0;
+	--k-joined-end: 1;
+}
+:where([data-position='middle']) {
+	--k-joined-start: 1;
+	--k-joined-end: 1;
+}
+:where([data-position='last']) {
+	--k-joined-start: 1;
+	--k-joined-end: 0;
+}
+
+/* None from a row that this one is somewhere inside. */
+:where(.k-group-row) {
+	--_radius-start: initial;
+	--_radius-end: initial;
+}
+/* Joined, a corner is 4px. By itself it is the row's own, which the second length is always over. */
+.k-group-row[data-position]:not([data-position='only']) {
+	--_flat: calc(4px * var(--k-corner-scale));
+	--_radius-start: min(var(--_radius), calc(var(--_flat) + (1 - var(--k-joined-start, 0)) * 9999px));
+	--_radius-end: min(var(--_radius), calc(var(--_flat) + (1 - var(--k-joined-end, 0)) * 9999px));
+	border-radius: var(--_radius-start) var(--_radius-start) var(--_radius-end) var(--_radius-end);
+}
+/* What is in a row isn't in the list itself. */
+.k-group-row > * {
+	--k-joined-start: 0;
+	--k-joined-end: 0;
+}
+/* A focused row's ring is over the rows either side, which are nearer than it is wide. */
+:where(.k-group-row:has(:focus-visible), .k-group-row:focus-visible) {
+	z-index: 1;
+}

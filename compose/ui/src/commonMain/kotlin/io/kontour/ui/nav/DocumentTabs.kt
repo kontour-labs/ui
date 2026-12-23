@@ -101,6 +101,7 @@ import io.kontour.ui.a11y.minimumTouchTarget
 import io.kontour.ui.components.action.ButtonSize
 import io.kontour.ui.components.action.IconButton
 import io.kontour.ui.components.list.Scrollbar
+import io.kontour.ui.components.list.StripScrollbarThickness
 import io.kontour.ui.components.list.fadingEdges
 import io.kontour.ui.dragdrop.DragHost
 import io.kontour.ui.dragdrop.DragItemOptions
@@ -590,6 +591,8 @@ fun <T : Any> DocumentTabs(
                             // Disabled, the strip still scrolls, but says so in the
                             // disabled grey, as everything else on it does.
                             colour = if (enabled) Theme.colours.outlineStrong else Theme.colours.contentDisabled,
+                            thickness = StripScrollbarThickness,
+                            hoveredThickness = StripScrollbarThickness,
                             alwaysVisible = true,
                         )
                     }

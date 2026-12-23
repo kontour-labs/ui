@@ -2,6 +2,9 @@ package io.kontour.ui.catalog
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,6 +28,7 @@ import io.kontour.ui.components.list.SwipeActionsState
 import io.kontour.ui.components.list.SwipeValue
 import io.kontour.ui.components.list.rememberSwipeActionsState
 import kotlin.math.abs
+import kotlin.math.pow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -97,7 +101,7 @@ class SwipeScrollTest {
         val (_, settled) = row(onArchive = { ran++ }) { scene, at, state ->
             scene.pan(PointerEventType.PanStart, at)
             repeat(16) {
-                scene.pan(PointerEventType.PanMove, at, Offset(-24f, 0f))
+                scene.pan(PointerEventType.PanMove, at, Offset(24f, 0f))
                 scene.frame()
             }
             during = state.offset
@@ -110,6 +114,47 @@ class SwipeScrollTest {
         )
         assertEquals(SwipeValue.End, settled, "let go past half the actions, a pan left the row at $settled")
         assertEquals(0, ran, "a pan let go short of the point of no return ran the action")
+    }
+
+    /**
+     * A pan moves a row the way it moves a list: sideways through a list and over a
+     * row, the same fingers move what is under them the same way. A pan is a
+     * scroll's direction and the row read it as a finger's, so an iPad's trackpad
+     * swiped a row backwards. Found 2026-12-23.
+     */
+    @Test
+    fun aPanMovesTheRowTheWayItMovesAList() {
+        lateinit var list: ScrollState
+        lateinit var swipe: SwipeActionsState
+        var bounds = Rect.Zero
+        var strip = Rect.Zero
+        Scene(width = 700, height = 400) {
+            swipe = rememberSwipeActionsState()
+            list = rememberScrollState()
+            Column(Modifier.fillMaxSize().background(Color.White)) {
+                SwipeActions(
+                    state = swipe,
+                    modifier = Modifier.fillMaxWidth().height(72.dp).reportBounds { bounds = it },
+                    end = listOf(SwipeAction("Archive", Tabler.Outline.Archive, {}, Color.Blue)),
+                ) {
+                    Box(Modifier.fillMaxWidth().height(72.dp).background(Color.White))
+                }
+                Row(Modifier.fillMaxWidth().height(72.dp).reportBounds { strip = it }.horizontalScroll(list)) {
+                    Box(Modifier.width(2000.dp).height(72.dp))
+                }
+            }
+        }.use { scene ->
+            scene.frames(3)
+            for (at in listOf(bounds.center, strip.center)) {
+                scene.pan(PointerEventType.PanStart, at)
+                repeat(6) {
+                    scene.pan(PointerEventType.PanMove, at, Offset(24f, 0f))
+                    scene.frame()
+                }
+            }
+            assertTrue(list.value > 0, "the pan did not move the list, so this says nothing")
+            assertTrue(swipe.offset < 0f, "a pan that took a list on to its end took the row to ${swipe.offset}, the other way")
+        }
     }
 
     /**
@@ -128,7 +173,7 @@ class SwipeScrollTest {
         row(onArchive = { ran++ }, settleFrames = 120) { scene, at, _ ->
             scene.pan(PointerEventType.PanStart, at)
             repeat(40) {
-                scene.pan(PointerEventType.PanMove, at, Offset(-24f, 0f))
+                scene.pan(PointerEventType.PanMove, at, Offset(24f, 0f))
                 scene.frame()
             }
             scene.pan(PointerEventType.PanEnd, at)
@@ -183,8 +228,8 @@ class SwipeScrollTest {
     }
 
     /**
-     * Swiped all the way across on a trackpad, the row is let go of as it
-     * passes the point of no return, not once the trackpad's coasting has died
+     * Swiped all the way across on a trackpad, the row is let go of once the
+     * trackpad is only coasting past the point of no return, not once that has died
      * away, nor at the far edge, a whole row's width off, which it never reaches.
      * Reported as *"if you swipe it all the way across, it just stays there for
      * a bit before it decides to respond"*: each coasting event put the settle
@@ -201,13 +246,72 @@ class SwipeScrollTest {
                 scene.frame()
             }
             repeat(60) {
-                scene.scroll(at, Offset(0.05f, 0f))
+                scene.scroll(at, Offset(0.9f * 0.95f.pow(it), 0f))
                 scene.frame()
             }
             whileCoasting = ran
         }
         assertEquals(1, whileCoasting, "carried past the point of no return, the row waited out the coasting")
         assertEquals(1, ran, "the coasting after a full swipe ran the action again")
+    }
+
+    /**
+     * And a trackpad that turns round past the point takes the swipe back: straight
+     * away, and once it had slowed enough to have been taken for coasting. It ran
+     * the action the moment it passed the point, until 2026-12-23. And with the row
+     * pushed as far as the edge, which has no way left to go in.
+     */
+    @Test
+    fun aScrollThatTurnsRoundPastThePointOfNoReturnRunsNothing() {
+        val slower = List(9) { 0.9f * 0.93f.pow(it) }
+        for ((pushes, slowing) in listOf(11 to emptyList(), 11 to slower, 20 to slower)) {
+            var ran = 0
+            var furthest = 0f
+            val (_, settled) = row(onArchive = { ran++ }, settleFrames = 120) { scene, at, state ->
+                repeat(pushes) {
+                    scene.scroll(at, Offset(1f, 0f))
+                    scene.frame()
+                }
+                for (each in slowing) {
+                    scene.scroll(at, Offset(each, 0f))
+                    scene.frame()
+                }
+                furthest = abs(state.offset)
+                repeat(40) {
+                    scene.scroll(at, Offset(-1f, 0f))
+                    scene.frame()
+                }
+            }
+            assertTrue(furthest > 448f, "the row got to $furthest, short of the point of no return")
+            assertEquals(0, ran, "a swipe taken back after $pushes events and ${slowing.size} slower ones ran the action")
+            assertTrue(settled != SwipeValue.EndCommitted, "it was left at the edge")
+        }
+    }
+
+    /**
+     * Taken on its way home from a full swipe and let go of past the point again,
+     * the row runs the action again and goes home. It stayed at the edge.
+     */
+    @Test
+    fun aRowTakenOnItsWayHomeCanBeSwipedAgain() {
+        var ran = 0
+        val (_, settled) = row(onArchive = { ran++ }, settleFrames = 160) { scene, at, _ ->
+            fun swipe(pans: Int) {
+                scene.pan(PointerEventType.PanStart, at)
+                repeat(pans) {
+                    scene.pan(PointerEventType.PanMove, at, Offset(24f, 0f))
+                    scene.frame()
+                }
+                scene.pan(PointerEventType.PanEnd, at)
+            }
+            swipe(40)
+            var waited = 0
+            while (ran == 0 && waited++ < 200) scene.frame()
+            scene.frames(2)
+            swipe(3)
+        }
+        assertEquals(2, ran, "taken on its way home and swiped again, the row ran its action $ran time(s)")
+        assertEquals(SwipeValue.Resting, settled)
     }
 
     /**
@@ -272,7 +376,7 @@ class SwipeScrollTest {
         val (state, settled) = row { scene, at, _ ->
             scene.pan(PointerEventType.PanStart, at)
             repeat(10) {
-                scene.pan(PointerEventType.PanMove, at, Offset(-3f, -20f))
+                scene.pan(PointerEventType.PanMove, at, Offset(3f, -20f))
                 scene.frame()
             }
             scene.pan(PointerEventType.PanEnd, at)
@@ -297,11 +401,11 @@ class SwipeScrollTest {
         var furthest = 0f
         val (_, settled) = row { scene, at, state ->
             scene.pan(PointerEventType.PanStart, at)
-            scene.pan(PointerEventType.PanMove, at, Offset(-8f, -1f))
+            scene.pan(PointerEventType.PanMove, at, Offset(8f, -1f))
             scene.frame()
             furthest = maxOf(furthest, abs(state.offset))
             repeat(8) {
-                scene.pan(PointerEventType.PanMove, at, Offset(-2f, -12f))
+                scene.pan(PointerEventType.PanMove, at, Offset(2f, -12f))
                 scene.frame()
                 furthest = maxOf(furthest, abs(state.offset))
             }
@@ -330,7 +434,7 @@ class SwipeScrollTest {
         val (_, settled) = row(onArchive = { ran++ }) { scene, at, state ->
             scene.pan(PointerEventType.PanStart, at)
             repeat(3) {
-                scene.pan(PointerEventType.PanMove, at, Offset(-24f, 0f))
+                scene.pan(PointerEventType.PanMove, at, Offset(24f, 0f))
                 furthest = maxOf(furthest, abs(state.offset))
             }
             scene.pan(PointerEventType.PanEnd, at)
@@ -359,7 +463,7 @@ class SwipeScrollTest {
         val (opened, settled) = row(onArchive = { ran++ }) { scene, at, _ ->
             scene.pan(PointerEventType.PanStart, at)
             repeat(24) {
-                scene.pan(PointerEventType.PanMove, at, Offset(-20f, 0f))
+                scene.pan(PointerEventType.PanMove, at, Offset(20f, 0f))
                 scene.frame()
             }
             scene.pan(PointerEventType.PanEnd, at)
@@ -371,7 +475,7 @@ class SwipeScrollTest {
         row(onArchive = { ran++ }, settleFrames = 120) { scene, at, _ ->
             scene.pan(PointerEventType.PanStart, at)
             repeat(60) {
-                scene.pan(PointerEventType.PanMove, at, Offset(-20f, 0f))
+                scene.pan(PointerEventType.PanMove, at, Offset(20f, 0f))
                 scene.frame()
             }
             scene.pan(PointerEventType.PanEnd, at)

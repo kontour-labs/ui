@@ -92,6 +92,8 @@ In Svelte `ConfirmHostState` asks the same question and awaits the answer, with 
 <ConfirmHost state={confirmations} />
 ```
 
+One asked while another is up waits its turn.
+
 ### A question that needs more than an answer
 
 Typing an account's email before deleting it, or giving a reason for disabling it, is a

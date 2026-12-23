@@ -23,6 +23,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.input.pointer.PointerEventType
+import io.kontour.ui.input.Coasting
+import io.kontour.ui.platform.platformPreciseScrollDp
+import io.kontour.ui.platform.platformScrollDeltaInPixels
+import io.kontour.ui.input.isWheelOrPan
+import kotlin.math.abs
+import kotlin.math.round
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -240,7 +250,7 @@ fun rememberPullToRefreshState(
  * audit. A keyboard or a mouse still needs the toolbar's control.
  *
  * **A finger, not a mouse.** A finger or a pen pulls; a mouse does not,
- * unless [pullsWithMouse] says so, and a wheel or a trackpad never does. A
+ * unless [pullsWithMouse] says so, and nor does its wheel or a trackpad. A
  * laptop with a touchscreen pulls by touch and not by its mouse.
  *
  * @param scrollState The scroll state of the content's list — a
@@ -255,7 +265,10 @@ fun rememberPullToRefreshState(
  * @param indicatorPadding Where the indicator's space starts, for content
  *   that starts below something drawn over it.
  * @param pullsWithMouse Whether a mouse dragging the content down at its top
- *   pulls, as a finger does. Off by default since 0.5.7: a desktop's lists do
+ *   pulls, as a finger does, and a wheel or a trackpad scrolled up from there.
+ *   The scroll came with 0.6.0, 2026-12-23: *"it doesn't make sense to have a
+ *   mouse-pull without a scroll"*. One that began further down stops at the top
+ *   and pulls nothing. Off by default since 0.5.7: a desktop's lists do
  *   not drag, and a page that comes down under a mouse felt like a phone's
  *   gesture worn by a computer. Turn it on for an app whose list has no
  *   refresh control of its own, though one in the toolbar is the better fix.
@@ -455,6 +468,104 @@ fun PullToRefresh(
         }
     }
 
+    /**
+     * A pull made by scrolling up from the top, where [pullsWithMouse] lets it.
+     *
+     * Only a scroll that begins there, so that one on its way up a list, and the
+     * coasting of it, stop at the top as they always have: a wheel is mostly a
+     * request to read what is above. A pan says when the fingers lift. A scroll
+     * does not, and is let go of once it is only [Coasting] or has been quiet.
+     *
+     * Nested scroll is no way to hear it. A list at its top declines either
+     * outright and passes nothing on: see `holding` above.
+     */
+    var following by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val pullScroll = Modifier.pointerInput(state, scrollState) {
+        val stepPx = PullScrollStep.toPx()
+        val dpPx = 1.dp.toPx()
+        val momentum = Coasting()
+        var begunAtTop = false
+        var pulling = false
+        // What is left of a pull that has been let go of is not the list's either.
+        var spent = false
+        var last = Long.MIN_VALUE / 2
+        var waiting: Job? = null
+
+        fun letGo() {
+            waiting?.cancel()
+            following = false
+            if (pulling && state.release()) refresh()
+            pulling = false
+            begunAtTop = false
+        }
+
+        awaitPointerEventScope {
+            while (true) {
+                // Before the list, which would take the way back up for itself.
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                if (!event.isWheelOrPan) continue
+                val change = event.changes.first()
+                val quiet = change.uptimeMillis - last > PullScrollQuietMillis
+                last = change.uptimeMillis
+                val pan = event.type != PointerEventType.Scroll
+                if (event.type == PointerEventType.PanStart || (!pan && quiet && !pulling)) {
+                    momentum.reset()
+                    spent = false
+                    begunAtTop = mousePulls && pullable && !busy && atTop
+                }
+                if (event.type == PointerEventType.PanEnd) {
+                    // Its momentum may follow as a scroll.
+                    spent = pulling
+                    letGo()
+                    continue
+                }
+                val by = -(if (pan) change.panOffset else change.scrollDelta)
+                if (by.y == 0f) continue
+                if (spent) {
+                    if (by.y > 0f) change.consume() else spent = false
+                    continue
+                }
+                if (!begunAtTop) continue
+                if (!pulling) {
+                    // Not up, or something in the list has a use for it.
+                    if (by.y <= abs(by.x) || awaitPointerEvent(PointerEventPass.Main).changes.any { it.isConsumed }) {
+                        begunAtTop = false
+                        continue
+                    }
+                    pulling = true
+                }
+                val distance = when {
+                    pan -> by.y * PullScrollGain
+                    platformPreciseScrollDp > 0f && by.y != round(by.y) ->
+                        preciseScrollDistance(by.y, stepPx, platformPreciseScrollDp * dpPx, PullScrollGain)
+                    else -> sideScrollDistance(by.y, stepPx, dpPx, platformScrollDeltaInPixels, PullScrollGain)
+                }
+                // With the fingers, or in the steps a wheel turns in, which the
+                // content is carried between.
+                following = abs(distance) < stepPx
+                change.consume()
+                state.drag(distance)
+                if (state.offset <= 0f && by.y < 0f) {
+                    // Back where it was, and the rest is the list's.
+                    letGo()
+                    continue
+                }
+                if (pan) continue
+                waiting?.cancel()
+                if (momentum.hear(by.y)) {
+                    spent = true
+                    letGo()
+                } else {
+                    waiting = scope.launch {
+                        delay(PullScrollQuietMillis)
+                        letGo()
+                    }
+                }
+            }
+        }
+    }
+
     // Held as the state and read where it is used — the content's offset, the
     // indicator's placement and its layer — rather than in composition, where
     // every frame of the spring home after a release recomposed the whole
@@ -470,7 +581,7 @@ fun PullToRefresh(
     val indicatorOffset = remember { Animatable(0f) }
     val currentMotion by rememberUpdatedState(motion)
     LaunchedEffect(indicatorOffset, state) {
-        snapshotFlow { Triple(if (busy) thresholdPx else state.offset, holding, busy) }
+        snapshotFlow { Triple(if (busy) thresholdPx else state.offset, holding || following, busy) }
             .collectLatest { (target, held, _) ->
                 if (held && !busy) {
                     indicatorOffset.snapTo(target)
@@ -499,6 +610,7 @@ fun PullToRefresh(
             }
             .nestedScroll(connection)
             .then(pullDrag)
+            .then(pullScroll)
             // The same refresh, for whoever cannot pull: see "Without a pull".
             .semantics {
                 if (enabled && !refreshing) {
@@ -560,6 +672,15 @@ fun PullToRefresh(
         }
     }
 }
+
+/** How long a scroll is quiet before a pull is let go of, and before the next is another gesture. */
+private const val PullScrollQuietMillis = 250L
+
+/** What each of a trackpad's pixels pulls, which are accelerated and a finger's are not. As a swiped row's. */
+private const val PullScrollGain = SwipeActionsDefaults.TrackpadGain
+
+/** The most one event pulls, and what one notch of a wheel does. */
+private val PullScrollStep = SwipeActionsDefaults.ScrollStep
 
 /** How big the indicator is once the pull is complete. */
 private val IndicatorSize = 40.dp

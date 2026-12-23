@@ -232,7 +232,8 @@ class ReorderableState internal constructor(
                 candidate.key != draggingKey &&
                 isRow(candidate.index) &&
                 draggedCentre >= candidate.offset &&
-                draggedCentre <= candidate.offset + candidate.size
+                draggedCentre <= candidate.offset + candidate.size &&
+                staysPast(candidate, down = candidate.index > index, draggedCentre)
         } ?: return
 
         // By index, not by key: see `DropListState.gapIndex`. A lazy list keeps
@@ -244,6 +245,20 @@ class ReorderableState internal constructor(
         draggingIndex = target.index
         onReorder()
     }
+
+    /**
+     * Whether the held row would still be past [candidate] once the two had
+     * changed places. A row taller than the held one is under its middle again
+     * from there, so the two traded places on every layout for as long as the
+     * row was held where they met. It has to be clear of the other's new place
+     * first; for two rows of one height that is where they meet.
+     */
+    private fun staysPast(candidate: LazyListItemInfo, down: Boolean, draggedCentre: Float): Boolean =
+        if (down) {
+            draggedCentre >= candidate.offset + candidate.size - draggedSize
+        } else {
+            draggedCentre <= candidate.offset + draggedSize
+        }
 
     /** Ends the drag and settles the row. */
     fun stop() {

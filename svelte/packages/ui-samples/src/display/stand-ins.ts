@@ -1,3 +1,5 @@
+import { DragType } from '@kontour-labs/ui';
+
 /** What the display examples lean on that an app has of its own. */
 export const nearby = () => {};
 export const openStop = (_name: string) => {};
@@ -15,3 +17,10 @@ export const departures = null as { name: string; detail: string }[] | null;
 /** A line's colour, as a transit feed hands it over. */
 export const routeColour = '#1b5e20';
 export const minutesAway = 4;
+
+/** What is carried to the archive. */
+export interface Task {
+	id: number;
+	title: string;
+}
+export const taskType = new DragType<Task>('task');

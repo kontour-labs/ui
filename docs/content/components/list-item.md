@@ -77,8 +77,26 @@ Besides `item`, it takes:
 <!--/compose-->
 
 <!--svelte-->
-In Svelte `groupPosition(index, count)` gives a row its `position`. Put
-`--k-list-item-spacing` between the rows, as above, for the hairline.
+In Svelte put the rows in a `ListGroup`. It leaves the hairline between them, and
+each row works out its own corners from where it is, so there is no position to pass:
+
+```svelte
+<ListGroup>
+	{#each stops as stop (stop.name)}
+		<ListItem label={stop.name} onclick={() => openStop(stop.name)} />
+	{/each}
+</ListGroup>
+```
+
+Any of the library's rows can go in it: a [`SelectionRow`](selection-row.md), a
+[`SplitListItem`](split-list-item.md), a [`TextFieldListItem`](text-field-list-item.md),
+an [`ExpandingListItem`](expanding-list-item.md). So can a row inside something else,
+such as [`SwipeActions`](swipe-actions.md) or a
+[`ReorderableItem`](reorderable-item.md). A [`ListSection`](list-section.md) does the
+same under a title.
+
+In a layout of your own, `groupPosition(index, count)` gives a row its `position`, and
+the gap is `--k-list-item-spacing`, as in the example at the top.
 <!--/svelte-->
 
 **Rows default to a sunken ground.** In this scheme `surface` and `background`

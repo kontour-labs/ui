@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.unit.dp
@@ -102,7 +103,10 @@ class PullToRefreshGestureTest {
     }
 
     /**
-     * 23d — and a wheel at the top is not a pull.
+     * 23d — and a wheel that arrives at the top is not a pull.
+     *
+     * One that begins there is, since 0.6.0, with `pullsWithMouse`: see
+     * [aWheelTurnedUpFromTheTopRefreshes].
      *
      * ### It holds for a reason this test cannot see, so it proves the wheel arrives
      *
@@ -170,6 +174,56 @@ class PullToRefreshGestureTest {
                 "nothing above; a pull is a sustained gesture with a pointer down",
         )
         assertEquals(0, refreshes, "a wheel refreshed the list")
+    }
+
+    /** What a scroll from the top does to a list that is there. */
+    private fun scrolled(pullsWithMouse: Boolean = true, gesture: (Scene, Offset) -> Unit): Pair<Int, Float> {
+        var refreshes = 0
+        var bounds = Rect.Zero
+        lateinit var state: PullToRefreshState
+        Scene(width = 400, height = 600) {
+            state = Pull(onRefresh = { refreshes++ }, report = { bounds = it }, pullsWithMouse = pullsWithMouse)
+        }.use { scene ->
+            scene.frames(20)
+            gesture(scene, bounds.center)
+            // Let go of on a timer, which is the wall's.
+            Thread.sleep(350)
+            scene.frames(4)
+        }
+        return refreshes to state.progress
+    }
+
+    /**
+     * A wheel turned up from the top, or a trackpad pushed, pulls and refreshes
+     * once it is let go of. *"In pull to refresh, it'd be great if scrolling up did
+     * the refresh. it doesn't make sense to have a mouse-pull without a scroll"*,
+     * 2026-12-23.
+     */
+    @Test
+    fun aWheelTurnedUpFromTheTopRefreshes() {
+        val wheel: (Int) -> (Scene, Offset) -> Unit = { notches ->
+            { scene, at -> repeat(notches) { scene.scroll(at, Offset(0f, -1f)); scene.frame() } }
+        }
+        assertEquals(1 to 0f, scrolled(gesture = wheel(5)), "five notches up from the top")
+        assertEquals(0 to 0f, scrolled(gesture = wheel(2)), "two notches, which is not far enough")
+        assertEquals(0 to 0f, scrolled(pullsWithMouse = false, gesture = wheel(5)), "five notches with pullsWithMouse off")
+        assertEquals(
+            0 to 0f,
+            scrolled { scene, at ->
+                repeat(5) { scene.scroll(at, Offset(0f, -1f)); scene.frame() }
+                repeat(5) { scene.scroll(at, Offset(0f, 1f)); scene.frame() }
+            },
+            "five notches up and five back down",
+        )
+        assertEquals(
+            1 to 0f,
+            scrolled { scene, at ->
+                scene.pan(PointerEventType.PanStart, at)
+                repeat(20) { scene.pan(PointerEventType.PanMove, at, Offset(0f, -20f)); scene.frame() }
+                scene.pan(PointerEventType.PanEnd, at)
+            },
+            "a pan up from the top",
+        )
     }
 
     /**

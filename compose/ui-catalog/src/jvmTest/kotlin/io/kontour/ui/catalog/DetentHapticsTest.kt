@@ -658,9 +658,11 @@ class DetentHapticsTest {
             }
             return grains
         }
-        // A tenth of the track a move, as fast as frames come; and a fiftieth a
-        // move with a pause after each — a crawl.
-        val fast = strengths(steps = 8, paceMillis = 0)
+        // A tenth of the track a move, a frame apart; and a fiftieth a move with a
+        // pause after each — a crawl. The grains are limited by the wall's clock, so
+        // with no pace of its own a quick machine was done with the first drag before
+        // its second grain, and the first is felt before there is a speed to go by.
+        val fast = strengths(steps = 8, paceMillis = 16)
         val slow = strengths(steps = 40, paceMillis = 60)
         assertTrue(fast.isNotEmpty() && slow.isNotEmpty(), "no texture to compare: fast $fast, slow $slow")
         assertTrue(

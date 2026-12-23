@@ -1,6 +1,7 @@
 export { default as PseudoLocalised, type PseudoLocalisedProps } from './PseudoLocalised.svelte';
 export { DateTimeConventions, type DateOrder, type HourCycle } from './conventions.ts';
-export type { DayOfWeek, LocalDate, LocalTime } from './date-time.ts';
+export type { DayOfWeek, LocalDate, LocalDateTime, LocalTime } from './date-time.ts';
+export { compareDates, dayOfWeek, isoDate, parseIsoDate, plusDays, sameDate } from './date-maths.ts';
 export { englishFormats, localeFormats } from './locale-formats.ts';
 export type { DateStyle, ListStyle, LocaleFormats, NameWidth, NumberSymbols, RelativeUnit, TimeLayout, TimePart } from './locale-formats.ts';
 export { pseudoLocalise, pseudoLocalisedFormats, pseudoLocalisedStrings, type PseudoLocale } from './pseudo.ts';

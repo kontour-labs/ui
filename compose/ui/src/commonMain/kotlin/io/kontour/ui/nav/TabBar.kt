@@ -6,6 +6,7 @@ import io.kontour.ui.platform.WebRole
 import io.kontour.ui.a11y.optionalBorder
 import io.kontour.ui.a11y.selectionEdge
 import io.kontour.ui.components.list.Scrollbar
+import io.kontour.ui.components.list.StripScrollbarThickness
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
@@ -296,6 +297,8 @@ fun TabBar(
                         state = scrollState,
                         orientation = Orientation.Horizontal,
                         modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth(),
+                        thickness = StripScrollbarThickness,
+                        hoveredThickness = StripScrollbarThickness,
                         alwaysVisible = true,
                     )
                 }

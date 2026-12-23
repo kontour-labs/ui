@@ -1874,8 +1874,7 @@ class SheetState internal constructor(
 
     /**
      * The nearest allowed detent above where the sheet is, or null at its top:
-     * where a wheel turned past the end of the content opens it to. See
-     * [sheetWheel].
+     * where a wheel turned down opens it to. See [sheetWheel].
      */
     internal fun detentAbove(): SheetDetent? {
         val at = anchoredState.offset
@@ -1894,6 +1893,44 @@ class SheetState internal constructor(
         }
         return above
     }
+
+    /**
+     * The nearest allowed detent below where the sheet is that still shows, or
+     * null at its lowest: where a wheel turned up at the content's top lowers it
+     * to. See [sheetWheel].
+     */
+    internal fun detentBelow(): SheetDetent? {
+        val at = anchoredState.offset
+        if (at.isNaN()) return null
+        val anchors = anchoredState.anchors
+        var below: SheetDetent? = null
+        var nearest = Float.POSITIVE_INFINITY
+        for (index in 0 until anchors.size) {
+            val position = anchors.positionAt(index)
+            val detent = anchors.anchorAt(index) ?: continue
+            if (position.isNaN() || detent == SheetDetent.Hidden || detent !in allowedDetents) continue
+            if (position > at + 0.5f && position < nearest) {
+                nearest = position
+                below = detent
+            }
+        }
+        return below
+    }
+
+    /** Whether there is more than one detent for it to rest at in sight, so that a wheel has something to do with it. */
+    internal val restsAtSeveral: Boolean
+        get() {
+            val anchors = anchoredState.anchors
+            var count = 0
+            for (index in 0 until anchors.size) {
+                val detent = anchors.anchorAt(index) ?: continue
+                if (detent != SheetDetent.Hidden && detent in allowedDetents) count++
+            }
+            return count > 1
+        }
+
+    /** What a wheel or a trackpad over the sheet is doing to it: see [sheetWheel]. */
+    internal val wheel = SheetWheel(this)
 
     /**
      * Whether the content runs on below what the sheet shows, so that opening
@@ -1993,10 +2030,11 @@ class SheetState internal constructor(
     }
 
     /**
-     * Whether the scroll the content is handing on is one the sheet leaves
-     * alone: a wheel's, a trackpad's or a scrollbar thumb's. Those scroll the
-     * content and only the content, at every detent; see [sheetWheel] for what
-     * a wheel does at the content's end.
+     * Whether the scroll the content is handing on is one the sheet does not
+     * follow: a wheel's, a trackpad's or a scrollbar thumb's. A wheel moves the
+     * sheet a detent at a time instead, and keeps the scrolls it did that with
+     * from the content: see [sheetWheel]. A thumb scrolls the content and only
+     * the content, at every detent.
      *
      * A thumb's drag goes through the chain as a swipe does, so a collapsing
      * top bar follows it, and so it reached [nestedScrollConnection] as a drag
@@ -2170,11 +2208,10 @@ class SheetState internal constructor(
             private fun sheetPreScroll(available: Offset, source: NestedScrollSource): Offset {
                 val delta = available.y
                 if (source != NestedScrollSource.UserInput) return Offset.Zero
-                // A wheel, a trackpad or a scrollbar's thumb: the content's
-                // alone. They came this way as a finger's drag does, and the
-                // sheet took them first — a wheel over a half-height sheet's
-                // list opened the sheet to full height before the list moved.
-                if (scrollsInPlace) return Offset.Zero
+                // A wheel's or a trackpad's: all of it where it is moving the
+                // sheet, which it does by detents and not by this. Or a
+                // scrollbar's thumb, or nobody's: the content's alone.
+                if (scrollsInPlace) return if (finger.wheeling) wheel.offered(delta).toOffset() else Offset.Zero
                 // Landing on its own under the finger: the content's. See [leftToLand].
                 if (landingOnItsOwn()) {
                     offeredToChild = delta
@@ -2265,8 +2302,9 @@ class SheetState internal constructor(
                 // The finger has lifted: whatever settles the sheet now is not a
                 // hand on it, and its landing is reported as a throw's is.
                 movedByContent = false
-                // A wheel's or a thumb's: the content's alone, as its scroll was.
-                if (flingsInPlace()) return Velocity.Zero
+                // A wheel's or a thumb's: the content's alone, as its scroll was,
+                // or nobody's, where the scroll moved the sheet.
+                if (flingsInPlace()) return if (finger.wheeling && wheel.holds) available else Velocity.Zero
                 // A swipe across a sheet that was moving: the sheet's own drag
                 // sends it on. See [caughtAcross].
                 if (caughtAcross) return Velocity.Zero

@@ -148,11 +148,10 @@ other tabs if the hand wobbles across the strip, even a few dp past its edge.
 
 Picking a tab up by pointer selects it, as a browser does.
 
-<!--compose-->
 ### Between strips
 
 With `movesBetweenStrips`, a tab can also leave its strip, for a deliberate pull.
-Pulled down, it stays on the strip's line, stretching a few dp towards the finger as
+Pulled down, it stays on the strip's line, stretching a little towards the finger as
 if on elastic, until the pointer is 64dp past the strip's edge. Then it comes away,
 lifting off the page with its bottom corners rounding, and follows the pointer
 anywhere, drawn under it on every frame.
@@ -161,18 +160,62 @@ It can be dropped on its own strip or on another of the same `DragType` that has
 `movesBetweenStrips` on too. As it nears one, it is drawn onto that strip's line.
 The strip takes it in from the strip's height away, above or below it or past its
 ends, and a detent is felt. The tab settles there, square again, and moves along the
-strip as one of its own. Dropped there, `onDrop` on that strip's state is told where
-it came from, as when a card moves between a board's lists. Two panes of a split
-view, each with its own strip, take each other's tabs this way.
+strip as one of its own. Dropped there, that strip's `onDrop` is told where it came
+from, as when a card moves between a board's lists. Two panes of a split view, each
+with its own strip, take each other's tabs this way.
 
 It is off by default. Turn it on only where there is more than one strip. While it
 is off, a tab never leaves its strip however far it is pulled, a screen reader is
 offered no "Move to" another strip, and the strip takes no other strip's tabs.
 
+<!--compose-->
 Nothing can be carried without an [`OverlayHost`](../overlays.md) round the app,
 which draws the carried tab. Without one the tabs still select, close, open and
 scroll, and move by keyboard and by screen reader.
 <!--/compose-->
+
+<!--svelte-->
+In Svelte each strip is given the `type` they share. Make it once, outside the
+components:
+
+```svelte
+<script lang="ts" module>
+	import { DragType } from '@kontour-labs/ui';
+
+	const paper = new DragType<string>('paper');
+</script>
+
+<script lang="ts">
+	import { DocumentTabs, type DropEvent } from '@kontour-labs/ui';
+
+	let panes = $state<Record<string, string[]>>({ Left: ['Timetable', 'Fares'], Right: ['Route map'] });
+	let open = $state<Record<string, string>>({ Left: 'Timetable', Right: 'Route map' });
+
+	function move(into: string, { payload, index }: DropEvent<string>) {
+		// It is in one of them, and this is quicker than asking which.
+		for (const pane in panes) panes[pane] = panes[pane]!.filter((title) => title !== payload);
+		panes[into]!.splice(index, 0, payload);
+	}
+</script>
+
+{#each Object.keys(panes) as pane (pane)}
+	<DocumentTabs
+		aria-label={pane}
+		items={panes[pane]!}
+		key={(title) => title}
+		itemLabel={(title) => title}
+		bind:value={open[pane]}
+		type={paper}
+		movesBetweenStrips
+		onDrop={(drop) => move(pane, drop)}
+	/>
+{/each}
+```
+
+`onDrop` also has `fromIndex` and `fromList`, whose `label` is the other strip's
+`aria-label`. Without a `type`, or without an [`OverlayHost`](../overlays.md) round
+the app, a tab stays on its strip, and the console says which is missing.
+<!--/svelte-->
 
 ### Menus
 
@@ -330,8 +373,9 @@ The "+" offers its menu as "More options" too.
 
 <!--svelte-->
 In Svelte a screen reader finds the same for the selected tab as buttons straight
-after the tabs: "Close" and its name, "Move left", "Move right" and, with a
-`tabMenu`, "More options". Give the strip an `aria-label`. With `panelId`, say which
+after the tabs: "Close" and its name, "Move left", "Move right", with
+`movesBetweenStrips` "Move to" each other strip that would take it, and with a
+`tabMenu` "More options". Give the strip an `aria-label`. With `panelId`, say which
 panel a tab shows: the `id` of an element with `role="tabpanel"`.
 <!--/svelte-->
 

@@ -37,12 +37,44 @@ On `main`, and in the next release.
   squashed as soon as it gets there. It went on growing against the end first.
 - **`Stepper`**: with `animateValue`, the room kept for the value is measured as the
   rolling digits are drawn, so the buttons stay where they are.
+- **`SwipeActions`**: the focus ring on an action is drawn in from the button's edge.
+  It is in the action's own content colour, and at the edge a white one couldn't be
+  told from a white page.
+- **Date pickers**: the today button brings today back when its week has been scrolled
+  off with its month still in the header. It did nothing there.
+  `CalendarNavigationState.jumpTo` does the same for any date in the month on show.
+  The days of the months either side are a little stronger, so that they can be read.
+- **`Scrollbar`**, as a component, is as thick as its `thickness` says: 6dp, and 10dp
+  under a pointer, as `Modifier.scrollbar` always was. Its margins squeezed the thumb
+  to 2dp whatever it was given. The bar is 8dp wider for it, over what it is beside.
+- **`WheelPicker`**: the chosen row stays on its band where the wheel has less room
+  than it asks for.
+- **`Table`**: the arrow of a sorted column keeps its size in a narrow one, over the
+  cell's padding. It was squashed into what room the title left.
+- **`ReorderableItem`**: a row held against a taller one changes places with it once.
+  They traded places over and over for as long as it was held there.
 - **Cursors**: `ColourPicker` has them, a crosshair over the area and a hand to grab
   its tracks with, and a `Switch`, a `SegmentedControl` and a `PageIndicator` show
   a closed hand while they are dragged.
-- **`ConfirmHostState.confirm`**: a second question asked while the first is up takes
-  its place. It was taken off the screen as the first ended, and its caller waited
-  for ever.
+- **`PullToRefresh`**: with `pullsWithMouse` on, a wheel or a trackpad scrolled up from
+  the top of the list pulls it too. A scroll that began further down still stops at the
+  top.
+- **`SwipeActions`**: a trackpad's swipe can be taken back past the point of no return,
+  by scrolling the other way, even with the row pushed as far as the edge. It ran the
+  action as it passed the point. It is now let go of when the fingers lift, or once it
+  has stopped for a moment.
+- **`SwipeActions`**: a row taken on its way home from a full swipe and swiped again runs
+  its action again. It stayed at the edge.
+- **`SwipeActions`**: a trackpad that pans, an iPad's or an Android tablet's, moves a row
+  the way it moves a list. It moved it the other way.
+- **`sharedBounds`**: the container is solid all the way across. Its two halves crossed,
+  each half gone, and the page showed through. What is in it is held to its top and not
+  its middle, so words no longer slide through a title on the way, and one that is
+  getting smaller has its foot brought up with it.
+- **`ConfirmHostState.confirm`**: a second question asked while the first is up waits
+  for it to be answered and to leave. It took the first's place in the same dialog,
+  under a finger that might have been on its way to answer it, and the first was
+  answered no.
 - **`OverlayQueue`**: what it is showing stays until it is dismissed. A dialog or a
   sheet shown from the queue suspended the queue, which closed it as it opened. Nothing
   new is shown while something else is up, as before.
@@ -58,6 +90,12 @@ On `main`, and in the next release.
   the other side if that has more. It was wrapped into what there was.
 - **`IconToggleButton`** with a `strikethrough`: the slash has a gap on each side on
   every button. On one with no ground of its own it ran straight into the glyph.
+- **`BottomSheet` and `ModalBottomSheet`**: a mouse's wheel or a trackpad moves the
+  sheet before it scrolls what is in it, a size for each gesture. Down opens it, and
+  scrolls the list once it is as far up as it goes. Up from the top of the list lowers
+  it, but never closes it. The list used to scroll first, with the sheet opening only at
+  its end, which `scrollExpands` turned off still does. See
+  [Sheets](components/sheets.md#nested-scrolling).
 - **Haptics**: a long press isn't cut short by a tick straight after it.
 - **Accessibility**: a menu item and a command say their `shortcut`, and a `Combobox`
   says when nothing matches.

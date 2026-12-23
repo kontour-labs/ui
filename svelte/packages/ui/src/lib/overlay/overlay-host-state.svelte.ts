@@ -1,5 +1,7 @@
 import { getContext, setContext } from 'svelte';
 import { SvelteSet } from 'svelte/reactivity';
+import type { DragHost } from '../dragdrop/drag-host.svelte.ts';
+import type DragLayer from '../dragdrop/DragLayer.svelte';
 import { inHand } from '../input/input-kind.ts';
 import { overlayLayers, type BackdropStyle, type OverlayEntry, type ScrimStyle } from './overlay-entry.ts';
 
@@ -66,7 +68,14 @@ export class Shown {
 
 let inside: (state: OverlayHostState) => Inner;
 
+/** What a drag needs drawn beside the overlays: what a screen reader is told of it. Only an app that drags has it. */
+interface Drags {
+	layer: typeof DragLayer;
+	drags: DragHost;
+}
+
 interface Inner {
+	drags: Drags | undefined;
 	readonly rendered: Shown[];
 	/** Where the entries are drawn. */
 	stack: HTMLElement | undefined;
@@ -93,6 +102,7 @@ export class OverlayHostState {
 	#shown = $state.raw<Shown[]>([]);
 	#stack = $state.raw<HTMLElement>();
 	#bars = new SvelteSet<Element>();
+	#drags = $state.raw<Drags>();
 
 	// By layer, and by when they were shown within one.
 	readonly #rendered = $derived(this.#shown.toSorted((a, b) => overlayLayers.indexOf(a.entry.layer) - overlayLayers.indexOf(b.entry.layer)));
@@ -171,6 +181,12 @@ export class OverlayHostState {
 			},
 			set stack(element) {
 				state.#stack = element;
+			},
+			get drags() {
+				return state.#drags;
+			},
+			set drags(drags) {
+				state.#drags = drags;
 			},
 			get bars() {
 				return state.#bars;

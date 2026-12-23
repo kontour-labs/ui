@@ -1,0 +1,46 @@
+/*
+ * A calendar's width, and from it how tall a week is: as tall as a day is wide, up
+ * to 40px, and never less than its number. Shared by a month and a picker, so that
+ * their weeks agree. In quarters of a pixel, because a picker multiplies it by
+ * thousands of weeks, and what the browser rounded off would add up.
+ */
+.k-calendar {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 308px;
+}
+/*
+ * Its days go by the room it has, so what holds them can't also ask for some. This
+ * asks for 308px and can do with less, as a line of words does, or a grid on a small
+ * phone would be pushed out to a calendar's whole width.
+ */
+.k-calendar::before {
+	content: '. . . . . . .';
+	display: block;
+	height: 0;
+	overflow: hidden;
+	font-size: 0;
+	line-height: 0;
+	word-spacing: 51.34px;
+	visibility: hidden;
+}
+.k-calendar-room {
+	container-type: inline-size;
+}
+
+.k-calendar-weeks {
+	--_line: calc(var(--k-type-label-small-size) * var(--k-type-label-small-line-height));
+	--_tall: max(min(100cqi / 7, 40px), var(--k-type-body-medium-size) * var(--k-type-body-medium-line-height));
+	--_row: var(--_tall);
+}
+.k-calendar-weeks[data-lined] {
+	--_row: calc(var(--_tall) + var(--_line));
+}
+@supports (width: round(1px, 1px)) {
+	.k-calendar-weeks {
+		--_row: round(var(--_tall), 0.25px);
+	}
+	.k-calendar-weeks[data-lined] {
+		--_row: round(var(--_tall) + var(--_line), 0.25px);
+	}
+}

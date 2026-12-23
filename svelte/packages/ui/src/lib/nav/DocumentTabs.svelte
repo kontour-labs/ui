@@ -1,6 +1,8 @@
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
+	import type { DragType } from '../dragdrop/drag-host.svelte.ts';
+	import type { DropEvent } from '../dragdrop/drop-list.svelte.ts';
 	import type { IconSource } from '../icons/icon-data.ts';
 	import type { DocumentTabsColours } from './document-tabs.ts';
 
@@ -20,9 +22,20 @@
 		disabled?: boolean;
 		/**
 		 * A tab was put down somewhere else: take `payload` out of your list, and put
-		 * it back in at `index`. Without it, tabs stay where they are.
+		 * it back in at `index`. With `movesBetweenStrips` it may have come from
+		 * another strip, and it is that one's list to take it out of, at `fromIndex`:
+		 * `fromList.label` is its `aria-label`. Without it, tabs stay where they are.
 		 */
-		onDrop?: (drop: { payload: T; index: number }) => void;
+		onDrop?: (drop: DropEvent<T>) => void;
+		/**
+		 * Whether a tab can be pulled off this strip and carried into another of the
+		 * same `type`, and this strip takes another's. Off, a tab only moves along its
+		 * own. Worth turning on only where there is more than one strip, as in a split
+		 * view. It needs a `type`, `onDrop`, and an `OverlayHost` round the app.
+		 */
+		movesBetweenStrips?: boolean;
+		/** What kind of thing its tabs are. Strips of one type give each other their tabs, with `movesBetweenStrips`. */
+		type?: DragType<T>;
 		/** Closes a tab, by its ×, a middle click, or Delete. Without it, none can be closed. */
 		onClose?: (item: T) => void;
 		/** Opens another, by the "+" after the last tab. Without it there is no "+". */
@@ -56,21 +69,27 @@
 	import type { Attachment } from 'svelte/attachments';
 	import type { TransitionConfig } from 'svelte/transition';
 	import IconButton from '../components/action/IconButton.svelte';
+	import { Carried } from '../dragdrop/carried.ts';
+	import { dropAt, DragHost, DragType as Kind, enclosingDragHost, warnNoHost, type Handle, type Spec, type Target } from '../dragdrop/drag-host.svelte.ts';
+	import DragLayer from '../dragdrop/DragLayer.svelte';
+	import { joinsList, ownDropList, placeOf, targetOf, type DropListState } from '../dragdrop/drop-list.svelte.ts';
+	import { movesAside } from '../dragdrop/moves-aside.svelte.ts';
+	import { marksPickUp } from '../dragdrop/pick-up.ts';
 	import Words from '../foundation/Words.svelte';
 	import { clamp } from '../interaction/clamp.ts';
 	import { press } from '../interaction/press.ts';
 	import { holds } from '../interaction/pressable.ts';
 	import { useFeedback } from '../interaction/use-feedback.ts';
 	import type { Rect } from '../overlay/anchoring.ts';
-	import { fadingEdges } from '../overlay/fading-edges.ts';
+	import { fadingEdges } from '../components/list/fading-edges.ts';
 	import MenuOverlay from '../overlay/MenuOverlay.svelte';
 	import { useTheme } from '../theme/context.svelte.ts';
-	import { colourValue, styles } from '../theme/css.ts';
+	import { colourValue, radiusValue, styles } from '../theme/css.ts';
 	import { ease, springAt, springLength } from '../theme/motion.ts';
 	import { useMotion } from '../theme/theme-motion.ts';
 	import { keepsPresses } from '../interaction/keeps-presses.ts';
-	import { carryingAttribute, rovingTabs } from './roving-tabs.ts';
-	import { StripDrag, stripTab } from './strip-drag.svelte.ts';
+	import { rovingTabs } from './roving-tabs.ts';
+	import { stripHold } from './strip-hold.ts';
 	import StripScrollbar from './StripScrollbar.svelte';
 
 	let {
@@ -82,6 +101,8 @@
 		onValueChange,
 		disabled = false,
 		onDrop,
+		movesBetweenStrips = false,
+		type,
 		onClose,
 		onAdd,
 		closeOnMiddleClick = true,
@@ -100,6 +121,11 @@
 		style,
 		...rest
 	}: DocumentTabsProps<T> = $props();
+
+	/** What marks the strip's tabs, with which one each is. */
+	const stripTab = 'data-k-strip-tab';
+	/** How far past its strip's edge a tab is pulled before it comes away: a third more than the strip's height, from which one is taken in. */
+	const tearOff = 64;
 
 	const uid = $props.id();
 	const theme = useTheme();
@@ -128,28 +154,164 @@
 	const chosen = $derived(items.find((item) => key(item) === chosenKey));
 	const overflows = $derived(room > 0 && (room - (onAdd ? addRoom : 0) - ends) / Math.max(1, items.length) < minTabWidth);
 
-	const drag = new StripDrag({
-		moves: () => onDrop !== undefined,
-		disabled: () => disabled,
-		motion,
-		scroller: () => scroller,
-		onPickUp: (at) => {
-			const item = itemAt(at);
-			if (item !== undefined) choose(item);
-		},
-		onDrop: drop,
-		onMenu: openMenu,
-		hasMenu: () => tabMenu !== undefined,
-		onMenuGone: () => (menuOpen = false),
-		longPressed: () => feedback.perform('longPress'),
+	const moves = $derived(onDrop !== undefined);
+
+	/** With no `OverlayHost` round the app, the strip carries its own tabs, along itself. */
+	let layered = $state(false);
+	const enclosing = enclosingDragHost();
+	const { host, layer } = enclosing ?? { host: new DragHost({ begin: () => (layered = true) }), layer: () => 0 };
+	const between = $derived(movesBetweenStrips && type !== undefined && enclosing !== undefined);
+	$effect(() => {
+		if (!movesBetweenStrips) return;
+		if (!enclosing) warnNoHost();
+		else if (!type) console.warn('Kontour UI: a DocumentTabs with `movesBetweenStrips` has no `type`, so its tabs stay on it. Give the strips that share their tabs the same `DragType`.');
 	});
+
+	/** What another strip's tab was let go as, which it goes on from here. */
+	let landed: { key: string; width: number } | undefined;
+	const list: DropListState<T> = ownDropList<T>(
+		{
+			type: untrack(() => type) ?? new Kind<T>('document tab'),
+			items: () => items,
+			key: (item) => key(item),
+			get label() {
+				return label;
+			},
+			itemLabel: (item) => itemLabel(item),
+			onDrop(drop) {
+				if (drop.fromList !== list && host.session) landed = { key: key(drop.payload), width: target.gapSize.width };
+				onDrop?.(drop);
+			},
+		},
+		{
+			// A tab rides the strip until it is pulled clear, as a browser's does.
+			get tearOff() {
+				return between ? tearOff : Infinity;
+			},
+			get ownOnly() {
+				return !between;
+			},
+		},
+	);
+	const target = targetOf(list);
+
+	/** The tab that is being carried, or has just been put down here. */
+	const held = $derived.by(() => {
+		const { session } = host;
+		return session && (session.spec.from === target || (session.phase === 'dropped' && session.landingOn === target)) ? key(session.payload as T) : undefined;
+	});
+	const heldAt = $derived(held === undefined ? -1 : items.findIndex((item) => key(item) === held));
+	/** Which tab the gap is before. What is carried is out of the page, so it has one in its own place as well. */
+	const gapAt = $derived.by(() => {
+		const { session } = host;
+		const { gapIndex } = target;
+		if (session?.phase === 'returning') return session.spec.from === target && heldAt >= 0 ? heldAt : undefined;
+		// It has come from another strip, and lies in its place.
+		if (gapIndex === undefined || (heldAt >= 0 && session?.spec.from !== target)) return undefined;
+		return heldAt >= 0 && gapIndex > heldAt ? gapIndex + 1 : gapIndex;
+	});
+	/** It is the arrow keys that have it, so they move it and not the focus. */
+	const byKeys = $derived(heldAt >= 0 && host.session?.byKeys === true && host.session.phase === 'carrying');
+
+	/** Whether a tab is being moved by a screen reader's own button. */
+	let moving = false;
+	movesAside({
+		host,
+		motion,
+		target: () => target,
+		keys: () => items.map((item) => key(item)),
+		held: () => held,
+		redrawn: () => gapAt,
+		// Tabs that open and close grow and shrink instead, and so does one that has just come from another strip.
+		slides: () => moving || (host.session !== undefined && !(host.session.phase === 'dropped' && host.session.spec.from !== target)),
+	});
+	// Closed while it was held.
+	$effect(() => {
+		const { session } = host;
+		if (session?.spec.from === target && session.handle && heldAt < 0) untrack(() => host.abandon(session.handle!));
+	});
+
+	const specOf = (item: T): Spec => ({ type: target.type!, payload: item, label: itemLabel(item), from: target, index: items.indexOf(item) });
+
+	/** Lets a tab be picked up, and says where it is to whatever is dragged. */
+	function carries(at: string): Attachment<HTMLElement> {
+		return (tab) => {
+			if (!moves) return;
+			const handle: Handle = {
+				element: tab,
+				spec: () => specOf(itemAt(at)!),
+				lift(grab, size) {
+					tab.style.translate = '';
+					// Square at the foot on its strip, and rounded as it is lifted off it.
+					const corner = radiusValue('extraSmall')!;
+					const foot = `calc(${corner} * var(--_lift, 0))`;
+					return new Carried(tab, size, grab, `${corner} ${corner} ${foot} ${foot}`);
+				},
+				settle() {},
+				home: () => (target.gapElement?.isConnected ? placeOf(target.gapElement) : undefined),
+				says: (words) => (said = words),
+			};
+			const own = {
+				// Its place in the page, which is the gap's while it is out of it.
+				get slot() {
+					return host.session?.handle === handle && target.gapElement?.isConnected ? target.gapElement : tab;
+				},
+				focus: () => tab.querySelector<HTMLElement>('[role="tab"]') ?? undefined,
+			};
+			handles.set(at, handle);
+			target.elements.set(at, own);
+			untrack(() => host.begin());
+			$effect(() => marksPickUp(tab, disabled ? undefined : 'auto'));
+			const stop = stripHold(tab, {
+				host,
+				handle,
+				disabled: () => disabled || itemAt(at) === undefined,
+				hasMenu: () => tabMenu !== undefined,
+				onHeld: (point) => openMenu(at, point),
+				onSetOff() {
+					menuOpen = false;
+					const item = itemAt(at);
+					if (item !== undefined) choose(item);
+				},
+				longPressed: () => feedback.perform('longPress'),
+			});
+			return () => {
+				host.abandon(handle);
+				stop();
+				marksPickUp(tab, undefined);
+				if (handles.get(at) === handle) handles.delete(at);
+				if (target.elements.get(at) === own) target.elements.delete(at);
+			};
+		};
+	}
+	const handles = new Map<string, Handle>();
+
+	/** A finger held on a tab, where that doesn't pick it up, and the keys that ask for its menu. */
+	const menus: Attachment<HTMLElement> = (row) => {
+		if (!tabMenu) return;
+		let pressed: string | undefined;
+		const under = (at: EventTarget | null) => (at instanceof Element && !at.closest('[data-k-strip-close]') ? at.closest(`[${stripTab}]:not([inert])`)?.getAttribute(stripTab) : undefined) ?? undefined;
+		const down = (event: PointerEvent) => (pressed = under(event.target));
+		row.addEventListener('pointerdown', down, { capture: true });
+		const stop = holds(
+			row,
+			(point) => {
+				if (disabled || (point && moves)) return;
+				const at = point ? pressed : under(document.activeElement);
+				if (at === undefined) return;
+				if (point) feedback.perform('longPress');
+				openMenu(at, point);
+			},
+			true,
+		);
+		return () => {
+			row.removeEventListener('pointerdown', down, { capture: true });
+			stop();
+		};
+	};
 
 	const itemAt = (at: string) => items.find((item) => key(item) === at);
 	const tabAt = (at: string) => scroller?.querySelector<HTMLElement>(`[${stripTab}="${CSS.escape(at)}"]:not([inert])`) ?? undefined;
-	const nameOf = (at: string) => {
-		const item = itemAt(at);
-		return item === undefined ? '' : itemLabel(item);
-	};
 	const place = (index: number) =>
 		theme.strings.dragPosition(label, theme.strings.itemOfCount(theme.formats.quantity(index + 1), theme.formats.quantity(items.length)));
 
@@ -174,22 +336,25 @@
 		if (itemAt(gone) === undefined && to !== undefined) tabAt(to)?.querySelector('button')?.focus();
 	}
 
-	async function drop(at: string, index: number) {
-		const item = itemAt(at);
-		if (item === undefined) return;
-		const focused = document.activeElement;
-		onDrop?.({ payload: item, index });
-		await tick();
-		// An element that is moved in the page loses the focus.
-		if (focused instanceof HTMLElement && scroller?.contains(focused) && document.activeElement !== focused) focused.focus({ preventScroll: true });
-	}
-
 	/** For a screen reader's own buttons, which have nothing to drag. */
 	async function moveBy(by: number) {
-		if (chosen === undefined || chosenKey === undefined) return;
-		const [at, index] = [chosenKey, items.indexOf(chosen) + by];
-		await drag.travel(() => drop(at, index));
+		if (chosen === undefined) return;
+		const index = items.indexOf(chosen) + by;
+		const focused = document.activeElement;
+		moving = true;
+		dropAt(specOf(chosen), target, index);
+		await tick();
+		moving = false;
+		// An element that is moved in the page loses the focus.
+		if (focused instanceof HTMLElement && scroller?.contains(focused) && document.activeElement !== focused) focused.focus({ preventScroll: true });
 		said = place(index);
+	}
+	async function moveTo(to: Target) {
+		if (chosen === undefined) return;
+		const item = chosen;
+		if (!host.dropAt(specOf(item), to)) return;
+		await tick();
+		to.places?.focus(item);
 	}
 
 	function openMenu(at: string, point?: { x: number; y: number }) {
@@ -207,44 +372,32 @@
 
 	function keyed(event: KeyboardEvent, item: T) {
 		if (disabled) return;
-		if (drag.byKeyboard) return carryByKey(event);
-		const arrow = event.key === 'ArrowLeft' || event.key === 'ArrowRight';
-		if (arrow && event.altKey && !event.ctrlKey && !event.metaKey && drag.pickUpByKey(key(item))) {
+		// The host has the arrows by now, and nothing else means anything meanwhile.
+		if (byKeys) return;
+		if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.startsWith('Arrow') && moves) {
+			const handle = handles.get(key(item));
+			if (event.repeat || !handle || !host.hurry() || !host.pickUp(handle)) return;
 			event.preventDefault();
-			said = `${theme.strings.dragPickedUp(itemLabel(item))}. ${place(drag.index ?? 0)}`;
+			said = `${said}. ${place(items.indexOf(item))}`;
 		} else if ((event.key === 'Delete' || event.key === 'Backspace') && onClose) {
 			event.preventDefault();
 			void closeByKey(item);
 		}
 	}
 
-	function carryByKey(event: KeyboardEvent) {
-		if (event.key === 'Tab') return drag.cancel();
-		event.preventDefault();
-		const [at, index] = [drag.key!, drag.index ?? 0];
-		const forward = getComputedStyle(strip).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
-		if (event.key === 'Escape') {
-			said = theme.strings.dragCancelled(nameOf(at));
-			drag.cancel();
-		} else if (event.key === 'Enter' || event.key === ' ') {
-			said = theme.strings.dragDropped(nameOf(at), label);
-			// Firefox presses a button as Space comes up, whatever was made of its going down.
-			if (event.key === ' ') window.addEventListener('keyup', (up) => up.preventDefault(), { capture: true, once: true });
-			drag.putDown();
-		} else {
-			const to =
-				event.key === 'Home' ? 0
-				: event.key === 'End' ? items.length - 1
-				: event.key === 'ArrowLeft' || event.key === 'ArrowRight' ? index + (event.key === forward ? 1 : -1)
-				: undefined;
-			if (to !== undefined && drag.moveTo(to)) said = place(drag.index ?? 0);
-		}
+	/** The focus has gone somewhere else, and takes the arrows with it. */
+	async function left() {
+		if (!byKeys || document.hidden) return;
+		await tick();
+		if (byKeys && !host.session?.handle?.element.contains(document.activeElement)) host.cancel();
 	}
 
 	/** Scrolls to a tab that isn't all to be seen. */
 	function show(at: string | undefined, smoothly: boolean) {
 		const tab = at === undefined ? undefined : tabAt(at);
-		if (!scroller || !tab || drag.key !== undefined) return;
+		if (!scroller || !tab || held !== undefined) return;
+		// They all fit, once those that are coming and going have done so.
+		if (room > 0 && !overflows) return;
 		const [box, own] = [scroller.getBoundingClientRect(), tab.getBoundingClientRect()];
 		if (own.left >= box.left - 1 && own.right <= box.right + 1) return;
 		const by = getComputedStyle(scroller).direction === 'rtl' ? own.right - box.right + ends / 2 : own.left - box.left - ends / 2;
@@ -292,9 +445,12 @@
 	 * A tab arriving or going: it is laid out at its whole width, and shows as much
 	 * of itself as it has room for, so that its title isn't set again letter by letter.
 	 */
-	function sized(tab: HTMLElement, _options?: undefined, { direction }: { direction?: 'in' | 'out' | 'both' } = {}): TransitionConfig {
-		if (motion.reduceMotion) return { duration: 0 };
+	function sized(tab: HTMLElement, at: () => string, { direction }: { direction?: 'in' | 'out' | 'both' } = {}): TransitionConfig {
 		const leaving = direction === 'out';
+		// One that was carried to another strip has left already.
+		if (motion.reduceMotion || (leaving && host.session?.phase === 'dropped' && key(host.session.payload as T) === at())) return { duration: 0 };
+		const from = !leaving && landed?.key === at() ? landed.width / tab.getBoundingClientRect().width : 0;
+		if (from) landed = undefined;
 		// As wide as it was when it went, though the rest of them are about to have more room each.
 		if (leaving) tab.style.setProperty('--_tab', `${tab.getBoundingClientRect().width}px`);
 		const by = motion.spring('default');
@@ -303,7 +459,7 @@
 		return {
 			duration,
 			css: (at) => {
-				const open = clamp(leaving ? 1 - along(1 - at) : along(at));
+				const open = from + (1 - from) * clamp(leaving ? 1 - along(1 - at) : along(at));
 				return `overflow: hidden; width: calc(var(--_tab) * ${open});${leaving ? ` opacity: ${open};` : ''}`;
 			},
 		};
@@ -376,7 +532,7 @@ scrolls. For views of one thing, which the reader doesn't open and close, use a
 	{@attach keepsPresses}
 >
 	<div class="tabs">
-		<div class="scroller" bind:this={scroller} {@attach overflows && fadingEdges(undefined, true)}>
+		<div class="scroller" bind:this={scroller} {@attach moves && joinsList(list, { disabled }, () => ({ host, layer }))} {@attach overflows && fadingEdges({ orientation: 'horizontal' })}>
 			<div
 				{...rest}
 				class="row"
@@ -386,23 +542,25 @@ scrolls. For views of one thing, which the reader doesn't open and close, use a
 				style:--_least="{minTabWidth}px"
 				style:--_most="{maxTabWidth}px"
 				style:--_frozen={frozen === undefined ? undefined : `${frozen}px`}
-				{...{ [carryingAttribute]: drag.byKeyboard ? '' : undefined }}
 				{@attach rovingTabs}
-				{@attach drag.row}
+				{@attach menus}
 			>
-				{#each items as item (key(item))}
+				{#each items as item, index (key(item))}
 					{const own = $derived(key(item))}
 					{const name = $derived(itemLabel(item))}
 					{const selected = $derived(own === chosenKey)}
-					{const carried = $derived(own === drag.key)}
+					{const carried = $derived(own === held && host.session?.handle === handles.get(own))}
+					{#if gapAt === index}{@render gap()}{/if}
 					<div
 						class="tab"
 						role="presentation"
 						{...{ [stripTab]: own }}
 						data-selected={selected ? '' : undefined}
 						data-carried={carried ? '' : undefined}
-						in:sized
-						out:sized
+						data-loose={carried && !host.session?.riding ? '' : undefined}
+						{@attach carries(own)}
+						in:sized={() => own}
+						out:sized={() => own}
 						onintroend={() => own === chosenKey && show(own, true)}
 						onmousedown={(event) => {
 							// Or a middle press starts the browser scrolling by itself.
@@ -436,7 +594,7 @@ scrolls. For views of one thing, which the reader doesn't open and close, use a
 								{disabled}
 								onclick={() => choose(item)}
 								onkeydown={(event) => keyed(event, item)}
-								onblur={() => carried && drag.byKeyboard && !document.hidden && drag.key === own && void tick().then(() => drag.byKeyboard && !scroller?.contains(document.activeElement) && drag.cancel())}
+								onblur={left}
 								{@attach press}
 							>
 								{#if leading}<span class="leading" aria-hidden="true">{@render leading(item)}</span>{/if}
@@ -459,6 +617,7 @@ scrolls. For views of one thing, which the reader doesn't open and close, use a
 						</div>
 					</div>
 				{/each}
+				{#if gapAt === items.length}{@render gap()}{/if}
 			</div>
 		</div>
 		{#if overflows}<StripScrollbar {scroller} edge="top" {disabled} />{/if}
@@ -485,11 +644,19 @@ scrolls. For views of one thing, which the reader doesn't open and close, use a
 			{#if onClose}<button type="button" tabindex="-1" onclick={() => closeByKey(chosen)}>{(closeLabel ?? theme.strings.closeTab)(itemLabel(chosen))}</button>{/if}
 			{#if onDrop && index > 0}<button type="button" tabindex="-1" onclick={() => moveBy(-1)}>{rtl ? theme.strings.moveRight : theme.strings.moveLeft}</button>{/if}
 			{#if onDrop && index < items.length - 1}<button type="button" tabindex="-1" onclick={() => moveBy(1)}>{rtl ? theme.strings.moveLeft : theme.strings.moveRight}</button>{/if}
+			{#if between && onDrop}
+				{#each host.elsewhere(specOf(chosen)) as other (other)}<button type="button" tabindex="-1" onclick={() => moveTo(other)}>{theme.strings.moveTo(other.label)}</button>{/each}
+			{/if}
 			{#if tabMenu}<button type="button" tabindex="-1" aria-haspopup="menu" onclick={() => openMenu(chosenKey!)}>{theme.strings.moreOptions}</button>{/if}
 		</span>
 	{/if}
 	<span class="said" role="status">{said}</span>
+	{#if layered}<DragLayer drags={host} />{/if}
 </div>
+
+{#snippet gap()}
+	<div class="gap" role="presentation" bind:this={target.gapElement} style:width="{target.gapSize.width}px" style:height="{target.gapSize.height}px"></div>
+{/snippet}
 
 {#if tabMenu || addMenu}
 	<MenuOverlay visible={menuOpen} anchor={() => menu?.at} ondismiss={() => (menuOpen = false)} aria-label={theme.strings.moreOptions}>
@@ -546,8 +713,10 @@ scrolls. For views of one thing, which the reader doesn't open and close, use a
 		padding-inline: var(--_foot);
 	}
 
+	.gap {
+		flex: none;
+	}
 	.tab {
-		position: relative;
 		flex: none;
 		width: var(--_tab);
 		transition: width var(--k-motion-spring-default);
@@ -555,11 +724,20 @@ scrolls. For views of one thing, which the reader doesn't open and close, use a
 	.strip:not([data-settled]) :is(.tab, .face) {
 		transition: none;
 	}
-	.tab[data-selected] {
+	/* One that is carried is placed by what carries it. */
+	.tab:not([data-carried]) {
+		position: relative;
+	}
+	.tab[data-selected]:not([data-carried]) {
 		z-index: 1;
 	}
+	/* Below the gap at the strip's top, which is no part of the tab. */
 	.tab[data-carried] {
-		z-index: 2;
+		--_carried-inset: var(--_gap) 0 0;
+	}
+	/* Riding its strip, it has the strip's own edge and no other. */
+	.tab[data-carried]:not([data-loose])::after {
+		display: none;
 	}
 
 	/* The chosen tab's ground, with a foot at each side that curves out into the page it stands on. */
@@ -572,6 +750,15 @@ scrolls. For views of one thing, which the reader doesn't open and close, use a
 		corner-shape: var(--k-corner-shape);
 		background-color: var(--_selected-container, var(--k-colour-surface));
 		pointer-events: none;
+	}
+	/* Pulled clear, it is a tab on its own: no feet to join it to the page, its bottom corners rounded as it lifts, and its edge drawn by what carries it. */
+	.tab[data-loose] .ground {
+		border-color: transparent;
+		border-end-start-radius: calc(var(--k-shape-extra-small) * var(--_lift, 0));
+		border-end-end-radius: calc(var(--k-shape-extra-small) * var(--_lift, 0));
+	}
+	.tab[data-loose] .foot {
+		display: none;
 	}
 	/*
 	 * The library's own corner turned inside out: a mask, so that it is the same in
