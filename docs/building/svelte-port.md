@@ -8,11 +8,13 @@ one is a change to both.
 Written 2026-12-22 against 0.5.19. *Decided* means Aaron chose it that day;
 *proposed* means nobody has objected yet.
 
-**Where it is:** phases 0 to 6 are done: the layout, the parity rule and its
-check, the foundations, the everyday components, the overlays and sheets,
-navigation with `ui-kit`, the docs site, and the collections and dates (lists,
-swipes, dragging, tables, and every date and time picker). What is left is
-phase 7, the large ones, and is `pending` in `design/parity/`. The docs site is
+**Where it is:** phases 0 to 7 are done, and everything in the Compose library is in
+the Svelte one or has its reason in `design/parity/exemptions.json`: the layout, the
+parity rule and its check, the foundations, the everyday components, the overlays and
+sheets, navigation with `ui-kit`, the docs site, the collections and dates, and the
+large ones (the event calendar, the charts in a package of their own, the timelines,
+the carousel, the coachmarks and the command palette). What is left is phase 8, the
+release. The docs site is
 `packages/ui-docs`, with [`pages.md`](pages.md) on how a page says things about
 both libraries. The old site's gTurbo theme, and its settings for input modality
 and a pseudo-locale, are not in it. `status` is moved over on a branch of its own,

@@ -35,6 +35,7 @@ Compose shape is written in Svelte.
 |---|---|
 | `packages/ui/` | `@kontour-labs/ui`. `src/lib/index.ts` is the whole of the public API, through the `index.ts` of each folder |
 | `packages/haptics/` | `@kontour-labs/haptics`: effects, patterns and rumbles over the Vibration API. Plain TypeScript, and no Svelte in it. `ui` depends on it |
+| `packages/ui-charts/` | `@kontour-labs/ui-charts`: `Chart`, `SectorChart`, `Sparkline` and `ChartDataTable`, drawn as SVG. A package of its own, so that an app without a chart carries none of it. Needs Svelte alone |
 | `packages/ui-kit/` | `@kontour-labs/ui-kit`: what ties `ui` to SvelteKit, as `ui-nav3` does to Navigation 3. The way back, moving pages, overlays in the history, forms, the reader's theme in a cookie. The small app under the catalog's `/app` is where it is tried and tested |
 | `packages/ui-catalog/` | A SvelteKit app: a page and knobs for each component, and the browser tests |
 | `packages/ui-samples/` | The documentation's Svelte examples, a file each. The pages have copies: `docs/checks/sync-samples.py` |
@@ -211,6 +212,25 @@ node scripts/beside-compose.mjs switch 'chip*'
 - **A scroller is a Tab stop of its own in Firefox**, even with buttons in it. Inside
   something that is one stop, as a calendar is, give it `tabindex="-1"`.
 - **Playwright's Firefox loses a mouse that leaves the window**: the drag never ends.
+- **Firefox jumps to a keyframe with a `var()` in it** where the property is a registered
+  one. Animate from 0 to 1, and multiply by the variable where it is read.
+- **`tan(atan2(a, b))` is a hair out in Firefox**, so a half rounds down there. Add a
+  thousandth inside the `round()`.
+- **Chromium goes on with a finger's snap after script has turned the page**, as soon as
+  `scroll-snap-type` is back. `display/carousel-motion.ts` waits half a second first.
+- **A wheel in Playwright is a mouse's**, a notch at a time, except in WebKit on a Mac. And
+  Firefox keeps a wheel on what it last scrolled for a second and a half.
+- **An attachment that reads state as it sets up runs again whenever that changes.** Wrap
+  the setup in `untrack`. A `$effect` that calls a callback needs the same, or what the
+  callback reads runs it again.
+- **Svelte's `onclick` is heard at the root**, after any `click` listener an attachment has
+  put on an element between them.
+- **Safari clips an SVG of one pixel that has `opacity`** when it is stretched. Use
+  `stroke-opacity`.
+- **The API manifest reads a default from the component's own `$props()`**: one that only
+  passes `...rest` on shows none, and neither does an overload.
+- **Playwright's `getByRole` finds what is in an `inert` element.** Add
+  `.and(page.locator(':not([inert] *)'))`.
 - **No script tag in a `.ts` file's comments.** `api-manifest.mjs` takes it for a
   component's, and fails with "Unterminated comment".
 - **SvelteKit 3 has no `$lib`.** The catalog imports from `#lib/…`, with the file's
