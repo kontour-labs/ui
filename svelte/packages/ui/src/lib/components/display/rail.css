@@ -207,15 +207,18 @@
  * Dots and dashes are spaced to the run they have, by less than half of what they would
  * be, so that one is on each end of it. At a seam the run stops half a gap short, for the
  * two halves of a leg to meet with a whole one between them.
+ *
+ * `tan(atan2())` is one length over another, and a hair out in some browsers. The
+ * thousandth is for a half to be rounded up in all of them, as it is in Compose.
  */
 .k-rail-leg[data-style='dotted'] {
 	--k-rail-each: calc(var(--k-rail-line) * 2);
-	--k-rail-marks: max(1, round(tan(atan2(var(--k-rail-run), var(--k-rail-each)))));
+	--k-rail-marks: max(1, round(tan(atan2(var(--k-rail-run), var(--k-rail-each))) + 0.001));
 	--_pitch: calc(var(--k-rail-run) / var(--k-rail-marks));
 }
 .k-rail-leg[data-style='dotted'][data-seams='start'],
 .k-rail-leg[data-style='dotted'][data-seams='end'] {
-	--k-rail-marks: max(1, round(tan(atan2(var(--k-rail-run), var(--k-rail-each))) + 0.5));
+	--k-rail-marks: max(1, round(tan(atan2(var(--k-rail-run), var(--k-rail-each))) + 0.501));
 	--_pitch: calc(var(--k-rail-run) / (var(--k-rail-marks) - 0.5));
 }
 .k-rail-leg[data-style='dotted'] .k-rail-path {
@@ -231,7 +234,7 @@
 	--_on: calc(var(--k-rail-line) * 1.5);
 	--k-rail-room: calc(var(--k-rail-run) - var(--k-rail-line) * 1.5);
 	--k-rail-each: calc(var(--k-rail-line) * 3.5);
-	--k-rail-marks: round(tan(atan2(var(--k-rail-room), var(--k-rail-each))));
+	--k-rail-marks: round(tan(atan2(var(--k-rail-room), var(--k-rail-each))) + 0.001);
 	--_off: calc(var(--k-rail-room) / max(1, var(--k-rail-marks)) - var(--_on));
 }
 .k-rail-leg[data-style='dashed'][data-seams='start'],
@@ -313,7 +316,7 @@
  * grows in over the first of the leg and fades out over the last.
  */
 .k-rail-leg:is([data-moves='arrow'], [data-moves='arrows']) {
-	--k-rail-count: max(1, round(tan(atan2(var(--k-rail-run), 11px))));
+	--k-rail-count: max(1, round(tan(atan2(var(--k-rail-run), 11px)) + 0.001));
 	--k-rail-whole-leg: calc(var(--k-rail-run) / (var(--_until) - var(--_since)));
 	--k-rail-ramp: min(0.3, tan(atan2(16px, var(--k-rail-whole-leg))));
 }

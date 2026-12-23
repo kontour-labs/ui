@@ -421,10 +421,20 @@ test.describe('a journey', () => {
 		await flip(page, 'Reversed');
 		await expect(stage(page).locator('[data-k-turning]')).toHaveCount(1);
 		await expect.poll(heading).toBe(180);
-		// Every way between, and past it, since the spring bounces.
-		const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
-		expect(seen.some((it) => it > 30 && it < 150)).toBe(true);
-		expect(Math.max(...seen)).toBeGreaterThan(182);
+		// Every way between, and past it, since the spring bounces. A busy machine may draw
+		// neither, and the turn goes by the browser's own clock, which a test can't step: so
+		// it is turned there and back until both have been seen.
+		await expect(async () => {
+			const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
+			const both = seen.some((it) => it > 30 && it < 150) && Math.max(...seen) > 182;
+			if (!both) {
+				await flip(page, 'Reversed');
+				await expect.poll(heading).toBe(0);
+				await flip(page, 'Reversed');
+				await expect.poll(heading).toBe(180);
+			}
+			expect(both).toBe(true);
+		}).toPass({ timeout: 20_000 });
 		// Then it is CSS's again, and the two rows are still in step.
 		await expect(stage(page).locator('[data-k-turning]')).toHaveCount(0, { timeout: 6000 });
 		const [one, other] = await phases(page);
