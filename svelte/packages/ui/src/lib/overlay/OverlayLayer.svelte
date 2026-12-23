@@ -19,7 +19,7 @@
 	const index = $derived(inner.rendered.indexOf(shown));
 	const above = $derived(inner.rendered.slice(index + 1));
 	// One that is moving itself out can still be caught by a finger, and its scrim can't.
-	const outOfReach = $derived(shown.phase === 'leaving' || above.some((each) => each.dims && !each.going));
+	const outOfReach = $derived(shown.phase === 'leaving' || above.some((each) => each.shuts && !each.going));
 
 	let scrim = $state.raw<HTMLElement>();
 	/** The scrim colour's own strength, which only matters under another. */

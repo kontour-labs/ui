@@ -816,7 +816,7 @@ export function enclosingDragHost(): { host: DragHost; layer: () => number } | u
 	let host = hosts.get(state);
 	if (!host) {
 		host = new DragHost({
-			blockedBelow: () => inner.rendered.findLastIndex((each) => each.dims && !each.going) + 1,
+			blockedBelow: () => inner.rendered.findLastIndex((each) => each.shuts && !each.going) + 1,
 			// Not before there is something to drag, because most apps have nothing.
 			begin: (drags) => (inner.drags = { layer: DragLayer, drags }),
 		});
