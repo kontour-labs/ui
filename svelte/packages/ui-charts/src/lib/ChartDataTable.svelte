@@ -1,11 +1,10 @@
 <script lang="ts" module>
-	import type { TableProps } from '@kontour-labs/ui';
+	import type { HTMLAttributes } from 'svelte/elements';
 	import type { ChartAxis } from './axis.ts';
-	import type { ChartTableRow } from './data-table.ts';
 	import type { ChartStrings } from './generated/strings.ts';
 	import type { ChartMark } from './marks.ts';
 
-	export interface ChartDataTableProps<X, Y> extends Omit<TableProps<ChartTableRow, number>, 'items' | 'columns' | 'key'> {
+	export interface ChartDataTableProps<X, Y> extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
 		/** The chart's axis across. */
 		xAxis: ChartAxis<X>;
 		/** The chart's axis up. */
@@ -16,6 +15,8 @@
 		endYAxis?: ChartAxis<NoInfer<Y>>;
 		/** Whether every second row has a ground of its own. */
 		striped?: boolean;
+		/** What it is a table of, for a screen reader: the chart's own. */
+		'aria-label'?: string;
 		/** Words of its own, over those of `provideChartStrings`. */
 		strings?: Partial<ChartStrings>;
 	}
@@ -23,7 +24,7 @@
 
 <script lang="ts" generics="X, Y">
 	import { Table, useTheme } from '@kontour-labs/ui';
-	import { chartTable } from './data-table.ts';
+	import { chartTable, type ChartTableRow } from './data-table.ts';
 	import { ChartRecorder } from './model.ts';
 	import { resolveChart } from './resolve.ts';
 	import { chartStrings } from './strings.ts';

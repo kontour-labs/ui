@@ -77,12 +77,6 @@ export interface CategoryAxisOptions<C> extends AxisOptions {
 	label?: (value: C) => string;
 }
 
-/**
- * About how many ticks an axis of numbers or dates aims for: five, so that a
- * chart as tall as a card has room between its gridlines for a label at 200% text.
- */
-const usualTickCount = 5;
-
 /** What an axis was made with. The library's own. */
 export let specOf: (axis: ChartAxis<never>) => AxisSpec;
 
@@ -115,22 +109,23 @@ export class ChartAxis<out V> {
 		specOf = (axis) => axis.#spec;
 	}
 
-	static #of<V>(kind: AxisKind, { showGridlines = true, showLabels = true, position = 'auto', title }: AxisOptions, rest: Partial<AxisSpec>): ChartAxis<V> {
+	static #of<V>(kind: AxisKind, rest: Omit<AxisSpec, 'kind' | 'tickCount' | 'includeZero'> & Partial<AxisSpec>): ChartAxis<V> {
 		const axis = new ChartAxis<V>();
-		axis.#spec = { kind, title, position, showGridlines, showLabels, tickCount: usualTickCount, includeZero: false, ...rest };
+		axis.#spec = { kind, tickCount: 5, includeZero: false, ...rest };
 		return axis;
 	}
 
+	// About five ticks, so that a chart as tall as a card has room between its
+	// gridlines for a label at 200% text.
+
 	/** An axis of numbers, with round steps between its ticks. */
-	static number(options: NumberAxisOptions = {}): ChartAxis<number> {
-		const { domain, label, tickCount = usualTickCount, includeZero = false } = options;
-		return ChartAxis.#of('number', options, { domain, label, tickCount, includeZero });
+	static number({ title, domain, label, position = 'auto', showGridlines = true, showLabels = true, tickCount = 5, includeZero = false }: NumberAxisOptions = {}): ChartAxis<number> {
+		return ChartAxis.#of('number', { title, domain, label, position, showGridlines, showLabels, tickCount, includeZero });
 	}
 
 	/** An axis of days, ticked by whichever unit of the calendar fits: days, weeks from the reader's first day, months or years. */
-	static date(options: DateAxisOptions = {}): ChartAxis<LocalDate> {
-		const { domain, label, tickCount = usualTickCount } = options;
-		return ChartAxis.#of('date', options, { domain: domain && [dayOfDate(domain[0]), dayOfDate(domain[1])], label, tickCount });
+	static date({ title, domain, label, position = 'auto', showGridlines = true, showLabels = true, tickCount = 5 }: DateAxisOptions = {}): ChartAxis<LocalDate> {
+		return ChartAxis.#of('date', { title, domain: domain && [dayOfDate(domain[0]), dayOfDate(domain[1])], label, position, showGridlines, showLabels, tickCount });
 	}
 
 	/**
@@ -139,16 +134,14 @@ export class ChartAxis<out V> {
 	 * the day the clocks go forward is two hours after the one at midnight, as
 	 * somebody who was there would say.
 	 */
-	static instant(options: InstantAxisOptions = {}): ChartAxis<Date> {
-		const { domain, label, tickCount = usualTickCount, timeZone } = options;
-		return ChartAxis.#of('instant', options, { domain: domain && [domain[0].getTime(), domain[1].getTime()], label, tickCount, timeZone });
+	static instant({ title, timeZone, domain, label, position = 'auto', showGridlines = true, showLabels = true, tickCount = 5 }: InstantAxisOptions = {}): ChartAxis<Date> {
+		return ChartAxis.#of('instant', { title, timeZone, domain: domain && [domain[0].getTime(), domain[1].getTime()], label, position, showGridlines, showLabels, tickCount });
 	}
 
 	/** An axis of categories, a band each. */
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any -- With nothing to say what they are, they are whatever the marks use.
-	static category<C = any>(options: CategoryAxisOptions<C> = {}): ChartAxis<C> {
-		const { showGridlines = false, categories, label } = options;
-		return ChartAxis.#of('category', { ...options, showGridlines }, { categories, label });
+	static category<C = any>({ title, categories, label, position = 'auto', showGridlines = false, showLabels = true }: CategoryAxisOptions<C> = {}): ChartAxis<C> {
+		return ChartAxis.#of('category', { title, categories, label, position, showGridlines, showLabels });
 	}
 }
 

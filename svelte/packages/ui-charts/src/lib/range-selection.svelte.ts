@@ -31,11 +31,11 @@ export let dragOf: (state: ChartRangeSelectionState<never, never>) => MarkedRang
  * The range that a reader has marked on a `Chart`, across it or in a box. Each pair
  * is in order, and `null` for nothing marked.
  *
- * ```svelte
- * <script lang="ts">
- * 	const range = new ChartRangeSelectionState<LocalDate, number>();
- * </script>
+ * ```ts
+ * const range = new ChartRangeSelectionState<LocalDate, number>();
+ * ```
  *
+ * ```svelte
  * <Chart rangeSelection={range} xAxis={ChartAxis.date()} yAxis={ChartAxis.number()} … />
  * <p>{range.xStart ? `From ${theme.formats.date(range.xStart)}` : 'Drag across the chart'}</p>
  * ```

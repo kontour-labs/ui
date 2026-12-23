@@ -3682,6 +3682,400 @@
         "width: number"
       ] }
     },
+    "ui-charts": {
+      "AxisOptions": { "kind": "interface", "in": "", "properties": [
+        "title?: string",
+        "position?: ChartAxisPosition",
+        "showGridlines?: boolean",
+        "showLabels?: boolean"
+      ] },
+      "CategoryAxisOptions": { "kind": "interface", "in": "", "properties": [
+        "title?: string",
+        "position?: ChartAxisPosition",
+        "showGridlines?: boolean",
+        "showLabels?: boolean",
+        "categories?: readonly C[]",
+        "label?: (value: C) => string"
+      ] },
+      "Chart": { "kind": "component", "in": "", "params": [
+        "xAxis: ChartAxis<X>",
+        "yAxis: ChartAxis<Y>",
+        "marks: readonly ChartMark<NoInfer<X>, NoInfer<Y>>[]",
+        "disabled?: boolean = false",
+        "endYAxis?: ChartAxis<NoInfer<Y>>",
+        "selection?: ChartSelectionState<NoInfer<X>>",
+        "rangeSelection?: ChartRangeSelectionState<NoInfer<X>, NoInfer<Y>>",
+        "hoverSelection?: ChartHoverSelection = 'exceptWhileDragging'",
+        "seriesVisibility?: ChartSeriesVisibilityState",
+        "'aria-label'?: string",
+        "colours?: Partial<ChartColours>",
+        "legendPosition?: ChartLegendPosition = 'bottom'",
+        "showLegend?: boolean = true",
+        "showPatterns?: boolean",
+        "showSelectionTooltip?: boolean = true",
+        "animateData?: boolean = true",
+        "strings?: Partial<ChartStrings>",
+        "tooltip?: Snippet<[selection: ChartSelection<NoInfer<X>>]>"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "ChartAxis": { "kind": "class", "in": "", "params": [] },
+      "ChartAxis.category": { "kind": "function", "in": "", "params": [
+        "title?: string",
+        "position?: ChartAxisPosition = 'auto'",
+        "showGridlines?: boolean = false",
+        "showLabels?: boolean = true",
+        "categories?: readonly C[]",
+        "label?: (value: C) => string"
+      ] },
+      "ChartAxis.date": { "kind": "function", "in": "", "params": [
+        "title?: string",
+        "position?: ChartAxisPosition = 'auto'",
+        "showGridlines?: boolean = true",
+        "showLabels?: boolean = true",
+        "domain?: readonly [first: LocalDate, last: LocalDate]",
+        "label?: (value: LocalDate) => string",
+        "tickCount?: number = 5"
+      ] },
+      "ChartAxis.instant": { "kind": "function", "in": "", "params": [
+        "title?: string",
+        "position?: ChartAxisPosition = 'auto'",
+        "showGridlines?: boolean = true",
+        "showLabels?: boolean = true",
+        "timeZone?: string",
+        "domain?: readonly [first: Date, last: Date]",
+        "label?: (value: Date) => string",
+        "tickCount?: number = 5"
+      ] },
+      "ChartAxis.number": { "kind": "function", "in": "", "params": [
+        "title?: string",
+        "position?: ChartAxisPosition = 'auto'",
+        "showGridlines?: boolean = true",
+        "showLabels?: boolean = true",
+        "domain?: readonly [low: number, high: number]",
+        "label?: (value: number) => string",
+        "tickCount?: number = 5",
+        "includeZero?: boolean = false"
+      ] },
+      "ChartAxisPosition": { "kind": "enum", "in": "", "entries": ["auto", "start", "end"] },
+      "ChartColours": { "kind": "interface", "in": "", "properties": [
+        "series: readonly Colour[]",
+        "grid: Colour",
+        "axis: Colour",
+        "label: Colour",
+        "selection: Colour",
+        "patternInk: Colour",
+        "ground: Colour",
+        "ramp: readonly Colour[]"
+      ] },
+      "ChartDataTable": { "kind": "component", "in": "", "params": [
+        "xAxis: ChartAxis<X>",
+        "yAxis: ChartAxis<Y>",
+        "marks: readonly ChartMark<NoInfer<X>, NoInfer<Y>>[]",
+        "endYAxis?: ChartAxis<NoInfer<Y>>",
+        "striped?: boolean = false",
+        "'aria-label'?: string",
+        "strings?: Partial<ChartStrings>"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "ChartHoverSelection": { "kind": "enum", "in": "", "entries": ["always", "exceptWhileDragging", "never"] },
+      "ChartInterpolation": { "kind": "enum", "in": "", "entries": ["linear", "monotone", "stepStart", "stepCentre", "stepEnd"] },
+      "ChartLegendPosition": { "kind": "enum", "in": "", "entries": ["top", "bottom", "start", "end"] },
+      "ChartMark": { "kind": "type", "in": "", "properties": [
+        "ChartMark: ((recorder: ChartRecorder) => void) & { readonly [values]?: readonly [X, Y] }"
+      ] },
+      "ChartRangeMode": { "kind": "enum", "in": "", "entries": ["across", "box"] },
+      "ChartRangeSelectionState": { "kind": "class", "in": "", "params": [
+        "mode?: ChartRangeMode = 'across'"
+      ], "properties": [
+        "mode: ChartRangeMode",
+        "xStart: X | null",
+        "xEnd: X | null",
+        "yStart: Y | null",
+        "yEnd: Y | null",
+        "isEmpty: boolean"
+      ] },
+      "ChartRangeSelectionState.clear": { "kind": "function", "in": "", "params": [] },
+      "ChartRangeSelectionState.select": { "kind": "function", "in": "", "params": [
+        "xStart: X",
+        "xEnd: X",
+        "yStart?: Y | null = null",
+        "yEnd?: Y | null = null"
+      ] },
+      "ChartSelectedValue": { "kind": "interface", "in": "", "properties": [
+        "series: ChartSeries",
+        "value: number",
+        "label: string"
+      ] },
+      "ChartSelection": { "kind": "interface", "in": "", "properties": [
+        "x: X",
+        "label: string",
+        "values: ChartSelectedValue[]"
+      ] },
+      "ChartSelectionState": { "kind": "class", "in": "", "params": [
+        "initialX?: X | null = null"
+      ], "properties": [
+        "x: X | null"
+      ] },
+      "ChartSelectionState.clear": { "kind": "function", "in": "", "params": [] },
+      "ChartSelectionState.select": { "kind": "function", "in": "", "params": [
+        "x: X"
+      ] },
+      "ChartSeries": { "kind": "interface", "in": "", "properties": [
+        "name: string",
+        "key?: string | number",
+        "style?: SeriesStyle"
+      ] },
+      "ChartSeriesVisibilityState": { "kind": "class", "in": "", "params": [
+        "initialHidden?: Iterable<ChartSeries> = []"
+      ], "properties": [
+        "hidden: readonly ChartSeries[]"
+      ] },
+      "ChartSeriesVisibilityState.hide": { "kind": "function", "in": "", "params": [
+        "series: ChartSeries"
+      ] },
+      "ChartSeriesVisibilityState.isShown": { "kind": "function", "in": "", "params": [
+        "series: ChartSeries"
+      ] },
+      "ChartSeriesVisibilityState.show": { "kind": "function", "in": "", "params": [
+        "series: ChartSeries"
+      ] },
+      "ChartSeriesVisibilityState.showAll": { "kind": "function", "in": "", "params": [] },
+      "ChartSeriesVisibilityState.toggle": { "kind": "function", "in": "", "params": [
+        "series: ChartSeries"
+      ] },
+      "ChartStacking": { "kind": "enum", "in": "", "entries": ["none", "stacked", "grouped", "normalised", "centred"] },
+      "ChartStrings": { "kind": "interface", "in": "generated", "properties": [
+        "lineChart: string",
+        "areaChart: string",
+        "barChart: string",
+        "scatterChart: string",
+        "chart: string",
+        "pieChart: string",
+        "donutChart: string",
+        "trend: string",
+        "seriesCount: (count: Quantity) => string",
+        "horizontalAxis: string",
+        "verticalAxis: string",
+        "axisRange: (axis: string, from: string, to: string) => string",
+        "seriesSummary: (name: string, least: string, most: string, direction: string) => string",
+        "valuesSummary: (least: string, most: string, direction: string) => string",
+        "trendRising: string",
+        "trendFalling: string",
+        "trendSteady: string",
+        "seriesValue: (series: string, amount: string) => string",
+        "atPosition: (position: string, values: string) => string",
+        "valueRange: (from: string, to: string) => string",
+        "sectorShare: (name: string, percent: string) => string",
+        "noData: string",
+        "dateColumn: string",
+        "categoryColumn: string",
+        "valueColumn: string",
+        "boxPlot: string",
+        "heatMap: string",
+        "boxSummary: (low: string, lowerQuartile: string, median: string, upperQuartile: string, high: string) => string",
+        "boxOutliers: (values: string) => string",
+        "lowColumn: string",
+        "lowerQuartileColumn: string",
+        "medianColumn: string",
+        "upperQuartileColumn: string",
+        "highColumn: string",
+        "outliersColumn: string",
+        "seriesColumn: (series: string, column: string) => string",
+        "total: string",
+        "selectedRange: (from: string, to: string) => string",
+        "selectedBox: (fromAcross: string, toAcross: string, fromUp: string, toUp: string) => string",
+        "startRangeHere: string",
+        "endRangeHere: string"
+      ] },
+      "DateAxisOptions": { "kind": "interface", "in": "", "properties": [
+        "title?: string",
+        "position?: ChartAxisPosition",
+        "showGridlines?: boolean",
+        "showLabels?: boolean",
+        "domain?: readonly [first: LocalDate, last: LocalDate]",
+        "label?: (value: LocalDate) => string",
+        "tickCount?: number"
+      ] },
+      "InstantAxisOptions": { "kind": "interface", "in": "", "properties": [
+        "title?: string",
+        "position?: ChartAxisPosition",
+        "showGridlines?: boolean",
+        "showLabels?: boolean",
+        "timeZone?: string",
+        "domain?: readonly [first: Date, last: Date]",
+        "label?: (value: Date) => string",
+        "tickCount?: number"
+      ] },
+      "LinePattern": { "kind": "enum", "in": "", "entries": ["solid", "dashed", "dotted", "dashDot", "longDash"] },
+      "NumberAxisOptions": { "kind": "interface", "in": "", "properties": [
+        "title?: string",
+        "position?: ChartAxisPosition",
+        "showGridlines?: boolean",
+        "showLabels?: boolean",
+        "domain?: readonly [low: number, high: number]",
+        "label?: (value: number) => string",
+        "tickCount?: number",
+        "includeZero?: boolean"
+      ] },
+      "PointSymbol": { "kind": "enum", "in": "", "entries": ["circle", "square", "triangle", "diamond", "invertedTriangle", "cross", "plus"] },
+      "Sector": { "kind": "interface", "in": "", "properties": [
+        "series: ChartSeries",
+        "value: number",
+        "style?: SeriesStyle"
+      ] },
+      "SectorChart": { "kind": "component", "in": "", "params": [
+        "sectors: readonly Sector[]",
+        "disabled?: boolean = false",
+        "selection?: ChartSelectionState<ChartSeries>",
+        "hoverSelection?: ChartHoverSelection = 'always'",
+        "seriesVisibility?: ChartSeriesVisibilityState",
+        "innerRadius?: number = 0",
+        "'aria-label'?: string",
+        "colours?: Partial<ChartColours>",
+        "legendPosition?: ChartLegendPosition = 'end'",
+        "showLegend?: boolean = true",
+        "showPatterns?: boolean",
+        "showSelectionTooltip?: boolean = true",
+        "animateData?: boolean = true",
+        "strings?: Partial<ChartStrings>",
+        "tooltip?: Snippet<[selection: ChartSelection<ChartSeries>]>",
+        "centre?: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "SectorOptions": { "kind": "interface", "in": "", "properties": [
+        "value: (item: T) => number",
+        "series: (item: T) => ChartSeries",
+        "style?: SeriesStyle"
+      ] },
+      "SeriesStyle": { "kind": "interface", "in": "", "properties": [
+        "colour?: Colour",
+        "line?: LinePattern",
+        "symbol?: PointSymbol",
+        "pattern?: FillPattern"
+      ] },
+      "Sparkline": { "kind": "component", "in": "", "params": [
+        "values: readonly (number | null)[]",
+        "'aria-label'?: string",
+        "colour?: Colour",
+        "showArea?: boolean = false",
+        "animateData?: boolean = true",
+        "strings?: Partial<ChartStrings>"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "area": { "kind": "function", "in": "", "params": [
+        "items: readonly T[]",
+        "series?: (item: T) => ChartSeries",
+        "style?: SeriesStyle",
+        "x: Read<T, X>",
+        "y: Read<T, Y | Gap>",
+        "stacking?: ChartStacking = 'none'",
+        "interpolation?: ChartInterpolation = 'linear'"
+      ] },
+      "band": { "kind": "function", "in": "", "params": [
+        "items: readonly T[]",
+        "series?: (item: T) => ChartSeries",
+        "style?: SeriesStyle",
+        "x: Read<T, X>",
+        "yStart: Read<T, Y | Gap>",
+        "yEnd: Read<T, Y | Gap>",
+        "interpolation?: ChartInterpolation = 'linear'"
+      ] },
+      "bar": { "kind": "function", "in": "", "params": [
+        "items: readonly T[]",
+        "series?: (item: T) => ChartSeries",
+        "style?: SeriesStyle",
+        "x: Read<T, X>",
+        "y: Read<T, Y | Gap>",
+        "stacking?: ChartStacking",
+        "yStart: Read<T, Y | Gap>",
+        "yEnd: Read<T, Y | Gap>"
+      ] },
+      "box": { "kind": "function", "in": "", "params": [
+        "items: readonly T[]",
+        "series?: (item: T) => ChartSeries",
+        "style?: SeriesStyle",
+        "x: Read<T, X>",
+        "samples: Read<T, readonly Y[]>",
+        "low: Read<T, Y>",
+        "lowerQuartile: Read<T, Y>",
+        "median: Read<T, Y>",
+        "upperQuartile: Read<T, Y>",
+        "high: Read<T, Y>",
+        "outliers?: Read<T, readonly Y[]>"
+      ] },
+      "cell": { "kind": "function", "in": "", "params": [
+        "items: readonly T[]",
+        "x: Read<T, X>",
+        "y: Read<T, Y>",
+        "value: Read<T, number | Gap>"
+      ] },
+      "englishChartStrings": { "kind": "value", "in": "generated" },
+      "line": { "kind": "function", "in": "", "params": [
+        "items: readonly T[]",
+        "series?: (item: T) => ChartSeries",
+        "style?: SeriesStyle",
+        "x: Read<T, X>",
+        "y: Read<T, Y | Gap>",
+        "interpolation?: ChartInterpolation = 'linear'",
+        "showPoints?: boolean = false"
+      ] },
+      "onEndAxis": { "kind": "function", "in": "", "params": [
+        "marks: readonly ChartMark<X, Y>[]"
+      ] },
+      "point": { "kind": "function", "in": "", "params": [
+        "items: readonly T[]",
+        "series?: (item: T) => ChartSeries",
+        "style?: SeriesStyle",
+        "x: Read<T, X>",
+        "y: Read<T, Y | Gap>",
+        "symbol?: PointSymbol"
+      ] },
+      "provideChartStrings": { "kind": "function", "in": "", "params": [
+        "strings: () => Partial<ChartStrings>"
+      ] },
+      "provideSeriesColours": { "kind": "function", "in": "", "params": [
+        "colours: () => readonly Colour[]"
+      ] },
+      "pseudoLocalisedChartStrings": { "kind": "function", "in": "", "params": [
+        "strings: ChartStrings",
+        "mode: PseudoLocale"
+      ] },
+      "rectangle": { "kind": "function", "in": "", "params": [
+        "items: readonly T[]",
+        "series?: (item: T) => ChartSeries",
+        "style?: SeriesStyle",
+        "xStart: Read<T, X>",
+        "xEnd: Read<T, X>",
+        "yStart: Read<T, Y>",
+        "yEnd: Read<T, Y>"
+      ] },
+      "region": { "kind": "function", "in": "", "params": [
+        "xStart?: X",
+        "xEnd?: X",
+        "yStart?: Y",
+        "yEnd?: Y",
+        "label?: string",
+        "style?: SeriesStyle"
+      ] },
+      "rule": { "kind": "function", "in": "", "params": [
+        "x?: X",
+        "y?: Y",
+        "label?: string",
+        "icon?: IconSource",
+        "style?: SeriesStyle",
+        "tone?: Tone"
+      ] },
+      "sectors": { "kind": "function", "in": "", "params": [
+        "items: readonly T[]",
+        "value: (item: T) => number",
+        "series: (item: T) => ChartSeries",
+        "style?: SeriesStyle"
+      ] },
+      "stem": { "kind": "function", "in": "", "params": [
+        "items: readonly T[]",
+        "series?: (item: T) => ChartSeries",
+        "style?: SeriesStyle",
+        "x: Read<T, X>",
+        "yStart: Read<T, Y | Gap>",
+        "yEnd: Read<T, Y | Gap>"
+      ] }
+    },
     "haptics": {
       "HapticCapability": { "kind": "interface", "in": "", "properties": [
         "richness: 'none' | 'basic' | 'rich'",

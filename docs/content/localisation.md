@@ -258,6 +258,10 @@ type, so an editor lists them.
 lists are written, and the direction. It changes no words: those are the app's, from
 whatever it translates its own with. So an in-app language setting changes both.
 
+The charts have words of their own, `ChartStrings`. Give yours to `provideChartStrings`
+from `@kontour-labs/ui-charts`, in the layout, as a function that reads them each time:
+`provideChartStrings(() => ({ noData: m.no_data() }))`.
+
 <!--/svelte-->
 
 ## Scripts and fonts

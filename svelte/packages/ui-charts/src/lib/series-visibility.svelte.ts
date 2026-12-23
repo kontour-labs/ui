@@ -5,11 +5,11 @@ import { seriesKey, type ChartSeries } from './series.ts';
  * Which of a chart's series are shown. Given to a `Chart` or a `SectorChart`, it
  * makes each entry in the legend a checkbox that hides its series.
  *
- * ```svelte
- * <script lang="ts">
- * 	const shown = new ChartSeriesVisibilityState();
- * </script>
+ * ```ts
+ * const shown = new ChartSeriesVisibilityState();
+ * ```
  *
+ * ```svelte
  * <Chart seriesVisibility={shown} … />
  * ```
  *

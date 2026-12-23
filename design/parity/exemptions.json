@@ -30,24 +30,6 @@
         "Carousel",
         "CarouselState",
         "CarouselStyle",
-        "Chart",
-        "ChartAxis",
-        "ChartAxisPosition",
-        "ChartColours",
-        "ChartDataTable",
-        "ChartHoverSelection",
-        "ChartInterpolation",
-        "ChartLegendPosition",
-        "ChartRangeMode",
-        "ChartRangeSelectionState",
-        "ChartScope",
-        "ChartSelectedValue",
-        "ChartSelection",
-        "ChartSelectionState",
-        "ChartSeries",
-        "ChartSeriesVisibilityState",
-        "ChartStacking",
-        "ChartStrings",
         "CoachmarkSkip",
         "CoachmarkStep",
         "CoachmarkTour",
@@ -67,17 +49,11 @@
         "HorizontalTimeline",
         "LazyListScope.branchTimeline",
         "LazyListScope.timelineList",
-        "LinePattern",
         "Modifier.coachmark",
         "Modifier.coachmarkStep",
         "Modifier.magnifyGesture",
         "Modifier.rotateGesture",
         "Modifier.transformGesture",
-        "PointSymbol",
-        "SectorChart",
-        "SectorChartScope",
-        "SeriesStyle",
-        "Sparkline",
         "ThumbnailStrip",
         "Timeline",
         "TimelineColours",
@@ -395,7 +371,8 @@
       "side": "svelte",
       "name": [
         "pseudoLocalisedFormats.formats",
-        "pseudoLocalisedStrings.strings"
+        "pseudoLocalisedStrings.strings",
+        "pseudoLocalisedChartStrings.strings"
       ],
       "kind": "idiom",
       "reason": "What Compose's extension function is called on, which a function has to be given."
@@ -444,6 +421,8 @@
         "hslToColour.hsl",
         "hsvToColour.hsv",
         "provideDifferentiateWithoutColour.asked",
+        "provideChartStrings.strings",
+        "provideSeriesColours.colours",
         "provideFileChooser.chooser",
         "provideBackStyle.style"
       ],
@@ -606,13 +585,36 @@
       "reason": "What `cancel()`, `confirm()` and `neutral()` take in Compose's `DialogActionsScope`, as props, with the label between the tags."
     },
     {
+      "side": "compose",
+      "name": "ChartScope.bar.stacking",
+      "of": "default",
+      "kind": "idiom",
+      "reason": "The same `stacked`, which is written in the function: it takes `y`, or `yStart` and `yEnd`, and TypeScript allows no default in an overload."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "Sector.series",
+        "Sector.value",
+        "Sector.style"
+      ],
+      "kind": "idiom",
+      "reason": "What `sectors()` works out for each item, which in Compose is recorded inside the chart."
+    },
+    {
       "side": "svelte",
       "name": [
         "ConfirmOptions",
-        "TooltipOptions"
+        "TooltipOptions",
+        "AxisOptions",
+        "NumberAxisOptions",
+        "DateAxisOptions",
+        "InstantAxisOptions",
+        "CategoryAxisOptions",
+        "SectorOptions"
       ],
       "kind": "idiom",
-      "reason": "The type of the settings that `confirm()` and `tooltip()` take in one object, where Kotlin names arguments. Each setting is checked as a parameter of its function."
+      "reason": "The type of the settings that `confirm()`, `tooltip()`, a chart's axes and its `sectors()` take in one object, where Kotlin names arguments. Each setting is checked as a parameter of its function."
     },
     {
       "side": "svelte",
@@ -934,7 +936,8 @@
     },
     {
       "side": "svelte",
-      "name": ["Table.aria-label", "ActivityCalendar.aria-label"],
+      "name": [
+        "ChartDataTable.aria-label","Table.aria-label", "ActivityCalendar.aria-label"],
       "kind": "idiom",
       "reason": "In Compose a name for the whole of one goes on its modifier, `Modifier.semantics`. Here it has to reach the table or the grid inside, which is not the element that the other attributes go on."
     },

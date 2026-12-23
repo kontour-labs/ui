@@ -25,6 +25,35 @@ Chart(
 }
 ```
 
+<!--sample:ChartBasics-->
+```svelte
+<script lang="ts">
+	import { type LocalDate } from '@kontour-labs/ui';
+	import { Chart, ChartAxis, ChartSelectionState, line, rule } from '@kontour-labs/ui-charts';
+
+	// The day that is chosen.
+	const selection = new ChartSelectionState<LocalDate>();
+</script>
+
+<!-- A line per route, across the days of a week, with a reference line. -->
+<Chart
+	xAxis={ChartAxis.date()}
+	yAxis={ChartAxis.number({ title: 'Riders' })}
+	marks={[
+		line(week, {
+			x: (it) => it.day,
+			y: (it) => it.riders,
+			series: (it) => ({ name: `Route ${it.route}` }),
+			interpolation: 'monotone',
+			showPoints: true,
+		}),
+		rule({ y: 800, label: 'Capacity' }),
+	]}
+	{selection}
+	aria-label="Riders this week, by route"
+/>
+```
+
 Numbers drawn along two axes. A chart is made of **marks**, as many and as mixed as
 it needs: a `line` through the days and a `rule` at capacity, bars with a line of
 the average over them, points on an area. Each mark takes the items it draws. For
@@ -33,10 +62,29 @@ series it is in.
 
 It lives in its own module, so an app with no chart carries none of it:
 
+<!--compose-->
 ```toml
 # gradle/libs.versions.toml
 kontour-ui-charts = { module = "io.kontour:ui-charts", version.ref = "kontour" }
 ```
+<!--/compose-->
+
+<!--svelte-->
+In Svelte, that is `@kontour-labs/ui-charts`, on the same version as `@kontour-labs/ui`:
+
+```sh
+npm install @kontour-labs/ui-charts
+```
+
+The marks are functions, `line`, `bar`, `rule` and the rest, and `marks` is a list of what
+they give back. A line that comes and goes is a list that has it or not.
+
+A chart is as wide as what it is in, and its plot is 200px tall. Give it a `height` in a
+`style` or a `class` for another, legend and all. **It is in the page's first HTML**, drawn
+as SVG with its axes, its marks and its words, so it can be read before any script has run,
+and by a reader who has none. The server can't know how wide the page is, so it leaves out
+labels as it would at 480px, and the browser fits them once it has measured.
+<!--/svelte-->
 
 ## Axes
 
@@ -53,7 +101,7 @@ The axes are `ChartAxis.number()`, `ChartAxis.date()`, `ChartAxis.instant()` and
   a day it ticks as a date axis does. On the day the clocks change, its ticks are where
   the clocks showed them, so midnight and three are two hours apart.
 
-Every label is the reader's own, written by `Theme.formats`. A German reader sees
+Every label is the reader's own, written by the theme's `formats`. A German reader sees
 German digits and month names without you setting anything. Numbers are written in
 full, "12,000" and not "12K", because not every platform can write the short form in
 every language, and an axis should read the same on every phone. Pass `label` to
@@ -82,6 +130,28 @@ Chart(
 }
 ```
 
+<!--sample:ChartStackedBars-->
+```svelte
+<script lang="ts">
+	import { bar, Chart, ChartAxis } from '@kontour-labs/ui-charts';
+</script>
+
+<!-- Bars of categories, stacked into each month's whole. -->
+<Chart
+	xAxis={ChartAxis.category<string>()}
+	yAxis={ChartAxis.number()}
+	marks={[
+		bar(quarter, {
+			x: (it) => it.month,
+			y: (it) => it.amount,
+			series: (it) => ({ name: it.category }),
+			stacking: 'stacked',
+		}),
+	]}
+	aria-label="Spending by month"
+/>
+```
+
 `stacking` sets how the series at one place share it:
 
 - `Stacked`, the default for bars, piles them into one, with negative values hanging
@@ -95,7 +165,7 @@ Chart(
 Areas stack in the same ways.
 
 A normalised chart's value axis is shares from 0 to 100%, and everything else along
-it is a share too. `rule(y = 0.5)` is the halfway line, and a rule in the data's own
+it is a share too. A rule at 0.5 is the halfway line, and a rule in the data's own
 units, which would be off the end, is not drawn. One series on its own is shared out
 across its places instead, so each bar reads as its part of the whole series, as a
 sector chart's parts do.
@@ -121,9 +191,32 @@ Chart(
 }
 ```
 
+<!--sample:ChartEndAxis-->
+```svelte
+<script lang="ts">
+	import { useTheme } from '@kontour-labs/ui';
+	import { bar, Chart, ChartAxis, line, onEndAxis } from '@kontour-labs/ui-charts';
+
+	const theme = useTheme();
+</script>
+
+<!-- Two series in different units, each against its own axis: the riders up the
+	start edge, and what they paid down the end. -->
+<Chart
+	xAxis={ChartAxis.date()}
+	yAxis={ChartAxis.number({ title: 'Riders' })}
+	endYAxis={ChartAxis.number({ title: 'Takings', label: (it) => theme.formats.currency(it, 'AUD') })}
+	marks={[
+		bar(takings, { x: (it) => it.day, y: (it) => it.riders, series: () => ({ name: 'Riders' }) }),
+		onEndAxis([line(takings, { x: (it) => it.day, y: (it) => it.fares, series: () => ({ name: 'Takings' }), showPoints: true })]),
+	]}
+	aria-label="Route 950's riders and takings this week"
+/>
+```
+
 Use a second axis for two series in different units, such as riders and dollars, or
 kilowatt-hours and degrees. `endYAxis` puts it down the end edge of the plot, and
-whatever the content draws inside `onEndAxis { }` is measured against it: marks,
+whatever the content draws inside `onEndAxis` is measured against it: marks,
 rules and regions alike.
 
 Each axis is scaled to its own series, so neither is pressed flat by the other's
@@ -149,8 +242,16 @@ colour while it is there, wherever it is in the list.
 
 The palette has six colours for each scheme and contrast tier, starting at the
 brand's violet. They are chosen to stay apart under each kind of colour blindness,
-and they hold 3:1 against every ground (4.5:1 at the high tier). An app with a data
-palette of its own provides `LocalSeriesColours`.
+and they hold 3:1 against every ground (4.5:1 at the high tier).
+
+<!--compose-->
+An app with a data palette of its own provides `LocalSeriesColours`.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte, an app with a data palette of its own gives it to `provideSeriesColours`, in the
+layout that its charts are under. The library's are `--k-series-1` to `--k-series-6`.
+<!--/svelte-->
 
 `SeriesStyle` overrides a series' colour, dash, symbol or fill pattern. Set it on a
 `ChartSeries` for everywhere the series appears, or on a mark for that mark alone.
@@ -163,18 +264,22 @@ or a tile of your own.
 val hatched = SeriesStyle(pattern = FillPattern.lines(PatternDirection.Rising, spacing = 12.dp, weight = 2.dp))
 ```
 
+```svelte
+marks={[bar(week, { x, y, series, style: { pattern: { lines: ['rising'], spacing: 12, weight: 2 } } })]}
+```
+
 ## Hiding a series
 
-Give a chart a `rememberChartSeriesVisibilityState()` and each entry in its legend
-becomes a switch. A tap, a click or a screen reader's action hides that series, and
+Give a chart a `ChartSeriesVisibilityState` and each entry in its legend becomes a
+switch. A tap, a click or a screen reader's action hides that series, and
 another shows it again.
 
 The chart is worked out again from what is left, with the same move as a change of
 data. The axes close in, a stack closes up, and in a `SectorChart` the other sectors
 grow into the hidden one's share. A hidden series keeps its colour and its pattern.
 Its legend entry stays, with an empty outline for a swatch and its name still
-readable, so it can be brought back. On a chart that is not `enabled` the legend
-hides nothing.
+readable, so it can be brought back. On a chart that is disabled the legend hides
+nothing.
 
 <!--sample:ChartHidingSeries-->
 ```kotlin
@@ -190,6 +295,25 @@ Chart(
 ) {
     line(week, x = { it.day }, y = { it.riders }, series = { ChartSeries("Route ${it.route}") })
 }
+```
+
+<!--sample:ChartHidingSeries-->
+```svelte
+<script lang="ts">
+	import { Chart, ChartAxis, ChartSeriesVisibilityState, line } from '@kontour-labs/ui-charts';
+
+	const shown = new ChartSeriesVisibilityState();
+</script>
+
+<!-- The legend's entries become checkboxes: one hides a route, and the chart closes
+	in on the one that is left. -->
+<Chart
+	xAxis={ChartAxis.date()}
+	yAxis={ChartAxis.number({ title: 'Riders' })}
+	marks={[line(week, { x: (it) => it.day, y: (it) => it.riders, series: (it) => ({ name: `Route ${it.route}` }) })]}
+	seriesVisibility={shown}
+	aria-label="Riders this week, by route"
+/>
 ```
 
 `seriesVisibility.hidden` is what is hidden, and `hide`, `show` and `showAll`
@@ -221,10 +345,37 @@ Chart(
 }
 ```
 
+<!--sample:ChartAnnotations-->
+```svelte
+<script lang="ts">
+	import { band, Chart, ChartAxis, line, region, rule } from '@kontour-labs/ui-charts';
+
+	const series = () => ({ name: 'Route 950' });
+</script>
+
+<!-- The week so far, a forecast's likely range after today, and what else happened:
+	a span shaded and named, events pinned above the plot. -->
+<Chart
+	xAxis={ChartAxis.date()}
+	yAxis={ChartAxis.number({ title: 'Riders' })}
+	marks={[
+		region({ xStart: today, label: 'Forecast' }),
+		region({ xStart: holidays.from, xEnd: holidays.to, label: 'School holidays' }),
+		band(ahead, { x: (it) => it.day, yStart: (it) => it.low, yEnd: (it) => it.high, series }),
+		line(route950, { x: (it) => it.day, y: (it) => it.riders, series }),
+		line(ahead, { x: (it) => it.day, y: (it) => it.likely, series, style: { line: 'dashed' } }),
+		rule({ x: newTimetable, label: 'Timetable change' }),
+		rule({ y: 800, label: 'Capacity' }),
+	]}
+	aria-label="Route 950 this week, and the next two days"
+	style="height: 240px"
+/>
+```
+
 - `region` shades a span of the plot and names it in its top corner. It runs from
   `xStart` to `xEnd` across and right up the plot, or from `yStart` to `yEnd` up and
-  right across it. An end left out runs to the edge, so `region(xStart = today)` is
-  everything after today. It is drawn behind the marks, in the selection's colour
+  right across it. An end left out runs to the edge, so one with only an
+  `xStart` of today is everything after today. It is drawn behind the marks, in the selection's colour
   unless its `style` gives one, and widens the axis to take it in.
 - `band` fills between a low and a high value at each place, one band per series: a
   forecast's likely range, a day's least and most. It is light and has no edge, so a
@@ -243,6 +394,14 @@ Chart(
 ```kotlin
 rule(x = peakBoostAt, label = "Peak boost, 24.6 psi", icon = Tabler.Outline.Bolt)
 rule(x = faultAt, label = "P0299, turbo underboost", icon = Tabler.Outline.AlertTriangle, tone = Tone.Warning)
+```
+
+```svelte
+marks={[
+	line(boost, { x: (it) => it.at, y: (it) => it.psi }),
+	rule({ x: peakBoostAt, label: 'Peak boost, 24.6 psi', icon: IconBolt }),
+	rule({ x: faultAt, label: 'P0299, turbo underboost', icon: IconAlertTriangle, tone: 'warning' }),
+]}
 ```
 
 Regions and rules are references, not data. Each is said after the chart's summary
@@ -268,6 +427,21 @@ Chart(
 }
 ```
 
+<!--sample:ChartRangeBars-->
+```svelte
+<script lang="ts">
+	import { bar, Chart, ChartAxis } from '@kontour-labs/ui-charts';
+</script>
+
+<!-- Each month from its coldest to its warmest, a bar from one to the other. -->
+<Chart
+	xAxis={ChartAxis.category<string>()}
+	yAxis={ChartAxis.number({ title: '°C' })}
+	marks={[bar(autumn, { x: (it) => it.month, yStart: (it) => it.low, yEnd: (it) => it.high })]}
+	aria-label="Temperatures in autumn"
+/>
+```
+
 `stem` draws a thin line between two values. With a `point` at each end it is a
 dumbbell. From zero with a `point` at its top it is a lollipop. Over a bar it is the
 bar's margin of error. A stem whose ends the points already say is drawn and not
@@ -290,6 +464,25 @@ Chart(
     point(fares, x = { it.route }, y = { it.offPeak }, series = { offPeak })
     point(fares, x = { it.route }, y = { it.peak }, series = { peak })
 }
+```
+
+<!--sample:ChartDumbbells-->
+```svelte
+<script lang="ts">
+	import { Chart, ChartAxis, point, stem } from '@kontour-labs/ui-charts';
+</script>
+
+<!-- Each route's two fares, joined by a stem: a dumbbell. -->
+<Chart
+	xAxis={ChartAxis.category<string>()}
+	yAxis={ChartAxis.number({ title: 'Fare' })}
+	marks={[
+		stem(fares, { x: (it) => it.route, yStart: (it) => it.offPeak, yEnd: (it) => it.peak, style: { colour: 'outlineStrong' } }),
+		point(fares, { x: (it) => it.route, y: (it) => it.offPeak, series: () => ({ name: 'Off-peak' }) }),
+		point(fares, { x: (it) => it.route, y: (it) => it.peak, series: () => ({ name: 'Peak' }) }),
+	]}
+	aria-label="Fares by route"
+/>
 ```
 
 ## Box plots
@@ -317,9 +510,25 @@ Chart(
 }
 ```
 
+<!--sample:ChartBoxPlot-->
+```svelte
+<script lang="ts">
+	import { box, Chart, ChartAxis } from '@kontour-labs/ui-charts';
+</script>
+
+<!-- How long a trip takes on each route: the box is the middle half of the trips, and
+	the slow one on the 950 is a dot past its whisker. -->
+<Chart
+	xAxis={ChartAxis.category<string>()}
+	yAxis={ChartAxis.number({ title: 'Minutes' })}
+	marks={[box(journeys, { x: (it) => it.route, samples: (it) => it.minutes })]}
+	aria-label="Trip times by route"
+/>
+```
+
 ## Streams
 
-`ChartStacking.Centred` stacks areas about the middle of the plot, not on zero.
+A `stacking` of `Centred` stacks areas about the middle of the plot, not on zero.
 Where a stream sits up the plot measures nothing, and only how thick each series is
 matters. So its value axis has no ticks or gridlines, and isn't read out, and each
 series' values are said as themselves.
@@ -343,6 +552,30 @@ Chart(
         interpolation = ChartInterpolation.Monotone,
     )
 }
+```
+
+<!--sample:ChartStreamgraph-->
+```svelte
+<script lang="ts">
+	import { area, Chart, ChartAxis } from '@kontour-labs/ui-charts';
+</script>
+
+<!-- The week's riders by route, stacked about the middle: how thick each route is
+	says how many it carried. -->
+<Chart
+	xAxis={ChartAxis.date()}
+	yAxis={ChartAxis.number({ title: 'Riders' })}
+	marks={[
+		area(week, {
+			x: (it) => it.day,
+			y: (it) => it.riders,
+			series: (it) => ({ name: `Route ${it.route}` }),
+			stacking: 'centred',
+			interpolation: 'monotone',
+		}),
+	]}
+	aria-label="Riders this week, by route"
+/>
 ```
 
 ## Heat maps
@@ -371,6 +604,22 @@ Chart(
 }
 ```
 
+<!--sample:ChartHeatMap-->
+```svelte
+<script lang="ts">
+	import { cell, Chart, ChartAxis } from '@kontour-labs/ui-charts';
+</script>
+
+<!-- Riders by day and hour, each cell shaded by how many, with the scale under the
+	plot. -->
+<Chart
+	xAxis={ChartAxis.category<string>()}
+	yAxis={ChartAxis.category<string>()}
+	marks={[cell(mornings, { x: (it) => it.day, y: (it) => it.hour, value: (it) => it.riders })]}
+	aria-label="Morning riders by day and hour"
+/>
+```
+
 ## Bars both ways
 
 Negative values in a stack hang below zero, or to the left of it when the bars lie
@@ -393,9 +642,28 @@ Chart(
 }
 ```
 
+<!--sample:ChartPopulationPyramid-->
+```svelte
+<script lang="ts">
+	import { useTheme } from '@kontour-labs/ui';
+	import { bar, Chart, ChartAxis } from '@kontour-labs/ui-charts';
+
+	const theme = useTheme();
+</script>
+
+<!-- Men to the left as negatives and women to the right, both written as the number
+	of people they are. -->
+<Chart
+	xAxis={ChartAxis.number({ title: 'People', label: (it) => theme.formats.decimal(Math.abs(it), 0) })}
+	yAxis={ChartAxis.category<string>()}
+	marks={[bar(cohorts, { x: (it) => it.people, y: (it) => it.ages, series: (it) => ({ name: it.sex }) })]}
+	aria-label="Population by age and sex"
+/>
+```
+
 ## Selection
 
-Give a chart a `rememberChartSelectionState()` and it is interactive. `selection.x`
+Give a chart a `ChartSelectionState` and it is interactive. `selection.x`
 is the selected value. Everything at the selected place is selected together, every
 series' value there, and the chart shows it in a tooltip.
 
@@ -444,13 +712,42 @@ Chart(
 }
 ```
 
-`showSelectionTooltip = false` keeps the selection and its highlight with no
+<!--sample:ChartCustomTooltip-->
+```svelte
+<script lang="ts">
+	import { Text, useTheme } from '@kontour-labs/ui';
+	import { bar, Chart, ChartAxis, ChartSelectionState } from '@kontour-labs/ui-charts';
+
+	const theme = useTheme();
+	const selection = new ChartSelectionState<string>();
+	const money = (amount: number) => theme.formats.currency(amount, 'AUD');
+</script>
+
+<!-- The selected month's tooltip says what was left of a budget, in place of each
+	category's figure. -->
+<Chart
+	xAxis={ChartAxis.category<string>()}
+	yAxis={ChartAxis.number()}
+	marks={[bar(quarter, { x: (it) => it.month, y: (it) => it.amount, series: (it) => ({ name: it.category }) })]}
+	{selection}
+	aria-label="Spending by month"
+>
+	{#snippet tooltip(shown)}
+		{const spent = $derived(shown.values.reduce((sum, it) => sum + it.value, 0))}
+		<Text as="div" textStyle="labelSmall" colour="contentMuted">{shown.label}</Text>
+		<Text as="div" textStyle="titleSmall">{money(spent)}</Text>
+		<Text as="div">{money(2500 - spent)} under budget</Text>
+	{/snippet}
+</Chart>
+```
+
+Turning `showSelectionTooltip` off keeps the selection and its highlight with no
 card, for a page that says the selected values somewhere of its own.
 
 ### Selecting by hovering, or by clicking
 
 A pointer resting over a place selects it, and the selection follows the pointer
-across the chart. `hoverSelection = ChartHoverSelection.Never` leaves it to a click,
+across the chart. A `hoverSelection` of `Never` leaves it to a click,
 as a finger leaves it to a tap. Moving across the chart then selects nothing and
 lets go of nothing, and the selected place, its highlight and its tooltip stay where
 the click put them. The keys and a screen reader choose as they always do. A
@@ -473,6 +770,27 @@ Chart(
 }
 ```
 
+<!--sample:ChartSelectOnClick-->
+```svelte
+<script lang="ts">
+	import { type LocalDate } from '@kontour-labs/ui';
+	import { Chart, ChartAxis, ChartSelectionState, line } from '@kontour-labs/ui-charts';
+
+	const selection = new ChartSelectionState<LocalDate>();
+</script>
+
+<!-- A mouse selects a day by clicking it, as a finger does by tapping: moving across
+	the chart leaves the selected day where it is. -->
+<Chart
+	xAxis={ChartAxis.date()}
+	yAxis={ChartAxis.number({ title: 'Riders' })}
+	marks={[line(week, { x: (it) => it.day, y: (it) => it.riders, series: (it) => ({ name: `Route ${it.route}` }) })]}
+	{selection}
+	hoverSelection="never"
+	aria-label="Riders this week, by route"
+/>
+```
+
 On a chart that also marks a range, below, `hoverSelection` also decides what
 happens while the button is down:
 
@@ -487,8 +805,7 @@ for, so the first two are the same.
 
 ### Marking a range
 
-Give a chart a `rememberChartRangeSelectionState()` as its `rangeSelection` and a
-reader can mark a stretch of it:
+Give a chart a `ChartRangeSelectionState` as its `rangeSelection` and a reader can mark a stretch of it:
 
 - **A pointer** drags across it.
 - **A finger** holds and then drags, since a plain drag across moves the selected
@@ -561,7 +878,37 @@ if (from != null && to != null) {
 }
 ```
 
-`ChartRangeMode.Box` marks a box instead, across and up, for a scatter plot's points
+<!--sample:ChartRangeSelection-->
+```svelte
+<script lang="ts">
+	import { type LocalDate, useTheme } from '@kontour-labs/ui';
+	import { bar, Chart, ChartAxis, ChartRangeSelectionState } from '@kontour-labs/ui-charts';
+
+	const theme = useTheme();
+	const range = new ChartRangeSelectionState<LocalDate, number>();
+	const order = ({ year, month, day }: LocalDate) => Date.UTC(year, month - 1, day);
+	const marked = $derived.by(() => {
+		const { xStart: from, xEnd: to } = range;
+		if (!from || !to) return undefined;
+		const days = week.filter((it) => order(it.day) >= order(from) && order(it.day) <= order(to));
+		return { from, to, riders: days.reduce((sum, it) => sum + it.riders, 0) };
+	});
+</script>
+
+<!-- Drag across the week to mark some days, and say what they came to. -->
+<Chart
+	xAxis={ChartAxis.date()}
+	yAxis={ChartAxis.number({ title: 'Riders' })}
+	marks={[bar(week, { x: (it) => it.day, y: (it) => it.riders, series: (it) => ({ name: `Route ${it.route}` }) })]}
+	rangeSelection={range}
+	aria-label="Riders this week, by route"
+/>
+{#if marked}
+	<p>{theme.formats.decimal(marked.riders, 0)} riders, {theme.formats.date(marked.from)} to {theme.formats.date(marked.to)}</p>
+{/if}
+```
+
+A range state whose `mode` is `Box` marks a box instead, across and up, for a scatter plot's points
 in a corner. It needs a measure both ways, numbers or times. Where either axis is a
 category it marks a range across.
 
@@ -584,6 +931,24 @@ Chart(
 }
 ```
 
+<!--sample:ChartBoxSelection-->
+```svelte
+<script lang="ts">
+	import { Chart, ChartAxis, ChartRangeSelectionState, point } from '@kontour-labs/ui-charts';
+
+	const box = new ChartRangeSelectionState<number, number>({ mode: 'box' });
+</script>
+
+<!-- A box round some of a scatter's points: the hot days that used the most. -->
+<Chart
+	xAxis={ChartAxis.number({ title: 'Hottest, °C' })}
+	yAxis={ChartAxis.number({ title: 'kWh' })}
+	marks={[point(days, { x: (it) => it.hottest, y: (it) => it.used })]}
+	rangeSelection={box}
+	aria-label="Each day's heat against its use"
+/>
+```
+
 The range is of the axes, not of the data. It has `xStart` and `xEnd`, and a box's
 `yStart` and `yEnd`, each in order, and the page reads its data against them. It is
 separate from `selection`: a chart can have either, both or neither.
@@ -595,8 +960,8 @@ tap, a drag, a pointer or a key, it takes no focus, and it shows no tooltip, so 
 page of small charts scrolls and tabs past them as it does past text. A screen
 reader still hears all of it: the summary, then each place and its values.
 
-`enabled = false` does the same for a chart that has a selection it should not
-change for now, and turns its legend's switches off with it. What is selected stays
+Disabling a chart does the same for one that has a selection it should not change
+for now, and turns its legend's switches off with it. What is selected stays
 drawn, and said, each place marked unavailable. The legend's switches are a separate
 choice, made with `seriesVisibility`.
 
@@ -605,7 +970,7 @@ choice, made with `seriesVisibility`.
 A chart rises into place when it first appears: bars and areas from their baseline,
 lines from the bottom. It does the same when its first data arrives in a chart that
 had none, such as one that was loading. A series added later rises from its baseline
-while the rest move. `animateData = false` draws each chart at once.
+while the rest move. With `animateData` off, each chart is drawn at once.
 
 A change of data moves from the old chart to the new one. A bar for March becomes
 the new bar for March, and a line of twelve points becomes one of thirty by being
@@ -643,12 +1008,31 @@ SectorChart(
 }
 ```
 
+<!--sample:SectorChartBasics-->
+```svelte
+<script lang="ts">
+	import { useTheme } from '@kontour-labs/ui';
+	import { SectorChart, sectors } from '@kontour-labs/ui-charts';
+
+	const theme = useTheme();
+</script>
+
+<!-- September's spending as a donut, with the total in its hole. -->
+<SectorChart
+	sectors={sectors(september, { value: (it) => it.amount, series: (it) => ({ name: it.category }) })}
+	innerRadius={0.6}
+	aria-label="Spending in September"
+>
+	{#snippet centre()}{theme.formats.currency(2025, 'AUD')}{/snippet}
+</SectorChart>
+```
+
 The parts of a whole, as a pie or, with an `innerRadius`, a donut with its `centre`
 free for the total. Use one for up to five or six parts of one whole. For more
 parts, or to compare parts across wholes, use a `Chart` of bars. Sectors start at
 the top and go clockwise, and anticlockwise in a right-to-left language.
 
-Give it a `rememberChartSelectionState<ChartSeries>()` and a sector is chosen as a
+Give it a `ChartSelectionState` of a `ChartSeries` and a sector is chosen as a
 chart's place is: a tap, a pointer, the arrow keys round the circle the way it is
 drawn, or a screen reader on the sector's own node. The chosen one stands out from
 the centre and is outlined, so it is told apart by its shape as well as its ink. Its
@@ -670,6 +1054,17 @@ Row(verticalAlignment = Alignment.CenterVertically) {
 }
 ```
 
+<!--sample:SparklineBasics-->
+```svelte
+<script lang="ts">
+	import { Sparkline } from '@kontour-labs/ui-charts';
+</script>
+
+<!-- A week's trend, at the size of a word, beside the number that matters. -->
+905 riders
+<Sparkline values={route950.map((it) => it.riders)} aria-label="Route 950 this week" />
+```
+
 A trend at the size of a word, with no axes: for a table cell, a `Stat`, the end of
 a sentence. It shows only the shape. To read values off it, use a `Chart`.
 
@@ -677,7 +1072,8 @@ It draws itself in from the start when it first appears, and when its values cha
 the line moves to its new shape. Each new point sets off from where the old line was
 at the same place along it, so a live trend that gains a value and drops its oldest
 slides into shape. Values that change faster than the move carry on from wherever
-the line had got to. `animateData = false` draws it at once, as reduced motion does.
+the line had got to. With `animateData` off it is drawn at once, as under reduced
+motion.
 
 ## `ChartDataTable`
 
@@ -691,6 +1087,21 @@ ChartDataTable(
 ) {
     line(week, x = { it.day }, y = { it.riders }, series = { ChartSeries("Route ${it.route}") })
 }
+```
+
+<!--sample:ChartDataTableBasics-->
+```svelte
+<script lang="ts">
+	import { ChartAxis, ChartDataTable, line } from '@kontour-labs/ui-charts';
+</script>
+
+<!-- The same week as a table: a row a day, a column a route. -->
+<ChartDataTable
+	xAxis={ChartAxis.date()}
+	yAxis={ChartAxis.number({ title: 'Riders' })}
+	marks={[line(week, { x: (it) => it.day, y: (it) => it.riders, series: (it) => ({ name: `Route ${it.route}` }) })]}
+	aria-label="Riders this week, by route"
+/>
 ```
 
 The same axes and the same content as a chart, as a table. It has a row for each
@@ -707,14 +1118,24 @@ content, so the two always match.
 **Colour is never the only difference.** With `showPatterns` on, each series also
 has its own line dash, point symbol and fill hatching, and the legend shows them. It
 is on by default at the high contrast tier and wherever the reader has asked for
-colour not to be relied on: iOS's *Differentiate Without Colour*, and Android's
-colour correction. A chart with more series than the palette has colours turns
+colour not to be relied on.
+
+<!--compose-->
+That is iOS's *Differentiate Without Colour*, and Android's colour correction.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte, that is `provideDifferentiateWithoutColour`, since no browser says whether the
+reader has asked their device for it.
+<!--/svelte-->
+
+A chart with more series than the palette has colours turns
 patterns on too, so the seventh series does not look like the first.
 
 **A screen reader hears a summary first**: the kind of chart and how many series
 ("Line chart. 2 series."), what each axis spans ("Riders, 300 to 1,000."), and each
-series' least, most and direction ("Route 950, 640 to 905, rising."). The
-`contentDescription` goes before it.
+series' least, most and direction ("Route 950, 640 to 905, rising."). What you
+describe the chart as, "Riders this week, by route", goes before it.
 
 Then come the places along the chart, one node each, with every series' value there:
 "13 Oct 2026: Route 950, 720 and Route 951, 380". Past sixty places, which nobody
@@ -752,8 +1173,25 @@ month its year, wherever that has changed since the label kept before it. A lege
 at the start or the end that is taller than the plot goes under it, or over it at
 the start, as a `SectorChart`'s does.
 
-The words a chart says on its own are `ChartStrings`, English by default. Build your
-own with `ChartStrings.from(lookup)` over the same `StringLookup` you give
+The words a chart says on its own are `ChartStrings`, English by default. Among them is
+`total`, the word over a stack's total in the tooltip.
+
+<!--compose-->
+Build your own with `ChartStrings.from(lookup)` over the same `StringLookup` you give
 `Strings.from`, remembered by locale, and provide it with `LocalChartStrings`. For a
 translator, `python3 docs/checks/export-strings.py` writes their English with the
-library's. Among them is `total`, the word over a stack's total in the tooltip.
+library's.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte, give your own to `provideChartStrings`, in the layout beside `KontourTheme`'s
+`strings`. Any that you leave out stay in English:
+
+```svelte
+<script lang="ts">
+	import { provideChartStrings } from '@kontour-labs/ui-charts';
+
+	provideChartStrings(() => ({ total: 'Gesamt', noData: 'Keine Daten' }));
+</script>
+```
+<!--/svelte-->

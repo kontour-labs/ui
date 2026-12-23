@@ -4,11 +4,11 @@ import type { ChartSeries } from './series.ts';
  * Which place along a `Chart` is selected: the value across that a reader tapped,
  * dragged to, pointed at, or went to with the arrow keys.
  *
- * ```svelte
- * <script lang="ts">
- * 	const selection = new ChartSelectionState<LocalDate>();
- * </script>
+ * ```ts
+ * const selection = new ChartSelectionState<LocalDate>();
+ * ```
  *
+ * ```svelte
  * <Chart {selection} xAxis={ChartAxis.date()} … />
  * <p>{selection.x ? theme.formats.date(selection.x) : 'Choose a day'}</p>
  * ```

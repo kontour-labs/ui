@@ -55,8 +55,7 @@ export interface LineOptions<T, X, Y> extends MarkOptions<T> {
 }
 
 /** A line through the items, in the order of their `x`, one for each series. */
-export function line<T, X, Y>(items: readonly T[], options: LineOptions<T, X, Y>): ChartMark<X, Y> {
-	const { interpolation = 'linear', showPoints = false } = options;
+export function line<T, X, Y>(items: readonly T[], { interpolation = 'linear', showPoints = false, ...options }: LineOptions<T, X, Y>): ChartMark<X, Y> {
 	return points('line', items, options, { interpolation, showPoints, stacking: 'none' });
 }
 
@@ -70,8 +69,7 @@ export interface AreaOptions<T, X, Y> extends MarkOptions<T> {
 }
 
 /** The area under a line through the items, down to zero, or to the series below where they are stacked. */
-export function area<T, X, Y>(items: readonly T[], options: AreaOptions<T, X, Y>): ChartMark<X, Y> {
-	const { interpolation = 'linear', stacking = 'none' } = options;
+export function area<T, X, Y>(items: readonly T[], { stacking = 'none', interpolation = 'linear', ...options }: AreaOptions<T, X, Y>): ChartMark<X, Y> {
 	return points('area', items, options, { interpolation, stacking });
 }
 
@@ -146,8 +144,8 @@ export interface BandOptions<T, X, Y> extends RangeOptions<T, X, Y> {
  * likely range, a reading and its margin of error. A `line` after it in the same
  * series reads as the value, and the band as how far it might go.
  */
-export function band<T, X, Y>(items: readonly T[], options: BandOptions<T, X, Y>): ChartMark<X, Y> {
-	return ranges('band', items, options, { interpolation: options.interpolation ?? 'linear' });
+export function band<T, X, Y>(items: readonly T[], { interpolation = 'linear', ...options }: BandOptions<T, X, Y>): ChartMark<X, Y> {
+	return ranges('band', items, options, { interpolation });
 }
 
 /**
