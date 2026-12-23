@@ -90,6 +90,12 @@ On `main`, and in the next release.
   the other side if that has more. It was wrapped into what there was.
 - **`IconToggleButton`** with a `strikethrough`: the slash has a gap on each side on
   every button. On one with no ground of its own it ran straight into the glyph.
+- **`BottomSheet` and `ModalBottomSheet`**: a mouse's wheel or a trackpad moves the
+  sheet before it scrolls what is in it, a size for each gesture. Down opens it, and
+  scrolls the list once it is as far up as it goes. Up from the top of the list lowers
+  it, but never closes it. The list used to scroll first, with the sheet opening only at
+  its end, which `scrollExpands` turned off still does. See
+  [Sheets](components/sheets.md#nested-scrolling).
 - **Haptics**: a long press isn't cut short by a tick straight after it.
 - **Accessibility**: a menu item and a command say their `shortcut`, and a `Combobox`
   says when nothing matches.

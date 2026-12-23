@@ -12,12 +12,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -25,16 +28,20 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalLayoutDirection
+import io.kontour.ui.components.datetime.WheelPicker
 import io.kontour.ui.components.list.scrollbar
+import io.kontour.ui.components.text.TextField
 import io.kontour.ui.input.InputModality
 import io.kontour.ui.input.LocalInputModality
 import io.kontour.ui.motion.LocalScrollFeel
 import io.kontour.ui.motion.ScrollDefaults
 import io.kontour.ui.motion.ScrollFeel
 import io.kontour.ui.overlay.OverlayHost
+import io.kontour.ui.sheet.BottomSheet
 import io.kontour.ui.sheet.ModalBottomSheet
 import io.kontour.ui.sheet.SheetDetent
 import io.kontour.ui.sheet.SheetState
@@ -46,18 +53,18 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * A half-height sheet's content on a desk: the wheel scrolls it, and its
- * scrollbar is the length of what the sheet shows.
+ * A sheet on a desk: the wheel moves it a detent at a time and then scrolls what
+ * is in it, and its scrollbar is the length of what the sheet shows.
  *
  * Reported from a desktop, verbatim: *"if you have scrollable content in a sheet
  * and the sheet is half-height, then 2 things happen: 1. scrolling on desktop
  * will make the sheet full height. i don't want that, i want it to just scroll
  * 2. the scrollbar just stays at full height for some reason"*.
  *
- * The first is the sheet's nested-scroll connection, which takes a scroll
- * towards the content's end for itself until the sheet is at its top detent —
- * the phone's rule, for a finger, and a wheel's notches arrive by the same road.
- * The second is the content's own height: a sheet's content is measured as tall
+ * The first was how a wheel worked until 0.6.0, and still does with
+ * `scrollExpands` off. The owner changed it, 2026-12-23: *"if there's scrolling
+ * content within a sheet, it'll scroll that instead of expanding or collapsing
+ * the sheet"*. See `sheetWheel`. The second is the content's own height: a sheet's content is measured as tall
  * as the window at every detent and the sheet slides it down, so at `Half` the
  * scroller's lower half hangs below the screen, and its bar with it. The thumb
  * was sized for a viewport twice what can be seen and ran off the bottom of the
@@ -84,6 +91,8 @@ class SheetWheelTest {
         direction: LayoutDirection = LayoutDirection.Ltr,
         reduceMotion: Boolean = false,
         ownFling: Boolean = false,
+        inPlace: Boolean = false,
+        only: SheetDetent? = null,
         body: (@Composable () -> Unit)? = null,
         test: Run.() -> Unit,
     ) {
@@ -105,15 +114,11 @@ class SheetWheelTest {
                 OverlayHost(Modifier.fillMaxSize()) {
                     Box(Modifier.fillMaxSize().background(Color.White))
                     state = rememberSheetState(
-                        detents = listOf(SheetDetent.Hidden, SheetDetent.peek(120.dp), SheetDetent.Half, SheetDetent.Expanded),
-                        initialDetent = SheetDetent.Hidden,
+                        detents = only?.let { listOf(SheetDetent.Hidden, it) }
+                            ?: listOf(SheetDetent.Hidden, SheetDetent.peek(120.dp), SheetDetent.Half, SheetDetent.Expanded),
+                        initialDetent = if (inPlace) SheetDetent.Half else SheetDetent.Hidden,
                     )
-                    ModalBottomSheet(
-                        visible = visible,
-                        onDismissRequest = { dismissed++; visible = false },
-                        state = state,
-                        containerColour = Color.White,
-                    ) {
+                    val held: @Composable () -> Unit = {
                         if (body != null) body() else when (content) {
                             Content.Lazy -> {
                                 val scrolled = rememberLazyListState().also { lazy = it }
@@ -144,11 +149,21 @@ class SheetWheelTest {
                             }
                         }
                     }
+                    if (inPlace) {
+                        BottomSheet(state, containerColour = Color.White, scrollExpands = false) { held() }
+                    } else {
+                        ModalBottomSheet(
+                            visible = visible,
+                            onDismissRequest = { dismissed++; visible = false },
+                            state = state,
+                            containerColour = Color.White,
+                        ) { held() }
+                    }
                 }
             }
         }.use { scene ->
             scene.frames(90)
-            assertEquals(SheetDetent.Half, state.currentDetent, "the sheet opened somewhere else, so this measured nothing")
+            assertEquals(only ?: SheetDetent.Half, state.currentDetent, "the sheet opened somewhere else, so this measured nothing")
             val scroll = {
                 lazy?.let { (it.firstVisibleItemIndex * RowDp * 2 + it.firstVisibleItemScrollOffset).toFloat() }
                     ?: column!!.value.toFloat()
@@ -157,47 +172,209 @@ class SheetWheelTest {
         }
     }
 
+    /** Notches as far apart as a hand turns them, one gesture. */
     private fun Run.wheel(notches: Int, down: Boolean, at: Offset = Offset(Width / 2f, Height - 120f)) = repeat(notches) {
         scene.scroll(at, Offset(0f, if (down) 1f else -1f))
         scene.frames(4)
     }
 
+    /** One notch, and long enough for whatever it did. */
+    private fun Run.notch(down: Boolean, at: Offset = Offset(Width / 2f, Height - 60f)) {
+        wheel(1, down, at)
+        scene.frames(60)
+    }
+
     @Test
-    fun aWheelOverAHalfSheetsListScrollsTheList() {
+    fun aWheelMovesTheSheetADetentAtATimeBeforeItsContent() {
         for (content in Content.entries) sheet(content) {
-            val top = state.offset
+            notch(down = true)
+            assertEquals(SheetDetent.Expanded, state.currentDetent, "$content: a notch down left the sheet at ${state.currentDetent}")
+            assertEquals(0f, scroll(), "$content: the notch that opened the sheet scrolled the content too")
+            notch(down = true)
+            assertTrue(scroll() > 0f, "$content: open as far as it goes, a notch never scrolled the content")
             wheel(6, down = true)
             scene.frames(60)
-            assertTrue(scroll() > 0f, "$content: six notches of the wheel never scrolled the content")
-            assertEquals(SheetDetent.Half, state.currentDetent, "$content: the wheel moved the sheet to ${state.currentDetent}")
-            assertEquals(top, state.offset, 0.5f, "$content: the wheel moved the sheet from $top to ${state.offset}")
+
+            // Up, the content goes first, and what brought it to its top lowers nothing.
+            wheel(20, down = false)
+            scene.frames(60)
+            assertEquals(0f, scroll(), "$content: the content never came back to its top")
+            assertEquals(SheetDetent.Expanded, state.currentDetent, "$content: scrolling to the top lowered the sheet to ${state.currentDetent}")
+            notch(down = false)
+            assertEquals(SheetDetent.Half, state.currentDetent, "$content: a notch up at the top left the sheet at ${state.currentDetent}")
+            notch(down = false)
+            val lowest = state.currentDetent
+            assertTrue(lowest != SheetDetent.Half && lowest != SheetDetent.Hidden, "$content: a second notch up left the sheet at $lowest")
+            // Its lowest is as far as a wheel takes it.
+            repeat(3) { notch(down = false) }
+            assertEquals(lowest, state.currentDetent, "$content: a wheel took the sheet past its lowest")
+            assertEquals(0, dismissed(), "$content: a wheel closed the sheet")
+        }
+    }
+
+    /** Turned without a stop it doesn't stick: open, and then its content. */
+    @Test
+    fun aWheelTurnedSteadilyOpensTheSheetAndGoesOnIntoItsContent() {
+        for (content in Content.entries) sheet(content) {
+            wheel(24, down = true)
+            scene.frames(60)
+            assertEquals(SheetDetent.Expanded, state.currentDetent, "$content: the wheel left the sheet at ${state.currentDetent}")
+            assertTrue(scroll() > 0f, "$content: the wheel stuck once the sheet was open")
         }
     }
 
     /**
-     * A trackpad on a Mac pans rather than scrolls, and a pan over a half-height
-     * sheet's list scrolls the list, as the wheel does.
+     * A trackpad on Android or an iPad pans rather than scrolls, and a pan moves
+     * the sheet first as the wheel does.
      *
      * Found in the 0.5.0 review, 2026-10-21: [sheetWheel] listened for scroll
-     * events only, and a Mac's trackpad sends `PanStart`, `PanMove` and
-     * `PanEnd`, which reach the sheet's nested-scroll connection as a finger's
-     * drag does. So on the MacBook the report came from, the trackpad still
-     * opened the sheet to full height before the list moved.
+     * events only, and `PanStart`, `PanMove` and `PanEnd` reach the sheet's
+     * nested-scroll connection as a finger's drag does.
      */
     @Test
-    fun aTrackpadPanOverAHalfSheetsListScrollsTheList() {
+    fun aTrackpadPanMovesTheSheetADetentAtATimeBeforeItsContent() {
         for (content in Content.entries) sheet(content) {
-            val top = state.offset
             pan(12, down = true)
-            assertTrue(scroll() > 0f, "$content: a trackpad's pan never scrolled the content, and left the sheet at ${state.currentDetent}, ${state.offset} from $top")
-            assertEquals(SheetDetent.Half, state.currentDetent, "$content: a trackpad's pan moved the sheet to ${state.currentDetent}")
-            assertEquals(top, state.offset, 0.5f, "$content: a trackpad's pan moved the sheet from $top to ${state.offset}")
-            // And back up past the content's top: the sheet neither closes nor drops.
-            pan(36, down = false)
+            assertEquals(SheetDetent.Expanded, state.currentDetent, "$content: a pan left the sheet at ${state.currentDetent}")
+            assertEquals(0f, scroll(), "$content: the pan that opened the sheet scrolled the content too")
+            pan(12, down = true)
+            assertTrue(scroll() > 0f, "$content: open as far as it goes, a pan never scrolled the content")
+            // Back up past the content's top in one pan: the sheet stays.
+            pan(60, down = false)
             assertEquals(0f, scroll(), "$content: the pan never brought the content back to its top")
-            assertEquals(SheetDetent.Half, state.currentDetent, "$content: a pan up past the top moved the sheet to ${state.currentDetent}")
-            assertEquals(top, state.offset, 0.5f, "$content: a pan up past the top moved the sheet from $top to ${state.offset}")
-            assertEquals(0, dismissed(), "$content: a pan up past the top closed the sheet")
+            assertEquals(SheetDetent.Expanded, state.currentDetent, "$content: a pan to the content's top lowered the sheet to ${state.currentDetent}")
+            pan(12, down = false)
+            assertEquals(SheetDetent.Half, state.currentDetent, "$content: a pan up at the top left the sheet at ${state.currentDetent}")
+            repeat(3) { pan(12, down = false) }
+            assertEquals(0, dismissed(), "$content: a pan closed the sheet")
+            assertTrue(state.currentDetent != SheetDetent.Hidden, "$content: a pan put the sheet out of sight")
+        }
+    }
+
+    /** One pan, and the tail a trackpad sends on once the fingers have lifted: one detent. */
+    @Test
+    fun aFlicksTailMovesNothing() {
+        for (reduceMotion in listOf(false, true)) sheet(reduceMotion = reduceMotion) {
+            // Down to its lowest first, so that there is somewhere for a second step to go.
+            notch(down = false)
+            assertTrue(state.currentDetent != SheetDetent.Half, "the sheet never went down")
+            val at = Offset(Width / 2f, Height - 60f)
+            scene.pan(PointerEventType.PanStart, at)
+            var by = 80f
+            while (by > 1f) {
+                scene.pan(PointerEventType.PanMove, at, Offset(0f, by))
+                scene.frame()
+                by *= 0.9f
+            }
+            scene.pan(PointerEventType.PanEnd, at)
+            scene.frames(60)
+            assertEquals(SheetDetent.Half, state.currentDetent, "one flick took the sheet to ${state.currentDetent}, reduceMotion $reduceMotion")
+            assertEquals(0f, scroll(), "one flick scrolled the list as well, reduceMotion $reduceMotion")
+        }
+    }
+
+    /** With `scrollExpands` off it is as it was: the content scrolls where it is, both ways. */
+    @Test
+    fun aWheelScrollsInPlaceWhereTheListDoes() {
+        for (content in Content.entries) sheet(content, inPlace = true) {
+            val top = state.offset
+            wheel(3, down = true)
+            assertTrue(scroll() > 0f, "$content: three notches of the wheel never scrolled the content")
+            assertEquals(top, state.offset, 0.5f, "$content: the wheel moved the sheet from $top to ${state.offset}")
+            wheel(12, down = false)
+            scene.frames(60)
+            assertEquals(0f, scroll(), "$content: the content never came back to its top")
+            notch(down = false)
+            assertEquals(top, state.offset, 0.5f, "$content: a notch up at the top moved the sheet from $top to ${state.offset}")
+        }
+    }
+
+    /** At one size only there is nothing to move, and its content scrolls as any does. */
+    @Test
+    fun aSheetWithOneDetentIsAnOrdinaryScroller() {
+        for (content in Content.entries) sheet(content, only = SheetDetent.Half) {
+            val top = state.offset
+            wheel(3, down = true)
+            assertTrue(scroll() > 0f, "$content: the wheel never scrolled the content")
+            wheel(12, down = false)
+            scene.frames(60)
+            assertEquals(0f, scroll(), "$content: the content never came back to its top")
+            assertEquals(top, state.offset, 0.5f, "$content: the wheel moved the sheet from $top to ${state.offset}")
+        }
+    }
+
+    /** A drum turns, both kinds of it, and so does a field of several lines. */
+    @Test
+    fun whatTurnsByAWheelItselfKeepsIt() {
+        for (infinite in listOf(false, true)) {
+            var chosen = 3
+            sheet(body = {
+                var index by remember { mutableStateOf(3) }
+                WheelPicker(
+                    items = List(12) { "Platform $it" },
+                    selectedIndex = index,
+                    onSelectedIndexChange = { index = it; chosen = it },
+                    itemLabel = { it },
+                    infinite = infinite,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Box(Modifier.fillMaxSize())
+            }) {
+                val top = state.offset
+                val at = Offset(Width / 2f, state.offset + 160f)
+                wheel(3, down = true, at = at)
+                scene.frames(60)
+                assertTrue(chosen != 3, "infinite $infinite: the wheel never turned the drum")
+                assertEquals(top, state.offset, 0.5f, "infinite $infinite: turning the drum moved the sheet to ${state.offset}")
+            }
+        }
+        val words = TextFieldState("Platform 2\n".repeat(40))
+        sheet(body = {
+            TextField(words, label = "Notes", lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4))
+            Box(Modifier.fillMaxSize())
+        }) {
+            val top = state.offset
+            wheel(2, down = true, at = Offset(Width / 2f, state.offset + 180f))
+            scene.frames(60)
+            assertEquals(top, state.offset, 0.5f, "a wheel over a long field moved the sheet to ${state.offset}")
+        }
+    }
+
+    /** A map has the wheel and says nothing of it to the sheet, which leaves it alone. */
+    @Test
+    fun whatTakesAWheelAndScrollsNothingKeepsIt() {
+        var zoomed = 0
+        sheet(body = {
+            Box(
+                Modifier.fillMaxSize().pointerInput(Unit) {
+                    awaitPointerEventScope {
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            if (event.type != PointerEventType.Scroll) continue
+                            zoomed++
+                            event.changes.forEach { it.consume() }
+                        }
+                    }
+                },
+            )
+        }) {
+            val top = state.offset
+            wheel(5, down = true)
+            wheel(5, down = false)
+            assertEquals(10, zoomed, "the map missed some of the wheel")
+            assertEquals(top, state.offset, 0.5f, "a wheel over a map moved the sheet to ${state.offset}")
+        }
+    }
+
+    @Test
+    fun aScrollAcrossIsNotTheSheets() {
+        sheet {
+            val top = state.offset
+            repeat(4) {
+                scene.scroll(Offset(Width / 2f, Height - 120f), Offset(3f, 1f))
+                scene.frames(15)
+            }
+            assertEquals(top, state.offset, 0.5f, "a scroll across moved the sheet from $top to ${state.offset}")
         }
     }
 
@@ -212,29 +389,14 @@ class SheetWheelTest {
         scene.frames(60)
     }
 
-    /** And back up past the content's top, the sheet neither closes nor drops. */
-    @Test
-    fun aWheelBackUpPastTheTopLeavesTheSheetWhereItIs() {
-        for (content in Content.entries) sheet(content) {
-            val top = state.offset
-            wheel(3, down = true)
-            wheel(12, down = false)
-            scene.frames(90)
-            assertEquals(0f, scroll(), "$content: the content never came back to its top")
-            assertEquals(SheetDetent.Half, state.currentDetent, "$content: the wheel moved the sheet to ${state.currentDetent}")
-            assertEquals(top, state.offset, 0.5f, "$content: the wheel moved the sheet from $top to ${state.offset}")
-            assertEquals(0, dismissed(), "$content: the wheel closed the sheet")
-        }
-    }
-
     /**
-     * At the end of what it can scroll, with more of the sheet below the
+     * Scrolling where it is, at the end of what it can scroll, with more of the sheet below the
      * screen, the wheel opens the sheet to show it: the rest of the list is
      * there and nothing else reaches it.
      */
     @Test
     fun aWheelPastTheEndOpensTheSheetToShowTheRest() {
-        for (content in Content.entries) sheet(content) {
+        for (content in Content.entries) sheet(content, inPlace = true) {
             // To the end by the wheel, which is what says the reader has been
             // reading it: see `sheetWheel`.
             var notches = 0
@@ -367,38 +529,37 @@ class SheetWheelTest {
 
     /**
      * A wheel or a trackpad that stops hands the sheet no fling either, where
-     * the list has a fling of its own.
+     * the list has a fling of its own, and the list none from what moved the
+     * sheet.
      *
      * Found in the 0.5.0 review, 2026-10-21. Compose flings a scrollable when
      * a wheel stops if its fling is not Compose's default one, which is true
      * of every list under a [LocalScrollFeel] (iOS's, by default) and of a
      * snapping list. That fling runs down the scroll chain as a finger's
-     * does, and the sheet answered it as one: a burst of the wheel down a
-     * half-height sheet's list opened the sheet to full height, and one back
-     * up past the list's top threw the sheet down.
+     * does, and the sheet answered it as one.
      */
     @Test
     fun aWheelThatStopsHandsTheSheetNoFling() {
         for (content in Content.entries) sheet(content, ownFling = true) {
-            val top = state.offset
             // A burst, a notch a frame, and then nothing.
-            repeat(6) {
-                scene.scroll(Offset(Width / 2f, Height - 120f), Offset(0f, 1f))
-                scene.frame()
+            fun burst(down: Boolean) {
+                repeat(6) {
+                    scene.scroll(Offset(Width / 2f, Height - 60f), Offset(0f, if (down) 1f else -1f))
+                    scene.frame()
+                }
+                scene.frames(90)
             }
-            scene.frames(90)
+            burst(down = true)
+            assertEquals(SheetDetent.Expanded, state.currentDetent, "$content: a burst of the wheel down took the sheet to ${state.currentDetent}")
+            assertEquals(0f, scroll(), "$content: the burst that opened the sheet scrolled the content too")
+            burst(down = true)
             assertTrue(scroll() > 0f, "$content: the wheel never scrolled the content")
-            assertEquals(SheetDetent.Half, state.currentDetent, "$content: a burst of the wheel down moved the sheet to ${state.currentDetent}")
-            assertEquals(top, state.offset, 0.5f, "$content: a burst of the wheel down moved the sheet from $top to ${state.offset}")
-            repeat(12) {
-                scene.scroll(Offset(Width / 2f, Height - 120f), Offset(0f, -1f))
-                scene.frame()
-            }
-            scene.frames(90)
+            repeat(3) { if (scroll() > 0f) burst(down = false) }
             assertEquals(0f, scroll(), "$content: the content never came back to its top")
-            assertEquals(0, dismissed(), "$content: a burst of the wheel up past the top closed the sheet")
+            assertEquals(SheetDetent.Expanded, state.currentDetent, "$content: a burst to the content's top moved the sheet to ${state.currentDetent}")
+            burst(down = false)
             assertEquals(SheetDetent.Half, state.currentDetent, "$content: a burst of the wheel up moved the sheet to ${state.currentDetent}")
-            assertEquals(top, state.offset, 0.5f, "$content: a burst of the wheel up moved the sheet from $top to ${state.offset}")
+            assertEquals(0, dismissed(), "$content: a burst of the wheel up closed the sheet")
         }
     }
 
@@ -454,18 +615,13 @@ class SheetWheelTest {
     }
 
     @Test
-    fun underReducedMotionTheWheelStillScrollsAndOpensAtTheEnd() {
+    fun underReducedMotionTheWheelStillMovesTheSheetFirst() {
         sheet(reduceMotion = true) {
-            val top = state.offset
-            wheel(4, down = true)
-            scene.frames(30)
+            notch(down = true)
+            assertEquals(SheetDetent.Expanded, state.currentDetent, "a notch down left the sheet at ${state.currentDetent}")
+            assertEquals(0f, scroll(), "the notch that opened the sheet scrolled the list too")
+            notch(down = true)
             assertTrue(scroll() > 0f, "the wheel never scrolled the list")
-            assertEquals(top, state.offset, 0.5f, "the wheel moved the sheet")
-            toEnd()
-            scene.frames(30)
-            wheel(2, down = true)
-            scene.frames(60)
-            assertEquals(SheetDetent.Expanded, state.currentDetent, "a wheel past the end left the sheet at ${state.currentDetent}")
         }
     }
 

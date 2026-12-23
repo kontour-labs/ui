@@ -77,7 +77,10 @@ export interface InnerSheet extends DraggedSheet {
 	releasedTo: SheetDetent | undefined;
 	/** How far toward its lowest from the next one up. */
 	readonly collapse: number;
+	/** The next place it may rest, up from where it is. */
 	readonly above: SheetDetent | undefined;
+	/** The next one down, of those that show. */
+	readonly below: SheetDetent | undefined;
 	offsetOf(detent: SheetDetent): number;
 	willReach(detent: SheetDetent): boolean;
 	/** The anchors, for something that watches them, have been heard of. */
@@ -462,6 +465,13 @@ export class SheetState {
 			get above() {
 				const above = state.#anchors.filter(({ at }) => at < state.#offset - 0.5);
 				return state.#named(nearestAnchor(above, state.#offset)?.id);
+			},
+			get below() {
+				const below = state.#anchors.filter(({ id, at }) => id !== SheetDetent.hidden.id && at > state.#offset + 0.5);
+				return state.#named(nearestAnchor(below, state.#offset)?.id);
+			},
+			get steps() {
+				return state.#resting.length > 1;
 			},
 			get scrollsInPlace() {
 				return !state.#scrollExpands && state.#offset < state.#lowest - 0.5;

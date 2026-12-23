@@ -93,14 +93,55 @@ test('a part it doesn’t show yet is out of reach', async ({ page }) => {
 	await expect.poll(reachable).toBe(true);
 });
 
-test('a wheel scrolls its list, and opens it once there is no more to scroll', async ({ page, browserName }) => {
+const scrolled = (page: Page) => list(page).evaluate((it) => Math.round(it.scrollTop));
+const halfWay = async (page: Page) => Math.round((await place(page))!.room / 2 - 12);
+/** Further apart than one gesture's are, once what it did has been done. */
+async function notch(page: Page, by: number) {
+	await page.waitForTimeout(200);
+	await page.mouse.wheel(0, by);
+}
+
+test('a wheel moves it a place at a time before its list, down and up', async ({ page }) => {
 	await open(page, plain);
+	const [peek, half] = [await top(page), await halfWay(page)];
+	const at = (await sheet(page).boundingBox())!;
+	await page.mouse.move(at.x + at.width / 2, at.y + 60);
+	await notch(page, 100);
+	await rests(page, half);
+	expect(await scrolled(page)).toBe(0);
+	await notch(page, 100);
+	await rests(page, 0);
+	expect(await scrolled(page)).toBe(0);
+	// All of it shows, so now it is the list's.
+	await notch(page, 100);
+	await expect.poll(() => scrolled(page)).toBeGreaterThan(50);
+	expect(await top(page)).toBe(0);
+	// Up, the list goes back to its top first, and what brought it there lowers nothing.
+	await page.waitForTimeout(500);
+	await page.mouse.wheel(0, -3000);
+	await expect.poll(() => scrolled(page)).toBe(0);
+	await page.waitForTimeout(400);
+	expect(await top(page)).toBe(0);
+	await notch(page, -100);
+	await rests(page, half);
+	await notch(page, -100);
+	await rests(page, peek);
+	// Its lowest is as far as a wheel takes it.
+	await notch(page, -100);
+	await notch(page, -100);
+	await page.waitForTimeout(500);
+	expect(await top(page)).toBe(peek);
+});
+
+test('with its list scrolling in place, a wheel scrolls that, and opens it once there is no more', async ({ page, browserName }) => {
+	await open(page, plain);
+	await page.getByRole('switch', { name: 'List scrolls in place' }).click();
 	await drag(page, -120);
-	const half = Math.round((await place(page))!.room / 2 - 12);
+	const half = await halfWay(page);
 	await rests(page, half);
 	await page.mouse.move(...(await middle(page)));
 	await page.mouse.wheel(0, 100);
-	await expect.poll(() => list(page).evaluate((it) => it.scrollTop)).toBeGreaterThan(50);
+	await expect.poll(() => scrolled(page)).toBeGreaterThan(50);
 	expect(await top(page)).toBe(half);
 	await list(page).evaluate((it) => it.scrollTo({ top: it.scrollHeight, behavior: 'instant' }));
 	await page.waitForTimeout(browserName === 'firefox' ? 400 : 100);
@@ -109,8 +150,107 @@ test('a wheel scrolls its list, and opens it once there is no more to scroll', a
 	// And back up is the list's alone.
 	await page.waitForTimeout(500);
 	await page.mouse.wheel(0, -3000);
-	await expect.poll(() => list(page).evaluate((it) => it.scrollTop)).toBe(0);
+	await expect.poll(() => scrolled(page)).toBe(0);
+	await notch(page, -100);
+	await page.waitForTimeout(400);
 	expect(await top(page)).toBe(0);
+});
+
+/**
+ * Turns `every` milliseconds apart by the page's own clock, which a busy machine can't
+ * stretch. Nothing scrolls by these, so what the sheet left alone is what they answer.
+ */
+async function turn(page: Page, turns: number[], { every = 16, on = '[data-k-sheet] .column > .content', init = {} as { deltaX?: number; ctrlKey?: boolean } } = {}) {
+	let left = 0;
+	for (const deltaY of turns) {
+		await page.clock.runFor(every);
+		left += await page.evaluate(
+			([on, init]) => {
+				const event = new WheelEvent('wheel', { bubbles: true, cancelable: true, ...init });
+				Object.defineProperty(event, 'timeStamp', { value: performance.now() });
+				return document.querySelector(on)!.dispatchEvent(event) ? 1 : 0;
+			},
+			[on, { deltaY, ...init }] as const,
+		);
+	}
+	return left;
+}
+/** Two fingers' push, and the tail a trackpad goes on sending once they have lifted. */
+const flick = [1, 3, 9, 20, 34, 42, ...Array.from({ length: 70 }, (_, at) => Math.round(42 * 0.95 ** (at + 1)))].filter((by) => by > 0);
+async function openStill(page: Page) {
+	await page.clock.install();
+	await open(page, plain);
+	await page.clock.runFor(500);
+	return { peek: await top(page), half: await halfWay(page) };
+}
+
+test('a flick on a trackpad is one place, however long its tail', async ({ page }) => {
+	const { peek, half } = await openStill(page);
+	expect(await turn(page, flick)).toBe(0);
+	expect(await top(page)).toBe(half);
+	await page.clock.runFor(300);
+	expect(await turn(page, flick)).toBe(0);
+	expect(await top(page)).toBe(0);
+	await page.clock.runFor(300);
+	// The whole of the next is the list's.
+	expect(await turn(page, flick)).toBe(flick.length);
+	await page.clock.runFor(300);
+	expect(await turn(page, flick.map((by) => -by))).toBe(0);
+	expect(await top(page)).toBe(half);
+	await page.clock.runFor(300);
+	await turn(page, flick.map((by) => -by));
+	expect(await top(page)).toBe(peek);
+});
+
+test('fingers that go on pushing take it all the way, and then its list', async ({ page }) => {
+	await openStill(page);
+	expect(await turn(page, Array.from({ length: 110 }, (_, at) => 20 + (at % 3)))).toBeGreaterThan(0);
+	expect(await top(page)).toBe(0);
+});
+
+test('a wheel turned steadily never sticks', async ({ page }) => {
+	await openStill(page);
+	expect(await turn(page, Array(16).fill(100), { every: 100 })).toBeGreaterThan(0);
+	expect(await top(page)).toBe(0);
+});
+
+test('under reduced motion a flick is one place too', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	const { half } = await openStill(page);
+	expect(await turn(page, flick)).toBe(0);
+	expect(await top(page)).toBe(half);
+});
+
+test('a scroll across, a zoom, and what has a wheel of its own are left alone', async ({ page }) => {
+	const { peek } = await openStill(page);
+	const all = { every: 200 };
+	expect(await turn(page, [100, 100], { ...all, init: { deltaX: 200 } })).toBe(2);
+	expect(await turn(page, [100, 100], { ...all, init: { ctrlKey: true } })).toBe(2);
+	await list(page).evaluate((it) => {
+		const [drum, words] = [document.createElement('div'), document.createElement('textarea')];
+		drum.dataset.kOwnDrag = '';
+		words.value = 'Platform 2\n'.repeat(40);
+		words.style.cssText = 'height: 60px; overflow-y: auto';
+		it.prepend(drum, words);
+	});
+	expect(await turn(page, [100, 100], { ...all, on: '[data-k-sheet] .content > [data-k-own-drag]' })).toBe(2);
+	expect(await turn(page, [100, 100], { ...all, on: '[data-k-sheet] .content > textarea' })).toBe(2);
+	await page.clock.runFor(500);
+	expect(await top(page)).toBe(peek);
+	// At the end of what was typed there, it is the sheet's again.
+	await page.locator('[data-k-sheet] .content > textarea').evaluate((it) => (it.scrollTop = it.scrollHeight));
+	expect(await turn(page, [100], { ...all, on: '[data-k-sheet] .content > textarea' })).toBe(0);
+});
+
+test('a wheel never closes one over the page', async ({ page }) => {
+	await open(page, modal);
+	await expect(sheet(page)).toBeVisible();
+	await page.waitForTimeout(600);
+	const before = await top(page);
+	await page.mouse.move(...(await middle(page)));
+	for (let i = 0; i < 4; i++) await notch(page, -100);
+	await page.waitForTimeout(500);
+	expect(await top(page)).toBe(before);
 });
 
 for (const pin of ['top', 'bottom', 'collapsed']) {

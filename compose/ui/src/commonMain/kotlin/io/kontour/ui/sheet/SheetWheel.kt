@@ -1,110 +1,317 @@
 package io.kontour.ui.sheet
 
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.isCtrlPressed
+import androidx.compose.ui.input.pointer.isMetaPressed
+import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.ui.input.pointer.pointerInput
+import io.kontour.ui.input.isWheelOrPan
+import io.kontour.ui.platform.platformPreciseScrollDp
+import io.kontour.ui.platform.platformScrollDeltaInPixels
 import kotlin.math.abs
+import kotlin.math.round
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * A wheel or a trackpad over a sheet scrolls what is in it, and only at the end
- * of that does it open the sheet further.
+ * A wheel or a trackpad over a sheet moves the sheet first, a detent at a time,
+ * and what is in it once the sheet is as far up as it goes. Up, from the top of
+ * what is in it, lowers the sheet, never past its lowest detent that shows.
  *
- * Reported from a desktop, 2026-10-21: *"if you have scrollable content in a
- * sheet and the sheet is half-height … scrolling on desktop will make the sheet
- * full height. i don't want that, i want it to just scroll"*. The phone's rule —
- * dragging the content up opens the sheet first, then scrolls it — is
- * [SheetState.nestedScrollConnection]'s, and a wheel's notches reach that
- * connection as `UserInput`, the same as a finger's drag. So every notch went to
- * the sheet until it was at its top detent, and the list moved only after.
+ * **This has been the other way round.** Reported from a desktop, 2026-10-21:
+ * *"if you have scrollable content in a sheet and the sheet is half-height …
+ * scrolling on desktop will make the sheet full height. i don't want that, i
+ * want it to just scroll"*. So from 0.5.0 a wheel scrolled the content at every
+ * detent, and opened the sheet only at the content's end. Changed 2026-12-23 for
+ * 0.6.0, asked for by the same owner after living with it: *"if there's
+ * scrolling content within a sheet, it'll scroll that instead of expanding or
+ * collapsing the sheet"*. What was wrong in October was less the rule than how
+ * it was kept: every notch went to the sheet as a finger's drag would, which
+ * left it between detents with nothing to settle it. Now a scroll moves it a
+ * whole detent, once for each gesture: [SheetTurns] has what a gesture is. A
+ * sheet with `scrollExpands` off is as it was: see [turnedInPlace].
  *
- * Two things here, on the two passes of each scroll event:
+ * ### Who has the scroll
  *
- * - **Before the content sees it**, the sheet's finger is told a wheel is
- *   turning ([SheetFinger.wheel]), and the connection leaves the scroll to the
- *   content until the next press. Nothing in a scroll's own dispatch says what
- *   made it: a notch arrives at the connection a frame or two after its event,
- *   as an animation's steps.
- * - **After the content**, a notch down that nothing consumed — the list at
- *   its end, or no list at all — opens the sheet a detent, while what it holds
- *   runs on below the screen. A sheet's content is as tall as the window at
- *   every detent and the sheet slides it down, so at `Half` the last of a list
- *   is under the screen's edge, and with the wheel no longer opening the sheet
- *   first nothing else would ever show it. A notch up at the content's top
- *   does nothing: a wheel neither closes a sheet nor drops it.
+ * The sheet sees a scroll before its content does, and can't tell what is under
+ * the pointer: a list, a map that zooms by the wheel, or nothing. So the first
+ * of a gesture goes to the content, and what comes back says whose it is:
  *
- * **Past the end of something it scrolled.** Content that fills the sheet, a
- * list as tall as the sheet goes, is a window tall at every detent, so at
- * `Half` its box ran on below the screen however few rows it held, and a turn
- * of the wheel over three of them opened the sheet onto nothing. Asked
- * 2026-12-12 for 0.5.11, of the Anyways web app: *"scrolling down in sheets
- * (with a mouse) causes them to expand. is that intentional? i don't know how i
- * feel about it."* The sheet can't see where the rows in such content end:
- * Compose keeps the way through a layout's children to itself, and a list too
- * short to scroll tells the sheet nothing when the wheel turns over it. So
- * content that fills the sheet opens it only once it has been scrolled down
- * from its top ([SheetState.contentScrolled]): a reader at the end of a long
- * list who turns on is asking for more. Content shorter than the sheet's full
- * height, a form, is as tall as what it holds, and opens it whenever it is cut
- * off, as before. What that gives up: a list that fits without scrolling but
- * whose last rows are under the screen at `Half` is opened by a drag, not the
- * wheel.
+ * - **Nothing took it.** Up, the content is at its top, and down, it is at its
+ *   end or doesn't scroll. The sheet's.
+ * - **Something took it, turned down, and a scroll of it reaches the sheet's
+ *   nested-scroll connection** ([SheetWheel.offered]): a list, which gives way
+ *   to the sheet. The connection takes that scroll whole, and the rest of the
+ *   gesture is kept from the content.
+ * - **Something took it, turned up:** a list with some way to go to its top. The
+ *   content's, for the rest of the gesture, so that what is left of a flick to
+ *   the top of a list doesn't lower the sheet.
+ * - **Something took it and scrolled nothing:** a map. Its own.
+ *
+ * A [WheelPicker][io.kontour.ui.components.datetime.WheelPicker] and a text
+ * field scroll as a list does and are not what the sheet holds but something in
+ * it, so they say so: [ownsSheetWheel].
+ *
+ * **Content that fills the sheet and has never been scrolled opens it only if
+ * it can scroll.** A list as tall as the sheet goes runs on below the screen at
+ * `Half` however few rows it holds, and a turn of the wheel over three of them
+ * opened the sheet onto nothing. Asked 2026-12-12 for 0.5.11, of the Anyways web
+ * app: *"scrolling down in sheets (with a mouse) causes them to expand. is that
+ * intentional?"* The sheet can't see where the rows in such content end: Compose
+ * keeps the way through a layout's children to itself, and a list too short to
+ * scroll tells the sheet nothing. What that gives up: a list that fits without
+ * scrolling but whose last rows are under the screen at `Half` is opened by a
+ * drag, not the wheel. Content shorter than the sheet's full height, a form, is
+ * as tall as what it holds, and opens it whenever it is cut off.
  *
  * A trackpad on Android, and on an iPad since Compose 1.13, pans rather than
- * scrolls — `PanStart`, `PanMove`, `PanEnd`, with no press — and a pan reaches
- * the connection as a finger's drag does, so it is told as a wheel is, and its
- * moves past the end open the sheet as notches do. (A Mac's trackpad on the
- * desktop scrolls; this paragraph said it panned until 0.5.7.) Found in the 0.5.0 review, 2026-10-21: listening for scroll
- * events alone, the fix above held for a mouse's wheel and not for the MacBook
- * trackpad the report came from, which still dragged the sheet.
+ * scrolls — `PanStart`, `PanMove`, `PanEnd`, with no press — and is heard here
+ * as a scroll is. (A Mac's trackpad on the desktop scrolls.)
  *
  * Not a drag, so no haptic ticks and nothing [SheetState.draggedByHand] says;
- * an open the hand asked for by turning a wheel is an `animateTo`, as a tap on a
+ * a move the hand asked for by turning a wheel is an `animateTo`, as a tap on a
  * button that opens the sheet is.
  */
 internal fun Modifier.sheetWheel(state: SheetState): Modifier = pointerInput(state) {
     coroutineScope {
-        awaitPointerEventScope {
-            while (true) {
-                val event = awaitPointerEvent(PointerEventPass.Initial)
-                if (event.type !in Turns) continue
-                state.finger.wheel()
-                // The same event, once everything inside the sheet has had it.
-                val after = awaitPointerEvent(PointerEventPass.Main)
-                if (after.type != PointerEventType.Scroll && after.type != PointerEventType.PanMove) continue
-                val change = after.changes.firstOrNull() ?: continue
-                if (change.isConsumed) continue
-                val delta = if (after.type == PointerEventType.Scroll) change.scrollDelta else change.panOffset
-                // Up, and nothing in the sheet took it: the content is at its
-                // top, whatever was counted on the way there.
-                if (delta.y < 0f) state.contentScrolled = 0f
-                // Down the screen, and mostly so: a carousel's sideways scroll
-                // is the carousel's, consumed or not.
-                if (delta.y <= 0f || abs(delta.y) < abs(delta.x)) continue
-                if (state.isMoving) {
-                    // Already on its way: the notch is the sheet's, and not the
-                    // page's behind it, but it asks for nothing more.
-                    if (state.cutOff()) change.consume()
-                    continue
+        val wheel = state.wheel
+        wheel.scope = this
+        try {
+            awaitPointerEventScope {
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    if (!event.isWheelOrPan) continue
+                    state.finger.wheel()
+                    if (state.scrollExpands) with(wheel) { turned(event) } else turnedInPlace(state, wheel)
                 }
-                val above = state.detentAbove() ?: continue
-                if (!state.cutOff()) continue
-                // Content filling the sheet, never scrolled: its box is not
-                // where its rows end. See above.
-                if (state.fillsTheSheet && state.contentScrolled < 0.5f) continue
-                change.consume()
-                launch { state.animateTo(above) }
             }
+        } finally {
+            wheel.detached()
         }
     }
 }
 
-/** What a wheel or a trackpad sends over the sheet: a mouse's notches, or a trackpad's pan. */
-private val Turns = setOf(
-    PointerEventType.Scroll,
-    PointerEventType.PanStart,
-    PointerEventType.PanMove,
-    PointerEventType.PanEnd,
-)
+/**
+ * Says that what this is on has a use of its own for a wheel, so that the sheet
+ * it is in, if it is in one, leaves it what it takes.
+ *
+ * Told as the event comes down, after the sheet has seen it and before the sheet
+ * is asked for the scroll it makes.
+ */
+@Composable
+internal fun Modifier.ownsSheetWheel(): Modifier {
+    val sheet = LocalSheetState.current ?: return this
+    return pointerInput(sheet) {
+        awaitPointerEventScope {
+            while (true) if (awaitPointerEvent(PointerEventPass.Initial).isWheelOrPan) sheet.wheel.owned = true
+        }
+    }
+}
+
+/** What a wheel is doing to [state]'s sheet: see [sheetWheel]. */
+internal class SheetWheel(private val state: SheetState) {
+    private val turns = SheetTurns()
+    internal var scope: CoroutineScope? = null
+
+    /** Set on the way down by something under the pointer with a use of its own for the wheel. */
+    internal var owned = false
+
+    /** Something in the sheet has the first of this gesture, and a scroll from it will say that it is a list. */
+    private var asked = false
+
+    /** Whether a trackpad's fractions have been heard in this gesture, so a whole number is no notch. */
+    private var precise = false
+    private var last = 0L
+    private var wentUp = false
+
+    /**
+     * Whether the scroll now arriving from the content is one the sheet took.
+     * The first of a gesture has set the content scrolling before the sheet has
+     * it, and a list plays a notch over several frames.
+     */
+    var holds: Boolean = false
+        private set
+    private var letGo: Job? = null
+
+    suspend fun AwaitPointerEventScope.turned(event: PointerEvent) {
+        owned = false
+        val change = event.changes.firstOrNull() ?: return
+        if (event.type == PointerEventType.PanStart || event.type == PointerEventType.PanEnd) {
+            turns.end()
+            return
+        }
+        val delta = if (event.type == PointerEventType.Scroll) change.scrollDelta else change.panOffset
+        // Across, a carousel's, whether or not it wants it; and a zoom.
+        if (delta.y == 0f || abs(delta.y) < abs(delta.x) || change.isConsumed) return
+        if (event.keyboardModifiers.run { isCtrlPressed || isMetaPressed || isShiftPressed }) return
+        // With one detent there is nothing for a wheel to do with it.
+        if (!state.restsAtSeveral) return
+        val at = change.uptimeMillis
+        val up = delta.y > 0f
+        val another = at - last > QuietMillis
+        if (another) precise = false
+        if (another || up != wentUp) asked = false
+        last = at
+        wentUp = up
+        val to = if (up) state.detentAbove().takeIf { state.cutOff() } else state.detentBelow()
+        when (turns.turn(at, dp(event, delta), busy = state.isMoving || state.finger.pressed, canStep = to != null)) {
+            SheetTurn.Content -> holds = false
+            SheetTurn.Hold -> hold(event)
+            SheetTurn.Step -> {
+                hold(event)
+                step(up)
+            }
+            SheetTurn.Ask -> {
+                val takenBefore = asked
+                holds = false
+                // From here: a trackpad's scroll reaches the connection while
+                // the list is still being handed the event.
+                asked = up
+                // The same event, once everything inside the sheet has had it.
+                val after = awaitPointerEvent(PointerEventPass.Main)
+                when {
+                    // A list's, and so the sheet's already: see [offered].
+                    holds -> after.changes.forEach { it.consume() }
+                    after.changes.any { it.isConsumed } -> if (!up || owned) leave()
+                    // Up, nothing in the sheet took it: the content is at its
+                    // top, whatever was counted on the way there.
+                    !up -> {
+                        state.contentScrolled = 0f
+                        mine(after, up = false)
+                    }
+                    // Had by something that is at the end of what it does with it.
+                    takenBefore -> leave()
+                    // Content filling the sheet, never scrolled: its box is not
+                    // where its rows end. See [sheetWheel].
+                    state.fillsTheSheet && state.contentScrolled < 0.5f -> leave()
+                    else -> mine(after, up = true)
+                }
+            }
+        }
+    }
+
+    private fun leave() {
+        asked = false
+        turns.leave()
+    }
+
+    /**
+     * A scroll of the content's, [dy] pixels, before it has it: how much of it
+     * the sheet takes, which is all or nothing.
+     */
+    fun offered(dy: Float): Float {
+        if (asked && !owned && dy < 0f) {
+            // A list, so the gesture is the sheet's after all.
+            asked = false
+            holding()
+            if (turns.claim()) step(up = true)
+        }
+        return if (holds) dy else 0f
+    }
+
+    fun detached() {
+        scope = null
+        asked = false
+        holds = false
+    }
+
+    private fun mine(event: PointerEvent, up: Boolean) {
+        hold(event)
+        if (turns.claim()) step(up)
+    }
+
+    private fun hold(event: PointerEvent) {
+        event.changes.forEach { it.consume() }
+        asked = false
+        holding()
+    }
+
+    /**
+     * For as long as it keeps coming, and a little more for what a list has
+     * left to play of a notch. Not for good: a scroll that no wheel made, as
+     * when the keyboard's focus goes to a row out of sight, comes the same way.
+     */
+    private fun holding() {
+        holds = true
+        letGo?.cancel()
+        letGo = scope?.launch {
+            delay(HoldMillis)
+            holds = false
+        }
+    }
+
+    private fun step(up: Boolean) {
+        val to = (if (up) state.detentAbove() else state.detentBelow()) ?: return
+        scope?.launch { state.animateTo(to) }
+    }
+
+    /**
+     * How far a turn is, in dp: a trackpad's pan in pixels, a browser's scroll
+     * in its own, a Mac's trackpad in fractions of a notch, and otherwise a
+     * wheel's notches.
+     */
+    private fun AwaitPointerEventScope.dp(event: PointerEvent, delta: Offset): Float = when {
+        event.type != PointerEventType.Scroll -> delta.y.toDp().value
+        platformScrollDeltaInPixels -> delta.y
+        else -> {
+            if (platformPreciseScrollDp > 0f && delta.y != round(delta.y)) precise = true
+            delta.y * if (precise) platformPreciseScrollDp else NotchDp
+        }
+    }
+
+    private companion object {
+        /** About what a notch scrolls a list. */
+        const val NotchDp = 64f
+
+        /** This long without a scroll, and the next is a new gesture, as [SheetTurns] has it. */
+        const val QuietMillis = 150L
+        const val HoldMillis = 400L
+    }
+}
+
+/**
+ * With `scrollExpands` off: a wheel scrolls what is in the sheet where it is,
+ * and only at the end of that opens the sheet a detent, while what it holds runs
+ * on below the screen. A notch up at the content's top does nothing. What every
+ * sheet did until 0.6.0.
+ *
+ * A sheet's content is as tall as the window at every detent and the sheet
+ * slides it down, so at `Half` the last of a list is under the screen's edge,
+ * unless it was given its padding, and nothing else would ever show it.
+ */
+private suspend fun AwaitPointerEventScope.turnedInPlace(state: SheetState, wheel: SheetWheel) {
+    // The same event, once everything inside the sheet has had it.
+    val after = awaitPointerEvent(PointerEventPass.Main)
+    if (after.type != PointerEventType.Scroll && after.type != PointerEventType.PanMove) return
+    val change = after.changes.firstOrNull() ?: return
+    if (change.isConsumed) return
+    val delta = if (after.type == PointerEventType.Scroll) change.scrollDelta else change.panOffset
+    // Up, and nothing in the sheet took it: the content is at its
+    // top, whatever was counted on the way there.
+    if (delta.y < 0f) state.contentScrolled = 0f
+    // Down the screen, and mostly so: a carousel's sideways scroll
+    // is the carousel's, consumed or not.
+    if (delta.y <= 0f || abs(delta.y) < abs(delta.x)) return
+    if (state.isMoving) {
+        // Already on its way: the notch is the sheet's, and not the
+        // page's behind it, but it asks for nothing more.
+        if (state.cutOff()) change.consume()
+        return
+    }
+    val above = state.detentAbove() ?: return
+    if (!state.cutOff()) return
+    // Content filling the sheet, never scrolled: its box is not
+    // where its rows end. See [sheetWheel].
+    if (state.fillsTheSheet && state.contentScrolled < 0.5f) return
+    change.consume()
+    wheel.scope?.launch { state.animateTo(above) }
+}
