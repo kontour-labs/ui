@@ -4,6 +4,6 @@
 	let page = $state(0);
 </script>
 
-<!-- `window` is how many numbers sit either side of the current one; the run
-     collapses differently at each end so the control never changes width. -->
+<!-- `window` is how many numbers sit either side of the current one. A gap
+     stands for the rest. -->
 <Pagination aria-label="Pages of results" bind:value={page} pageCount={40} />

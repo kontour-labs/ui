@@ -87,4 +87,23 @@ class MenuActionRowTest {
         waitForIdle()
         onNodeWithText("Copy").assertIsFocused()
     }
+
+    /** A shortcut is drawn as a key, which says nothing: the item says it after its label. */
+    @Test
+    fun anItemSaysItsShortcut() = runComposeUiTest {
+        setContent {
+            KontourTheme(reduceMotion = true) {
+                OverlayHost(Modifier.fillMaxSize()) {
+                    Box(Modifier.fillMaxSize().padding(24.dp)) {
+                        DropdownMenu(visible = true, onDismissRequest = {}) {
+                            item("Share", shortcut = "⌘S") {}
+                        }
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        val said = onNodeWithText("Share").fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text }
+        assertEquals(listOf("Share", "⌘S"), said)
+    }
 }

@@ -70,7 +70,6 @@ private class WebHaptics : Haptics {
      */
     private inner class WebRumble(private val lengthMillis: Int) : Rumble {
         private var issuedAt = Double.NEGATIVE_INFINITY
-        private var intensity = 0f
 
         override val isActive: Boolean
             get() = active && now() - issuedAt < lengthMillis
@@ -112,7 +111,6 @@ private class WebHaptics : Haptics {
         fun issue(intensity: Float, force: Boolean = false) {
             val t = now()
             if (!force && t - issuedAt < RumbleStepMillis) return
-            this.intensity = intensity
             issuedAt = t
             vibrate(webRumble(intensity, lengthMillis).joinToString(","))
         }

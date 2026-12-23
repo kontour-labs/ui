@@ -74,7 +74,7 @@ class OverlayQueue internal constructor(private val sessionCount: Int) {
     private val conditions = mutableStateMapOf<String, () -> Boolean>()
     private val dismissed = mutableStateMapOf<String, Unit>()
 
-    /** Set to suspend the queue entirely — while any [OverlayHost] entry is showing. */
+    /** Set to keep anything new from being shown, while a dialog, a sheet or a menu is up. */
     var suppressed: Boolean by mutableStateOf(false)
         internal set
 
@@ -95,18 +95,27 @@ class OverlayQueue internal constructor(private val sessionCount: Int) {
         conditions.remove(id)
     }
 
+    /** What [current] last answered with nothing in the way, by its id. Not state: [suppressed] is what changes. */
+    private var showing: String? = null
+
     /**
      * The request that should be showing, or null.
      *
      * The highest-priority request whose condition holds, whose prerequisites
      * have all been dismissed, and which has met its session threshold.
+     *
+     * Once it is showing it stays, until it is dismissed or its condition goes.
+     * A dialog or a sheet is itself what makes the host busy, so a queue that
+     * answered null while anything was up closed what it had just opened, and
+     * opened it again as soon as it had gone.
      */
     val current: OverlayRequest?
         get() {
-            if (suppressed) return null
+            if (suppressed) return showing?.let(requests::get)?.takeIf { it.isEligible() }
             return requests.values
                 .filter { it.isEligible() }
                 .maxByOrNull { it.priority }
+                .also { showing = it?.id }
         }
 
     private fun OverlayRequest.isEligible(): Boolean {
@@ -143,8 +152,8 @@ class OverlayQueue internal constructor(private val sessionCount: Int) {
  * Creates an [OverlayQueue] and keeps it in sync with the overlay stack.
  *
  * While a sheet, dialog, menu or blocking state is showing, the queue is
- * suppressed — so a coach mark cannot appear over a dialog, and onboarding
- * cannot fire while the user is mid-way through a sheet. That is the
+ * suppressed: nothing new is shown, so a coach mark cannot appear over a dialog,
+ * and onboarding cannot fire while the user is mid-way through a sheet. That is the
  * generalisation of the Android app's `tooltipBlocker`.
  *
  * It watches [OverlayHostState.isBusy] rather than `isEmpty`, which matters more

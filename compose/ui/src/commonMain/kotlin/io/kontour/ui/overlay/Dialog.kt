@@ -748,7 +748,10 @@ class ConfirmHostState internal constructor() {
         return try {
             deferred.await()
         } finally {
-            pending = null
+            // Only its own. Asking a second question answers the first, whose
+            // coroutine gets here after the second is up, and clearing that
+            // one took it off the screen and left it waiting for ever.
+            if (pending?.result === deferred) pending = null
         }
     }
 

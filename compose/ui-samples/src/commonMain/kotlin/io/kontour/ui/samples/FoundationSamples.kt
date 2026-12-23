@@ -222,10 +222,11 @@ fun ScrimBasics() {
 
     Box(Modifier.fillMaxSize()) {
         Screen()
-        // `fraction` is a lambda rather than a `Float`: a sheet reads its own
-        // drag offset through it every frame, so the dimming tracks the gesture
-        // without the scrim recomposing.
-        Scrim(fraction = { if (open) 1f else 0f }, onDismissRequest = { open = false })
+        // Not there at all while it is closed: at a fraction of 0 it is invisible
+        // and still takes every press. `fraction` is a lambda rather than a
+        // `Float`: a sheet reads its own drag offset through it every frame, so
+        // the dimming tracks the gesture without the scrim recomposing.
+        if (open) Scrim(fraction = { 1f }, onDismissRequest = { open = false })
     }
 }
 

@@ -87,6 +87,33 @@ class PaginationJumpTest {
         assertEquals(shown[0], shown[1], "a 360dp row shows ${shown[0]} pages without jump and ${shown[1]} with it")
     }
 
+    /**
+     * At every width with room for the shortest row, the last arrow is as wide as the first. An arrow is wider
+     * than a page and was counted as one, so where a row only just fitted the
+     * last one was given what was left.
+     */
+    @Test
+    fun theLastArrowIsNeverSquashed() {
+        for (width in 300..440 step 4) {
+            var arrows = emptyList<Float>()
+            runComposeUiTest {
+                setContent {
+                    KontourTheme(reduceMotion = true) {
+                        OverlayHost(Modifier.fillMaxSize()) {
+                            Box(Modifier.width(width.dp)) {
+                                Pagination(value = 19, pageCount = 40, onValueChange = {})
+                            }
+                        }
+                    }
+                }
+                arrows = listOf("Previous page", "Next page").map {
+                    onAllNodesWithContentDescription(it)[0].fetchSemanticsNode().size.width.toFloat()
+                }
+            }
+            assertEquals(arrows[0], arrows[1], 1f, "at ${width}dp the arrows are $arrows wide")
+        }
+    }
+
     private companion object {
         const val Row = "row"
     }

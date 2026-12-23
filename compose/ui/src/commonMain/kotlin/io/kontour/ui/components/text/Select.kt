@@ -50,10 +50,12 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
@@ -702,10 +704,13 @@ fun <T> Combobox(
             {
                 Text(
                     text = emptyLabel,
-                    modifier = Modifier.padding(
-                        horizontal = Theme.spacing.sm,
-                        vertical = Theme.spacing.xs,
-                    ),
+                    modifier = Modifier
+                        // The focus is in the field, and nothing else says the rows have gone.
+                        .semantics { liveRegion = LiveRegionMode.Polite }
+                        .padding(
+                            horizontal = Theme.spacing.sm,
+                            vertical = Theme.spacing.xs,
+                        ),
                     style = Theme.typography.bodyMedium,
                     colour = Theme.colours.contentMuted,
                 )

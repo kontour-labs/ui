@@ -39,19 +39,30 @@ export class OverlayQueue {
 		this.#suppressed = suppressed;
 	}
 
-	/** Whether it is waiting for something in the stack to go. */
+	/** Whether something is in the stack, so that nothing new is shown. */
 	get suppressed(): boolean {
 		return this.#suppressed();
 	}
 
-	/** What should be showing: the highest whose condition holds and whose turn has come. */
+	/** What `current` last answered with nothing in the way. Not state: `suppressed` is what changes. */
+	#showing: string | undefined;
+
+	/**
+	 * What should be showing: the highest whose condition holds and whose turn has
+	 * come. Then it stays until it is dismissed or its condition goes, because a dialog
+	 * or a sheet is itself what makes the stack busy.
+	 */
 	get current(): OverlayRequest | undefined {
-		if (this.suppressed) return undefined;
+		if (this.suppressed) {
+			const showing = this.#showing === undefined ? undefined : this.#requests.get(this.#showing);
+			return showing && this.#eligible(showing.request) && showing.condition() ? showing.request : undefined;
+		}
 		let first: OverlayRequest | undefined;
 		for (const { request, condition } of this.#requests.values()) {
 			if (first && first.priority >= request.priority) continue;
 			if (this.#eligible(request) && condition()) first = request;
 		}
+		this.#showing = first?.id;
 		return first;
 	}
 

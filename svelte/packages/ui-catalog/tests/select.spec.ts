@@ -211,6 +211,7 @@ test.describe('Combobox', () => {
 		await expect(options(page)).toHaveCount(6);
 		await page.keyboard.type('zz');
 		await expect(options(page)).toHaveText(['No matches']);
+		await expect(page.getByRole('status').filter({ hasText: 'No matches' })).toBeAttached();
 		await press(page, 'Enter');
 		await expect(list(page, 'Operator')).toBeVisible();
 		await press(page, 'Escape');

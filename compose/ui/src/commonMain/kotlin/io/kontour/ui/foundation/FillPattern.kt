@@ -211,8 +211,8 @@ class FillPattern private constructor(
 
         /**
          * A tile [size] big, drawn once by [draw] in the colour it is given
-         * and repeated. Drawn from its top start and laid in the window's own
-         * space, as the others are, so neighbouring surfaces line up. Drawn
+         * and repeated. Laid from the top start of what it fills, as the
+         * others are. Drawn
          * smaller, as a legend's key is, the whole tile is scaled, so [draw]
          * always draws at [size].
          *
@@ -248,8 +248,9 @@ enum class PatternDirection {
  * Box(Modifier.background(tone.container, shape).fillPattern(FillPattern.Diagonal, tone.onContainer.copy(alpha = 0.25f), shape))
  * ```
  *
- * The pattern is laid in the window's own space rather than each node's, so the
- * hatching of two surfaces side by side lines up and reads as one.
+ * The pattern starts at each node's own corner, so two nodes side by side line up
+ * only where the distance between them is a whole number of repeats. In one
+ * canvas, [PatternBrushes] line up everything drawn with them.
  *
  * @param colour The pattern's colour: a wash of the content's colour reads
  *   over the ground without fighting the text on it.

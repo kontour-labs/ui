@@ -415,8 +415,8 @@ internal class WholeSide(val side: ResolvedSide, val room: Int)
  *
  * Beside the anchor the room is a width: the panel narrows to it and its words
  * wrap, so it fits when no word is wider than the room and the wrapped panel
- * is no taller than the window. Across, a side needs [floor] as well, so a
- * panel is not wrapped down a sliver beside its anchor.
+ * is no taller than the window. It needs [floor] as well, unless it is
+ * narrower than that, so a panel is not wrapped down a sliver.
  *
  * Read as intrinsics, before measuring, because which side it is decides what
  * the panel is measured against. Content that cannot answer an intrinsic, a
@@ -439,6 +439,10 @@ internal fun IntrinsicMeasureScope.sideWhereWhole(
         val room = roomOn(side)
         if (room <= 0 || side in preferred.across && room < floor) continue
         val fits = try {
+            // Beside the anchor the floor is for the side asked for as well: a card
+            // with 74dp there was wrapped into it, with 480 free on the other side.
+            // Something narrower than the floor has never needed it.
+            if (!side.isVertical && room < floor && measurables.any { it.maxIntrinsicWidth(across.maxHeight) > room }) continue
             if (side.isVertical) {
                 measurables.all { it.maxIntrinsicHeight(across.maxWidth) <= room }
             } else {
