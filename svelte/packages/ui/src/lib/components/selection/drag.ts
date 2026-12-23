@@ -24,8 +24,12 @@ export interface DragHandlers {
 	start: (event: PointerEvent) => void;
 	/** How far it moved since the last. */
 	move: (dx: number, dy: number, event: PointerEvent) => void;
-	/** Let go, or, where it wasn't `lifted`, taken away by the browser. */
-	end: (lifted: boolean) => void;
+	/**
+	 * Let go, or, where it wasn't `lifted`, taken away by the browser. How fast it was
+	 * going is asked at the event's `timeStamp` and not now: a busy page hears of it late,
+	 * and what was thrown would seem to have been put down.
+	 */
+	end: (lifted: boolean, event: PointerEvent) => void;
 }
 
 /**
@@ -72,7 +76,7 @@ export function drags(element: HTMLElement, { accepts, claims, start, move, end 
 		finish();
 		if (!dragged) return;
 		swallowClick();
-		end(event.type === 'pointerup');
+		end(event.type === 'pointerup', event);
 	};
 	const finish = () => {
 		element.removeAttribute('data-k-dragging');

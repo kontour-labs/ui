@@ -350,7 +350,7 @@ export class CarouselMotion implements CarouselMover {
 				this.#velocity.add(dragged, event.timeStamp);
 				this.#put(dragged);
 			},
-			end: () => this.#settle(this.#velocity.at(performance.now())),
+			end: (_, event) => this.#settle(this.#velocity.at(event.timeStamp)),
 		});
 		let dragged = 0;
 

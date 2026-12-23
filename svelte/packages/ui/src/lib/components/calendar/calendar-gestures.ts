@@ -373,7 +373,7 @@ export function swipesDays(scope: CalendarScope): Attachment<HTMLElement> {
 				speed.add(along, event.timeStamp);
 				pager.pull(days(dx));
 			},
-			end: (lifted) => (lifted ? pager.release(days(speed.at(performance.now())), width()) : pager.cancel()),
+			end: (lifted, event) => (lifted ? pager.release(days(speed.at(event.timeStamp)), width()) : pager.cancel()),
 		});
 
 		let still: ReturnType<typeof setTimeout> | undefined;

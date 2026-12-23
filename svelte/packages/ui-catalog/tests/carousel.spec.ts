@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import fixture from '../../../../design/fixtures/carousel.json' with { type: 'json' };
-import { choose, open } from './pages.ts';
+import { choose, flickHeardLate, open, quickly } from './pages.ts';
 
 const at = (page: Page) => page.locator('[data-at]');
 const frame = (page: Page) => page.locator('[data-frame]');
@@ -126,7 +126,16 @@ for (const style of ['slide', 'hero']) {
 
 		test('is turned by a flick, however short', async ({ page }) => {
 			await open(page, path);
-			await drag(page, -50, { rest: false });
+			await quickly(page, () => drag(page, -50, { rest: false }), {
+				within: 80,
+				then: () => expect(at(page)).toHaveText('1', { timeout: 2000 }),
+				again: () => open(page, path),
+			});
+		});
+
+		test('is turned by a flick that a busy page hears of late', async ({ page }) => {
+			await open(page, path);
+			await flickHeardLate(photo(page, 0), -50);
 			await expect(at(page)).toHaveText('1');
 		});
 
@@ -171,7 +180,8 @@ for (const style of ['slide', 'hero']) {
 			await watch(page);
 			await page.getByRole('button', { name: 'To the fourth' }).click();
 			await expect(at(page)).toHaveText('3');
-			expect((await seen(page)).filter((it) => it % 1 !== 0).length).toBeGreaterThan(4);
+			// How many places it was seen in on the way is the machine's affair.
+			expect((await seen(page)).filter((it) => it % 1 !== 0)).not.toEqual([]);
 			await page.emulateMedia({ reducedMotion: 'reduce' });
 			await open(page, path);
 			await watch(page);
@@ -248,8 +258,12 @@ for (const style of ['slide', 'hero']) {
 			await swipe(160, 20, 200);
 			await expect(at(page)).toHaveText('0');
 			await page.waitForTimeout(400);
-			await swipe(-90, 4);
-			await expect(at(page)).toHaveText('1');
+			await quickly(page, () => swipe(-90, 4), {
+				within: 140,
+				then: () => expect(at(page)).toHaveText('1', { timeout: 2000 }),
+				// Too slow, it went back to where it was.
+				again: () => expect(at(page)).toHaveText('0'),
+			});
 			await page.waitForTimeout(400);
 			await expect(at(page)).toHaveText('1');
 		});
@@ -374,10 +388,22 @@ test.describe('ThumbnailStrip', () => {
 	test('a flick carries it further than it was let go', async ({ page }) => {
 		await open(page, '/components/thumbnail-strip');
 		const { x, y } = await middle(strip(page));
-		await page.mouse.move(x, y);
-		await page.mouse.down();
-		await page.mouse.move(x - 100, y, { steps: 4 });
-		await page.mouse.up();
+		const flick = async () => {
+			await page.mouse.move(x, y);
+			await page.mouse.down();
+			await page.mouse.move(x - 100, y, { steps: 4 });
+			await page.mouse.up();
+		};
+		await quickly(page, flick, {
+			within: 80,
+			then: () => expect.poll(async () => Number((await carousel(page).getAttribute('aria-label'))!.split(' ')[0]), { timeout: 2000 }).toBeGreaterThan(5),
+			again: () => open(page, '/components/thumbnail-strip'),
+		});
+	});
+
+	test('and so does one that a busy page hears of late', async ({ page }) => {
+		await open(page, '/components/thumbnail-strip');
+		await flickHeardLate(strip(page), -100);
 		await expect.poll(async () => Number((await carousel(page).getAttribute('aria-label'))!.split(' ')[0])).toBeGreaterThan(5);
 	});
 

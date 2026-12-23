@@ -67,7 +67,7 @@ export const rowDrag =
 				velocity.add(x, event.timeStamp);
 				if (dx) on.move(dx);
 			},
-			end: (lifted) => on.end(lifted ? velocity.at(performance.now()) : 0, lifted),
+			end: (lifted, event) => on.end(lifted ? velocity.at(event.timeStamp) : 0, lifted),
 		});
 		const touched = (event: TouchEvent) => {
 			touch = event;

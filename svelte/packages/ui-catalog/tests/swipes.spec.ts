@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { choose, open } from './pages.ts';
+import { choose, flickHeardLate, frameByFrame, open, stopClock } from './pages.ts';
 
 const demo = '/components/swipe-actions?motion=full';
 const said = (page: Page) => page.locator('.stage output');
@@ -97,6 +97,13 @@ test.describe('SwipeActions', () => {
 		await expect(said(page)).toHaveText('');
 	});
 
+	test('a flick opens it, though a busy page hears of that late', async ({ page }) => {
+		await open(page, demo);
+		const row = rowOf(page, 'Perth Busport');
+		await flickHeardLate(content(row), -24);
+		await rests(row, -88);
+	});
+
 	test('a side with nothing on it gives a little, and comes back', async ({ page }) => {
 		await open(page, demo);
 		const row = rowOf(page, 'Actions on one side');
@@ -161,7 +168,10 @@ test.describe('SwipeActions', () => {
 			const content = element.querySelector<HTMLElement>('.content')!;
 			const places: number[] = [];
 			for (const deltaX of each) {
-				content.dispatchEvent(new WheelEvent('wheel', { deltaX, bubbles: true, cancelable: true }));
+				const wheel = new WheelEvent('wheel', { deltaX, bubbles: true, cancelable: true });
+				// By the page's clock, which a test may be holding.
+				Object.defineProperty(wheel, 'timeStamp', { value: performance.now() });
+				content.dispatchEvent(wheel);
 				await new Promise(requestAnimationFrame);
 				places.push(content.getBoundingClientRect().left - element.getBoundingClientRect().left);
 			}
@@ -236,7 +246,10 @@ test.describe('SwipeActions', () => {
 	});
 
 	test('back and forth over it, a trackpad sees no tick until the swipe is taken', async ({ page }) => {
+		// By the clock. On a machine that draws slowly the same scrolls take longer, and are those of fingers that have been lifted.
+		await page.clock.install();
 		await open(page, demo);
+		await stopClock(page);
 		const row = rowOf(page, 'Perth Busport');
 		await row.evaluate((element) => {
 			const seen = { ticks: 0, offAfter: 0 };
@@ -250,20 +263,23 @@ test.describe('SwipeActions', () => {
 			watch();
 		});
 		const seen = () => page.evaluate(() => (window as unknown as { seen: { ticks: number; offAfter: number } }).seen);
+		const pushed = (deltas: number[]) => frameByFrame(page, push(row, deltas));
 		// Slowing down to each turn, as fingers do, which is what looks like letting go.
 		const there = [...steady(24, 24), ...coasts(24, 9)];
 		const back = there.map((by) => -by);
-		for (let i = 0; i < 3; i++) await push(row, [...there, ...back]);
+		for (let i = 0; i < 3; i++) await pushed([...there, ...back]);
 		// And faster, as a hand swings: quickest in the middle, and stopped at each end.
 		const swing = Array.from({ length: 18 }, (_, i) => 60 * Math.sin((Math.PI * (i + 0.5)) / 18));
-		for (let i = 0; i < 4; i++) await push(row, [...swing, ...swing.map((by) => -by)]);
+		for (let i = 0; i < 4; i++) await pushed([...swing, ...swing.map((by) => -by)]);
 		expect(await seen()).toEqual({ ticks: 0, offAfter: 0 });
 		await expect(said(page)).toHaveText('');
 		// And once it is taken, what comes after moves nothing.
-		await push(row, there);
-		await expect.poll(async () => (await seen()).ticks).toBeGreaterThan(0);
-		const places = await push(row, back.slice(0, 16));
+		await pushed(there);
+		await page.clock.runFor(400);
+		expect((await seen()).ticks).toBeGreaterThan(0);
+		const places = await pushed(back.slice(0, 16));
 		expect(new Set(places.map(Math.round))).toEqual(new Set([-(await row.boundingBox())!.width]));
+		await page.clock.resume();
 		await expect(said(page)).toHaveText('Removed');
 		await rests(row, 0);
 	});

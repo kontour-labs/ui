@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { arrived, choose, open } from './pages.ts';
+import { arrived, choose, open, stopClock } from './pages.ts';
 
 const wheel = (page: Page, name: string) => page.getByRole('spinbutton', { name, exact: true });
 const status = (page: Page) => page.locator('.stage').getByRole('status');
@@ -98,7 +98,8 @@ test.describe('a wheel', () => {
 		await page.mouse.click(x, y);
 		await page.mouse.click(x, y + 80);
 		await rests(hours, '04');
-		await expect(status(page)).toHaveText('Hour 04, heard 2, settled 1');
+		// It hears of 03 on the way if a frame was drawn there.
+		await expect(status(page)).toHaveText(/^Hour 04, heard [12], settled 1$/);
 		await expect(hours).toBeFocused();
 	});
 
@@ -189,11 +190,16 @@ test.describe('a wheel', () => {
 	});
 
 	test('a row the caller won’t have is turned back off', async ({ page }) => {
+		// By the clock, so that a frame is drawn at 04, which is the last row that the caller will have.
+		await page.clock.install();
 		await open(page, '/components/wheel-picker');
 		await knob(page, 'Refuses 05');
 		const hours = wheel(page, 'Hour');
 		await hours.focus();
+		await stopClock(page);
 		await page.keyboard.type('05');
+		await page.clock.runFor(3000);
+		await page.clock.resume();
 		await expect(status(page)).toHaveText(/^Hour 04/);
 		await rests(hours, '04');
 	});
