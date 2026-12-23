@@ -2,11 +2,9 @@
 
 *Also on this page: `Modifier.magnifyGesture`, `Modifier.rotateGesture`, `TransformGestureValue`, `GesturePhase`, `GestureDevice`.*
 
-**A pinch, a twist and a two-finger pan, from a touchscreen or a trackpad, on
-every platform.** SwiftUI's `MagnifyGesture` and `RotateGesture` together, with
-the totals since the gesture began and the change since the last report. Asked
-for for 0.5.7 as *"proper support for multi-touch gestures on trackpads,
-including mac, windows, ipad magic keyboards, android tablets"*.
+**A pinch, a twist and a two-finger pan, from a touchscreen or a trackpad, on every
+platform.** It is SwiftUI's `MagnifyGesture` and `RotateGesture` together. It reports the
+totals since the gesture began and the change since the last report.
 
 <!--sample:TransformGestureBasics-->
 ```kotlin
@@ -55,11 +53,10 @@ Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
 }
 ```
 
-**Why not Compose's own.** `detectTransformGestures` answers fingers on a
-screen and nothing else, and `Modifier.transformable` adds an Android touchpad
-and a scroll with Ctrl held. A Mac's trackpad, an iPad's and Safari's never
-reach either: the platform reports their pinch apart from the pointer, and
-Compose does not listen. This does.
+**Why not Compose's own.** `detectTransformGestures` answers only fingers on a screen, and
+`Modifier.transformable` adds an Android touchpad and a scroll with Ctrl held. Neither
+hears a Mac's trackpad, an iPad's or Safari's: the platform reports their pinch apart from
+the pointer, and Compose does not listen for it. This modifier does.
 
 | | Pinch | Twist | Two-finger pan |
 |---|---|---|---|
@@ -71,13 +68,13 @@ Compose does not listen. This does.
 | An Android touchpad, Android 14 and up | ✓ | | scrolls |
 | A mouse's wheel with Ctrl held | ✓ | | |
 
-A trackpad's two-finger pan stays a scroll, as it is everywhere else, and one
-finger is left to whatever is under the node: a tap, a drag, a list. Where a
-platform has no twist, as Windows and Chrome do not, there is none to report.
+A trackpad's two-finger pan stays a scroll, as it is everywhere else. One finger is left to
+whatever is under the node: a tap, a drag, a list. Where a platform has no twist, as Windows
+and Chrome do not, there is none to report.
 
-**What it reports.** `onChanged` from the first change, whose `phase` is
-`Began`, then `Changed`; `onEnded` once the fingers lift, or once a scroll
-with Ctrl held has stopped for a quarter of a second. Each value has:
+**What it reports.** `onChanged` is called from the first change, whose `phase` is `Began`,
+then `Changed`. `onEnded` is called once the fingers lift, or once a scroll with Ctrl held
+has stopped for a quarter of a second. Each value has:
 
 | | |
 |---|---|
@@ -86,16 +83,14 @@ with Ctrl held has stopped for a quarter of a second. Each value has:
 | `anchor` | Where it is centred, in the node's pixels: the fingers' middle, or the pointer |
 | `device` | `Touch`, `Trackpad` or `Wheel` |
 
-Rotation is in degrees, clockwise. **Put it on the frame, not on what it
-moves:** the anchor and the pan are in the node's own pixels, so on the thing
-being scaled they move with it.
+Rotation is in degrees, clockwise. **Put it on the frame, not on what it moves.** The anchor
+and the pan are in the node's own pixels, so on the thing being scaled they move with it.
 
-**One at a time.** `magnifyGesture` is a pinch alone and `rotateGesture` a twist
-alone, as SwiftUI's are; `magnifies`, `rotates` and `pans` switch the parts of
-`transformGesture`. A gesture made only of what is switched off is left to what
-is under the node, so a pinch-only map inside a twistable card hands the twist
-on. Where nodes are nested, the innermost under the fingers or the pointer
-takes it.
+**One at a time.** `magnifyGesture` is a pinch alone and `rotateGesture` a twist alone, as
+SwiftUI's are. `magnifies`, `rotates` and `pans` switch the parts of `transformGesture`. A
+gesture made only of what is switched off is left to what is under the node, so a pinch-only
+map inside a twistable card hands the twist on. Where nodes are nested, the innermost under
+the fingers or the pointer takes it.
 
 **On a Mac's desktop, the app lets it in.** A trackpad's pinch and twist reach
 Java only through `com.apple.eawt.event`, which the JDK does not export. Add to
@@ -109,21 +104,23 @@ compose.desktop {
 }
 ```
 
-Without it, a pinch on the trackpad is not heard, and nothing else changes: a
-touchscreen and Ctrl with the wheel still work.
+Without it, a pinch on the trackpad is not heard. Nothing else changes: a touchscreen and
+Ctrl with the wheel still work.
 
-**Not yet:** a trackpad's two-finger double tap (a Mac's smart zoom), which no
-platform hands an app outside Safari's own pages; and a phase for a trackpad's
-two-finger scroll, which only Android reports.
+**Not yet:**
+
+- A trackpad's two-finger double tap (a Mac's smart zoom), which no platform hands an app
+  outside Safari's own pages.
+- A phase for a trackpad's two-finger scroll, which only Android reports.
 
 ## Accessibility
 
-A pinch and a twist are sustained gestures with two fingers, which not everyone
-can make, and a screen reader turns two fingers into its own commands. The
-modifier adds no semantics of its own, because what a pinch changes is the
-app's: give zoom a pair of buttons, with `Theme.strings.zoomIn` and `zoomOut`
-for their labels, as the sample does. A reset alone is not enough: it undoes a
-zoom that only a pinch could make. Say the scale in the content's description
-where it matters. Nothing moves on its
-own, so reduced motion changes nothing: what moves is the app's, under the
-fingers. It draws nothing either, so neither does the high-contrast tier.
+A pinch and a twist are sustained gestures with two fingers. Not everyone can make them, and a
+screen reader turns two fingers into its own commands. The modifier adds no semantics of its
+own, because what a pinch changes is the app's. So give zoom a pair of buttons, with
+`Theme.strings.zoomIn` and `zoomOut` for their labels, as the sample does. A reset alone is
+not enough, because it only undoes a zoom that needed a pinch to make. Say the scale in the
+content's description where it matters.
+
+Reduced motion changes nothing, because nothing moves on its own: what moves is the app's,
+under the fingers. High contrast changes nothing either, because it draws nothing.

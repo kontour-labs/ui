@@ -2,8 +2,8 @@
 
 *Also on this page: `ProvideContentColour`.*
 
-Background, shape, border and shadow in one — and the thing that sets the
-content colour for everything inside it.
+Draws a background, a shape, a border and a shadow, and sets the content colour for
+everything inside it.
 
 <!--sample:SurfaceBasics-->
 ```kotlin
@@ -31,11 +31,10 @@ Surface(containerColour = Theme.colours.primary, shape = Theme.shapes.medium, sh
 </Surface>
 ```
 
-That last part is the point. A surface says what it is, and
-[`Text`](text.md) and [`Icon`](icon.md) resolve against it, so a component
-dropped onto a dark card is legible without any of its children being told where
-they are. Setting a background by hand instead skips that
-step, and is how content ends up dark-on-dark.
+[`Text`](text.md) and [`Icon`](icon.md) take their colour from the surface they are
+on, so a component dropped onto a dark card is legible without telling any of its
+children where they are. If you set a background by hand instead, the content colour
+doesn't change with it, and content can end up dark on dark.
 
 <!--compose-->
 The content colour is `LocalContentColour`, and by hand is `Modifier.background`.
@@ -47,44 +46,42 @@ HTML of your own included. The rest of the box is CSS: `style` for its padding a
 its layout, and `as` for which element it is.
 <!--/svelte-->
 
-**A tap on a surface stays on it.** Whatever is drawn beneath a surface does
-not get the taps that land on it, within its shape: a card over a map, a toolbar
-over a canvas or a tooltip over the page does not pass a tap on its blank part
-to whatever is underneath. It takes nothing for itself, so its own controls and
-gestures work as before, and a clickable container *round* it still gets a tap
-on it: a card in a clickable row presses the row. This is Material's rule for
-its surface too.
+**A tap on a surface stays on it.** Whatever is drawn beneath a surface does not get
+the taps that land on it, within its shape. A card over a map, a toolbar over a canvas
+or a tooltip over the page does not pass a tap on its blank part to whatever is
+underneath. The surface takes nothing for itself, so its own controls and gestures
+work as before. A clickable container round it still gets a tap on it: a card in a
+clickable row presses the row. Material's surface has the same rule.
 
 <!--compose-->
-The bars — `TopBar`, `NavBar`, `NavRail`, `TabBar` and `Toolbar` — go one step
-further, because they are chrome: a press on one that nothing in it took goes
-nowhere, not even to a clickable container round it. A drag that starts on a bar
-still scrolls the page round it.
+The bars (`TopBar`, `NavBar`, `NavRail`, `TabBar` and `Toolbar`) go one step further,
+because they are chrome. A press on one that nothing in it took goes nowhere, not even
+to a clickable container round it. A drag that starts on a bar still scrolls the page
+round it.
 <!--/compose-->
 
 <!--svelte-->
-In Svelte a `Toolbar` goes one step further, because it is chrome: a press on it
-that nothing in it took goes nowhere, not even to a clickable container round it. A
-drag that starts on it still scrolls the page round it.
+In Svelte a `Toolbar` goes one step further, because it is chrome. A press on it that
+nothing in it took goes nowhere, not even to a clickable container round it. A drag
+that starts on it still scrolls the page round it.
 <!--/svelte-->
 
-`shadow` is one of the theme's elevations rather than a length, because elevation is a
-role — the same nominal height reads differently on a light scheme and a dark
-one, where a shadow has almost nothing to fall on and a lighter surface does the
-work instead.
+`shadow` is one of the theme's elevations and not a length, because the same height
+looks different on a light scheme and a dark one. On a dark scheme a shadow has almost
+nothing to fall on, and a lighter surface does the work instead.
 
 ---
 
 ## Accessibility
 
-A surface sets the content colour from the ground it paints, which is the
-mechanism that keeps contrast correct without any call site asking for it: text
-and icons inside resolve against the background they are actually on.
+A surface sets the content colour from the ground it paints, so text and icons inside
+have the right contrast with the background they are on, without any call site asking
+for it.
 
 <!--compose-->
-That is why `containerColour` and `contentColour` travel together, and why passing a literal
-`containerColour` without its matching `contentColour` is the way to produce unreadable text
-in one theme and not the other.
+So pass `containerColour` and `contentColour` together. A literal `containerColour`
+without its matching `contentColour` gives text that is unreadable in one theme and
+not the other.
 <!--/compose-->
 
 <!--svelte-->
@@ -94,16 +91,15 @@ out, for one of the theme's or a `#hex` or `rgb()` of your own. Anything else, a
 text keeps the colour round the surface.
 <!--/svelte-->
 
-The token pairs are asserted for contrast by a
-test over every combination — see
+A test asserts the contrast of the token pairs over every combination: see
 [accessibility](../accessibility.md).
 
 At high contrast a `Surface` takes the enhanced scheme's grounds and the content
-colours paired with them, and nothing else: it adds no edge of its own, and its
-shadow is the same at both tiers. A ground that sits close to the page —
-`surfaceRaised` measures 1.00:1 against it in the enhanced light scheme — needs
-an edge of its own at that tier, as the library's own cards, sheets and dialogs
-have.
+colours paired with them, and nothing else. It adds no edge of its own, and its shadow
+is the same at both tiers. A ground that sits close to the page needs an edge of its
+own at that tier, as the library's own cards, sheets and dialogs have.
+`surfaceRaised`, for one, measures 1.00:1 against the page in the enhanced light
+scheme.
 
 <!--compose-->
 That is `border = contrastEdge()`.

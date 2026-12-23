@@ -4,8 +4,8 @@
 |---|---|---|
 | [`NavigationSuiteScaffold`](navigation-suite-scaffold.md) | **Start here.** Destinations, placed by window size | Picking a surface by hand |
 | [`NavScope`](nav-scope.md) | The destinations, written once for every surface | A copy per surface |
-| [`NavBar`](nav-bar.md) | Compact windows — bottom of the screen | — |
-| [`NavRail`](nav-rail.md) | Medium windows and up — leading edge; collapsed, or a sidebar | — |
+| [`NavBar`](nav-bar.md) | Compact windows, at the bottom of the screen | — |
+| [`NavRail`](nav-rail.md) | Medium windows and up, on the leading edge: collapsed, or a sidebar | — |
 | [`ModalNavRail`](modal-nav-rail.md) | The sidebar over the content, behind a menu button | `NavBar`, when there are only three or four |
 | [`NavSearch`](nav-search.md) | A search in a bar or a rail | A search screen for the bar's one field |
 | [`TopBar`](top-bar.md) | A title and its actions | Anything holding destinations |
@@ -18,8 +18,8 @@
 <!--compose-->
 `DocumentTabs` can also be dragged between panes.
 
-Routes and the back stack are not in `:ui` — they are in `:core:navigation`.
-These are the surfaces that draw them.
+Routes and the back stack are your app's, or Navigation 3's through
+[`ui-nav3`](../navigation3.md). These are the surfaces that draw them.
 <!--/compose-->
 
 <!--svelte-->
@@ -37,9 +37,11 @@ root layout, and mark the element that holds the page:
 </KontourTheme>
 ```
 
-A destination or a tab with an `href` then knows when it is the page that is open,
-the marked element moves as pages change while the bars outside it stay where they
-are, and `usePageBack()` has the way back for a `TopBar`. For a phone's back button
-to close a sheet or a full dialog rather than leave the page, bind its `visible` to
-that of a `new OverlayHistory('filters')`, from the same package.
+A destination or a tab with an `href` then knows when its page is the one that is
+open. The marked element moves as pages change, while the bars outside it stay where
+they are. `usePageBack()` has the way back for a `TopBar`.
+
+By default a phone's back button leaves the page. To have it close a sheet or a full
+dialog instead, bind its `visible` to that of a `new OverlayHistory('filters')`,
+from the same package.
 <!--/svelte-->

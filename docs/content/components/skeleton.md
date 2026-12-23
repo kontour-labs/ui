@@ -40,17 +40,14 @@ Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
 </style>
 ```
 
-`Skeleton`, `SkeletonText` and `SkeletonListItem` — placeholders in the shape of
-what is coming.
+Placeholders in the shape of what is coming.
 
-**They are hidden from the accessibility tree.** There is nothing to announce,
-and a screen reader walking a dozen unlabelled boxes is noise — the container
-carries the loading announcement instead. The shimmer stops under reduced
-motion.
+**They are hidden from the accessibility tree.** A screen reader walking a dozen
+unlabelled boxes is noise, so the container carries the loading announcement
+instead.
 
-**Reach for a skeleton over a spinner** when you know the shape of what is
-loading. A list of five rows that appears as five grey rows does not reflow when
-it arrives.
+**Use a skeleton instead of a spinner** when you know the shape of what is loading.
+A list of five rows that appears as five grey rows does not reflow when it arrives.
 
 ## `Modifier.shimmer`
 
@@ -68,45 +65,43 @@ In Svelte `shimmer()` returns a style:
 ```
 <!--/svelte-->
 
-The skeletons' own sweep, for a placeholder in a shape they do not come in: a
-map tile, a chart, a photo cropped to a circle. Give the box the shape and it
-fills with the same ground and the same band, moving at the same speed, so it
-loads in step with the skeletons beside it rather than as a second effect.
+The skeletons' own sweep, for a placeholder in a shape they do not come in: a map
+tile, a chart, a photo cropped to a circle. Give the box the shape, and the modifier
+fills it with the same ground and the same band, moving at the same speed. It loads
+in step with the skeletons beside it.
 
-It only paints, behind what is in the box, and adds nothing for a screen reader
-to read, so the loading region carries the announcement as it does for a
-skeleton. On a container that is already `surfaceSunken`, pass a `colour` that
-stands apart from it — the default would be a slab on a slab.
+It only paints, behind what is in the box, and adds nothing for a screen reader to
+read. The loading region carries the announcement, as it does for a skeleton. On a
+container that is already `surfaceSunken`, pass a `colour` that stands apart from
+it, since the default would not show.
 
 ---
 
 ## Accessibility
 
 <!--compose-->
-Every skeleton clears its own semantics. A screen reader is told nothing about
-them at all, which is correct — they stand in for content that does not exist
-yet, and announcing "loading, loading, loading" seven times is not information.
+Every skeleton clears its own semantics, so a screen reader is told nothing about
+it. It stands in for content that does not exist yet, and hearing "loading, loading,
+loading" seven times tells nobody anything.
 <!--/compose-->
 
 <!--svelte-->
-In Svelte every skeleton is `aria-hidden`. A screen reader is told nothing about them
-at all, which is correct: they stand in for content that does not exist yet, and
-announcing "loading, loading, loading" seven times is not information.
+In Svelte every skeleton is `aria-hidden`, so a screen reader is told nothing about
+it. It stands in for content that does not exist yet, and hearing "loading, loading,
+loading" seven times tells nobody anything.
 <!--/svelte-->
 
-The consequence is that a skeleton alone is silent. Where the wait is long
-enough to notice, put a live region beside it, or use a
-[`Spinner`](spinner.md) that says what is loading.
+So a skeleton alone is silent. Where the wait is long enough to notice, put a live
+region beside it, or use a [`Spinner`](spinner.md) that says what is loading.
 
-Being shaped like the content is the accessibility feature: nothing moves when
-the real thing arrives, so a magnified or slowly-read page does not shift under
-the reader.
+A skeleton is shaped like the content, so nothing moves when the real thing arrives.
+A magnified or slowly-read page does not shift under the reader.
 
 At high contrast a skeleton takes no edge. It stays the enhanced scheme's
-`surfaceSunken`, faint against the page on purpose, since it stands in for
-content rather than being any. In a dark scheme the shimmer's band is `outline`,
-which the tier lightens, so the sweep shows more there.
+`surfaceSunken`, faint against the page on purpose, since it only stands in for
+content. In a dark scheme the shimmer's band is `outline`, which the tier lightens,
+so the sweep shows more there.
 
-Under reduced motion the shimmer stops and the block holds a flat tone; the
-sweep's animation is not started at all. A shimmer of your own does the same. In a
+Under reduced motion the shimmer stops and the block holds a flat tone. The sweep's
+animation is not started at all. A shimmer of your own does the same. In a
 right-to-left layout the band runs from the right.

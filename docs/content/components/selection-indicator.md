@@ -2,8 +2,7 @@
 
 *Also on this page: `Modifier.selectionIndicatorItem`.*
 
-The travelling pill behind a selected destination — the thing that slides from
-one nav item to the next rather than appearing on it.
+The pill behind a selected destination. It slides from one nav item to the next.
 
 <!--sample:SelectionIndicatorBasics-->
 ```kotlin
@@ -38,11 +37,10 @@ TabBar(modifier = Modifier.fillMaxWidth()) {
 </TabBar>
 ```
 
-One indicator, drawn by the container, moved between children. That is the whole
-design: an indicator drawn *by each item* cannot animate between two of them,
-because the one leaving and the one arriving are different elements and
-neither can see the other. The box owns it, each item marks itself, and the box
-moves the indicator between the bounds of the two.
+The container draws one indicator and moves it between its children. An indicator
+drawn by each item could not animate between two of them, because the one leaving and
+the one arriving are different elements and neither can see the other. So each item
+marks itself, and the box moves the indicator between the bounds of the two.
 
 <!--compose-->
 An item marks itself with `Modifier.selectionIndicatorItem(key)`.
@@ -55,29 +53,26 @@ browser with CSS anchor positioning the indicator is in its place before the pag
 JavaScript has loaded.
 <!--/svelte-->
 
-Used by `NavBar`, `NavRail`, `ModalNavRail` and `TabBar`, which is why they agree
-about how selection looks — see
-[how selection is shown](nav-scope.md#how-selection-is-shown).
+`NavBar`, `NavRail`, `ModalNavRail` and `TabBar` all use it, so selection looks the
+same in each: see [how selection is shown](nav-scope.md#how-selection-is-shown).
 
 ---
 
 ## Accessibility
 
-The travelling pill is drawn by the bar, not by the tab, and it carries no
-semantics of its own — which is right. Selection is reported by each tab through
-its `selected` state, so a screen reader hears "selected" on the tab rather than
-being told about an indicator that has no meaning to it.
+The pill is drawn by the bar, not by the tab, and has no semantics of its own. Each
+tab reports selection through its `selected` state, so a screen reader hears
+"selected" on the tab and nothing about the indicator.
 
-That separation is also why the animation is safe: with reduced motion the pill
-stops travelling and appears in place, and nothing about what is announced
-changes.
+With reduced motion the pill stops travelling and appears in place, and nothing about
+what is announced changes.
 
 At high contrast the box adds nothing of its own: it draws the `indicator` it is
-given. `TabBar`, `NavBar` and `NavRail` — and so `ModalNavRail` — outline theirs
-in the accent, because a selected tint sits close to the
-page at that tier. `SegmentedControl`'s thumb takes no edge, for the reason
+given. `TabBar`, `NavBar` and `NavRail` (and so `ModalNavRail`) outline theirs in the
+accent, because a selected tint sits close to the page at that tier. An indicator of
+your own should do the same. `SegmentedControl`'s thumb takes no edge, for the reason
 [accessibility](../accessibility.md#a-selection-indicator-and-what-identifies-it)
-gives. An indicator of your own should do what the bars do.
+gives.
 
 <!--compose-->
 The bars' outline is `selectionEdge()`.

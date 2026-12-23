@@ -2,8 +2,8 @@
 
 *Also on this page: `ImeChain`, which is the whole of it in Svelte.*
 
-Wires a form's fields together so the keyboard's action key moves to the next
-one and submits on the last.
+Wires a form's fields together, so the keyboard's action key moves to the next field
+and submits on the last.
 
 <!--sample:ImeChainBasics-->
 ```kotlin
@@ -42,29 +42,28 @@ TextField(state = to, label = "To", imeChain = chain["to"])
 ```
 <!--/compose-->
 
-The chain is declared once, in order, and each field takes its own link. That is
-what makes the *last* field know it is last — a field cannot work out on its own
-whether the action key should say Next or Done, and a form that says Next on its
-final field sends people looking for a field that does not exist.
+Declare the chain once, in order, and give each field its own link. A field cannot
+work out on its own whether it is the last, so the chain tells it whether the action
+key should say Next or Done. A form that says Next on its final field sends people
+looking for a field that does not exist.
 
 <!--svelte-->
-In Svelte, a step is two attributes to spread on the field, last, so that they win over
-its own. It works on any `<input>`, and Enter on a full keyboard follows it too.
-`chain.focusFirst()` puts the focus in the first field.
+In Svelte, a step is two attributes to spread on the field. Spread them last, so that
+they win over its own. It works on any `<input>`, and Enter on a full keyboard follows
+it too. `chain.focusFirst()` puts the focus in the first field.
 <!--/svelte-->
 
-Reordering the fields on screen without reordering the chain is the mistake this
-shape makes visible: the chain is the reading order, written down.
+The chain is the reading order, written down. If you reorder the fields on screen,
+reorder the chain too.
 
 ---
 
 ## Accessibility
 
 <!--compose-->
-This is the accessibility fix, not a convenience. Without a chain a soft
-keyboard's action key does nothing, so filling a three-field form means
-dismissing the keyboard and tapping the next field between every entry — with
-the keyboard covering the field being tapped.
+Without a chain a soft keyboard's action key does nothing. Filling a three-field form
+then means dismissing the keyboard and tapping the next field between every entry,
+with the keyboard covering the field being tapped.
 <!--/compose-->
 
 <!--svelte-->
@@ -74,10 +73,10 @@ does nothing where there is no form. A chain without an `onSubmit` leaves the la
 field's Enter to do that.
 <!--/svelte-->
 
-Every field but the last shows **Next** and moves focus; the last shows **Done**
-and runs `onSubmit`. The order lives in one place, where the chain
-is made, rather than being implied by a separate setting on each field that goes
-wrong the first time somebody reorders the form.
+Every field but the last shows **Next** and moves focus. The last shows **Done** and
+runs `onSubmit`. The order lives in one place, where the chain is made. With a
+separate setting on each field, it goes wrong the first time somebody reorders the
+form.
 
 <!--compose-->
 A chain overrides both `imeAction` and a specialised field's own default:
@@ -85,10 +84,10 @@ A chain overrides both `imeAction` and a specialised field's own default:
 form.
 <!--/compose-->
 
-The chain draws nothing, so high contrast changes nothing about it; the fields
-it joins answer to the tier themselves.
+The chain draws nothing, so high contrast changes nothing about it. The fields it
+joins answer to the tier themselves.
 
-Moving focus is not movement, so reduced motion changes nothing here either.
-When the next field is out of view, the scroll that brings it in is foundation's
-bring-into-view, which the library neither shortens nor stops: it animates under
-reduced motion too. In Svelte it is the browser's.
+Moving focus is not movement, so reduced motion changes nothing here either. When the
+next field is out of view, foundation's bring-into-view scrolls to it. The library
+neither shortens nor stops that scroll, so it animates under reduced motion too. In
+Svelte it is the browser's.

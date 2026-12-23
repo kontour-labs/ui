@@ -46,13 +46,14 @@ Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
 ```
 
 One message in a conversation. `BubbleSide.Outgoing` sits at the end of the line in
-the theme's `primary`, `Incoming` at the start on a quiet ground — the arrangement every
-messaging app has taught its users, mirrored right to left.
+the theme's `primary`, and `Incoming` at the start on a quiet ground. The sides
+mirror right to left.
 
 **A run reads as one.** Consecutive messages from one sender are a run, and
-`position` is where a bubble sits in it: the corners on the sender's side tighten
-where two bubbles of a run meet, and **only the last of a run has a tail**, so a run
-reads as one turn in the conversation and the tail marks where it ends. Put a couple of dp between the bubbles of a run and more between runs.
+`position` is where a bubble sits in it. The corners on the sender's side tighten
+where two bubbles of a run meet, and only the last of a run has a tail, to mark
+where it ends. Put a couple of dp between the bubbles of a run and more between
+runs.
 
 <!--compose-->
 `GroupPosition.of(items, index) { it.sender }` works the positions out from a list.
@@ -63,18 +64,18 @@ In Svelte, `groupPosition(items, index, (it) => it.sender)` works the positions 
 from a list.
 <!--/svelte-->
 
-Every bubble keeps the tail's width free on its sender's side, tail or not, so a
-run lines up edge to edge. Without `showTail` the thread is quieter.
+Every bubble keeps the tail's width free on its sender's side, tail or not, so a run
+lines up edge to edge. Turn `showTail` off for a quieter thread.
 
-A bubble grows to `maxWidthFraction` of the width it is given — 80% — so a short
-reply is short and a long one still leaves the other side of the conversation
-visibly the other side. `meta` goes under the message at its end, smaller and
-fainter: a time, "Read", a tick.
+A bubble grows to `maxWidthFraction` of the width it is given, 80%. A short reply is
+short, and a long one still leaves room on the other side to show whose it is.
+`meta` goes under the message at its end, smaller and fainter: a time, "Read", a
+tick.
 
 <!--compose-->
-Both take the `+` shorthand: the message is `+"…"` in the body style, and `meta`
-is `+"9:41"` or `+icon` in its own smaller, fainter one. Anything richer — a
-link, a picture — is a composable in the same block.
+Both take the `+` shorthand. The message is `+"…"` in the body style, and `meta` is
+`+"9:41"` or `+icon` in its own smaller, fainter one. Anything richer, such as a
+link or a picture, is a composable in the same block.
 <!--/compose-->
 
 <!--svelte-->
@@ -89,8 +90,7 @@ there as words can. `meta` is a string, or a snippet for more than words.
 ## Accessibility
 
 <!--compose-->
-Each bubble is one merged node, so its message and its meta are read together
-rather than as two fragments.
+Each bubble is one merged node, so its message and its meta are read together.
 <!--/compose-->
 
 <!--svelte-->
@@ -99,7 +99,7 @@ in order, as any text on the page is.
 <!--/svelte-->
 
 **Name the sender where it is not obvious.** In a conversation between two people
-the side says who spoke, and a screen reader cannot hear sides: put the name in a
+the side says who spoke, and a screen reader cannot hear sides. Put the name in a
 visible label above the run, in a group chat especially.
 
 <!--compose-->
@@ -107,12 +107,11 @@ Or put it in the bubble's `contentDescription`, through a `Modifier.semantics` o
 own.
 <!--/compose-->
 
-Colour is not the only thing that separates the two sides — their position does —
-but check the fill against its text colour if you pass your own.
+The two sides differ in position as well as colour, but check the fill against its
+text colour if you pass your own.
 
-At high contrast someone else's bubble, a well 1.13:1 from the page at that
-tier, takes an edge in `outline`, tail and all; your own, in `primary`, has
-none. The time and status under a message go to full ink rather than being
-faded.
+At high contrast someone else's bubble, a well 1.13:1 from the page at that tier,
+takes an edge in `outline`, tail and all. Your own, in `primary`, has none. The time
+and status under a message go to full ink and are not faded.
 
-Under reduced motion nothing changes, because nothing about a bubble moves.
+Nothing about a bubble moves, so reduced motion changes nothing.

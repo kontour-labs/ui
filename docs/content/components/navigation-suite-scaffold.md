@@ -2,7 +2,7 @@
 
 *Also on this page: `NavigationSuiteType`, `NavigationSuiteState`, `navigationSuiteTypeFor`.*
 
-Picks the surface from the window size and places it, so a screen writes its
+Picks the navigation surface from the window size and places it. A screen writes its
 destinations once, as a [`NavScope`](nav-scope.md), and never arranges them.
 
 <!--sample:NavigationSuiteScaffoldBasics-->
@@ -66,37 +66,36 @@ NavigationSuiteScaffold(
 | Medium (< 840dp) | `NavRail`, collapsed | **Leading edge**, beside the content; `railExpandable` gives it a toggle |
 | Expanded and up | `NavRail`, expanded | **Leading edge**, labels always shown |
 
-**This is an app, not a website.** Destinations live at the bottom on a phone
-because that is where a thumb reaches, and move to the leading edge on a wide
-window because a bar there eats the dimension there is least of. A
-[`TopBar`](top-bar.md) is a title and its actions, never a place for destinations.
+**Where the destinations go.** On a phone they are at the bottom, where a thumb
+reaches. On a wide window they move to the leading edge, because height is what a
+wide window has least of and a bar would use it up. A [`TopBar`](top-bar.md) is for
+a title and its actions, never for destinations.
 
-**The bar overlays the content** rather than sitting below it; the scaffold hands
-your content the padding to inset by. A rail sits beside the content and hands it
-none.
+**The bar overlays the content.** The scaffold gives your content the padding to
+inset by. A rail sits beside the content and gives it no padding.
 
 <!--compose-->
-Anything inside the content, a page a navigation host shows, has the padding
-through `navigationSuitePadding()`. With Navigation 3,
+Anything inside the content, such as a page that a navigation host shows, gets the
+padding from `navigationSuitePadding()`. With Navigation 3,
 [`rememberNavigationSuiteSceneStrategy`](../navigation3.md#pages-inside-the-nav-bar-and-pages-over-it)
-puts the scaffold round one back stack, with pages over it as well.
-The bar is measured before the content is laid out, so the padding is the
-bar's real height from the first frame — margins, labels, type size and the inset
-under it — and not a guess that the content then jumps clear of.
+puts the scaffold round one back stack, and can show pages over it as well.
+
+The bar is measured before the content is laid out. The padding is therefore the
+bar's real height from the first frame, with its margins, labels, type size and the
+inset under it, and the content does not jump.
 <!--/compose-->
 
 <!--svelte-->
 In Svelte the padding is `var(--k-navigation-suite-bottom)`, which is right from the
-first paint, before any script has run. `navigationSuitePadding()` has it in
-pixels, once the bar is measured. Put the scaffold in a `+layout.svelte`, and the
+first paint, before any script has run. `navigationSuitePadding()` has it in pixels,
+once the bar is measured. Put the scaffold in a `+layout.svelte`, so that the
 destinations stay where they are as the page changes.
 <!--/svelte-->
 
-**The content is the same whichever surface it is beside.** A phone
-turned on its side, a foldable opened or a window dragged past 600dp swaps the
-bar for a rail, and the screen inside carries on: what was typed in it and its
-scroll position are all still there. Only the navigation is
-rebuilt.
+**The content is kept when the surface changes.** Turning a phone on its side,
+opening a foldable or dragging a window past 600dp swaps the bar for a rail. The
+screen inside keeps its scroll position and what was typed in it. Only the
+navigation is rebuilt.
 
 ### The modal rail
 
@@ -140,46 +139,47 @@ NavigationSuiteScaffold(
 </NavigationSuiteScaffold>
 ```
 
-The modal rail is never chosen automatically. It is for a phone
-whose destinations are too many or too nested for a bar: no navigation on screen
-until a menu button calls the state's `showModal()`. `NavigationSuiteState` also holds
-whether the rail is expanded, so it persists while the window stays a rail.
+The modal rail is never chosen automatically. Use it for a phone whose destinations
+are too many or too nested for a bar. No navigation is on screen until a menu button
+calls the state's `showModal()`. `NavigationSuiteState` also holds whether the rail
+is expanded, so that persists while the window stays a rail.
 
-`markerDrag` is the bar's and the rail's alike — see
-[dragging the marker](nav-bar.md#dragging-the-marker): whether choosing while
-dragging suits depends on how cheap the app's pages are to show, and they are
-the same pages whichever surface the window has. `barStyle` reaches the bar;
-`search` goes in the bar
-after `searchIndex` destinations, counted — none, or a number at or past the
-count, puts it at the end; `action` goes beside a floating bar, after everything
-in a docked one, and at the foot of a rail — see
-[`NavBar`](nav-bar.md#a-floating-action-beside-it); `header` goes above a rail's
-destinations.
+These parameters are passed on to the surfaces:
+
+- `markerDrag` sets how the marker is dragged in both the bar and the rail: see
+  [dragging the marker](nav-bar.md#dragging-the-marker). There is one setting because
+  choosing while dragging depends on how cheap the app's pages are to show, and the
+  pages are the same on either surface.
+- `barStyle` goes to the bar.
+- `search` goes in the bar, after `searchIndex` destinations. With no number, or a
+  number at or past the count, it goes at the end.
+- `action` goes beside a floating bar, after everything in a docked one, and at the
+  foot of a rail: see [`NavBar`](nav-bar.md#a-floating-action-beside-it).
+- `header` goes above a rail's destinations.
 
 ---
 
 ## Accessibility
 
-The surface changes with the window and the destinations do not, so what is
-announced is the same on a phone, a tablet and a desktop.
+The surface changes with the window but the destinations do not, so a phone, a
+tablet and a desktop announce the same thing.
 
 <!--compose-->
-Each surface groups its destinations, so a screen reader announces "2 of 4"; a
-search and an action sit outside that count.
+Each surface groups its destinations, so a screen reader announces "2 of 4". A
+search and an action are outside that count.
 <!--/compose-->
 
 <!--svelte-->
 In Svelte the destinations are links in a `<nav>`, and the current one says so with
-`aria-current`: that is what a browser's screen reader expects of a site's
-navigation.
+`aria-current`, as a browser's screen reader expects of a site's navigation.
 <!--/svelte-->
 
-At [high contrast](../accessibility.md#what-high-actually-changes) the bar, the
-rail and the modal rail each take an edge in the scheme's `outline`, and the
-current destination's indicator takes an accent outline round its tint, as on
+At [high contrast](../accessibility.md#what-high-actually-changes) the bar, the rail
+and the modal rail each take an edge in the scheme's `outline`. The current
+destination's indicator takes an accent outline round its tint, as on
 [`NavBar`](nav-bar.md) and [`NavRail`](nav-rail.md).
 
-Under [reduced motion](../tokens.md#motion) the indicator fades up on the
-destination chosen instead of travelling to it, a rail growing into a sidebar
-takes its width at once, and the modal rail fades where it rests instead of
-sliding in from the edge.
+Under [reduced motion](../tokens.md#motion) the indicator fades up on the chosen
+destination instead of travelling to it. A rail growing into a sidebar takes its
+width at once, and the modal rail fades in where it rests instead of sliding in from
+the edge.

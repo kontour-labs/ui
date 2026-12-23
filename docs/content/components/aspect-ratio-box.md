@@ -33,26 +33,26 @@ AspectRatioBox(
 </AspectRatioBox>
 ```
 
-The reason is layout shift. An image that lands after the text around it has
-been placed pushes everything down at the moment somebody started reading, and
-the fix is to occupy the space in advance. `Modifier.aspectRatio`, or CSS's
-`aspect-ratio`, does the same arithmetic; this is the version that reads as an intention at the call site and
-pairs with a [`Skeleton`](skeleton.md) while the content loads.
+It prevents layout shift. An image that lands after the text around it has been placed
+pushes everything down just as somebody starts reading, so the box occupies the space in
+advance. `Modifier.aspectRatio`, or CSS's `aspect-ratio`, does the same arithmetic. This
+version shows the intention at the call site and pairs with a [`Skeleton`](skeleton.md)
+while the content loads.
 
 ### Images from the network
 
 <!--compose-->
-The library loads nothing over the network. Its image slots take a `Painter`
-or an `ImageVector`, and a URL needs a client, a decoder and a disk cache —
-three dependencies that every app using the library would inherit whether it
-showed a remote image or not. An image loader brings all three and is one
-line in the build; [Coil 3](https://coil-kt.github.io/coil/) is Compose
-Multiplatform's, and it fits inside this box:
+The library loads nothing over the network. Its image slots take a `Painter` or an
+`ImageVector`. A URL needs a client, a decoder and a disk cache, and every app using the
+library would inherit those three dependencies whether it showed a remote image or not. An
+image loader brings all three and is one line in the build.
+[Coil 3](https://coil-kt.github.io/coil/) supports Compose Multiplatform, and it fits
+inside this box:
 <!--/compose-->
 
 <!--svelte-->
-In Svelte the browser loads the picture, so there is nothing to add: an `<img>`
-goes in the box, and says when it has loaded and when it has failed.
+In Svelte the browser loads the picture, so there is nothing to add. An `<img>` goes in
+the box, and says when it has loaded and when it has failed.
 <!--/svelte-->
 
 <!--sample:RemoteImageBasics-->
@@ -125,16 +125,15 @@ AspectRatioBox(
 </style>
 ```
 
-The box is the reason the page does not jump when the cover lands, the
-[`Skeleton`](skeleton.md) says something is coming, and the failed state is
-the same sunken well with the picture's absence drawn in it rather than a
-broken-image glyph — with an edge at high contrast, as every sunken ground
-takes there.
+The box stops the page jumping when the cover lands, and the [`Skeleton`](skeleton.md) says
+something is coming. If the cover fails, the same sunken well shows an icon for a missing
+picture, not the broken-image glyph. The well has an edge at high contrast, as every sunken
+ground does there.
 
 <!--compose-->
-`SubcomposeAsyncImage` is Coil's; the example compiles against a
-stand-in with its parameters, since the library takes no loader. A slot that takes a `Painter` —
-[`Avatar`](avatar.md)'s `image`, a list row's leading picture — takes Coil's
+`SubcomposeAsyncImage` is Coil's. The example compiles against a stand-in with its
+parameters, since the library takes no loader. A slot that takes a `Painter`, such as
+[`Avatar`](avatar.md)'s `image` or a list row's leading picture, takes Coil's
 `rememberAsyncImagePainter(url)` as it is.
 <!--/compose-->
 
@@ -147,16 +146,14 @@ initials where the picture doesn't load.
 
 ## Accessibility
 
-Reserving the space is an accessibility feature and not only a visual one:
-content that arrives and pushes everything down moves the thing a user was
-reading, or was about to press, out from under them. That is worst for someone
-with a motor impairment and worst again for anyone using a screen magnifier.
+Reserving the space helps accessibility too. Content that arrives and pushes everything down
+moves the thing a user was reading, or was about to press. That is worse for someone with a
+motor impairment, and for anyone using a screen magnifier.
 
-The box itself says nothing. Whatever goes inside it — an image, a map —
-says what it is.
+The box itself says nothing. Whatever goes inside it, such as an image or a map, says what
+it is.
 
-At high contrast nothing changes: the box draws nothing of its own, so there is
-no colour or line for the tier to strengthen.
+At high contrast nothing changes, because the box draws nothing of its own.
 
-Under reduced motion nothing changes either, because nothing moves. Whatever
-goes inside the box answers to both settings on its own.
+Under reduced motion nothing changes either, because nothing moves. Whatever goes inside
+the box answers to both settings on its own.

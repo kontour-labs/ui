@@ -4,19 +4,18 @@ The primitives every other component is built from.
 
 | | |
 |---|---|
-| [`Text`](text.md) | Resolves style and colour from the theme. Plain, or with emphasis, links and icons among the words |
+| [`Text`](text.md) | Takes its style and colour from the theme. Plain, or with emphasis, links and icons among the words |
 | [`SelectableText`](selectable-text.md) | A region whose text the reader can select and copy. Compose only: on a page words can be selected already |
 | [`Icon`](icon.md) | Tinted to the surrounding content colour, and sized from the theme |
-| [`Surface`](surface.md) | Background, shape, border, shadow — and sets the content colour of what is on it |
+| [`Surface`](surface.md) | Background, shape, border and shadow. It also sets the content colour of what is on it |
 | [`HorizontalDivider` / `VerticalDivider`](divider.md) | Decorative rules |
 | [`Scrim`](scrim.md) | Dims and blocks input behind a modal |
-| [`SelectionIndicatorBox`](selection-indicator.md) | The travelling pill behind a selected destination |
+| [`SelectionIndicatorBox`](selection-indicator.md) | The pill behind a selected destination, which travels from one to the next |
 | [`Modifier.clearFocusOnTap`](modifier-clear-focus-on-tap.md) | Puts the keyboard away when a press lands on nothing |
 
-`Surface` setting the content colour is what makes `Text` and `Icon` need no
-colour of their own in the common case: a surface says what it is, and its content
-resolves against it. That chain is why a component can be dropped on a dark card
-without every child being told.
+`Surface` sets the content colour, so `Text` and `Icon` usually need no colour of
+their own: they take it from the surface they are on. That is why a component can be
+dropped on a dark card without telling every child.
 
 <!--compose-->
 The content colour is `LocalContentColour`.
@@ -26,18 +25,17 @@ The content colour is `LocalContentColour`.
 In Svelte it is CSS's own `color`, which everything inside inherits.
 <!--/svelte-->
 
-`DragHandle` is the near miss — a primitive by shape, but it means one specific
-thing, so it is filed with the sheets and explained under
-[the detent model](sheets.md#draghandle-is-drawn-not-draggable).
+`DragHandle` is a primitive too, but it means one specific thing, so it is filed with
+the sheets and explained under [the detent
+model](sheets.md#draghandle-is-drawn-not-draggable).
 
 ---
 
 ## Icons
 
-**Components take icons from the caller.** Anything a caller puts *in* a
-component — a button's leading icon, a menu item's icon, an empty state's
-illustration — is given to it, so the choice of icon library stays an application
-decision.
+**Components take icons from the caller.** You give a component any icon that goes in
+it, such as a button's leading icon, a menu item's icon or an empty state's
+illustration. So the choice of icon library is the app's.
 
 <!--compose-->
 Each is an `ImageVector` or `Painter` parameter.
@@ -48,28 +46,24 @@ In Svelte each is an `IconSource`: any component that draws an `<svg>`, or a gly
 paths.
 <!--/svelte-->
 
-The exception is the theme's `icons`, a `SystemIcons`: the handful of glyphs a
-component draws on its own behalf, because they are structure rather than
-content. A submenu with no chevron gives no sign it opens anything, and a menu
-item with no tick cannot show which option is current. Making the caller supply
-those means every component ships looking broken until someone remembers to
-pass one in.
+The exception is the theme's `icons`, a `SystemIcons`: the few glyphs a component
+draws for itself, because they are structure and not content. A submenu with no
+chevron gives no sign it opens anything, and a menu item with no tick cannot show
+which option is current. If the caller had to supply those, every component would look
+broken until somebody did.
 
 They are Tabler's by default and the app's to change.
 
 <!--compose-->
-`KontourTheme(icons =
-SystemIcons(close = …))` replaces the glyphs it is given and keeps Tabler's for
-the rest, `ProvideTokens(icons = Theme.icons.copy(…))` does the same for part
-of an app, and a component that draws one takes it as a parameter too. Until
-0.5.0 `SystemIcons` was an object, and a select's chevron or a toast's close
-could only be changed by forking the component.
+`KontourTheme(icons = SystemIcons(close = …))` replaces the glyphs it is given and
+keeps Tabler's for the rest. `ProvideTokens(icons = Theme.icons.copy(…))` does the
+same for part of an app, and a component that draws one takes it as a parameter too.
+Before 0.5.0 `SystemIcons` was an object, and its glyphs could not be replaced.
 
-It is not a data class, on purpose. A constructor argument is an override,
-`null` unless given, and each glyph falls back to Tabler only when it is read,
-so a glyph no component of the app draws is never reached and is stripped by
-R8 and by the JS, Wasm and Native compilers rather than travelling with the
-app. A data class would hold all of them in its default instance.
+It is not a data class, on purpose. A constructor argument is an override, `null`
+unless given, and each glyph falls back to Tabler only when it is read. So a glyph no
+component of the app draws is never reached, and R8 and the JS, Wasm and Native
+compilers strip it. A data class would hold all of them in its default instance.
 <!--/compose-->
 
 <!--svelte-->
@@ -79,9 +73,9 @@ component that draws one takes it as a prop too. `useTheme().icons` has the ones
 force, for a component of your own.
 <!--/svelte-->
 
-A few marks are drawn rather than taken from it, because they move: a
-checkbox's tick draws itself in, a switch's tick turns into its dash, and a
-password field's slash crosses its eye.
+A few marks are drawn by the component and not taken from `icons`, because they move:
+a checkbox's tick draws itself in, a switch's tick turns into its dash, and a password
+field's slash crosses its eye.
 
 ### Why Tabler
 
@@ -97,24 +91,23 @@ In Svelte it is Tabler's own package, `@tabler/icons-svelte-runes`. It is the ap
 to install, or not: the glyphs the library draws itself come with the library.
 <!--/svelte-->
 
-Tabler draws every glyph on a uniform 24×24 grid,
-which matters more than it sounds: FontAwesome uses a 512-tall grid of varying
-width while declaring every glyph as square, so its icons both distort and
-occupy visibly different widths within the same slot.
+Tabler draws every glyph on a uniform 24×24 grid. FontAwesome uses a 512-tall grid of
+varying width but declares every glyph as square, so its icons distort and take up
+visibly different widths within the same slot.
 
 <!--compose-->
-`IconMetricsDiagnostic` asserts Tabler's uniformity so a future version cannot
-regress it silently.
+`IconMetricsDiagnostic` asserts that Tabler's glyphs are uniform, so a future version
+cannot change that unnoticed.
 <!--/compose-->
 
-`Icon` still corrects for a non-square viewport, so a set that does have one
-renders undistorted. With Tabler that correction is a no-op.
+`Icon` still corrects for a non-square viewport, so an icon set that has one is drawn
+undistorted. With Tabler the correction does nothing.
 
 ---
 
 ## Mechanisms
 
-Not components, but the layer everything above depends on.
+These are not components, but everything above depends on them.
 
 <!--compose-->
 Each has its own page:

@@ -2,24 +2,23 @@
 
 <!--compose-->
 
-Every component in this library takes its **content** as slots rather than as
-strings. That is the whole API; there is no `label: String` to fall back to.
+Every component in this library takes its **content** as slots, not as strings. There
+is no `label: String` to fall back to.
 
-The rule is about **content**, and three kinds of `String` are not content. Each
-survives on purpose, and each is a different reason:
+The rule is about content. Three kinds of `String` are not content, and stay for these
+reasons:
 
 | | Example | Why |
 |---|---|---|
 | **Chrome** | `TextField.label`, `Select.placeholder` | Animates between two positions, becomes the control's accessible name, and has nowhere to put a composable |
-| **A projection** | `Avatar.name`, `Select.optionLabel` | Not drawn as given — it derives the initials and the stable colour index, or turns one of *your* objects into a row |
-| **An announcement** | `SwipeToDismiss.label`, `LoadingOverlay.label` | Reaches an API that accepts only a `String` — `contentDescription`, `onClickLabel`, `CustomAccessibilityAction`, `stateDescription` |
+| **A projection** | `Avatar.name`, `Select.optionLabel` | Not drawn as given. It derives the initials and the stable colour index, or turns one of your objects into a row |
+| **An announcement** | `SwipeToDismiss.label`, `LoadingOverlay.label` | Reaches an API that accepts only a `String`: `contentDescription`, `onClickLabel`, `CustomAccessibilityAction`, `stateDescription` |
 
-The third is the one worth stating carefully, because it looks like a miss and
-is not. Where text is both **drawn and announced**, one `String` makes the two
-agree by construction. Split it into a slot plus a name and a caller can write a
-swipe background that says *Delete* and announces *Archive* — a class of
-accessibility bug the single parameter makes impossible. `InputChip.removeLabel`
-argues the same case from the other direction.
+The third is deliberate. Where text is both **drawn and announced**, one `String` makes
+the two agree. With a slot plus a name, a caller could write a swipe background that
+says *Delete* and announces *Archive*, and the single parameter makes that
+accessibility bug impossible. `InputChip.removeLabel` is a `String` for a related
+reason.
 
 Everything else is a slot.
 
@@ -36,16 +35,13 @@ ListItem(onClick = { open(stop) }) {
 
 ## Why slots at all
 
-A `String` cannot carry a second colour, an inline tag, an `AnnotatedString`, or
-whatever the design wants next. So a component that takes one grows a parallel
-slot beside it the first time anybody needs any of those, and then has two
-vocabularies in one signature. `ListItem` had reached three strings and two
-slots. The settings row that has since become `SelectionRow` had a
-`value: String?` whose entire job was to build a default for its `trailing`
-slot.
+A `String` cannot carry a second colour, an inline tag or an `AnnotatedString`. A
+component that takes one grows a parallel slot beside it the first time anybody needs
+any of those, and then has two vocabularies in one signature. `ListItem` had reached
+three strings and two slots. The settings row that has since become `SelectionRow` had
+a `value: String?` whose only job was to build a default for its `trailing` slot.
 
-Slots cost brevity, which is why Material call sites run long. The `+` is what
-buys it back.
+Slots make call sites longer. The `+` makes them short again.
 
 ---
 
@@ -60,8 +56,7 @@ Inside any slot, `+` takes four things and nothing else:
 | `ImageVector` | `Icon`, decorative, at the slot's size |
 | `Painter` | `Icon`, decorative, at the slot's size |
 
-A fifth overload would be the point at which the call site should be writing a
-composable — and it can, because a slot is a slot:
+For anything else, write a composable. A slot takes those too:
 
 ```kotlin
 Button(onClick = ::save) {
@@ -74,26 +69,26 @@ Button(onClick = ::save) {
 ### Style comes from the slot, not the call site
 
 `+"…"` never says how to draw itself. Each slot wraps its content in
-`ProvideTextStyle` and `ProvideContentColour`, so the same character is
-`bodySmall` and muted under a row's supporting line, and the button's own label
-style inside a button. That is the whole reason it can be one character: there is
-nothing left for the call site to decide.
+`ProvideTextStyle` and `ProvideContentColour`. So the same words are `bodySmall` and
+muted under a row's supporting line, and in the button's own label style inside a
+button.
 
 It follows that **a component's own text styling lives in the component**, not in
-its `Text` calls. When you add a region, provide its style around the slot rather
-than passing `style =` to something inside it.
+its `Text` calls. When you add a region, provide its style around the slot. Don't pass
+`style =` to something inside it.
 
 ### `+icon` is decorative
 
 It takes no content description, because the text beside it is the accessible
-name and a screen reader announcing both says everything twice. For an icon that
-is the only thing saying what something is, use `icon(image, contentDescription)`
-— and if you reach for that often, the component probably wants a real
-`contentDescription` parameter instead.
+name, and a screen reader announcing both says everything twice. For an icon that
+is the only thing saying what something is, use `icon(image, contentDescription)`.
+If you need that often, the component probably wants a real `contentDescription`
+parameter instead.
 
 ### One sharp edge
 
-`+` binds tighter than `+`. A long string split across lines does not compile:
+The unary `+` binds tighter than the binary one, so a long string split across lines
+does not compile without brackets:
 
 ```kotlin
 supporting { +"Perth Underground will be taken off " +      // ✗ unaryPlus(…).plus(…)
@@ -107,63 +102,61 @@ supporting { +("Perth Underground will be taken off " +     // ✓
 
 ## Two kinds of scope, one spelling
 
-Which one a component uses is invisible at the call site, and the difference is
-worth understanding only when you are writing a component.
+You can't see which one a component uses at the call site. The difference matters only
+when you are writing a component.
 
 **Emitting.** `Button`, `Chip`, `Tag`, `ChatBubble`, `Callout`, and a `Dialog`'s or
-`Popover`'s `title` — anything whose content is a single run of things. The slot is a normal `@Composable` lambda and `+` emits where it is
-written. The scope extends the layout scope the lambda already had
-(`RowContentScope : RowScope`), so `Modifier.weight` still means what it did.
+`Popover`'s `title` emit: anything whose content is a single run of things. The slot is
+a normal `@Composable` lambda and `+` emits where it is written. The scope extends the
+layout scope the lambda already had (`RowContentScope : RowScope`), so
+`Modifier.weight` still means what it did.
 
 **Collecting.** `ListItem`, `Banner`, `TopBar`, `MenuItem`, `SheetHeader`,
-`TimelineItem`, and the readouts of `Gauge`, `Meter` and `Knob` — anything with
-more than one region. Content cannot run where it is written: a
-row's label belongs inside a `Column` inside a `Row`, next to a leading slot
-declared after it. So the builder is a plain lambda that *records* what goes
-where, and the component composes the regions in the order the layout wants.
+`TimelineItem`, and the readouts of `Gauge`, `Meter` and `Knob` collect: anything with
+more than one region. Content cannot run where it is written, because a row's label
+belongs inside a `Column` inside a `Row`, next to a leading slot declared after it. So
+the builder is a plain lambda that records what goes where, and the component composes
+the regions in the order the layout wants.
 
-`TopBar` is the clearest case for why. `TopBarStyle.Large` renders the title
-**twice** — small and fading in, large and sliding out — at two type scales. A
-slot that emitted where it was written could only ever be in one of them.
+`TopBar` shows why. `TopBarStyle.Large` renders the title **twice**, at two type
+scales: small and fading in, large and sliding out. A slot that emitted where it was
+written could only ever be in one of them.
 
-Most collecting builders are not composable, so you cannot call a composable or
-read `Theme` in the builder itself — only inside the slots it hands you. This is
-the same shape as Compose's own `LazyListScope`.
+Most collecting builders are not composable. You cannot call a composable or read
+`Theme` in the builder itself, only inside the slots it gives you. Compose's own
+`LazyListScope` works the same way.
 
 `ListGroup`, `KeyValueList`, `Stat` and the readouts of `Gauge`, `Meter` and
-`Knob` are the exceptions, because what goes in them is mostly formatted
-values: their builders are composable, so
-`item("Updated", Theme.formats.date(updated))` and
-`value(Theme.formats.currency(total, "AUD"))` read the theme where they are
-written. All are `inline`, as `Column` is, which is what makes that safe — the
-builder is part of the caller's composition rather than a group of its own, so
-a value it reads never goes stale. `listGroup` in a `LazyColumn` runs where the
-list's builder does, which is not composable.
+`Knob` are the exceptions, because what goes in them is mostly formatted values. Their
+builders are composable, so `item("Updated", Theme.formats.date(updated))` and
+`value(Theme.formats.currency(total, "AUD"))` read the theme where they are written.
+All are `inline`, as `Column` is, which makes that safe: the builder is part of the
+caller's composition and not a group of its own, so a value it reads never goes stale.
+`listGroup` in a `LazyColumn` runs where the list's builder does, which is not
+composable.
 
-A **formatter** is not a builder. `valueLabel` and `stateDescription` on a
-slider, `optionLabel` on a select, `tickLabel` on a gauge: each is a plain
-`(T) -> String`, called with a value whenever one needs words — some of them
-while drawing, where nothing composable can run. Read the theme once, outside,
-and the lambda captures it:
+A **formatter** is not a builder. `valueLabel` and `stateDescription` on a slider,
+`optionLabel` on a select and `tickLabel` on a gauge are each a plain `(T) -> String`,
+called with a value whenever one needs words. Some of those calls happen while drawing,
+where nothing composable can run. Read the theme once, outside, and the lambda captures
+it:
 
 ```kotlin
 val formats = Theme.formats
 Slider(value, onValueChange, valueLabel = { formats.percent(it.toDouble()) })
 ```
 
-**A bare `+` fills the component's primary text** — the region a one-line call
-means. A row's label, a banner's message, a state screen's title, a stat's label,
-a readout's figure. Those are five different *names* because they are five
-different things, and the
+**A bare `+` fills the component's primary text**, the region a one-line call means: a
+row's label, a banner's message, a state screen's title, a stat's label, a readout's
+figure. Those have different names because they are different things, and the
 [word table](../building/contributing.md#the-words) keeps them apart: a `label`
-names a control, a `title` heads a region, a `message` is prose. What is uniform
-is which one `+` reaches, not what it is called.
+names a control, a `title` heads a region, a `message` is prose.
 
 ### Which components take it
 
-`+` belongs where a component's content is, nine times in ten, the same kind of
-thing in the same style — so the component can own the style, and the call site
-writes only the words:
+`+` belongs where a component's content is nearly always the same kind of thing in the
+same style. The component can then own the style, and the call site writes only the
+words:
 
 | Component | Region | Style it gets |
 |---|---|---|
@@ -174,16 +167,16 @@ writes only the words:
 | `Gauge`, `Meter`, `Knob` | `+` the figure; `label` | sized by the component; `labelSmall`, muted |
 | `ListItem`, `SelectionRow` | `trailing` | `bodyMedium`, muted |
 
-It stays out of bodies that are genuinely anything — a `Card`, a `Dialog`'s or a
-sheet's content, an `Accordion`'s panel — and out of holders of controls, like a
-`Toolbar` or a `TopBar`'s actions, where the thing inside sets its own style.
+It stays out of bodies that can hold anything, such as a `Card`, a `Dialog`'s or a
+sheet's content, or an `Accordion`'s panel. It also stays out of holders of controls,
+such as a `Toolbar` or a `TopBar`'s actions, where the thing inside sets its own style.
 
 ---
 
 ## The shorthands
 
-On top of the slots, a few scopes carry a handful of small functions for the
-shape you write nine times out of ten.
+On top of the slots, a few scopes have a handful of small functions for the shape you
+write most often.
 
 ```kotlin
 DropdownMenu(visible = open, onDismissRequest = { open = false }) {
@@ -197,26 +190,23 @@ DropdownMenu(visible = open, onDismissRequest = { open = false }) {
 }
 ```
 
-These still take strings, and that is deliberate: a shorthand exists for the
-common shape, and the common shape is text. They build through the slot API
-underneath.
+These take strings on purpose: a shorthand is for the common shape, and the common
+shape is text. They build through the slot API underneath.
 
-So does `Modifier.tooltip`, which is a shorthand wearing a different hat — the
-brief form of the `Tooltip` component, taking a `String` where the component
-takes a slot. A modifier has no composition position to hang a slot on, and the
-relationship is the same one every scope here has with the component beside it.
+`Modifier.tooltip` is a shorthand too. It is the brief form of the `Tooltip` component,
+and takes a `String` where the component takes a slot, because a modifier has no
+composition position to hang a slot on.
 
 ### The scopes that *do* offer both
 
-`StatScope` and `KeyValueScope` take a `String` **and** a slot for the same
-region, which reads like drift beside `ListItemScope`. It is the announcement
-rule again, one level down.
+`StatScope` and `KeyValueScope` take a `String` **and** a slot for the same region,
+where `ListItemScope` does not. The reason is the announcement rule again.
 
-Both components merge their whole block into a single announcement — `Stat`
-draws `semantics(mergeDescendants = true) { contentDescription = … }` — so the
-drawn nodes stop speaking for themselves and the scope has to collect the words
-in speaking order. `value("12")` contributes "12"; `value { +"12" }` cannot, and
-that is exactly what `announcement()` is for:
+Both components merge their whole block into a single announcement: `Stat` draws
+`semantics(mergeDescendants = true) { contentDescription = … }`. The drawn nodes then
+stop speaking for themselves, and the scope has to collect the words in speaking order.
+`value("12")` contributes "12". `value { +"12" }` cannot, so say the words with
+`announcement()`:
 
 ```kotlin
 Stat {
@@ -231,9 +221,9 @@ Stat {
 }
 ```
 
-`ListItemScope`, `BannerScope` and `StateScope` merge nothing, so their drawn
-text speaks for itself and a `String` overload would buy nothing. Whether a
-scope offers one is decided by whether its component merges, not by taste.
+`ListItemScope`, `BannerScope` and `StateScope` merge nothing, so their drawn text
+speaks for itself and they need no `String` overload. A scope offers one only when its
+component merges.
 
 ### They do not replace anything
 
@@ -243,9 +233,9 @@ component still works inside it, unchanged:
 | Scope | Extends | Used by |
 |---|---|---|
 | `MenuScope` | `ColumnScope` | `DropdownMenu`, `AnchoredDropdownMenu`, `SubMenu` |
-| `NavScope` | — | `NavBar` (as `NavBarScope`), `NavRail`, `ModalNavRail`, `NavigationSuiteScaffold` |
-| `ListGroupScope` | — | `ListGroup`, `LazyListScope.listGroup` |
-| `DialogActionsScope` | — | `Dialog`'s `actions` |
+| `NavScope` | Nothing | `NavBar` (as `NavBarScope`), `NavRail`, `ModalNavRail`, `NavigationSuiteScaffold` |
+| `ListGroupScope` | Nothing | `ListGroup`, `LazyListScope.listGroup` |
+| `DialogActionsScope` | Nothing | `Dialog`'s `actions` |
 
 ```kotlin
 DropdownMenu(visible = open, onDismissRequest = { open = false }) {
@@ -256,40 +246,36 @@ DropdownMenu(visible = open, onDismissRequest = { open = false }) {
 }
 ```
 
-**No shorthand takes a `modifier`.** That is the rule, and it is what keeps them
-small: the moment a row needs one it has outgrown the shorthand, and the
-component is right there in the same scope.
+**No shorthand takes a `modifier`**, which keeps them small. When a row needs one, use
+the component, in the same scope.
 
 ---
 
 ## What each shorthand is actually for
 
-Not brevity. Each one deletes a specific mistake.
+Each one prevents a specific mistake.
 
 ### `MenuScope` — the menu that stays open
 
-`MenuItem` cannot close the menu it is in; it has never been told how. Written
-by hand, every row is:
+`MenuItem` cannot close the menu it is in. Written by hand, every row is:
 
 ```kotlin
 MenuItem(onClick = { open = false; share(stop) }) { +"Share" }
 ```
 
-and the one that forgets leaves a menu hanging over the screen it just navigated
-away from. `item` does the dismiss for you, and closes *first* — an action that
-navigates takes the composition with it, and a dismiss queued behind it never
-runs.
+A row that forgets leaves a menu hanging over the screen it just navigated away from.
+`item` does the dismiss for you, and closes first. An action that navigates takes the
+composition with it, and a dismiss queued behind it never runs.
 
-`closeOnClick = false` for a row the user is likely to press again, like a filter
-toggle. `submenu` closes the whole stack rather than just itself, for the same
-reason one level up. `actionRow { action(label, icon) { } }` is the row of two to
-four buttons across the top, and closes the menu the same way `item` does.
+Use `closeOnClick = false` for a row the user is likely to press again, like a filter
+toggle. `submenu` closes the whole stack and not just itself, for the same reason.
+`actionRow { action(label, icon) { } }` is the row of two to four buttons across the
+top, and closes the menu the same way `item` does.
 
 ### `ListGroupScope` — the corners
 
-A group of rows is one object with rows in it: the first rounds its top, the last
-rounds its bottom, the rest are square. By hand that is index arithmetic at every
-call site.
+In a group of rows, the first rounds its top, the last rounds its bottom, and the rest
+are square. By hand that is index arithmetic at every call site:
 
 ```kotlin
 val positions = listPositions(stops.size)          // the bit people forget
@@ -304,8 +290,8 @@ ListGroup {                                        // the same thing, counted fo
 }
 ```
 
-Get it wrong and you get a group with two rounded rows in the middle of it, which
-reads as a rendering fault rather than as a mistake.
+If the positions are wrong, the group has two rounded rows in the middle of it, which
+looks like a rendering fault.
 
 Inside a `LazyColumn`, use `listGroup`, with the group's hairline as the list's
 arrangement:
@@ -321,26 +307,24 @@ LazyColumn(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.Spacing))
 }
 ```
 
-For a group under a heading — a settings section, a letter of an A–Z — use
-[`listSection`](components/list-section.md#in-a-lazy-list-listsection), which
-draws the heading and the gaps as well, and hands each row its position.
+For a group under a heading, such as a settings section or a letter of an A–Z, use
+[`listSection`](components/list-section.md#in-a-lazy-list-listsection). It draws the
+heading and the gaps as well, and gives each row its position.
 
-The row *content* stays lazy — a row scrolled off screen is not composed — but
-the builder runs for every element up front, because the first row cannot know it
-is first until something has counted the rest. That is the right trade for the
-lists this is for and the wrong one for a list of thousands; a group of thousands
-of rows with rounded ends is not a thing anyone wants to look at, so the
-constraint and the design agree.
+The row content stays lazy: a row scrolled off screen is not composed. The builder runs
+for every element up front, because the first row cannot know it is first until something
+has counted the rest. That suits the lists this is for, and is wrong for a list of
+thousands.
 
 ### `NavScope` — one tree, four surfaces
 
 The same destinations are a bar on a phone, a rail on a tablet and a sidebar on a
-desktop, and by hand that is three copies of them, kept in step. `NavScope` is
-written once and each surface draws it its own way: a `group` is a menu in a bar
-and a disclosure in a sidebar, a `section` is inline in a bar and a title in a
-sidebar. A destination inside a group inside a section is still a destination —
-it reports its selection to the travelling marker through a composition local
-rather than through its parent, so nesting changes the indent and nothing else.
+desktop. By hand that is three copies of them, kept in step. A `NavScope` is written
+once and each surface draws it its own way: a `group` is a menu in a bar and a
+disclosure in a sidebar, and a `section` is inline in a bar and a title in a sidebar. A
+destination inside a group inside a section is still a destination. It reports its
+selection to the travelling marker through a composition local, not through its parent,
+so nesting changes only the indent.
 
 ```kotlin
 NavRail(expanded = true) {
@@ -354,26 +338,23 @@ NavRail(expanded = true) {
 }
 ```
 
-**Its label is `+"Stops"` and collects a `String`**, unlike a slot: it is drawn
-where there is room and announced where there is not — a bar's circles, a
-collapsed rail's icons — and an announcement is a `String` (see the table at the
-top). It is required for the same reason.
+**Its label is `+"Stops"` and collects a `String`**, unlike a slot. It is drawn where
+there is room and announced where there is not, as in a bar's circles or a collapsed
+rail's icons, and an announcement is a `String` (see the table at the top). It is
+required for the same reason.
 
 ---
 
 ## One verb: `item`
 
-Every builder scope calls its child `item`, whatever the component draws — a menu
-row, a drawer destination, a button in a group, a key-and-value pair. There were
-four names for this once (`item`, `row`, `action`, `destination`), which meant
-knowing which component you were inside before you could write a line of it.
+Every builder scope calls its child `item`, whatever the component draws: a menu row, a
+drawer destination, a button in a group, a key-and-value pair. So you can write a line
+without checking which component you are inside. There used to be four names for this
+(`item`, `row`, `action`, `destination`). `action` was a poor one, because it already
+means a content region holding a button, in `BannerScope` and `StateScope`.
 
-`action` was the worst of them, because `action` already means something else
-here: a *content region* holding a button, in `BannerScope` and `StateScope`. The
-same word for a child and for a region is how a vocabulary stops being one.
-
-`ListGroupScope` takes an overloaded `item` that hands you the position, so a row
-that has outgrown the shorthand does not have to leave the group:
+`ListGroupScope` has an `item` overload that gives you the position, so a row that has
+outgrown the shorthand does not have to leave the group:
 
 ```kotlin
 ListGroup {
@@ -384,13 +365,15 @@ ListGroup {
 }
 ```
 
-That overload is the reason the other shorthands can stay small — and it is an
-overload rather than a fifth verb because a group holds items either way.
+That overload lets the other shorthands stay small. It is not a verb of its own,
+because a group holds items either way.
 
-Three shorthands are named for the row they draw rather than called `item`,
-because the row is a different component: `setting` is a `SelectionRow` that
-opens a choice, `split` is a `SplitListItem`, two rows side by side as one, and
-`field` is a `TextFieldListItem`, a row you type into.
+Three shorthands are named for the row they draw, because the row is a different
+component:
+
+- `setting` is a `SelectionRow` that opens a choice.
+- `split` is a `SplitListItem`, two rows side by side as one.
+- `field` is a `TextFieldListItem`, a row you type into.
 
 ```kotlin
 ListGroup {
@@ -408,9 +391,8 @@ ListGroup {
 ## What this cost, and what pays for it
 
 `ListItem(label = "…")` could not produce a row without an accessible name.
-`ListItem { leading { +icon } }` can. That is a real regression in what the type
-system guarantees, and it was the known price of moving to slots — paid for by a
-contract assertion that every component declaring a role must announce a
+`ListItem { leading { +icon } }` can, so the type system guarantees less than it did.
+A contract assertion makes up for it: every component declaring a role must announce a
 non-empty name.
 
 The trade, and how the DSLs are tested, are in
@@ -450,21 +432,21 @@ Compose has a builder's `item`.
 
 A region such as `label`, `supporting`, `title` or `trailing` is a `Slot`: a string
 where words will do, and a snippet where they won't. A string can't carry a second
-colour or a tag, and a snippet for every line of words is long. So each takes both.
+colour or a tag, and a snippet for every line of words is long, so each takes both.
 
 **The style comes from the region, not from what is in it.** The same words are small
-and muted in a row's `supporting`, and the button's own style in a button, because the
-component sets the type and the colour round the region and they are inherited. An icon
-takes its size and colour the same way. When you write a component, style the region
-rather than the `Text` inside it.
+and muted in a row's `supporting`, and in the button's own style in a button. The
+component sets the type and the colour round the region, and they are inherited. An icon
+takes its size and colour the same way. When you write a component, style the region and
+not the `Text` inside it.
 
 **An icon beside words is decorative**, and a screen reader isn't told of it. An icon
 alone needs a name: an `IconButton` takes an `aria-label`.
 
-A few things are strings and no more, because they aren't only drawn. A field's
-`label` is also its accessible name, an `Avatar`'s `name` is what its initials and its
-colour come from, and a `LoadingOverlay`'s `label` is announced. Where one string is
-both drawn and spoken, the two can't disagree.
+A few things take only a string, because they aren't only drawn. A field's `label` is
+also its accessible name, an `Avatar`'s `name` is what its initials and its colour come
+from, and a `LoadingOverlay`'s `label` is announced. Where one string is both drawn and
+spoken, the two can't disagree.
 
 ### Where the words have to be said as well
 
@@ -512,10 +494,10 @@ has no words to take, so say them in `announcement`:
 ```
 
 Each is an ordinary component, so it takes a `class` and any attribute, and anything
-else can go beside it. Two of them know what they are in, which saves a mistake each:
+else can go beside it. Two of them know what they are in, and each prevents a mistake:
 
 - **A `MenuItem` closes its menu**, and closes it first, so that what it does can move
-  the focus or the page. `closeOnClick={false}` is for a row likely to be pressed
+  the focus or the page. Use `closeOnClick={false}` for a row likely to be pressed
   again, such as a filter. In a `SubMenu` it closes the whole stack.
 - **A `NavItem` draws itself for what holds it**: a circle in a bar, a row in a
   sidebar. The same `NavItem`, `NavGroup` and `NavSection` go in a `NavBar`, a
@@ -545,10 +527,11 @@ else can go beside it. Two of them know what they are in, which saves a mistake 
 A destination's `label` is a string, because it is drawn where there is room and
 spoken where there isn't.
 
-**A group of rows is told apart by position**: the first rounds its top, the last its
-bottom, and the rest are square. `position={groupPosition(index, count)}` on each row
-is all of it. [Patterns](patterns.md#a-list-the-groups-hairline-and-no-gap-of-your-own)
-has the whole list.
+**The rows of a group are shaped by position**: the first rounds its top, the last its
+bottom, and the rest are square. All you need is
+`position={groupPosition(index, count)}` on each row.
+[Patterns](patterns.md#a-list-the-groups-hairline-and-no-gap-of-your-own) has the whole
+list.
 
 ## A value as words
 

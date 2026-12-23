@@ -1,11 +1,13 @@
 # `Modifier.fadingEdges`
 
-**It erases rather than painting over.** `BlendMode.DstOut` in a layer of its
-own, not a gradient of the background colour — the shortcut version fails the
-moment anything is behind the list, which over a map is always. The layer
-covers only the fade strips, and only while there is something past that edge;
-the list between them is drawn as it would be with no fade at all, so a long
-list costs a slow phone no more to scroll for having one.
+Fades the content at the edges of a scroller, to show that there is more.
+
+**It erases the content and paints nothing over it.** It uses `BlendMode.DstOut`
+in a layer of its own. A gradient of the background colour would look wrong as
+soon as anything is behind the list, and over a map something always is. The layer
+covers only the fade strips, and only while there is something past that edge. The
+rest of the list is drawn as it would be with no fade, so the fade does not make a
+long list slower to scroll on a slow phone.
 
 <!--sample:FadingEdgesBasics-->
 ```kotlin
@@ -27,19 +29,15 @@ Column(
 
 ## Accessibility
 
-Purely visual. The fade says there is more content in that direction, and it
-appears only on the side that has any — which is information a sighted user gets
-and nobody else does.
+The fade is purely visual. It says there is more content in that direction, and
+only a sighted user gets that. So it does not replace the scroll container's own
+semantics, and it must not be the only sign that a list continues. Where that
+matters, have the list say how many items it has.
 
-So it is not a substitute for the scroll container's own semantics, and it must
-not be the only signal that a list continues. Where the fact matters, the list
-should say how many items it has.
+It adds no node to the accessibility tree.
 
-It draws with a blend mode over the content, and it adds no node to the
-accessibility tree at all.
+At high contrast there is no fade, because no text fades at that tier. The list's
+own edge and its scrollbar still say there is more.
 
-At high contrast there is no fade: nothing that is text fades at that tier, and
-the list's own edge and its scrollbar still say there is more.
-
-The fade follows the scroll position and has no animation of its own, so
-reduced motion changes nothing about it.
+The fade follows the scroll position and has no animation of its own, so reduced
+motion changes nothing about it.

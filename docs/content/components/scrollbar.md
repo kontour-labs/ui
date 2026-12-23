@@ -2,8 +2,8 @@
 
 *Also on this page: `Modifier.scrollbar`.*
 
-A position indicator you can also drag, and hidden from the accessibility tree
-since it conveys nothing the list does not already.
+A position indicator you can also drag. It is hidden from the accessibility tree,
+since it says nothing the list does not already.
 
 <!--sample:ScrollbarBasics-->
 ```kotlin
@@ -22,21 +22,24 @@ LazyRow(Modifier.scrollbar(row, Orientation.Horizontal), state = row) {
 ```
 
 **Put it on the scroller.** `Modifier.scrollbar(state)` goes on the scrolling
-container itself — a `Column` before its `verticalScroll`, a `LazyColumn`, a
-`LazyVerticalGrid`, a `LazyRow` with `Orientation.Horizontal` — and draws along
-its trailing edge, or its foot, with nothing to wrap it in and nothing to align.
-Before the `verticalScroll` or `horizontalScroll` in the chain, not after, or it
-scrolls away with the content; and before `fadingEdges`, or the fade takes it
-too. `Scrollbar(state)` is the same bar as a component of its own, for a bar that
-is not on the scroller's edge.
+container itself: a `Column` before its `verticalScroll`, a `LazyColumn`, a
+`LazyVerticalGrid`, a `LazyRow` with `Orientation.Horizontal`. It draws along the
+container's trailing edge, or its foot, with nothing to wrap or align.
+
+Its place in the chain matters. Put it before the `verticalScroll` or
+`horizontalScroll`, or it scrolls away with the content. Put it before
+`fadingEdges`, or the fade takes it too.
+
+`Scrollbar(state)` is the same bar as a component of its own, for a bar that is not
+on the scroller's edge.
 
 **The page's side margin goes inside the scroller, never round it.** The bar is
-drawn over the scroller's own trailing edge, on top of whatever is there. So
-let the scroller run to the edge of the screen, or of its pane, and give the rows
-their margin inside it: a lazy list's `contentPadding`, or a `padding` after a
-`Column`'s `verticalScroll`. The bar then sits in the margin, clear of the rows.
-A `padding` before the `scrollbar`, or on a `Box` round the list, moves the
-scroller's edge in to the rows' edge, and the bar is drawn over the rows:
+drawn over the scroller's own trailing edge, on top of whatever is there. So let
+the scroller run to the edge of the screen, or of its pane, and give the rows their
+margin inside it: a lazy list's `contentPadding`, or a `padding` after a `Column`'s
+`verticalScroll`. The bar then sits in the margin, clear of the rows. A `padding`
+before the `scrollbar`, or on a `Box` round the list, moves the scroller's edge in
+to the rows' edge, and the bar is drawn over the rows:
 
 ```kotlin
 val list = rememberScrollbarListState()
@@ -67,21 +70,21 @@ Column(
 ```
 
 A margin of `Theme.spacing.md` is room enough: the thumb sits `xxs` in from the
-edge and is at most 10dp wide, under a mouse that is over it. A list whose
-padding comes from a scaffold adds the margin to it rather than replacing it,
+edge and is at most 10dp wide, under a mouse that is over it. A row that should run
+edge to edge, such as a full-width banner, gives up the margin and has the bar over
+it.
+
+A list whose padding comes from a scaffold adds the margin to it,
 `contentPadding = PaddingValues(start = padding.calculateStartPadding(direction) + Theme.spacing.md, …)`,
-and passes the scaffold's own padding to `scrollbar(contentPadding = …)`, as
-under **Clear of bars over the list** below. A row that should run edge to edge,
-a full-width banner, gives up the margin and has the bar over it, as it would
-in any app.
+and passes the scaffold's own padding to `scrollbar(contentPadding = …)`, as under
+**Clear of bars over the list** below.
 
-`Scrollbar` beside its list is the same: placed with `align(Alignment.CenterEnd)`
-in a `Box`, it is drawn over whatever is at the `Box`'s end, so the list in it
-keeps its margin inside its own `contentPadding` too.
+The same goes for `Scrollbar` beside its list. Placed with
+`align(Alignment.CenterEnd)` in a `Box`, it is drawn over whatever is at the `Box`'s
+end, so the list keeps its margin inside its own `contentPadding` there too.
 
-It reads any scroller foundation ships — `ScrollState`, lazy lists, grids and
-staggered grids, pagers — from the position they report; a grid's used to draw
-nothing at all.
+It reads any scroller foundation ships, from the position it reports:
+`ScrollState`, lazy lists, grids and staggered grids, and pagers.
 
 **For a lazy list, make its state with `rememberScrollbarListState()`** and the
 bar is exact:
@@ -91,56 +94,52 @@ val list = rememberScrollbarListState()
 LazyColumn(Modifier.scrollbar(list), state = list) { … }
 ```
 
-A lazy list knows the height of the rows it has laid out and nothing else, so a
-bar on a plain `rememberLazyListState()` list can only estimate the rest. Made
-with this, the list measures every row it has not shown yet — composed and
-measured off screen with its own constraints, a few each frame in a slice of
-the time between frames, and thrown away again — and the thumb is the list's
-true length within the first few frames, reaching the end of its track exactly
-as the list reaches its end. It costs every row composed once, up to
-200 rows, the rest estimated. A page of cards of very different heights is what it is
-for; a long list of even rows is estimated closely enough without it.
+A lazy list knows only the height of the rows it has laid out, so a bar on a plain
+`rememberLazyListState()` list has to estimate the rest. Made with
+`rememberScrollbarListState()`, the list measures every row it has not shown yet. It
+composes and measures them off screen with its own constraints, a few each frame in
+a slice of the time between frames, and throws them away again. Within the first few
+frames the thumb is the list's true length, and it reaches the end of its track
+exactly as the list reaches its end.
 
-**Otherwise a lazy list's length is from every row it has measured**, not only the rows on
-screen. A lazy list knows the size of what it has laid out and nothing else, so
-the rows not yet seen are taken at the average of all those that have been. The
-estimate improves as the list is scrolled, and once every row has been seen it
-is the list's true length. Over a list of short headers and tall cards the thumb
-keeps its length, where it used to grow over the headers and shrink over the
-cards.
+The cost is every row composed once, up to 200 rows, with the rest estimated. Use it
+for a page of cards of very different heights. A long list of even rows is estimated
+closely enough without it.
 
-**The thumb never jumps.** It moves only as the content moves, and by the share
-of the way left that the content covered, so it reaches the end of its track
-exactly as the content reaches its end, and the top as the content reaches its
-top, however wrong the estimate of the length in between was. When the estimate
-changes, as rows not seen before come into view, its length eases to the new
-one over a moment rather than stepping to it. While a finger or the mouse holds
-the thumb, it stays under the pointer, its length holds still, and taking it to
-the end of its track takes the content to its very end.
+**Otherwise a lazy list's length is estimated from every row it has measured**, not
+only the rows on screen. The rows not yet seen are taken at the average of all those
+that have been. The estimate improves as the list is scrolled, and once every row
+has been seen it is the list's true length.
 
-**Pulled past its end, the thumb gives way.** Where the content overscrolls —
-Android's stretch, iOS's bounce — the thumb on `Modifier.scrollbar` stays
-against the end it has reached and gives up some of its length as the content
-is pulled past it, and has it back on the theme's spring once let go, as a
-phone's own scroll indicator does. It gives what iOS's indicator does: the share
-of the scroller the content has visibly moved under the bounce's rubber band, so
-a pull a third of the list's height takes about a sixth of the thumb, and the
-same pull takes more of a short list than of a long one. Under Android's
-stretch, which moves no content, it gives less than half that, and never more
-than half the thumb anywhere. Where
-nothing overscrolls, a desktop's mouse wheel turned against the end of a list,
-it stays as it is. It is read from the scroller's own overscroll, which
-`KontourTheme` keeps an account of — how far the stretch or the bounce has taken
-the content — so it is on the modifier, on the scroller, under the theme; a
-`Scrollbar` beside its content does not see it. A pull that moves a sheet rather
-than its list leaves the thumb whole. The account is the drag the scroll did not
-take rather than what the effect says it took: Android's stretch reports the
-pull as left over, and in 0.5.2 the thumb gave nothing there until the finger
-lifted.
+**The thumb never jumps.** It moves only as the content moves, and by the share of
+the way left that the content covered. So it reaches each end of its track exactly
+as the content reaches that end, however wrong the estimate of the length was. When
+the estimate changes, as rows not seen before come into view, the thumb's length
+eases to the new one. While a finger or the mouse holds the thumb, it stays under
+the pointer and its length holds still, and taking it to the end of its track takes
+the content to its very end.
 
-A list with an [`IndexScroller`](index-scroller.md) down its edge has no
-scrollbar: the index is its position control, and the bar draws nothing while
-the index is there.
+**Pulled past its end, the thumb gives way.** Where the content overscrolls, with
+Android's stretch or iOS's bounce, the thumb on `Modifier.scrollbar` stays against
+the end it has reached and gets shorter as the content is pulled past it. Once let
+go, it has its length back on the theme's spring.
+
+- With a bounce it gives what iOS's indicator does: the share of the scroller the
+  content has visibly moved. A pull a third of the list's height takes about a sixth
+  of the thumb, and the same pull takes more of a short list than of a long one.
+- Under Android's stretch, which moves no content, it gives less than half that.
+- It never gives more than half the thumb anywhere.
+- Where nothing overscrolls, as with a desktop's mouse wheel turned against the end
+  of a list, it stays as it is.
+
+The thumb reads this from the scroller's own overscroll, which `KontourTheme` keeps
+an account of. So it works only for the modifier, on the scroller, under the theme:
+a `Scrollbar` beside its content does not see it. A pull that moves a sheet and not
+its list leaves the thumb whole.
+
+A list with an [`IndexScroller`](index-scroller.md) down its edge has no scrollbar.
+The index is its position control, and the bar draws nothing while the index is
+there.
 
 **How it shows follows the input, not the platform.**
 
@@ -150,32 +149,29 @@ the index is there.
 | While scrolling | drawn, fading out 600ms after it stops | drawn |
 | Dragged | by its thumb, while it is drawn | anywhere along it |
 
-Under touch it is an indicator, as every phone's is: thinner, up while the
-content moves to say where it is and how much there is, and gone once it has
-settled. **While it is drawn, a finger on its thumb takes hold of it** — the
-thumb thickens under the finger to say so, and a list still moving stops, as it
-would for a finger on the list. Only the thumb and a fingertip either side of
-it: the rest of the strip at the edge of a list is still the list's, for a tap
-on a row or a scroll, and so is all of it while the bar is not drawn. It used to
-take no touches at all, so a bar on a phone could be seen and not moved —
-*"if the scrollbar is visible (even on mobile), then dragging it should do what
-you expect"*. With a mouse or a keyboard it is the bar every other window on the
-machine has, there all the time: a long list with none reads as broken.
-`alwaysVisible = true` draws it at rest under touch too, for a scroller whose
-length is the point.
+Under touch it is an indicator, as every phone's is. It is thinner, it is up while
+the content moves, and it goes once the content has settled. `alwaysVisible = true`
+draws it at rest under touch too, for a scroller whose length is the point.
 
-Hovering it thickens the thumb and takes it to full opacity, so it is a target
-before you have to aim at it.
+**While it is drawn, a finger on its thumb takes hold of it.** The thumb thickens
+under the finger, and a list still moving stops, as it would for a finger on the
+list. This covers only the thumb and a fingertip either side of it. The rest of the
+strip at the edge still belongs to the list, for a tap on a row or a scroll, and so
+does all of it while the bar is not drawn.
 
-**Dragging it scrolls the container**, at the rate the track's length says:
-take hold of it and the content follows rather than jumping. It scrolls raw
-rather than flinging — a scrollbar is a position control, and letting go of one
-should leave the content where the thumb is.
+With a mouse or a keyboard it is there all the time, like the bar in every other
+window on the machine, because a long list with none reads as broken.
 
-**Clear of bars over the list.** A list drawn under a top bar, or over a
-floating tab or nav bar, pads its content clear of them; give the scrollbar the
-same padding and its track stops short of the bars rather than running under
-them:
+Hovering it thickens the thumb and takes it to full opacity, so it is easier to aim
+at.
+
+**Dragging it scrolls the container**, at the rate the track's length says. The
+content follows the thumb and does not jump. It does not fling: a scrollbar is a
+position control, so letting go leaves the content where the thumb is.
+
+**Clear of bars over the list.** A list drawn under a top bar, or over a floating
+tab or nav bar, pads its content clear of them. Give the scrollbar the same padding,
+and its track stops short of the bars:
 
 ```kotlin
 val list = rememberScrollbarListState()
@@ -187,10 +183,9 @@ LazyColumn(
 ```
 
 **In a sheet, the track stops at the bottom of the screen.** At half height, a
-sheet's content runs on below the screen, so `Modifier.scrollbar` stops its
-track where the sheet does, and the thumb's length is the share of the list you
-can see. See
-[Sheets](sheets.md#nested-scrolling).
+sheet's content runs on below the screen. `Modifier.scrollbar` stops its track at
+the bottom of the screen, and the thumb's length is the share of the list you can
+see. See [Sheets](sheets.md#nested-scrolling).
 
 The full modality table is in
 [`accessibility.md`](../accessibility.md#input-modality).
@@ -199,22 +194,19 @@ The full modality table is in
 
 ## Accessibility
 
-The scrollbar **clears its own semantics** entirely. It is a read-out of a
-position that the scrolling container already reports, and a second node
-announcing the same thing is noise.
+The scrollbar **clears its own semantics** entirely. The scrolling container already
+reports its position, and a second node announcing the same thing would be noise.
 
-Scrolling itself is reachable through the container. The scrollbar is a
-shortcut for a hand: under touch it takes only a finger on a thumb that is
-drawn, so it costs a touch user nothing they had.
+Scrolling itself is reachable through the container, and the scrollbar is a
+shortcut. Under touch it takes only a finger on a thumb that is drawn, so it gets in
+no touch user's way.
 
-`alwaysVisible` makes it permanent. That is a visual decision — it does not make
+`alwaysVisible` makes it permanent. That is a visual decision and does not make
 anything reachable that was not.
 
-At high contrast an idle thumb is drawn at full strength instead of half-faded,
-so the thumb a reader has to find is never the faint one. Its width is the
-scrollbar's own and does not change with the tier.
+At high contrast an idle thumb is drawn at full strength and not half-faded, so it
+is easy to find. Its width does not change with the tier.
 
-Reduced motion changes nothing here: the thumb follows the scroll or the drag
-the reader is making, which is never touched, and its widening under the pointer
-or the finger and its fading in and out under touch are the same short tweens at every
-setting — a change of opacity, not a movement.
+Reduced motion changes nothing here. The thumb follows the scroll or the drag the
+reader is making. Its widening under the pointer or the finger, and its fading in and
+out under touch, are the same short tweens at every setting.

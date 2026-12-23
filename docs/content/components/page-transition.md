@@ -34,16 +34,15 @@ PageTransition(target = route, modifier = Modifier.fillMaxSize()) { page ->
 ```
 
 <!--compose-->
-The two pages are ordinary composables. `sharedBounds` reaches the transition
-through a composition local, so neither takes a scope, and either renders on its
-own — in a test, or in a pane with no transition around it — with the modifier
-quietly doing nothing:
+The two pages are ordinary composables. `sharedBounds` reaches the transition through a
+composition local, so neither takes a scope. Either renders on its own, in a test or in a pane
+with no transition around it, and the modifier does nothing there:
 <!--/compose-->
 
 <!--svelte-->
-In Svelte the two pages are ordinary components. `sharedBounds` finds the transition
-it is in by itself, so either can be drawn alone, in a test or in a pane with no
-transition round it, and the attachment does nothing there:
+In Svelte the two pages are ordinary components. `sharedBounds` finds the transition it is in
+by itself. So either can be drawn alone, in a test or in a pane with no transition round it,
+and the attachment does nothing there:
 <!--/svelte-->
 
 ```kotlin
@@ -101,77 +100,61 @@ private fun StopDetail(stop: Stop) {
 <Text>{stop.routes} routes</Text>
 ```
 
-The card in the list and the header it becomes carry the same key, so
-the bounds of one move into the other instead of cross-fading two unrelated
-rectangles. That is what turns "a new screen appeared" into "the thing I tapped
-opened".
+The card in the list and the header it becomes carry the same key, so the bounds of one move
+into the other. The reader sees the thing they tapped open. Without a shared key the two would
+cross-fade as unrelated rectangles.
 
 <!--compose-->
-`containerTransform` above is the **cheap** version of this, for two elements
-that are not literally the same node. This is the real one, and its own KDoc has
-said to reach for `SharedTransitionLayout` since it was written.
+`containerTransform` is the **cheap** version of this, for two elements that are not literally
+the same node. This one uses Compose's `SharedTransitionLayout`.
 <!--/compose-->
 
 <!--svelte-->
-`useTransitions().containerTransform()` is the **cheap** version of this, for two
-elements that are not literally the same one. This is the real one.
+`useTransitions().containerTransform()` is the **cheap** version of this, for two elements that
+are not literally the same one. This is the real one.
 <!--/svelte-->
 
 | | For |
 |---|---|
-| `sharedElement(key)` | The same *kind* of thing — an image, a title |
+| `sharedElement(key)` | The same *kind* of thing: an image, a title |
 | `sharedBounds(key)` | A **container** whose contents differ between the pages |
 
-The difference is what happens to the *contents*. A shared element is one thing
-moving, so it is measured once at the size it is going to be and scaled between
-the two; its contents do not cross-fade into themselves. A shared bounds is a
-container holding different things on each page, so it cross-fades what is
-inside while its outline travels.
+The difference is what happens to the contents. A shared element is one thing moving, so it is
+measured once at the size it is going to be and scaled between the two. A shared bounds is a
+container holding different things on each page, so it cross-fades what is inside while its
+outline travels.
 
-That is why a **title** belongs in `sharedElement`. Text measured afresh at every
-intermediate width is text being laid out again at every intermediate width: a
-long one wraps somewhere in the middle of the journey, the line that no longer
-fits is cut, and "Perth Underground" arrives as "Perth" — with no ellipsis,
-because a shared element is not overflowing, it is being re-measured. Measured
-once, it cannot happen.
+That is why a **title** belongs in `sharedElement`. Text laid out again at every width on the
+way would wrap partway and lose the line that no longer fits, so "Perth Underground" would
+arrive as "Perth", with no ellipsis. Measured once, it keeps all its words.
 
-Keys are matched across pages, so they identify the subject rather than the
-position: "stop-" and the stop's id, never "card".
+Keys are matched across pages, so they identify the subject and not the position: "stop-" and
+the stop's id, never "card".
 
 ### The element does not have to be written inside the transition
 
 <!--compose-->
-`content` takes the page and nothing else. The two scopes a shared element needs
-reach it through a composition local, so `Modifier.sharedElement(key)` works at
-any depth — inside `StopList()`, inside the row it renders, inside a component
-three modules away that has never heard of this one. Outside a `PageTransition`
-both modifiers do nothing, the same bargain `Modifier.selectionIndicatorItem`
-makes, so a page is an ordinary component that renders in a test or in a pane
-without one.
+`content` takes the page and nothing else. The two scopes a shared element needs reach it
+through a composition local, so `Modifier.sharedElement(key)` works at any depth: inside
+`StopList()`, inside the row it renders, inside a component three modules away. Outside a
+`PageTransition` both modifiers do nothing, as `Modifier.selectionIndicatorItem` does, so a
+page also renders in a test or in a pane without one.
 
-That is the API rethink. The scopes used to be a **receiver** on `content`,
-which meant a shared element could only be written literally inside that lambda.
-Factor a page into its own composable — as the example above does, and as every
-real app does — and the call stopped compiling; the escape was to thread the
-scope down as a parameter through every composable in between, which is worse
-than the incantation the receiver was hiding. This page's own example used to
-show pages as separate composables *and* `Modifier.sharedBounds` inside them,
-which was not a combination that could be written.
 <!--/compose-->
 
 <!--svelte-->
-In Svelte the attachments work at any depth: inside a `StopList`, inside the row it
-draws, inside a component that has never heard of this one.
+In Svelte the attachments work at any depth: inside a `StopList`, inside the row it draws,
+inside a component that has never heard of this one.
 <!--/svelte-->
 
 ### It takes your state, not a back stack
 
-`target` is any value you already have — a sealed route, an id, a `Boolean` for
-"is the detail open". That is why the library has no navigation dependency.
+`target` is any value you already have: a sealed route, an id, a `Boolean` for "is the detail
+open". So the library needs no navigation dependency.
 
 <!--compose-->
-It is what lets the same component sit under Navigation 3, an app's own
-navigator, or a bare `var route by remember`.
+The same component works under Navigation 3, an app's own navigator, or a bare
+`var route by remember`.
 <!--/compose-->
 
 <!--svelte-->
@@ -184,8 +167,8 @@ doesn't, `contentKey` says what makes it the same one. For SvelteKit's own pages
 <!--compose-->
 ### With Navigation 3
 
-The glue is six lines, and it lives here rather than in the library so it can
-name Nav3:
+What ties the two together is here and not in the library, so that the library does not
+depend on Nav3:
 
 ```kotlin
 NavDisplay(
@@ -199,43 +182,37 @@ NavDisplay(
 )
 ```
 
-`NavDisplay` runs its own enter and exit animations, and two animations for one
-change is the "background disappears before the sheet does" problem in a
-different costume. Switch its own off, wrap the content in a `PageTransition`
-keyed on `backStack.last()`, and one thing is in charge.
+`NavDisplay` runs its own enter and exit animations, and two animations for one change fight
+each other. Switch its own off and wrap the content in a `PageTransition` keyed on
+`backStack.last()`, so only one runs.
 <!--/compose-->
 
 ### The pages fade through, not across
 
-The old page finishes leaving before the new one starts arriving. Two pages of
-the same app are mostly the same furniture a few pixels apart — a title, a bar, a
-row of tabs — and fading them across each other draws every one of those twice,
-offset, at partial opacity. Two half-opaque copies of dark text cover about three
-quarters of the ground, which reads as the text having gone bold for a moment.
-The shared elements are unaffected: they have their own bounds animation, and
-they are the continuity a cross-fade's overlap would otherwise be providing.
+The old page finishes leaving before the new one starts arriving. Two pages of the same app
+mostly share a title, a bar and a row of tabs, a few pixels apart. Cross-fading them would draw
+each of those twice, offset and half opaque, and the text would look bold for a moment. The
+shared elements are unaffected, because they have their own bounds animation.
 
 ### Reduced motion
 
-Degrades to a fade through with **no bounds morph at all** — `sharedElement` and
-`sharedBounds` both do nothing. Unlike the [motion presets](adaptive.md#motion-presets), this is not
-a softening: an element flying across the screen is the clearest case that
-preference covers, and half a morph is still a thing travelling a long way.
+Under reduced motion it is a fade through with **no bounds morph at all**: `sharedElement` and
+`sharedBounds` both do nothing. The [motion presets](adaptive.md#motion-presets) are only
+softened, but an element flying across the screen is the clearest case the preference covers,
+and half a morph still travels a long way.
 
 ---
 
 ## Accessibility
 
-Under reduced motion the shared-element morph is skipped and the change is a
-fade through. Nothing about what is announced changes, which is the property that
-matters: a transition is a way of showing a change, not the change itself.
+Under reduced motion the shared-element morph is skipped and the change is a fade through. What
+is announced does not change.
 
-A transition does not move focus. After navigating, focus stays where it was
-unless the screen moves it — so a screen that replaces its content should send
-focus to the new content's heading, or a screen-reader user is left reading a
-page that is no longer there.
+A transition does not move focus. After navigating, focus stays where it was unless the screen
+moves it. So a screen that replaces its content should send focus to the new content's heading,
+or a screen-reader user is left reading a page that is no longer there.
 
-Give the incoming screen a heading. It is what makes the arrival findable.
+Give the incoming screen a heading, so that a screen-reader user can find it.
 
 High contrast changes nothing here: the transition draws nothing of its own, and
 the pages it carries take the tier as they would anywhere.

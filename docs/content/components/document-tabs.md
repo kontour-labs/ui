@@ -80,100 +80,98 @@ Column {
 </Surface>
 ```
 
-Open documents as a browser or an editor shows them: one tab selected and
-joined to the page below it, the others flat on the strip between hairlines,
-each with a ×, and a "+" after the last for another. Its tabs are things the
-reader opened and will close, which is what sets it apart from
-[`TabBar`](tab-bar.md), whose tabs are fixed views of one screen.
+Open documents, as a browser or an editor shows them. One tab is selected and joined
+to the page below it. The others are flat on the strip between hairlines, each with
+a ×, and a "+" after the last opens another. The reader opens these tabs and will
+close them. In a [`TabBar`](tab-bar.md) the tabs are fixed views of one screen.
 
-The caller's list stays the one source of truth: nothing moves in it until
-`onDrop` moves it.
+The caller's list is the one source of truth: nothing moves in it until `onDrop`
+moves it.
 
 <!--compose-->
-The strip is a [drop list](../drag-and-drop.md): `state` is a
-`rememberDropListState` over the caller's list, and nothing else of the drop
-list's goes on anything: the strip is its list.
+The strip is a [drop list](../drag-and-drop.md). `state` is a
+`rememberDropListState` over the caller's list, and you need none of the drop list's
+other parts.
 <!--/compose-->
 
 <!--svelte-->
-In Svelte the list is `items`, and `onDrop` is given the `payload` to take out of it
-and the `index` to put it back at. The strip only ever asks, so an app can say no
-to a close, to ask about unsaved work, by leaving the document where it is.
+In Svelte the list is `items`. `onDrop` is given the `payload` to take out of it and
+the `index` to put it back at. The strip only asks, so an app can refuse a close, to
+ask about unsaved work, by leaving the document where it is.
 <!--/svelte-->
 
 ### Joined to the page
 
 The selected tab is drawn in the `selectedContainer` colour, the theme's `surface`
 by default, with feet that curve out into whatever is under the strip. Put the
-document directly under the strip on the same colour and the tab and the page
-read as one sheet; the other tabs sit on the darker `container`.
+document directly under the strip on the same colour, and the tab and the page read
+as one sheet. The other tabs sit on the darker `container`.
 
-At the high contrast tier the strip stands on a line, and the selected tab's
-edge runs up from the line, round the tab and back down to it, with nothing
-under it: the tab is open to its page.
+At the high contrast tier the strip stands on a line. The selected tab's edge runs
+up from the line, round the tab and back down to it. There is no line under the tab,
+so it is open to its page.
 
 ### Many tabs
 
 Tabs share the strip's width, no wider than `maxTabWidth` and no narrower than
-`minTabWidth`. Past that many, the strip scrolls, fading at whichever end has
-more, with a scrollbar along its top, and the selected tab is scrolled into
-sight whenever it changes. A cut title fades out rather than ending in an
-ellipsis, which in a narrow tab would be a letter's room.
+`minTabWidth`. When there are too many to fit, the strip scrolls. It fades at
+whichever end has more and has a scrollbar along its top, and the selected tab is
+scrolled into sight whenever it changes. A cut title fades out, because in a narrow
+tab an ellipsis would take a letter's room.
 
-The × shows on every tab wide enough for it, and on the selected and the
-hovered tab however narrow. Closing a tab with the mouse keeps every other tab
-at its width until the pointer leaves the strip, so the next tab's × comes under
-the pointer and a row of tabs can be closed with one click after another.
+The × shows on every tab wide enough for it, and on the selected and the hovered tab
+however narrow. Closing a tab with the mouse keeps every other tab at its width
+until the pointer leaves the strip. The next tab's × then comes under the pointer,
+so a row of tabs can be closed with one click after another.
 
 ### Opening and closing
 
-A tab grows in from nothing as it opens and shrinks away as it closes, the
-tabs after it sliding along with it. A closing tab keeps the look and the
-width it had, its × included, fading as it narrows and cut where it ends. `onClose` is called at once: the tab is
-drawn shrinking after it has gone from the caller's list, so the page under it
-can change straight away. Under reduced motion tabs appear and go at once.
+A tab grows in from nothing as it opens and shrinks away as it closes, and the tabs
+after it slide along with it. `onClose` is called at once. The tab is drawn
+shrinking after it has gone from the caller's list, so the page under it can change
+straight away. A closing tab keeps the look and the width it had, its × included,
+fading as it narrows and cut where it ends. Under reduced motion tabs appear and go
+at once.
 
 ### Dragging
 
-Held and dragged along the strip, a tab slides the others aside, a detent felt
-as it passes each place, and lands where it is let go. It takes a neighbour's
-place once it covers a little under half of it, so the second tab can be put
-before the first. A mouse picks it up as it moves; a finger holds it first, as
-a scrolling strip needs.
+A tab dragged along the strip slides the others aside, with a detent felt as it
+passes each place, and lands where it is let go. It takes a neighbour's place once
+it covers a little under half of it, so the second tab can be put before the first.
+A mouse picks a tab up as it moves. A finger has to hold it first, because the strip
+scrolls.
 
-A tab rides its strip, as a browser's does: it stays on the strip, flat and
-as it looks there, following the pointer along it, and goes no further than
-the first tab's start or the last tab's end, so never over the "+". It stays
-on the line of the other tabs however the hand moving it wobbles across the
-strip, a few dp past its edge included.
+A tab stays on its strip as it is dragged, as a browser's does, flat and looking as
+it does there. It follows the pointer along the strip, no further than the first
+tab's start or the last tab's end, so never over the "+". It stays in line with the
+other tabs if the hand wobbles across the strip, even a few dp past its edge.
 
 Picking a tab up by pointer selects it, as a browser does.
 
 <!--compose-->
 ### Between strips
 
-With `movesBetweenStrips`, a tab can also leave its strip, for a deliberate
-pull. Pulled down, it stays on the strip's line, stretching a few dp towards
-the finger as if on elastic, until the pointer is 64dp past the strip's edge;
-then it comes away, lifting off the page with its bottom corners rounding, and
-follows the pointer anywhere, drawn under it on every frame. Carried back
-towards a strip of the same `DragType` that has it on too — its own, or
-another — it is drawn onto that strip's line as it nears, and taken in from
-the strip's height away, above or below it or past its ends, a detent felt as
-it is. It settles onto that strip, square again, and rides it as one of its
-own; dropped there, `onDrop` on that
-strip's state is told where it came from, as a card moved between a board's
-lists is. Two panes of a split view each with its own strip take each other's
-tabs this way.
+With `movesBetweenStrips`, a tab can also leave its strip, for a deliberate pull.
+Pulled down, it stays on the strip's line, stretching a few dp towards the finger as
+if on elastic, until the pointer is 64dp past the strip's edge. Then it comes away,
+lifting off the page with its bottom corners rounding, and follows the pointer
+anywhere, drawn under it on every frame.
 
-It is off by default, and is worth turning on only where there is more than one
-strip. Off, a tab never leaves its strip however far it is pulled, a screen
-reader is offered no "Move to" another strip, and the strip takes no other
-strip's tabs.
+It can be dropped on its own strip or on another of the same `DragType` that has
+`movesBetweenStrips` on too. As it nears one, it is drawn onto that strip's line.
+The strip takes it in from the strip's height away, above or below it or past its
+ends, and a detent is felt. The tab settles there, square again, and moves along the
+strip as one of its own. Dropped there, `onDrop` on that strip's state is told where
+it came from, as when a card moves between a board's lists. Two panes of a split
+view, each with its own strip, take each other's tabs this way.
 
-Nothing can be carried without an [`OverlayHost`](../overlays.md) round the
-app, which draws the carried tab. Without one the tabs still select, close,
-open and scroll, and move by keyboard and by screen reader.
+It is off by default. Turn it on only where there is more than one strip. While it
+is off, a tab never leaves its strip however far it is pulled, a screen reader is
+offered no "Move to" another strip, and the strip takes no other strip's tabs.
+
+Nothing can be carried without an [`OverlayHost`](../overlays.md) round the app,
+which draws the carried tab. Without one the tabs still select, close, open and
+scroll, and move by keyboard and by screen reader.
 <!--/compose-->
 
 ### Menus
@@ -291,65 +289,68 @@ DocumentTabs(
 </DocumentTabs>
 ```
 
-A browser's tabs and its "+" each have a menu, and so can these: `tabMenu` is
-given the tab it was opened on, and `addMenu` is the "+"'s. Both are written
-as a [`DropdownMenu`](../overlays.md)'s content is, so a row closes the menu as it
-runs. The strip has no menu of its own, and
-without either there is none.
+The tabs and the "+" can each have a menu, as a browser's do. `tabMenu` is given the
+tab it was opened on, and `addMenu` is the "+"'s. Both are written as a
+[`DropdownMenu`](../overlays.md)'s content is, so a row closes the menu as it runs.
+The strip has no menu of its own, so without either there is none.
 
-A right click opens the menu at the pointer, and does not choose the tab, as a
-browser does not: the tab being read stays open while the others are closed
-from behind it. On a touchscreen a finger held still opens it. A tab held is
-also picked up, as ever, and its menu opens as it lifts; let go there, the
-menu stays and nothing is chosen, and moved on instead, the finger carries the
-tab, chosen, and the menu closes, as a context menu on iOS gives way to a
-drag. The "+" has nothing to pick up, so a hold on it is only its menu, and
-not also a press.
+A right click opens the menu at the pointer and does not choose the tab, as in a
+browser. The tab being read stays open while others are closed from behind it.
 
-Like any menu, these need an `OverlayHost` round the app, and a disabled strip
-opens neither.
+On a touchscreen a finger held still opens the menu. Holding a tab also picks it up,
+and its menu opens as it lifts. Let go there, and the menu stays and nothing is
+chosen. Move on instead, and the finger carries the tab, chosen, and the menu
+closes, as a context menu on iOS gives way to a drag. The "+" can't be picked up, so
+a hold on it only opens its menu and does not count as a press.
+
+Like any menu, these need an `OverlayHost` round the app. A disabled strip opens
+neither.
 
 ### Middle click
 
 A middle click closes a tab, as it does in a browser, wherever there is an
-`onClose`. Turning `closeOnMiddleClick` off stops that, and the click goes on
-to whatever is under the strip, for an app that gives the button a meaning of
-its own.
+`onClose`. Turn `closeOnMiddleClick` off for an app that gives the button a meaning
+of its own. The click then goes on to whatever is under the strip.
 
 ## Accessibility
 
-The tabs are tabs in one group with their places in it, so a screen reader says
-"Fares, tab, 2 of 3" and which is selected.
+The tabs are in one group with their places in it, so a screen reader says "Fares,
+tab, 2 of 3" and which is selected.
 
 <!--compose-->
-Each tab offers its moves as actions — "Move left" and "Move right", the other way round right
-to left, and, with `movesBetweenStrips`, "Move to" each other strip that would
-take it — "Close" and its name, and with a `tabMenu`, "More options", which
-opens it. The "+" offers its menu as "More options" too.
+Each tab offers these as actions:
+
+- "Move left" and "Move right", the other way round right to left.
+- With `movesBetweenStrips`, "Move to" each other strip that would take it.
+- "Close" and its name.
+- With a `tabMenu`, "More options", which opens it.
+
+The "+" offers its menu as "More options" too.
 <!--/compose-->
 
 <!--svelte-->
 In Svelte a screen reader finds the same for the selected tab as buttons straight
 after the tabs: "Close" and its name, "Move left", "Move right" and, with a
-`tabMenu`, "More options". Give the strip an `aria-label`, and with `panelId` say
-which panel a tab shows: the `id` of an element with `role="tabpanel"`.
+`tabMenu`, "More options". Give the strip an `aria-label`. With `panelId`, say which
+panel a tab shows: the `id` of an element with `role="tabpanel"`.
 <!--/svelte-->
 
 The strip is one stop for the Tab key, on the selected tab. The arrow keys move
-between tabs, Home and End go to either end, Enter and Space select, and
-Delete closes the focused tab and hands the focus to the tab after it, or at the
-end to the one before. Alt with an arrow picks the tab up to carry it,
-the arrows then move it, and Enter puts it down or Escape puts it back.
-Shift+F10, or the menu key, opens the focused tab's menu, or the "+"'s, below
-it. A tab's
-× is named for its tab, "Close Fares", and pressed by pointer; it is not a stop
-of its own, since Delete and the "Close" action do the same.
+between tabs, Home and End go to either end, and Enter and Space select. Delete
+closes the focused tab and hands the focus to the tab after it, or at the end to the
+one before.
 
-A middle click closes a tab, as it does in a browser, unless
-`closeOnMiddleClick` is off. Ctrl+W, or Cmd+W, is the app's to give: the strip
-does not take a key the app may already use.
+Alt with an arrow picks the tab up to carry it. The arrows then move it, and Enter
+puts it down or Escape puts it back. Shift+F10, or the menu key, opens the focused
+tab's menu, or the "+"'s, below it.
 
-At the high contrast tier the strip's line and the selected tab's edge are
-drawn in the tier's edge colour, and a cut title is cut hard rather than faded.
-Under reduced motion tabs do not grow or shrink, the strip does not slide to
-the selected tab, and a carried tab does not ease back onto a strip.
+A tab's × is named for its tab, "Close Fares", and pressed by pointer. It is not a
+stop of its own, since Delete and the "Close" action do the same.
+
+A middle click closes a tab unless `closeOnMiddleClick` is off. Ctrl+W, or Cmd+W, is
+the app's to handle: the strip does not take a key the app may already use.
+
+At the high contrast tier the strip's line and the selected tab's edge are drawn in
+the tier's edge colour, and a cut title ends sharply instead of fading. Under
+reduced motion tabs do not grow or shrink, the strip does not slide to the selected
+tab, and a carried tab does not ease back onto a strip.

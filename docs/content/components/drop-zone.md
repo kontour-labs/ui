@@ -1,9 +1,9 @@
 # `DropZone`
 
 A place to put things down: a bin, an upload area, the end of a column. It is a
-[drop target](../drag-and-drop.md) that shows where a drag stands with it, laid
-out as an [`EmptyState`](empty-state.md) is: an icon, a title, a line on what
-happens, and an action.
+[drop target](../drag-and-drop.md) that shows where a drag stands with it. It is
+laid out as an [`EmptyState`](empty-state.md) is, with an icon, a title, a line on
+what happens, and an action.
 
 <!--sample:DropZoneArchive-->
 ```kotlin
@@ -44,9 +44,9 @@ things carried within the app yet, so the example is the
 | `Refused` | The thing is over it, but is turned away: the same in the danger colour. |
 
 <!--compose-->
-What turns a thing away is the state's `accepts`. Let go, the thing goes home. A
-`dropList` that refuses makes no room for it either: a full column's items stay
-where they are.
+What turns a thing away is the state's `accepts`. When it is let go, the thing goes
+home. A `dropList` that refuses makes no room for it either: a full column's items
+stay where they are.
 <!--/compose-->
 
 <!--svelte-->
@@ -57,14 +57,14 @@ leaves it `idle`.
 Disabled, it takes nothing and is drawn as a disabled control is.
 
 <!--compose-->
-**What it takes is its state's business.** Make one with
-`rememberDropTargetState`, as for any other target: the type it takes, what it is
-called, what to do with a drop, and what it turns away.
+**The state decides what it takes.** Make one with `rememberDropTargetState`, as for
+any other target. It holds the type it takes, what it is called, what to do with a
+drop, and what it turns away.
 <!--/compose-->
 
 <!--svelte-->
-**What it takes is its state's business.** In Svelte, make a `DropTargetState` with
-what the zone is called and what to do with a drop.
+**The state decides what it takes.** In Svelte, make a `DropTargetState` with what
+the zone is called and what to do with a drop.
 <!--/svelte-->
 
 ## Files from outside the app
@@ -124,23 +124,22 @@ DropZone(upload) {
 </DropZone>
 ```
 
-**Always pair it with a picker.** Nobody drags with a screen reader or a
-keyboard, and on a phone there is usually nothing to drag from. The action is
-where the same files come in another way.
+**Always pair it with a picker.** Nobody drags with a screen reader or a keyboard,
+and on a phone there is usually nothing to drag from. The action is where the same
+files come in another way.
 
-Where a drag from outside the app can happen at all depends on the platform:
-the desktop, a browser, and an iPad or Android tablet with another app beside
-yours. The [drag and drop guide](../drag-and-drop.md) has what each platform
-reports while a drag is under way.
+A drag from outside the app can happen on the desktop, in a browser, and on an iPad
+or Android tablet with another app beside yours. The [drag and drop
+guide](../drag-and-drop.md) has what each platform reports while a drag is under
+way.
 
 ---
 
 ## Accessibility
 
-The zone is part of the page, not an announcement: its words are read where
-they are, and nothing is said when it appears. A zone that takes files from
-outside the app cannot be reached without dragging, which is why it needs its
-picker.
+The zone is part of the page, not an announcement. Its words are read where they
+are, and nothing is said when it appears. A zone that takes files from outside the
+app cannot be reached without dragging, so it needs its picker.
 
 <!--compose-->
 A drop zone that takes things carried within the app is reached from the thing to
@@ -148,11 +147,9 @@ be moved: "Move to Archive" is among its actions, from its target's label, and t
 move is announced as any other is.
 <!--/compose-->
 
-The status is not colour alone: the edge goes from dashed to solid as a thing
-comes over it, and a refused thing goes home when let go. At rest the edge is
-an outlined field's colour; at high contrast it is drawn at the strong width in
-every state.
+The status is not colour alone: the edge goes from dashed to solid as a thing comes
+over it, and a refused thing goes home when let go. At rest the edge is an outlined
+field's colour. At high contrast it is drawn at the strong width in every state.
 
-Under reduced motion nothing changes: nothing in it moves, and its colours
-fade between states over the theme's fast duration, since a fade is not
-movement.
+Reduced motion changes nothing. Nothing in a drop zone moves, and its colours still
+fade between states over the theme's fast duration, since a fade is not movement.

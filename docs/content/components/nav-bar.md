@@ -2,9 +2,9 @@
 
 *Also on this page: `NavBarScope`, `NavBarStyle`, `NavBarDefaults`.*
 
-The primary navigation on a phone, **at the bottom of the screen**. The
-destinations share the bar in equal cells, and one marker, round the whole of the
-current one, travels between them.
+The primary navigation on a phone, at the bottom of the screen. The destinations
+share the bar in equal cells. One marker, round the whole of the current
+destination, travels between them.
 
 <!--sample:NavBarBasics-->
 ```kotlin
@@ -42,13 +42,13 @@ of the window yourself, or let a
 <!--/svelte-->
 
 The content is a [`NavScope`](nav-scope.md) with one addition: a slot, for anything
-else that belongs inside the bar — a search, a button. It is `slot` in Compose and
-`NavSlot` in Svelte.
-A slot with a `weight` of zero takes its content's width; above zero it takes that
-share of what is left, which is what a search wants — up to 320dp. Without the cap a search on a wide window took all of the room the
-destinations left, and a floating bar ran from one edge of the window to the other
-around three circles; with it, the bar hugs what it holds on anything wider than a
-phone.
+else that belongs inside the bar, such as a search or a button. It is `slot` in
+Compose and `NavSlot` in Svelte.
+
+A slot with a `weight` of zero takes its content's width. Above zero it takes that
+share of what is left, up to 320dp, which is what a search wants. The cap keeps the
+bar hugging what it holds on anything wider than a phone. Without it, a search would
+stretch a floating bar from one edge of a wide window to the other.
 
 ### Two styles
 
@@ -57,60 +57,54 @@ phone.
 | `Floating` | A capsule inset from every edge, over the page. The default. The page runs under it, and on a wide window it hugs its destinations in the middle. |
 | `Docked` | One surface along the bottom edge, the window's width. A firmer footing when the page behind is a list rather than a map. |
 
-A third, free-standing circles with nothing behind them, is gone: a circle
-casting its own shadow over a photograph read as a sticker rather than as
-navigation, and every other surface in the library has a ground.
+There is no style of free-standing circles with nothing behind them. Over a
+photograph, a circle casting its own shadow looks like a sticker and not like
+navigation.
 
 ### Where a floating bar sits, and what is under it
 
-**Just clear of the system's handle.** A floating bar over iOS's home indicator,
-or Android's gesture handle, keeps clear of the handle itself rather than of the
-whole strip the system keeps for it: its capsule's foot is about 28dp up from
-the window's foot, 14dp above where the handle ends. Padded by the whole strip
-it stood 42dp up on an iPhone, over nothing but the indicator. Android's three
-buttons take taps, and the bar stays clear of all of them, as a docked bar stays
-clear of all of any of them.
+**Just clear of the system's handle.** Over iOS's home indicator or Android's
+gesture handle, a floating bar keeps clear of the handle itself, not of the whole
+strip the system keeps for it. The capsule's foot is about 28dp up from the window's
+foot, 14dp above where the handle ends. Android's three buttons take taps, so the
+bar stays clear of all of them. A docked bar stays clear of the whole strip in every
+case.
 
-**The page fades out under it.** A floating bar is `surface`, and so are the rows
-of a list, so over a list the bar was a shadow apart from what it sat on. With
-`fadeUnder`, on by default, the page's colour runs solid from the bar's middle to
-the window's foot and thins out a little above the capsule, so what scrolls
-under the bar fades away rather than running behind it, and its shadow,
-a little deeper than the theme's `high`, is all that parts it from the page. The
-colour is the one the bar sits on, which a `Surface` and a
-`NavigationSuiteScaffold` set, so a page in anything but `background` should be one
-of those rather than painted by hand.
+**The page fades out under it.** A floating bar is `surface`, and so are the rows of
+a list, so over a list only a shadow would separate them. With `fadeUnder`, on by
+default, what scrolls under the bar fades away. The page's colour is solid from the
+bar's middle to the window's foot, and thins out a little above the capsule. The
+bar's shadow is a little deeper than the theme's `high`, and is all that parts the
+bar from the page.
+
+The colour is the one the bar sits on, which a `Surface` and a
+`NavigationSuiteScaffold` set. If a page is in anything but `background`, make it
+one of those instead of painting it by hand.
 
 <!--compose-->
 The colour is `LocalContainerColour`, which `Modifier.background` does not set.
 <!--/compose-->
 
-Turning `fadeUnder` off leaves
-the page as it is, and gives the capsule a rim instead: a hairline of its own
-ink, to part it from rows running behind it. At high contrast nothing fades, and
-the bar has its edge.
+Turning `fadeUnder` off leaves the page as it is and gives the capsule a rim
+instead, a hairline of its own ink, to part it from rows running behind it. At high
+contrast nothing fades, and the bar has its edge.
 
-`showLabels` is off by default. A word under every icon is a row of words, and the
-few destinations of a bar are ones its user already knows. A hidden label is still
-announced.
+`showLabels` is off by default, because a bar has few destinations and its users
+already know them. A hidden label is still announced.
 
-**Labels barely change the bar's height.** With them on, each destination's icon
-is 20dp rather than 24, two points above its label, and the pair is centred in
-the touch target, so a labelled bar is the height of an unlabelled one at the
-default type and grows only as the type does. It used to hang its label under a
-40dp glyph box: 82dp of floating bar against 64, reported as *"too much space
-between the icon and the text, and it's making the navbar huge"*.
+**Labels barely change the bar's height.** With them on, each destination's icon is
+20dp instead of 24, two points above its label, and the pair is centred in the touch
+target. So a labelled bar is the height of an unlabelled one at the default type,
+and grows only as the type does.
 
 **The label and the badge fit inside the marker.** The marker round the current
-destination has rounded ends, so it is narrower at the bottom, where the label
-sits, than across its middle. A label is measured to that narrower width and
-ends in an ellipsis where the marker's shape does. A badge sits on its icon's
-top-trailing corner and moves inward as far as it has to so that it stays inside the
-marker. It used to poke out over the bar.
+destination has rounded ends, so it is narrower at the bottom, where the label sits,
+than across its middle. A label is measured to that narrower width and ends in an
+ellipsis where the marker's shape does. A badge sits on its icon's top-trailing
+corner, and moves inward as far as it has to so that it stays inside the marker.
 
-With circles rather than cells (see below), the default `arrangement` spreads
-them across a phone's width and gathers them in the middle of anything
-wider.
+With circles instead of cells (see below), the default `arrangement` spreads them
+across a phone's width and gathers them in the middle of anything wider.
 
 ### A search in the middle of it
 
@@ -150,9 +144,9 @@ NavBar {
 </NavBar>
 ```
 
-Two destinations either side of the thing people came to do. The search is a
-[`NavSearch`](nav-search.md), a pill that opens a field over the screen rather than
-raising the keyboard inside the bar. `NavigationSuiteScaffold` puts one there by
+This puts two destinations either side of the search. The search is a
+[`NavSearch`](nav-search.md), a pill that opens a field over the screen, so the
+keyboard is not raised inside the bar. `NavigationSuiteScaffold` puts one there by
 counting destinations: a `searchIndex` of 2.
 
 ### A floating action beside it
@@ -194,29 +188,29 @@ NavBar(
 ```
 
 A floating action button goes in `action`, not in a slot. A floating bar puts it
-**beside** the capsule, a small gap after it, on the page and centred on the
-capsule's height: a round button squeezed into a capsule of round destinations
-reads as one more destination, and a 56dp button in a 64dp capsule has 4dp
-round it where the circles have 12. On a phone the capsule narrows to make room; on anything wider the two
-are centred together. It sits after the bar in reading order, so in a
-right-to-left layout it is on the left.
+beside the capsule, a small gap after it, on the page and centred on the capsule's
+height. Inside a capsule of round destinations a round button looks like one more
+destination, and a 56dp button in a 64dp capsule has only 4dp round it where the
+circles have 12.
 
-Beside the capsule the action is on the page, with nothing behind it, so it has
-to bring its own surface, which a floating action button does. A plain icon
-button belongs in a slot.
+On a phone the capsule narrows to make room. On anything wider the two are centred
+together. The action comes after the bar in reading order, so in a right-to-left
+layout it is on the left.
 
-A `Docked` bar has no beside: it puts the action inside, after everything else.
+Beside the capsule the action has nothing behind it but the page, so it has to bring
+its own surface, as a floating action button does. A plain icon button belongs in a
+slot.
+
+A `Docked` bar has no room beside it, so it puts the action inside, after everything
+else.
 
 ### Its shape, cells or circles
 
-By default the bar is a tab bar: **cells that share it**, and **a marker round the
-whole of the current destination**, glyph and label. The marker's shape follows
-the bar's. In a floating bar it is a capsule inside the capsule, as far from the
-bar's ends as from its top and bottom, so it is the bar's shape a size smaller,
-with labels or without. It used to be the
-theme's medium corner whatever the bar, a box inside a pill: *"our new defaults
-look really terrible with labels enabled"*. A docked bar has no corners to follow,
-and has the medium corner.
+By default the bar is a row of cells that share its width, with a marker round the
+whole of the current destination, glyph and label. The marker's shape follows the
+bar's. In a floating bar it is a smaller capsule inside the capsule, as far from the
+bar's ends as from its top and bottom, with labels or without. A docked bar has no
+corners to follow, so its marker has the theme's medium corner.
 
 The other look is circles:
 
@@ -275,60 +269,60 @@ its own: `{ around: 'destination', shape, inset }` and
 `{ around: 'glyph', width, height, shape }`.
 <!--/svelte-->
 
-A destination marker wants cells to fill: on natural widths it only outlines each
-word. With cells, the capsule's padding at the ends is the same as at its top and
-bottom, so the highlight sits the same distance from every edge, and a slot or an
-action beside the cells keeps the usual gap from them. A press washes the whole
-cell rather than the glyph. A bar with a `shape` of its own gets the medium corner:
-pass the marker's shape too to match it.
+Use a destination marker with cells: on natural widths it only outlines each word.
+With cells, the capsule's padding at the ends is the same as at its top and bottom,
+so the highlight sits the same distance from every edge. A slot or an action beside
+the cells keeps the usual gap from them. A press washes the whole cell, not only the
+glyph.
+
+In a bar with a `shape` of its own the marker gets the medium corner. Pass the
+marker's shape too to match the bar's.
 
 `NavigationSuiteScaffold` passes all three on as `barShape`, `barItemWidth` and
-`barMarker`; a rail's marker stays its own.
+`barMarker`. A rail's marker stays its own.
 
 ### The marker reaches for a press
 
-Press a destination other than the current one and, before the finger lifts, the
-marker leans a little toward it and stretches from the edge it is leaving: a
-promise of where it is going, not the trip. Let go and it goes. Slide off the
-destination instead and the press is cancelled, and the marker settles back.
-However far away the destination is, the lean is the same small nudge. A rail's,
-a tab bar's and a segmented control's markers do the same.
+The marker of a bar, a rail or a tab bar waits for the tap. A press on another
+destination does not move it, and it travels when the destination is chosen. Slide
+off the destination before lifting and the press is cancelled, so nothing is chosen.
+People switch destinations all day, and a twitch toward each one before the marker
+went would be distracting.
+
+A drag does move the marker toward the finger, as below. A segmented control's thumb
+is different: it leans a little toward a segment as it is pressed.
 
 ### Dragging the marker
 
-The marker can be dragged, as a segmented control's thumb can. Put a finger on
-a destination and slide it sideways: the marker comes with the finger, leaning
-and stretching toward it, and snaps from destination to destination with a tick at each, the
-colours following. A drag that starts on another destination than the chosen one
-ticks as the marker jumps to it, too. Let go on one and it is chosen, once, as a
+The marker can be dragged, as a segmented control's thumb can. Put a finger on a
+destination and slide it sideways. The marker leans and stretches toward the finger
+and snaps from destination to destination, with a tick at each, and the colours
+follow. If the drag starts on a destination other than the chosen one, the marker
+jumps to it with a tick too. Let go on a destination and it is chosen, once, as a
 press on it would be.
 
-**By default the choice waits for the finger to lift.** A segmented control
-changes its value at every boundary it crosses, because a value is cheap to
-change back. A destination is a page: choosing each one the finger passed over
-would build and throw away every screen on the way. A drag that comes back to
-where it started, or that something else takes away, chooses nothing, and a tap
-is still a tap.
+**By default the choice waits for the finger to lift.** A segmented control changes
+its value at every boundary it crosses, because a value is cheap to change back. A
+destination is a page, and choosing each one the finger passed over would build and
+throw away every screen on the way. A drag that comes back to where it started, or
+that something else takes away, chooses nothing. A tap is still a tap.
 
-**Choosing while dragging chooses each destination as the marker reaches it**, once, the way a segmented control does, and the lift
-chooses nothing more. It is for pages cheap enough to scrub across, where
-seeing each one as the finger passes is the point. Asked for as an option:
-*"when you drag the navbar selection indicator, it can switch tabs as you're
-dragging"*.
+**Choosing while dragging chooses each destination as the marker reaches it**, once,
+as a segmented control does, and the lift chooses nothing more. Use it for pages
+cheap enough to scrub across, where seeing each one as the finger passes is useful.
 
-**A group is somewhere to drag it, too.** Let go of the marker over a
-[group](#a-group-in-a-bar) and its menu opens, inviting a pick, and the group
-keeps the marker for as long as the menu is open. Pick from it and the marker
-stays, the group now carrying where you are; close it without a pick and the
-marker goes back to where it was. Asked for: *"when you drag the selection
-indicator onto an option that's a dropdown, the dropdown expands, inviting the
-user to pick an option"*. Only on the lift, under either rule: a menu that
-opened under a finger on its way past would be a menu in the way of the next
-destination, so a drag across a group to the one beyond opens nothing and, while
-choosing as it goes, skips the group.
+**The marker can be dragged to a group, too.** Let go of it over a
+[group](#a-group-in-a-bar) and the group's menu opens. The group keeps the marker
+for as long as the menu is open. Pick from the menu and the marker stays, since the
+group now holds the current destination. Close it without a pick and the marker goes
+back to where it was.
 
-Only sideways, and only from a destination or a group: a slot — a search — keeps
-its own gestures.
+The menu opens only on the lift, under either rule, so that it is never in the way
+of the next destination. A drag across a group to the one beyond opens nothing and,
+while choosing as it goes, skips the group.
+
+The drag works only sideways, and only from a destination or a group. A slot, such
+as a search, keeps its own gestures.
 
 <!--compose-->
 `markerDrag` is a `NavMarkerDrag`: `SelectOnRelease`, `SelectWhileDragging`, or
@@ -340,15 +334,16 @@ In Svelte `markerDrag` is `'selectOnRelease'`, `'selectWhileDragging'`, or `'off
 which turns dragging off.
 <!--/svelte-->
 
-The same setting drags a [rail's marker](nav-rail.md#dragging-the-marker) and a
-[tab bar's](tab-bar.md#dragging-the-marker), whenever the row they are in has
-nothing to scroll. A bar never scrolls, so a bar's always can.
+The same setting drags a [rail's marker](nav-rail.md#dragging-the-marker) and a [tab
+bar's](tab-bar.md#dragging-the-marker). A finger can drag those only while the row
+they are in has nothing to scroll. A mouse always can, since it scrolls with its
+wheel. A bar never scrolls, so its marker can always be dragged.
 
 ### A group in a bar
 
-A group is a circle that opens a menu of its destinations above the bar. While
-the selected destination is inside it, the group's circle carries the marker,
-and the marker can be dragged to it to open it.
+A group is a destination that opens a menu of its own destinations above the bar. While
+the selected one is inside it, the group carries the marker. The marker
+can also be dragged to the group to open it.
 
 ### More than a bar has room for
 
@@ -393,18 +388,16 @@ NavBar {
 </NavBar>
 ```
 
-**More is the end of a bar with too many destinations**: a circle of the library's
-three dots, named "More" in the theme's words, that opens a menu of what is
-written inside it. A group with nothing left to decide — no icon, no name and no
-key to choose — asked for as *"an easy api to add a '…' menu to the end with one
-of those dropdown options. this is useful for lots of nav items"*. A bar has
-room for about five destinations; an app with eight puts the first four in the
-bar and the rest in it.
+**More goes at the end of a bar with too many destinations.** It is a circle of the
+library's three dots, named "More" in the theme's words, that opens a menu of what
+is written inside it. It is a group with no icon, name or key to choose. A bar has
+room for about five destinations, so an app with eight puts the first four in the
+bar and the rest in More.
 
-It belongs to every [surface](nav-scope.md) rather than to a bar, so the same
-destinations read right in a `NavigationSuiteScaffold`: in a rail, which has room, the
-destinations inside it are drawn in line with the rest, as if it were not there. Like any group it carries the marker while the current destination is
-inside it. One per surface.
+Every [surface](nav-scope.md) takes it, so the same destinations work in a
+`NavigationSuiteScaffold`. A rail has room, so it draws the destinations inside More
+in line with the rest, as if it were not there. Like any group it carries the marker
+while the current destination is inside it. Use one per surface.
 
 ---
 
@@ -412,35 +405,32 @@ inside it. One per surface.
 
 <!--compose-->
 Destinations are `Role.Tab` inside a `selectableGroup()`. A slot is outside the
-count, so a search is not announced as "3 of 5" among four destinations. A group
-is a `Role.Button` that opens a menu, and `more` is one named "More" — the
-theme's word, so a translation reaches it.
+count, so a search is not announced as "3 of 5" among four destinations. A group is
+a `Role.Button` that opens a menu. `more` is one named "More", which is the theme's
+word, so a translation reaches it.
 <!--/compose-->
 
 <!--svelte-->
 In Svelte the destinations are links in a `<nav>`, and the current one says so with
-`aria-current`: that is what a browser's screen reader expects of a site's
-navigation. The bar is called "Navigation" unless it has
-an `aria-label`. A group is a button that opens a menu, and so is `NavMore`, which
-is named "More" in the theme's words, so a translation reaches it.
+`aria-current`, as a browser's screen reader expects of a site's navigation. The bar
+is called "Navigation" unless it has an `aria-label`. A group is a button that opens
+a menu, and so is `NavMore`, which is named "More" in the theme's words, so a
+translation reaches it.
 <!--/svelte-->
 
-Dragging the marker is a shortcut for a finger and adds nothing to the tree:
-each destination is still its own, chosen by a screen reader's activation, a
-switch or a key exactly as before, and a group still opens by its own
-activation.
+Dragging the marker is a shortcut for a finger and adds nothing to the accessibility
+tree. Each destination is still its own, chosen by a screen reader's activation, a
+switch or a key, and a group still opens by its own activation.
 
-At high contrast the bar takes an edge, in place of its rim or its deeper
-shadow, and the page does not fade out under it: a fade is a gradient of
-nearly-the-same colour, which is what that tier exists to remove. The travelling
-marker takes an accent outline, because a tint alone is too
-faint at that tier, and the focus ring is drawn thicker.
+At high contrast the bar takes an edge, in place of its rim or its deeper shadow.
+The page does not fade out under it, because a fade is a gradient of nearly the same
+colour, which that tier removes. The travelling marker takes an accent outline,
+because a tint alone is too faint at that tier, and the focus ring is drawn thicker.
 
-The fade under a floating bar is drawn, not laid out: nothing under it becomes
-unreachable, and a screen reader still finds the rows it covers.
+The fade under a floating bar is only drawn and takes no part in layout. Nothing
+under it becomes unreachable, and a screen reader still finds the rows it covers.
 
-Under reduced motion the marker does not travel: it fades out and fades up on
-the new destination, and it does not lean toward a finger dragging it or a
-destination being pressed. The selected icon's slight growth is a short tween with no
-overshoot, a press is a tonal wash at every setting, and a group's menu fades in
-rather than growing out of the bar.
+Under reduced motion the marker does not travel: it fades out and fades up on the
+new destination, and it does not lean toward a finger dragging it. The selected
+icon's slight growth is a short tween with no overshoot. A press is a tonal wash at
+every setting, and a group's menu fades in instead of growing out of the bar.

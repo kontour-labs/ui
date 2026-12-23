@@ -24,15 +24,14 @@ Rows, and the things that happen to them.
 ---
 
 ## Gestures are shortcuts, never routes
-Swiping, pulling and dragging are invisible, have no keyboard or pointer
-equivalent, and are unreachable for anyone who cannot make a sustained drag. Each
-of the three above carries its actions a second way and the caller still owes a
-third:
+Swiping, pulling and dragging are invisible and have no keyboard or pointer
+equivalent. Anyone who cannot make a sustained drag cannot reach them. So each
+action needs another way in, and part of that is yours to add:
 
-- `SwipeActions` puts every action on the row as a **custom accessibility
-  action**, so a screen reader can reach it. That covers assistive tech, not a
-  sighted mouse user — put the same actions in a menu.
+- `SwipeActions` puts every action on the row as a custom accessibility action,
+  so a screen reader can reach it. That does not help a sighted mouse user, so
+  put the same actions in a menu.
 - `ReorderableItem` exposes **move up** and **move down** the same way, since a
-  drag is not a gesture a screen reader can perform and reordering with no
-  alternative makes a whole feature unreachable.
+  screen reader cannot perform a drag. Without them nobody using one could
+  reorder the list.
 - `PullToRefresh` needs a refresh action in the toolbar as well.

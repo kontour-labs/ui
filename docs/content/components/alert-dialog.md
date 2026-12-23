@@ -2,8 +2,8 @@
 
 *Also on this page: `ConfirmHost`.*
 
-A [`Dialog`](dialog.md) with the buttons already arranged: a confirm, a dismiss,
-and optionally a third answer.
+A [`Dialog`](dialog.md) with the buttons already arranged: a confirm, a dismiss, and
+optionally a third answer.
 
 <!--sample:AlertDialogBasics-->
 ```kotlin
@@ -46,25 +46,22 @@ AlertDialog(
 />
 ```
 
-`destructive` colours the confirm button rather than moving it, so the shape of
-the dialog does not change between "Save?" and "Delete?" — only the weight of the
-answer does.
+`destructive` colours the confirm button and does not move it, so "Save?" and "Delete?"
+have the same layout.
 
-**Three answers do not fit in three thirds.** Three equal columns put each label
-in a third of a dialog, which is where a button starts ellipsising its own verb.
-The cancel answer takes a line of its own instead — see
-[the overlay guide](../overlays.md#alert-dialogs-with-three-answers).
+**With three answers, the cancel takes a line of its own.** Three equal columns would
+put each label in a third of a dialog, where a button starts to cut off its own verb.
+See [the overlay guide](../overlays.md#alert-dialogs-with-three-answers).
 
-**The buttons stay on screen.** They sit under the message rather than at the
-end of it, so a long message on a short window scrolls and the answers stay in
-reach, unless at large type the row would take over half the room, when it
-scrolls with the message. They are the row a `Dialog` draws from its
-[`actions`](dialog.md), which is where to go for the same buttons under a body
-of your own.
+**The buttons stay on screen.** They sit under the message, not at the end of it, so a
+long message in a short window scrolls and the answers stay in reach. The exception is
+large type: if the row would take over half the room, it scrolls with the message. The
+buttons are the row a `Dialog` draws from its [`actions`](dialog.md), so use that for
+the same buttons under a body of your own.
 
 <!--compose-->
-Awaiting an answer from a coroutine rather than hoisting a `visible` flag is what
-`ConfirmHostState.confirm()` is for.
+To await an answer from a coroutine instead of hoisting a `visible` flag, use
+`ConfirmHostState.confirm()`.
 <!--/compose-->
 
 <!--svelte-->
@@ -97,10 +94,10 @@ In Svelte `ConfirmHostState` asks the same question and awaits the answer, with 
 
 ### A question that needs more than an answer
 
-Typing an account's email before deleting it, or giving a reason for disabling
-it, is a [`Dialog`](dialog.md) with `actions`, not an alert with a field in it.
-The buttons are the same row, the confirm takes `destructive` and stays disabled
-until the input is right, and the body is whatever the question needs:
+Typing an account's email before deleting it, or giving a reason for disabling it, is a
+[`Dialog`](dialog.md) with `actions`, not an alert with a field in it. The buttons are
+the same row, the confirm takes `destructive` and stays disabled until the input is
+right, and the body is whatever the question needs:
 
 <!--sample:TypeToConfirmBasics-->
 ```kotlin
@@ -159,33 +156,29 @@ Dialog(
 </Dialog>
 ```
 
-An `AlertDialog` stays the fixed shape it is — a title, a message, the answers —
-so that every alert in an app reads the same way. A text field in it would be a
-second way to build the dialog above, and the dialog above already exists.
+An `AlertDialog` keeps its fixed shape of a title, a message and the answers, so that
+every alert in an app reads the same way. For a text field, use the dialog above.
 
 ---
 
 ## Accessibility
 
-Everything on [`Dialog`](dialog.md) applies, and the buttons are the addition.
+Everything on [`Dialog`](dialog.md) applies. This section is about the buttons.
 
-The order is fixed by the component rather than by the caller — confirm at the
-trailing end of the row and, when there are three answers, cancel on a line of
-its own beneath the other two — so every alert in the app reads the same way,
-and a user who has learned that the trailing button is the one that acts does
-not have to relearn it per screen. `destructive` colours the confirm
-button and does not change the order: a destructive action that moved position
-would be a destructive action pressed by muscle memory.
+The component fixes the order, not the caller. The confirm is at the trailing end of the
+row. When there are three answers, the cancel is on a line of its own beneath the other
+two. A user who has learned that the trailing button is the one that acts does not have
+to relearn it on each screen. `destructive` colours the confirm button and does not
+change the order, so that nobody presses a destructive action out of habit because it
+has moved.
 
-The message is the accessible description. Give it one that
-says what will happen, not "Are you sure?" — which is the sentence a screen
-reader user hears with no title on screen to give it a subject.
+The message is the accessible description. Write one that says what will happen, not
+"Are you sure?", which tells a screen reader user nothing about the subject.
 
-At [high contrast](../accessibility.md#what-high-actually-changes) the panel
-takes the edge a `Dialog`'s does, and the cancel button, a ghost, gains an edge
-in its label's colour, so every answer is drawn as a button. The neutral
-button's outline and every focus ring are thicker.
+At [high contrast](../accessibility.md#what-high-actually-changes) the panel takes the
+edge a `Dialog`'s does. The cancel button, a ghost, gains an edge in its label's colour,
+so every answer is drawn as a button. The neutral button's outline and every focus ring
+are thicker.
 
-Under [reduced motion](../tokens.md#motion) the dialog fades in where it will
-rest, as a `Dialog` does, and a pressed button does not shrink; the tonal wash
-remains.
+Under [reduced motion](../tokens.md#motion) the dialog fades in where it will rest, as a
+`Dialog` does. A pressed button keeps its tonal wash and does not shrink.

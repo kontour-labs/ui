@@ -1,11 +1,8 @@
 # `Modifier.pressable`
 
-**Something of your own, pressed the way the library's buttons are.** A tile, a
-card, a row you drew yourself: this one thing gives it the whole of what pressing
-anything in the library is, so it sits among the library's components without
-being the one that feels different. Asked for as *"a way to easily make custom
-components clickable using the style of our ui library? allow for things like
-long press too"*.
+**Something of your own, pressed the way the library's buttons are.** Use it on a
+tile, a card or a row you drew yourself, and it responds to a press, a hover, the
+keyboard and a long press as the library's own components do.
 
 <!--sample:PressableBasics-->
 ```kotlin
@@ -63,13 +60,13 @@ element brings the click, the keyboard, `disabled` and what a screen reader says
 and the attachment brings the rest.
 <!--/svelte-->
 
-A click handler gets you a press and nothing else. This gets you:
+A click handler gives you the press and nothing else. This gives you:
 
 | | What | The same as |
 |---|---|---|
-| **The press** | The tonal wash in its shape, the slight shrink, and the floor under a quick tap that makes a tap seen at all | Every button |
+| **The press** | The tonal wash in its shape, the slight shrink, and the minimum time that makes a quick tap seen at all | Every button |
 | **Hover** | A wash under a mouse, and nothing left behind by a finger | Every button |
-| **The keyboard** | The focus ring, round its shape, and thicker at high contrast | Every control — see [Focus](../accessibility.md#focus) |
+| **The keyboard** | The focus ring, round its shape, and thicker at high contrast | Every control: see [Focus](../accessibility.md#focus) |
 | **The pointer** | A hand over it on a desktop or the web | Every button |
 | **The target** | [Full size](../accessibility.md#touch-targets) to a finger however small it is drawn | Every button |
 | **The long press** | If you want one, felt as the library's long press | The haptics table in [Theming](../theming.md) |
@@ -82,16 +79,15 @@ Three of those are modifiers by themselves: `Modifier.focusRing`,
 <!--/compose-->
 
 <!--compose-->
-**Put it first**, before the `clip` and the ground. What comes after it is what
-it presses: the shrink takes the ground with the content, and the wash is drawn
-over both in `shape`. A `clip` before it cuts off the focus ring, which is drawn
-just outside. That can't be helped from inside the modifier: a clip earlier in
-the chain bounds everything drawn after it, the ring included, so the order is
-the fix.
+**Put it first**, before the `clip` and the ground. What comes after it is what it
+presses: the shrink takes the ground with the content, and the wash is drawn over both
+in `shape`. A `clip` before it cuts off the focus ring, which is drawn just outside.
+The modifier can't avoid that itself, because a clip earlier in the chain bounds
+everything drawn after it.
 
-**Pass the shape it is clipped to.** The wash and the ring follow `shape`; left
-at the default they are the library's container corners, and a tile with other
-corners gets a wash that squares them off.
+**Pass the shape it is clipped to.** The wash and the ring follow `shape`. By default
+that is the library's container corners, so on a tile with other corners the wash
+won't match.
 <!--/compose-->
 
 <!--svelte-->
@@ -100,24 +96,24 @@ is no shape to pass. Leave `overflow: hidden` off it: the finger's extra room is
 outside its edges, and that would cut it off.
 <!--/svelte-->
 
-**A plain press makes no haptic**, as the library's buttons make none. A long
-press does, once: the library's own.
+**A plain press makes no haptic**, as the library's buttons make none. A long press
+makes the library's own, once.
 
 <!--compose-->
-The platform's is turned off for it, since both would be a double buzz.
+The platform's long-press haptic is turned off for it, since both would be a double
+buzz.
 <!--/compose-->
 
-**Large things should not shrink.** A `pressScale` of 1 keeps the wash and drops
-the shrink — right for a card or a whole row, where the surface moving reads as
-a flinch rather than a press.
+**Large things should not shrink.** A `pressScale` of 1 keeps the wash and drops the
+shrink. That is right for a card or a whole row, where the surface moving looks like a
+flinch.
 
-**Some things should show no press at all.** Turning `showsPress` off drops the
-wash, the shrink and the hover wash, and keeps everything else: the focus ring,
-the pointer, the role and the labels, the target and the long press. For
-something drawn whose press would be a flinch rather than an answer — a picture
-that opens, a card that closes, one carriage on a diagram of a train — where
-what it opens is the answer. Turn `minimumTouchTarget` off too where it is
-small and close to its neighbours.
+**Some things should show no press at all.** Turning `showsPress` off drops the wash,
+the shrink and the hover wash, and keeps everything else: the focus ring, the pointer,
+the role and the labels, the target and the long press. Use it for something drawn,
+where what it opens is the answer to the press: a picture that opens, a card that
+closes, one carriage on a diagram of a train. Turn `minimumTouchTarget` off too where
+it is small and close to its neighbours.
 
 ```kotlin
 TrainUnit(
@@ -159,31 +155,29 @@ TrainUnit(
 ```
 
 <!--compose-->
-`showsPress` was added for 0.5.13.
+`showsPress` was added for 0.5.13. `onDoubleClick` is there too. A double tap delays
+every single tap by the time it waits for the second, so give one only where the
+double tap is worth that.
 
-`onDoubleClick` is there too. A double tap delays every single tap by the time
-it waits for the second, so give one only where the double tap is worth that.
+**For an option, give `selected`.** It makes the element one of a set, such as a tab,
+a chip or a choice you draw yourself. It is reported as selected or not, and keeps its
+long press. Give `role` as the kind of option: `Role.Tab`, `Role.RadioButton`. Leave
+`selected` null for an action.
 
-**An option rather than an action.** `selected` makes it one of a set — a tab,
-a chip, a choice you draw yourself — reported as selected or not, with its
-long press kept. Give `role` as the kind of option: `Role.Tab`,
-`Role.RadioButton`. Leave it null for an action.
-
-**Room, or only reach.** `minimumTouchTarget = false` stops it reserving the
-48dp, for small things that sit close on purpose — chips in a wrapping row,
-rows inside a card — where the reserved room would stand them apart by gaps
-nobody drew. A touch near one still reaches it, by the platform's own reach for
-a small target, which gives a touch between two to the nearer.
+**The target can be reach without room.** `minimumTouchTarget = false` stops it
+reserving the 48dp. Use it for small things that sit close on purpose, such as chips
+in a wrapping row or rows inside a card, where the reserved room would push them
+apart. A touch near one still reaches it, by the platform's own reach for a small
+target, which gives a touch between two to the nearer.
 <!--/compose-->
 
 <!--svelte-->
 **In Svelte an option says so in ARIA.** Give the element `aria-pressed`, or a
 `role` of `radio` or `tab` with its `aria-checked` or `aria-selected`.
 
-**The target is reach and not room.** Nothing moves apart to make way for it: a
-finger can press a little way outside something small. Turn `minimumTouchTarget`
-off for small things that sit close on purpose, whose reach would cover each
-other.
+**The target is reach and not room.** Nothing moves apart to make way for it: a finger
+can press a little way outside something small. Turn `minimumTouchTarget` off for
+small things that sit close on purpose, whose reach would cover each other.
 <!--/svelte-->
 
 ---
@@ -191,13 +185,12 @@ other.
 ## Accessibility
 
 <!--compose-->
-It is a button to a screen reader unless you pass another `role`, or `null`
-where the content already says what it is. With `selected`, it is announced as
-selected or not, as the library's own tabs and chips are. `onClickLabel` names what a press
-does where the content does not; `onLongClickLabel` names the long press, which
-is otherwise announced as a bare "long press" action. A long press is always
-reachable from the accessibility actions, so it can never be the only way to
-something.
+It is a button to a screen reader unless you pass another `role`, or `null` where the
+content already says what it is. With `selected`, it is announced as selected or not,
+as the library's own tabs and chips are. `onClickLabel` names what a press does where
+the content does not. `onLongClickLabel` names the long press, which is otherwise
+announced as a bare "long press" action. A long press can always be reached from the
+accessibility actions, so it is never the only way to something.
 <!--/compose-->
 
 <!--svelte-->
@@ -208,14 +201,14 @@ told. A reader may still never find it, so don't make it the only way to
 something.
 <!--/svelte-->
 
-Disabled, it is announced as disabled, takes no presses, and shows the arrow
-rather than the hand. Draw the disabled look yourself: nothing here knows what
+Disabled, it is announced as disabled, takes no presses, and shows the arrow and not
+the hand. Draw the disabled look yourself, because the modifier does not know what
 your content is.
 
-At high contrast the focus ring thickens with every other line, and the press
-wash is the scheme's own overlay, which the high-contrast schemes already
-strengthen. The ground and the edge are yours: a quiet ground at high contrast
-wants the edge the library's own tiles get.
+At high contrast the focus ring thickens with every other line, and the press wash is
+the scheme's own overlay, which the high-contrast schemes already strengthen. The
+ground and the edge are yours: at high contrast, give a quiet ground the edge the
+library's own tiles get.
 
 <!--compose-->
 That is `contrastEdge()?.let { Modifier.border(it, shape) } ?: Modifier`, which is
@@ -228,5 +221,5 @@ In Svelte `--k-high-contrast` is 1 at that tier and 0 otherwise, so the edge is
 var(--k-colour-outline)`.
 <!--/svelte-->
 
-Under [reduced motion](../tokens.md#motion) the shrink is dropped and only the
-wash remains: the tile still answers the press, it just does not move.
+Under [reduced motion](../tokens.md#motion) the shrink is dropped and the wash
+remains, so the tile still answers the press.

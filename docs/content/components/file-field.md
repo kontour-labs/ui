@@ -2,9 +2,9 @@
 
 *Also on this page: `rememberFilePicker`, `PickedFile`, `FileTypes`.*
 
-A field that holds files the reader chose. It has the same frame, label and
-messages as any other field, opens the platform's own picker when pressed, and
-says what it holds.
+A field that holds files the reader chose. It has the same frame, label and messages
+as any other field, opens the platform's own picker when pressed, and shows what it
+holds.
 
 <!--sample:FileFieldBasics-->
 ```kotlin
@@ -41,20 +41,18 @@ FileField(
 />
 ```
 
-**One control, not two.** A "Choose file…" button beside a text area that
-echoes the name is two things that are one choice, and the larger of them does
-nothing when pressed. The field is the button.
+**The field is the button.** A "Choose file…" button beside a text area that echoes
+the name is two controls for one choice, and the larger of them does nothing when
+pressed.
 
-**Each file is a chip with its name and size**, "timetable.pdf  2.4 MB", one
-file or many, so a field holding one looks like a field holding several. A single
-file is cleared by the button where the attach glyph was; with `multiple` each
-chip has its own remove. The chips are one row that scrolls sideways, fading at
-the edge it scrolls past, so the field is a field's height however many it holds.
-The size is written by `sizeLabel`, which by default
-counts in thousands, as Finder, Files and
-Android's storage settings now do, in the reader's digits.
+**Each file is a chip with its name and size**, "timetable.pdf  2.4 MB", whether there
+is one file or many. A single file is cleared by the button where the attach glyph
+was. With `multiple` each chip has its own remove. The chips are one row that scrolls
+sideways, fading at the edge it scrolls past, so the field stays a field's height
+however many it holds. `sizeLabel` writes the size. By default it counts in thousands,
+as Finder, Files and Android's storage settings now do, in the reader's digits.
 
-**Several add up**:
+**A field can hold several files**:
 
 <!--sample:FileFieldMultiple-->
 ```kotlin
@@ -87,21 +85,21 @@ already there (same name and size). Without it, a pick replaces the file. A
 picker closed without a choice changes nothing.
 
 **`types` is what the picker offers.** Pass media types, with a star for a whole
-family (`image/*`), or extensions (`.pdf`). A file that matches any of them is
-taken. Not every platform's picker can be told what to show: a desktop's file
-dialog shows everything on macOS and Windows. So what comes back is checked again,
-and anything else is dropped before the field sees it.
+family (`image/*`), or extensions (`.pdf`). A file that matches any of them is taken.
+Not every platform's picker can be told what to show: a desktop's file dialog shows
+everything on macOS and Windows. So the field checks what comes back, and drops
+anything else.
 
-**Files can be dropped on it**, dragged in from outside the app: the desktop,
-another window, the Files app beside yours on an iPad. A drop is taken as a pick
-is, and only files of `types` are offered the field at all. While one is over it,
-the frame lights as it does for focus and the empty field says "Drop file here".
-`acceptsDrops` as `false` turns this off. Where a drag from outside can happen
-depends on the platform: see [drag and drop](../drag-and-drop.md#from-outside-the-app).
+**Files can be dropped on it**, dragged in from outside the app: the desktop, another
+window, the Files app beside yours on an iPad. A drop is taken as a pick is, and only
+files of `types` are offered the field at all. While one is over it, the frame lights
+as it does for focus and the empty field says "Drop file here". `acceptsDrops` as
+`false` turns this off. Where a drag from outside can happen depends on the platform:
+see [drag and drop](../drag-and-drop.md#from-outside-the-app).
 
-**The field reads nothing.** It holds `PickedFile`s: a name, a size and a media
-type where the platform reports them, and `readBytes()` and `readText()` to read
-the contents on demand. Uploading, or parsing, is the caller's, when it is ready.
+**The field does not read the files.** It holds `PickedFile`s: a name, a size and a
+media type where the platform reports them, and `readBytes()` and `readText()` to read
+the contents on demand. Uploading or parsing them is up to you.
 
 <!--svelte-->
 In Svelte, a field with a `name` sends its files with its form, as any file input does,
@@ -110,9 +108,8 @@ and each `PickedFile` has the browser's own `file` for one you upload yourself.
 
 ## The picker on its own
 
-`rememberFilePicker`, or a `FilePicker` in Svelte, is the picker without the
-field: for an "Add photos" button,
-a drop-down item, or a toolbar.
+`rememberFilePicker`, or a `FilePicker` in Svelte, is the picker without the field:
+for an "Add photos" button, a drop-down item, or a toolbar.
 
 <!--sample:FilePickerButton-->
 ```kotlin
@@ -148,10 +145,10 @@ Column {
 ```
 
 <!--compose-->
-**`launch` does not suspend, and that matters.** A browser opens a picker only
-while it is still handling the press that asked for it. A coroutine resumes after
-that, and the browser refuses. So call `launch` straight from an `onClick`, and
-read the files in a coroutine afterwards.
+**Call `launch` straight from an `onClick`**, and read the files in a coroutine
+afterwards. `launch` does not suspend, because a browser opens a picker only while it
+is still handling the press that asked for it. A coroutine resumes after that, and the
+browser refuses.
 <!--/compose-->
 
 <!--svelte-->
@@ -189,9 +186,9 @@ val fake = FileChooser { _, _, onResult ->
 CompositionLocalProvider(LocalFileChooser provides fake) { Form() }
 ```
 
-`rememberPlatformFileChooser()` is the platform's own, for a chooser of yours
-that wraps it rather than replaces it: one that records what was asked for, or
-offers the app's own files first and the platform's after.
+`rememberPlatformFileChooser()` is the platform's own, for a chooser of yours that
+wraps it: one that records what was asked for, or offers the app's own files first and
+the platform's after.
 <!--/compose-->
 
 <!--svelte-->
@@ -216,8 +213,7 @@ that calls it then uses yours:
 </script>
 ```
 
-`platformFileChooser` is the browser's own, for a chooser of yours that wraps it rather
-than replaces it.
+`platformFileChooser` is the browser's own, for a chooser of yours that wraps it.
 <!--/svelte-->
 
 ---
@@ -239,9 +235,9 @@ each chip's remove are separate controls, each named for its file: "Remove
 timetable.pdf". Once one is removed, the focus goes to the next, or to the field.
 <!--/svelte-->
 
-At high contrast the frame has the edge every field has, and each chip its own;
-nothing else changes, as nothing else is drawn on a ground of its own. Nothing in
-the field moves, so reduced motion changes nothing.
+At high contrast the frame has the edge every field has, and each chip its own.
+Nothing else is drawn on a ground of its own, so nothing else changes. Nothing in the
+field moves, so reduced motion changes nothing.
 
 <!--compose-->
 The words are `Theme.strings`: `chooseFile`, `chooseFiles`, `noFileChosen`,
@@ -255,5 +251,5 @@ In Svelte the words are the theme's strings `chooseFile`, `chooseFiles`, `fileBy
 `dropFilesHere`. They translate with the rest.
 <!--/svelte-->
 
-A drop is for a pointer only, and nothing is announced while one is over the
-field: pressing it does the same with the picker.
+Dropping is for a pointer only, and nothing is announced while a file is over the
+field. Pressing the field does the same thing with the picker.

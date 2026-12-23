@@ -1,20 +1,20 @@
 # Agents
 
-How an agent reads this documentation: Claude Code, or anything else that
-fetches a URL and reads what comes back.
+How an agent reads this documentation, whether that is Claude Code or anything else
+that fetches a URL and reads what comes back.
 
 ## The Markdown, not the page
 
 Every page of the site is a real page, at `https://docs.kontour.io/ui/<path>`,
 with its text in the HTML. Every page is also published as the Markdown it was
-built from, and that is the version to read: the same words, both libraries'
-examples, and none of the site around them.
+built from. Read that version: it has the same words and both libraries' examples,
+and none of the site around them.
 
 | | What it is |
 |---|---|
 | `https://docs.kontour.io/ui/llms.txt` | The index: every page, one line each, with its first sentence. Start here |
 | `https://docs.kontour.io/ui/md/<path>.md` | One page, samples included, e.g. `md/components/button.md` or `md/tokens.md` |
-| `https://docs.kontour.io/ui/llms-full.txt` | Every page in one file, about 1.8 MB, for searching rather than reading |
+| `https://docs.kontour.io/ui/llms-full.txt` | Every page in one file, about 1.8 MB. Search it, don't read it |
 | `https://docs.kontour.io/ui/api/` | The API reference, generated from the KDoc: Compose's, as HTML |
 
 The path in a Markdown URL is the path in the site's own address, so
@@ -38,14 +38,14 @@ the Svelte library doesn't have yet.
 
 ## No sign-in
 
-The site and the Markdown are public: any fetch tool reads them, Claude Code's
+The site and the Markdown are public. Any fetch tool reads them, Claude Code's
 `WebFetch` included, with no token and no headers. An environment with
 restricted network access has to allow `docs.kontour.io`.
 
-The source is public too, at `https://github.com/kontour-labs/ui`: the comment on
-every declaration is the most detailed account of what it does. An agent
-that has the Compose library's sources jar in its Gradle cache can read the same
-there, and the Svelte packages carry theirs in `node_modules/@kontour-labs`.
+The source is public too, at `https://github.com/kontour-labs/ui`. The comment on
+every declaration is the most detailed account of what it does. An agent that has
+the Compose library's sources jar in its Gradle cache can read the same there, and
+the Svelte packages carry theirs in `node_modules/@kontour-labs`.
 
 An agent working in this repository needs none of this: `docs/content` is
 the same Markdown, and reading it there is faster.
@@ -54,7 +54,7 @@ the same Markdown, and reading it there is faster.
 
 `md/changelog.md` lists what each release changed, newest first, and
 `md/migrating.md` has what an upgrade has to change, as code before and after.
-Moving an app from one version to another is:
+To move an app from one version to another:
 
 1. Read every entry after the version the app is on, up to and including the
    one it is moving to.

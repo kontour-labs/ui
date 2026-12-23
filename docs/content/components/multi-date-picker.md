@@ -2,9 +2,9 @@
 
 *Also on this page: `MultiDateField`.*
 
-Several separate days, each one an alternative: a booking's "which days suit
-you?", where the customer taps every day that does and someone calls back to
-settle on one.
+Several separate days, each one an alternative. A booking asks "which days suit
+you?": the customer taps every day that does, and someone calls back to settle
+on one.
 
 <!--sample:MultiDatePickerBasics-->
 ```kotlin
@@ -53,9 +53,8 @@ with `keepColours`.
 
 ## In a form: `MultiDateField`
 
-The closed form, for a form with no room for a month, as
-[`DateField`](date-field.md) is for one day. It opens a `MultiDatePicker` in a
-`FieldPicker`:
+For a form with no room for a month, as [`DateField`](date-field.md) is for one
+day. It opens a `MultiDatePicker` in a `FieldPicker`:
 
 <!--sample:MultiDateFieldBasics-->
 ```kotlin
@@ -76,8 +75,8 @@ hears every day.
 
 A tap on a day doesn't close the picker, as a `DatePicker`'s can, because
 choosing several days takes several taps. Give the `FieldPicker` `done = true`,
-so that on a phone its sheet ends in Done rather than a close button, which
-would read as throwing the taps away. A dialog has Done either way.
+so that on a phone its sheet ends in Done. A close button would look as if it
+threw the taps away. A dialog has Done either way.
 
 ---
 
@@ -89,16 +88,15 @@ Each day is a selectable node that says "selected" after its date when it is
 chosen, and a tap that toggles it announces its new state. Chosen neighbours
 say nothing about a range, because they aren't one.
 
-The total isn't read inside the grid: it is in the line under the weeks, "2
-days chosen: Mon 14 and Tue 15 Dec", which a screen reader reaches after the
-last week. That line is a polite live region, so it is also read after each
-tap, and when `maxSelected` is reached it says why on a line of its own, "Up to
-5 days", rather than leaving the reason to the days that stopped taking taps.
+The total isn't read inside the grid. It is in the line under the weeks, "2 days
+chosen: Mon 14 and Tue 15 Dec", which a screen reader reaches after the last
+week. That line is a polite live region, so it is also read after each tap. When
+`maxSelected` is reached it says why on a line of its own, "Up to 5 days".
 
 At high contrast the chosen days are `primary` fills with the enhanced scheme's
 ink, and today's ring thickens with the tier. Under reduced motion a chosen
 day's fill grows in without its overshoot, and the arrows, the today button and
-the chooser jump to their month rather than scrolling there.
+the chooser jump to their month instead of scrolling there.
 
 ## In other languages
 

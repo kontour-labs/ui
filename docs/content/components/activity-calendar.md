@@ -34,11 +34,11 @@ ActivityCalendar(
 ```
 
 **The legend** is `ActivityLegend.Steps` by default: "Less", a small square of
-every shade, "More". The squares are 10dp whatever size the cells are, so the key
-reads as a key rather than as another row of days. `ActivityLegend.Gradient`
-draws one bar blended through the same shades instead, for a scale that reads as
-a quantity rather than as a few kinds of day; it runs from empty at the start
-side, so it mirrors right to left. `ActivityLegend.None` leaves it out.
+every shade, "More". The squares are 10dp whatever size the cells are, so the
+key doesn't read as another row of days. `ActivityLegend.Gradient` draws one bar
+blended through the same shades instead, for a scale that is a quantity and not
+a few kinds of day. It runs from empty at the start side, so it mirrors right to
+left. `ActivityLegend.None` leaves it out.
 
 ## The range
 
@@ -72,15 +72,16 @@ colour is "nothing".
 
 ## Size
 
-Cells fit the width available, between 20dp and 28dp, **so every day is a
-target of at least 24dp with its gap**, the least WCAG asks of something to
-pick. A width that would need smaller cells scrolls sideways instead, and it
-opens on the most recent week, which is the one anybody looks at first: a year
-on a phone shows its last three months or so, and scrolls back through the rest.
-`cellSize` fixes the size — smaller for an overview that has to fit a year and
-is not for picking from — and `cellGap` and `cellShape` set the spacing and the
-corners. The default shape is a small squircle, the library's own corner. Pass
-`Theme.shapes.pill` for dots.
+Cells fit the width available, between 20dp and 28dp, **so every day is a target
+of at least 24dp with its gap**, the least WCAG asks of something to pick. A
+width that would need smaller cells scrolls sideways instead, and opens on the
+most recent week. A year on a phone shows its last three months or so, and
+scrolls back through the rest.
+
+`cellSize` fixes the size. Make it smaller for an overview that has to fit a
+year and is not for picking from. `cellGap` and `cellShape` set the spacing and
+the corners. The default shape is a small squircle, the library's own corner.
+Pass `Theme.shapes.pill` for dots.
 
 ## Marks
 
@@ -126,12 +127,14 @@ They share the cell:
 | `outline` | A second ring inside the first |
 | `fill` | The first |
 
-**Say what a mark means in `description`.** It follows the day's count in the
-tooltip and in its week's words for a screen reader — "4 activities on Friday,
-5 June 2026. Public holiday" — because a corner or an icon is drawn, not
-announced. Several are joined as a list in the reader's language: "Public
-holiday and Ferry to Rottnest". The marks are drawn in the same pass as the shades, so a year of them
-costs no more than a year without.
+**Say what a mark means in `description`**, because a corner or an icon is
+drawn, not announced. It follows the day's count in the tooltip and in its
+week's words for a screen reader: "4 activities on Friday, 5 June 2026. Public
+holiday". Several are joined as a list in the reader's language: "Public holiday
+and Ferry to Rottnest".
+
+The marks are drawn in the same pass as the shades, so a year of them costs no
+more than a year without.
 
 ## Picking and reading a day
 
@@ -157,41 +160,45 @@ day's count means, in its tooltip and to a screen reader. By default it is
 
 ## Not a `CalendarMonth`
 
-`CalendarMonth` is a month for choosing a date: big targets, one month at a
-time, dates you move between. This calendar is a year for reading: small cells,
-a lot of days at once, and a pattern you see before you look at any single day.
-Picking a day here is for showing that day's detail somewhere else.
+`CalendarMonth` is a month for choosing a date, with big targets and one month
+at a time. This calendar is a year for reading: small cells, a lot of days at
+once, and a pattern you see before you look at any single day. Picking a day
+here is for showing that day's detail somewhere else.
 
 ---
 
-**A cell is a rounded square no rounder than the theme's `extraSmall`**, so a square theme's cells are square. `ActivityCalendarDefaults.CellShape` reads the theme, and is read in a composable for that reason.
+**A cell is a rounded square no rounder than the theme's `extraSmall`**, so a
+square theme's cells are square. `ActivityCalendarDefaults.CellShape` reads the
+theme, so it can only be read in a composable.
 
 ## Accessibility
 
 **A screen reader moves through the calendar a week at a time.** Each week is
 one node, named by the day it starts ("Week of 1 Jun 2026"), followed by what
-happened on each day that had anything. A quiet week says so once. The weeks are
-read in the order they happened, whichever side the grid starts on. A week
-holding the picked day announces as selected, and when the calendar has
-`onDayClick`, each week carries an action per day to pick it. A node per day
-would be 371 stops to swipe through a year.
+happened on each day that had anything. A quiet week says so once. A node per
+day would be 371 stops to swipe through a year.
+
+The weeks are read in the order they happened, whichever side the grid starts
+on. A week holding the picked day announces as selected. When the calendar has
+`onDayClick`, each week carries an action per day to pick it.
 
 The shades are never the only way to read a count. The tooltip and the week
 nodes both say it in words, so a reader who can't tell the shades apart still
 gets every number. The legend is hidden from screen readers for the same
 reason: it explains the colours, and the words don't need it.
 
-The month and weekday names come from `Theme.formats`, in the reader's
-language. "Less", "More", the day's count and "Week of" come from the theme's
-strings and can be translated; the count takes its plural form from the
-reader's language too.
+The month and weekday names come from `Theme.formats`, in the reader's language.
+"Less", "More", the day's count and "Week of" come from the theme's strings and
+can be translated. The count takes its plural form from the reader's language
+too.
 
-At high contrast every day's cell, and every swatch in the legend or its
-blended bar, takes the tier's edge, so an empty day and the lightest shade are still squares rather than
-gaps. The rings for today, the hovered day, the picked day, the keyboard's focus
-and a mark are all drawn from `Sizing`, and thicken with the tier, and the
-scrolling weeks do not fade at the edges.
+At high contrast every day's cell, and every swatch in the legend or its blended
+bar, takes the tier's edge, so an empty day and the lightest shade are still
+visible squares. The rings for today, the hovered day, the picked day, the
+keyboard's focus and a mark are all drawn from `Sizing`, and thicken with the
+tier. The scrolling weeks do not fade at the edges.
 
 Under reduced motion the keyboard's cursor brings its day into view at once
-rather than scrolling to it, and the tooltip fades in over its day instead of
-growing out of it. A long press's scrub follows the finger at every setting.
+instead of scrolling to it, and the tooltip fades in over its day instead of
+growing out of it. Sliding after a long press follows the finger at every
+setting.

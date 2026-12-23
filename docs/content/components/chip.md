@@ -2,8 +2,8 @@
 
 *Also on this page: `ChipGroup`.*
 
-Chips are for things that come in *sets*. A single chip on a screen is usually a
-small button wearing the wrong clothes.
+Chips are for things that come in sets. A single chip on a screen should usually
+be a small button.
 
 | | |
 |---|---|
@@ -52,49 +52,46 @@ ChipGroup {
 </ChipGroup>
 ```
 
-A selected `FilterChip` fills with the accent container and takes the accent for
-its label, dropping the outline it wears unselected. That is the whole of the
-difference.
+A selected `FilterChip` fills with the accent container, takes the accent for
+its label, and drops the outline it wears unselected.
 
 <!--compose-->
 **The tick is opt-in**, through `selectedIcon`. Pass one and it expands in and
-shoves the label across, which is what makes a filter bar feel responsive when
-you rattle through several. It is not a default because the library ships no
-glyphs at all — the icon set is yours — so there is no tick here to reach for.
+pushes the label across, so a filter bar feels responsive when you press several
+in a row. There is no default because the library ships no glyphs: the icon set
+is yours.
 <!--/compose-->
 
 <!--svelte-->
 **The tick is opt-in**, through `selectedIcon`, and in Svelte the theme's own is
-`useTheme().icons.check`. Pass one and it expands in and shoves the label across,
-which is what makes a filter bar feel responsive when you rattle through several.
+`useTheme().icons.check`. Pass one and it expands in and pushes the label
+across, so a filter bar feels responsive when you press several in a row.
 <!--/svelte-->
 
-Pass one when it matters which chips are on. Without it selection is carried by
-colour alone, which is legible but is a single channel, and a filter bar is
-exactly the place someone scans rather than reads.
+Pass one when it matters which chips are on. Without it only colour shows the
+selection. That is legible, but people scan a filter bar more than they read it,
+and a tick is easier to pick out.
 
-**A chip whose label is replaced can change its mind rather than cut.** Give
-`contentKey` whatever the label is derived from — "Perth Station" becoming
-"Undo" once the filter is cleared — and the two cross-fade while the chip
-resizes between them. Without a key there is nothing to compare, because the
-label arrives as content and content has no identity, so the swap happens
-between frames.
+**A chip whose label is replaced can cross-fade to the new one.** Give
+`contentKey` whatever the label is derived from. When "Perth Station" becomes
+"Undo" once the filter is cleared, the two cross-fade while the chip resizes
+between them. Without a key the swap happens between frames, because the label
+arrives as content and there is nothing to compare.
 
-It has to be **the same chip** on both sides of the change. Two different
-components — an `InputChip` swapped for a plain `Chip` — cannot morph into each
-other however the key is set: what animates is one chip's content, not one
-component becoming another.
+It has to be the same chip on both sides of the change. An `InputChip` swapped
+for a plain `Chip` cannot morph into it, however the key is set: what animates
+is one chip's content.
 
-`InputChip`'s `removeLabel` is **required** and announces the remove button —
-"Remove Perth Station", not "Remove". It used to default to `"Remove $label"`;
-with the label as content there is no string to interpolate, and a bare "Remove"
-in a row of five chips tells a screen-reader user nothing about which one goes.
-The remove button is a separate target with its own description, so a screen
-reader offers "Perth Station" and "Remove Perth Station" as distinct actions.
-Under a finger its target is the platform's minimum wide, 48dp on Android and
-44 on iOS and in Svelte, with the cross at the chip's end, and as tall as the chip: the chip
-grows wider rather than taller than the chips beside it. Under a mouse it is the
-24dp it is drawn.
+`InputChip`'s `removeLabel` is required and names the remove button: "Remove
+Perth Station", not "Remove". A bare "Remove" in a row of five chips tells a
+screen-reader user nothing about which one goes. The remove button is a separate
+target with its own description, so a screen reader offers "Perth Station" and
+"Remove Perth Station" as distinct actions.
+
+Under a finger the remove button's target is the platform's minimum wide, 48dp
+on Android and 44 on iOS and in Svelte, with the cross at the chip's end. It is
+as tall as the chip, so the chip grows wider and not taller than the chips
+beside it. Under a mouse it is the 24dp it is drawn.
 
 ### A count at the end
 
@@ -117,17 +114,19 @@ FilterChip(selected = buses, onSelectedChange = { buses = it }) {
 ```
 
 This puts a small tag at the end of the chip, inside its pill: a count of what
-the filter would show, "New". It goes last, and the chip brings its end in for
-it, so the tag's round end sits as far from the chip's as from its top and
-bottom. A `Neutral` tag, the default, is a step off the chip's own ground;
-any other tone is that tone's solid colour, which on a selected chip reads
-against the accent tint. On a disabled chip it is grey, whatever its tone.
+the filter would show, or "New". It goes last, and the chip brings its end in
+for it, so the tag's round end sits as far from the chip's as from its top and
+bottom.
+
+A `Neutral` tag, the default, is a step off the chip's own ground. Any other
+tone is that tone's solid colour, which on a selected chip reads against the
+accent tint. On a disabled chip it is grey, whatever its tone.
 
 It is part of the chip, not a [`Tag`](tag.md) placed in it. A `Tag` is a label
-of its own to a screen reader, so a chip holding one was two stops, "Buses" and
-then "3"; the chip's tag is read with it, as "Buses, 3".
+of its own to a screen reader, so a chip holding one would be two stops, "Buses"
+and then "3". The chip's tag is read with it, as "Buses, 3".
 
-`ChipGroup` wraps onto new lines rather than scrolling horizontally — a
+`ChipGroup` wraps onto new lines. It doesn't scroll horizontally, because a
 scrolling row hides options off the edge of the screen.
 
 <!--svelte-->
@@ -140,33 +139,33 @@ space between the chips is its `gap`, in your own CSS.
 ## Accessibility
 
 <!--compose-->
-Three components with three roles, and the role is the difference: `Chip` is
-`Role.Button`, `FilterChip` is `Role.Checkbox` — because a filter is on or off —
-and `InputChip`'s remove affordance is a separate button carrying `removeLabel`
-as both its `onClickLabel` and its icon description.
+The three components have three roles. `Chip` is `Role.Button`. `FilterChip` is
+`Role.Checkbox`, because a filter is on or off. `InputChip`'s remove button is a
+separate button with `removeLabel` as both its `onClickLabel` and its icon
+description.
 <!--/compose-->
 
 <!--svelte-->
-Three components with three roles. In Svelte `Chip` is a `<button>`, or a link where
-it has an `href`. `FilterChip` is a checkbox, because a filter is on or off, and
-takes a `name` and a `value` in a form. `InputChip`'s remove button is a button of
-its own, called what `removeLabel` says. The chip beside it is only words, unless it
-has an `onclick`.
+The three components have three roles. In Svelte `Chip` is a `<button>`, or a
+link where it has an `href`. `FilterChip` is a checkbox, because a filter is on
+or off, and takes a `name` and a `value` in a form. `InputChip`'s remove button
+is a button of its own, called what `removeLabel` says. The chip beside it is
+only words, unless it has an `onclick`.
 <!--/svelte-->
 
 `removeLabel` matters: an input chip without one is a chip a user can
 add and never take off.
 
-The selected tick is decorative and cleared; the state is announced by the role,
-not by the icon. A tag is read as part of the chip, after its label.
+The selected tick is decorative and cleared: the role announces the state, and
+the icon doesn't. A tag is read as part of the chip, after its label.
 
 At high contrast a `FilterChip`'s border is drawn thicker, and a selected one
-keeps an edge in the accent round its tint. `Chip` and `InputChip`, whose sunken
-fill is otherwise barely apart from the page at this tier, take an edge, and an
-input chip's remove button shows the focus ring of its own when the keyboard is
+keeps an edge in the accent round its tint. `Chip` and `InputChip` take an edge,
+because their sunken fill is otherwise barely apart from the page at this tier.
+An input chip's remove button shows a focus ring of its own when the keyboard is
 on it.
 
-Under reduced motion no chip shrinks on a press. A filter chip's tick still grows
-in beside the label and pushes it across, but over a short tween without the
-overshoot; a keyed chip whose label changes takes its new width at once; colour
-changes are the same short fade at every setting.
+Under reduced motion no chip shrinks on a press. A filter chip's tick still
+grows in beside the label and pushes it across, but over a short tween without
+the overshoot. A keyed chip whose label changes takes its new width at once.
+Colour changes are the same short fade at every setting.

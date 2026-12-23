@@ -36,14 +36,13 @@ ExtendedFloatingActionButton(
 </ExtendedFloatingActionButton>
 ```
 
-It animates its *width* when collapsing rather than cross-fading between two
-components, so the icon stays put and the label slides out from behind it.
-Cross-fading makes the icon appear to jump sideways. `NavRail` uses the same
-treatment when it expands.
+It animates its width, so the icon stays put and the label slides out from behind it.
+Cross-fading between two components would make the icon appear to jump sideways.
+`NavRail` does the same when it expands.
 
-The accessible name is separate from the label because the label may be terse
-where the announcement should not be — "Start" on screen, "Start trip to Perth
-Station" for a screen reader.
+The accessible name is separate from the label, because a short label may not say
+enough when it is read out: "Start" on screen, "Start trip to Perth Station" for a
+screen reader.
 
 ---
 
@@ -63,15 +62,15 @@ user has scrolled. Have it start with the label's own words, so that somebody wh
 speaks to their computer can ask for what they see.
 <!--/svelte-->
 
-Collapsing is driven by the caller (`expanded`), so it can be tied to something
-other than scroll — but whatever drives it, the name has to stay stable.
+The caller drives the collapse, through `expanded`, so it can be tied to something
+other than scroll. Whatever drives it, the name has to stay the same.
 
-It floats over content. Anything scrolling underneath needs bottom padding to
-match, or the last row can never be read.
+It floats over content. Anything scrolling underneath needs bottom padding to match,
+or its last row can never be read.
 
 At high contrast an enabled button keeps its filled `primary` ground and takes a
-thicker focus ring; a disabled one, a flat well with no shadow, takes an edge in
-the scheme's `outline`.
+thicker focus ring. A disabled one is a flat fill with no shadow, so it takes an edge
+in the scheme's `outline`.
 
-Under reduced motion the button takes its collapsed or expanded width at once and
-the label fades, and a press does not shrink the button; the tonal wash remains.
+Under reduced motion the button takes its collapsed or expanded width at once and the
+label fades. A press does not shrink the button, and the tonal wash remains.

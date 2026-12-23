@@ -1,6 +1,7 @@
 # `RadioButton`
 
-The control on its own. You almost never want this directly — see below.
+The control on its own. You almost always want [`RadioGroup`](radio-group.md)
+instead: see below.
 
 <!--sample:RadioButtonBasics-->
 ```kotlin
@@ -47,32 +48,32 @@ SelectionRow(
 ## Accessibility
 
 <!--compose-->
-A bare `RadioButton` is not a group, and a group is what a screen reader needs:
-[`RadioGroup`](radio-group.md) applies `selectableGroup()`, which is what makes
-"option 2 of 5" possible. A column of radio buttons without it is five unrelated
-controls that happen to be near each other.
+A screen reader needs a group, and a bare `RadioButton` is not one.
+[`RadioGroup`](radio-group.md) applies `selectableGroup()`, which lets a screen
+reader say "option 2 of 5". Without it, a column of radio buttons is five
+unrelated controls that happen to be near each other.
 
-Pass `onClick = null` when the row around it carries the click — otherwise there
-are two targets announcing the same thing, and the smaller one is the button.
-[`SelectionRow`](selection-row.md) with `role = Role.RadioButton` is the shape
-that gets this right. A button with no label beside it takes
-`contentDescription`, its name; leave it `null` in a row.
+Pass `onClick = null` when the row around it carries the click. Otherwise there
+are two targets announcing the same thing, and the button is the smaller one. A
+[`SelectionRow`](selection-row.md) with `role = Role.RadioButton` gets this
+right. A button with no label beside it takes `contentDescription`, its name.
+Leave it `null` in a row.
 <!--/compose-->
 
 <!--svelte-->
-In Svelte it is a real `<input type="radio">`, and the same `name` is what makes
-several of them one group: the arrow keys go between them, and a screen reader says
-"2 of 5". Radio buttons without one are unrelated controls that happen to be near
-each other. [`RadioGroup`](radio-group.md) gives them a name and its rows.
+In Svelte it is a real `<input type="radio">`. Give several of them the same
+`name` to make them one group: the arrow keys go between them, and a screen
+reader says "2 of 5". Radio buttons without one are unrelated controls that
+happen to be near each other. [`RadioGroup`](radio-group.md) gives them a name
+and its rows.
 
 Inside a [`SelectionRow`](selection-row.md) with `role="radio"` it needs no props:
 the row has the input, and the button draws it. Alone, put it in a `<label>` with
 its words, or give it an `aria-label`.
 <!--/svelte-->
 
-Selection is one-way: a radio is turned on by pressing
-it and off by pressing another, so pressing the selected one does nothing rather
-than clearing it.
+Selection is one-way: a radio is turned on by pressing it and off by pressing
+another. Pressing the selected one does nothing.
 
 The ring is drawn at the theme's border widths, so at high contrast it thickens
 with the tier. Nothing else about the button changes.

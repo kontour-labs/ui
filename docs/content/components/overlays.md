@@ -1,9 +1,9 @@
 # Overlays
 
-Everything that draws over the screen: menus, popovers, dialogs, tooltips,
-toasts and the whole-screen blocker. They share one host, one stack and one
-dismissal model — [`../overlays.md`](../overlays.md) is the guide to that
-mechanism, and the pages below are the components themselves.
+Everything that draws over the screen: menus, popovers, dialogs, tooltips, toasts and
+the whole-screen blocker. They share one host, one stack and one way of being dismissed.
+[`../overlays.md`](../overlays.md) is the guide to how that works, and the pages below
+are the components themselves.
 
 | | For | Instead of |
 |---|---|---|
@@ -17,8 +17,8 @@ mechanism, and the pages below are the components themselves.
 | [`Toast`](toast.md) | Confirmation of something just done | A `Banner`, which is about the screen |
 | [`LoadingOverlay`](loading-overlay.md) | Whole-screen, must-not-interrupt work | A `Skeleton` or an inline `Spinner`, nearly always |
 | [`CommandPalette`](command-palette.md) | Every action, by name, from the keyboard | A menu bar |
-| [`OverlayHost`](overlay-host.md) | Installing the layer all of the above render into | Nothing — a screen without one throws |
+| [`OverlayHost`](overlay-host.md) | Installing the layer all of the above render into | Nothing: a screen without one throws |
 
-The rules that are easy to get wrong — a toast is not a banner, a popover is not
-a small dialog, `LoadingOverlay` should be rare — are set out in
-[the overlay guide](../overlays.md#picking-a-component).
+Some rules are easy to get wrong: a toast is not a banner, a popover is not a small
+dialog, and `LoadingOverlay` should be rare. [The overlay
+guide](../overlays.md#picking-a-component) sets them out.

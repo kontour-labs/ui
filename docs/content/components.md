@@ -1,15 +1,14 @@
 # Components
 
-The map. Every component in the library, and what family it is in.
+Every component in the library, and the family it is in.
 
-**Each component has a page of its own.** It says what the component is for,
-**what to reach for instead and when**, its API, its states, and the
-accessibility notes specific to it — with a render of it alone, light and dark,
-taken from the same registry the
-[contract suite](../building/testing.md#the-contract-suite) runs over.
+**Each component has a page of its own.** It says what the component is for, what
+to use instead and when, its API, its states, and its accessibility notes. It also
+shows a render of the component alone, light and dark, taken from the same registry
+the [contract suite](../building/testing.md#the-contract-suite) runs over.
 
-A family page is the index of its components: the "which one" table, and the
-prose that is about the family rather than any one of them.
+A family page is the index of its components. It has the "which one" table, and the
+text that is about the whole family.
 
 | Family | | |
 |---|---|---|
@@ -30,14 +29,15 @@ prose that is about the family rather than any one of them.
 
 In Svelte the names are the same, with a few differences. `Modifier.marquee` is an
 attachment, `{@attach marquee()}`, and so are the others like it. `Motion.*` is
-`useTransitions()`. `NavScope` is components, `NavItem` and `NavGroup` among them. A
-few are the browser's own and need nothing: selecting text, a pointer's cursor, going
-from field to field on a phone's keyboard. **The Svelte library is still being filled
-in**, and the page of a component it doesn't have yet has no Svelte example.
+`useTransitions()`. `NavScope` is components, `NavItem` and `NavGroup` among them. The
+browser does a few of them itself, so they need nothing: selecting text, a pointer's
+cursor, going from field to field on a phone's keyboard. **The Svelte library is still
+being filled in**, and the page of a component it doesn't have yet has no Svelte
+example.
 
 <!--/svelte-->
 
-Cross-cutting reading:
+See also:
 [tokens](tokens.md) ·
 [theming](theming.md) ·
 [the `+` vocabulary](dsls.md) ·
@@ -47,7 +47,7 @@ Cross-cutting reading:
 
 ## Picking between the close calls
 
-The comparisons that get made wrongly, and where each is argued:
+These are the comparisons people often get wrong, and the page that explains each:
 
 | | |
 |---|---|
@@ -69,20 +69,19 @@ The comparisons that get made wrongly, and where each is argued:
 
 ## Status
 
-Per phase — see [README](../README.md#status). Everything above is built.
+Everything above is built. The [README](../README.md#status) has the status of each
+phase.
 
 ## Not yet built
 
-Listed so the shape of the finished system is visible.
+These are planned:
 
-**Date and time, remaining** — `DurationPicker`, and a multi-month scrolling
-calendar that shows several months at once
+**Date and time:** `DurationPicker`, and a scrolling calendar that shows several
+months at once.
 
-**Text editing, remaining** — `OtpField`, `TagInput`, `CurrencyField`
-
-**Display, remaining** — `Marquee`
+**Text editing:** `OtpField`, `TagInput`, `CurrencyField`.
 
 ### Deliberately not being built
 
-`CodeBlock` and `TreeList` are admin-web patterns with no usage in the mobile
-app, and are not being built on spec.
+`CodeBlock` and `TreeList` are admin-web patterns that the mobile app doesn't use, so
+they are not being built on spec.
