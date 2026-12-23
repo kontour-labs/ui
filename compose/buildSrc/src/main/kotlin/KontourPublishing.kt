@@ -163,7 +163,8 @@ fun Project.kontourPublishing(
  */
 fun Project.kontourDocsVersion(): String {
     val own = version.toString()
-    if (!own.endsWith("-SNAPSHOT")) return own
+    // An alpha's tag publishes to npm alone: there is no such version of this library.
+    if (!own.endsWith("-SNAPSHOT") && "-alpha." !in own) return own
     val latest = runCatching {
         providers.exec {
             workingDir = rootDir

@@ -20,7 +20,8 @@
 #   site     the documentation site, the Compose gallery in it and the API
 #            reference, and the slowest thing here
 #   deploy   uploads the site to Cloudflare Pages, docs.kontour.io/ui
-#   publish  uploads the library to maven.kontour.io, for a release only
+#   publish  uploads the Compose library to maven.kontour.io, for a release only
+#   npm      publishes the Svelte library's packages, for a release or an alpha
 #
 # `deploy` needs only `site`, deliberately: a library regression should not take
 # the documentation offline, and a broken page should not block a release.
@@ -589,6 +590,8 @@ jobs:
         run: npm run test:unit
       - name: Build the packages
         run: npm run build -w @kontour-labs/haptics -w @kontour-labs/ui -w @kontour-labs/ui-charts -w @kontour-labs/ui-kit
+      - name: Weigh an app on them
+        run: node scripts/sizes.mjs
       - name: Test in Chromium, WebKit and Firefox
         run: npm run test:browser
         env:
@@ -1037,10 +1040,17 @@ jobs:
     # of, or the branch's manual run before it merged. A job `changes` skipped
     # is one with nothing left to prove; one skipped because `changes` failed
     # is not, and neither is one that failed.
-    needs: [changes, test, targets]
+    #
+    # `svelte` too, though nothing of it is published here: one tag is a release
+    # of both libraries, and one that only half goes out can't be taken back.
+    #
+    # Not an alpha, `v0.6.0-alpha.1`, which is of the Svelte library alone.
+    needs: [changes, test, targets, svelte]
     if: >-
       ${{ !cancelled()
-        && (startsWith(github.ref, 'refs/tags/v') || inputs.version != '')
+        && ((startsWith(github.ref, 'refs/tags/v') && !contains(github.ref, '-alpha.')) || inputs.version != '')
+        && (needs.svelte.result == 'success'
+          || (needs.changes.result == 'success' && needs.changes.outputs.svelte == 'false'))
         && (needs.test.result == 'success'
           || (needs.changes.result == 'success' && needs.changes.outputs.test == 'false'))
         && (needs.targets.result == 'success'
@@ -1082,6 +1092,10 @@ jobs:
           key: konan-${{ runner.os }}-${{ hashFiles('compose/gradle/libs.versions.toml') }}
           restore-keys: konan-${{ runner.os }}-
 
+      # Nothing left for later in the parity manifest: see `parity.md`.
+      - name: Check nothing is pending
+        run: python3 docs/checks/check-parity.py --release
+
       # Say what is about to be uploaded before uploading it. The version is
       # resolved from three sources with a precedence between them, and a
       # package registry has no undo.
@@ -1119,3 +1133,49 @@ jobs:
             ${{ inputs.version && format('-Pkontour.version={0}', inputs.version) || '' }} \
             publishAllPublicationsToReleaseRepository
           .github/scripts/r2-release.sh upload compose/build/release-repo
+
+  # The Svelte library's packages, `@kontour-labs/*`: see `releasing.md`.
+  #
+  # After Maven, for a release, so that npm doesn't have a version Compose failed to
+  # get. An alpha goes to npm alone, under `next`. A 0.5 release is Compose's only.
+  #
+  # **There is no token.** npm trusts this workflow, by the name of this file, and
+  # `id-token: write` is how a run proves it is this one. It also signs where each
+  # package was built. So the file can't be renamed without telling npm.
+  npm:
+    name: Publish to npm
+    needs: [changes, test, targets, svelte, publish]
+    if: >-
+      ${{ !cancelled()
+        && startsWith(github.ref, 'refs/tags/v') && !startsWith(github.ref, 'refs/tags/v0.5.')
+        && (needs.publish.result == 'success'
+          || (contains(github.ref, '-alpha.')
+            && (needs.svelte.result == 'success'
+              || (needs.changes.result == 'success' && needs.changes.outputs.svelte == 'false'))
+            && (needs.test.result == 'success'
+              || (needs.changes.result == 'success' && needs.changes.outputs.test == 'false')))) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: svelte
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - name: Check nothing is pending
+        run: python3 ../docs/checks/check-parity.py --release
+      - name: Build the packages
+        run: npm run build -w @kontour-labs/haptics -w @kontour-labs/ui -w @kontour-labs/ui-charts -w @kontour-labs/ui-kit
+      - name: Stage them at the tag's version
+        run: node scripts/release.mjs stage "$GITHUB_REF_NAME"
+      - name: Try them in a new app
+        run: node scripts/try-release.mjs
+      - name: Publish
+        run: node scripts/release.mjs publish "$GITHUB_REF_NAME"
