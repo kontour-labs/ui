@@ -31,6 +31,7 @@
     { "compose": "LocalFileChooser", "svelte": "provideFileChooser", "why": "The same." },
     { "compose": "rememberPlatformFileChooser", "svelte": "platformFileChooser", "why": "A browser's picker belongs to no component, so there is nothing to remember." },
     { "compose": "InputTransformation.Companion.*", "svelte": "InputTransformation.*", "why": "A plain object of the same name as the type." },
+    { "compose": "CoachmarkSkip.target", "svelte": "CoachmarkSkip", "why": "It is the function itself." },
     { "compose": "LocalOverlayHost", "svelte": "useOverlayHost", "why": "The host in force, asked for while a component is being set up." },
     { "compose": ["LocalOverlayQueue", "rememberOverlayQueue"], "svelte": "useOverlayQueue", "why": "It waits for the host it is under, so it is made by a function that finds that host." },
     { "compose": "SheetContentScope.part", "svelte": "SheetPart", "why": "What the scope adds to a column is a component here, to write among the rest." },
@@ -396,6 +397,22 @@
     "Modifier.tooltip": [
       { "compose": ["text", "content"], "svelte": "content", "why": "One argument that takes words or a snippet, where Compose has an overload for each." },
       { "compose": "enabled", "svelte": "enabled", "why": "Not an element's `disabled`, but whether to do it at all." }
+    ],
+    "CoachmarkSkip": [
+      { "compose": "ToLast", "svelte": "toLast", "why": "A function, and an object of its name with the usual ones." },
+      { "compose": "End", "svelte": "end", "why": "The same." }
+    ],
+    "Modifier.coachmark": [
+      { "compose": "enabled", "svelte": "enabled", "why": "Not an element's `disabled`, but whether to do it at all." }
+    ],
+    "Modifier.coachmarkStep": [
+      { "compose": "enabled", "svelte": "enabled", "why": "Not an element's `disabled`, but whether to do it at all." }
+    ],
+    "CoachmarkStep": [
+      { "compose": "enabled", "svelte": "enabled", "why": "Not an element's `disabled`, but whether to do it at all." }
+    ],
+    "CommandPalette": [
+      { "compose": "key", "svelte": null, "why": "Its place in the overlay host's stack, as a `Dialog`'s." }
     ],
     "TopBar": [
       { "compose": "content", "svelte": ["label", "supporting"], "why": "What the builder builds, as `ListItem` has it." },

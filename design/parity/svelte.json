@@ -336,6 +336,79 @@
         "weights?: readonly number[]",
         "gap?: Length = 4"
       ], "extends": ["Omit<SVGAttributes<SVGSVGElement>, 'children' | 'role'>"] },
+      "CoachmarkOptions": { "kind": "interface", "in": "overlay", "properties": [
+        "id: string",
+        "title: string",
+        "message: string",
+        "icon?: IconSource",
+        "side?: OverlaySide",
+        "alignment?: OverlayAlignment",
+        "tone?: Tone",
+        "priority?: number",
+        "minSessions?: number",
+        "prerequisites?: readonly string[]",
+        "dismissLabel?: string",
+        "enabled?: boolean"
+      ] },
+      "CoachmarkSkip": { "kind": "object", "in": "overlay", "properties": [
+        "toLast",
+        "end",
+        "to"
+      ] },
+      "CoachmarkStep": { "kind": "component", "in": "overlay", "params": [
+        "tour: CoachmarkTour",
+        "id: string",
+        "title: string",
+        "message: string",
+        "icon?: IconSource",
+        "tone?: Tone = 'accent'",
+        "enabled?: boolean = true"
+      ] },
+      "CoachmarkStepOptions": { "kind": "interface", "in": "overlay", "properties": [
+        "id: string",
+        "title: string",
+        "message: string",
+        "icon?: IconSource",
+        "side?: OverlaySide",
+        "alignment?: OverlayAlignment",
+        "padding?: number",
+        "shape?: Shape",
+        "tone?: Tone",
+        "enabled?: boolean"
+      ] },
+      "CoachmarkTour": { "kind": "class", "in": "overlay", "params": [
+        "steps: readonly string[]",
+        "transition?: CoachmarkTransition",
+        "dismissible?: boolean",
+        "showSkip?: boolean",
+        "skipTo?: CoachmarkSkip",
+        "navigate?: (step: string) => void | Promise<unknown>"
+      ], "properties": [
+        "index: number",
+        "isFinished: boolean",
+        "isRunning: boolean",
+        "current: string | undefined",
+        "position: number",
+        "count: number",
+        "hasPrevious: boolean",
+        "hasNext: boolean"
+      ] },
+      "CoachmarkTour.finish": { "kind": "function", "in": "overlay", "params": [] },
+      "CoachmarkTour.next": { "kind": "function", "in": "overlay", "params": [] },
+      "CoachmarkTour.previous": { "kind": "function", "in": "overlay", "params": [] },
+      "CoachmarkTour.skip": { "kind": "function", "in": "overlay", "params": [] },
+      "CoachmarkTour.skipTo": { "kind": "function", "in": "overlay", "params": [
+        "step: string"
+      ] },
+      "CoachmarkTour.start": { "kind": "function", "in": "overlay", "params": [] },
+      "CoachmarkTourOptions": { "kind": "interface", "in": "overlay", "properties": [
+        "transition?: CoachmarkTransition",
+        "dismissible?: boolean",
+        "showSkip?: boolean",
+        "skipTo?: CoachmarkSkip",
+        "navigate?: (step: string) => void | Promise<unknown>"
+      ] },
+      "CoachmarkTransition": { "kind": "enum", "in": "overlay", "entries": ["morph", "fade"] },
       "Colour": { "kind": "type", "in": "theme", "properties": [
         "Colour: ColourName | (string & {})"
       ] },
@@ -430,6 +503,30 @@
         "emptyLabel?: string",
         "valueContent?: Snippet<[T]>"
       ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'value' | 'type' | 'disabled' | 'name'>"] },
+      "Command": { "kind": "interface", "in": "overlay", "properties": [
+        "id: string",
+        "label: string",
+        "onAction: () => void",
+        "icon?: IconSource",
+        "shortcut?: string",
+        "group?: string",
+        "keywords?: readonly string[]",
+        "disabled?: boolean"
+      ] },
+      "CommandPalette": { "kind": "component", "in": "overlay", "params": [
+        "visible?: boolean = false",
+        "onDismissRequest?: () => void",
+        "commands: readonly Command[]",
+        "query?: string = ''",
+        "placeholder?: string = theme.strings.commandPalettePlaceholder",
+        "emptyLabel?: string = theme.strings.noMatchingCommands",
+        "width?: Length",
+        "maxHeight?: Length",
+        "topInset?: Length",
+        "dismissible?: boolean = true",
+        "matches?: (command: Command, query: string) => boolean = (command, typed) => commandMatches(command, typed, theme.formats)",
+        "similarity?: (command: Command, query: string) => number = (command, typed) => commandSimilarity(command, typed, theme.formats)"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
       "ConfirmHost": { "kind": "component", "in": "overlay", "params": [
         "state: State"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children' | 'title'>"] },
@@ -3380,12 +3477,50 @@
         "enabled?: boolean = true"
       ] },
       "closeEnclosingSheet": { "kind": "function", "in": "sheet", "params": [] },
+      "coachmark": { "kind": "function", "in": "overlay", "params": [
+        "queue: OverlayQueue",
+        "id: string",
+        "title: string",
+        "message: string",
+        "icon?: IconSource",
+        "side?: OverlaySide = 'bottom'",
+        "alignment?: OverlayAlignment = 'centre'",
+        "tone?: Tone = 'accent'",
+        "priority?: number = 0",
+        "minSessions?: number = 0",
+        "prerequisites?: readonly string[] = []",
+        "dismissLabel?: string",
+        "enabled?: boolean = true"
+      ] },
+      "coachmarkStep": { "kind": "function", "in": "overlay", "params": [
+        "tour: CoachmarkTour",
+        "id: string",
+        "title: string",
+        "message: string",
+        "icon?: IconSource",
+        "side?: OverlaySide = 'bottom'",
+        "alignment?: OverlayAlignment = 'centre'",
+        "padding?: number = componentDefaults.coachmarkSpotlightPadding",
+        "shape?: Shape = 'container'",
+        "tone?: Tone = 'accent'",
+        "enabled?: boolean = true"
+      ] },
       "collapseProgress": { "kind": "function", "in": "nav", "params": [
         "scrolled: number",
         "distance?: number = 56"
       ] },
       "colourFromHex": { "kind": "function", "in": "foundation", "params": [
         "text: string"
+      ] },
+      "commandMatches": { "kind": "function", "in": "overlay", "params": [
+        "command: Command",
+        "query: string",
+        "formats?: LocaleFormats = englishFormats()"
+      ] },
+      "commandSimilarity": { "kind": "function", "in": "overlay", "params": [
+        "command: Command",
+        "query: string",
+        "formats?: LocaleFormats = englishFormats()"
       ] },
       "compareDates": { "kind": "function", "in": "locale", "params": [
         "a: LocalDate",
