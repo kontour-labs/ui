@@ -157,6 +157,9 @@
     "TabBar": [
       { "compose": "scrollState", "svelte": "scroller", "why": "The element that scrolls, to bind, which has its own `scrollLeft` and `scrollTo`." }
     ],
+    "PullToRefresh": [
+      { "compose": "scrollState", "svelte": null, "why": "The browser knows what scrolls a list, so it is found from what the finger lands on: the list's own box, or the page." }
+    ],
     "DocumentTabs": [
       { "compose": "state", "svelte": ["items", "key", "itemLabel", "aria-label", "onDrop"], "why": "What a DropListState is made from, given to the strip itself: the list, a key and a name for each tab, the strip's name, and what a drop calls." }
     ],

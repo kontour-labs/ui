@@ -10,4 +10,7 @@ export const list: Specimen[] = [
 		reportsDisabled: true,
 		minimumTarget: true,
 	},
+	{ name: 'PullToRefresh', slug: 'pulltorefresh', draw: 'PullToRefresh', role: null },
+	{ name: 'SwipeToDismiss', slug: 'swipetodismiss', draw: 'SwipeToDismiss', role: null },
+	{ name: 'SwipeToDismiss revealed', slug: 'swipetodismiss-revealed', draw: 'SwipeToDismiss', props: { revealed: true }, role: null },
 ];

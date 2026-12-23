@@ -4,3 +4,6 @@ export const stops = [
 	{ name: 'Perth Underground', routes: 4 },
 	{ name: 'Elizabeth Quay', routes: 3 },
 ];
+export const remove = (_name: string) => {};
+export const pin = (_name: string) => {};
+export const refresh = () => {};
