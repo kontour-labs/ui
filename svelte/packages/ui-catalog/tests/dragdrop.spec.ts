@@ -53,6 +53,24 @@ test.describe('Drag and drop', () => {
 		await expect(lane(page, 'Doing').locator('.gap')).toHaveCount(0);
 	});
 
+	test('nothing else moves as a card is picked up', async ({ page }) => {
+		await open(page, board);
+		// Every one that is drawn anywhere but in its place, from here on.
+		await lane(page, 'To do').evaluate((lane) => {
+			new MutationObserver((all) => {
+				for (const { target } of all) if ((target as HTMLElement).matches('.slot') && (target as HTMLElement).style.translate) lane.setAttribute('data-moved', '');
+			}).observe(lane, { subtree: true, attributeFilter: ['style'] });
+		});
+		const [x, y] = await middle(grip(page, 'Fares'));
+		await page.mouse.move(x, y);
+		await page.mouse.down();
+		await page.mouse.move(x, y + 5, { steps: 2 });
+		await expect(lifted(page)).toHaveCount(1);
+		await page.mouse.up();
+		await expect(lifted(page)).toHaveCount(0);
+		await expect(lane(page, 'To do')).not.toHaveAttribute('data-moved');
+	});
+
 	test('it lies where it was let go until the page has it there, and never blinks', async ({ page }) => {
 		await open(page, board);
 		const [x, y] = await middle(card(page, 'Signage'));

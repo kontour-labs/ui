@@ -1,3 +1,4 @@
+import { tick, untrack } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
 import { focusAgain } from '../input/input-kind.ts';
 import { CarriedPlace } from '../nav/strip-places.ts';
@@ -109,9 +110,12 @@ export class ListTarget<T> extends Target implements DropPlaces {
 
 	#measured: Measured | undefined;
 	#ridden: CarriedPlace | undefined;
+	/** Where its items are drawn, for whatever slides them. */
+	picture: (() => Map<HTMLElement, Point>) | undefined;
+	#still: Map<HTMLElement, Point> | undefined;
 
 	constructor(owner: DropListState<T>, options: DropListOptions<T>, own: OwnTerms) {
-		super(options.type as unknown as DragType<never>, options.label);
+		super(options.type as unknown as DragType<never>, () => options.label);
 		this.#owner = owner;
 		this.options = options;
 		this.own = own;
@@ -214,6 +218,20 @@ export class ListTarget<T> extends Target implements DropPlaces {
 		this.#measured = undefined;
 	}
 
+	hold(): void {
+		if (!this.box()) return;
+		this.remeasure();
+		this.#measure();
+		const still = (this.#still = untrack(() => this.picture?.()));
+		// Kept for the drawing that comes of this, and no other.
+		void tick().then(() => still === this.#still && (this.#still = undefined));
+	}
+	takeStill(): Map<HTMLElement, Point> | undefined {
+		const still = this.#still;
+		this.#still = undefined;
+		return still;
+	}
+
 	focus(payload: unknown): void {
 		focusAgain(this.elements.get(this.options.key(payload as T))?.focus());
 	}
@@ -302,7 +320,6 @@ let terms: OwnTerms | undefined;
  * ```
  */
 export class DropListState<T> {
-	readonly label: string;
 	readonly #target: ListTarget<T>;
 
 	static {
@@ -310,8 +327,11 @@ export class DropListState<T> {
 	}
 
 	constructor(options: DropListOptions<T>) {
-		this.label = options.label;
 		this.#target = new ListTarget(this, options, terms ?? {});
+	}
+
+	get label(): string {
+		return this.#target.label;
 	}
 
 	/** How what is being dragged stands with it. */
@@ -345,15 +365,21 @@ export const shapeOf = <T>(target: ListTarget<T>): Shape => target.options.previ
  * items', so that an empty one can still be dropped on.
  */
 export function dropList<T>(state: DropListState<T>, options: { disabled?: boolean } = {}): Attachment<HTMLElement> {
+	return joinsList(state, options, enclosingDragHost);
+}
+
+/** The same, for a list that may have to look after what it carries by itself. */
+export function joinsList<T>(state: DropListState<T>, options: { disabled?: boolean }, enclosing: typeof enclosingDragHost): Attachment<HTMLElement> {
 	return (element) => {
 		const target = inside(state);
 		target.element = element;
 		target.orient();
 		if (options.disabled) return;
 		element.setAttribute('data-k-drop-list', '');
-		const stopInside = registers(target, element);
+		const found = enclosing();
+		const stopInside = registers(target, element, found);
 		const region = new ScrollRegion(element, () => (target.vertical ? 'vertical' : 'horizontal'));
-		const regions = enclosingDragHost()?.host.regions;
+		const regions = found?.host.regions;
 		regions?.add(region);
 		const { external } = target.options;
 		const takes: TakesOutside = {
