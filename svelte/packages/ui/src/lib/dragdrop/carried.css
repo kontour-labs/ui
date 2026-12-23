@@ -26,7 +26,8 @@
 .k-carried::after {
 	content: '';
 	position: absolute;
-	inset: 0;
+	/* What is drawn may be less than what is held: a tab stands below a gap. */
+	inset: var(--_carried-inset, 0);
 	border-radius: var(--_carried-shape);
 	corner-shape: var(--k-corner-shape);
 	pointer-events: none;
@@ -38,6 +39,14 @@
 }
 .k-carried::after {
 	border: var(--k-sizing-border-width) solid color-mix(in srgb, var(--k-colour-outline-strong) calc(var(--k-high-contrast) * 100%), transparent);
+}
+
+/* What was pressed has turned out to be carried, and is no longer about to be anything else. The browser has it pressed for as long as the mouse is down. */
+.k-carried :where(.k-press, [data-k-press]) {
+	scale: none;
+}
+.k-carried :where(.k-press, [data-k-press])::after {
+	background-color: transparent;
 }
 
 /* What a plain source leaves where it was. A list closes up instead, or keeps a gap. */

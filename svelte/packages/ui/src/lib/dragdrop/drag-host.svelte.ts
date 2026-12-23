@@ -1,4 +1,4 @@
-import { tick, untrack } from 'svelte';
+import { flushSync, tick, untrack } from 'svelte';
 import { enclosingShown, enclosingOverlayHost, innerHost, type OverlayHostState, type Shown } from '../overlay/overlay-host-state.svelte.ts';
 import { SpringValue, SpringValues } from '../theme/spring-value.ts';
 import type { Strings } from '../theme/generated/strings.ts';
@@ -52,6 +52,8 @@ export interface DropPlaces {
 	indexOf(payload: unknown): number | undefined;
 	/** The last known positions are no longer so. */
 	remeasure(): void;
+	/** Remembers where everything in it is, as something is about to be lifted out of the page or put back, which closes or opens its place before the page is drawn again. */
+	hold(): void;
 	/** Puts the focus on something in it. */
 	focus(payload: unknown): void;
 }
@@ -59,15 +61,19 @@ export interface DropPlaces {
 /** Somewhere to put a thing down. */
 export abstract class Target {
 	readonly type: DragType<never> | undefined;
-	readonly label: string;
+	readonly #label: () => string;
 	element: HTMLElement | undefined;
 	layer: () => number = () => 0;
 	status = $state<DropStatus>('idle');
 	readonly places: DropPlaces | undefined;
 
-	constructor(type: DragType<never> | undefined, label: string) {
+	constructor(type: DragType<never> | undefined, label: () => string) {
 		this.type = type;
-		this.label = label;
+		this.#label = label;
+	}
+
+	get label(): string {
+		return this.#label();
 	}
 
 	box(): Box | undefined {
@@ -108,6 +114,8 @@ export interface Handle {
 	home(): Box | undefined;
 	/** The focus was in it as it was picked up. */
 	hadFocus?: boolean;
+	/** Tells a screen reader how its drag goes, where the host isn't to. */
+	says?(words: string): void;
 }
 
 export type DragPhase = 'carrying' | 'landing' | 'returning' | 'dropped';
@@ -247,10 +255,11 @@ export class DragHost {
 		this.#ease.snapTo([0, 0]);
 		this.#lift.snapTo(0);
 		this.#shrink.snapTo(1);
+		session.spec.from?.places?.hold();
 		this.#carried = handle.lift(grab, size);
 		this.#session = session;
 		this.#listen(true);
-		this.said = theme.strings.dragPickedUp(session.spec.label);
+		this.#say(session, theme.strings.dragPickedUp(session.spec.label));
 
 		const home = session.spec.from;
 		if (session.byKeys) {
@@ -336,9 +345,9 @@ export class DragHost {
 		const refused = target !== undefined && !this.#takes(target, session);
 		if (refused) {
 			this.theme!.refused();
-			this.said = strings.dragRefused(target.label);
+			this.#say(session, strings.dragRefused(target.label));
 		} else {
-			this.said = strings.dragCancelled(session.spec.label);
+			this.#say(session, strings.dragCancelled(session.spec.label));
 		}
 		this.#goHome(session);
 	}
@@ -346,7 +355,7 @@ export class DragHost {
 	cancel(): void {
 		const session = this.#carrying();
 		if (!session) return;
-		this.said = this.theme!.strings.dragCancelled(session.spec.label);
+		this.#say(session, this.theme!.strings.dragCancelled(session.spec.label));
 		this.#goHome(session);
 	}
 
@@ -354,7 +363,7 @@ export class DragHost {
 	abandon(handle: Handle): void {
 		const session = this.#session;
 		if (session?.handle !== handle || session.phase === 'dropped') return;
-		if (session.phase === 'carrying') this.said = this.theme!.strings.dragCancelled(session.spec.label);
+		if (session.phase === 'carrying') this.#say(session, this.theme!.strings.dragCancelled(session.spec.label));
 		this.#finish(session);
 	}
 
@@ -374,6 +383,24 @@ export class DragHost {
 	/** Does the whole of a drag at once. */
 	dropAt(spec: Spec, target: Target, index?: number): boolean {
 		return dropAt(spec, target, index, (label) => (this.said = this.theme?.strings.dragDropped(spec.label, label) ?? ''));
+	}
+
+	/** Has what was let go be where it is going at once, for something else to be picked up. Says whether anything can be. */
+	hurry(): boolean {
+		const session = this.#session;
+		if (session?.phase === 'carrying') return false;
+		if (session?.phase === 'landing') {
+			this.#arrive(session);
+			// The app has it, and has only to draw it.
+			flushSync();
+		}
+		if (session) this.#finish(session);
+		return true;
+	}
+
+	#say(session: DragSession, words: string): void {
+		if (session.handle?.says) session.handle.says(words);
+		else this.said = words;
 	}
 
 	#carrying(): DragSession | undefined {
@@ -408,7 +435,7 @@ export class DragHost {
 
 	#tell(session: DragSession, target: Target): void {
 		this.theme?.snap();
-		this.said = this.#position(session, target);
+		this.#say(session, this.#position(session, target));
 	}
 
 	#position(session: DragSession, target: Target): string {
@@ -617,7 +644,7 @@ export class DragHost {
 		session.phase = 'dropped';
 		target.drop(session);
 		this.theme!.landed();
-		this.said = this.theme!.strings.dragDropped(session.spec.label, target.label);
+		this.#say(session, this.theme!.strings.dragDropped(session.spec.label, target.label));
 		// It is the app that moves it, and until it has, it lies where it was put.
 		if (!target.places && !session.spec.from) return this.#finish(session);
 		this.#shownBy = setTimeout(() => this.#finish(session), shownWithin);
@@ -632,6 +659,7 @@ export class DragHost {
 		session.target?.leave();
 		session.landingOn?.leave();
 		for (const each of this.targets) each.status = 'idle';
+		for (const each of new Set([session.spec.from, session.landingOn])) each?.places?.hold();
 		this.#carried?.release();
 		this.#carried = undefined;
 		session.handle?.settle();

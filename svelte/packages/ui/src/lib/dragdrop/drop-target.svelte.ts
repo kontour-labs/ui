@@ -29,7 +29,7 @@ class Place<T> extends Target {
 	readonly #options: DropTargetOptions<T>;
 
 	constructor(label: string, options: DropTargetOptions<T>) {
-		super(options.type as DragType<never> | undefined, label);
+		super(options.type as DragType<never> | undefined, () => label);
 		this.#options = options;
 	}
 	accepts(payload: unknown): boolean {
@@ -140,8 +140,7 @@ export function takeOutside(state: TakesOutside, element: HTMLElement): () => vo
 }
 
 /** Joins a target to its element, and to whatever is dragged round it. */
-export function registers(target: Target, element: HTMLElement): (() => void) | undefined {
-	const found = enclosingDragHost();
+export function registers(target: Target, element: HTMLElement, found = enclosingDragHost()): (() => void) | undefined {
 	target.element = element;
 	if (!found) return undefined;
 	found.host.begin();

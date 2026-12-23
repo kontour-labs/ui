@@ -27,12 +27,11 @@
 </script>
 
 <script lang="ts" generics="T">
-	import { untrack } from 'svelte';
-	import type { Spring } from '../theme/generated/tokens.ts';
 	import { useMotion } from '../theme/theme-motion.ts';
 	import DragItem from './DragItem.svelte';
 	import { enclosingDragHost } from './drag-host.svelte.ts';
-	import { placeOf, shiftOf, targetOf } from './drop-list.svelte.ts';
+	import { targetOf } from './drop-list.svelte.ts';
+	import { movesAside } from './moves-aside.svelte.ts';
 
 	let { state: list, start = 'auto', children }: DragItemsProps<T> = $props();
 
@@ -58,67 +57,7 @@
 		return heldAt >= 0 && gapIndex > heldAt ? gapIndex + 1 : gapIndex;
 	});
 
-	/** How the others move aside: Compose's own for a list, which is slower than any of the theme's. */
-	const aside: Spring = { dampingRatio: 1, stiffness: 400 };
-
-	/** Where each was drawn before the page changed. */
-	let before = new Map<HTMLElement, { x: number; y: number }>();
-	const drawn = () => {
-		void [rows, gapAt, inPlace, held];
-		return untrack(() => {
-			const box = target.box();
-			const { scrollLeft = 0, scrollTop = 0 } = target.element ?? {};
-			return new Map(
-				rows.flatMap(({ key }) => {
-					const slot = target.elements.get(key)?.slot;
-					if (!box || !slot?.isConnected || key === held) return [];
-					const place = placeOf(slot);
-					return [[slot, { x: place.left - box.left + scrollLeft, y: place.top - box.top + scrollTop }] as const];
-				}),
-			);
-		});
-	};
-	$effect.pre(() => {
-		before = drawn();
-		untrack(() => {
-			for (const [slot, at] of before) {
-				const [x, y] = shiftOf(slot).values;
-				before.set(slot, { x: at.x + x!, y: at.y + y! });
-			}
-		});
-	});
-	$effect(() => {
-		const now = drawn();
-		untrack(() => {
-			target.remeasure();
-			target.orient();
-			for (const { key } of rows) {
-				const slot = target.elements.get(key)?.slot;
-				if (!slot) continue;
-				const [was, is, shift] = [before.get(slot), now.get(slot), shiftOf(slot)];
-				if (!was || !is || motion.reduceMotion) {
-					if (shift.running || shift.values.some((each) => each !== 0)) shift.snapTo([0, 0]);
-					continue;
-				}
-				const [x, y] = [was.x - is.x, was.y - is.y];
-				const [dx, dy] = shift.values;
-				// On its way already, to where it still belongs.
-				if (Math.hypot(x - dx!, y - dy!) < 0.1) continue;
-				const { velocities } = shift;
-				shift.snapTo([x, y]);
-				void shift.animateTo([0, 0], aside, { velocities });
-			}
-		});
-	});
-
-	// What was dropped has been drawn where it went, or at any rate something has changed.
-	let known: readonly (string | number)[] = [];
-	$effect(() => {
-		const keys = rows.map((each) => each.key);
-		const changed = keys.length !== known.length || keys.some((key, index) => key !== known[index]);
-		known = keys;
-		if (changed) untrack(() => host?.shown());
-	});
+	movesAside({ host, motion, target: () => target, keys: () => rows.map((each) => each.key), held: () => held, redrawn: () => [gapAt, inPlace] });
 	const line = $derived(target.outside === 'over' ? target.outsideIndex : undefined);
 </script>
 

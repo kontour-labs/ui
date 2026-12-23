@@ -17,6 +17,8 @@ export interface PickUpOptions {
 	start: () => DragStart;
 	/** Whether what was pressed can be picked up. Asked as it is pressed, and again as it is taken. */
 	takes: () => boolean;
+	/** What in it is only pressed, as a selector. */
+	ignores?: string;
 	/** Only a mouse that sets off up or down is a drag: sideways is for what is in the row. */
 	upAndDown?: boolean;
 	/** It has been picked up, from where it was pressed. `held` is whether it was by holding still. */
@@ -77,7 +79,7 @@ export function pickUps(element: HTMLElement, options: PickUpOptions): () => voi
 
 	const down = (event: PointerEvent) => {
 		if (pointer !== undefined || event.button !== 0 || !event.isPrimary || taken.has(event) || !options.takes()) return;
-		const own = event.target instanceof Element ? event.target.closest(itsOwn) : null;
+		const own = event.target instanceof Element ? event.target.closest(options.ignores ? `${itsOwn}, ${options.ignores}` : itsOwn) : null;
 		if (own && element.contains(own)) return;
 		taken.add(event);
 		pointer = event.pointerId;

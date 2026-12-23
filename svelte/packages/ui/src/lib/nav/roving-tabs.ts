@@ -1,8 +1,5 @@
 import type { Attachment } from 'svelte/attachments';
 
-/** What a strip of tabs is marked with while the arrow keys are moving a tab along it, and not the focus. */
-export const carryingAttribute = 'data-k-carrying';
-
 /**
  * Makes the tabs inside an element one stop for the Tab key, on the chosen one,
  * with the arrow keys, Home and End to go between them. Moving to a tab doesn't
@@ -36,7 +33,7 @@ export const rovingTabs: Attachment<HTMLElement> = (strip) => {
 		update();
 	};
 	const keyed = (event: KeyboardEvent) => {
-		if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || strip.hasAttribute(carryingAttribute)) return;
+		if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
 		const all = tabs();
 		const here = all.indexOf(event.target as HTMLElement);
 		if (here < 0) return;
