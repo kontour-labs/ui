@@ -412,6 +412,251 @@ test.describe('DocumentTabs', () => {
 	});
 });
 
+test.describe('DocumentTabs, between strips', () => {
+	const strip = (page: Page, name: string) => page.getByRole('tablist', { name, exact: true });
+	const tab = (page: Page, name: string) => page.getByRole('tab', { name, exact: true });
+	const whole = (page: Page, name: string) => page.locator(`[data-k-strip-tab="${name}"]`);
+	const holds = async (page: Page, top: string[], bottom: string[]) => {
+		await expect(strip(page, 'Top').getByRole('tab')).toHaveText(top);
+		await expect(strip(page, 'Bottom').getByRole('tab')).toHaveText(bottom);
+	};
+	/** Over the far side of a strip's last tab. */
+	const end = async (page: Page, name: string) => {
+		const it = await box(strip(page, name).locator('[data-k-strip-tab]').last());
+		const rtl = await strip(page, name).evaluate((row) => getComputedStyle(row).direction === 'rtl');
+		return { x: rtl ? it.x + 10 : it.x + it.width - 10, y: it.y + 24 };
+	};
+	const [top, bottom] = [['Timetable', 'Fares', 'Route map', 'Lifts'], ['Signage', 'Bins', 'Wi-Fi']];
+	const carried = (page: Page) => page.locator('.k-carried');
+	const loose = (page: Page) => page.locator('[data-loose]');
+	const said = (page: Page) => page.locator('main [role=status]').first();
+	/** Nothing is carried or on its way, and nothing is left of it. */
+	const settled = async (page: Page) => {
+		await expect(page.locator('.k-carried, .gap, [data-k-dragging]')).toHaveCount(0);
+		await expect
+			.poll(() => page.locator('[data-k-strip-tab]').evaluateAll((all) => all.every((it) => !(it as HTMLElement).style.translate && it.getAnimations({ subtree: true }).length === 0)))
+			.toBe(true);
+	};
+
+	test('a tab rides along its strip, and stays on its line for a hand that strays', async ({ page }) => {
+		await open(page, '/strips');
+		const [from, line, over] = [await middle(tab(page, 'Fares')), await box(whole(page, 'Fares')), await box(whole(page, 'Route map'))];
+		await dragTo(page, from, { x: over.x + over.width / 2, y: line.y + line.height + 50 });
+		// It gives a little to the pull, so that it can be seen to be felt.
+		await expect.poll(async () => (await box(carried(page))).y - line.y).toBeGreaterThan(1);
+		expect((await box(carried(page))).y - line.y).toBeLessThanOrEqual(6);
+		await expect(loose(page)).toHaveCount(0);
+		await expect(strip(page, 'Top').locator('.gap')).toHaveCount(1);
+		await expect(said(page)).toHaveText('Top, 3 of 4');
+		await expect(tab(page, 'Fares')).toHaveAttribute('aria-selected', 'true');
+		// No further than the first tab, however far it is taken.
+		await page.mouse.move(2, from.y, { steps: 6 });
+		await expect.poll(async () => (await box(carried(page))).x).toBeCloseTo((await box(strip(page, 'Top'))).x + 8, 0);
+		await page.mouse.move(over.x + over.width / 2, from.y, { steps: 6 });
+		await page.mouse.up();
+		await holds(page, ['Timetable', 'Route map', 'Fares', 'Lifts'], bottom);
+		await expect(page.locator('output')).toHaveText('Fares, Top 1 to Top 2');
+		await settled(page);
+	});
+
+	test('pulled well clear it comes away, and let go over nothing it goes back', async ({ page }) => {
+		await open(page, '/strips');
+		const [from, line] = [await middle(tab(page, 'Fares')), await box(whole(page, 'Fares'))];
+		const next = await box(whole(page, 'Route map'));
+		const foot = line.y + line.height;
+		await dragTo(page, from, { x: from.x, y: foot + 60 });
+		await expect(loose(page)).toHaveCount(0);
+		await page.mouse.move(from.x, foot + 70);
+		await expect(loose(page)).toHaveCount(1);
+		// Its place closes behind it, and it is where the mouse is.
+		await expect(page.locator('.gap')).toHaveCount(0);
+		await expect.poll(async () => (await box(whole(page, 'Route map'))).x).toBeCloseTo(line.x, 0);
+		await expect.poll(async () => (await middle(tab(page, 'Fares'))).y).toBeCloseTo(foot + 70, 0);
+		await page.mouse.up();
+		await settled(page);
+		await expect(said(page)).toHaveText('Fares put back');
+		await holds(page, top, bottom);
+		expect((await box(whole(page, 'Fares'))).x).toBeCloseTo(line.x, 0);
+		expect((await box(whole(page, 'Route map'))).x).toBeCloseTo(next.x, 0);
+		await expect(page.locator('output')).toHaveText('');
+	});
+
+	test('it is taken in by another strip as it nears it, and lands there', async ({ page }) => {
+		await open(page, '/strips');
+		const [from, to] = [await middle(tab(page, 'Fares')), await end(page, 'Bottom')];
+		await dragTo(page, from, { x: from.x, y: from.y + 150 });
+		await expect(loose(page)).toHaveCount(1);
+		// From above the strip, and not yet over it.
+		await page.mouse.move(to.x, to.y - 54, { steps: 8 });
+		await expect(loose(page)).toHaveCount(0);
+		await expect(strip(page, 'Bottom').locator('.gap')).toHaveCount(1);
+		await expect(strip(page, 'Top').locator('.gap')).toHaveCount(0);
+		// Now that there is room for it, on along the strip.
+		await page.mouse.move(to.x + 120, to.y, { steps: 4 });
+		await expect(said(page)).toHaveText('Bottom, 4 of 4');
+		await page.mouse.up();
+		await holds(page, ['Timetable', 'Route map', 'Lifts'], ['Signage', 'Bins', 'Wi-Fi', 'Fares']);
+		await expect(page.locator('output')).toHaveText('Fares, Top 1 to Bottom 3');
+		await expect(said(page)).toHaveText('Fares dropped in Bottom');
+		await settled(page);
+		// It is one of the strip's own now, as wide as the rest and picked up as they are.
+		const widths = await strip(page, 'Bottom').locator('[data-k-strip-tab]').evaluateAll((all) => all.map((it) => it.getBoundingClientRect().width));
+		for (const width of widths) expect(width).toBeCloseTo(widths[0]!, 0);
+		await dragTo(page, await middle(tab(page, 'Fares')), { x: 2, y: to.y });
+		await page.mouse.up();
+		await holds(page, ['Timetable', 'Route map', 'Lifts'], ['Fares', 'Signage', 'Bins', 'Wi-Fi']);
+	});
+
+	test('one that keeps its tabs lets none go, however far they are pulled', async ({ page }) => {
+		await open(page, '/strips?own=Top');
+		const [from, line, to] = [await middle(tab(page, 'Fares')), await box(whole(page, 'Fares')), await middle(tab(page, 'Bins'))];
+		await dragTo(page, from, to);
+		expect((await box(carried(page))).y).toBeCloseTo(line.y, 0);
+		await expect(loose(page)).toHaveCount(0);
+		await expect(strip(page, 'Bottom').locator('.gap')).toHaveCount(0);
+		await page.keyboard.press('Escape');
+		await settled(page);
+		await page.mouse.up();
+		await holds(page, top, bottom);
+	});
+
+	test('nor does it take another strip’s, by a pointer or by any other way', async ({ page }) => {
+		await open(page, '/strips?own=Top');
+		await dragTo(page, await middle(tab(page, 'Bins')), await middle(tab(page, 'Fares')));
+		await expect(loose(page)).toHaveCount(1);
+		await expect(page.locator('.gap')).toHaveCount(0);
+		await page.mouse.up();
+		await settled(page);
+		await holds(page, top, bottom);
+
+		await tab(page, 'Bins').focus();
+		await page.keyboard.press('Alt+ArrowRight');
+		await page.keyboard.press('ArrowUp');
+		await page.keyboard.press('Enter');
+		await settled(page);
+		await holds(page, top, bottom);
+		await expect(page.locator('main').getByRole('button', { name: /^Move to/ })).toHaveCount(0);
+	});
+
+	test('Escape puts it back from wherever it is, and it can be picked up again at once', async ({ page }) => {
+		await open(page, '/strips');
+		const [from, to] = [await middle(tab(page, 'Fares')), await end(page, 'Bottom')];
+		await dragTo(page, from, to);
+		await expect(strip(page, 'Bottom').locator('.gap')).toHaveCount(1);
+		await page.keyboard.press('Escape');
+		await expect(said(page)).toHaveText('Fares put back');
+		await page.mouse.up();
+		await dragTo(page, await middle(tab(page, 'Route map')), to);
+		await page.mouse.up();
+		await holds(page, ['Timetable', 'Fares', 'Lifts'], ['Signage', 'Bins', 'Wi-Fi', 'Route map']);
+	});
+
+	test('read right to left, it lands where it is seen to', async ({ page }) => {
+		await open(page, '/strips?dir=rtl');
+		const [from, last] = [await middle(tab(page, 'Fares')), await end(page, 'Bottom')];
+		expect((await middle(tab(page, 'Timetable'))).x).toBeGreaterThan(from.x);
+		await dragTo(page, from, { x: from.x, y: from.y + 150 });
+		// The last place is at the left.
+		expect(last.x).toBeLessThan((await middle(tab(page, 'Bins'))).x);
+		await page.mouse.move(last.x, last.y, { steps: 8 });
+		await expect(said(page)).toHaveText('Bottom, 4 of 4');
+		await page.mouse.up();
+		await holds(page, ['Timetable', 'Route map', 'Lifts'], ['Signage', 'Bins', 'Wi-Fi', 'Fares']);
+		await settled(page);
+		expect((await middle(tab(page, 'Fares'))).x).toBeLessThan((await middle(tab(page, 'Wi-Fi'))).x);
+	});
+
+	test('with the keys, up and down go from strip to strip', async ({ page }) => {
+		await open(page, '/strips');
+		await tab(page, 'Fares').focus();
+		await page.keyboard.press('Alt+ArrowRight');
+		await expect(said(page)).toHaveText('Picked up Fares. Top, 2 of 4');
+		await page.keyboard.press('ArrowDown');
+		await expect(said(page)).toHaveText('Bottom, 2 of 4');
+		await page.keyboard.press('ArrowRight');
+		await expect(said(page)).toHaveText('Bottom, 3 of 4');
+		await page.keyboard.press('Enter');
+		await holds(page, ['Timetable', 'Route map', 'Lifts'], ['Signage', 'Bins', 'Fares', 'Wi-Fi']);
+		await expect(tab(page, 'Fares')).toBeFocused();
+		await settled(page);
+	});
+
+	test('the focus going elsewhere puts down what the keys had', async ({ page }) => {
+		await open(page, '/strips');
+		await tab(page, 'Fares').focus();
+		await page.keyboard.press('Alt+ArrowRight');
+		await page.keyboard.press('ArrowRight');
+		await expect(carried(page)).toHaveCount(1);
+		await tab(page, 'Bins').focus();
+		await settled(page);
+		await holds(page, top, bottom);
+		await expect(tab(page, 'Bins')).toBeFocused();
+	});
+
+	test('a screen reader has a button for each strip that would take it', async ({ page }) => {
+		await open(page, '/strips');
+		const move = page.locator('main').getByRole('button', { name: 'Move to Bottom', exact: true });
+		await expect(move).toHaveCount(1);
+		await move.evaluate((it: HTMLElement) => it.click());
+		await holds(page, ['Fares', 'Route map', 'Lifts'], ['Signage', 'Bins', 'Wi-Fi', 'Timetable']);
+		await expect(page.locator('output')).toHaveText('Timetable, Top 0 to Bottom 3');
+		await expect(tab(page, 'Timetable')).toBeFocused();
+	});
+
+	test('with less motion it is the same, and nothing eases', async ({ page }) => {
+		await open(page, '/strips?motion=reduced');
+		await dragTo(page, await middle(tab(page, 'Fares')), await end(page, 'Bottom'));
+		await page.mouse.up();
+		await holds(page, ['Timetable', 'Route map', 'Lifts'], ['Signage', 'Bins', 'Wi-Fi', 'Fares']);
+		await settled(page);
+	});
+
+	test('with no OverlayHost, a strip still has its own tabs in order, and gives none away', async ({ page }) => {
+		await open(page, '/strips?host=none');
+		const [from, line] = [await middle(tab(page, 'Fares')), await box(whole(page, 'Fares'))];
+		await dragTo(page, from, await middle(tab(page, 'Bins')));
+		expect((await box(carried(page))).y).toBeCloseTo(line.y, 0);
+		await page.mouse.move((await middle(tab(page, 'Lifts'))).x, from.y, { steps: 6 });
+		await page.mouse.up();
+		await holds(page, ['Timetable', 'Route map', 'Lifts', 'Fares'], bottom);
+		await settled(page);
+		await tab(page, 'Fares').focus();
+		await page.keyboard.press('Alt+ArrowLeft');
+		await page.keyboard.press('Home');
+		await page.keyboard.press('Enter');
+		await holds(page, ['Fares', 'Timetable', 'Route map', 'Lifts'], bottom);
+		await expect(page.locator('main').getByRole('button', { name: /^Move to/ })).toHaveCount(0);
+	});
+
+	test('the split view of the demo gives its page to the other pane', async ({ page }) => {
+		await open(page, '/components/document-tabs');
+		await knob(page, 'Split view').click();
+		await expect(strip(page, 'Right pane').getByRole('tab')).toHaveText(['Stops near you']);
+		const to = await box(strip(page, 'Right pane'));
+		await dragTo(page, await middle(strip(page, 'Left pane').getByRole('tab').first()), { x: to.x + 20, y: to.y + 24 });
+		await page.mouse.up();
+		await expect(strip(page, 'Right pane').getByRole('tab')).toHaveText(['Timetable', 'Stops near you']);
+		await expect(strip(page, 'Left pane').getByRole('tab', { selected: true })).toHaveText('Fares');
+	});
+
+	test.describe('under a finger', () => {
+		test.use({ hasTouch: true, viewport: { width: 390, height: 800 } });
+		test.skip(({ browserName }) => browserName !== 'chromium', 'only Chromium can be given a finger that moves');
+
+		test('held, a tab is carried off to another strip', async ({ page }) => {
+			await open(page, '/strips');
+			const touch = await finger(page);
+			const [from, to] = [await middle(tab(page, 'Fares')), await end(page, 'Bottom')];
+			await touch.down(from.x, from.y);
+			await expect(carried(page)).toHaveCount(1);
+			await touch.move(from, to);
+			await touch.up();
+			await holds(page, ['Timetable', 'Route map', 'Lifts'], ['Signage', 'Bins', 'Wi-Fi', 'Fares']);
+			await settled(page);
+		});
+	});
+});
+
 test.describe('Breadcrumbs', () => {
 	test('is a nav round an ordered list, and the page itself is no link', async ({ browser }) => {
 		// Before JavaScript, which it needs none of.

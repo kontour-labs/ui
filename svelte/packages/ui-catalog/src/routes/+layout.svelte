@@ -25,8 +25,13 @@
 </script>
 
 <KontourTheme darkTheme={dark} {contrast} {reduceMotion} locale={asked('locale') ?? undefined}>
-	<!-- The host does what this one demo is of, for the whole page. -->
-	<OverlayHost clearFocusOnTap={!page.url.pathname.endsWith('/clear-focus-on-tap')}>{@render children()}</OverlayHost>
+	{#if asked('host') === 'none'}
+		<!-- For the tests of what can do without one. -->
+		{@render children()}
+	{:else}
+		<!-- The host does what this one demo is of, for the whole page. -->
+		<OverlayHost clearFocusOnTap={!page.url.pathname.endsWith('/clear-focus-on-tap')}>{@render children()}</OverlayHost>
+	{/if}
 </KontourTheme>
 
 <style>
