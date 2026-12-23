@@ -82,7 +82,7 @@ class SheetHandleKeysTest {
      */
     @Test
     fun aKeyPressedOnTheWayIsAStepFromWhereItIsGoing() = runComposeUiTest {
-        sheet(listOf(SheetDetent.Hidden, SheetDetent.Peek(100.dp), SheetDetent.Half, SheetDetent.Expanded), reduceMotion = false)
+        sheet(listOf(SheetDetent.Hidden, SheetDetent.peek(100.dp), SheetDetent.Half, SheetDetent.Expanded), reduceMotion = false)
         handle().requestFocus()
         press(Key.MoveEnd)
         assertEquals(SheetDetent.Half, press(Key.DirectionUp))
