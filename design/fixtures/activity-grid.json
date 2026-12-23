@@ -1,5 +1,5 @@
 {
-  "about": "The sums of an activity calendar: which day each cell is, which column a month's name goes over, and which shade a count gets. Read by svelte/packages/ui/src/lib/components/datetime/activity-grid.test.ts. A date is `2026-06-05`, a cell is [column, row], and a cell with no day in it is null. A month's `columns` is how many its name takes up.",
+  "about": "The sums of an activity calendar: which day each cell is, which column a month's name goes over, and which shade a count gets. Read by svelte/packages/ui/src/lib/components/datetime/activity-grid.test.ts and compose/ui/src/jvmTest/kotlin/io/kontour/ui/components/datetime/ActivityGridFixtureTest.kt. A date is `2026-06-05`, a cell is [column, row], and a cell with no day in it is null. A month's `columns` is how many its name takes up.",
   "grids": [
     {
       "end": "2026-06-05", "weeks": 8, "firstDayOfWeek": "monday",

@@ -1,5 +1,5 @@
 {
-  "about": "Which label of an index alphabet a name files under, what alphabet a locale gets, and what a rail shows where it has no room for all of it. Read by svelte/packages/ui/src/lib/components/list/index-alphabet.test.ts. `files` is an alphabet's name (`latin`, or two joined with a `+`), then a name and its label. A slot is a label's index, or a pair for the dot that stands for the labels from one to the other.",
+  "about": "Which label of an index alphabet a name files under, what alphabet a locale gets, and what a rail shows where it has no room for all of it. Read by svelte/packages/ui/src/lib/components/list/index-alphabet.test.ts and compose/ui/src/jvmTest/kotlin/io/kontour/ui/components/list/IndexAlphabetFixtureTest.kt. `files` is an alphabet's name (`latin`, or two joined with a `+`), then a name and its label. A slot is a label's index, or a pair for the dot that stands for the labels from one to the other.",
   "files": [
     ["latin", "apple", "A"],
     ["latin", "Émile", "E"],
