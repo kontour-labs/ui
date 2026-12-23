@@ -20,6 +20,9 @@ Compose shape is written in Svelte.
   the page, not in the browser's top layer, so that toasts, menus and dialogs keep
   Compose's order. The page is `inert` under a dimmed one, and nothing says
   `aria-modal`, because a menu or toast over a dialog is outside its element.
+  Only what is being dragged is in the top layer (`dragdrop/carried.ts`): it is over
+  all of those in any order, and stays where it was in the page, where a finger's
+  events and its own styles still reach it.
 - Browsers from about the last two years. Newer CSS needs a fallback that works.
 - CSS variables (`--k-…`) and scoped styles. No Tailwind, no CSS framework.
 - Only `ui-kit` imports SvelteKit's `$app` modules. `ui`, `ui-charts` and
@@ -200,6 +203,8 @@ node scripts/beside-compose.mjs switch 'chip*'
 - **Script that writes `scrollTop` ends a flick in Safari**, and an element moved in the
   document, as an overlay is into the stack, has every scroller in it back at the top.
   `datetime/wheel-motion.svelte.ts` waits for the first and watches for the second.
+- **What is moved with `translate` past the end of a list makes it longer**, so a list
+  that scrolls after what is dragged never stops. `ScrollRegion.limit` is the end it had.
 - **No script tag in a `.ts` file's comments.** `api-manifest.mjs` takes it for a
   component's, and fails with "Unterminated comment".
 - **SvelteKit 3 has no `$lib`.** The catalog imports from `#lib/…`, with the file's

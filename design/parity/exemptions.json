@@ -16,19 +16,7 @@
     "6": {
       "what": "Collections and dates",
       "names": [
-        "DocumentTabs.movesBetweenStrips",
-        "DragItemScope",
-        "DragStart",
-        "DragType",
-        "DropEvent",
-        "DropListState",
-        "LazyItemScope.ReorderableItem",
-        "LazyListScope.dragItems",
-        "Modifier.dragAutoScroll",
-        "Modifier.dragSource",
-        "Modifier.dropList",
-        "ReorderableState",
-        "ReorderHandleSide"
+        "DocumentTabs.movesBetweenStrips"
       ]
     },
     "7": {
@@ -963,6 +951,34 @@
       "name": ["TableColumn.title", "TableColumn.text", "TableColumn.cell", "TableColumn.key", "TableColumn.width", "TableColumn.weight", "TableColumn.minWidth", "TableColumn.maxWidth", "TableColumn.numeric", "TableColumn.align", "TableColumn.sortable", "TableColumn.maxLines", "TableColumn.footer"],
       "kind": "idiom",
       "reason": "What `TableScope.column` takes, where a column is an object here. `text` is the cell that is only words, since a function that gives words and a snippet can't be told apart."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "DragSourceOptions",
+        "DropListOptions",
+        "DropTargetOptions",
+        "ReorderableStateOptions"
+      ],
+      "kind": "idiom",
+      "reason": "The type of the settings each takes in one object, where Kotlin names arguments. Each setting is checked as a parameter of its function or class."
+    },
+    {
+      "side": "svelte",
+      "name": "DragOrientation",
+      "kind": "idiom",
+      "reason": "Compose Foundation's own `Orientation`, which `dragAutoScroll` takes there. The web has no type for it."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "DropEvent.payload",
+        "DropEvent.index",
+        "DropEvent.fromIndex",
+        "DropEvent.fromList"
+      ],
+      "kind": "idiom",
+      "reason": "Compose's has the same four. They are declared in its constructor, which is internal, so its manifest doesn't list them."
     }
   ]
 }

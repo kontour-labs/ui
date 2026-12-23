@@ -69,6 +69,10 @@
     { "compose": "rememberPageMotion", "svelte": "usePageMotion", "why": "It asks for the theme and the style it is under, so it is a function called as a component is set up. `push()` and `pop()` answer a pair of Svelte transitions, for `in:` and `out:`." },
     { "compose": ["Transitions", "Transitions.fadeThrough", "Transitions.sharedAxis", "Transitions.containerTransform"], "svelte": ["useTransitions", "Transitions", "Transitions.fadeThrough", "Transitions.sharedAxis", "Transitions.containerTransform", "ContentTransform", "ContentTransform.enter", "ContentTransform.exit"], "why": "They need the theme's speeds, so a function called as a component is set up answers the presets. Each is a pair of Svelte transitions, where Compose has a `ContentTransform` of its own." },
     { "compose": "isPageTransitionActive", "svelte": ["usePageTransition", "PageTransitionStatus", "PageTransitionStatus.active"], "why": "The same: `usePageTransition().active`." },
+    { "compose": "LazyListScope.dragItems", "svelte": "DragItems", "why": "A lazy list's builder is a component here, in the element that has `dropList`." },
+    { "compose": "DragItemScope", "svelte": "DragItemScope", "why": "The third thing an item's snippet is given." },
+    { "compose": "DragItemScope.Modifier.dragHandle", "svelte": "DragItemScope.dragHandle", "why": "An attachment on what the item's snippet is given: `{@attach drag.dragHandle}`." },
+    { "compose": "LazyItemScope.ReorderableItem", "svelte": "ReorderableItem", "why": "Any list will do, so it needs no scope of a lazy one." },
     { "compose": "Modifier.pageEffects", "svelte": null, "why": "The dim and the shadow are part of what `usePageMotion()` answers, since a Svelte transition can draw them on the page it moves." },
     { "compose": "Local[A-Z]*", "svelte": null, "why": "What a composition local carries is inherited in CSS, or read with `useTheme()`." },
     { "compose": ["ProvideTokens", "ProvideContentColour", "ProvideTextStyle"], "svelte": null, "why": "CSS inherits these, and a nested KontourTheme changes only what it is given." },
@@ -312,8 +316,18 @@
     "PickedFile": [
       { "compose": "read", "svelte": "source", "why": "It is made of the same four in an object, or of a browser's `File`." }
     ],
-    "rememberDropTargetState": [
-      { "compose": ["type", "onDrop", "accepts"], "svelte": null, "why": "For what is dragged from inside the app, which comes with `DragHost`." }
+    "LazyListScope.dragItems": [
+      { "compose": "contentType", "svelte": null, "why": "It says which rows of a lazy list can be used again for another. Every row is in the page here." },
+      { "compose": "itemContent", "svelte": "children", "why": "The same, as a snippet: `{#snippet children(item, index, drag)}`." }
+    ],
+    "rememberDropListState": [
+      { "compose": "listState", "svelte": null, "why": "The element that has `dropList` is what scrolls, or what it is in." }
+    ],
+    "rememberReorderableState": [
+      { "compose": "listState", "svelte": null, "why": "The rows are in the page, which says what they are in and what scrolls." }
+    ],
+    "Modifier.dragAutoScroll": [
+      { "compose": "state", "svelte": null, "why": "The element it is attached to is what scrolls." }
     ],
     "RangeSlider": [
       { "compose": "startContentDescription", "svelte": "startLabel", "why": "An accessible name is a label on the web, and each thumb has one of its own." },

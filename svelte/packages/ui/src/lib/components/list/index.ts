@@ -6,6 +6,8 @@ export { default as IndexScroller, type IndexScrollerColours, type IndexScroller
 export type { ListItemSplit } from './list-item-split.ts';
 export { default as ListGroup, type ListGroupProps } from './ListGroup.svelte';
 export { default as ListItem, type ListItemProps } from './ListItem.svelte';
+export { default as ReorderableItem, type ReorderableItemProps, type ReorderHandleSide } from './ReorderableItem.svelte';
+export { ReorderableState, type ReorderableStateOptions } from './reorderable-state.svelte.ts';
 export { default as PullToRefresh, type PullToRefreshProps } from './PullToRefresh.svelte';
 export { PullToRefreshState } from './pull-to-refresh-state.svelte.ts';
 export { default as SwipeActions, type SwipeActionsProps } from './SwipeActions.svelte';

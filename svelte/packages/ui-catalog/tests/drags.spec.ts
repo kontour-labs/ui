@@ -15,6 +15,8 @@ const draggable = [
 	{ slug: 'tab-bar', on: '#station-tabs', rest: 'pointer', held: 'grabbing' },
 	{ slug: 'document-tabs', on: '[data-k-strip-tab]', rest: 'pointer', held: 'grabbing' },
 	{ slug: 'rating', on: '.rating[data-asks]', rest: 'pointer', held: 'pointer' },
+	{ slug: 'reorderable-item', on: '.grip[data-shown] [data-k-grip]', rest: 'grab', held: 'grabbing' },
+	{ slug: 'drag-items', on: '[data-k-grip]', rest: 'grab', held: 'grabbing' },
 ] as const;
 
 /** What the pointer looks like over a point, and what whatever has captured it says, which is the one a browser shows. */

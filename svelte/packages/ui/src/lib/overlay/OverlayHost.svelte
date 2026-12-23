@@ -168,6 +168,9 @@ Where dialogs, sheets, menus and toasts are drawn. Once, at the root of the app:
 		{#each inner.rendered as shown (shown)}
 			<HostedEntry {host} {shown} />
 		{/each}
+		{#if inner.drags}
+			<inner.drags.layer drags={inner.drags.drags} />
+		{/if}
 	</div>
 </div>
 

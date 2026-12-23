@@ -191,7 +191,7 @@ class Library {
 const named = (key) => (key.type === 'Literal' ? String(key.value) : key.name);
 
 /**
- * The library's own interface that another extends. One with parameters counts
+ * The library's own interface that another extends, or that a parameter is. One with parameters counts
  * where it is given the same ones, `SelectProps<T> extends SelectFieldProps<T>`,
  * since its members then read the same in both.
  */
@@ -241,7 +241,7 @@ function members(module, node, extended = []) {
 			return { props: [...props.values()], inherited: [...new Set(parts.flatMap((p) => p.inherited))] };
 		}
 		case 'TSTypeReference': {
-			const own = node.typeName?.type === 'Identifier' && !node.typeParameters && !node.typeArguments && module.type(node.typeName.name);
+			const own = node.typeName?.type === 'Identifier' && ownParent(module, { ...node, expression: node.typeName });
 			if (own) return members(own[0], own[1]);
 			return { props: [], inherited: [module.text(node)] };
 		}
