@@ -8,15 +8,18 @@ const length = 24;
  * Fades a scroller's content at whichever edge there is more of it past, and says
  * whether there is anything to scroll to. Its children are what is watched for a
  * change of size, so give it a few that stay and not a list that comes and goes.
- * `across` is for one that scrolls sideways.
+ * `across` is for one that scrolls sideways, which may be one laid out backwards,
+ * `row-reverse`, so that it opens at its end.
  */
 export function fadingEdges(onScrollable?: (scrolls: boolean) => void, across = false): Attachment<HTMLElement> {
 	return (element) => {
 		const read = () => {
-			const { overflowX, overflowY } = getComputedStyle(element);
+			const { flexDirection, overflowX, overflowY } = getComputedStyle(element);
+			// Right to left, a scroller counts down from 0. Backwards, it counts from its end.
+			const along = Math.abs(element.scrollLeft);
+			const wide = element.scrollWidth - element.clientWidth;
 			const [over, room, at] = across
-				? // Right to left, a scroller counts down from 0.
-					[overflowX, element.scrollWidth - element.clientWidth, Math.abs(element.scrollLeft)]
+				? [overflowX, wide, flexDirection === 'row-reverse' ? wide - along : along]
 				: [overflowY, element.scrollHeight - element.clientHeight, element.scrollTop];
 			// Half a pixel over is a rounding, and not something to scroll to.
 			const most = over === 'visible' ? 0 : room;
