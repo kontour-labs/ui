@@ -1,0 +1,51 @@
+/*
+ * A row that opens: `k-row-ground` is what has a row's ground, edge and corners,
+ * which is the header where rows open under it and the whole card where it opens on
+ * more of itself.
+ */
+.k-row-ground {
+	--_radius: var(--k-shape-container);
+	position: relative;
+	border-radius: var(--_radius);
+	corner-shape: var(--k-corner-shape);
+	background-color: var(--k-colour-surface-sunken);
+}
+/* Too short for the smoothed corner, as a `ListItem` of one line is. */
+.k-row-ground[data-lines='one'] {
+	--_radius: var(--k-shape-container-round);
+	corner-shape: round;
+}
+[data-disabled] > .k-row-ground,
+.k-row-ground[data-disabled] {
+	background-color: color-mix(in srgb, var(--k-colour-surface-sunken) 50%, transparent);
+}
+/* The edge at high contrast, over it and not round it. */
+.k-row-ground::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border: var(--k-sizing-border-width) solid color-mix(in srgb, var(--k-colour-outline) calc(var(--k-high-contrast) * 100%), transparent);
+	border-radius: inherit;
+	corner-shape: inherit;
+	pointer-events: none;
+}
+
+.k-row-header {
+	/* A wide thing that shrinks reads as the page moving. */
+	--_press-scale: 1;
+	display: block;
+	list-style: none;
+}
+.k-row-header::-webkit-details-marker {
+	display: none;
+}
+.k-row-header[aria-disabled='true'] {
+	/* The browser would open it before the page's JavaScript is there to refuse. */
+	pointer-events: none;
+}
+.k-row-header .k-row-chevron {
+	transition: rotate var(--k-motion-spring-bouncy);
+}
+[open] > .k-row-header .k-row-chevron {
+	rotate: 180deg;
+}

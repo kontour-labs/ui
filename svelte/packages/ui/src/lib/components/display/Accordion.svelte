@@ -29,6 +29,7 @@
 	import { press } from '../../interaction/press.ts';
 	import { useFeedback } from '../../interaction/use-feedback.ts';
 	import { useTheme } from '../../theme/context.svelte.ts';
+	import './unfolds.css';
 
 	const theme = useTheme();
 	const feedback = useFeedback();
@@ -79,7 +80,7 @@ A heading that opens what is under it.
 It is the browser's own `<details>`, so it opens before JavaScript has loaded,
 and a word inside it is found by the browser's search while it is shut.
 -->
-<details class={['accordion', className]} {style} open={expanded} data-disabled={disabled ? '' : undefined} ontoggle={toggled}>
+<details class={['accordion', 'k-unfolds', className]} {style} open={expanded} data-disabled={disabled ? '' : undefined} ontoggle={toggled}>
 	<summary
 		{...rest}
 		class="header k-press k-focus-ring"
@@ -95,7 +96,7 @@ and a word inside it is found by the browser's search while it is shut.
 		</span>
 		{#if chevron}<Icon icon={chevron} class="k-accordion-chevron" />{/if}
 	</summary>
-	<div class="fold">
+	<div class="k-fold">
 		<div class="body">{@render children()}</div>
 	</div>
 </details>
@@ -155,36 +156,6 @@ and a word inside it is found by the browser's search while it is shut.
 		rotate: 180deg;
 	}
 
-	/*
-	 * What the browser keeps the content in is a grid whose one row opens. Shut,
-	 * it isn't drawn, and that is put off until it has closed. A browser that
-	 * can't be told how to draw it opens at once.
-	 */
-	.accordion::details-content {
-		display: grid;
-		grid-template-rows: 0fr;
-		opacity: 0;
-		transition:
-			grid-template-rows calc(var(--k-motion-duration-default) * var(--k-motion-amount)) var(--k-motion-easing-standard) var(--_wait),
-			opacity var(--k-motion-tween-fast),
-			content-visibility var(--k-motion-tween-default) allow-discrete;
-		/* Under reduced motion it fades in place, and its room goes once it has. */
-		--_wait: calc(var(--k-motion-duration-fast) * (1 - var(--k-motion-amount)));
-	}
-	.accordion[open]::details-content {
-		--_wait: 0ms;
-		grid-template-rows: 1fr;
-		opacity: 1;
-	}
-	.fold {
-		min-height: 0;
-		overflow: hidden;
-	}
-	.accordion[open] > .fold {
-		/* Room for a focus ring once it is open. */
-		overflow: clip;
-		overflow-clip-margin: calc(var(--k-sizing-focus-ring-width) + var(--k-sizing-focus-ring-offset));
-	}
 	.body {
 		padding: 0 var(--k-spacing-sm) var(--k-spacing-sm);
 	}

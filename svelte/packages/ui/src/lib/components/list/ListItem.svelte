@@ -7,8 +7,8 @@
 	export interface ListItemProps
 		extends Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'onclick' | 'type' | 'value' | 'name'>,
 			Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'> {
-		/** What the row is. It is also the row's name. */
-		label: Slot;
+		/** What the row is. It is also the row's name, so a row without one, a glyph in half of a `SplitListItem`, needs an `aria-label`. */
+		label?: Slot;
 		/** A second line, under the label. */
 		supporting?: Slot;
 		/** A small line over the label. */
@@ -98,11 +98,13 @@ A row: what it is, and what comes before and after it.
 	{#if leading}
 		<span class="leading"><SlotContent content={leading} /></span>
 	{/if}
-	<span class="words">
-		{#if overline}<span class="overline k-type-label-small"><SlotContent content={overline} /></span>{/if}
-		<span class="label k-type-body-medium"><SlotContent content={label} /></span>
-		{#if supporting}<span class="supporting k-type-body-small"><SlotContent content={supporting} /></span>{/if}
-	</span>
+	{#if label || overline || supporting}
+		<span class="words">
+			{#if overline}<span class="overline k-type-label-small"><SlotContent content={overline} /></span>{/if}
+			{#if label}<span class="label k-type-body-medium"><SlotContent content={label} /></span>{/if}
+			{#if supporting}<span class="supporting k-type-body-small"><SlotContent content={supporting} /></span>{/if}
+		</span>
+	{/if}
 {/snippet}
 
 <div
@@ -268,6 +270,20 @@ A row: what it is, and what comes before and after it.
 	.row > .action.k-press::after {
 		border-radius: var(--_radius-start, var(--_radius)) var(--_radius-start, var(--_radius)) var(--_radius-end, var(--_radius)) var(--_radius-end, var(--_radius));
 		pointer-events: auto;
+	}
+
+	/* The square half of a split: what it holds is in its middle, and its words are as wide as they are. */
+	:global([data-k-square='start']) > .row:first-child,
+	:global([data-k-square='end']) > .row:last-child {
+		padding-inline: var(--k-spacing-xs);
+		gap: var(--k-spacing-xs);
+		& > .action {
+			justify-content: center;
+			gap: var(--k-spacing-xs);
+			& > .words {
+				flex: 0 1 auto;
+			}
+		}
 	}
 
 	.leading {

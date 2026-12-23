@@ -82,6 +82,7 @@
 		class: className,
 		style,
 		'aria-describedby': describedBy,
+		'aria-invalid': invalid,
 		...rest
 	}: TextFieldProps = $props();
 
@@ -162,7 +163,7 @@ A line of text to fill in.
 		{readonly}
 		{placeholder}
 		class={['k-field-input', 'k-type-body-medium', code && 'k-code']}
-		aria-invalid={errorMessage ? true : undefined}
+		aria-invalid={errorMessage ? true : invalid}
 		aria-describedby={[describedBy, (errorMessage ?? supporting) && `${uid}-message`].filter(Boolean).join(' ') || undefined}
 		oninput={(event) => {
 			editing.input(event.currentTarget, event as Partial<InputEvent>);
