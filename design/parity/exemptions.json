@@ -87,11 +87,7 @@
         "TableSelection",
         "TableSort",
         "TableState",
-        "TextFieldListItem",
-        "TimeField",
-        "TimePicker",
-        "WheelPicker",
-        "WheelSelect"
+        "TextFieldListItem"
       ]
     },
     "7": {
@@ -357,7 +353,11 @@
         "MultiSelect.optionValue",
         "Combobox.name",
         "Combobox.required",
-        "Combobox.optionValue"
+        "Combobox.optionValue",
+        "WheelSelect.name",
+        "WheelSelect.optionValue",
+        "TimeField.name",
+        "TimePicker.name"
       ],
       "kind": "platform",
       "reason": "What it is sent as in an HTML form, which has a name for every value. Compose has no forms."
