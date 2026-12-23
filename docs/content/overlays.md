@@ -759,6 +759,8 @@ fire while the user is mid-way through a sheet.
 
 <!--compose-->
 
+That is the generalisation of the Android app's `tooltipBlocker`.
+
 It watches `OverlayHostState.isBusy`, **not** `isEmpty`, and the difference is
 load-bearing. Coach marks render into the tooltip layer *through this queue*. A
 queue that stopped for anything at all would show a coach mark, immediately count

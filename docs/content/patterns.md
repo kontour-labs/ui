@@ -325,6 +325,12 @@ and a press on the switch's edge goes to whichever it lands on.
 
 ### A swipe row in a group
 
+<!--svelte-->
+
+The Svelte library doesn't have `SwipeActions` yet, nor `PullToRefresh`, which is next.
+
+<!--/svelte-->
+
 `SwipeActions` clips its row, so in a group it needs the row's shape — or the
 row slides out with rounded corners where it should meet its neighbours square.
 

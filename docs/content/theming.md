@@ -112,8 +112,9 @@ on under a light system and off under a dark one.
 <!--svelte-->
 
 In Svelte **the outermost theme also marks `<html>`**, so the page's own scrollbars and a
-phone's address bar go dark with the app, and a colour you give `html` or `body` is the
-theme's. A theme inside another doesn't: the window belongs to the app.
+phone's address bar go dark with the app, and `var(--k-colour-background)` on `html` follows.
+A ground of your own is only inside the theme, so give `html` that one yourself. A theme
+inside another marks nothing: the window belongs to the app.
 
 <!--/svelte-->
 

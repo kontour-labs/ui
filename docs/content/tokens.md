@@ -171,6 +171,8 @@ like `success` and the rest, so there is one tone type and six tones:
 
 <!--compose-->
 
+In Compose a tone is a `StatusColours`, and the code colours below are a `CodeColours`.
+
 The point is not tidiness. A component that takes a tone can now take *this*
 one, which is what `ButtonVariant.Accent`, `Tone.Accent` and
 `Tone.Accent` are made of — and `Tone.Accent`, which already existed,
@@ -941,6 +943,8 @@ mushy and slow; overshoot on the way back reads as alive. That asymmetry is the
 whole trick, and every press in the library applies it.
 
 <!--compose-->
+
+`KontourIndication` is what applies it, and what lays the washes over a control.
 
 **Two things about that were untrue for a long time, so they are worth stating
 plainly.** The indication has to sit *ahead of* the container in the modifier

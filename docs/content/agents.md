@@ -14,7 +14,7 @@ examples, and none of the site around them.
 |---|---|
 | `https://docs.kontour.io/ui/llms.txt` | The index: every page, one line each, with its first sentence. Start here |
 | `https://docs.kontour.io/ui/md/<path>.md` | One page, samples included, e.g. `md/components/button.md` or `md/tokens.md` |
-| `https://docs.kontour.io/ui/llms-full.txt` | Every page in one file, about 700 KB, for searching rather than reading |
+| `https://docs.kontour.io/ui/llms-full.txt` | Every page in one file, about 1.8 MB, for searching rather than reading |
 | `https://docs.kontour.io/ui/api/` | The API reference, generated from the KDoc: Compose's, as HTML |
 
 The path in a Markdown URL is the path in the site's own address, so
