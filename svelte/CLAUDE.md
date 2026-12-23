@@ -231,6 +231,10 @@ node scripts/beside-compose.mjs switch 'chip*'
   passes `...rest` on shows none, and neither does an overload.
 - **Playwright's `getByRole` finds what is in an `inert` element.** Add
   `.and(page.locator(':not([inert] *)'))`.
+- **A local variable called `state` makes `$state` a store's.** Call it something else, and
+  pass `state={calendar}`.
+- **A `dir="auto"` element's direction can't be asked of CSS** in a build, for `:dir()` is
+  rewritten. `calendar/words-direction.ts` works it out from the first letter.
 - **No script tag in a `.ts` file's comments.** `api-manifest.mjs` takes it for a
   component's, and fails with "Unterminated comment".
 - **SvelteKit 3 has no `$lib`.** The catalog imports from `#lib/…`, with the file's
