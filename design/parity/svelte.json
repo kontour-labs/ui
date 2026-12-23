@@ -197,6 +197,31 @@
       ] },
       "ButtonSize": { "kind": "enum", "in": "components/action", "entries": ["xSmall", "small", "medium", "large", "xLarge"] },
       "ButtonVariant": { "kind": "enum", "in": "components/action", "entries": ["primary", "secondary", "tertiary", "accent", "ghost", "destructive", "destructiveGhost"] },
+      "CalendarMonth": { "kind": "component", "in": "components/datetime", "params": [
+        "month: LocalDate",
+        "isSelected: (date: LocalDate) => boolean",
+        "onSelectedChange: (date: LocalDate) => void",
+        "disabled?: boolean = false",
+        "isDateSelectable?: (date: LocalDate) => boolean = () => true",
+        "onDragSelect?: (from: LocalDate, to: LocalDate) => void",
+        "today?: LocalDate | null = null",
+        "decorationFor?: (date: LocalDate) => DayDecoration | null | undefined",
+        "showDecorationLine?: boolean = decorationFor !== undefined",
+        "rangePositionOf?: (date: LocalDate) => RangePosition",
+        "formats?: LocaleFormats = theme.formats",
+        "firstDayOfWeek?: DayOfWeek = formats.conventions.firstDayOfWeek"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
+      "CalendarNavigationState": { "kind": "class", "in": "components/datetime", "params": [
+        "initialDate: LocalDate"
+      ], "properties": [
+        "visibleMonth: LocalDate"
+      ] },
+      "CalendarNavigationState.jumpTo": { "kind": "function", "in": "components/datetime", "params": [
+        "date: LocalDate"
+      ] },
+      "CalendarNavigationState.step": { "kind": "function", "in": "components/datetime", "params": [
+        "months: number"
+      ] },
       "Callout": { "kind": "component", "in": "components/display", "params": [
         "children: Snippet",
         "tone?: Tone = 'accent'",
@@ -409,7 +434,54 @@
         "onclick?: MouseEventHandler<HTMLElement>"
       ] },
       "CurrentMatch": { "kind": "enum", "in": "nav", "entries": ["page", "section"] },
+      "DateField": { "kind": "component", "in": "components/datetime", "params": [
+        "disabled?: boolean",
+        "label?: string",
+        "supporting?: string",
+        "errorMessage?: string",
+        "name?: string",
+        "value?: LocalDate | null = null",
+        "placeholder?: string = theme.strings.select",
+        "dateStyle?: DateStyle = 'medium'",
+        "formats?: LocaleFormats = theme.formats"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'value' | 'type' | 'disabled' | 'name'>"] },
       "DateOrder": { "kind": "enum", "in": "locale", "entries": ["dayMonthYear", "monthDayYear", "yearMonthDay"] },
+      "DatePicker": { "kind": "component", "in": "components/datetime", "params": [
+        "disabled?: boolean = false",
+        "today?: LocalDate | null = null",
+        "isDateSelectable?: (date: LocalDate) => boolean",
+        "decorationFor?: (date: LocalDate) => DayDecoration | null | undefined",
+        "showDecorationLine?: boolean",
+        "previousIcon?: IconSource | null",
+        "nextIcon?: IconSource | null",
+        "todayIcon?: IconSource | null",
+        "chooserIcon?: IconSource | null",
+        "navigation?: CalendarNavigationState",
+        "formats?: LocaleFormats = theme.formats",
+        "firstDayOfWeek?: DayOfWeek",
+        "value?: LocalDate | null = null",
+        "onValueChange?: (value: LocalDate) => void",
+        "name?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "DateRangePicker": { "kind": "component", "in": "components/datetime", "params": [
+        "disabled?: boolean = false",
+        "today?: LocalDate | null = null",
+        "isDateSelectable?: (date: LocalDate) => boolean",
+        "decorationFor?: (date: LocalDate) => DayDecoration | null | undefined",
+        "showDecorationLine?: boolean",
+        "previousIcon?: IconSource | null",
+        "nextIcon?: IconSource | null",
+        "todayIcon?: IconSource | null",
+        "chooserIcon?: IconSource | null",
+        "navigation?: CalendarNavigationState",
+        "formats?: LocaleFormats = theme.formats",
+        "firstDayOfWeek?: DayOfWeek",
+        "start?: LocalDate | null = null",
+        "end?: LocalDate | null = null",
+        "onRangeChange?: (start: LocalDate, end: LocalDate | null) => void",
+        "startName?: string",
+        "endName?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
       "DateStyle": { "kind": "enum", "in": "locale", "entries": ["short", "medium", "long", "full"] },
       "DateTimeConventions": { "kind": "class", "in": "locale", "params": [
         "hourCycle?: HourCycle = 'h23'",
@@ -425,6 +497,16 @@
         "day: DayOfWeek"
       ] },
       "DateTimeConventions.weekdays": { "kind": "function", "in": "locale", "params": [] },
+      "DayDecoration": { "kind": "interface", "in": "components/datetime", "properties": [
+        "dots?: readonly Colour[]",
+        "text?: string",
+        "textColour?: Colour",
+        "icon?: IconSource",
+        "iconColour?: Colour",
+        "containerColour?: Colour",
+        "keepColours?: boolean",
+        "contentDescription?: string"
+      ] },
       "DayOfWeek": { "kind": "enum", "in": "locale", "entries": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] },
       "DetentTicker": { "kind": "class", "in": "interaction", "params": [
         "intent?: FeedbackIntent = 'tick'",
@@ -1148,6 +1230,34 @@
         "recedes?: boolean = true"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
       "MotionAxis": { "kind": "enum", "in": "motion", "entries": ["x", "y", "z"] },
+      "MultiDateField": { "kind": "component", "in": "components/datetime", "params": [
+        "disabled?: boolean",
+        "label?: string",
+        "supporting?: string",
+        "errorMessage?: string",
+        "name?: string",
+        "values?: readonly LocalDate[] = []",
+        "placeholder?: string = theme.strings.select",
+        "formats?: LocaleFormats = theme.formats"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'value' | 'type' | 'disabled' | 'name'>"] },
+      "MultiDatePicker": { "kind": "component", "in": "components/datetime", "params": [
+        "disabled?: boolean = false",
+        "today?: LocalDate | null = null",
+        "isDateSelectable?: (date: LocalDate) => boolean = () => true",
+        "decorationFor?: (date: LocalDate) => DayDecoration | null | undefined",
+        "showDecorationLine?: boolean",
+        "previousIcon?: IconSource | null",
+        "nextIcon?: IconSource | null",
+        "todayIcon?: IconSource | null",
+        "chooserIcon?: IconSource | null",
+        "navigation?: CalendarNavigationState",
+        "formats?: LocaleFormats = theme.formats",
+        "firstDayOfWeek?: DayOfWeek",
+        "values?: readonly LocalDate[] = []",
+        "onValuesChange?: (values: LocalDate[]) => void",
+        "maxSelected?: number | null = null",
+        "name?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
       "MultiSelect": { "kind": "component", "in": "components/text", "params": [
         "options: readonly T[]",
         "disabled?: boolean = false",
@@ -1709,6 +1819,7 @@
       "RadioOption": { "kind": "type", "in": "components/selection", "properties": [
         "RadioOption: Pick<SelectionRowProps, 'label' | 'supporting' | 'overline' | 'leading'>"
       ] },
+      "RangePosition": { "kind": "enum", "in": "components/datetime", "entries": ["none", "start", "middle", "end", "startAndEnd"] },
       "RangeSlider": { "kind": "component", "in": "components/selection", "params": [
         "value?: ValueRange = [0, 1]",
         "onValueChange?: (value: ValueRange) => void",
@@ -2751,6 +2862,10 @@
       "colourFromHex": { "kind": "function", "in": "foundation", "params": [
         "text: string"
       ] },
+      "compareDates": { "kind": "function", "in": "locale", "params": [
+        "a: LocalDate",
+        "b: LocalDate"
+      ] },
       "concentric": { "kind": "function", "in": "theme", "params": [
         "extra?: Length = 0",
         "orElse?: Shape = 'control'"
@@ -2768,7 +2883,11 @@
         "foreground: string",
         "background: string"
       ] },
+      "currentDate": { "kind": "function", "in": "components/datetime", "params": [] },
       "darkColours": { "kind": "value", "in": "theme/generated" },
+      "dayOfWeek": { "kind": "function", "in": "locale", "params": [
+        "date: LocalDate"
+      ] },
       "defaultEffects": { "kind": "value", "in": "interaction" },
       "differentiateWithoutColour": { "kind": "function", "in": "a11y", "params": [] },
       "dropTarget": { "kind": "function", "in": "dragdrop", "params": [
@@ -2819,6 +2938,11 @@
         "current: PageUrl",
         "match?: CurrentMatch = 'section'"
       ] },
+      "isoDate": { "kind": "function", "in": "locale", "params": [
+        "year: number",
+        "month: number",
+        "day: number"
+      ] },
       "lightColours": { "kind": "value", "in": "theme/generated" },
       "localeFormats": { "kind": "function", "in": "locale", "params": [
         "locale: string"
@@ -2852,10 +2976,17 @@
       "parallax": { "kind": "function", "in": "motion", "params": [
         "strength?: number = 0.05"
       ] },
+      "parseIsoDate": { "kind": "function", "in": "locale", "params": [
+        "text: string"
+      ] },
       "phoneMask": { "kind": "function", "in": "components/text", "params": [
         "format: PhoneFormat"
       ] },
       "platformFileChooser": { "kind": "value", "in": "files" },
+      "plusDays": { "kind": "function", "in": "locale", "params": [
+        "date: LocalDate",
+        "days: number"
+      ] },
       "pressable": { "kind": "function", "in": "interaction", "params": [
         "onlongpress?: () => void",
         "longPressLabel?: string",
@@ -2902,6 +3033,10 @@
         "threshold?: number = 0.1",
         "delay?: number = 0",
         "distance?: number = 24"
+      ] },
+      "sameDate": { "kind": "function", "in": "locale", "params": [
+        "a: LocalDate | null | undefined",
+        "b: LocalDate | null | undefined"
       ] },
       "selectionIndicatorItem": { "kind": "function", "in": "foundation", "params": [
         "key: string | number",
