@@ -90,8 +90,7 @@ events or the shapes that you leave as they are.
 	}
 	@container (width < 56px) {
 		.title,
-		.small,
-		.bar > .first {
+		.small {
 			padding-inline: var(--k-spacing-xxs);
 		}
 	}
@@ -169,6 +168,11 @@ events or the shapes that you leave as they are.
 	}
 	.bar > .first {
 		padding-inline: var(--k-spacing-xs);
+	}
+	@container (width < 56px) {
+		.bar > .first {
+			padding-inline: var(--k-spacing-xxs);
+		}
 	}
 	.first > :not(:global(.k-event-fits)) {
 		flex: none;

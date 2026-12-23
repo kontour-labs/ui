@@ -48,6 +48,15 @@ async function touches(page: Page) {
 }
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 
+/** A trackpad's push across, all at once: on a busy machine a gap in it is a trackpad let go of. */
+const push = (page: Page, [x, y]: readonly [number, number], by: number[]) =>
+	page.evaluate(
+		({ x, y, by }) => {
+			for (const deltaX of by) document.elementFromPoint(x, y)!.dispatchEvent(new WheelEvent('wheel', { deltaX, bubbles: true, cancelable: true }));
+		},
+		{ x, y, by },
+	);
+
 test.describe('The month', () => {
 	test('is there before JavaScript is, on its own month, and stays where it was', async ({ browser }) => {
 		const context = await browser.newContext({ javaScriptEnabled: false });
@@ -317,9 +326,32 @@ test.describe('The hours', () => {
 		await expect(hours(page)).toHaveAttribute('data-from', String(Date.UTC(2026, 9, 19) / 86400000));
 		await calendar(page).getByRole('button', { name: 'Today' }).click();
 		await expect(hours(page)).toHaveAttribute('data-from', String(Date.UTC(2026, 9, 12) / 86400000));
-		await page.mouse.move(...(await at(page, 4, 11)));
-		for (let turn = 0; turn < 8; turn++) await page.mouse.wheel(60, 0);
+		// Once they have stopped, or there is nothing yet where they are going to be.
+		await expect(calendar(page).locator('[data-days="hours"]')).toHaveCount(1);
+		await push(page, await at(page, 4, 11), Array(8).fill(60));
 		await expect(hours(page)).toHaveAttribute('data-from', String(Date.UTC(2026, 9, 19) / 86400000));
+	});
+
+	test('a nudge of a trackpad while the days are arriving doesn’t send them back', async ({ page }) => {
+		await week(page);
+		const over = await at(page, 4, 11);
+		for (const nudge of [[6], [-6]]) {
+			const from = Number(await hours(page).getAttribute('data-from'));
+			await calendar(page).getByRole('button', { name: 'Next week' }).click();
+			await push(page, over, nudge);
+			await expect(calendar(page).locator('[data-days="hours"]')).toHaveCount(1);
+			await expect(hours(page)).toHaveAttribute('data-from', String(from + 7));
+		}
+	});
+
+	test('a trackpad moves three days by one', async ({ page }) => {
+		await open(page, path);
+		await choose(page, 'View', 'Three days');
+		await expect(calendar(page).locator('[data-days="hours"]')).toHaveCount(1);
+		const from = Number(await hours(page).getAttribute('data-from'));
+		const width = await calendar(page).locator('[data-window]').first().evaluate((it) => it.clientWidth);
+		await push(page, await at(page, 1, 11), Array(4).fill((width / 3) * 0.2));
+		await expect(hours(page)).toHaveAttribute('data-from', String(from + 1));
 	});
 
 	test('Space picks an event up, the arrows move it, and Enter puts it down', async ({ page }) => {

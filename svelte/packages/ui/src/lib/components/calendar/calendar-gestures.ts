@@ -339,8 +339,8 @@ function minuteUnder(root: HTMLElement, point: Point): number | undefined {
 /** A swipe along the days, by a finger, or by a mouse on what a drag wouldn't take up, and a trackpad's. */
 export function swipesDays(scope: CalendarScope): Attachment<HTMLElement> {
 	const { pager, edit, given } = scope;
-	/** How long after the last of a trackpad's movement it has been let go of, in milliseconds. */
-	const stillFor = 90;
+	/** How long after the last of a trackpad's movement it has been let go of, in milliseconds: a swiped row's. */
+	const stillFor = 120;
 	return (element) => {
 		const speed = new Velocity();
 		let along = 0;
@@ -384,13 +384,15 @@ export function swipesDays(scope: CalendarScope): Attachment<HTMLElement> {
 			event.preventDefault();
 			clearTimeout(still);
 			still = setTimeout(() => {
-				if (!spent) pager.release(0, width());
+				// A nudge while they were arriving, which isn't to send them back.
+				if (!spent && !pager.carried) pager.cancel();
+				else if (!spent) pager.release(0, width());
 				spent = false;
 			}, stillFor);
 			if (spent) return;
 			if (!pager.held) pager.take();
 			pager.pull(days(-event.deltaX));
-			if (Math.abs(pager.place) < pager.days * 0.5) return;
+			if (!pager.carried || Math.abs(pager.place) < pager.days * 0.5) return;
 			spent = true;
 			pager.release(0, width());
 		};

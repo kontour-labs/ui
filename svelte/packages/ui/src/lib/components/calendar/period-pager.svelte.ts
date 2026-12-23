@@ -63,6 +63,11 @@ export class PeriodPager {
 	get held(): boolean {
 		return this.#held;
 	}
+	/** Whether it is the hand that has them where they are, and not that they were still on their way in. */
+	get carried(): boolean {
+		if (this.#fromRest) return true;
+		return this.place * this.#pulled > 0 && Math.abs(this.#pulled) / this.days > swipeCommit;
+	}
 	/** The pages there are: one at rest, and those beside it while it moves. */
 	get pages(): readonly PageOfDays[] {
 		const { start, days } = this;

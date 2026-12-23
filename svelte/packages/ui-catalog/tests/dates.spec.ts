@@ -66,8 +66,7 @@ test.describe('The weeks', () => {
 		await expect(page.getByRole('grid', { name: /2029/ })).toBeVisible();
 		expect(await page.getByRole('gridcell').count()).toBeLessThan(180);
 		// What was above came and went, and nothing it left moved.
-		const place = await weeks(page).evaluate((it) => it.scrollTop);
-		expect(place % 40).toBe(0);
+		await expect.poll(() => weeks(page).evaluate((it) => it.scrollTop % 40)).toBe(0);
 	});
 
 	test('today is as near from years away, and is flashed', async ({ page }) => {
