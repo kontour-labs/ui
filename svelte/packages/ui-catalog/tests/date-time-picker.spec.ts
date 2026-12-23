@@ -47,9 +47,13 @@ test.describe('DateTimePicker', () => {
 
 	test('narrower, the time is a row no taller than one, and the wheels open over the page', async ({ page }) => {
 		await room(page, 360);
-		const [weeks, row, picker] = [await box(page, '.k-calendar'), (await pill(page).boundingBox())!, await box(page, '.picker')];
-		expect(row.y).toBeGreaterThanOrEqual(weeks.y + weeks.height - 1);
-		expect(picker.height - weeks.height).toBeLessThanOrEqual(56);
+		// Measured one after another, so until the new width has settled.
+		let [weeks, row, picker] = [await box(page, '.k-calendar'), (await pill(page).boundingBox())!, await box(page, '.picker')];
+		await expect(async () => {
+			[weeks, row, picker] = [await box(page, '.k-calendar'), (await pill(page).boundingBox())!, await box(page, '.picker')];
+			expect(row.y).toBeGreaterThanOrEqual(weeks.y + weeks.height - 1);
+			expect(picker.height - weeks.height).toBeLessThanOrEqual(56);
+		}).toPass();
 		await expect(wheel(page, 'Minute')).toHaveCount(0);
 
 		await pill(page).click();
