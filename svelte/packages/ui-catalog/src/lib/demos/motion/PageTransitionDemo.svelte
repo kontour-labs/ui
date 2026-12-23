@@ -49,7 +49,7 @@
 			{/key}
 		</div>
 	{:else}
-		<div class="page-window" style="view-transition-name: k-page"><HeroPage detail={open} onGo={go} /></div>
+		<div class="page-window"><div class="whole" style="view-transition-name: k-page"><HeroPage detail={open} onGo={go} /></div></div>
 	{/if}
 </div>
 
@@ -64,6 +64,9 @@
 		overflow: clip;
 		border-radius: var(--k-shape-large);
 		background-color: var(--k-colour-surface-sunken);
+	}
+	.whole {
+		height: 100%;
 	}
 	.pages {
 		display: grid;

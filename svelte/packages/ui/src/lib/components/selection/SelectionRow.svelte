@@ -148,6 +148,7 @@ A choice that opens somewhere else has no `role`, and its value at the end:
 		<input
 			{...rest}
 			bind:this={input}
+			data-k-covers
 			{id}
 			type={role === 'radio' ? 'radio' : 'checkbox'}
 			role={role === 'switch' ? 'switch' : undefined}

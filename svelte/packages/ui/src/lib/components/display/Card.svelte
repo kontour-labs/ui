@@ -123,6 +123,7 @@ A card that is a link or a button can still have a button of its own in it.
 			{...rest as HTMLAnchorAttributes}
 			{...named}
 			class="action k-press"
+			data-k-covers
 			href={disabled ? undefined : href}
 			role={role ?? (disabled ? 'link' : undefined)}
 			aria-disabled={disabled || undefined}
@@ -130,7 +131,7 @@ A card that is a link or a button can still have a button of its own in it.
 			{@attach press}
 		></a>
 	{:else if onclick}
-		<button {...rest} {...named} class="action k-press" type="button" {role} {disabled} {onclick} {@attach press}></button>
+		<button {...rest} {...named} class="action k-press" data-k-covers type="button" {role} {disabled} {onclick} {@attach press}></button>
 	{/if}
 	<div
 		class="content"

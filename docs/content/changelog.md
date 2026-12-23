@@ -65,6 +65,12 @@ On `main`, and in the next release.
   for a moment.
 - **`SwipeActions`**: a row taken on its way home from a full swipe and swiped again runs
   its action again. It stayed at the edge.
+- **`SwipeActions`**: a trackpad that pans, an iPad's or an Android tablet's, moves a row
+  the way it moves a list. It moved it the other way.
+- **`sharedBounds`**: the container is solid all the way across. Its two halves crossed,
+  each half gone, and the page showed through. What is in it is held to its top and not
+  its middle, so words no longer slide through a title on the way, and one that is
+  getting smaller has its foot brought up with it.
 - **`ConfirmHostState.confirm`**: a second question asked while the first is up waits
   for it to be answered and to leave. It took the first's place in the same dialog,
   under a finger that might have been on its way to answer it, and the first was

@@ -389,9 +389,6 @@ fun PullToRefresh(
      */
     var holding by remember { mutableStateOf(false) }
 
-    /** The same for a trackpad's pan that began at the top: see `pullScroll`. */
-    var panning by remember { mutableStateOf(false) }
-
     val connection = remember(state) {
         object : NestedScrollConnection {
             override fun onPreScroll(
@@ -419,7 +416,7 @@ fun PullToRefresh(
                 if (!pullable || busy || ThumbScrolls.inProgress) return Offset.Zero
                 // A held pointer, not a source — see `holding` above for why
                 // the obvious `source == Wheel` test does not work.
-                return if (available.y > 0 && (holding || panning) && source == NestedScrollSource.UserInput) {
+                return if (available.y > 0 && holding && source == NestedScrollSource.UserInput) {
                     Offset(0f, state.drag(available.y))
                 } else {
                     Offset.Zero
@@ -479,10 +476,8 @@ fun PullToRefresh(
      * request to read what is above. A pan says when the fingers lift. A scroll
      * does not, and is let go of once it is only [Coasting] or has been quiet.
      *
-     * Nested scroll is no way to hear a wheel. A list at its top declines one
-     * outright and passes nothing on: see `holding` above. A pan it takes, and
-     * passes on what it has no room for as it does a finger's, so a pan is the
-     * connection's and only its beginning and its end are heard here.
+     * Nested scroll is no way to hear it. A list at its top declines either
+     * outright and passes nothing on: see `holding` above.
      */
     var following by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -513,23 +508,19 @@ fun PullToRefresh(
                 val change = event.changes.first()
                 val quiet = change.uptimeMillis - last > PullScrollQuietMillis
                 last = change.uptimeMillis
-                val pulls = mousePulls && pullable && !busy && atTop
-                if (event.type != PointerEventType.Scroll) {
-                    if (event.type == PointerEventType.PanStart) panning = pulls
-                    if (event.type == PointerEventType.PanEnd && panning) {
-                        panning = false
-                        // Its momentum may follow as a scroll.
-                        spent = true
-                        if (state.release()) refresh()
-                    }
-                    continue
-                }
-                if (quiet && !pulling) {
+                val pan = event.type != PointerEventType.Scroll
+                if (event.type == PointerEventType.PanStart || (!pan && quiet && !pulling)) {
                     momentum.reset()
                     spent = false
-                    begunAtTop = pulls
+                    begunAtTop = mousePulls && pullable && !busy && atTop
                 }
-                val by = -change.scrollDelta
+                if (event.type == PointerEventType.PanEnd) {
+                    // Its momentum may follow as a scroll.
+                    spent = pulling
+                    letGo()
+                    continue
+                }
+                val by = -(if (pan) change.panOffset else change.scrollDelta)
                 if (by.y == 0f) continue
                 if (spent) {
                     if (by.y > 0f) change.consume() else spent = false
@@ -545,6 +536,7 @@ fun PullToRefresh(
                     pulling = true
                 }
                 val distance = when {
+                    pan -> by.y * PullScrollGain
                     platformPreciseScrollDp > 0f && by.y != round(by.y) ->
                         preciseScrollDistance(by.y, stepPx, platformPreciseScrollDp * dpPx, PullScrollGain)
                     else -> sideScrollDistance(by.y, stepPx, dpPx, platformScrollDeltaInPixels, PullScrollGain)
@@ -559,6 +551,7 @@ fun PullToRefresh(
                     letGo()
                     continue
                 }
+                if (pan) continue
                 waiting?.cancel()
                 if (momentum.hear(by.y)) {
                     spent = true
@@ -588,7 +581,7 @@ fun PullToRefresh(
     val indicatorOffset = remember { Animatable(0f) }
     val currentMotion by rememberUpdatedState(motion)
     LaunchedEffect(indicatorOffset, state) {
-        snapshotFlow { Triple(if (busy) thresholdPx else state.offset, holding || following || panning, busy) }
+        snapshotFlow { Triple(if (busy) thresholdPx else state.offset, holding || following, busy) }
             .collectLatest { (target, held, _) ->
                 if (held && !busy) {
                     indicatorOffset.snapTo(target)

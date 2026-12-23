@@ -219,10 +219,10 @@ class PullToRefreshGestureTest {
             1 to 0f,
             scrolled { scene, at ->
                 scene.pan(PointerEventType.PanStart, at)
-                repeat(20) { scene.pan(PointerEventType.PanMove, at, Offset(0f, 20f)); scene.frame() }
+                repeat(20) { scene.pan(PointerEventType.PanMove, at, Offset(0f, -20f)); scene.frame() }
                 scene.pan(PointerEventType.PanEnd, at)
             },
-            "a pan down from the top",
+            "a pan up from the top",
         )
     }
 

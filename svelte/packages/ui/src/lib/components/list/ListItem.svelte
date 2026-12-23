@@ -136,6 +136,7 @@ A row: what it is, and what comes before and after it.
 			{...rest as HTMLAnchorAttributes}
 			{...chosen}
 			class="action k-press"
+			data-k-covers
 			href={disabled ? undefined : href}
 			role={role ?? (disabled ? 'link' : undefined)}
 			aria-disabled={disabled || undefined}
@@ -150,6 +151,7 @@ A row: what it is, and what comes before and after it.
 			{...rest}
 			{...chosen}
 			class="action k-press"
+			data-k-covers
 			type="button"
 			{role}
 			{disabled}
@@ -160,7 +162,7 @@ A row: what it is, and what comes before and after it.
 			{@render words()}
 		</button>
 	{:else}
-		<div {...rest as object} class="action" {role}>
+		<div {...rest as object} class="action" data-k-covers {role}>
 			{@render words()}
 		</div>
 	{/if}

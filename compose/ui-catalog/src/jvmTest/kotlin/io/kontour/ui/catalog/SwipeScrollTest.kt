@@ -2,6 +2,9 @@ package io.kontour.ui.catalog
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -98,7 +101,7 @@ class SwipeScrollTest {
         val (_, settled) = row(onArchive = { ran++ }) { scene, at, state ->
             scene.pan(PointerEventType.PanStart, at)
             repeat(16) {
-                scene.pan(PointerEventType.PanMove, at, Offset(-24f, 0f))
+                scene.pan(PointerEventType.PanMove, at, Offset(24f, 0f))
                 scene.frame()
             }
             during = state.offset
@@ -111,6 +114,47 @@ class SwipeScrollTest {
         )
         assertEquals(SwipeValue.End, settled, "let go past half the actions, a pan left the row at $settled")
         assertEquals(0, ran, "a pan let go short of the point of no return ran the action")
+    }
+
+    /**
+     * A pan moves a row the way it moves a list: sideways through a list and over a
+     * row, the same fingers move what is under them the same way. A pan is a
+     * scroll's direction and the row read it as a finger's, so an iPad's trackpad
+     * swiped a row backwards. Found 2026-12-23.
+     */
+    @Test
+    fun aPanMovesTheRowTheWayItMovesAList() {
+        lateinit var list: ScrollState
+        lateinit var swipe: SwipeActionsState
+        var bounds = Rect.Zero
+        var strip = Rect.Zero
+        Scene(width = 700, height = 400) {
+            swipe = rememberSwipeActionsState()
+            list = rememberScrollState()
+            Column(Modifier.fillMaxSize().background(Color.White)) {
+                SwipeActions(
+                    state = swipe,
+                    modifier = Modifier.fillMaxWidth().height(72.dp).reportBounds { bounds = it },
+                    end = listOf(SwipeAction("Archive", Tabler.Outline.Archive, {}, Color.Blue)),
+                ) {
+                    Box(Modifier.fillMaxWidth().height(72.dp).background(Color.White))
+                }
+                Row(Modifier.fillMaxWidth().height(72.dp).reportBounds { strip = it }.horizontalScroll(list)) {
+                    Box(Modifier.width(2000.dp).height(72.dp))
+                }
+            }
+        }.use { scene ->
+            scene.frames(3)
+            for (at in listOf(bounds.center, strip.center)) {
+                scene.pan(PointerEventType.PanStart, at)
+                repeat(6) {
+                    scene.pan(PointerEventType.PanMove, at, Offset(24f, 0f))
+                    scene.frame()
+                }
+            }
+            assertTrue(list.value > 0, "the pan did not move the list, so this says nothing")
+            assertTrue(swipe.offset < 0f, "a pan that took a list on to its end took the row to ${swipe.offset}, the other way")
+        }
     }
 
     /**
@@ -129,7 +173,7 @@ class SwipeScrollTest {
         row(onArchive = { ran++ }, settleFrames = 120) { scene, at, _ ->
             scene.pan(PointerEventType.PanStart, at)
             repeat(40) {
-                scene.pan(PointerEventType.PanMove, at, Offset(-24f, 0f))
+                scene.pan(PointerEventType.PanMove, at, Offset(24f, 0f))
                 scene.frame()
             }
             scene.pan(PointerEventType.PanEnd, at)
@@ -253,7 +297,7 @@ class SwipeScrollTest {
             fun swipe(pans: Int) {
                 scene.pan(PointerEventType.PanStart, at)
                 repeat(pans) {
-                    scene.pan(PointerEventType.PanMove, at, Offset(-24f, 0f))
+                    scene.pan(PointerEventType.PanMove, at, Offset(24f, 0f))
                     scene.frame()
                 }
                 scene.pan(PointerEventType.PanEnd, at)
@@ -330,7 +374,7 @@ class SwipeScrollTest {
         val (state, settled) = row { scene, at, _ ->
             scene.pan(PointerEventType.PanStart, at)
             repeat(10) {
-                scene.pan(PointerEventType.PanMove, at, Offset(-3f, -20f))
+                scene.pan(PointerEventType.PanMove, at, Offset(3f, -20f))
                 scene.frame()
             }
             scene.pan(PointerEventType.PanEnd, at)
@@ -355,11 +399,11 @@ class SwipeScrollTest {
         var furthest = 0f
         val (_, settled) = row { scene, at, state ->
             scene.pan(PointerEventType.PanStart, at)
-            scene.pan(PointerEventType.PanMove, at, Offset(-8f, -1f))
+            scene.pan(PointerEventType.PanMove, at, Offset(8f, -1f))
             scene.frame()
             furthest = maxOf(furthest, abs(state.offset))
             repeat(8) {
-                scene.pan(PointerEventType.PanMove, at, Offset(-2f, -12f))
+                scene.pan(PointerEventType.PanMove, at, Offset(2f, -12f))
                 scene.frame()
                 furthest = maxOf(furthest, abs(state.offset))
             }
@@ -388,7 +432,7 @@ class SwipeScrollTest {
         val (_, settled) = row(onArchive = { ran++ }) { scene, at, state ->
             scene.pan(PointerEventType.PanStart, at)
             repeat(3) {
-                scene.pan(PointerEventType.PanMove, at, Offset(-24f, 0f))
+                scene.pan(PointerEventType.PanMove, at, Offset(24f, 0f))
                 furthest = maxOf(furthest, abs(state.offset))
             }
             scene.pan(PointerEventType.PanEnd, at)
@@ -417,7 +461,7 @@ class SwipeScrollTest {
         val (opened, settled) = row(onArchive = { ran++ }) { scene, at, _ ->
             scene.pan(PointerEventType.PanStart, at)
             repeat(24) {
-                scene.pan(PointerEventType.PanMove, at, Offset(-20f, 0f))
+                scene.pan(PointerEventType.PanMove, at, Offset(20f, 0f))
                 scene.frame()
             }
             scene.pan(PointerEventType.PanEnd, at)
@@ -429,7 +473,7 @@ class SwipeScrollTest {
         row(onArchive = { ran++ }, settleFrames = 120) { scene, at, _ ->
             scene.pan(PointerEventType.PanStart, at)
             repeat(60) {
-                scene.pan(PointerEventType.PanMove, at, Offset(-20f, 0f))
+                scene.pan(PointerEventType.PanMove, at, Offset(20f, 0f))
                 scene.frame()
             }
             scene.pan(PointerEventType.PanEnd, at)

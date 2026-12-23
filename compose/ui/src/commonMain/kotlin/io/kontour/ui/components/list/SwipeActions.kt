@@ -1128,7 +1128,13 @@ fun SwipeActions(
                                         // and a finger's are not. The speed is
                                         // the row's, so it is what the throw is
                                         // judged on.
-                                        val moved = pan.x * SwipeActionsDefaults.TrackpadGain
+                                        //
+                                        // Which way is a scroll's, and not a finger's:
+                                        // more of what is at the end, for more than 0.
+                                        // It was read as a finger's until 0.6.0, and an
+                                        // iPad's or an Android trackpad moved the row
+                                        // against the way it moves a list.
+                                        val moved = -pan.x * SwipeActionsDefaults.TrackpadGain
                                         move(moved)
                                         panned += moved
                                         panVelocity.addDataPoint(changes.first().uptimeMillis, panned)

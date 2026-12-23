@@ -17,6 +17,12 @@ export interface Timing {
 	easing: string;
 }
 
+/** How long the new contents of a container take to cover the old, and then the old to go. */
+export interface Cover {
+	over: number;
+	gone: number;
+}
+
 interface Box {
 	left: number;
 	top: number;
@@ -29,6 +35,8 @@ interface Flight {
 	/** The copies in the air. The last is what it is becoming. */
 	copies: HTMLElement[];
 	box: HTMLElement;
+	/** It is where it was going. */
+	there?: boolean;
 }
 
 /** What a copy would have inherited where it was. Its own rules it still has. */
@@ -52,6 +60,8 @@ export class Flights {
 	layer: HTMLElement | undefined;
 	readonly #held = new Set<Shared>();
 	readonly #flying = new Map<string, Flight>();
+	/** Whether the page they are going to is still fading in. What landed in it now would be as faint as it is. */
+	#entering = false;
 	#left = new Map<string, { shared: Shared; from: Box; size: Box }>();
 
 	hold(shared: Shared): () => void {
@@ -73,8 +83,9 @@ export class Flights {
 	}
 
 	/** Sends each to where it is on `page`, which has just arrived. */
-	arrive(page: Element, timing: Timing): void {
+	arrive(page: Element, timing: Timing, cover: Cover): void {
 		this.land();
+		this.#entering = true;
 		const layer = this.layer;
 		if (!layer) return;
 		const pairs = [...this.#held]
@@ -92,12 +103,12 @@ export class Flights {
 		const within = (box: Box): Box => ({ left: (box.left - at.left) / scale, top: (box.top - at.top) / scale, width: box.width / scale, height: box.height / scale });
 		for (const to of pairs) {
 			const { shared, from, size } = this.#left.get(to.key)!;
-			this.#fly(layer, to, within(from), within(to.element.getBoundingClientRect()), shared, within(size), timing);
+			this.#fly(layer, to, within(from), within(to.element.getBoundingClientRect()), shared, within(size), timing, cover);
 		}
 		this.#left = new Map();
 	}
 
-	#fly(layer: HTMLElement, to: Shared, start: Box, end: Box, from: Shared, size: Box, timing: Timing): void {
+	#fly(layer: HTMLElement, to: Shared, start: Box, end: Box, from: Shared, size: Box, timing: Timing, cover: Cover): void {
 		const options: KeyframeAnimationOptions = { ...timing, fill: 'both' };
 		const window = layer.appendChild(document.createElement('div'));
 		window.className = 'k-flight';
@@ -113,28 +124,45 @@ export class Flights {
 			window.animate([{ clipPath: inset(start) }, { clipPath: inset(end) }], options);
 		}
 		// Each is as large as it is on its own page, and drawn at the width it has got to: words laid out again on every frame would wrap on the way.
+		// A container's from the top, so that they stay where they are while its foot goes down.
+		const anchor = to.kind === 'bounds' ? 0 : 0.5;
 		const pose = (box: Box, own: Box) => {
 			const scale = box.width / own.width;
-			return `translate(${box.left}px, ${box.top + (box.height - own.height * scale) / 2}px) scale(${scale})`;
+			return `translate(${box.left}px, ${box.top + (box.height - own.height * scale) * anchor}px) scale(${scale})`;
 		};
 		const send = (shared: Shared, own: Box) => {
 			const copy = window.appendChild(copyOf(shared.element, own, layer));
+			if (to.kind === 'bounds') {
+				// As tall as it has got to, so that the larger of the two has its foot, its corners and its shadow all the way.
+				const tall = (box: Box) => ({ height: `${(box.height * own.width) / box.width}px` });
+				copy.animate([tall(start), tall(end)], options);
+				if (to.clip) copy.style.overflow = 'clip';
+			}
 			return [copy, copy.animate([{ transform: pose(start, own) }, { transform: pose(end, own) }], options)] as const;
 		};
 		const copies: HTMLElement[] = [];
 		if (to.kind === 'bounds') {
 			const [old] = send(from, size);
-			old.animate([{ opacity: 1 }, { opacity: 0 }], options);
+			// Solid until it is covered. Crossing, two halves of one white card let the page through.
+			old.animate([{ opacity: 1 }, { opacity: 0 }], { ...timing, duration: cover.gone, delay: cover.over, fill: 'both' });
 			copies.push(old);
 		}
 		const [copy, arrival] = send(to, end);
-		if (to.kind === 'bounds') copy.animate([{ opacity: 0 }, { opacity: 1 }], options);
+		if (to.kind === 'bounds') copy.animate([{ opacity: 0 }, { opacity: 1 }], { ...timing, duration: cover.over, fill: 'both' });
 		copies.push(copy);
-		const flight = { to: to.element, copies, box };
+		const flight: Flight = { to: to.element, copies, box };
 		this.#flying.set(to.key, flight);
 		arrival.onfinish = () => {
-			if (this.#flying.get(to.key) === flight) this.#land(to.key);
+			if (this.#flying.get(to.key) !== flight) return;
+			if (this.#entering) flight.there = true;
+			else this.#land(to.key);
 		};
+	}
+
+	/** The page has come in, and what is waiting over it can land. */
+	entered(): void {
+		this.#entering = false;
+		for (const [key, { there }] of [...this.#flying]) if (there) this.#land(key);
 	}
 
 	#land(key: string): void {

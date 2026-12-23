@@ -21,14 +21,18 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shape
 import io.kontour.ui.theme.Motion
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Density
@@ -137,9 +141,15 @@ fun Modifier.sharedElement(key: Any): Modifier {
                 boundsTransform = page.bounds,
                 enter = EnterTransition.None,
                 exit = ExitTransition.None,
+                // Over the bounds it is in, whichever of the two is on top.
+                zIndexInOverlay = TravellingElement,
             )
     }
 }
+
+/** Over the bounds it is taking over from, which are solid until it has covered them. */
+private const val ArrivingBounds = 1f
+private const val TravellingElement = 2f
 
 /**
  * Like [sharedElement], for a **container** whose contents differ.
@@ -165,17 +175,31 @@ fun Modifier.sharedBounds(key: Any, clip: Shape? = null): Modifier {
     // casts outside itself was cut off for the whole transition and came back
     // the frame it landed: *"in page transition, the shadow gets cut off a bit
     // during the transition"*. `ModulateAlpha` fades each thing as it is drawn
-    // instead, with no buffer to be cut by. Timed as the bounds are, so the
-    // contents have changed over by the time the container stops moving.
+    // instead, with no buffer to be cut by.
+    //
+    // **In over the old one, which goes once it is covered.** They crossed, and a
+    // white card on both pages let the page through at half way, at three quarters
+    // of itself. Reported 2026-12-23 as *"the page transition looks a bit clunky"*.
     val motion = Theme.motion
     val shown = page.visibility.transition.animateFloat(
-        transitionSpec = { motion.springOrTween(motion.springDefault) },
+        transitionSpec = {
+            if (targetState == EnterExitState.Visible) {
+                tween(motion.fast, easing = motion.standard)
+            } else {
+                tween((motion.default - motion.fast).coerceAtLeast(0), delayMillis = motion.fast, easing = motion.standard)
+            }
+        },
         label = "shared bounds",
     ) { state -> if (state == EnterExitState.Visible) 1f else 0f }
     val fade = Modifier.graphicsLayer {
         alpha = shown.value
         compositingStrategy = CompositingStrategy.ModulateAlpha
     }
+    val arriving = page.visibility.transition.targetState == EnterExitState.Visible
+    // From the top and not the middle, so that what is in the card stays where it is
+    // while the card's foot goes down. In the middle, all of it slid through its
+    // title, and the old one had gone from the top before the new one was there.
+    val resize = SharedTransitionScope.ResizeMode.scaleToBounds(ContentScale.FillWidth, Alignment.TopCenter)
     with(page.shared) {
         val state = rememberSharedContentState(key)
         // Two calls rather than a nullable argument: the parameter has no null
@@ -188,6 +212,8 @@ fun Modifier.sharedBounds(key: Any, clip: Shape? = null): Modifier {
                 enter = EnterTransition.None,
                 exit = ExitTransition.None,
                 boundsTransform = page.bounds,
+                resizeMode = resize,
+                zIndexInOverlay = if (arriving) ArrivingBounds else 0f,
             ).then(fade)
         } else {
             this@sharedBounds.sharedBounds(
@@ -196,6 +222,8 @@ fun Modifier.sharedBounds(key: Any, clip: Shape? = null): Modifier {
                 enter = EnterTransition.None,
                 exit = ExitTransition.None,
                 boundsTransform = page.bounds,
+                resizeMode = resize,
+                zIndexInOverlay = if (arriving) ArrivingBounds else 0f,
                 // Outset, or the clip eats the element's shadow.
                 //
                 // `OverlayClip(clip)` clips the travelling element to *exactly*
@@ -212,9 +240,11 @@ fun Modifier.sharedBounds(key: Any, clip: Shape? = null): Modifier {
                 // scale, and being generous costs nothing: the clip still bounds
                 // the content, just with room around it, and only while the
                 // element is in flight.
-                clipInOverlayDuringTransition = OverlayClip(
-                    OutsetShape(clip, ShadowSlack)
-                ),
+                //
+                // The one that is leaving is solid until it is covered, so a card
+                // on its way to being smaller has its foot brought up with it.
+                clipInOverlayDuringTransition =
+                    if (arriving) OverlayClip(OutsetShape(clip, ShadowSlack)) else FootClip(clip),
             ).then(fade)
         }
     }
@@ -398,5 +428,29 @@ private class OutsetShape(private val base: Shape, private val by: Dp) : Shape {
             translate(Offset(-grow, -grow))
         }
         return Outline.Generic(path)
+    }
+}
+
+/**
+ * [base] where the container has got to, with room for its shadow everywhere but
+ * at its foot, which is cut where the container ends and has its corners there.
+ */
+private class FootClip(private val base: Shape) : SharedTransitionScope.OverlayClip {
+    override fun getClipPath(
+        sharedContentState: SharedTransitionScope.SharedContentState,
+        bounds: Rect,
+        layoutDirection: LayoutDirection,
+        density: Density,
+    ): Path {
+        val slack = with(density) { ShadowSlack.toPx() }
+        val path = Path().apply {
+            addOutline(base.createOutline(bounds.size, layoutDirection, density))
+            translate(bounds.topLeft)
+        }
+        // Down to its middle, which is above any corner of its foot.
+        val above = Path().apply {
+            addRect(Rect(bounds.left - slack, bounds.top - slack, bounds.right + slack, bounds.center.y))
+        }
+        return Path.combine(PathOperation.Union, path, above)
     }
 }

@@ -66,7 +66,7 @@ class SwipeScrollElsewhereTest {
     fun aTrackpadPanOverAStripElsewhereClosesIt() = scene { scene, s ->
         scene.pan(PointerEventType.PanStart, s.strip.center)
         repeat(6) {
-            scene.pan(PointerEventType.PanMove, s.strip.center, Offset(-24f, 0f))
+            scene.pan(PointerEventType.PanMove, s.strip.center, Offset(24f, 0f))
             scene.frame()
         }
         scene.pan(PointerEventType.PanEnd, s.strip.center)
@@ -106,7 +106,7 @@ class SwipeScrollElsewhereTest {
     fun aTrackpadPanOnTheOpenRowItselfStillMovesIt() = scene { scene, s ->
         scene.pan(PointerEventType.PanStart, s.swipe.center)
         repeat(4) {
-            scene.pan(PointerEventType.PanMove, s.swipe.center, Offset(-6f, 0f))
+            scene.pan(PointerEventType.PanMove, s.swipe.center, Offset(6f, 0f))
             scene.frame()
         }
         val moved = s.row.offset
