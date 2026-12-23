@@ -1686,6 +1686,29 @@
         "children: Snippet",
         "mode: PseudoLocale"
       ] },
+      "PullToRefresh": { "kind": "component", "in": "components/list", "params": [
+        "children: Snippet",
+        "refreshing: boolean",
+        "onRefresh: () => void",
+        "disabled?: boolean = false",
+        "state?: PullToRefreshState",
+        "refreshingLabel?: string = theme.strings.refreshing",
+        "pullLabel?: string = theme.strings.pullToRefresh",
+        "releaseLabel?: string = theme.strings.releaseToRefresh",
+        "refreshLabel?: string = theme.strings.refresh",
+        "indicatorPadding?: Length",
+        "pullsWithMouse?: boolean = false"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "PullToRefreshState": { "kind": "class", "in": "components/list", "params": [
+        "threshold?: number = 80"
+      ], "properties": [
+        "progress: number",
+        "willRefresh: boolean"
+      ] },
+      "PullToRefreshState.drag": { "kind": "function", "in": "components/list", "params": [
+        "delta: number"
+      ] },
+      "PullToRefreshState.release": { "kind": "function", "in": "components/list", "params": [] },
       "Quantity": { "kind": "interface", "in": "theme", "properties": [
         "value: number",
         "formatted: string",
@@ -2389,6 +2412,51 @@
         "update: () => …",
         "stop: () => …"
       ] },
+      "SwipeAction": { "kind": "interface", "in": "components/list", "properties": [
+        "label: string",
+        "icon: IconSource",
+        "onAction: () => void",
+        "background: Colour",
+        "fullSwipe?: boolean",
+        "fullSwipeConfirmation?: boolean",
+        "tapConfirmation?: boolean"
+      ] },
+      "SwipeActions": { "kind": "component", "in": "components/list", "params": [
+        "children: Snippet",
+        "start?: readonly SwipeAction[] = []",
+        "end?: readonly SwipeAction[] = []",
+        "disabled?: boolean = false",
+        "state?: SwipeActionsState",
+        "shape?: Shape = 'container'",
+        "actionShape?: Shape = 'container'",
+        "actionWidth?: number",
+        "fullSwipeConfirmation?: boolean = true",
+        "tapConfirmation?: boolean = true",
+        "maxActionHeight?: Length = 'var(--k-list-item-two-line-min-height)'"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "SwipeActionsState": { "kind": "class", "in": "components/list", "params": [
+        "initialValue?: SwipeValue = 'resting'"
+      ], "properties": [
+        "currentValue: SwipeValue",
+        "offset: number"
+      ] },
+      "SwipeActionsState.animateTo": { "kind": "function", "in": "components/list", "params": [
+        "value: SwipeValue"
+      ] },
+      "SwipeActionsState.reset": { "kind": "function", "in": "components/list", "params": [] },
+      "SwipeToDismiss": { "kind": "component", "in": "components/list", "params": [
+        "children: Snippet",
+        "onDismissRequest: () => void",
+        "label: string",
+        "icon: IconSource",
+        "background?: Colour = 'danger.solid'",
+        "disabled?: boolean",
+        "state?: SwipeActionsState",
+        "shape?: Shape",
+        "actionShape?: Shape",
+        "fullSwipeConfirmation?: boolean = true"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "SwipeValue": { "kind": "enum", "in": "components/list", "entries": ["start", "resting", "end", "startCommitted", "endCommitted"] },
       "Switch": { "kind": "component", "in": "components/selection", "params": [
         "checked?: boolean = false",
         "onCheckedChange?: (checked: boolean) => void",

@@ -14,3 +14,4 @@ export const retry = () => {};
 export const prefs = { onboarded: false, reviewed: false, launches: 1, updateRequired: false };
 export const locale = 'de-DE';
 export const german = { dismiss: 'Schließen', back: 'Zurück' };
+export const refresh = () => {};
