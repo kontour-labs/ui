@@ -23,10 +23,6 @@
         "BranchProgress",
         "BranchTimeline",
         "BranchTimelineColours",
-        "CalendarDaysStyle",
-        "CalendarEvent",
-        "CalendarSwitcher",
-        "CalendarView",
         "Carousel",
         "CarouselState",
         "CarouselStyle",
@@ -57,11 +53,6 @@
         "CommandPalette",
         "commandSimilarity",
         "ConnectorStyle",
-        "EmptyMenuScope",
-        "EventCalendar",
-        "EventCalendarState",
-        "EventMenuScope",
-        "EventPresentation",
         "GestureDevice",
         "GesturePhase",
         "HorizontalTimeline",
@@ -644,6 +635,33 @@
       ],
       "kind": "idiom",
       "reason": "What `item` and `submenu` take, or build, in Compose's MenuScope. An icon by itself is a prop as well, because a snippet for each is a lot to write in a menu of them."
+    },
+    {
+      "side": "svelte",
+      "name": "allDayEvent",
+      "kind": "idiom",
+      "reason": "CalendarEvent's second constructor, which takes `startDate` and `endDate`. A plain object has none, so it is a function."
+    },
+    {
+      "side": "svelte",
+      "name": "DateRange",
+      "kind": "idiom",
+      "reason": "Kotlin's own `ClosedRange<LocalDate>`, which `visibleDates` is there."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "CalendarHeader.state",
+        "CalendarHeader.views",
+        "CalendarHeader.switcher",
+        "CalendarHeader.previousIcon",
+        "CalendarHeader.nextIcon",
+        "CalendarHeader.todayIcon",
+        "EventContent.event",
+        "EventContent.presentation"
+      ],
+      "kind": "idiom",
+      "reason": "What `Header` and `EventContent` take in Compose's EventCalendarDefaults. Those are an object's functions, whose own parameters the check doesn't list."
     },
     {
       "side": "svelte",

@@ -1,7 +1,7 @@
 import { DetentTicker } from '../../interaction/detents.ts';
 import type { ThemeMotion } from '../../theme/theme-motion.ts';
 import { SpringValue } from '../../theme/spring-value.ts';
-import type { EventCalendarState } from './event-calendar-state.svelte.ts';
+import type { InnerCalendar } from './inner-calendar.svelte.ts';
 import { flick, swipeCommit, threeDaysLanding } from './landing.ts';
 import { epochDay } from './wall-time.ts';
 
@@ -23,7 +23,7 @@ export interface PageOfDays {
  * next week.
  */
 export class PeriodPager {
-	readonly #state: EventCalendarState;
+	readonly #state: InnerCalendar;
 	readonly #motion: ThemeMotion;
 	readonly #ticker = new DetentTicker({ intent: 'snap' });
 	readonly #spring = new SpringValue(0, { threshold: 0.0005, onframe: () => (this.place = this.#spring.value) });
@@ -39,7 +39,7 @@ export class PeriodPager {
 	#pulled = 0;
 	#fromRest = true;
 
-	constructor(state: EventCalendarState, motion: ThemeMotion) {
+	constructor(state: InnerCalendar, motion: ThemeMotion) {
 		this.#state = state;
 		this.#motion = motion;
 		this.#start = this.start;

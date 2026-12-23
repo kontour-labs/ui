@@ -1,6 +1,14 @@
+<script lang="ts" module>
+	import type { MenuItemProps } from '../../overlay/MenuItem.svelte';
+
+	export type EmptyMenuNewEventProps = Pick<MenuItemProps, 'class' | 'style'>;
+</script>
+
 <script lang="ts">
 	import MenuItem from '../../overlay/MenuItem.svelte';
 	import { useCalendarMenu } from './calendar-menu.ts';
+
+	let look: EmptyMenuNewEventProps = $props();
 
 	const { scope, menu } = useCalendarMenu('EmptyMenuNewEvent', 'emptyMenu');
 </script>
@@ -19,5 +27,5 @@ isn't one.
 ```
 -->
 {#if scope.creates}
-	<MenuItem label={scope.given.strings.newEvent} onclick={() => scope.create(menu.from, menu.to)} />
+	<MenuItem {...look} label={scope.given.strings.newEvent} onclick={() => scope.create(menu.from, menu.to)} />
 {/if}

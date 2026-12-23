@@ -7,7 +7,7 @@ import type { Strings } from '../../theme/generated/strings.ts';
 import type { ThemeMotion } from '../../theme/theme-motion.ts';
 import { counted, type CalendarEvent, type Counted, type EventPresentation } from './calendar-event.ts';
 import { EventEdit } from './event-edit.svelte.ts';
-import type { EventCalendarState } from './event-calendar-state.svelte.ts';
+import type { InnerCalendar } from './inner-calendar.svelte.ts';
 import { eventWhen } from './event-words.ts';
 import type { PeriodPager } from './period-pager.svelte.ts';
 import type { CalendarDaysStyle } from './periods.ts';
@@ -16,7 +16,7 @@ import { minutesPerDay, momentOf, movedStart, onOneDay, resizedEnd, barEnd, floo
 
 /** What `EventCalendar` was given, that its parts read. */
 export interface CalendarGiven {
-	readonly state: EventCalendarState;
+	readonly state: InnerCalendar;
 	readonly events: readonly CalendarEvent[];
 	readonly disabled: boolean;
 	readonly now: LocalDateTime | undefined;
@@ -100,7 +100,7 @@ export class CalendarScope {
 		);
 	}
 
-	get state(): EventCalendarState {
+	get state(): InnerCalendar {
 		return this.given.state;
 	}
 	/** Every event, counted, in the order they were given. */

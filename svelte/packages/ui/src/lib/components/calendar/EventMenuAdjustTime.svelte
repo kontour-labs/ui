@@ -1,8 +1,16 @@
+<script lang="ts" module>
+	import type { MenuItemProps } from '../../overlay/MenuItem.svelte';
+
+	export type EventMenuAdjustTimeProps = Pick<MenuItemProps, 'class' | 'style'>;
+</script>
+
 <script lang="ts">
 	import MenuDivider from '../../overlay/MenuDivider.svelte';
 	import MenuItem from '../../overlay/MenuItem.svelte';
 	import { useCalendarMenu } from './calendar-menu.ts';
 	import { minutesPerDay } from './wall-time.ts';
+
+	let look: EventMenuAdjustTimeProps = $props();
 
 	const { scope, menu } = useCalendarMenu('EventMenuAdjustTime', 'eventMenu');
 	const { given } = scope;
@@ -34,19 +42,19 @@ go. With a mouse, which has the edges already, it is nothing.
 ```
 -->
 {#if by === 'touch' && resizable}
-	<MenuItem label={given.strings.adjustTime} onclick={() => (scope.active = at.event.id)} />
+	<MenuItem {...look} label={given.strings.adjustTime} onclick={() => (scope.active = at.event.id)} />
 {:else if by === 'keyboard'}
 	{#if movable}
 		{#if !byDays && !at.event.allDay}
-			<MenuItem label={given.strings.moveEarlier} onclick={move(-given.snap)} />
-			<MenuItem label={given.strings.moveLater} onclick={move(given.snap)} />
+			<MenuItem {...look} label={given.strings.moveEarlier} onclick={move(-given.snap)} />
+			<MenuItem {...look} label={given.strings.moveLater} onclick={move(given.snap)} />
 		{/if}
-		<MenuItem label={given.strings.moveToPreviousDay} onclick={move(-minutesPerDay)} />
-		<MenuItem label={given.strings.moveToNextDay} onclick={move(minutesPerDay)} />
+		<MenuItem {...look} label={given.strings.moveToPreviousDay} onclick={move(-minutesPerDay)} />
+		<MenuItem {...look} label={given.strings.moveToNextDay} onclick={move(minutesPerDay)} />
 	{/if}
 	{#if resizable}
-		<MenuItem label={given.strings.makeLonger} onclick={end(step)} />
-		<MenuItem label={given.strings.makeShorter} onclick={end(-step)} />
+		<MenuItem {...look} label={given.strings.makeLonger} onclick={end(step)} />
+		<MenuItem {...look} label={given.strings.makeShorter} onclick={end(-step)} />
 	{/if}
 	{#if (movable || resizable) && scope.deletable(at.event)}<MenuDivider />{/if}
 {/if}

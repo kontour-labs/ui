@@ -2,7 +2,7 @@ import type { LocalDateTime } from '../../locale/date-time.ts';
 import type { LocaleFormats } from '../../locale/locale-formats.ts';
 import type { Strings } from '../../theme/generated/strings.ts';
 import type { CalendarEvent } from './calendar-event.ts';
-import type { EventCalendarState } from './event-calendar-state.svelte.ts';
+import type { InnerCalendar } from './inner-calendar.svelte.ts';
 import type { CalendarView } from './periods.ts';
 import { dateOfDay, epochDay, epochMinute, lastDayOf, timeOfMinute } from './wall-time.ts';
 
@@ -62,7 +62,7 @@ export function viewName(view: CalendarView, strings: Strings): string {
 }
 
 /** The header's title: a day's date, a week's month or two, a month, or a year. */
-export function periodTitle(state: EventCalendarState, formats: LocaleFormats, strings: Strings): string {
+export function periodTitle(state: InnerCalendar, formats: LocaleFormats, strings: Strings): string {
 	switch (state.view) {
 		// The weekday is under it, over the hours.
 		case 'day':
@@ -81,7 +81,7 @@ export function periodTitle(state: EventCalendarState, formats: LocaleFormats, s
 }
 
 /** What the header's two arrows do. */
-export function stepNames(state: EventCalendarState, strings: Strings): readonly [string, string] {
+export function stepNames(state: InnerCalendar, strings: Strings): readonly [string, string] {
 	switch (state.view) {
 		case 'day':
 			return [strings.previousDay, strings.nextDay];

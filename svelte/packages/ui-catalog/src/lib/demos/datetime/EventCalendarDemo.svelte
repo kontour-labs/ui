@@ -2,6 +2,7 @@
 	import type { CalendarView } from '@kontour-labs/ui';
 	import { choice, flag } from '../../knobs.ts';
 
+	export const also = ['CalendarHeader', 'EventContent', 'EventMenuAdjustTime', 'EventMenuDelete', 'EmptyMenuNewEvent'];
 	const viewsByName: Record<string, CalendarView> = { Day: 'day', 'Three days': 'threeDays', Week: 'week', Month: 'month', Year: 'year', Schedule: 'schedule' };
 
 	export const knobs = [

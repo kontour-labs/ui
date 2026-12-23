@@ -76,6 +76,7 @@
 	import EditArrows from './EditArrows.svelte';
 	import EditMenus from './EditMenus.svelte';
 	import './event-calendar.css';
+	import { insideCalendar } from './event-calendar-state.svelte.ts';
 	import { eventKeys } from './event-keys.ts';
 	import MonthView from './MonthView.svelte';
 	import { PeriodPager } from './period-pager.svelte.ts';
@@ -86,7 +87,7 @@
 	import YearView from './YearView.svelte';
 
 	let {
-		state: calendar,
+		state: held,
 		events,
 		disabled = false,
 		now,
@@ -112,6 +113,7 @@
 		...rest
 	}: EventCalendarProps = $props();
 
+	const calendar = $derived(insideCalendar(held));
 	const theme = useTheme();
 	const motion = useMotion();
 	const feedback = useFeedback();
@@ -283,7 +285,7 @@ one up, the arrows move it, with Shift they move its end, and Enter puts it down
 	data-disabled={disabled ? '' : undefined}
 	data-editing={scope.edit.live && scope.edit.pointer ? '' : undefined}
 >
-	{#if header}{@render header(calendar)}{:else if header !== null}<CalendarHeader state={calendar} />{/if}
+	{#if header}{@render header(held)}{:else if header !== null}<CalendarHeader state={held} />{/if}
 	<div
 		class="body"
 		{@attach (element) => {

@@ -25,11 +25,13 @@
 	import Button from '../action/Button.svelte';
 	import IconButton from '../action/IconButton.svelte';
 	import SegmentedControl from '../selection/SegmentedControl.svelte';
+	import { insideCalendar } from './event-calendar-state.svelte.ts';
 	import { periodTitle, stepNames, viewName } from './event-words.ts';
 	import { allViews } from './periods.ts';
 
-	let { state: calendar, views = allViews, switcher = 'segmented', previousIcon, nextIcon, todayIcon, class: className, ...rest }: CalendarHeaderProps = $props();
+	let { state: held, views = allViews, switcher = 'segmented', previousIcon, nextIcon, todayIcon, class: className, ...rest }: CalendarHeaderProps = $props();
 
+	const calendar = $derived(insideCalendar(held));
 	const theme = useTheme();
 	const title = $derived(periodTitle(calendar, theme.formats, theme.strings));
 	const steps = $derived(stepNames(calendar, theme.strings));

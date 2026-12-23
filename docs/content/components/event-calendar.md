@@ -18,6 +18,22 @@ EventCalendar(
 )
 ```
 
+<!--sample:EventCalendarBasics-->
+```svelte
+<script lang="ts">
+	import { allDayEvent, EventCalendar, EventCalendarState, type CalendarEvent } from '@kontour-labs/ui';
+
+	const calendar = new EventCalendarState();
+	const events: CalendarEvent[] = [
+		{ id: 1, title: 'Stand-up', start: { year: 2026, month: 10, day: 14, hour: 9, minute: 0 }, end: { year: 2026, month: 10, day: 14, hour: 9, minute: 15 } },
+		allDayEvent({ id: 2, title: 'Perth trip', startDate: { year: 2026, month: 10, day: 13 }, endDate: { year: 2026, month: 10, day: 16 }, tone: 'warning' }),
+	];
+</script>
+
+<!-- The app keeps the events; the calendar shows them and says what was pressed. -->
+<EventCalendar state={calendar} {events} onEventClick={(event) => open(event.title)} style="height: 40rem" />
+```
+
 `EventCalendar` is a calendar for showing what is on: a day's, three days' or a
 week's hours, a month of day boxes, a year of small months, or a schedule of the
 days with something on.
@@ -41,14 +57,10 @@ decorative: a screen reader hears the title. It is a field of the event, not a
 - **Times are wall-clock times** (`LocalDateTime`): the time on the reader's
   clock, not an instant. The day and week views always draw 24 hours a day,
   whatever the clocks did that night, and a meeting at ten is drawn at ten. If
-  your app keeps instants, convert each one once with
-  `instant.toLocalDateTime(TimeZone.currentSystemDefault())` as you hand it
-  over.
+  your app keeps instants, convert each one once as you hand it over.
 - **An event runs up to its end, not including it.** One ending at ten and one
-  starting at ten don't overlap. The all-day constructor takes the days as
-  people say them:
-  `CalendarEvent(id, "Perth trip", startDate = 13 Oct, endDate = 16 Oct)` covers
-  the 13th to the 16th.
+  starting at ten don't overlap. An all-day event is made from its days as
+  people say them, the 13th to the 16th.
 - **An event ending before it starts is refused** with a message naming the
   field.
 - **A `pattern` marks an event without colour**, for a reader who cannot tell
@@ -58,6 +70,17 @@ decorative: a screen reader hears the title. It is a field of the event, not a
   chart's series take. Say what it means in the title as well, "Planning
   (tentative)", since a screen reader hears the title and not the hatching.
 
+<!--compose-->
+`instant.toLocalDateTime(TimeZone.currentSystemDefault())` converts an instant.
+The all-day constructor takes the days:
+`CalendarEvent(id, "Perth trip", startDate = 13 Oct, endDate = 16 Oct)`.
+<!--/compose-->
+<!--svelte-->
+In Svelte an event is a [plain object](date-time.md), which a `load` function can
+return. `allDayEvent({ id, title, startDate, endDate })` makes one from its days, and
+`{ ...event, start, end }` moves one.
+<!--/svelte-->
+
 **The app keeps the events.** The calendar never changes `events`; it draws them
 and reports what was pressed. Either load what `state.visibleDates` covers as
 the reader moves about, or hand over everything. A few hundred events are no
@@ -66,8 +89,7 @@ trouble, and the ones the current view doesn't show cost nothing.
 ## The views
 
 `CalendarView` is `Day`, `ThreeDays`, `Week`, `Month`, `Year` or `Schedule`,
-held by the `EventCalendarState` from
-`rememberEventCalendarState(initialDate, initialView)`.
+held by the `EventCalendarState`, which is given the first date and view.
 
 Three days start on the day the view was switched to, step three at a time, and
 swipe to start on any day. The week view shows one week, or several side by
@@ -77,7 +99,7 @@ or `initialWeekCount`.
 `daysStyle` lays out the three-day and week views' days. The day view always has
 its hours, because a single day condensed is only a list.
 
-**`showTimedEvents = false` shows only all-day events and those a day or
+**Without `showTimedEvents` it shows only all-day events and those a day or
 longer**: a plan of trips and leave, not of meetings. An event that runs
 overnight but less than a day is a timed one, and is left out. With nothing for
 the hours, the day, three-day and week views stack their events as `Condensed`
@@ -120,6 +142,15 @@ year scrolls today's month in first, even when it was scrolled away within the
 same year. Under reduced motion it jumps there instead. The pulse is a fade, not
 a movement, so it plays under reduced motion too.
 
+<!--svelte-->
+In Svelte the calendar fills the height you give it. With none, a month is six weeks
+tall and the hours are eight, and the year and the schedule are 40rem and scroll. The
+month and the year go from 1900 to 2199, as far as the date pickers do. The first HTML
+has the period it opens on, in its place, before any script has run. A server can't know
+the reader's day, so give the state an `initialDate`, or read the one the reader's
+browser sends.
+<!--/svelte-->
+
 **Moving about.** The header steps back and on, goes to today and switches the
 view.
 
@@ -150,7 +181,7 @@ year, a month's name opens the month and a day opens the day. An app can do the
 same with `state.show(date, view)`, `state.step(n)` and `state.showToday()`.
 
 **Weeks start on the reader's first day of the week**, from their locale,
-unless `rememberEventCalendarState` is given another.
+unless the state is given another.
 
 ## What it reports
 
@@ -193,11 +224,19 @@ drag: a new event drawn out, or the event carried. A right-click opens the same
 menus for a mouse. A finger held just beside one of a month's events, which are
 too short to land on reliably, takes that event.
 
-**The menus are yours to build.** `eventMenu` and `emptyMenu` are built as any
-[menu](../dsls.md) is, with `item`, `divider` and `section`. The calendar's own
-actions are calls in them: `adjustTime()` and `delete()` for an event,
-`newEvent()` for empty time. Each is drawn only where it applies, so a menu can
-keep them, drop them, or put its own beside them:
+**The menus are yours to build.** `eventMenu` and `emptyMenu` take what any menu
+does. The calendar's own actions go in them too, and each is drawn only where it
+applies, so a menu can keep them, drop them, or put its own beside them.
+
+<!--compose-->
+They are built as any [menu](../dsls.md) is, with `item`, `divider` and
+`section`. The calendar's own are calls: `adjustTime()` and `delete()` for an
+event, `newEvent()` for empty time.
+<!--/compose-->
+<!--svelte-->
+In Svelte the calendar's own are components: `EventMenuAdjustTime` and
+`EventMenuDelete` for an event, `EmptyMenuNewEvent` for empty time.
+<!--/svelte-->
 
 ```kotlin
 EventCalendar(
@@ -214,6 +253,30 @@ EventCalendar(
         item("Block out") { blockOut(start, end) }
     },
 )
+```
+
+<!--sample:EventCalendarMenus-->
+```svelte
+<script lang="ts">
+	import { EmptyMenuNewEvent, EventCalendar, EventCalendarState, EventMenuAdjustTime, EventMenuDelete, MenuDivider, MenuItem, type CalendarEvent } from '@kontour-labs/ui';
+	import { IconShare } from '@tabler/icons-svelte-runes';
+
+	const calendar = new EventCalendarState();
+	let events = $state.raw<CalendarEvent[]>([]);
+</script>
+
+<EventCalendar state={calendar} {events} onEventDelete={({ id }) => (events = events.filter((it) => it.id !== id))}>
+	{#snippet eventMenu(event)}
+		<MenuItem label="Share" leadingIcon={IconShare} onclick={() => share(event.title)} />
+		<MenuDivider />
+		<EventMenuAdjustTime />
+		<EventMenuDelete />
+	{/snippet}
+	{#snippet emptyMenu(start, end)}
+		<MenuItem label="Block out" onclick={() => (events = [...events, { id: crypto.randomUUID(), title: 'Busy', start, end }])} />
+		<EmptyMenuNewEvent />
+	{/snippet}
+</EventCalendar>
 ```
 
 A menu of your own opens on any event, one that cannot be moved included, and on
@@ -234,29 +297,37 @@ it would end, however far the copy's edge stretches toward the pointer. At high
 contrast the outline's edge is the tone at full strength, at the stronger line.
 
 An event the app only shows, such as a holiday from a subscribed calendar, says
-so with `editable = false`. It can't be moved or resized, though it can still be
+so by not being `editable`. It can't be moved or resized, though it can still be
 pressed.
 
 ## Your own pieces
 
-`header` replaces the default `EventCalendarDefaults.Header`, or is null for
-none. An app with its own top bar then drives the state from there.
+`header` replaces the header it has, or is null for none. An app with its own top bar then drives the state from there.
 
 **Too narrow for every view side by side (six on a phone), the header offers
 them in a menu by itself.** Too narrow is measured, from the words at the size
-the type is, so large type on a wide window gets the menu too. A menu opens in
-an `OverlayHost`, and a calendar without one keeps its segments.
-`EventCalendarDefaults.Header(state, switcher = CalendarSwitcher.Dropdown)`
-always uses the menu: a button naming the view on show opens it, with that one
-ticked. The button is narrow enough to sit beside the arrows on a phone.
+the type is, so large type on a wide window gets the menu too. With
+`CalendarSwitcher.Dropdown` it always uses the menu: a button naming the view on
+show opens it, with that one ticked. The button is narrow enough to sit beside
+the arrows on a phone.
+
+<!--compose-->
+The header is `EventCalendarDefaults.Header(state, switcher = …)`. A menu opens
+in an `OverlayHost`, and a calendar without one keeps its segments.
+<!--/compose-->
+<!--svelte-->
+In Svelte the header is `CalendarHeader`, and what an event has in it by itself is
+`EventContent`. Put either in your own snippet, `header` or `eventContent`, to change it
+or to keep it for some.
+<!--/svelte-->
 
 **`views` on the calendar says which views it has.** Leave a view out and the
 switcher does not offer it, and nothing else reaches it. In a calendar without
 its day view, a day opened (its number pressed, a day's heading, a "+N") opens
-the nearest view there is, three days or the week, and
-`state.show(CalendarView.Day)` does the same. A state in a view the calendar
+the nearest view there is, three days or the week, and showing the day view from the
+state does the same. A state in a view the calendar
 does not have is moved to the nearest one it does before it is drawn.
-`Header(state, views = …)` limits the switcher further, to some of those.
+The header's own `views` limits the switcher further, to some of those.
 
 `eventContent` draws the inside of an event. It is told the event and its
 `EventPresentation`: a `Block` in a day's hours, a `Bar` across days, or a
@@ -268,6 +339,11 @@ across the hours. By default it is the system's time, updated each minute.
 Pass a fixed time for a screenshot, or null for a calendar that isn't about
 the present.
 
+<!--svelte-->
+In Svelte the system's time is there once the page has loaded, since a server's may be
+another day. Give `now` for today to be ringed in the first HTML.
+<!--/svelte-->
+
 ---
 
 ## Accessibility
@@ -277,13 +353,13 @@ day") and its place, as a list in the reader's own way of writing one. An end on
 a later day is said in words, "9:00 – 17:00, 2 days later" or "6:15 the next
 day", never as the "+2" drawn beside it.
 
-Short events are drawn smaller than the 48dp target a control usually gets. A
+Short events are drawn smaller than the target a control usually gets. A
 quarter-hour at the default hour height is 16dp, and growing it would cover the
 next event. So a screen reader reaches each event as a node, and a keyboard
 reaches it by Tab from its day.
 
-An event's actions include **Delete** when the calendar has `onEventDelete`,
-and the Delete key on a focused event does the same.
+An event's own menu has **Delete** when the calendar has `onEventDelete`, and the
+Delete key on a focused event does the same.
 
 A month's box is read as its date and how many events it has. Its "+N" is read
 as "3 more events". In the year, each month is one stop, read as its month and
@@ -305,8 +381,11 @@ In a month the cursor is a day. The left and right arrows move it a day
 week's first and last day, and Page Up and Page Down a month. Enter or Space
 opens the day: `onDateClick`, or the day's view where there is none. Ctrl, or
 Cmd, with plus or minus zooms the month a week at a time, about the cursor's
-day, and a screen reader has the same as the grid's Zoom in and Zoom out
-actions.
+day.
+
+<!--compose-->
+A screen reader has the same as the grid's Zoom in and Zoom out actions.
+<!--/compose-->
 
 In a day or a week the cursor is a slot of time `snap` long. Up and down move it
 a step, Page Up and Page Down an hour, Home and End to the day's first and last
@@ -333,10 +412,18 @@ as a pointer carries it. In a month up and down move it a week and keep its
 time, and in the strip they do nothing. On a bar, Shift with any arrow changes
 its end by a day.
 
-A screen reader is offered the same edits as actions on the event, for each of
-the edits the app takes: move earlier, move later, move to the day before or
-after, make longer and make shorter (by a day, on a bar). After each edit, a
-screen reader is told where the event now is.
+A screen reader is offered the same edits by name, for each of the edits the app
+takes: move earlier, move later, move to the day before or after, make longer and
+make shorter (by a day, on a bar). After each edit, a screen reader is told where
+the event now is.
+
+<!--compose-->
+They are actions on the event.
+<!--/compose-->
+<!--svelte-->
+In Svelte they are in the event's menu, where **Adjust time** is under a finger, when
+the menu is opened with the menu key or Shift and F10.
+<!--/svelte-->
 
 While an event is carried, the original is faded. The place it would land is
 drawn as a lifted copy in its own tone with a stronger edge, over a faint dashed

@@ -4,6 +4,8 @@
  */
 export const plan = () => {};
 export const remove = () => {};
+export const open = (_name: string) => {};
+export const share = (_name: string) => {};
 export const save = async () => {};
 
 export const openService = (_service: Service) => {};
