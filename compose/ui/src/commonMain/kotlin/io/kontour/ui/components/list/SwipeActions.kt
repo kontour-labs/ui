@@ -1699,8 +1699,9 @@ private fun SwipeActionButton(
             modifier = Modifier
                 .fillMaxSize()
                 // In the action's own content colour: the scheme's ring is not
-                // made for a red or green ground.
-                .insetFocusRing(interactions, shape, colour = content)
+                // made for a red or green ground. In from the edge, so that the
+                // ground is seen on both sides of it: see [insetFocusRing].
+                .insetFocusRing(interactions, shape, colour = content, gap = Theme.sizing.focusRingOffset)
                 .clickableAction(onClick, action.label, interactions)
                 .graphicsLayer {
                     val shown = arrival()

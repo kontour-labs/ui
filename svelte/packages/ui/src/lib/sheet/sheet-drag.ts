@@ -162,7 +162,8 @@ export function sheetDrag({ sheet, onGesture, onHandOver, onStepUp, grabBand }: 
 			if (whose === undefined) {
 				const [dx, dy] = [touch.clientX - start.x, touch.clientY - start.y];
 				if (Math.hypot(dx, dy) < slop) return;
-				whose = decide(event, dx, dy);
+				// Something in it has this one already: a row being swiped, a list being pulled.
+				whose = event.defaultPrevented ? 'across' : decide(event, dx, dy);
 				// Too late to ask: the browser is scrolling already.
 				if (whose === 'sheet' && !event.cancelable) whose = 'browser';
 				onGesture?.(whose);

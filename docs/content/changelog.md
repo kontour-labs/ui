@@ -37,6 +37,9 @@ On `main`, and in the next release.
   squashed as soon as it gets there. It went on growing against the end first.
 - **`Stepper`**: with `animateValue`, the room kept for the value is measured as the
   rolling digits are drawn, so the buttons stay where they are.
+- **`SwipeActions`**: the focus ring on an action is drawn in from the button's edge.
+  It is in the action's own content colour, and at the edge a white one couldn't be
+  told from a white page.
 - **Cursors**: `ColourPicker` has them, a crosshair over the area and a hand to grab
   its tracks with, and a `Switch`, a `SegmentedControl` and a `PageIndicator` show
   a closed hand while they are dragged.

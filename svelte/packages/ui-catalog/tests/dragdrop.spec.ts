@@ -434,13 +434,15 @@ test.describe('dragSource', () => {
 		const move = page.getByRole('button', { name: 'Move to Archive, Signage', exact: true });
 		await move.dispatchEvent('click');
 		await expect(page.locator('.zone')).toContainText('Signage');
+		await expect(tag(page, 'Fares')).toHaveAttribute('data-k-picks-up', '');
 		await flag(page, 'Disabled');
+		await expect(page.locator('.row [data-k-carries], .row [data-k-picks-up]')).toHaveCount(0);
 		await expect(page.getByRole('button', { name: /^Move to/ })).toHaveCount(0);
 	});
 });
 
 test.describe('ReorderableItem', () => {
-	const order = (page: Page) => page.locator('.list .label').allTextContents();
+	const order = (page: Page) => page.locator('.list .row .label').allTextContents();
 	const row = (page: Page, name: string) => page.locator('.list .reorderable').filter({ hasText: name });
 	const handle = (page: Page, name: string) => row(page, name).locator('.grip[data-shown] [data-k-grip]');
 	const held = (page: Page) => page.locator('.reorderable[data-held]');
@@ -561,6 +563,55 @@ test.describe('ReorderableItem', () => {
 		await expect(down).toBeFocused();
 		await flag(page, 'Disabled');
 		await expect(page.locator('.list').getByRole('button')).toHaveCount(0);
+	});
+
+	test('a row can be swiped as well, and goes one way or the other', async ({ page }) => {
+		await open(page, rows);
+		await flag(page, 'Swipes too');
+		// A row that is lifted is larger as well, by a few pixels each side.
+		const swiped = (name: string) => row(page, name).locator('.row').evaluate((it) => Math.round(it.getBoundingClientRect().left - it.closest('.reorderable')!.getBoundingClientRect().left));
+		const [x, y] = await middle(row(page, first));
+		await page.mouse.move(x, y);
+		await page.mouse.down();
+		await page.mouse.move(x - 40, y + 2, { steps: 6 });
+		await page.mouse.move(x - 40, y + 60, { steps: 6 });
+		await expect.poll(() => swiped(first)).toBeLessThan(-20);
+		await expect(held(page)).toHaveCount(0);
+		await page.mouse.move(x, y, { steps: 6 });
+		await page.mouse.up();
+		await expect.poll(() => swiped(first)).toBe(0);
+		await carry(page, row(page, first), [x, y + 50]);
+		await expect(held(page)).toHaveCount(1);
+		await page.mouse.move(x - 90, y + 50, { steps: 6 });
+		expect(await swiped(first)).toBeGreaterThan(-8);
+		await page.mouse.up();
+		await expect.poll(async () => (await order(page))[1]).toBe(first);
+	});
+
+	test('a finger on such a row wanders as it holds, and swipes when it goes further', async ({ page, browserName }) => {
+		test.skip(browserName !== 'chromium', 'Only Chromium lets a test have a finger');
+		await open(page, rows);
+		await flag(page, 'Swipes too');
+		const left = (name: string) => row(page, name).locator('.row').evaluate((it) => Math.round(it.getBoundingClientRect().left - it.closest('.reorderable')!.getBoundingClientRect().left));
+		const touch = await finger(page);
+		const [x, y] = await middle(row(page, first));
+		await touch('touchStart', x, y);
+		await touch('touchMove', x - 9, y);
+		await touch('touchMove', x - 18, y);
+		await expect(held(page)).toHaveCount(1);
+		expect(await left(first)).toBeGreaterThan(-8);
+		for (const by of [20, 40, 50]) await touch('touchMove', x - 18, y + by);
+		await touch('touchEnd');
+		await expect(held(page)).toHaveCount(0);
+		await expect.poll(async () => (await order(page))[1]).toBe(first);
+
+		const [atX, atY] = await middle(row(page, first));
+		await Promise.all([touch('touchStart', atX, atY), ...[10, 20, 30, 45, 60].map((by) => touch('touchMove', atX - by, atY))]);
+		await expect.poll(() => left(first)).toBeLessThan(-20);
+		// For longer than a hold.
+		await page.waitForTimeout(700);
+		await expect(held(page)).toHaveCount(0);
+		await touch('touchEnd');
 	});
 
 	test('one that is disabled while it is held is put down', async ({ page }) => {
