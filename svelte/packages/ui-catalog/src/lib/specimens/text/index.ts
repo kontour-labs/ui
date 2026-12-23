@@ -101,6 +101,15 @@ export const text: Specimen[] = [
 		minimumTarget: true,
 	},
 	{
+		name: 'WheelSelect',
+		slug: 'wheelselect',
+		draw: 'WheelSelect',
+		role: 'combobox',
+		accessibleName: 'Passengers',
+		reportsDisabled: true,
+		minimumTarget: true,
+	},
+	{
 		name: 'FileField',
 		slug: 'filefield',
 		draw: 'FileField',
