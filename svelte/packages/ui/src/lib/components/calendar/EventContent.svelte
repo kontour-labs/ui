@@ -41,7 +41,7 @@ events or the shapes that you leave as they are.
 	<span class="lines block">
 		<span class="title">
 			{#if event.icon}<Icon class="icon" icon={event.icon} size="1.15em" />{/if}
-			<span class="words" dir="auto">{event.title}</span>
+			<span class="words" dir={directionOf(event.title)}>{event.title}</span>
 		</span>
 		<span class="small k-event-fades">{times[0]}{#if times[1]}<span class="k-event-days-on">{times[1]}</span>{/if}{times[2]}</span>
 		{#if event.location}<span class="small k-event-fades" dir={directionOf(event.location)}>{event.location}</span>{/if}
@@ -127,10 +127,7 @@ events or the shapes that you leave as they are.
 			flex: 1;
 			overflow: clip;
 			white-space: nowrap;
-			mask-image: linear-gradient(90deg, #000 calc(100% - 0.8em), transparent);
-		}
-		.title > .words:dir(rtl) {
-			mask-image: linear-gradient(-90deg, #000 calc(100% - 0.8em), transparent);
+			mask-image: linear-gradient(calc(90deg * var(--k-direction, 1)), #000 calc(100% - 0.8em), transparent);
 		}
 	}
 	/* Shorter than a title: a quarter of an hour. Its title is in the small type, in the middle. */
