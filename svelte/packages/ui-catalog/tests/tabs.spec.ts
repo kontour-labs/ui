@@ -650,6 +650,9 @@ test.describe('DocumentTabs, between strips', () => {
 			await touch.down(from.x, from.y);
 			await expect(carried(page)).toHaveCount(1);
 			await touch.move(from, to);
+			// The strip is longer than a phone with one more in it, and has to scroll before there is room at the end.
+			await expect(strip(page, 'Bottom').locator('[data-k-strip-tab] ~ .gap')).toHaveCount(1);
+			await expect(strip(page, 'Bottom').locator('.gap ~ [data-k-strip-tab]')).toHaveCount(0);
 			await touch.up();
 			await holds(page, ['Timetable', 'Route map', 'Lifts'], ['Signage', 'Bins', 'Wi-Fi', 'Fares']);
 			await settled(page);
