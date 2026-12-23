@@ -639,9 +639,8 @@ artifacts, or only the release job ever tests them.
 
 <!--svelte-->
 
-In Svelte, the library is npm packages for a SvelteKit app. **They are not on npm
-yet: they are published with 0.6.0.** They are the design system of the Compose
-Multiplatform library, as real HTML elements, from
+In Svelte, the library is npm packages for a SvelteKit app, from 0.6.0. They are the
+design system of the Compose Multiplatform library, as real HTML elements, from
 [`kontour-labs/ui`](https://github.com/kontour-labs/ui), under the
 [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
@@ -658,8 +657,11 @@ npm install @kontour-labs/ui @kontour-labs/ui-kit
 | `@kontour-labs/ui-charts` | [Charts](components/charts.md): `Chart`, `SectorChart`, `Sparkline` and `ChartDataTable` | The app draws a chart |
 | `@kontour-labs/haptics` | [Haptics](haptics.md) for the browser, with no Svelte in it | Never beside `ui`, which brings it. On its own, for code without the design system |
 
-Keep them on the same version. They need **Svelte 5.57.1** or newer, and `ui-kit`
-needs **SvelteKit 3**. They are for browsers from about the last two years. Where
+**Keep them on the same version.** `ui-kit` and `ui-charts` use `ui`'s internals, so
+each asks for exactly its own version of it, and npm refuses a mixture. Upgrade them in
+one command: `npm install @kontour-labs/ui@latest @kontour-labs/ui-kit@latest`.
+
+They need **Svelte 5.57.1** or newer, and `ui-kit` needs **SvelteKit 3**. They are for browsers from about the last two years. Where
 newer CSS is missing, such as a smoothed corner, a plainer drawing takes its
 place.
 
@@ -754,6 +756,21 @@ The hook writes the choice on `<html>`, which no component can reach on the serv
 If you have hooks of your own, use `sequence(handleAppearance, …)`. To change the
 choice, call `appearance.choose({ darkTheme: true })`. `undefined` goes back to the
 device's.
+
+## What it adds to a page
+
+An app ships what it uses. Compressed, scripts and styles together, and beside the 12 KB
+of Svelte itself:
+
+| | |
+|---|---|
+| The theme | 27 KB, once |
+| A button | 3 KB more |
+| A sheet, with the host it opens in | 29 KB more, some of it shared with every other overlay |
+| A `Sparkline` | 2 KB more |
+| A `Chart` | 48 KB more |
+
+The fonts are files of their own. A browser fetches only the weights a page uses.
 
 ## What a server renders
 

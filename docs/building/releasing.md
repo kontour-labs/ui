@@ -1,16 +1,27 @@
 # Releasing
 
-A release is a tag. Push `v0.4.5` and CI tests what has not been tested for
-that tree, publishes `io.kontour:ui`, `io.kontour:ui-nav3`,
-`io.kontour:ui-charts` (from 0.5.0) and `io.kontour:haptics` at `0.4.5` to
-Kontour's Maven repository,
-**`https://maven.kontour.io`**, and deploys the documentation labelled with it.
-Nothing else publishes.
+A release is a tag, and one tag is a release of both libraries. Push `v0.6.0` and CI
+tests what has not been tested for that tree, then:
+
+1. publishes `io.kontour:ui`, `io.kontour:ui-nav3`, `io.kontour:ui-charts` and
+   `io.kontour:haptics` at `0.6.0` to Kontour's Maven repository,
+   **`https://maven.kontour.io`**;
+2. publishes `@kontour-labs/haptics`, `ui`, `ui-charts` and `ui-kit` at `0.6.0` to npm;
+3. deploys the documentation labelled with it.
 
 ```sh
-git tag v0.4.5
-git push origin v0.4.5
+git tag v0.6.0
+git push origin v0.6.0
 ```
+
+Nothing else publishes. Maven goes first and npm waits for it, and neither runs unless
+both libraries' tests have passed: half a release can't be taken back.
+
+| Tag | Maven | npm |
+|---|---|---|
+| `v0.6.0` | Yes | Yes, as `latest` |
+| `v0.6.0-alpha.1` | No | Yes, as `next`, which only an app that asks for it gets |
+| `v0.5.20` | Yes | No: those are Compose's own |
 
 Before tagging:
 
@@ -18,17 +29,61 @@ Before tagging:
    paragraph under it saying what the release is mostly about and a fresh
    empty `## Unreleased` above it, and [`migrating.md`](../content/migrating.md)
    has a section for every break in it. The README and
-   [`installing.md`](../content/installing.md) install the new
+   [`installing.md`](../content/installing.md) install the new Compose
    version: they name the last release, so they move in the release's own
    commit and not before.
 2. `compose/gradlew -p compose :ui:coordinate -Pkontour.version=0.4.5` shows what the tag will
    publish; without the property it is the snapshot an untagged build is.
 3. The API dumps are current: `compose/gradlew -p compose checkKotlinAbi`.
+4. Nothing is pending in the parity manifest:
+   `python3 docs/checks/check-parity.py --release`. CI asks too, before it publishes.
 
 The version rule — a tag, `-Pkontour.version`, or a snapshot — and the reasons
 for it are in [`compose/buildSrc/src/main/kotlin/KontourPublishing.kt`](../../compose/buildSrc/src/main/kotlin/KontourPublishing.kt).
 What CI runs for a tag, and what it skips because `main` already ran it, is in
 [`testing.md`](testing.md#what-ci-actually-runs-and-what-it-does-not-run-twice).
+
+## npm
+
+The version is the tag's here too. The `package.json` files say `0.6.0-alpha.0` and
+always will, because [`svelte/scripts/release.mjs`](../../svelte/scripts/release.mjs)
+writes the real one into copies, in `svelte/release/`:
+
+```sh
+cd svelte
+npm run build -w @kontour-labs/haptics -w @kontour-labs/ui -w @kontour-labs/ui-charts -w @kontour-labs/ui-kit
+node scripts/release.mjs stage 0.6.0              # what npm would get, in release/
+node scripts/try-release.mjs                      # a new app, with those installed
+node scripts/release.mjs publish 0.6.0 --dry-run  # what publishing would do
+```
+
+`try-release.mjs` is what stands between a file missing from a package and a reader.
+Everything else runs inside the repository, where the file is still on the disk.
+
+The packages are pinned to each other. `ui-charts` and `ui-kit` use `ui`'s internals, so
+each asks for exactly its own version, as a peer: the app has one `ui`, and npm refuses a
+mixture. Two copies would be two themes, and neither would find the other's.
+
+**A run that failed part of the way** is run again: *Re-run failed jobs*. A package that
+got there is left as it is, and the rest go. npm never replaces a version, nor lets one
+be used again, so a release that went out wrong is fixed forward.
+
+### Setting npm up
+
+CI has no npm token. npm trusts the workflow itself, which it calls a trusted publisher.
+**That can only be set on a package that exists**, so the first version of each goes up
+by hand, once, from the account that owns `kontour-labs`:
+
+1. `npm login`, with two-factor authentication on the account.
+2. Build, stage and try an alpha as above, then `node scripts/release.mjs publish 0.6.0-alpha.1`.
+   npm asks for a code for each package.
+3. For each of the four, on npmjs.com: the package → Settings → Trusted publishing →
+   GitHub Actions. The organisation is `kontour-labs`, the repository `ui`, and the
+   workflow `ci.yml`. Leave the environment empty. npm doesn't check any of it until a
+   publish, which then fails with `ENEEDAUTH`.
+4. On the same page, set *Publishing access* to require two-factor authentication and
+   disallow tokens. The trusted publisher isn't affected.
+5. The next alpha's tag is the test of it.
 
 ## The repository
 

@@ -1,9 +1,8 @@
 # Working on the Svelte library
 
 The SvelteKit half of Kontour UI: native web components, with no canvas and no
-runtime UI dependency. It is being ported from the Compose library for 0.6.0, in
-the phases of [`svelte-port.md`](../docs/building/svelte-port.md), which says
-which it is in. `Button`, `ListItem` and `TextField` are the pattern: read one
+runtime UI dependency. It was ported from the Compose library for 0.6.0:
+[`svelte-port.md`](../docs/building/svelte-port.md) has what was decided and why. `Button`, `ListItem` and `TextField` are the pattern: read one
 before writing another.
 
 **Read [`../CLAUDE.md`](../CLAUDE.md) first**, for the rule that keeps the two
@@ -40,7 +39,10 @@ Compose shape is written in Svelte.
 | `packages/ui-catalog/` | A SvelteKit app: a page and knobs for each component, and the browser tests |
 | `packages/ui-samples/` | The documentation's Svelte examples, a file each. The pages have copies: `docs/checks/sync-samples.py` |
 | `packages/ui-docs/` | The documentation site, `docs.kontour.io/ui`, for both libraries. `content/` reads `docs/content` into pages at build time, and `src/` draws them. [`pages.md`](../docs/building/pages.md) is how a page is written |
+| `probes/` | Seven tiny apps that exist to be weighed, as `compose/probes` are |
 | `scripts/api-manifest.mjs` | Writes the public API to `design/parity/svelte.json` |
+| `scripts/sizes.mjs` | What each of the probes weighs, against a ceiling. The packages have to be built |
+| `scripts/release.mjs`, `try-release.mjs` | The packages as npm gets them, and a new app with them installed: [`releasing.md`](../docs/building/releasing.md#npm) |
 
 ```sh
 npm ci                # once, in svelte/

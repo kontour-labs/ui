@@ -123,15 +123,13 @@ compose/gradlew -p compose :ui:updateParityManifest
 node svelte/scripts/api-manifest.mjs --write
 ```
 
-What the port hasn't reached is listed under `pending`, by phase. Porting a
-component deletes its name there: the check fails while a name is both pending
-and present. `--release` fails while there are any at all, and 0.6.0 waits for it.
+`pending` was how `main` stayed green during the port: everything it hadn't reached yet,
+by phase. It is empty, and `--release` fails if anything is ever in it again.
 
 Tokens and strings are held by `docs/checks/design-tokens.py`, which has
 [its own page](../../design/README.md).
 
-## Until 0.6.0
+## Until 0.6.0 is released
 
-The Svelte library is being ported, so the Compose library takes **fixes only**,
-released as 0.5.x. New components and new API wait: otherwise what the port has
-to reach keeps moving. A fix to something already ported goes into both.
+Both libraries take **fixes only**. A fix goes into both, and Compose's can go out
+sooner as 0.5.x. New components and new API wait until the first release that has both.

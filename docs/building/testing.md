@@ -94,7 +94,9 @@ require status checks, or every merge waits for one that never starts.
 | `targets` | inputs that have not compiled | Every target compiled, the ABI check, the Android host tests |
 | `site` | a change to anything the site is made from, and every tag | The site and the Compose gallery in it (unless these inputs built them), the API reference and the text mirror — the slowest thing here |
 | `deploy` | `main` and `v*` tags | Cloudflare Pages, `docs.kontour.io/ui` |
-| `publish` | a `v*` tag, or a manual version | `maven.kontour.io`: see [`releasing.md`](releasing.md) |
+| `svelte` | a change to `svelte/` or `design/` | The Svelte library: types, sizes, and its tests in three browsers |
+| `publish` | a `v*` tag that isn't an alpha, or a manual version | `maven.kontour.io`: see [`releasing.md`](releasing.md) |
+| `npm` | a `v*` tag from 0.6 on, after `publish` | The Svelte packages, tried in a new app first |
 
 Every job has a `timeout-minutes` of about twice its ordinary length. The
 default is six hours, and a runner that has stopped answering holds all of them.
@@ -116,6 +118,7 @@ below are in `compose/` too; `docs/` and the README are at the top.
 | catalog | the library's, `ui-catalog/` | The catalog's suite and its goldens |
 | docs | the library's, `ui-catalog/`, `ui-samples/`, `svelte/`, `design/`, `docs/`, the README | The samples, `checkKdocSamples`, and the site |
 | targets | the library's, `ui-catalog/`, `showcase/` | `targets`, with the ABI check and the Android host tests |
+| svelte | `svelte/`, `design/`, the workflow | The Svelte library's types, tests and pictures |
 
 A gate that passes leaves a marker, a small artifact named
 `passed-<gate>-<fingerprint>` and kept 90 days, and before anything runs
@@ -1756,11 +1759,17 @@ From `svelte/`, after `npm ci`:
 npm run check                       # types, in the library and the catalog
 npm run test:unit                   # contrast, group corners, variable names
 npm run build -w @kontour-labs/ui   # the package, and whether its exports resolve
+node scripts/sizes.mjs              # what an app on the built packages weighs
 scripts/browsers.sh                 # everything below, in three browsers
 ```
 
+`sizes.mjs` builds the seven tiny apps in `svelte/probes`, as `compose/probes` does for
+the other library, and each has a ceiling. The theme's is what every app pays. The
+button's says that unused components are still being left out. Raise one with `--update`,
+where the growth is the point of the change.
+
 `scripts/browsers.sh` runs Playwright in its own Linux container, and takes about
-a minute. `npm run test:browser` runs the same tests, without the pictures, in
+twenty minutes for all of it. `npm run test:browser` runs the same tests, without the pictures, in
 the browsers on this machine, and is the quicker one to work with.
 
 | Test | Asks |

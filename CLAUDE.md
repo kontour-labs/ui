@@ -7,7 +7,7 @@ its own with its conventions and traps: read it before working in that folder.
 | | |
 |---|---|
 | [`compose/`](compose/CLAUDE.md) | The Gradle build: `io.kontour:ui`, `ui-nav3`, `ui-charts` and `haptics`, the gallery and the samples |
-| [`svelte/`](svelte/CLAUDE.md) | The npm packages, `@kontour-labs/ui` and the rest, and the documentation site for both libraries. **Being ported for 0.6.0**: [`svelte-port.md`](docs/building/svelte-port.md) is the plan and says which phase it is in |
+| [`svelte/`](svelte/CLAUDE.md) | The npm packages, `@kontour-labs/ui` and the rest, and the documentation site for both libraries. New in 0.6.0: [`svelte-port.md`](docs/building/svelte-port.md) is how it came to be |
 | [`design/`](design/README.md) | What both libraries are made from: tokens, strings, shared test cases, and the parity manifest |
 | `docs/content/` | The documentation's pages, one set for both libraries |
 | `docs/checks/` | The Python checks and generators. **Run them from the top of the repository** |
@@ -48,9 +48,9 @@ Each library keeps its own idiom. The same thing is `onClick` in Compose and
 `onclick` in Svelte, and that is not a difference: [`parity.md`](docs/building/parity.md)
 has how each Compose shape is written in Svelte.
 
-**Until 0.6.0**, the Svelte library is still being ported, so Compose takes fixes
-only, released as 0.5.x. Don't add a feature to Compose meanwhile. A fix to
-something already ported goes into both.
+**Until 0.6.0 is released**, both take fixes only. Everything in Compose is in the
+Svelte library, and what is left is the release. A fix goes into both, and Compose's
+can go out sooner as 0.5.x.
 
 ## Conventions both libraries keep
 
@@ -107,8 +107,9 @@ when you are told to stop, cancel it.
 
 Change the changelog's `## Unreleased` to the version and its date, give every
 break a section in `migrating.md`, check the API dumps, and push a `vX.Y.Z` tag.
-CI publishes to `maven.kontour.io` (an R2 bucket that refuses a version it
-already has) and deploys the docs for that version. `releasing.md` has the
+CI publishes Compose to `maven.kontour.io` (an R2 bucket that refuses a version it
+already has), then the Svelte packages to npm, and deploys the docs for that version. A
+`vX.Y.Z-alpha.N` tag goes to npm alone. `releasing.md` has the
 rest. The icons, `io.kontour:tabler-icons-*`, come from
 `kontour-labs/tabler` in the same bucket. `docs/checks/bump-tabler-icons.py` moves
 the pin.
