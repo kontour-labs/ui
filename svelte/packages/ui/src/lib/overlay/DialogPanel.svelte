@@ -9,7 +9,7 @@ A dialog's panel, in the middle of what the window has left. It goes in an
 	import { useTheme } from '../theme/context.svelte.ts';
 	import { layerInsets, panelShadow } from './dialog-parts.svelte.ts';
 	import type { DialogProps } from './Dialog.svelte';
-	import { fadingEdges } from './fading-edges.ts';
+	import { fadesEdges, fadingEdges } from '../components/list/fading-edges.ts';
 	import { enclosingShown } from './overlay-host-state.svelte.ts';
 	import { overlayAppearance } from './overlay-maths.ts';
 	import OverlayTitle from './OverlayTitle.svelte';
@@ -114,7 +114,7 @@ A dialog's panel, in the middle of what the window has left. It goes in an
 	>
 		<div class="whole" data-scrolls={rowScrolls ? '' : undefined} {@attach fadingEdges()}>
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-			<div bind:this={body} class="body" data-over-buttons={actions && !rowScrolls ? '' : undefined} tabindex={bodyIsStop ? 0 : undefined} {@attach fadingEdges(bodyScrolls)}>
+			<div bind:this={body} class="body" data-over-buttons={actions && !rowScrolls ? '' : undefined} tabindex={bodyIsStop ? 0 : undefined} {@attach fadesEdges({ orientation: 'vertical', fadeLength: 24 }, bodyScrolls)}>
 				<div class="content" data-over-buttons={actions ? '' : undefined}>
 					{#if title !== undefined}<OverlayTitle id="{id}-title" content={title} textStyle="titleLarge" />{/if}
 					{@render children?.()}
