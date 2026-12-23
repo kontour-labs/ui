@@ -22,14 +22,8 @@
         "ActivityLegend",
         "ActivityLevels",
         "ActivityMark",
-        "CalendarMonth",
-        "CalendarNavigationState",
-        "DateField",
-        "DatePicker",
-        "DateRangePicker",
         "DateTimeField",
         "DateTimePicker",
-        "DayDecoration",
         "DisclosureListItem",
         "DragItemScope",
         "DragStart",
@@ -60,9 +54,6 @@
         "Modifier.dropList",
         "Modifier.fadingEdges",
         "Modifier.scrollbar",
-        "MultiDateField",
-        "MultiDatePicker",
-        "RangePosition",
         "RelativeTimeText",
         "rememberScrollbarListState",
         "ReorderableState",
@@ -334,6 +325,12 @@
       "name": [
         "RangeSlider.startName",
         "RangeSlider.endName",
+        "DateField.name",
+        "DatePicker.name",
+        "DateRangePicker.startName",
+        "DateRangePicker.endName",
+        "MultiDateField.name",
+        "MultiDatePicker.name",
         "ColourPicker.name",
         "ColourSwatchPicker.name",
         "ColourSwatchPicker.required",
@@ -404,6 +401,25 @@
       ],
       "kind": "idiom",
       "reason": "Compose takes kotlinx.datetime's types of the same names. JavaScript's own, `Temporal`, isn't in every browser yet, and a `Temporal.PlainDate` is a `LocalDate` as it stands."
+    },
+    {
+      "side": "svelte",
+      "name": "currentDate",
+      "kind": "idiom",
+      "reason": "Compose's is `DatePickerDefaults.currentDate()`. Defaults are the props' own here, so it is a function by itself."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "compareDates",
+        "dayOfWeek",
+        "isoDate",
+        "parseIsoDate",
+        "plusDays",
+        "sameDate"
+      ],
+      "kind": "idiom",
+      "reason": "What kotlinx.datetime's LocalDate does itself: `<`, `dayOfWeek`, `toString`, `parse`, `plus` and `==`. Here a date is a plain object, and two of the same day aren't `===`."
     },
     {
       "side": "svelte",

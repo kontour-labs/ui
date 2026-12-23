@@ -7,6 +7,7 @@ import { arrived, control, open } from './pages.ts';
 /** The keys that work each kind of control, beside a click. */
 const pressedWith: Partial<Record<SpecimenRole, string[]>> = {
 	button: ['Enter', 'Space'],
+	gridcell: ['Enter', 'Space'],
 	checkbox: ['Space'],
 	menuitem: ['Enter', 'Space'],
 	switch: ['Space'],

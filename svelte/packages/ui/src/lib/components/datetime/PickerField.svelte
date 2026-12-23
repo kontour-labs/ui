@@ -180,6 +180,8 @@ A chosen value shown as a field that opens its picker. `DateField`, `TimeField` 
 	}
 	.line {
 		overflow: hidden;
+		/* It fits itself to the field, and isn't to hold a grid open at its longest. */
+		contain: inline-size;
 		padding-block: 4px;
 		margin-block: -4px;
 		text-overflow: ellipsis;

@@ -14,6 +14,7 @@ export type SpecimenRole =
 	| 'button'
 	| 'checkbox'
 	| 'combobox'
+	| 'gridcell'
 	| 'group'
 	| 'img'
 	| 'link'

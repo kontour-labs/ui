@@ -21,7 +21,7 @@ const widths: Record<NameWidth, 'long' | 'short' | 'narrow'> = { wide: 'long', a
  * one the numbers are in: left to itself `Intl` turns 2026 into 2569 in Thai and
  * 1405 in Persian, beside a calendar whose cells are neither.
  */
-const dates = (tag: string, options: Intl.DateTimeFormatOptions) =>
+export const dates = (tag: string, options: Intl.DateTimeFormatOptions) =>
 	new Intl.DateTimeFormat(tag, { ...options, calendar: 'gregory', timeZone: 'UTC' });
 
 type Part = { type: string; value: string };

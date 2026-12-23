@@ -156,6 +156,12 @@
     { "compose": "windowInsets", "svelte": null, "why": "`env(safe-area-inset-*)` in the stylesheet." }
   ],
   "components": {
+    "DateField": [
+      { "compose": "style", "svelte": "dateStyle", "why": "`style` is HTML's inline CSS." }
+    ],
+    "DayDecoration": [
+      { "compose": "contentDescription", "svelte": "contentDescription", "why": "An object handed to the calendar, and not an element with attributes." }
+    ],
     "TabBar": [
       { "compose": "scrollState", "svelte": "scroller", "why": "The element that scrolls, to bind, which has its own `scrollLeft` and `scrollTo`." }
     ],
