@@ -110,9 +110,9 @@ Paste this into the app's `CLAUDE.md`:
 > `textStyle="titleSmall"`) to literal values.
 > Layout rules that are easy to get wrong, each explained in
 > `md/patterns.md#space-what-a-component-gives-and-what-you-add`:
-> a group of rows is a grid with a gap of `var(--k-list-item-spacing)`, each
-> `ListItem` given `position={groupPosition(index, count)}`, never a spacing step
-> between them; the page itself scrolls inside a `Scaffold`, which keeps it clear of
+> a group of rows is a `ListGroup`, or a `ListSection` with a title, round an
+> `{#each}` with a key, which spaces the rows and works out their corners, never a grid
+> with a spacing step between them; the page itself scrolls inside a `Scaffold`, which keeps it clear of
 > the bars, and its margin is `var(--k-spacing-md)`; sections on a page are `lg`
 > apart, form fields `md`, buttons side by side `xs` and the same width; `Card`,
 > `Dialog`, `SheetHeader` and `EmptyState` pad themselves, while a card's children

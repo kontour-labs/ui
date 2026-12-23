@@ -114,6 +114,10 @@ stack itself, so it can order it by layer and dim it once. The stack is above
 the rest of the page, in the theme and beside the content, and what is under a
 modal is `inert`.
 
+One thing is drawn there: what is being carried in a
+[drag](drag-and-drop.md). It has to be above every overlay, and there is only ever
+one of it.
+
 <!--/svelte-->
 
 ### Scrims

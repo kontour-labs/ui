@@ -19,10 +19,32 @@ LoadMore(
 )
 ```
 
+<!--sample:LoadMoreBasics-->
+```svelte
+<script lang="ts">
+	import { LoadMore, type LoadMoreStatus } from '@kontour-labs/ui';
+
+	let status = $state<LoadMoreStatus>('idle');
+</script>
+
+<!-- One component for all four states: idle, loading, failed and the end of the
+	list. The failure is the one that gets skipped when a screen rolls its own,
+	and it is the one a user on a train actually meets. -->
+<LoadMore
+	{status}
+	onLoadMore={() => (status = 'loading')}
+	errorMessage="Couldn't load more departures"
+	endLabel="That's everything"
+/>
+```
+
 **It asks when it is on screen.** When idle, it loads once any of it is in the
-window, so it works at the foot of a plain scrolling `Column` as well as at the
-end of a `LazyColumn`. If it is still on screen after a short page, it asks again,
+window, so it works at the foot of a page as well as at the end of a list that
+scrolls by itself. If it is still on screen after a short page, it asks again,
 until the window is full.
+
+**Set it to loading as soon as it asks.** It asks each time it is on screen and
+idle, so the status is what keeps it from asking twice for one page.
 
 ---
 
