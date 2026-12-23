@@ -20,4 +20,4 @@
 	spelled out. It says in words what it means, for the tooltip and the screen
 	reader, which can't see a corner. A day can have several.
 -->
-<ActivityCalendar activity={tripsByDay} end={{ year: 2026, month: 6, day: 5 }} {marksFor} />
+<ActivityCalendar aria-label="Trips" activity={tripsByDay} end={{ year: 2026, month: 6, day: 5 }} {marksFor} />

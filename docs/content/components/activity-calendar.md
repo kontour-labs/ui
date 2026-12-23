@@ -30,6 +30,7 @@ ActivityCalendar(
 	with the arrow keys to see its count; press it to pick it.
 -->
 <ActivityCalendar
+	aria-label="Trips"
 	activity={tripsByDay}
 	end={{ year: 2026, month: 6, day: 5 }}
 	today={{ year: 2026, month: 6, day: 5 }}
@@ -183,7 +184,7 @@ ActivityCalendar(
 	spelled out. It says in words what it means, for the tooltip and the screen
 	reader, which can't see a corner. A day can have several.
 -->
-<ActivityCalendar activity={tripsByDay} end={{ year: 2026, month: 6, day: 5 }} {marksFor} />
+<ActivityCalendar aria-label="Trips" activity={tripsByDay} end={{ year: 2026, month: 6, day: 5 }} {marksFor} />
 ```
 
 `marksFor` draws on a day as well as its shade. An `ActivityMark` can have any
