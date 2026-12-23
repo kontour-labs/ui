@@ -56,6 +56,8 @@ async function early(page: Page, path: string, act: () => Promise<void>) {
 		await route.continue();
 	});
 	await page.goto(path, { waitUntil: 'commit' });
+	// Laid out, or what is pressed moves from under the press as the rest of the page arrives.
+	await page.waitForFunction(() => document.readyState !== 'loading');
 	await act();
 	release();
 	await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
