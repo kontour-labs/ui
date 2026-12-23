@@ -251,13 +251,12 @@ test.describe('LoadMore', () => {
 		await expect(page.locator('.stage').getByText("That's everything")).toBeVisible();
 	});
 	test('out of sight, it asks for nothing until it is scrolled to', async ({ page }) => {
-		await page.addInitScript(() =>
-			document.addEventListener('DOMContentLoaded', () => {
-				const style = document.createElement('style');
-				style.textContent = '.stage { margin-top: 3000px }';
-				document.head.append(style);
-			}),
-		);
+		// There before the page is: added once it had loaded, it could come after the row had been seen.
+		await page.addInitScript(() => {
+			const sheet = new CSSStyleSheet();
+			sheet.replaceSync('.stage { margin-top: 3000px }');
+			document.adoptedStyleSheets = [sheet];
+		});
 		await open(page, '/components/load-more');
 		await expect(page.locator('.stage output')).toHaveText('Asked 0');
 		await page.locator('.stage output').scrollIntoViewIfNeeded();
