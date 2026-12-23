@@ -1,0 +1,64 @@
+{
+  "about": "What a command palette finds for what is typed, and in what order. Read by svelte/packages/ui/src/lib/overlay/command-matching.test.ts and compose/ui/src/jvmTest/kotlin/io/kontour/ui/overlay/CommandPaletteFixtureTest.kt. `commands` is a list by name, each a label and its keywords. `finds` is a list's name, what is typed, and the labels it finds, closest first, or in the list's own order where nothing is typed. `closeness` is a label, its keywords, what is typed, and how close that is, to three places.",
+  "commands": {
+    "settings": [
+      ["Preferences", ["settings"]],
+      ["Reset zoom", []],
+      ["Sync settings", []],
+      ["Asset library", []],
+      ["Set theme", []],
+      ["Plan a trip", ["journey", "route"]]
+    ],
+    "files": [
+      ["Save as…", []],
+      ["Save", []],
+      ["Autosave", ["save"]],
+      ["Open", ["load"]],
+      ["Unsaved changes", []],
+      ["Re-save", []]
+    ],
+    "places": [
+      ["Café de Flore", []],
+      ["Straße sperren", []],
+      ["İstanbul", []],
+      ["Θέσεις", []],
+      ["東京駅", ["Tōkyō Station"]],
+      ["Línea 9", ["metro"]]
+    ]
+  },
+  "finds": [
+    ["settings", "", ["Preferences", "Reset zoom", "Sync settings", "Asset library", "Set theme", "Plan a trip"]],
+    ["settings", "   ", ["Preferences", "Reset zoom", "Sync settings", "Asset library", "Set theme", "Plan a trip"]],
+    ["settings", "set", ["Set theme", "Sync settings", "Preferences", "Reset zoom", "Asset library"]],
+    ["settings", " SET ", ["Set theme", "Sync settings", "Preferences", "Reset zoom", "Asset library"]],
+    ["settings", "route", ["Plan a trip"]],
+    ["settings", "bicycle", []],
+    ["files", "sav", ["Save", "Save as…", "Re-save", "Autosave", "Unsaved changes"]],
+    ["files", "save", ["Save", "Save as…", "Re-save", "Autosave", "Unsaved changes"]],
+    ["files", "a", ["Autosave", "Save as…", "Save", "Re-save", "Unsaved changes", "Open"]],
+    ["places", "cafe", ["Café de Flore"]],
+    ["places", "strasse", ["Straße sperren"]],
+    ["places", "istanbul", ["İstanbul"]],
+    ["places", "θεσεισ", ["Θέσεις"]],
+    ["places", "tokyo", ["東京駅"]],
+    ["places", "京", ["東京駅"]],
+    ["places", "9", ["Línea 9"]]
+  ],
+  "closeness": [
+    ["Save", [], "", 0],
+    ["Save", [], "open", 0],
+    ["Save", [], "save", 7.9],
+    ["Save as", [], "save", 6.514],
+    ["Quick save", [], "save", 5.36],
+    ["Autosave", [], "save", 2.45],
+    ["Keep", ["save"], "save", 4.9],
+    ["Keep", ["save as"], "save", 3.514],
+    ["Keep", ["quick save"], "save", 3.36],
+    ["Keep", ["autosave"], "save", 1.45],
+    ["Autosave", ["keep", "save"], "save", 4.9],
+    ["Resave save", [], "save", 5.327],
+    ["Route 950", [], "50", 2.2],
+    ["Route-950", [], "950", 5.3],
+    ["l’île", [], "ile", 5.54]
+  ]
+}

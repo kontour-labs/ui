@@ -93,6 +93,8 @@ On `main`, and in the next release.
   arrows were counted as page numbers, which are narrower.
 - **`FabMenu`**: a long label is cut short in the room beside its button, and no longer
   covers the button.
+- **`CommandPalette`**: commands taken away while it is open leave the highlight on the
+  last of what is left. No row had it, and Enter ran nothing.
 - **`Tooltip`**: a card asked for beside its anchor, where there is little room, opens on
   the other side if that has more. It was wrapped into what there was.
 - **`IconToggleButton`** with a `strikethrough`: the slash has a gap on each side on

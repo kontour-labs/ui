@@ -42,22 +42,12 @@
         "ChartSeriesVisibilityState",
         "ChartStacking",
         "ChartStrings",
-        "CoachmarkSkip",
-        "CoachmarkStep",
-        "CoachmarkTour",
-        "CoachmarkTransition",
-        "Command",
-        "commandMatches",
-        "CommandPalette",
-        "commandSimilarity",
         "EmptyMenuScope",
         "EventCalendar",
         "EventCalendarState",
         "EventMenuScope",
         "EventPresentation",
         "LinePattern",
-        "Modifier.coachmark",
-        "Modifier.coachmarkStep",
         "PointSymbol",
         "SectorChart",
         "SectorChartScope",
@@ -597,13 +587,29 @@
       "reason": "What `cancel()`, `confirm()` and `neutral()` take in Compose's `DialogActionsScope`, as props, with the label between the tags."
     },
     {
+      "side": "compose",
+      "name": ["rememberCoachmarkTour.transition", "rememberCoachmarkTour.skipTo"],
+      "of": "default",
+      "kind": "idiom",
+      "reason": "The same two. The tour reads its options as it goes, so that one with a getter can change, and so it fills them in as it reads them."
+    },
+    {
+      "side": "svelte",
+      "name": "coachmark.queue",
+      "kind": "idiom",
+      "reason": "What `LocalOverlayQueue` carries in Compose. `useOverlayQueue()` answers a queue and puts it nowhere, so the tip is given it."
+    },
+    {
       "side": "svelte",
       "name": [
+        "CoachmarkOptions",
+        "CoachmarkStepOptions",
+        "CoachmarkTourOptions",
         "ConfirmOptions",
         "TooltipOptions"
       ],
       "kind": "idiom",
-      "reason": "The type of the settings that `confirm()` and `tooltip()` take in one object, where Kotlin names arguments. Each setting is checked as a parameter of its function."
+      "reason": "The type of the settings that each takes in one object, where Kotlin names arguments. Each setting is checked as a parameter of its function or class."
     },
     {
       "side": "svelte",

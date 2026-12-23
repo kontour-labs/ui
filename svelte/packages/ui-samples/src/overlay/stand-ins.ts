@@ -9,3 +9,6 @@ export const save = async () => {};
 export const share = () => {};
 export const copy = () => {};
 export const suggest = () => {};
+export const launches = 3;
+export const nearby = () => {};
+export const plan = () => {};

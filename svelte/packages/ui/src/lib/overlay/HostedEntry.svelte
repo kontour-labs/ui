@@ -86,7 +86,7 @@
 	// has let go of it, and a reader who can't see the screen would be nowhere.
 	$effect(() => {
 		const { element, going } = shown;
-		if (!element || going || !shown.traps || !(shown.dims || shown.entry.takesFocus)) return;
+		if (!element || going || !shown.traps || !(shown.shuts || shown.entry.takesFocus)) return;
 		void tick().then(() => {
 			// It may have put the focus somewhere in itself: a search field.
 			if (shown.going || element.contains(document.activeElement)) return;

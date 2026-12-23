@@ -22,6 +22,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -278,7 +279,15 @@ private fun PaletteBody(
         }
     }
 
-    var highlighted by remember { mutableIntStateOf(0) }
+    var arrowedTo by remember { mutableIntStateOf(0) }
+    // The app can take commands away while the palette is open, with nothing typed.
+    // The highlight went off the end of the list then: no row had it, and Enter ran
+    // nothing, while a screen reader was still told that the last one had it.
+    // Derived rather than worked out here, so that an Enter in the same frame as
+    // an arrow runs what the arrow went to.
+    val highlighted by remember(found) {
+        derivedStateOf { arrowedTo.coerceIn(0, (found.size - 1).coerceAtLeast(0)) }
+    }
     val listState = rememberLazyListState()
     /**
      * The field, not the panel.
@@ -300,7 +309,7 @@ private fun PaletteBody(
     // it pointed at. Reset rather than clamp: after a keystroke the user's
     // attention is on the top of the results, not on wherever they had arrowed
     // to before the list changed under them.
-    LaunchedEffect(text) { highlighted = 0 }
+    LaunchedEffect(text) { arrowedTo = 0 }
 
     // `runCatching` because a requester whose node has gone — the palette
     // dismissed in the same frame it opened — throws rather than declining.
@@ -312,7 +321,7 @@ private fun PaletteBody(
     // cursor is movement nobody's hand made.
     val motion = Theme.motion
     LaunchedEffect(highlighted) {
-        if (found.isNotEmpty()) listState.scrollToItem(highlighted.coerceIn(found.indices), motion)
+        if (found.isNotEmpty()) listState.scrollToItem(highlighted, motion)
     }
 
     fun run(index: Int) {
@@ -338,7 +347,7 @@ private fun PaletteBody(
                 when (event.key) {
                     Key.DirectionDown -> {
                         if (found.isNotEmpty()) {
-                            highlighted = (highlighted + 1) % found.size
+                            arrowedTo = (highlighted + 1) % found.size
                         }
                         true
                     }
@@ -349,7 +358,7 @@ private fun PaletteBody(
                             // sign of the left operand, so `-1 % 5` is `-1` and
                             // arrowing up from the first row lands out of bounds
                             // rather than at the last.
-                            highlighted = (highlighted - 1 + found.size) % found.size
+                            arrowedTo = (highlighted - 1 + found.size) % found.size
                         }
                         true
                     }
@@ -408,10 +417,9 @@ private fun PaletteBody(
             val said = if (found.isEmpty()) {
                 emptyLabel
             } else {
-                val at = highlighted.coerceIn(found.indices)
                 strings.labelledValue(
-                    found[at].label,
-                    strings.itemOfCount(formats.quantity(at + 1), formats.quantity(found.size)),
+                    found[highlighted].label,
+                    strings.itemOfCount(formats.quantity(highlighted + 1), formats.quantity(found.size)),
                 )
             }
             // Over the field, in a box of the field's size, so the node takes
