@@ -1,5 +1,5 @@
 import { untrack } from 'svelte';
-import { firstOfMonth, plusMonths, sameDate } from '../../locale/date-maths.ts';
+import { firstOfMonth, plusMonths, sameDate, sameMonth } from '../../locale/date-maths.ts';
 import type { LocalDate } from '../../locale/date-time.ts';
 import { currentDate } from './current-date.ts';
 
@@ -31,7 +31,7 @@ export class CalendarNavigationState {
 		this.#visibleMonth = plusMonths(this.#visibleMonth, months);
 	}
 
-	/** Goes to the month `date` is in. */
+	/** Goes to the month `date` is in, with its first week at the top, from wherever in it the weeks have been scrolled to. */
 	jumpTo(date: LocalDate): void {
 		this.#visibleMonth = firstOfMonth(date);
 	}
@@ -52,7 +52,8 @@ export class OwnNavigation {
 			const date = about();
 			if (!date || sameDate(date, this.#about)) return;
 			this.#about = date;
-			untrack(() => this.state.jumpTo(date));
+			// A day chosen in the month on show is on the screen already.
+			untrack(() => sameMonth(date, this.state.visibleMonth) || this.state.jumpTo(date));
 		});
 	}
 

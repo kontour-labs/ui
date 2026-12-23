@@ -1,6 +1,6 @@
 import { tick } from 'svelte';
 import { clamp } from '../../interaction/clamp.ts';
-import { compareDates, dayOfWeek, daysUntil, plusDays } from '../../locale/date-maths.ts';
+import { dayOfWeek, daysUntil, plusDays } from '../../locale/date-maths.ts';
 import type { LocalDate } from '../../locale/date-time.ts';
 import type { DateTimeConventions } from '../../locale/conventions.ts';
 import { SpringValue } from '../../theme/spring-value.ts';
@@ -195,13 +195,17 @@ export class WeekScroll {
 		let most = { month: navigation.visibleMonth, days: now };
 		for (const share of shares.values()) if (share.days > most.days) most = share;
 		if (most.month === navigation.visibleMonth || most.days - now < hysteresis) return;
-		this.#heard = most.month;
 		navigation.jumpTo(most.month);
+		this.#heard = navigation.visibleMonth;
 	}
 
-	/** Goes to a month the header has been given by someone else, with its first week at the top. */
+	/**
+	 * Goes to a month the header has been given by someone else, with its first week
+	 * at the top. The one it has already too, which is a new object when it is asked
+	 * for: today may have been scrolled off with its month still in the header.
+	 */
 	follow(month: LocalDate, cuts: boolean): void {
-		if (compareDates(month, this.#heard) === 0) return;
+		if (month === this.#heard) return;
 		this.#heard = month;
 		void this.go(this.indexOf(month), cuts);
 	}

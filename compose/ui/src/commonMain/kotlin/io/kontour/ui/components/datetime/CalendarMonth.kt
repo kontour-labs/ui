@@ -1159,8 +1159,13 @@ internal fun DayCell(
     }
 }
 
-/** How strongly a day of another month than the one on show is drawn. */
-private const val QuietDayAlpha = 0.5f
+/**
+ * How strongly a day of another month than the one on show is drawn.
+ *
+ * As faint as it can be and still be read, since it can be chosen like any
+ * other: at a half, its number fell short of 4.5 to 1 in the light scheme.
+ */
+private const val QuietDayAlpha = 0.6f
 
 /** The pieces of a day, as its layout tells them apart. */
 private enum class DayPart { Number, Line, Marker }

@@ -40,6 +40,10 @@ On `main`, and in the next release.
 - **`SwipeActions`**: the focus ring on an action is drawn in from the button's edge.
   It is in the action's own content colour, and at the edge a white one couldn't be
   told from a white page.
+- **Date pickers**: the today button brings today back when its week has been scrolled
+  off with its month still in the header. It did nothing there.
+  `CalendarNavigationState.jumpTo` does the same for any date in the month on show.
+  The days of the months either side are a little stronger, so that they can be read.
 - **Cursors**: `ColourPicker` has them, a crosshair over the area and a hand to grab
   its tracks with, and a `Switch`, a `SegmentedControl` and a `PageIndicator` show
   a closed hand while they are dragged.

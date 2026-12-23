@@ -83,6 +83,15 @@ test.describe('The weeks', () => {
 		await expect(page.locator('.flash')).toHaveCount(0);
 	});
 
+	test('today comes back when only its week has been scrolled off, its month still in the header', async ({ page }) => {
+		await open(page, '/components/date-picker');
+		await weeks(page).evaluate((it) => (it.scrollTop += it.clientHeight / 6));
+		await expect.poll(() => first(page)).toBe('2026-06-08');
+		await expect(title(page, 'June 2026')).toBeVisible();
+		await page.getByRole('button', { name: 'Return to today' }).click();
+		await expect.poll(() => first(page)).toBe('2026-06-01');
+	});
+
 	test('keep their place when the calendar is made narrower', async ({ page }) => {
 		await open(page, '/components/date-picker');
 		await page.getByRole('button', { name: 'Next month' }).click();

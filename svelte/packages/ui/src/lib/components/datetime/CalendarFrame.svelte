@@ -97,10 +97,17 @@
 	let flashing: ReturnType<typeof setTimeout> | undefined;
 	onDestroy(() => clearTimeout(flashing));
 
+	let frame: HTMLElement;
+	function todayInView(): boolean {
+		const day = frame.querySelector('[aria-current="date"]')?.getBoundingClientRect();
+		const weeks = frame.querySelector('.k-calendar-weeks')?.getBoundingClientRect();
+		return day !== undefined && weeks !== undefined && day.top >= weeks.top - 1 && day.bottom <= weeks.bottom + 1;
+	}
+
 	function toToday() {
 		if (!today) return;
 		// Once the weeks have scrolled there, if they have to.
-		const after = sameMonth(today, navigation.visibleMonth) ? 0 : tokens.default;
+		const after = sameMonth(today, navigation.visibleMonth) && todayInView() ? 0 : tokens.default;
 		navigation.jumpTo(today);
 		clearTimeout(flashing);
 		flash = false;
@@ -120,7 +127,7 @@
 The header of a picker over its weeks: the month, in the middle of the calendar and
 not of what the buttons leave, and the ways to another. Not exported.
 -->
-<div {...rest} class={['k-calendar', 'frame', className]}>
+<div {...rest} bind:this={frame} class={['k-calendar', 'frame', className]}>
 	<div class="k-calendar-room">
 		<div class="header">
 			<div class="side">

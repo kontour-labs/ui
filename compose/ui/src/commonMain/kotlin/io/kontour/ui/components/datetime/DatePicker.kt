@@ -255,9 +255,22 @@ class CalendarNavigationState internal constructor(initialDate: LocalDate) {
         }
     }
 
+    /**
+     * Goes to the month [date] is in, its first week at the top. The month
+     * already on show too, which may have been scrolled until [date] was off
+     * the screen with the month still in the header.
+     */
     fun jumpTo(date: LocalDate) {
         visibleMonth = LocalDate(date.year, date.month, 1)
+        asked++
     }
+
+    /** Counts what [jumpTo] has been asked for, as asking for the month on show changes nothing else. */
+    internal var asked: Int by mutableIntStateOf(0)
+        private set
+
+    /** Whether the weeks are at the top of [visibleMonth], from whoever scrolls them. */
+    internal var atMonth: () -> Boolean = { true }
 }
 
 /**
@@ -886,7 +899,7 @@ internal fun CalendarFrame(
                             icon = todayIcon,
                             contentDescription = Theme.strings.returnToToday,
                             onClick = {
-                                val travelling = navigation.visibleMonth.let {
+                                val travelling = !navigation.atMonth() || navigation.visibleMonth.let {
                                     it.year != today.year || it.month != today.month
                                 }
                                 navigation.jumpTo(today)

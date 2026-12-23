@@ -147,7 +147,7 @@ hears its presses, by its `data-date`.
 		pointer-events: none;
 		color: var(--k-colour-content-disabled);
 	}
-	/* As strong as it can be left and still be read: Compose's half is short of that in light. */
+	/* As faint as it can be and still be read: a half is short of 4.5 to 1 in light. */
 	.quiet:not(.filled, .range) {
 		opacity: calc(0.6 + 0.4 * var(--k-high-contrast));
 	}

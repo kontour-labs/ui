@@ -284,10 +284,20 @@ internal class WeekScroll(val formats: LocaleFormats, opensOn: LocalDate) {
             snapshotFlow { bridged.up && !list.isScrollInProgress && list.layoutInfo.visibleItemsInfo.isNotEmpty() }
                 .collect { idle -> if (idle) bridged.close() }
         }
+        SideEffect {
+            navigation.atMonth = {
+                list.firstVisibleItemIndex == indexOf(navigation.visibleMonth) && list.firstVisibleItemScrollOffset == 0
+            }
+        }
         LaunchedEffect(this, navigation, reduce) {
-            snapshotFlow { navigation.visibleMonth }.collectLatest { month ->
-                if (month == heard) return@collectLatest
+            var answered = navigation.asked
+            snapshotFlow { navigation.visibleMonth to navigation.asked }.collectLatest { (month, asked) ->
+                // The month it has already, unless it was asked for by name:
+                // Today, with its month in the header and its week scrolled off,
+                // did nothing.
+                if (month == heard && asked == answered) return@collectLatest
                 heard = month
+                answered = asked
                 jumping = true
                 try {
                     // Taken down first, so the rows are counted plainly from here.
