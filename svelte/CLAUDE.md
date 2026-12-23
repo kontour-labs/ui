@@ -189,6 +189,9 @@ node scripts/beside-compose.mjs switch 'chip*'
   once `useWindowSizeClass()` is `known`, let the stylesheet choose the layout,
   or one frame of a phone's width is laid out as a desktop's: everything wraps,
   and what was scrolled loses its place. `adaptive/panes.css` has the pattern.
+- **Script that writes `scrollTop` ends a flick in Safari**, and an element moved in the
+  document, as an overlay is into the stack, has every scroller in it back at the top.
+  `datetime/wheel-motion.svelte.ts` waits for the first and watches for the second.
 - **No script tag in a `.ts` file's comments.** `api-manifest.mjs` takes it for a
   component's, and fails with "Unterminated comment".
 - **SvelteKit 3 has no `$lib`.** The catalog imports from `#lib/…`, with the file's
