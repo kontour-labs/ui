@@ -285,6 +285,33 @@
         "contentPadding?: Length = 'var(--k-spacing-md)'"
       ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'onclick' | 'type' | 'value' | 'name'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
       "CardVariant": { "kind": "enum", "in": "components/display", "entries": ["elevated", "outlined", "filled"] },
+      "Carousel": { "kind": "component", "in": "components/display", "params": [
+        "state: CarouselState",
+        "'aria-label': string",
+        "disabled?: boolean = false",
+        "carouselStyle?: CarouselStyle = 'slide'",
+        "contentPadding?: Length | { top?: Length; bottom?: Length; start?: Length; end?: Length } = 0",
+        "pageSpacing?: Length",
+        "peek?: Length",
+        "parallax?: number = 0",
+        "previousLabel?: string",
+        "nextLabel?: string",
+        "children: Snippet<[page: number]>"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
+      "CarouselState": { "kind": "class", "in": "components/display", "params": [
+        "pageCount: () => number"
+      ], "properties": [
+        "pageCount: number",
+        "currentPage: number",
+        "pagePosition: number"
+      ] },
+      "CarouselState.animateScrollToPage": { "kind": "function", "in": "components/display", "params": [
+        "page: number"
+      ] },
+      "CarouselState.scrollToPage": { "kind": "function", "in": "components/display", "params": [
+        "page: number"
+      ] },
+      "CarouselStyle": { "kind": "enum", "in": "components/display", "entries": ["slide", "hero"] },
       "ChatBubble": { "kind": "component", "in": "components/display", "params": [
         "children: Snippet",
         "side: BubbleSide",
@@ -1004,6 +1031,8 @@
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
       "GaugeIndicator": { "kind": "enum", "in": "components/display", "entries": ["none", "needle", "thumb", "needleAndThumb"] },
       "GaugeTickPlacement": { "kind": "enum", "in": "components/display", "entries": ["inside", "outside"] },
+      "GestureDevice": { "kind": "enum", "in": "input", "entries": ["touch", "trackpad", "wheel"] },
+      "GesturePhase": { "kind": "enum", "in": "input", "entries": ["began", "changed", "ended"] },
       "GroupPosition": { "kind": "enum", "in": "foundation", "entries": ["only", "first", "middle", "last"] },
       "HapticsLevel": { "kind": "enum", "in": "interaction", "entries": ["off", "reduced", "standard", "full"] },
       "HeroImages": { "kind": "component", "in": "nav", "params": [
@@ -3148,6 +3177,13 @@
         "sizing?: Partial<Sizing>",
         "componentDefaults?: Partial<ComponentDefaults>"
       ] },
+      "ThumbnailStrip": { "kind": "component", "in": "components/display", "params": [
+        "state: CarouselState",
+        "disabled?: boolean = false",
+        "pageDescription?: (page: number, count: number) => string",
+        "thumbnailAspectRatio?: (page: number) => number | null | undefined",
+        "thumbnail: Snippet<[page: number]>"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
       "TimeField": { "kind": "component", "in": "components/datetime", "params": [
         "disabled?: boolean",
         "label?: string",
@@ -3260,6 +3296,17 @@
         "openHeight: number"
       ] },
       "TopBarStyle": { "kind": "enum", "in": "nav", "entries": ["small", "centred", "large", "hero"] },
+      "TransformGestureValue": { "kind": "interface", "in": "input", "properties": [
+        "phase: GesturePhase",
+        "device: GestureDevice",
+        "magnification: number",
+        "rotation: number",
+        "translation: { x: number; y: number }",
+        "anchor: { x: number; y: number }",
+        "magnificationChange: number",
+        "rotationChange: number",
+        "translationChange: { x: number; y: number }"
+      ] },
       "Transitions": { "kind": "interface", "in": "motion", "properties": [
         "fadeThrough: () => …",
         "sharedAxis: () => …",
@@ -3504,6 +3551,11 @@
       "localeFormats": { "kind": "function", "in": "locale", "params": [
         "locale: string"
       ] },
+      "magnifyGesture": { "kind": "function", "in": "input", "params": [
+        "onChanged: (value: TransformGestureValue) => void",
+        "onEnded?: (value: TransformGestureValue) => void",
+        "disabled?: boolean = false"
+      ] },
       "marquee": { "kind": "function", "in": "motion", "params": [
         "iterations?: number = 3",
         "pause?: number = 1600",
@@ -3591,6 +3643,11 @@
         "delay?: number = 0",
         "distance?: number = 24"
       ] },
+      "rotateGesture": { "kind": "function", "in": "input", "params": [
+        "onChanged: (value: TransformGestureValue) => void",
+        "onEnded?: (value: TransformGestureValue) => void",
+        "disabled?: boolean = false"
+      ] },
       "sameDate": { "kind": "function", "in": "locale", "params": [
         "a: LocalDate | null | undefined",
         "b: LocalDate | null | undefined"
@@ -3659,6 +3716,14 @@
       ] },
       "topBarCollapse": { "kind": "function", "in": "nav", "params": [
         "state: TopBarCollapseState"
+      ] },
+      "transformGesture": { "kind": "function", "in": "input", "params": [
+        "onChanged: (value: TransformGestureValue) => void",
+        "onEnded?: (value: TransformGestureValue) => void",
+        "disabled?: boolean = false",
+        "magnifies?: boolean = true",
+        "rotates?: boolean = true",
+        "pans?: boolean = true"
       ] },
       "useFeedback": { "kind": "function", "in": "interaction", "params": [] },
       "useNavExpansion": { "kind": "function", "in": "nav", "params": [] },

@@ -174,6 +174,9 @@
     { "compose": "windowInsets", "svelte": null, "why": "`env(safe-area-inset-*)` in the stylesheet." }
   ],
   "components": {
+    "Carousel": [
+      { "compose": "style", "svelte": "carouselStyle", "why": "`style` is HTML's inline CSS." }
+    ],
     "DateField": [
       { "compose": "style", "svelte": "dateStyle", "why": "`style` is HTML's inline CSS." }
     ],

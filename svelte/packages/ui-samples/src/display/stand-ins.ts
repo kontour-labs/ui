@@ -24,3 +24,10 @@ export interface Task {
 	title: string;
 }
 export const taskType = new DragType<Task>('task');
+
+/** A photo of the app's own, with the size it was taken at. */
+export const photos = [
+	{ url: '/photos/platform.jpg', alt: 'The platforms at Elizabeth Quay', width: 1600, height: 1200 },
+	{ url: '/photos/entrance.jpg', alt: 'The entrance from the Esplanade', width: 900, height: 1200 },
+	{ url: '/photos/stand-e.jpg', alt: 'Stand E, with a shelter', width: 1600, height: 900 },
+];
