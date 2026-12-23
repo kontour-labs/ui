@@ -39,5 +39,5 @@ It adds no node to the accessibility tree.
 At high contrast there is no fade, because no text fades at that tier. The list's
 own edge and its scrollbar still say there is more.
 
-The fade follows the scroll position and has no animation of its own, so reduced
-motion changes nothing about it.
+The fade follows the scroll position and has no animation of its own, so
+reduced motion changes nothing about it.
