@@ -507,9 +507,75 @@
         "expandLabel?: string = theme.strings.expandSheet",
         "collapseLabel?: string = theme.strings.collapseSheet"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "DragItemScope": { "kind": "interface", "in": "dragdrop", "properties": [
+        "isDragging: boolean",
+        "dragHandle: Attachment<HTMLElement>"
+      ] },
+      "DragItems": { "kind": "component", "in": "dragdrop", "params": [
+        "state: DropListState<T>",
+        "start?: DragStart = 'auto'",
+        "children: Snippet<[item: T, index: number, drag: DragItemScope]>"
+      ] },
+      "DragOrientation": { "kind": "enum", "in": "dragdrop", "entries": ["vertical", "horizontal"] },
+      "DragSourceOptions": { "kind": "interface", "in": "dragdrop", "properties": [
+        "type: DragType<T>",
+        "payload: T",
+        "label: string",
+        "disabled?: boolean",
+        "start?: DragStart"
+      ] },
+      "DragStart": { "kind": "enum", "in": "dragdrop", "entries": ["auto", "immediate", "longPress"] },
+      "DragType": { "kind": "class", "in": "dragdrop", "params": [
+        "name: string"
+      ], "properties": [
+        "name: string"
+      ] },
+      "DropEvent": { "kind": "interface", "in": "dragdrop", "properties": [
+        "payload: T",
+        "index: number",
+        "fromIndex: number | null",
+        "fromList: DropListState<T> | null"
+      ] },
+      "DropListOptions": { "kind": "interface", "in": "dragdrop", "properties": [
+        "type: DragType<T>",
+        "items: () => readonly T[]",
+        "key: (item: T) => string | number",
+        "label: string",
+        "itemLabel: (item: T) => string",
+        "onDrop: (drop: DropEvent<T>) => void",
+        "accepts?: (item: T) => boolean",
+        "canDrag?: (item: T) => boolean",
+        "previewShape?: Shape",
+        "external?: ExternalDrops | (() => ExternalDrops | undefined)"
+      ] },
+      "DropListState": { "kind": "class", "in": "dragdrop", "params": [
+        "type: DragType<T>",
+        "items: () => readonly T[]",
+        "key: (item: T) => string | number",
+        "label: string",
+        "itemLabel: (item: T) => string",
+        "onDrop: (drop: DropEvent<T>) => void",
+        "accepts?: (item: T) => boolean",
+        "canDrag?: (item: T) => boolean",
+        "previewShape?: Shape",
+        "external?: ExternalDrops | (() => ExternalDrops | undefined)"
+      ], "properties": [
+        "label: string",
+        "status: DropStatus",
+        "dropIndex: number | null"
+      ] },
       "DropStatus": { "kind": "enum", "in": "dragdrop", "entries": ["idle", "available", "over", "refused"] },
+      "DropTargetOptions": { "kind": "interface", "in": "dragdrop", "properties": [
+        "type?: DragType<T>",
+        "onDrop?: (payload: T) => void",
+        "accepts?: (payload: T) => boolean",
+        "external?: ExternalDrops | (() => ExternalDrops | undefined)"
+      ] },
       "DropTargetState": { "kind": "class", "in": "dragdrop", "params": [
         "label: string",
+        "type?: DragType<T>",
+        "onDrop?: (payload: T) => void",
+        "accepts?: (payload: T) => boolean",
         "external?: ExternalDrops | (() => ExternalDrops | undefined)"
       ], "properties": [
         "label: string",
@@ -1762,6 +1828,35 @@
         "enabled?: boolean = true"
       ] },
       "RelativeUnit": { "kind": "enum", "in": "locale", "entries": ["second", "minute", "hour", "day", "week", "month", "year"] },
+      "ReorderHandleSide": { "kind": "enum", "in": "components/list", "entries": ["start", "end"] },
+      "ReorderableItem": { "kind": "component", "in": "components/list", "params": [
+        "state: ReorderableState",
+        "index: number",
+        "disabled?: boolean = false",
+        "itemCount?: number = Number.MAX_SAFE_INTEGER",
+        "shape?: Shape",
+        "handleIcon?: IconSource",
+        "handleSide?: ReorderHandleSide = 'end'",
+        "start?: DragStart = 'auto'",
+        "moveUpLabel?: string",
+        "moveDownLabel?: string",
+        "children: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "ReorderableState": { "kind": "class", "in": "components/list", "params": [
+        "onMove: (from: number, to: number) => void"
+      ], "properties": [
+        "draggingIndex: number | null"
+      ] },
+      "ReorderableState.drag": { "kind": "function", "in": "components/list", "params": [
+        "delta: number"
+      ] },
+      "ReorderableState.start": { "kind": "function", "in": "components/list", "params": [
+        "index: number"
+      ] },
+      "ReorderableState.stop": { "kind": "function", "in": "components/list", "params": [] },
+      "ReorderableStateOptions": { "kind": "interface", "in": "components/list", "properties": [
+        "onMove: (from: number, to: number) => void"
+      ] },
       "RevealVariant": { "kind": "enum", "in": "motion", "entries": ["fadeUp", "fadeScale", "fadeStart", "fadeEnd"] },
       "RubberBand": { "kind": "class", "in": "interaction", "params": [], "properties": [
         "offset: number",
@@ -2771,8 +2866,23 @@
       "darkColours": { "kind": "value", "in": "theme/generated" },
       "defaultEffects": { "kind": "value", "in": "interaction" },
       "differentiateWithoutColour": { "kind": "function", "in": "a11y", "params": [] },
+      "dragAutoScroll": { "kind": "function", "in": "dragdrop", "params": [
+        "orientation?: DragOrientation = 'vertical'",
+        "disabled?: boolean = false"
+      ] },
+      "dragSource": { "kind": "function", "in": "dragdrop", "params": [
+        "type: DragType<T>",
+        "payload: T",
+        "label: string",
+        "disabled?: boolean = false",
+        "start?: DragStart = 'auto'"
+      ] },
+      "dropList": { "kind": "function", "in": "dragdrop", "params": [
+        "state: DropListState<T>",
+        "disabled?: boolean"
+      ] },
       "dropTarget": { "kind": "function", "in": "dragdrop", "params": [
-        "state: DropTargetState",
+        "state: DropTargetState<T>",
         "disabled?: boolean"
       ] },
       "edgeVignette": { "kind": "function", "in": "motion", "params": [

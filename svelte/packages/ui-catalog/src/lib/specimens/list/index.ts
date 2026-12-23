@@ -10,4 +10,6 @@ export const list: Specimen[] = [
 		reportsDisabled: true,
 		minimumTarget: true,
 	},
+	{ name: 'ReorderableItem', slug: 'reorderableitem', draw: 'ReorderableItem', role: null },
+	{ name: 'ReorderableItem dragging', slug: 'reorderableitem-dragging', draw: 'ReorderableItem', props: { dragging: true }, role: null },
 ];

@@ -31,11 +31,6 @@
         "DateTimePicker",
         "DayDecoration",
         "DisclosureListItem",
-        "DragItemScope",
-        "DragStart",
-        "DragType",
-        "DropEvent",
-        "DropListState",
         "ExpandingListItem",
         "IndexAlphabet",
         "IndexedGroup",
@@ -43,8 +38,6 @@
         "IndexScroller",
         "IndexScrollerColours",
         "IndexSection",
-        "LazyItemScope.ReorderableItem",
-        "LazyListScope.dragItems",
         "LazyListScope.listGroup",
         "LazyListScope.listSection",
         "List.indexedBy",
@@ -55,9 +48,6 @@
         "ListSection",
         "LoadMore",
         "LoadMoreStatus",
-        "Modifier.dragAutoScroll",
-        "Modifier.dragSource",
-        "Modifier.dropList",
         "Modifier.fadingEdges",
         "Modifier.scrollbar",
         "MultiDateField",
@@ -67,8 +57,6 @@
         "RangePosition",
         "RelativeTimeText",
         "rememberScrollbarListState",
-        "ReorderableState",
-        "ReorderHandleSide",
         "Scrollbar",
         "SectionHeader",
         "SortDirection",
@@ -948,6 +936,34 @@
       ],
       "kind": "platform",
       "reason": "A server draws the page before the reader's browser has it, so a choice of dark or light has to reach it in a cookie. A Compose app passes its own setting to the theme."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "DragSourceOptions",
+        "DropListOptions",
+        "DropTargetOptions",
+        "ReorderableStateOptions"
+      ],
+      "kind": "idiom",
+      "reason": "The type of the settings each takes in one object, where Kotlin names arguments. Each setting is checked as a parameter of its function or class."
+    },
+    {
+      "side": "svelte",
+      "name": "DragOrientation",
+      "kind": "idiom",
+      "reason": "Compose Foundation's own `Orientation`, which `dragAutoScroll` takes there. The web has no type for it."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "DropEvent.payload",
+        "DropEvent.index",
+        "DropEvent.fromIndex",
+        "DropEvent.fromList"
+      ],
+      "kind": "idiom",
+      "reason": "Compose's has the same four. They are declared in its constructor, which is internal, so its manifest doesn't list them."
     }
   ]
 }
