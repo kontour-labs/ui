@@ -94,7 +94,7 @@ require status checks, or every merge waits for one that never starts.
 | `targets` | inputs that have not compiled | Every target compiled, the ABI check, the Android host tests |
 | `site` | a change to anything the site is made from, and every tag | The site and the Compose gallery in it (unless these inputs built them), the API reference and the text mirror — the slowest thing here |
 | `deploy` | `main` and `v*` tags | Cloudflare Pages, `docs.kontour.io/ui` |
-| `svelte` | a change to `svelte/` or `design/` | The Svelte library: types, sizes, and its tests in three browsers |
+| `svelte` | a change to `svelte/` or `design/` | The Svelte library: types, sizes, and its tests in three browsers, in six parts at once |
 | `publish` | a `v*` tag that isn't an alpha, or a manual version | `maven.kontour.io`: see [`releasing.md`](releasing.md) |
 | `npm` | a `v*` tag from 0.6 on, after `publish` | The Svelte packages, tried in a new app first |
 
