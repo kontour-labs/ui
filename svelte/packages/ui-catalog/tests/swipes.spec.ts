@@ -58,7 +58,8 @@ test.describe('SwipeActions', () => {
 		await rests(row, -150);
 		await hand.drop();
 		await rests(row, -264);
-		expect(await seen(row)).toEqual(['Pin', 'Archive', 'Remove'].map((name) => ({ name, width: 80, height: 64 })));
+		// Asked until it is so: the spring goes a little past its place first, and the buttons with it.
+		await expect.poll(() => seen(row)).toEqual(['Pin', 'Archive', 'Remove'].map((name) => ({ name, width: 80, height: 64 })));
 		// The row's own press never happened.
 		await expect(said(page)).toHaveText('');
 		await row.getByRole('button', { name: 'Archive' }).click();
