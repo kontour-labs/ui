@@ -118,6 +118,8 @@ export class RowScroll {
 			if (this.#element !== element) return;
 			place();
 			watching.observe(element);
+			// Larger type makes a row taller, in the same room.
+			for (const it of element.querySelectorAll('[data-probe]')) watching.observe(it);
 		});
 		const scrolled = () => {
 			if (this.row) this.#seen(this.place);

@@ -18,11 +18,24 @@
 	--_quiet: color-mix(in srgb, var(--k-colour-content) calc(var(--k-high-contrast, 0) * 100%), var(--k-colour-content-muted));
 }
 
-/* Words cut where the room ends, fading out rather than giving up a letter to an ellipsis. */
+/*
+ * Words cut where the room ends, fading out rather than giving up a letter to an
+ * ellipsis: at their own end, which in a title of another script isn't the page's.
+ */
 .k-event-fades {
 	overflow: clip;
 	white-space: nowrap;
-	mask-image: linear-gradient(calc(90deg * var(--k-direction, 1)), #000 calc(100% - 0.8em), transparent);
+	mask-image: linear-gradient(90deg, #000 calc(100% - 0.8em), transparent);
+}
+.k-event-fades:dir(rtl) {
+	mask-image: linear-gradient(-90deg, #000 calc(100% - 0.8em), transparent);
+}
+/* As wide as they are, beside what is before them. The fade is past their end, and reaches them only where they have run out of room. */
+.k-event-fits {
+	flex: 0 1 auto;
+	min-width: 0;
+	margin-inline-end: -0.8em;
+	padding-inline-end: 0.8em;
 }
 
 /* The number of days on, after a time: the line's own type, smaller and lifted. */

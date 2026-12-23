@@ -21,7 +21,7 @@
 	{@attach press}
 >
 	<!-- Isolated, so that the plus stays before the number in a line that reads the other way. -->
-	<bdi class="k-event-fades" aria-hidden="true">{given.strings.moreCount(counted)}</bdi>
+	<bdi class="k-event-fades k-event-fits" aria-hidden="true">{given.strings.moreCount(counted)}</bdi>
 </button>
 
 <style>
@@ -47,9 +47,5 @@
 	}
 	.more:disabled {
 		cursor: default;
-	}
-	bdi {
-		flex: 1;
-		min-width: 0;
 	}
 </style>

@@ -186,6 +186,7 @@ name opens it, for the keyboard and a screen reader too, which reach its days th
 				</div>
 			{/each}
 		</div>
+		<span class="probe" data-probe></span>
 	</div>
 </div>
 
@@ -262,6 +263,13 @@ name opens it, for the keyboard and a screen reader too, which reach its days th
 		[data-above~='4'] {
 			display: none;
 		}
+	}
+	.probe {
+		position: absolute;
+		width: 1em;
+		height: 1em;
+		visibility: hidden;
+		pointer-events: none;
 	}
 	.name {
 		grid-column: 1 / -1;

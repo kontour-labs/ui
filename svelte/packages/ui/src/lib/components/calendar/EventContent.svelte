@@ -54,7 +54,7 @@ events or the shapes that you leave as they are.
 				<span class="dot"></span>
 			{/if}
 			{#if presentation === 'line'}<span class="time" data-long={start.length > 5 ? '' : undefined}>{start}</span>{/if}
-			<span class="words k-event-fades" dir="auto">{event.title}</span>
+			<span class="k-event-fades k-event-fits" dir="auto">{event.title}</span>
 		</span>
 		{#if presentation === 'line'}<span class="detail k-event-fades">{start}</span>{/if}
 		{#if event.location}<span class="detail k-event-fades" dir="auto">{event.location}</span>{/if}
@@ -126,7 +126,10 @@ events or the shapes that you leave as they are.
 			flex: 1;
 			overflow: clip;
 			white-space: nowrap;
-			mask-image: linear-gradient(calc(90deg * var(--k-direction, 1)), #000 calc(100% - 0.8em), transparent);
+			mask-image: linear-gradient(90deg, #000 calc(100% - 0.8em), transparent);
+		}
+		.title > .words:dir(rtl) {
+			mask-image: linear-gradient(-90deg, #000 calc(100% - 0.8em), transparent);
 		}
 	}
 	/* Shorter than a title: a quarter of an hour. Its title is in the small type, in the middle. */
@@ -169,12 +172,8 @@ events or the shapes that you leave as they are.
 	.bar > .first {
 		padding-inline: var(--k-spacing-xs);
 	}
-	.first > * {
+	.first > :not(:global(.k-event-fits)) {
 		flex: none;
-	}
-	.first > .words {
-		flex: 1 1 0;
-		min-width: 0;
 	}
 	.dot {
 		width: var(--k-spacing-xs);
