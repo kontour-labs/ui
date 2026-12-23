@@ -8,15 +8,15 @@ one is a change to both.
 Written 2026-12-22 against 0.5.19. *Decided* means Aaron chose it that day;
 *proposed* means nobody has objected yet.
 
-**Where it is:** phases 0 to 4 are done: the layout, the parity rule and its
-check, the foundations, the everyday components (the actions, the selection
-controls, the plain fields, the simpler display components and haptics), the
-overlays and sheets, and navigation with `ui-kit`. What each still leaves out
-waits for a later phase and is `pending` in `design/parity/`. Phase 5, the docs
-site, is written: `packages/ui-docs`, with [`pages.md`](pages.md) on how a page
-says things about both libraries. The old site's gTurbo theme, and its settings for
-input modality and a pseudo-locale, are not in it. The next phase is 6. `status` is moved over on a branch of its own, which waits for the
-packages to be on npm.
+**Where it is:** phases 0 to 6 are done: the layout, the parity rule and its
+check, the foundations, the everyday components, the overlays and sheets,
+navigation with `ui-kit`, the docs site, and the collections and dates (lists,
+swipes, dragging, tables, and every date and time picker). What is left is
+phase 7, the large ones, and is `pending` in `design/parity/`. The docs site is
+`packages/ui-docs`, with [`pages.md`](pages.md) on how a page says things about
+both libraries. The old site's gTurbo theme, and its settings for input modality
+and a pseudo-locale, are not in it. `status` is moved over on a branch of its own,
+which waits for the packages to be on npm.
 
 ## What was decided
 
