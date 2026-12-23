@@ -247,7 +247,7 @@ month that most of the days on screen are in the one that the calendar is about.
 				<div class="weeks" style:--_event={tall ? `${tall}px` : undefined} data-lines={sizes && tall ? linesIn(tall, sizes) : 1}>
 					{#each drawn as { at, row } (row)}
 						{const start = $derived(startOf(row))}
-						<div class="week" style:top="calc(var(--_row) * {at - base})" data-days="days" data-from={start} data-count={daysPerWeek}>
+						<div class="week" style:top="calc(var(--_tall) * {at - base})" data-days="days" data-from={start} data-count={daysPerWeek}>
 							<MonthWeek {start} {most} cursor={epochDay(calendar.date)} onmore={more} />
 						</div>
 					{/each}
@@ -256,17 +256,17 @@ month that most of the days on screen are in the one that the calendar is about.
 							start={startOf(rows.first)}
 							days={daysPerWeek}
 							rows={Math.ceil(rows.inView) + 1}
-							top="calc(var(--_row) * {rows.first - base})"
-							row="var(--_row)"
+							top="calc(var(--_tall) * {rows.first - base})"
+							row="var(--_tall)"
 							slot="var(--_head)"
 						/>
 					{/if}
-					<div class="length" style:height="calc(var(--_row) * {rows.live ? count : weeksInView})">
+					<div class="length" style:height="calc(var(--_tall) * {rows.live ? count : weeksInView})">
 						{#if settles}
 							{#key middle}
 								{#each { length: stops * 2 + 1 }, index (index)}
 									{const row = $derived(middle - stops + index)}
-									{#if row >= 0 && row < count}<i style:top="calc(var(--_row) * {row})"></i>{/if}
+									{#if row >= 0 && row < count}<i style:top="calc(var(--_tall) * {row})"></i>{/if}
 								{/each}
 							{/key}
 						{/if}
@@ -373,15 +373,13 @@ month that most of the days on screen are in the one that the calendar is about.
 	.weeks {
 		position: relative;
 		--_event: var(--_item);
-	}
-	/* The server's, which hasn't measured anything: a sixth of the room, or as short as a week can be. */
-	.scroller:not([data-live]) > .weeks {
-		--_row: max(100cqh / 6, var(--_head) + var(--_item));
+		/* The server hasn't measured anything: a sixth of the room, or as short as a week can be. */
+		--_tall: var(--_row, max(100cqh / 6, var(--_head) + var(--_item)));
 	}
 	.week {
 		position: absolute;
 		inset-inline: 0;
-		height: var(--_row);
+		height: var(--_tall);
 	}
 	/* Whole events only, as many as such a room is likely to have. */
 	@container (height < 37.5rem) {

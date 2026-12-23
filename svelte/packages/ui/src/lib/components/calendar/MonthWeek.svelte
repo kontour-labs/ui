@@ -49,6 +49,10 @@
 			{given.formats.integer(date.day)}
 		</span>
 	</button>
+{/each}
+<!-- After all of the days, so that Tab goes from one to what is on it. -->
+{#each { length: daysPerWeek }, column (column)}
+	{const day = $derived(start + column)}
 	{#each pack.placed.filter((it) => it.item.from === column) as placement (placement.item.at.event.id)}
 		<BarPiece {placement} days={daysPerWeek} slot="var(--_head)" reachable={cursor >= day && cursor <= start + placement.item.to} />
 	{/each}
@@ -56,7 +60,7 @@
 		<MoreChip
 			class="k-event-piece"
 			count={pack.more[column]!}
-			{muted}
+			muted={dateOfDay(day).month !== given.state.date.month}
 			data-line={pack.shownRows[column]}
 			tabindex={day === cursor ? 0 : -1}
 			style="--_from: {column / daysPerWeek}; --_across: {1 / daysPerWeek}; top: calc(var(--_head) + {pack.shownRows[column]} * var(--_event) + var(--_gap) / 2)"
