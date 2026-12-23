@@ -5,3 +5,6 @@ export const stopName = 'Elizabeth Quay Bus Station';
 
 /** The screen behind a scrim. */
 export const Screen: Component = () => ({});
+
+/** The map that is pinched. */
+export const RouteMap: Component = () => ({});

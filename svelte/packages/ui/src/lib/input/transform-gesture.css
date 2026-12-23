@@ -1,0 +1,8 @@
+/* Two fingers are the gesture's, and one still scrolls the page. */
+:where([data-k-transforms]) {
+	touch-action: pan-x pan-y pinch-zoom;
+}
+/* Without the browser's own pinch, which would zoom the page. */
+:where([data-k-transforms='zoom']) {
+	touch-action: pan-x pan-y;
+}
