@@ -13,7 +13,8 @@ import { sheet } from './specimens/sheet/index.ts';
 import { nav } from './specimens/nav/index.ts';
 import { datetime } from './specimens/datetime/index.ts';
 import { table } from './specimens/table/index.ts';
+import { charts } from './specimens/charts/index.ts';
 import type { Specimen } from './specimen.ts';
 
 /** Every specimen there is, which the contract and the pictures go through. */
-export const specimens: Specimen[] = [...foundation, ...action, ...selection, ...text, ...display, ...indicators, ...list, ...datetime, ...table, ...overlay, ...menu, ...dialog, ...toast, ...sheet, ...nav];
+export const specimens: Specimen[] = [...foundation, ...action, ...selection, ...text, ...display, ...indicators, ...list, ...datetime, ...table, ...charts, ...overlay, ...menu, ...dialog, ...toast, ...sheet, ...nav];

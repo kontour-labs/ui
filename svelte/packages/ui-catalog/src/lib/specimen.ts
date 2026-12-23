@@ -20,6 +20,7 @@ export type SpecimenRole =
 	| 'link'
 	| 'menuitem'
 	| 'meter'
+	| 'option'
 	| 'progressbar'
 	| 'radio'
 	| 'radiogroup'
