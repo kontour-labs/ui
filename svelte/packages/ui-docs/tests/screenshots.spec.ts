@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { notInSvelte } from './not-in-svelte.ts';
 
 // The site's shell, on the pages whose first screen changes least. Not a picture of
 // each page: see docs/building/testing.md.
@@ -7,7 +8,6 @@ for (const [name, path, width, colorScheme] of [
 	['component-svelte', '/ui/components/button?library=svelte', 1360, 'light'],
 	['component-compose-dark', '/ui/components/button', 1360, 'dark'],
 	['component-phone', '/ui/components/button?library=svelte', 390, 'light'],
-	['not-in-svelte-phone', '/ui/components/event-calendar?library=svelte', 390, 'dark'],
 	['not-found', '/ui/components/buton', 800, 'light'],
 ] as const) {
 	test(name, async ({ page }) => {
@@ -17,5 +17,17 @@ for (const [name, path, width, colorScheme] of [
 		await page.waitForFunction(() => document.documentElement.dataset.hydrated === '');
 		await page.evaluate(() => document.fonts.ready.then(() => {}));
 		await expect(page).toHaveScreenshot(`${name}.png`);
+	});
+}
+
+// What such a page says of itself, and not the page, which is another one as each is ported.
+if (notInSvelte) {
+	test('not-in-svelte-phone', async ({ page }) => {
+		await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+		await page.setViewportSize({ width: 390, height: 860 });
+		await page.goto(`/ui/${notInSvelte}?library=svelte`);
+		await page.waitForFunction(() => document.documentElement.dataset.hydrated === '');
+		await page.evaluate(() => document.fonts.ready.then(() => {}));
+		await expect(page.locator('[data-for="svelte"]', { hasText: 'Not in the Svelte library yet' })).toHaveScreenshot('not-in-svelte-phone.png');
 	});
 }

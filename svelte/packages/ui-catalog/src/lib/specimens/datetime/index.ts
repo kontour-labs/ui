@@ -71,4 +71,13 @@ export const datetime: Specimen[] = [
 	},
 	{ name: 'ActivityCalendar', slug: 'activitycalendar', draw: 'ActivityCalendar', role: null },
 	{ name: 'RelativeTimeText', slug: 'relativetimetext', draw: 'RelativeTimeText', role: null },
+	{
+		name: 'EventCalendar',
+		slug: 'eventcalendar',
+		draw: 'EventCalendar',
+		role: 'button',
+		// A day with nothing on it stands for the rest.
+		accessibleName: 'Monday, 28 September 2026',
+		reportsDisabled: true,
+	},
 ];

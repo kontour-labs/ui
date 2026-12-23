@@ -263,6 +263,28 @@
       ] },
       "ButtonSize": { "kind": "enum", "in": "components/action", "entries": ["xSmall", "small", "medium", "large", "xLarge"] },
       "ButtonVariant": { "kind": "enum", "in": "components/action", "entries": ["primary", "secondary", "tertiary", "accent", "ghost", "destructive", "destructiveGhost"] },
+      "CalendarDaysStyle": { "kind": "enum", "in": "components/calendar", "entries": ["hours", "condensed"] },
+      "CalendarEvent": { "kind": "interface", "in": "components/calendar", "properties": [
+        "id: string | number",
+        "title: string",
+        "start: LocalDateTime",
+        "end: LocalDateTime",
+        "allDay?: boolean",
+        "tone?: Tone",
+        "location?: string",
+        "supporting?: string",
+        "editable?: boolean",
+        "icon?: IconSource",
+        "pattern?: FillPattern"
+      ] },
+      "CalendarHeader": { "kind": "component", "in": "components/calendar", "params": [
+        "state: EventCalendarState",
+        "views?: readonly CalendarView[] = allViews",
+        "switcher?: CalendarSwitcher = 'segmented'",
+        "previousIcon?: IconSource",
+        "nextIcon?: IconSource",
+        "todayIcon?: IconSource"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
       "CalendarMonth": { "kind": "component", "in": "components/datetime", "params": [
         "month: LocalDate",
         "isSelected: (date: LocalDate) => boolean",
@@ -288,6 +310,8 @@
       "CalendarNavigationState.step": { "kind": "function", "in": "components/datetime", "params": [
         "months: number"
       ] },
+      "CalendarSwitcher": { "kind": "enum", "in": "components/calendar", "entries": ["segmented", "dropdown"] },
+      "CalendarView": { "kind": "enum", "in": "components/calendar", "entries": ["day", "week", "month", "year", "threeDays", "schedule"] },
       "Callout": { "kind": "component", "in": "components/display", "params": [
         "children: Snippet",
         "tone?: Tone = 'accent'",
@@ -654,6 +678,10 @@
         "onValueChange?: (value: LocalDate) => void",
         "name?: string"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "DateRange": { "kind": "interface", "in": "components/calendar", "properties": [
+        "start: LocalDate",
+        "end: LocalDate"
+      ] },
       "DateRangePicker": { "kind": "component", "in": "components/datetime", "params": [
         "disabled?: boolean = false",
         "today?: LocalDate | null = null",
@@ -940,6 +968,7 @@
         "colours?: Partial<TextFieldColours>",
         "metrics?: Partial<TextFieldMetrics>"
       ], "extends": ["Omit<HTMLInputAttributes, 'children' | 'value' | 'size' | 'disabled' | 'placeholder' | 'type'>"] },
+      "EmptyMenuNewEvent": { "kind": "component", "in": "components/calendar", "params": [], "extends": ["Pick<MenuItemProps, 'class' | 'style'>"] },
       "EmptyState": { "kind": "component", "in": "components/display", "params": [
         "title?: Slot",
         "message?: Slot",
@@ -954,6 +983,59 @@
         "onRetry?: () => void",
         "retryLabel?: string"
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title' | 'role'>"] },
+      "EventCalendar": { "kind": "component", "in": "components/calendar", "params": [
+        "state: EventCalendarState",
+        "events: readonly CalendarEvent[]",
+        "disabled?: boolean = false",
+        "now?: LocalDateTime | null",
+        "onEventClick?: (event: CalendarEvent) => void",
+        "onDateClick?: (date: LocalDate) => void",
+        "onTimeClick?: (time: LocalDateTime) => void",
+        "onCreateRequest?: (start: LocalDateTime, end: LocalDateTime) => void",
+        "onEventMove?: (event: CalendarEvent, start: LocalDateTime, end: LocalDateTime) => void",
+        "onEventResize?: (event: CalendarEvent, start: LocalDateTime, end: LocalDateTime) => void",
+        "onEventDelete?: (event: CalendarEvent) => void",
+        "snap?: number = 15",
+        "hourHeight?: Length",
+        "daysStyle?: CalendarDaysStyle = 'hours'",
+        "showTimedEvents?: boolean = true",
+        "views?: readonly CalendarView[] = allViews",
+        "formats?: LocaleFormats",
+        "eventMenu?: Snippet<[event: CalendarEvent]> | null",
+        "emptyMenu?: Snippet<[start: LocalDateTime, end: LocalDateTime]> | null",
+        "header?: Snippet<[state: EventCalendarState]> | null",
+        "eventContent?: Snippet<[event: CalendarEvent, presentation: EventPresentation]>"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "EventCalendarState": { "kind": "class", "in": "components/calendar", "params": [
+        "initialDate?: LocalDate",
+        "initialView?: CalendarView = 'month'",
+        "initialScrollTime?: LocalTime",
+        "firstDayOfWeek?: DayOfWeek",
+        "initialWeekCount?: number = 1"
+      ], "properties": [
+        "date: LocalDate",
+        "view: CalendarView",
+        "weekCount: number",
+        "visibleDates: DateRange"
+      ] },
+      "EventCalendarState.show": { "kind": "function", "in": "components/calendar", "params": [
+        "date: LocalDate | CalendarView",
+        "view?: CalendarView"
+      ] },
+      "EventCalendarState.showToday": { "kind": "function", "in": "components/calendar", "params": [] },
+      "EventCalendarState.showWeeks": { "kind": "function", "in": "components/calendar", "params": [
+        "count: number"
+      ] },
+      "EventCalendarState.step": { "kind": "function", "in": "components/calendar", "params": [
+        "periods: number"
+      ] },
+      "EventContent": { "kind": "component", "in": "components/calendar", "params": [
+        "event: CalendarEvent",
+        "presentation: EventPresentation"
+      ] },
+      "EventMenuAdjustTime": { "kind": "component", "in": "components/calendar", "params": [], "extends": ["Pick<MenuItemProps, 'class' | 'style'>"] },
+      "EventMenuDelete": { "kind": "component", "in": "components/calendar", "params": [], "extends": ["Pick<MenuItemProps, 'class' | 'style'>"] },
+      "EventPresentation": { "kind": "enum", "in": "components/calendar", "entries": ["block", "bar", "line"] },
       "ExpandingListItem": { "kind": "component", "in": "components/list", "params": [
         "label: Slot",
         "supporting?: Slot",
@@ -3605,6 +3687,10 @@
         "children: Snippet"
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
       "WindowWidthClass": { "kind": "enum", "in": "adaptive", "entries": ["compact", "medium", "expanded", "large"] },
+      "allDayEvent": { "kind": "function", "in": "components/calendar", "params": [
+        "startDate: LocalDate",
+        "endDate?: LocalDate = startDate"
+      ] },
       "anchorBounds": { "kind": "function", "in": "overlay", "params": [
         "onBounds: (bounds: Rect | undefined) => void"
       ] },
