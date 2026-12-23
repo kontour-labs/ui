@@ -64,6 +64,9 @@ function onWords(target: Element, x: number, y: number): boolean {
 
 const pressable = 'a, button, input, textarea, select, label, summary, video, audio, [role="button"], [role="slider"], [contenteditable="true"], [draggable="true"], [tabindex]:not([tabindex="-1"])';
 
+/** Marks what is turned or pulled up and down by itself, such as a wheel: a drag that begins on it is never the sheet's. */
+const ownsDrags = '[data-k-own-drag]';
+
 /**
  * One finger, moving a sheet and then scrolling what is in it.
  *
@@ -132,7 +135,7 @@ export function sheetDrag({ sheet, onGesture, onHandOver, onStepUp, grabBand }: 
 
 		const down = (event: TouchEvent) => {
 			stopCoasting();
-			if (finger !== undefined) return;
+			if (finger !== undefined || (event.target as Element).closest?.(ownsDrags)) return;
 			const touch = event.changedTouches[0]!;
 			finger = touch.identifier;
 			whose = undefined;
@@ -214,6 +217,7 @@ export function sheetDrag({ sheet, onGesture, onHandOver, onStepUp, grabBand }: 
 		const mouseDown = (event: PointerEvent) => {
 			if (event.pointerType !== 'mouse' || event.button !== 0 || mouse || event.defaultPrevented) return;
 			const target = event.target as Element;
+			if (target.closest(ownsDrags)) return;
 			const grip = target.closest('[data-k-sheet-handle]');
 			if (!grip && target.closest(pressable) !== element.closest(pressable)) return;
 			const held = grip ?? target.closest('[data-k-sheet-header]');

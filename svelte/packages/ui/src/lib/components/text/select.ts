@@ -5,39 +5,44 @@ import type { SelectState } from './select-state.svelte.ts';
 import type { TextFieldColours, TextFieldMetrics, TextFieldVariant } from './text-field.ts';
 
 /**
- * What the three selects take alike. `class` and `style` go on the whole field,
- * and everything else that isn't named here on the control in it.
+ * What every field with a choice in it takes, whatever it opens. `class` and
+ * `style` go on the whole field, and everything else that isn't named here on the
+ * control in it.
  */
-export interface SelectFieldProps<T> extends Omit<HTMLButtonAttributes, 'children' | 'value' | 'type' | 'disabled' | 'name'> {
+export interface ChoiceFieldProps<T> extends Omit<HTMLButtonAttributes, 'children' | 'value' | 'type' | 'disabled' | 'name'> {
 	options: readonly T[];
 	disabled?: boolean;
 	/** What is being chosen, over the field. A string, because it is also the field's name. */
 	label?: string;
-	/** What it says with nothing chosen. "Select…", where it is left out. */
-	placeholder?: string;
 	/** What an option is called. The option itself, as text, where it is left out. */
 	optionLabel?: (option: T) => string;
-	/** A glyph before an option's words. */
-	optionIcon?: (option: T) => IconSource | undefined;
 	/** Help, under the field. */
 	supporting?: string;
 	/** What is wrong, in place of `supporting`. Giving one is what makes the field an error. */
 	errorMessage?: string;
 	leadingIcon?: IconSource;
-	/** What turns over as the list opens. */
-	chevron?: IconSource;
 	variant?: TextFieldVariant;
 	colours?: Partial<TextFieldColours>;
 	metrics?: Partial<TextFieldMetrics>;
-	/** Opens and closes the list from elsewhere. */
+	/** Opens and closes it from elsewhere. */
 	state?: SelectState;
-	/** Draws an option in the list, in place of its words. It is still found, and read out, by `optionLabel`. */
-	optionContent?: Snippet<[T]>;
 	/** Its name in a form, whose value is `optionValue`'s. */
 	name?: string;
-	required?: boolean;
 	/** What a form sends for an option. `optionLabel`'s, where it is left out. */
 	optionValue?: (option: T) => string;
+}
+
+/** What the three selects take alike besides. */
+export interface SelectFieldProps<T> extends ChoiceFieldProps<T> {
+	/** What it says with nothing chosen. "Select…", where it is left out. */
+	placeholder?: string;
+	/** A glyph before an option's words. */
+	optionIcon?: (option: T) => IconSource | undefined;
+	/** What turns over as the list opens. */
+	chevron?: IconSource;
+	/** Draws an option in the list, in place of its words. It is still found, and read out, by `optionLabel`. */
+	optionContent?: Snippet<[T]>;
+	required?: boolean;
 }
 
 /** What a select with a row for anything else takes. */

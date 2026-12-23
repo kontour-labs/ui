@@ -10,6 +10,7 @@ export { default as SecretField, type SecretFieldProps } from './SecretField.sve
 export { default as Select, type SelectProps } from './Select.svelte';
 export { default as TextArea, type TextAreaProps } from './TextArea.svelte';
 export { default as TextField, type TextFieldProps } from './TextField.svelte';
+export { default as WheelSelect, type WheelSelectProps } from './WheelSelect.svelte';
 export { SelectState } from './select-state.svelte.ts';
 export { ImeChain, type ImeChainStep } from './ime-chain.ts';
 export type { TextFieldColours, TextFieldMetrics, TextFieldVariant } from './text-field.ts';

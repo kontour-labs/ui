@@ -11,7 +11,8 @@ import { dialog } from './specimens/dialog/index.ts';
 import { toast } from './specimens/toast/index.ts';
 import { sheet } from './specimens/sheet/index.ts';
 import { nav } from './specimens/nav/index.ts';
+import { datetime } from './specimens/datetime/index.ts';
 import type { Specimen } from './specimen.ts';
 
 /** Every specimen there is, which the contract and the pictures go through. */
-export const specimens: Specimen[] = [...foundation, ...action, ...selection, ...text, ...display, ...indicators, ...list, ...overlay, ...menu, ...dialog, ...toast, ...sheet, ...nav];
+export const specimens: Specimen[] = [...foundation, ...action, ...selection, ...text, ...display, ...indicators, ...list, ...overlay, ...menu, ...dialog, ...toast, ...sheet, ...nav, ...datetime];
