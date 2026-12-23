@@ -168,6 +168,10 @@ node scripts/beside-compose.mjs switch 'chip*'
 - **A sticky bar and `scroll-padding` don't know of each other.** Focusing a button in
   the bar scrolls the page, as if the button were behind it. `Scaffold` and `TopBar`
   undo that for what is in them with `scroll-margin`.
+- **Safari has no `scroll-margin` when it is focus that scrolls**, though it has it for
+  `scrollIntoView`. In a scroller with `scroll-padding`, what is in the part that stays
+  put would be scrolled to as if it were behind it. `Table` takes the padding away while
+  the focus is there, with `:has(… :focus)`.
 - **Safari zooms in on a field with text under 16px.** `field-input.css` makes it 16
   there, and only there.
 - **A control with a `z-index` inside needs `isolation: isolate`.** Without it an

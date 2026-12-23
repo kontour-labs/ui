@@ -31,10 +31,12 @@ export function fadesEdges({ orientation, fadeLength }: Required<FadingEdgesOpti
 	const across = orientation === 'horizontal';
 	return (element) => {
 		const stop = watchesContent(element, () => {
-			const { overflowX, overflowY } = getComputedStyle(element);
+			const { flexDirection, overflowX, overflowY } = getComputedStyle(element);
+			// Right to left, a scroller counts down from 0. Laid out backwards, so that it opens at its end, it counts from there.
+			const along = Math.abs(element.scrollLeft);
+			const wide = element.scrollWidth - element.clientWidth;
 			const [over, room, at] = across
-				? // Right to left, a scroller counts down from 0.
-					[overflowX, element.scrollWidth - element.clientWidth, Math.abs(element.scrollLeft)]
+				? [overflowX, wide, flexDirection === 'row-reverse' ? wide - along : along]
 				: [overflowY, element.scrollHeight - element.clientHeight, element.scrollTop];
 			// Half a pixel over is a rounding, and not something to scroll to.
 			const most = over === 'visible' ? 0 : room;

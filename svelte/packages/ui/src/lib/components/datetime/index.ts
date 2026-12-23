@@ -1,3 +1,5 @@
+export { default as ActivityCalendar, type ActivityCalendarProps } from './ActivityCalendar.svelte';
+export type { ActivityCalendarColours, ActivityLegend, ActivityLevels, ActivityMark } from './activity-marks.ts';
 export { default as FieldPicker, type FieldPickerProps } from './FieldPicker.svelte';
 export { default as TimeField, type TimeFieldProps } from './TimeField.svelte';
 export { default as TimePicker, type TimePickerProps } from './TimePicker.svelte';
@@ -12,3 +14,4 @@ export { default as MultiDateField, type MultiDateFieldProps } from './MultiDate
 export { CalendarNavigationState } from './calendar-navigation.svelte.ts';
 export { currentDate } from './current-date.ts';
 export type { DayDecoration, RangePosition } from './calendar-days.ts';
+export { default as RelativeTimeText, type RelativeTimeTextProps } from './RelativeTimeText.svelte';

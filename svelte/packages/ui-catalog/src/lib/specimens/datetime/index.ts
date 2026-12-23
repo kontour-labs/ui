@@ -59,4 +59,6 @@ export const datetime: Specimen[] = [
 		reportsDisabled: true,
 		minimumTarget: true,
 	},
+	{ name: 'ActivityCalendar', slug: 'activitycalendar', draw: 'ActivityCalendar', role: null },
+	{ name: 'RelativeTimeText', slug: 'relativetimetext', draw: 'RelativeTimeText', role: null },
 ];

@@ -365,10 +365,10 @@ Pressing the score again takes it away, unless `allowZero` is off.
 	}
 
 	/* Chosen before the page's JavaScript arrived, which the marks can work out for themselves. */
-	.rating[data-asks]:not([data-ready]):has(input:checked):not(:has(input:checked:default)) .glyphs {
+	.rating[data-asks]:not([data-ready]):has(input:checked):not(:has(input[checked]:checked)) .glyphs {
 		--_fill: 0;
 	}
-	.rating[data-asks]:not([data-ready]):not(:has(input:checked:default)) .mark:is(:has(> input:checked), :has(~ .mark > input:checked)) .glyphs {
+	.rating[data-asks]:not([data-ready]):not(:has(input[checked]:checked)) .mark:is(:has(> input:checked), :has(~ .mark > input:checked)) .glyphs {
 		--_fill: 1;
 	}
 </style>

@@ -47,5 +47,7 @@ if either was forgotten.
   has to be one that every release of CLDR answers alike. `anchoring.json`
   is where a menu, a popover or a tooltip goes beside its anchor, as the Compose
   library places it. `dates.json` is the arithmetic a calendar counts in.
+  `activity-grid.json` is which day each cell of an activity calendar is, where
+  its months' names go, and which shade a count gets.
 
 [`parity.md`](../docs/building/parity.md) has the rule this folder is for.

@@ -12,6 +12,51 @@
         "disabled?: boolean = false",
         "chevron?: IconSource | null = theme.icons.chevronDown"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "ActivityCalendar": { "kind": "component", "in": "components/datetime", "params": [
+        "activity: Readonly<Record<string, number>>",
+        "end: LocalDate",
+        "'aria-label'?: string",
+        "disabled?: boolean = false",
+        "weeks?: number = 53",
+        "start?: LocalDate",
+        "selected?: LocalDate | null",
+        "onDayClick?: (date: LocalDate) => void",
+        "today?: LocalDate",
+        "marksFor?: (date: LocalDate, count: number) => readonly ActivityMark[] | undefined",
+        "levels?: ActivityLevels = 'quantiles'",
+        "colours?: Partial<ActivityCalendarColours>",
+        "cellSize?: Length",
+        "cellGap?: Length = 3",
+        "cellShape?: Shape",
+        "showMonthLabels?: boolean = true",
+        "showWeekdayLabels?: boolean = true",
+        "legend?: ActivityLegend = 'steps'",
+        "formats?: LocaleFormats",
+        "firstDayOfWeek?: DayOfWeek",
+        "describe?: (date: LocalDate, count: number) => string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "ActivityCalendarColours": { "kind": "interface", "in": "components/datetime", "properties": [
+        "levels: number | readonly Colour[]",
+        "empty: Colour",
+        "full: Colour",
+        "label: Colour",
+        "selection: Colour",
+        "today: Colour"
+      ] },
+      "ActivityLegend": { "kind": "enum", "in": "components/datetime", "entries": ["none", "steps", "gradient"] },
+      "ActivityLevels": { "kind": "type", "in": "components/datetime", "properties": [
+        "ActivityLevels: 'quantiles' | readonly number[]"
+      ] },
+      "ActivityMark": { "kind": "interface", "in": "components/datetime", "properties": [
+        "icon?: IconSource",
+        "text?: string",
+        "corner?: Colour",
+        "dot?: Colour",
+        "outline?: Colour",
+        "fill?: Colour",
+        "contentColour?: Colour",
+        "description?: string"
+      ] },
       "AlertDialog": { "kind": "component", "in": "overlay", "params": [
         "title?: Slot",
         "message?: Slot",
@@ -2001,6 +2046,14 @@
         "children?: Snippet",
         "enabled?: boolean = true"
       ] },
+      "RelativeTimeText": { "kind": "component", "in": "components/datetime", "params": [
+        "until: number",
+        "textStyle?: TypeStyleName",
+        "colour?: Colour",
+        "imminentThreshold?: number = 30_000",
+        "announce?: boolean = true",
+        "animateValue?: boolean = false"
+      ], "extends": ["Omit<HTMLTimeAttributes, 'children'>"] },
       "RelativeUnit": { "kind": "enum", "in": "locale", "entries": ["second", "minute", "hour", "day", "week", "month", "year"] },
       "RevealVariant": { "kind": "enum", "in": "motion", "entries": ["fadeUp", "fadeScale", "fadeStart", "fadeEnd"] },
       "RubberBand": { "kind": "class", "in": "interaction", "params": [], "properties": [
@@ -2370,6 +2423,7 @@
       "Slot": { "kind": "type", "in": "foundation", "properties": [
         "Slot: string | Snippet"
       ] },
+      "SortDirection": { "kind": "enum", "in": "components/table", "entries": ["ascending", "descending"] },
       "Span": { "kind": "component", "in": "foundation", "params": [
         "children?: Snippet",
         "tone?: Tone",
@@ -2740,6 +2794,64 @@
         "count: number",
         "onSelectedIndexChange: (index: number) => void",
         "disabled?: boolean"
+      ] },
+      "Table": { "kind": "component", "in": "components/table", "params": [
+        "items: readonly T[]",
+        "columns: readonly TableColumn<T>[]",
+        "'aria-label'?: string",
+        "disabled?: boolean = false",
+        "key?: (item: T) => K",
+        "scroller?: HTMLElement",
+        "stickyColumns?: number = 0",
+        "narrowStickyColumns?: boolean = false",
+        "striped?: boolean = false",
+        "lines?: TableLines = 'rows'",
+        "outlined?: boolean = false",
+        "sort?: TableSort | null = null",
+        "onSortChange?: (sort: TableSort) => void",
+        "sortAscendingIcon?: IconSource",
+        "sortDescendingIcon?: IconSource",
+        "selection?: TableSelection = 'none'",
+        "selected?: ReadonlySet<K> = new Set<K>()",
+        "onSelectedChange?: (selected: Set<K>) => void",
+        "onRowClick?: (item: T) => void",
+        "rowHref?: (item: T) => string",
+        "rowAnnouncement?: (item: T) => string",
+        "colours?: Partial<TableColours>",
+        "rowMinHeight?: Length"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "TableAlign": { "kind": "enum", "in": "components/table", "entries": ["start", "centre", "end"] },
+      "TableColours": { "kind": "interface", "in": "components/table", "properties": [
+        "container: Colour",
+        "header: Colour",
+        "headerContent: Colour",
+        "content: Colour",
+        "stripe: Colour",
+        "selected: Colour",
+        "selectedContent: Colour",
+        "lines: Colour",
+        "headerLine: Colour"
+      ] },
+      "TableColumn": { "kind": "interface", "in": "components/table", "properties": [
+        "title: string",
+        "text?: (item: T) => string | number",
+        "cell?: Snippet<[item: T]>",
+        "key?: string | number",
+        "width?: Length",
+        "weight?: number",
+        "minWidth?: Length",
+        "maxWidth?: Length",
+        "numeric?: boolean",
+        "align?: TableAlign",
+        "sortable?: boolean",
+        "maxLines?: number",
+        "footer?: Slot"
+      ] },
+      "TableLines": { "kind": "enum", "in": "components/table", "entries": ["none", "rows", "grid"] },
+      "TableSelection": { "kind": "enum", "in": "components/table", "entries": ["none", "single", "multiple"] },
+      "TableSort": { "kind": "interface", "in": "components/table", "properties": [
+        "column: string | number",
+        "direction?: SortDirection"
       ] },
       "Tag": { "kind": "component", "in": "components/display", "params": [
         "children: Snippet",

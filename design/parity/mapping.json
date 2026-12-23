@@ -141,6 +141,10 @@
     { "compose": "MenuActionRowScope.action", "svelte": "MenuAction", "why": "The same, in a MenuActionRow." },
     { "compose": "TabBarScope.Tab", "svelte": "Tab", "why": "A child component, which can be in an `{#if}` or an `{#each}`." },
     { "compose": ["PaginationSlot.Page", "PaginationSlot.Gap"], "svelte": "PaginationSlot", "why": "An object whose `type` is `page` or `gap`, where Kotlin has a class for each." },
+    { "compose": "TableScope.column", "svelte": "TableColumn", "why": "A plain object in `columns`. The server has to know every column before it writes the header, and `<Table>` can then tell each what its rows are." },
+    { "compose": "TableSort.toggled", "svelte": null, "why": "`onSortChange` is handed the sort a press asks for, already turned round." },
+    { "compose": ["TableState", "rememberTableState"], "svelte": null, "why": "The element that scrolls, which `scroller` binds, has its own `scrollTop`, `scrollLeft` and `scrollTo`." },
+    { "compose": ["ActivityLevels.Quantiles", "ActivityLevels.Thresholds"], "svelte": "ActivityLevels", "why": "`'quantiles'`, or the thresholds themselves: `[1, 3, 6, 10]`." },
     { "compose": "*Scope", "svelte": null, "members": true, "why": "A builder's functions become props or child components, and each says which." },
     { "compose": "remember*", "svelte": "*", "why": "A state holder is a class with runes, made with `new`." },
     { "compose": "Modifier.*", "svelte": "*", "why": "A modifier with behaviour is an attachment of the same name, or attributes to spread where the server has to write them." }
@@ -171,6 +175,10 @@
     ],
     "DayDecoration": [
       { "compose": "contentDescription", "svelte": "contentDescription", "why": "An object handed to the calendar, and not an element with attributes." }
+    ],
+    "Table": [
+      { "compose": "state", "svelte": "scroller", "why": "The element that scrolls, to bind, which has its own `scrollTop`, `scrollLeft` and `scrollTo`." },
+      { "compose": "content", "svelte": "columns", "why": "A list of objects, typed by the rows. A child component could not know the type of a row, and the server would draw the header before it had met the columns." }
     ],
     "TabBar": [
       { "compose": "scrollState", "svelte": "scroller", "why": "The element that scrolls, to bind, which has its own `scrollLeft` and `scrollTo`." }
