@@ -18,7 +18,7 @@ export default defineConfig({
 				// The API reference, the Markdown and the Compose gallery are laid beside
 				// this by `docs/checks/lay-out-site.py`, which checks that they are there.
 				handleHttpError: ({ path, message }) => {
-					if (/^\/ui\/(api|md|compose-gallery|icon-data)\//.test(path)) return;
+					if (/^\/ui\/(api|md|compose-gallery|icon-data)(\/|$)/.test(path)) return;
 					throw new Error(message);
 				},
 				// Every link to a heading, checked. A demo of a link has one to nowhere.

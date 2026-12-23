@@ -12,6 +12,25 @@ Box(Modifier.fillMaxSize()) {
 }
 ```
 
+<!--sample:LoadingOverlayBasics-->
+```svelte
+<script lang="ts">
+	import { Button, LoadingOverlay } from '@kontour-labs/ui';
+
+	let planning = $state(false);
+
+	async function plan() {
+		planning = true;
+		await findTrip();
+		planning = false;
+	}
+</script>
+
+<Button onclick={plan}>Plan a trip</Button>
+
+<LoadingOverlay visible={planning} label="Planning your trip" />
+```
+
 **It should be rare.** Blocking everything for something that usually takes 200ms
 trades a brief wait for a flash of grey, and the flash is worse. Prefer a
 [`Skeleton`](skeleton.md) where the result will fill a known shape, an inline

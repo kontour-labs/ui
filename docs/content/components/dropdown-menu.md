@@ -2,10 +2,21 @@
 
 *Also on this page: `AnchoredDropdownMenu`, `MenuItem`, `MenuDivider`, `MenuSectionHeader`, `SubMenu`, `MenuActionRow`.*
 
-A list of actions off a control. The items are a DSL rather than children:
-`item`, `divider`, `section` and `submenu`, so the menu owns the roles, the
-keyboard traversal and the shortcut column instead of each caller rebuilding
-them.
+A list of actions off a control. The menu owns the roles, the keyboard traversal
+and the shortcut column, instead of each caller rebuilding them.
+
+<!--compose-->
+The items are a DSL rather than children: `item`, `divider`, `section` and
+`submenu`.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte the rows are components: `MenuItem`, `MenuDivider`,
+`MenuSectionHeader` and `SubMenu`. Write the menu inside the element it opens
+from, a `<span>` round the two of them, and bind `visible`. Choosing a row closes
+the menu and then runs its `onclick`; `closeOnClick={false}` leaves it open. A row
+with an `href` is a link.
+<!--/svelte-->
 
 <!--sample:DropdownMenuBasics-->
 ```kotlin
@@ -38,12 +49,40 @@ Box {
 }
 ```
 
+<!--sample:DropdownMenuBasics-->
+```svelte
+<script lang="ts">
+	import { DropdownMenu, IconButton, MenuDivider, MenuItem, MenuSectionHeader } from '@kontour-labs/ui';
+	import { IconCopy, IconDots, IconShare, IconTrash } from '@tabler/icons-svelte-runes';
+
+	let open = $state(false);
+	let order = $state('time');
+</script>
+
+<!-- Inside the element it opens from. -->
+<span>
+	<IconButton icon={IconDots} aria-label="More" aria-haspopup="menu" aria-expanded={open} onclick={() => (open = !open)} />
+	<DropdownMenu bind:visible={open} aria-label="More">
+		<MenuSectionHeader title="This stop" />
+		<MenuItem label="Share" leadingIcon={IconShare} shortcut="⌘S" onclick={share} />
+		<MenuItem label="Copy stop ID" leadingIcon={IconCopy} onclick={copy} />
+		<MenuItem label="Set a reminder" disabled />
+		<MenuDivider />
+		<MenuSectionHeader title="Sort departures by" />
+		<MenuItem label="Departure time" selected={order === 'time'} onclick={() => (order = 'time')} />
+		<MenuItem label="Journey length" selected={order === 'length'} onclick={() => (order = 'length')} />
+		<MenuDivider />
+		<MenuItem label="Remove favourite" leadingIcon={IconTrash} destructive onclick={() => remove('Perth Underground')} />
+	</DropdownMenu>
+</span>
+```
+
 An item can be `selected`, which turns the menu into a single-choice list —
 useful for a sort order, where a separate radio group would be a second control
 for one decision.
 
 **A row of actions across the top** — the two to four used most, an icon over a
-word each, as an iOS menu has them — is `actionRow`:
+word each, as an iOS menu has them — is an action row:
 
 ```kotlin
 DropdownMenu(visible = open, onDismissRequest = { open = false }) {
@@ -56,11 +95,36 @@ DropdownMenu(visible = open, onDismissRequest = { open = false }) {
 }
 ```
 
+<!--sample:DropdownMenuActionRow-->
+```svelte
+<script lang="ts">
+	import { Button, DropdownMenu, MenuAction, MenuActionRow, MenuItem } from '@kontour-labs/ui';
+	import { IconCopy, IconShare, IconStar } from '@tabler/icons-svelte-runes';
+
+	let open = $state(false);
+</script>
+
+<span>
+	<Button aria-haspopup="menu" aria-expanded={open} onclick={() => (open = !open)}>This stop</Button>
+	<DropdownMenu bind:visible={open} aria-label="This stop">
+		<MenuActionRow>
+			<MenuAction label="Share" icon={IconShare} onclick={share} />
+			<MenuAction label="Copy" icon={IconCopy} onclick={copy} />
+			<MenuAction label="Save" icon={IconStar} onclick={save} />
+		</MenuActionRow>
+		<MenuItem label="Report a problem" onclick={report} />
+	</DropdownMenu>
+</span>
+```
+
 Each is a button that closes the menu as it runs, and a hairline follows the
 row. Put it first. The actions stand on the menu itself, and a press shows where
-each one is; `actionRow(filled = true)` sets each on a sunken ground of its own
-instead. Outside the builder, `MenuActionRow { }` is the same row, and leaves
-closing to its actions.
+each one is; `filled` sets each on a sunken ground of its own instead.
+
+<!--compose-->
+Outside the builder, `MenuActionRow { }` is the same row, and leaves closing to
+its actions.
+<!--/compose-->
 
 **On touch a submenu opens in place.** A tap on its row opens it over the row,
 growing from the row's height, with the row kept on top and its chevron turning
@@ -105,7 +169,15 @@ never sees them:
 | Right | Opens a submenu, with the focus on its first row. |
 | Left | Closes the submenu, with the focus back on its row. |
 | Escape | Closes a submenu, with the focus back on its row; then the menu. |
-| Tab | Walks the rows in order, as before. |
+
+<!--compose-->
+Tab walks the rows in order, as before.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte Tab closes the menu and goes on from what opened it, as it does from a
+desktop's menu.
+<!--/svelte-->
 
 Right and Left are the other way round right to left. Left and Right walk the
 action row, which Up and Down pass through as one row.
@@ -119,21 +191,34 @@ library, a select's list included. Home and End are the way to an end.
 typed within three-quarters of a second of each other are one word, so "pa" goes
 to *Paste* rather than to a *P* and then an *A*; after a pause the next letter
 starts again. The same letter again goes on to the next row beginning with it. A
-space is a letter while a word is under way, and picks the row otherwise. A row
-whose label is drawn with `label { }` rather than `+"…"` has no words to be found
-by.
+space is a letter while a word is under way, and picks the row otherwise.
+
+<!--compose-->
+A row whose label is drawn with `label { }` rather than `+"…"` has no words to be
+found by.
+<!--/compose-->
 
 **Opened with a mouse**, the menu holds the focus without showing it: no row is
 focused and no ring is drawn until a key is pressed. The first arrow then goes to
 the first row (Up to the last), and a letter to the row it begins, with the ring
-on it. On touch the menu takes no focus. A submenu a pointer opens by resting on
-its row leaves the keys with the menu the row is in.
+on it. A submenu a pointer opens by resting on its row leaves the keys with the
+menu the row is in.
+
+<!--compose-->
+On touch the menu takes no focus.
 
 It does **not** return focus to the anchor on close, which is worth knowing:
 after dismissing a menu from the keyboard, focus is wherever the composition left
 it. Where the anchor matters — a toolbar the user was working through — hold a
 `FocusRequester` on it and request focus in the `onDismissRequest`.
+<!--/compose-->
 
+<!--svelte-->
+In Svelte the first arrow goes to the selected row, where there is one. Closing
+the menu gives the focus back to what opened it.
+<!--/svelte-->
+
+<!--compose-->
 `item(selected = true)` reports **`Role.RadioButton`**, not a checked button:
 "one of these" is the thing a sort order is, and a menu of buttons all reporting
 "button" tells a screen reader user nothing about which one is in force. An
@@ -142,6 +227,15 @@ unselected item is `Role.Button`.
 Items are collected by a builder rather than composed as children, which is why
 the menu can own the roles and the keyboard traversal instead of each caller
 rebuilding them.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte a row is a `menuitem`, and one given `selected`, true or false, is a
+`menuitemradio` that says whether it is the one in force: "one of these" is the
+thing a sort order is. With `multiple` as well it is a `menuitemcheckbox`, for
+rows that are each on or off. Give the button that opens the menu
+`aria-haspopup="menu"` and `aria-expanded`, and the menu an `aria-label`.
+<!--/svelte-->
 
 A divider is the menu's own text colour at a low alpha rather than a line
 token, so it stands off the raised panel by as much as a list's divider stands

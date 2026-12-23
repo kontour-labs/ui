@@ -25,8 +25,28 @@ Box {
 }
 ```
 
-**`title` is a heading at the top of the panel**, `title = { +"Route 950" }`, in
-`titleSmall` and announced as one. The content under it is any column.
+<!--sample:PopoverBasics-->
+```svelte
+<script lang="ts">
+	import { IconButton, Popover, Text } from '@kontour-labs/ui';
+	import { IconInfoCircle } from '@tabler/icons-svelte-runes';
+
+	let open = $state(false);
+</script>
+
+<!-- It points at the element it is written in, so both live in one `<span>`. -->
+<span>
+	<IconButton icon={IconInfoCircle} aria-label="About this route" aria-expanded={open} onclick={() => (open = !open)} />
+	<Popover bind:visible={open} title="Route 950">
+		<Text textStyle="bodySmall" colour="contentMuted">
+			Runs every 15 minutes until 11pm, then every 30 minutes overnight.
+		</Text>
+	</Popover>
+</span>
+```
+
+**`title` is a heading at the top of the panel**, in the small title style and
+announced as one. The content under it is any column.
 
 **A popover is not a small dialog.** If the content is a decision that must be
 made before anything else can happen, it is a [`Dialog`](dialog.md). If it is a
@@ -60,16 +80,28 @@ wide enough that the arrow points at nothing in particular.
 
 ## Accessibility
 
-Escape closes it, handled with `onPreviewKeyEvent` so it fires before the
-content sees the key.
+Escape closes it.
+
+<!--compose-->
+Escape is handled with `onPreviewKeyEvent` so it fires before the content sees
+the key.
 
 A popover is *not* announced when it opens: it is content attached to a control,
 not an alert, and the reader reaches it through traversal like anything else in
-the overlay stack. If what you have is urgent enough to interrupt, that is a
+the overlay stack.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte a popover is a `role="dialog"` named by its `title`, and one without a
+title needs an `aria-label`. It takes the focus as it opens, keeps Tab inside it,
+and gives the focus back to what opened it.
+<!--/svelte-->
+
+If what you have is urgent enough to interrupt, that is a
 [`Toast`](toast.md) with a live region, or a [`Dialog`](dialog.md).
 
-The scrim defaults to `ScrimStyle.Transparent`, which blocks input without
-dimming — and still carries the labelled dismiss action, so tapping away has an
+The scrim is transparent by default: it blocks input without
+dimming, and still carries the labelled dismiss action, so tapping away has an
 equivalent for someone who cannot.
 
 At [high contrast](../accessibility.md#what-high-actually-changes) a popover

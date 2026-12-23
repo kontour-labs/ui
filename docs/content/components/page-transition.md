@@ -12,10 +12,39 @@ PageTransition(target = route, modifier = Modifier.fillMaxSize()) { page ->
 }
 ```
 
+<!--sample:PageTransitionBasics-->
+```svelte
+<script lang="ts">
+	import { PageTransition } from '@kontour-labs/ui';
+	import StopDetail from './StopDetail.svelte';
+	import StopList from './StopList.svelte';
+
+	let open = $state<Stop | null>(null);
+</script>
+
+<PageTransition target={open}>
+	{#snippet children(stop)}
+		{#if stop}
+			<StopDetail {stop} />
+		{:else}
+			<StopList onOpen={(it) => (open = it)} />
+		{/if}
+	{/snippet}
+</PageTransition>
+```
+
+<!--compose-->
 The two pages are ordinary composables. `sharedBounds` reaches the transition
 through a composition local, so neither takes a scope, and either renders on its
 own — in a test, or in a pane with no transition around it — with the modifier
 quietly doing nothing:
+<!--/compose-->
+
+<!--svelte-->
+In Svelte the two pages are ordinary components. `sharedBounds` finds the transition
+it is in by itself, so either can be drawn alone, in a test or in a pane with no
+transition round it, and the attachment does nothing there:
+<!--/svelte-->
 
 ```kotlin
 @Composable
@@ -43,19 +72,55 @@ private fun StopDetail(stop: Stop) {
 }
 ```
 
-The card in the list and the header it becomes carry the same key, so Compose
-animates the bounds of one into the other instead of cross-fading two unrelated
+<!--sample:StopList-->
+```svelte
+<script lang="ts">
+	import { Card, sharedBounds, Text } from '@kontour-labs/ui';
+
+	let { onOpen }: { onOpen: (stop: Stop) => void } = $props();
+</script>
+
+{#each stops as stop (stop.name)}
+	<Card onclick={() => onOpen(stop)} {@attach sharedBounds(`stop-${stop.name}`)}>
+		<Text>{stop.name}</Text>
+	</Card>
+{/each}
+```
+
+<!--sample:StopDetail-->
+```svelte
+<script lang="ts">
+	import { Card, sharedBounds, Text } from '@kontour-labs/ui';
+
+	let { stop }: { stop: Stop } = $props();
+</script>
+
+<Card {@attach sharedBounds(`stop-${stop.name}`)}>
+	<Text>{stop.name}</Text>
+</Card>
+<Text>{stop.routes} routes</Text>
+```
+
+The card in the list and the header it becomes carry the same key, so
+the bounds of one move into the other instead of cross-fading two unrelated
 rectangles. That is what turns "a new screen appeared" into "the thing I tapped
 opened".
 
+<!--compose-->
 `containerTransform` above is the **cheap** version of this, for two elements
 that are not literally the same node. This is the real one, and its own KDoc has
 said to reach for `SharedTransitionLayout` since it was written.
+<!--/compose-->
+
+<!--svelte-->
+`useTransitions().containerTransform()` is the **cheap** version of this, for two
+elements that are not literally the same one. This is the real one.
+<!--/svelte-->
 
 | | For |
 |---|---|
-| `Modifier.sharedElement(key)` | The same *kind* of thing — an image, a title |
-| `Modifier.sharedBounds(key)` | A **container** whose contents differ between the pages |
+| `sharedElement(key)` | The same *kind* of thing — an image, a title |
+| `sharedBounds(key)` | A **container** whose contents differ between the pages |
 
 The difference is what happens to the *contents*. A shared element is one thing
 moving, so it is measured once at the size it is going to be and scaled between
@@ -71,10 +136,11 @@ because a shared element is not overflowing, it is being re-measured. Measured
 once, it cannot happen.
 
 Keys are matched across pages, so they identify the subject rather than the
-position: `"stop-${stop.id}"`, never `"card"`.
+position: "stop-" and the stop's id, never "card".
 
-### The element does not have to be written inside the lambda
+### The element does not have to be written inside the transition
 
+<!--compose-->
 `content` takes the page and nothing else. The two scopes a shared element needs
 reach it through a composition local, so `Modifier.sharedElement(key)` works at
 any depth — inside `StopList()`, inside the row it renders, inside a component
@@ -91,14 +157,31 @@ scope down as a parameter through every composable in between, which is worse
 than the incantation the receiver was hiding. This page's own example used to
 show pages as separate composables *and* `Modifier.sharedBounds` inside them,
 which was not a combination that could be written.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte the attachments work at any depth: inside a `StopList`, inside the row it
+draws, inside a component that has never heard of this one.
+<!--/svelte-->
 
 ### It takes your state, not a back stack
 
 `target` is any value you already have — a sealed route, an id, a `Boolean` for
-"is the detail open". That is why `:ui` still has no navigation dependency, and
-it is what lets the same component sit under Navigation 3, an app's own
-navigator, or a bare `var route by remember`.
+"is the detail open". That is why the library has no navigation dependency.
 
+<!--compose-->
+It is what lets the same component sit under Navigation 3, an app's own
+navigator, or a bare `var route by remember`.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte a new object is a new page. Where the page's object changes while the page
+doesn't, `contentKey` says what makes it the same one. For SvelteKit's own pages,
+`KontourKit` from `@kontour-labs/ui-kit` does this between routes, and the same
+`sharedBounds` works across them.
+<!--/svelte-->
+
+<!--compose-->
 ### With Navigation 3
 
 The glue is six lines, and it lives here rather than in the library so it can
@@ -120,6 +203,7 @@ NavDisplay(
 change is the "background disappears before the sheet does" problem in a
 different costume. Switch its own off, wrap the content in a `PageTransition`
 keyed on `backStack.last()`, and one thing is in charge.
+<!--/compose-->
 
 ### The pages fade through, not across
 
@@ -134,7 +218,7 @@ they are the continuity a cross-fade's overlap would otherwise be providing.
 ### Reduced motion
 
 Degrades to a fade through with **no bounds morph at all** — `sharedElement` and
-`sharedBounds` both become plain modifiers. Unlike the presets above, this is not
+`sharedBounds` both do nothing. Unlike the [motion presets](adaptive.md#motion-presets), this is not
 a softening: an element flying across the screen is the clearest case that
 preference covers, and half a morph is still a thing travelling a long way.
 

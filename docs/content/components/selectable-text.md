@@ -1,5 +1,6 @@
 # `SelectableText`
 
+<!--compose-->
 <!--sample:SelectableTextBasics-->
 ```kotlin
 SelectableText {
@@ -50,13 +51,23 @@ selection's toolbar, or a right-click menu, goes through Compose's web
 clipboard instead, which does not reach the browser at the time of writing —
 [measured, and why](../../building/testing.md#three-fixes-no-number-moved-all-three-reverted).
 On Android, iOS and the desktop both go to the platform clipboard.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte there is no `SelectableText`, because words on a page can be selected
+already. The library leaves out what isn't for reading: a control's label, anything
+else that is pressed, and a placeholder's words inside [`Redacted`](redaction.md).
+`KontourTheme` draws the highlight in the accent at 35%, in a field as well. To keep
+something of your own out, give it `user-select: none`, and
+`-webkit-user-select: none` for Safari.
+<!--/svelte-->
 
 ---
 
 ## Accessibility
 
-A region changes nothing a screen reader reads: each `Text` in it is announced
-as it was, and a control inside keeps its role. Selection is a pointer and
+Being selectable changes nothing a screen reader reads: each `Text` is announced
+as it was, and a control keeps its role. Selection is a pointer and
 keyboard affordance — screen readers have their own ways to read and copy text.
 
 On touch, a long press starts a selection and shows the platform's handles and
@@ -64,5 +75,10 @@ toolbar; with a mouse, a drag selects and a double-click selects a word. Both
 work with the keyboard's copy shortcut once something is selected.
 
 At high contrast the highlight is the enhanced scheme's accent at the same 35%
-wash, with its handles in the solid accent; nothing else changes. The library
-adds no animation to a selection, so reduced motion changes nothing.
+wash, and nothing else changes.
+
+<!--compose-->
+Its handles are in the solid accent.
+<!--/compose-->
+
+The library adds no animation to a selection, so reduced motion changes nothing.

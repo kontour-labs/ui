@@ -115,7 +115,8 @@ says what the field shows and what the rows are.
 
 	const turn = animated(
 		() => (expanded ? 180 : 0),
-		() => (motion.reduceMotion ? null : motion.spring('default')),
+		// Past the half turn and back, as every chevron that turns does.
+		() => (motion.reduceMotion ? null : motion.spring('bouncy')),
 		0.05,
 	);
 

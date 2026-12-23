@@ -20,12 +20,27 @@ EmptyState(Modifier.fillMaxWidth()) {
 }
 ```
 
+<!--sample:EmptyStateBasics-->
+```svelte
+<script lang="ts">
+	import { Button, EmptyState, Icon } from '@kontour-labs/ui';
+	import { IconStar } from '@tabler/icons-svelte-runes';
+</script>
+
+<!-- The action is the part that matters: an empty screen that only says it is
+	empty leaves the reader where they already were. -->
+<EmptyState title="No favourites yet" message="Star a stop or route and it will appear here.">
+	{#snippet leading()}<Icon icon={IconStar} />{/snippet}
+	{#snippet action()}<Button onclick={nearby} variant="secondary">Browse routes</Button>{/snippet}
+</EmptyState>
+```
+
 The message should say how to *leave* the empty state, not restate the title.
 
 ### Loading, and the move between them
 
 **`LoadingState` is the third**, drawn as the other two are, with a spinner where
-their icon is: `LoadingState { +"Loading your favourites" }`. Without a title it
+their icon is and a title such as "Loading your favourites". Without a title it
 is announced as "Loading" (`loadingLabel`); with one, the title is what is read,
 so it should say what is loading.
 
@@ -51,20 +66,59 @@ StateSwitcher(target = status, modifier = Modifier.fillMaxWidth()) { now ->
 }
 ```
 
-A `when` on its own swaps one state for the next in a frame, and a loading state
+<!--sample:StateSwitcherBasics-->
+```svelte
+<script lang="ts">
+	import { EmptyState, ErrorState, LoadingState, StateSwitcher, Text } from '@kontour-labs/ui';
+
+	let status = $state<'loading' | 'failed' | 'empty' | 'ready'>('loading');
+</script>
+
+<!-- One place for all four. The one leaving fades through the one arriving,
+	and the space between them changes size smoothly rather than in a frame. -->
+<StateSwitcher target={status} style="width: 100%">
+	{#snippet children(now)}
+		{#if now === 'loading'}
+			<LoadingState title="Loading your favourites" />
+		{:else if now === 'failed'}
+			<ErrorState
+				title="Couldn't load your favourites"
+				message="Check your connection and try again."
+				onRetry={() => (status = 'loading')}
+			/>
+		{:else if now === 'empty'}
+			<EmptyState title="No favourites yet" />
+		{:else}
+			{#each stops as stop (stop.name)}<Text as="p">{stop.name}</Text>{/each}
+		{/if}
+	{/snippet}
+</StateSwitcher>
+```
+
+An `if` or a `when` on its own swaps one state for the next in a frame, and a loading state
 a fast network replaces after 80ms flashes. Here the state leaving fades through
 the one arriving, as content replaces content with no relationship between
-them, and the space they take changes size smoothly. `target` is anything with
-`equals`: an enum, a sealed class.
+them, and the space they take changes size smoothly.
 
+<!--compose-->
+`target` is anything with `equals`: an enum, a sealed class.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte `target` is best a string or a number. A new object is a new state, even
+where everything in it is the same.
+<!--/svelte-->
+
+<!--compose-->
 **Each state is a column.** A state that is a whole page — a heading, a list, a
 form — has its sections one under another, as it would anywhere else. It used to
 be a box, and a page's sections were all drawn at its top, over each other:
 *"when a page's content had several sections, they drew on top of each other"*. A state that wants
 its parts side by side or layered says so with a `Row` or a `Box` of its own.
+<!--/compose-->
 
 **Laying it out**: a state pads itself, so place it rather than padding it: an
-item of the list it stands in for, or centred in a `Box`.
+item of the list it stands in for, or centred in the room there is.
 [Patterns](../patterns.md#empty-loading-and-failed) has both.
 
 ---
@@ -90,7 +144,7 @@ line of their own. `ErrorState`'s retry is a secondary button, whose border
 thickens with the tier, and `LoadingState`'s spinner is drawn as every spinner is
 at that tier.
 
-In a `StateSwitcher` the state leaving is cleared from the semantics while it
+In a `StateSwitcher` the state leaving is not read out or pressed while it
 fades, so a screen reader hears the one arriving and not both.
 
 None of the states animates its own arrival. A `StateSwitcher`'s change is a

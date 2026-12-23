@@ -1,0 +1,17 @@
+/** What the display examples lean on that an app has of its own. */
+export const nearby = () => {};
+export const openStop = (_name: string) => {};
+export const attach = (_files: readonly unknown[]) => {};
+
+export interface Stop {
+	name: string;
+}
+export const stop: Stop = { name: 'Elizabeth Quay Bus Station' };
+export const stops: Stop[] = [{ name: 'Perth Underground' }, { name: 'Elizabeth Quay' }];
+
+/** Nothing yet, which is what the redaction example is about. */
+export const departures = null as { name: string; detail: string }[] | null;
+
+/** A line's colour, as a transit feed hands it over. */
+export const routeColour = '#1b5e20';
+export const minutesAway = 4;

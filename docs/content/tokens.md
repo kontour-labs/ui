@@ -2,6 +2,8 @@
 
 *Also on this page: `ProvideConcentric`.*
 
+<!--compose-->
+
 Everything a component is allowed to look like. Read through `Theme` inside a
 composable:
 
@@ -15,6 +17,47 @@ Theme.motion.default
 Theme.sizing.iconMedium
 ```
 
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte, everything a component is allowed to look like is a CSS variable, in your own
+styles as in the library's:
+
+<!--sample:TokensBasics-->
+```svelte
+<div class="tile">Perth Underground</div>
+
+<style>
+	.tile {
+		padding: var(--k-spacing-md);
+		border-radius: var(--k-shape-container);
+		corner-shape: var(--k-corner-shape);
+		background-color: var(--k-colour-surface);
+		color: var(--k-colour-content);
+		box-shadow: var(--k-elevation-low);
+		transition: background-color var(--k-motion-tween-default);
+	}
+</style>
+```
+
+| Group | Variables | As a prop |
+|---|---|---|
+| Colour | `--k-colour-surface`, `--k-colour-accent-solid` | `colour="accent.solid"` |
+| Type | `--k-type-title-medium-size`, and the class `k-type-title-medium` for the whole style | `textStyle="titleMedium"` |
+| Spacing | `--k-spacing-md` | |
+| Shape | `--k-shape-medium`, `--k-shape-container` | `shape="medium"` |
+| Elevation | `--k-elevation-low`, a `box-shadow` | |
+| Motion | `--k-motion-tween-default`, `--k-motion-spring-snappy` | |
+| Sizing | `--k-sizing-icon-medium` | |
+
+A name below is the variable's in kebab case: `surfaceSunken` is `--k-colour-surface-sunken`.
+Lengths are in `px` where this page says dp, and type is in `rem`. `KontourTheme` brings the
+stylesheet. `useTheme()` has what isn't a style: the words, the formats, and whether the
+theme is dark.
+
+<!--/svelte-->
+
 A component that hardcodes a value instead cannot be re-themed, will not respond
 to the contrast setting, and will not honour reduced motion. There is no
 exception to this — if a value you need is missing, add a token.
@@ -23,8 +66,12 @@ exception to this — if a value you need is missing, add a token.
 
 ## Colour
 
+<!--compose-->
+
 Defined in [`theme/ColourScheme.kt`](../../compose/ui/src/commonMain/kotlin/io/kontour/ui/theme/ColourScheme.kt);
 raw values in [`theme/Palette.kt`](../../compose/ui/src/commonMain/kotlin/io/kontour/ui/theme/Palette.kt).
+
+<!--/compose-->
 
 Four built-in schemes: light, dark, and a high-contrast variant of each.
 
@@ -96,7 +143,7 @@ WCAG 1.4.11 asks of a UI component boundary. Inputs, checkboxes and switches use
 | Token | Light | Dark | For |
 |---|---|---|---|
 | `primary` / `onPrimary` | `#121212` / `#FFFFFF` | `#F4F1F8` / `#121212` | The solid call to action |
-| `accent` | a `StatusColours`, below | | The brand, as a tone |
+| `accent` | a tone of five, below | | The brand, as a tone |
 | `brand` | `#BB86FC` | `#BB86FC` | The literal brand colour, decoration first |
 | `focusRing` | `#7C37BE` | `#BB86FC` | The keyboard focus indicator |
 
@@ -108,10 +155,10 @@ the carousel indicator, the selected day in a calendar. Setting it to a brand
 colour tints all of those at once, which is a real cost and an easy one to miss,
 because nothing errors and every contrast check still passes: each colour is fine
 on its own, and what fails is the *distinction*. If a design's call to action is
-its brand colour, that is `ButtonVariant.Accent` — reach for `accent`, and leave
+its brand colour, that is a button's accent variant — reach for `accent`, and leave
 `primary` structural. A theme that collapses the two is checked on every build.
 
-**`accent` is a tone, not four loose fields.** It is a `StatusColours` exactly
+**`accent` is a tone, not four loose fields.** It is the same five exactly
 like `success` and the rest, so there is one tone type and six tones:
 
 | Member | Light | Dark | Was |
@@ -122,6 +169,8 @@ like `success` and the rest, so there is one tone type and six tones:
 | `accent.onContainer` | `#542482` | `#E2CBFF` | `onAccentContainer` |
 | `accent.border` | `#DAC7F8` | `#4A3961` | *new* |
 
+<!--compose-->
+
 The point is not tidiness. A component that takes a tone can now take *this*
 one, which is what `ButtonVariant.Accent`, `Tone.Accent` and
 `Tone.Accent` are made of — and `Tone.Accent`, which already existed,
@@ -131,6 +180,15 @@ It also means a custom scheme has to supply the whole tone rather than one
 colour. That is the point too: the old `lightColourScheme(accent = Color(...))`
 left `accentContainer` at the default, so a green accent came with the default's
 selected-state tint and the signature said nothing about it.
+
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte `tone="accent"` and `variant="accent"` are made of it. Change all five together:
+an accent of its own over the default's `container` has a tint of the wrong colour.
+
+<!--/svelte-->
 
 **`accent.container` sits in a window, and both edges of it are text.** It is
 what a selected chip, row, page dot or nav item is filled with, so it has to
@@ -165,7 +223,7 @@ decided nobody has to read.
 
 ### Status
 
-Each of `success`, `warning`, `danger` and `info` is a `StatusColours` with five
+Each of `success`, `warning`, `danger` and `info` is a tone with five
 fields, matching how the web properties already use them:
 
 | Field | For |
@@ -186,11 +244,11 @@ fields, matching how the web properties already use them:
 | Token | For |
 |---|---|
 | `scrim` | Dims content behind a modal, which also [blurs it](overlays.md#the-backdrop) |
-| `overlayHover` / `overlayPressed` / `overlayDragged` | The tonal washes `KontourIndication` composites over a control |
+| `overlayHover` / `overlayPressed` / `overlayDragged` | The tonal washes laid over a control under a hand |
 
 ### Source code
 
-`code` is a `CodeColours` with four fields, and this documentation site is what
+`code` has four fields, and this documentation site is what
 draws them — a fenced block on any page is coloured from these.
 
 | Field | For |
@@ -220,6 +278,8 @@ ground means.
 
 ## Type
 
+<!--compose-->
+
 Outfit, shipped as five static instances cut from the upstream variable font, so
 weights render identically on every target. SIL OFL; licence at
 [`compose/ui/licenses/Outfit-OFL.txt`](../../compose/ui/licenses/Outfit-OFL.txt).
@@ -233,6 +293,16 @@ the web, and a library that ships five static weights so they "render identicall
 on every target" should not then ask the platform what it thinks a monospaced
 face looks like.
 
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte the faces are Outfit and JetBrains Mono, both SIL OFL, and they come with
+`import '@kontour-labs/ui/fonts.css'` in the root layout. They are served from the app, and
+not from a font service. Words are drawn in the reader's own font until they arrive.
+
+<!--/svelte-->
+
 | Role | Large | Medium | Small | Weight | Line height |
 |---|---|---|---|---|---|
 | `display` | 48 | 40 | 32 | 800 | 1.10–1.20 |
@@ -243,7 +313,7 @@ face looks like.
 
 Plus two that are not rungs on that ladder:
 
-- **`eyebrow`** — 13sp, weight 700, `+0.14em` tracking, meant to be set in upper
+- **`eyebrow`** — 13 in size, weight 700, `+0.14em` tracking, meant to be set in upper
   case. The label above a section heading (`.mono-label` on the marketing site).
   It was called `monoLabel` and is Outfit: nothing about it is monospaced, and
   the name cost the library six call sites that reached past it for
@@ -252,6 +322,8 @@ Plus two that are not rungs on that ladder:
   Figures line up whatever they are, which is what a readout redrawn in place
   needs; and because Outfit ships `tnum`, that holds even under a theme that
   supplied no monospaced family at all.
+
+<!--compose-->
 
 For a different size in that face, take the family and keep the metrics:
 
@@ -266,6 +338,18 @@ Sizes are in `sp` and scale with the OS text-size setting. Every style trims
 half-leading at the top and bottom of a block, so visual bounds match layout
 bounds and vertical centring behaves.
 
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte, for a different size in that face, take the family and keep the metrics:
+`<Text textStyle="bodySmall" style="font-family: var(--k-font-mono)">`.
+
+Sizes are in `rem`, and follow the text size the reader chose. The space above and below a
+line is trimmed where the browser can, so words are centred by what is seen of them.
+
+<!--/svelte-->
+
 Which one to reach for:
 
 - **display** — hero moments. At most one per screen.
@@ -275,6 +359,8 @@ Which one to reach for:
 - **label** — text inside a control: buttons, chips, tabs, form labels.
 - **mono** — anything a reader is meant to compare column-wise or copy verbatim:
   telemetry, prices, identifiers, code.
+
+<!--compose-->
 
 The mono role is JetBrains Mono, bundled, on every platform. A brand that
 supplies its own text face keeps it by naming it beside its own:
@@ -288,6 +374,15 @@ proportional face in the mono role is code whose columns do not line up — whic
 is how the documentation site's own code blocks came to be drawn in Outfit. It
 cannot default to the bundled font because loading one needs a composable, and
 `kontourTypography` is not one.
+
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte a face is given to a style with `family`, and
+[theming](theming.md#overriding) has how to change them all.
+
+<!--/svelte-->
 
 ---
 
@@ -306,14 +401,26 @@ without arithmetic.
 | `xl` | 32dp | Under the last thing on a page |
 | `xxl` | 40dp | Around a screen's hero |
 
-**Rows in a group are not on the scale.** They are `ListItemDefaults.Spacing`
-apart, a 2dp hairline that `ListGroup` and the list sections put there for you;
-spaced by a step, they read as separate cards. [Patterns](patterns.md#space-what-a-component-gives-and-what-you-add)
+**Rows in a group are not on the scale.** They are a 2dp hairline apart; spaced by a
+step, they read as separate cards. [Patterns](patterns.md#space-what-a-component-gives-and-what-you-add)
 has which space goes between which things, and which components already pad
 themselves.
 
+<!--compose-->
+
+The hairline is `ListItemDefaults.Spacing`, and `ListGroup` and the list sections put
+it there for you.
+
 `Theme.spacing.of(n)` gives `n × 4dp` for the rare one-off. Repeated use of the
 same `of(n)` is a sign that value wants a name.
+
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte the hairline is `--k-list-item-spacing`, the `gap` of the grid round the rows.
+
+<!--/svelte-->
 
 ---
 
@@ -348,16 +455,28 @@ scale squares all of it, and `squareShapes()` is that theme in one call:
 KontourTheme(shapes = squareShapes()) { AppRoot() }
 ```
 
+```svelte
+<KontourTheme shapes={squareShapes()}>{@render children()}</KontourTheme>
+```
+
 It takes three choices and no more. `corner` is every corner's radius, 0dp by
 default, or a few dp to take the sharpness off; `roundPills` keeps avatars,
 switches, icon buttons, dots, spinners and progress rings round while the rest
-is square; `lineCap` is how lines end, flat by default. Anything between this
+is square; `lineCap` is how lines end, flat by default. A radio button stays round
+whatever the theme, because round is how it says it is not a checkbox, and a
+knob's face stays a disc because it turns.
+
+<!--compose-->
+
+Anything between this
 and the default is `kontourShapes`, whose `pillCap` is the argument that is
 easy to forget: without it, switches, icon buttons and avatars stay round
-beside square buttons. A radio button stays round
-whatever the theme, because round is how it says it is not a checkbox, and a
-knob's face stays a disc because it turns. The gallery's theme picker has this
+beside square buttons. The gallery's theme picker has this
 as *Square*.
+
+<!--/compose-->
+
+<!--compose-->
 
 Built with `copy` rather than `kontourShapes`, name `sheet` and `sideSheet` too:
 a `copy` keeps the shapes it is not given, so `copy(extraLarge = square)` leaves
@@ -395,6 +514,17 @@ kontourShapes(extraSmall = 6.dp, step = 2.dp, capsuleCap = 10.dp)
     .let { it.copy(control = it.small, field = it.small) }
 ```
 
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte `shapes` takes any of them, in pixels: `shapes={{ small: 8, medium: 10 }}`. **Set
+the ladder as a ladder**: a rung you don't name keeps the default, so a scale meant to be
+small ends up with an `extraSmall` larger than its `medium`. `container` is `medium` and
+`panel` is `large` unless they are given, and so follow them.
+
+<!--/svelte-->
+
 **One step, all the way up.** Every rung is 6dp above the one below it, and that
 regularity is the point rather than tidiness. Two rounded shapes nested inside
 one another look right when the inner radius is the outer radius minus the gap
@@ -406,6 +536,8 @@ the medium control height is 44dp, so a medium button's corner is exactly half
 its height and the button is a capsule. The ladder is built around that number
 rather than the other way round, which is what lets a card sit beside a button
 and read as the same family.
+
+<!--compose-->
 
 **Every rung is a squircle** — curvature eased in and out rather than a quarter
 circle bolted between two straight edges. The two small rungs used to be circular
@@ -427,6 +559,23 @@ subtracted. `inset` used to skip that reconstruction and take the gap twice: a
 segmented control's thumb came out at 10dp inside a 22dp track, six too square on
 a six dp gap, which is why the thing inside looked like it came from a squarer
 scale than the thing around it.
+
+<!--/compose-->
+
+<!--svelte-->
+
+**Every rung is a squircle where the browser can draw one**, with `corner-shape`, and an
+ordinary round corner where it can't. For an element of your own, `border-radius` and
+`corner-shape` go together:
+
+```css
+.tile {
+	border-radius: var(--k-shape-container);
+	corner-shape: var(--k-corner-shape);
+}
+```
+
+<!--/svelte-->
 
 ### Ask for what a thing *is*
 
@@ -482,6 +631,8 @@ its own at 26dp; it now shares the one every height-derived corner takes, so a
 field and the button beside it agree at every height rather than only below 52dp,
 and the text area it was protecting is an 18dp box instead of a 26dp lozenge.
 
+<!--compose-->
+
 **A container that wraps controls can no longer share their token.** It used to
 be able to: two uncapped capsules were concentric for free, because a child inset
 by the padding top and bottom is shorter by exactly twice it, so the two radii
@@ -491,6 +642,8 @@ along the straight edges and closes to nothing at the corners is the pinch this
 whole scale exists to avoid. `Toolbar` derives its corner from its children's
 with `outset` now, and the `TabBar` indicator derives its from its tab's with
 `inset`.
+
+<!--/compose-->
 
 Reaching past these four to a rung of the size scale is for genuine one-offs — an
 avatar, a scrollbar, a skeleton line, a drag handle — where the shape belongs to
@@ -515,6 +668,8 @@ At the standard sizes this now falls out of the scale on its own: `container` is
 22, a control caps at 18, and 22 − 18 is 4, which is `spacing.xxs`. So a button
 in a card with one unit of padding round it is already concentric, and so is a
 `container` in a `panel` with `spacing.xs`.
+
+<!--compose-->
 
 The moment you change the padding, it stops being free. `inset` and `outset` are
 the two directions of the arithmetic, and both defer: a proportional corner has
@@ -562,6 +717,39 @@ It is **opt-in**, and stays out of the way when it cannot help:
 `ProvideConcentric(shape, contentPadding) { … }` around its content. `Dialog` and
 `DropdownMenu` do not publish, because neither takes a content padding to derive
 from and inventing one would be guessing at a number their callers own.
+
+<!--/compose-->
+
+<!--svelte-->
+
+The moment you change the padding, it stops being free. In Svelte, `concentric()` answers with
+the corner that matches the container round it:
+
+<!--sample:TokensConcentric-->
+```svelte
+<script lang="ts">
+	import { Button, Card, concentric } from '@kontour-labs/ui';
+</script>
+
+<Card>
+	<!-- Takes a shape. -->
+	<Button shape={concentric()}>Save</Button>
+
+	<!-- Has a corner of its own. Square where there is no container round it. -->
+	<img src="/cover.jpg" alt="" style:border-radius={concentric({ orElse: 0 })} />
+</Card>
+```
+
+- **It is the nearest container's**, and CSS finds it, so it is right before any JavaScript
+  has run. A card in a card counts the inner one.
+- **Outside any container** it is the shape in `orElse`, and a control's own by default.
+- **`extra`** is for something further in than the container's padding.
+- `Card` and `Toolbar` are containers already. For one of your own, put
+  `<ProvideConcentric shape="large" padding={12}>` round its content.
+
+<!--/svelte-->
+
+<!--compose-->
 
 ### Two kinds of corner
 
@@ -653,6 +841,8 @@ measurable:
   second, under a finger, is the one place in this library where the generic path
   is the wrong trade.
 
+<!--/compose-->
+
 `sheet` is `extraLarge` and `sideSheet` is `large`, each with two corners squared
 off, derived rather than restated — a panel against the edge of the window should
 be square where it meets that edge, and its rung's radius everywhere else. A side
@@ -664,10 +854,20 @@ title and back button in it.
 
 ## Elevation
 
+<!--compose-->
+
 Shadows are described the way CSS describes them — colour, offset, blur, spread
 — not as an Android elevation in dp, because a single dp number cannot express a
 two-layer shadow and Android's elevation model does not exist on the other four
 targets.
+
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte each level is a `box-shadow`: `box-shadow: var(--k-elevation-low)`.
+
+<!--/svelte-->
 
 | Token | For |
 |---|---|
@@ -677,7 +877,7 @@ targets.
 | `high` | Menus, popovers, tooltips |
 | `overlay` | Dialogs and sheets |
 
-Each level stacks two `ShadowSpec` layers: a tight, darker *contact* shadow that
+Each level stacks two layers: a tight, darker *contact* shadow that
 gives the shape a crisp edge against a busy background, and a wide, soft
 *ambient* layer that carries height. One layer alone gives you either a hard
 edge or a vague smudge, never both.
@@ -710,15 +910,37 @@ Easings: `standard` is `cubic-bezier(0.16, 1, 0.30, 1)` — the marketing site's
 verbatim, so a transition in the app and the same transition on the web feel like
 one product. Plus `enter`, `exit` and `emphasized` (which overshoots).
 
+<!--compose-->
+
 Springs are `SpringToken(dampingRatio, stiffness)`: `springSnappy` for toggles
 and thumbs, `springDefault` for size and position, `springGentle` for sheets,
 and `springBouncy` — deliberately under-damped, the system's one bit of play.
 
-**On `springBouncy`.** Use it on the *return* leg of an interaction: a button
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte each is a variable to put in a `transition`, its duration and its easing in one:
+`transition: scale var(--k-motion-spring-bouncy)`.
+
+| | For |
+|---|---|
+| `--k-motion-spring-snappy` | Toggles and thumbs |
+| `--k-motion-spring-default` | Size and position |
+| `--k-motion-spring-gentle` | Sheets |
+| `--k-motion-spring-bouncy` | The one bit of play: deliberately under-damped |
+| `--k-motion-tween-fast`, `-default`, `-slow` | A change of colour or opacity |
+| `--k-motion-tween-exit` | Something leaving |
+
+<!--/svelte-->
+
+**On the bouncy spring.** Use it on the *return* leg of an interaction: a button
 springing back after a press, a chevron settling after a flip, a chip popping
 in. Never on the way *down* into a press. Overshoot on the outbound leg reads as
 mushy and slow; overshoot on the way back reads as alive. That asymmetry is the
-whole trick, and `KontourIndication` applies it.
+whole trick, and every press in the library applies it.
+
+<!--compose-->
 
 **Two things about that were untrue for a long time, so they are worth stating
 plainly.** The indication has to sit *ahead of* the container in the modifier
@@ -738,17 +960,19 @@ a tab, a nav destination, a segment — deliberately keeps `pressScale = 1f`,
 because the indicator travelling to what you pressed is already the answer and a
 second one fights it.
 
+<!--/compose-->
+
 It is suppressed entirely under reduced motion. An unrequested overshoot is
 exactly the kind of movement that preference exists to stop.
 
 **Reduced motion** does not mean *no* animation. A cross-fade is not what causes
-vestibular discomfort — large translation, parallax and spinning are. When
-`Theme.motion.reduceMotion` is set:
+vestibular discomfort — large translation, parallax and spinning are. When it is
+on:
 
 - durations collapse toward `fast`
 - transition presets swap movement for opacity
 - springs degrade to tweens, so nothing overshoots or bounces
-- `KontourIndication` drops the press-shrink and keeps the tonal wash
+- a press drops its shrink and keeps the tonal wash
 - a marquee stops; a spinner keeps turning, with its breathing stilled — an
   indicator of work in progress that stopped would read as one that had hung
 - **large transforms lose their amplitude**: an overlay fades in place instead of
@@ -765,6 +989,8 @@ the setting is about movement the reader did not make.
 
 Which OS setting turns it on is in
 [`accessibility.md`](accessibility.md#reduced-motion).
+
+<!--compose-->
 
 Use the helpers rather than reading durations directly — they already account
 for the preference:
@@ -867,6 +1093,27 @@ CompositionLocalProvider(LocalScrollFeel provides ScrollFeel(velocityScale = 1.2
 The values can be set by hand on a phone. The catalog's **Frames** page has a
 Scroll feel card that sets all three live, reports each throw's speed and
 distance, and on iOS puts a `UIScrollView` beside it to compare against.
+
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte the variables account for it: under reduced motion every spring and tween is the
+fast tween. That makes a movement *shorter* and stops it overshooting. It can't make it
+*smaller*, so multiply a large one by `--k-motion-amount`, which is 1, and 0 under reduced
+motion:
+
+```css
+.notice {
+	translate: 0 calc(24px * var(--k-motion-amount));
+	transition: translate var(--k-motion-spring-default);
+}
+```
+
+A press, a lean or a lift of a few pixels needs only the shorter time. What moves a whole
+panel needs the amount as well.
+
+<!--/svelte-->
 
 ---
 

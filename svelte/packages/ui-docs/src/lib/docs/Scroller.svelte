@@ -14,7 +14,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div bind:this={box} class={['scroller', className]} role={over ? 'region' : undefined} aria-label={over ? label : undefined} tabindex={over ? 0 : undefined}>{@render children()}</div>
+<div bind:this={box} class={['scroller', className]} role={over ? 'group' : undefined} aria-label={over ? label : undefined} tabindex={over ? 0 : undefined}>{@render children()}</div>
 
 <style>
 	.scroller {

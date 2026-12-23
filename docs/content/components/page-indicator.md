@@ -18,10 +18,33 @@ PageIndicator(
 )
 ```
 
-`onPageClick = null` makes the dots decorative *and* hides them from the
+<!--sample:PageIndicatorBasics-->
+```svelte
+<script lang="ts">
+	import { PageIndicator } from '@kontour-labs/ui';
+
+	let page = $state(0);
+</script>
+
+<!-- Given `onPageClick` the dots become the control as well as the readout.
+	The strip takes the press and sends it to the nearest dot. -->
+<PageIndicator
+	state={{ pageCount: 5, currentPage: page }}
+	onPageClick={(it) => (page = it)}
+	aria-label="Photos"
+/>
+```
+
+Without `onPageClick` the dots are decorative *and* hidden from the
 accessibility tree — the carousel already says "3 of 5", and a screen reader
 walking five unlabelled dots after it is noise. Pass a handler and each dot
-becomes a `Role.RadioButton` naming the page it goes to.
+becomes a radio button naming the page it goes to.
+
+<!--svelte-->
+In Svelte the `state` is anything with a `pageCount` and a `currentPage`, so an
+object of your own will do. With a `pagePosition` as well, a fraction between two
+pages, the pill follows a page that is being dragged.
+<!--/svelte-->
 
 The default style rests like a widened dot and travels like a worm; the three
 styles and what separates them are under
@@ -56,7 +79,7 @@ Under reduced motion it fades in at its size rather than growing.
 
 ### Vertical
 
-`orientation = Orientation.Vertical` stacks the dots top to bottom, for a pager
+A vertical `orientation` stacks the dots top to bottom, for a pager
 that turns vertically or the edge of a full-screen story. Everything that runs
 along the row runs down the column instead: the current dot grows taller rather
 than wider, the pill travels down, a tap goes to the nearest dot by height, a
@@ -72,9 +95,17 @@ stopped doing that, six read as cramped — which it had been all along.
 
 ## Accessibility
 
+<!--compose-->
 With `onPageClick` the dots become a `selectableGroup` of `Role.RadioButton`
 nodes, each described by `label(page, count)` — `Theme.strings.pageOfCount` by
 default, so "Page 2 of 5" rather than a dot with no name.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte the dots become a `radiogroup`, each a radio button named by
+`pageDescription(page, count)`: "Page 2 of 5" where you leave it out, rather than a
+dot with no name. Give the group an `aria-label`.
+<!--/svelte-->
 
 **And one Tab stop.** The strip takes focus once, with a ring round it, and the
 arrows along it ask for the page before or after, the way the text runs: Left
@@ -85,7 +116,7 @@ current page's pill grey and the rest on the sunken ground, so it does not look
 as if it could be pressed.
 
 **The strip is one touch target, not one per dot.** That is the second version of
-this. Each dot used to carry its own `minimumTouchTarget()`, and on Android that
+this. Each dot used to carry its own touch target, and on Android that
 reserves 48dp of row apiece — so five dots showing 52dp of ink were laid out
 across 264dp and sat five times further from each other than they looked. It was
 reported from a phone as the indicator feeling too spread out, and this page had
@@ -101,9 +132,9 @@ two plain dots, rising to 22dp for the widened one — where WCAG 2.5.8 asks for
 24dp; the old layout cleared that and this does not. Two things make it the better arrangement anyway,
 and both are worth stating rather than implying:
 
-- the exact route is unaffected. Each dot's `onClick` lives in the semantics tree,
-  which is what TalkBack and VoiceOver activate — a focused node, not a rectangle
-  — and it costs no layout at all.
+- the exact route is unaffected. Each dot is still a control of its own to TalkBack
+  and VoiceOver, which activate the focused one and not a rectangle — and it costs no
+  layout at all.
 - the slice is taller and contiguous where the target was square and isolated. An
   8dp dot inside a 48dp box was never what anyone aimed at; a 16 × 48dp column
   under the dot you can see is closer to what the gesture actually is.
@@ -119,7 +150,7 @@ the [`Carousel`](carousel.md) it belongs to is what announces the page.
 The travelling styles change nothing about what is announced. Under reduced motion
 the *dot widening* is a short tween with no overshoot rather than a spring. The
 pill follows the page position, so it follows a finger for as long as there is one
-on the screen, and a page changed through `CarouselState.animateScrollToPage`
+on the screen, and a page changed in code
 arrives at once, with the pill already on it.
 
 At high contrast a `Worm` rests as `Pill` does, with the current dot widened,

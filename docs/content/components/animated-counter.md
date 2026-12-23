@@ -5,6 +5,15 @@
 AnimatedCounter(value = minutesAway, format = { "$it min" })
 ```
 
+<!--sample:AnimatedCounterBasics-->
+```svelte
+<script lang="ts">
+	import { AnimatedCounter } from '@kontour-labs/ui';
+</script>
+
+<AnimatedCounter value={minutesAway} format={(it) => `${it} min`} />
+```
+
 For a figure that changes while the user is looking at it — minutes to the next
 bus, an unread count, a fare as options are added. A number that simply swaps is
 one the eye can miss entirely; one that rolls says *this changed* without a
@@ -17,14 +26,23 @@ says which part of it did. Digits roll **up** when the number grows and **down**
 when it shrinks, so counting down to a departure looks like a departure board.
 
 **The row does not twitch.** Every digit cell is the width of the widest digit in
-the current font, measured once — the theme's face draws `1` at 23px and `0` at
+the current font — the theme's face draws `1` at 23px and `0` at
 42px, so a counter laid out naturally would change width as it counts and drag
 whatever is beside it along. Non-digits keep their natural width, since they do
 not change.
 
+<!--compose-->
 The cells are a dozen separate nodes, so the row carries the whole formatted
 string as its own description and the cells are cleared — otherwise a screen
-reader announces "one", "four", "space", "m", "i", "n".
+reader announces "one", "four", "space", "m", "i", "n". The width
+of a cell is measured once for each style.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte the cells are hidden from a screen reader, which is given the whole
+formatted string instead. Otherwise it would read "one", "four", "space", "m",
+"i", "n".
+<!--/svelte-->
 
 ---
 
@@ -57,7 +75,7 @@ cycle. The rhythm is held near constant and the number of cycles follows the
 duration, so a longer warning is *more* shaking rather than slower shaking.
 
 **Only the digits that are going to move shake.** That was the other half of the
-report. The tremor used to be a `translationX` on the whole row — one object
+report. The tremor used to be a sideways shake of the whole row — one object
 saying something about itself, which sounds right and tells the reader only that
 *something* is changing, where the useful half of the message is *which* part of
 the figure is about to go.
@@ -74,7 +92,8 @@ argument does not survive the right-aligned comparison above: a slide is the *wh
 figure travelling, and the digits that are not about to change sit still, so 1200
 falling to 1199 shakes two columns while two hold their ground. On the one
 transition where every digit does change — 200 to 199 — a 1.5dp shake at 90ms is
-not a slide either, because a slide is vertical and this is not.
+not a slide either, because it goes nowhere. It bobs up and down, along the line
+the digit is about to roll out on.
 
 It was also never quite the alternation it claimed to be: the parity ran over the
 character index, and a group separator takes a slot without drawing one, so
@@ -90,18 +109,21 @@ landing mid-wiggle is part of the warning already running. A rise that cuts the
 warning short stops the rumble and lands without the tap: it is not the news the
 rumble warned of.
 On by default, since a number that warns is one the reader may be about to act
-on; `hapticWarning = false` keeps the warning to the eye. Under reduced motion,
+on; turned off, it keeps the warning to the eye. Under reduced motion,
 where nothing shakes, one tap comes at the drop.
 
+<!--compose-->
 The wiggle is an `Animatable` driven between the drop and the roll, not an
 infinite transition: an infinite one runs for as long as it is composed, so
 every counter in an app would carry a perpetual animation to be ready for a
 warning most of them never give.
+<!--/compose-->
 
 ---
 
 ## Accessibility
 
+<!--compose-->
 The announced value is `contentDescription`, defaulting to the text, set on the
 whole control with every animating digit cleared. Without that a screen reader
 would read a column of digits mid-flight, which is neither the old value nor the
@@ -109,12 +131,27 @@ new one.
 
 Pass `contentDescription` where the digits are not the sentence — "4 minutes"
 rather than "4".
+<!--/compose-->
 
+<!--svelte-->
+In Svelte the announced value is the formatted text, never a digit mid-flight.
+Give an `aria-label` where the digits are not the sentence: "4 minutes" rather
+than "4".
+<!--/svelte-->
+
+<!--compose-->
 It is not a live region: it does not announce itself when it changes. Where the
 change is the point — a departure time counting down — that is
 [`RelativeTimeText`](relative-time-text.md), which is.
+<!--/compose-->
 
-The description follows **what is drawn**, including while a fall is being held.
+<!--svelte-->
+In Svelte it is not a live region either: it does not announce itself when it
+changes. Where the change is the point, put it in an element with
+`aria-live="polite"`.
+<!--/svelte-->
+
+What is announced follows **what is drawn**, including while a fall is being held.
 Announcing the pending number instead would spare a screen reader the delay, and
 would mean a sighted user of one hears a number they cannot see. The delay is
 the cost of the warning and it is paid in every channel.
@@ -124,5 +161,5 @@ passed. The counter draws no line of its own, so nothing else changes.
 
 Under reduced motion a changed digit is replaced in place rather than rolling.
 `warnBefore` is ignored, so a fall is neither held nor shaken: the drawn number
-and its description follow the value at once. A counter that warns still gives
+and what is announced follow the value at once. A counter that warns still gives
 its haptic tick on a fall.

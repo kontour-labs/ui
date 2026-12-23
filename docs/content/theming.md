@@ -22,6 +22,8 @@ tint and text colour in the family sits on that one hue.
 An app with its own colour replaces three tokens — `accent`, `brand` and
 `focusRing` — and nothing else changes.
 
+<!--compose-->
+
 **The worked example is in this repository.** `GTurbo`, in
 `compose/ui-catalog/src/commonMain/kotlin/io/kontour/ui/demo/theme/GTurbo.kt`, is a
 near-black, red-accented, small-cornered design that shares no value with the
@@ -34,9 +36,13 @@ shape to copy, and unlike a description in prose it cannot drift: it compiles.
 This page used to point at an app in another repository for that. A worked
 example nothing builds is a worked example nobody can check.
 
+<!--/compose-->
+
 ---
 
 ## Installing the theme
+
+<!--compose-->
 
 ```kotlin
 KontourTheme {
@@ -52,12 +58,38 @@ By default it resolves dark mode, contrast tier and reduced motion from the
 operating system, and follows all three live. Which platform setting drives
 which is in [`accessibility.md`](accessibility.md#contrast-tiers).
 
+<!--/compose-->
+
+<!--svelte-->
+
+```svelte
+<!-- The root `+layout.svelte` -->
+<KontourTheme>{@render children()}</KontourTheme>
+```
+
+Once, at the root. In Svelte every component reads its tokens from here, as CSS variables,
+and one that needs more **throws** outside it. [Installing](installing.md) has the whole
+layout.
+
+By default the reader's device decides dark mode, contrast and reduced motion, in CSS, so the
+page is right before any JavaScript has run and follows all three live.
+
+<!--/svelte-->
+
 **A change of theme is a cut**, light to dark in one frame. Pass
-`animateThemeChanges = true` for a cross-fade instead, which is never used
-under reduced motion. Either way every control moves with the theme, on its
+`animateThemeChanges` for a cross-fade instead, which is never used
+under reduced motion.
+
+<!--compose-->
+
+Either way every control moves with the theme, on its
 frames: a button, a switch, a tab or a chip does not fade on its own behind a
 page that has already changed. A control's own change — pressed, disabled,
 selected — still fades as it always has.
+
+<!--/compose-->
+
+<!--compose-->
 
 **It also tells the host which way round the app is drawing.** Every platform
 has chrome the canvas cannot reach and that picks its own colours from a flag
@@ -75,13 +107,25 @@ On web the flag is the document's `color-scheme`, and it follows the app's own
 switch in both directions — measured in a browser on the built site, turning Dark
 on under a light system and off under a dark one.
 
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte **the outermost theme also marks `<html>`**, so the page's own scrollbars and a
+phone's address bar go dark with the app, and a colour you give `html` or `body` is the
+theme's. A theme inside another doesn't: the window belongs to the app.
+
+<!--/svelte-->
+
 ---
 
 ## Overriding
 
-Every token group is a parameter, so you override one and inherit the rest.
+Every token group is given on its own, so you override one and inherit the rest.
 
 **Force a mode for one screen:**
+
+<!--compose-->
 
 ```kotlin
 ProvideTokens(colours = kontourColourScheme(dark = true)) { MapScreen() }
@@ -118,7 +162,24 @@ the same way; one provided *below* it is used as it is, and a scrollbar on a
 scroller under it stays whole. Where there is no factory, a desktop's, nothing
 is wrapped.
 
+<!--/compose-->
+
+<!--svelte-->
+
+```svelte
+<KontourTheme darkTheme>
+	<MapPage />
+</KontourTheme>
+```
+
+In Svelte a `KontourTheme` inside another **changes only what it is given**, and keeps the
+rest from the one round it: the words, the haptics, the reader's contrast, your own colours.
+
+<!--/svelte-->
+
 **Change the words the library puts on screen:**
+
+<!--compose-->
 
 ```kotlin
 KontourTheme(
@@ -143,7 +204,25 @@ form and word order, and `Strings.from` reads every field from whatever resource
 system an app already uses. [Localisation](localisation.md#words) has the
 recipes; the library ships no translations of its own.
 
+<!--/compose-->
+
+<!--svelte-->
+
+```svelte
+<KontourTheme strings={{ dismiss: 'Schließen', back: 'Zurück' }}>
+```
+
+In Svelte `strings` holds every word the library says that you did not supply. One left out is
+the enclosing theme's, and English at the root. There is one for each idea and not for each
+component, so everything that says "Close" says `strings.close`, and a component's own prop
+still wins at one place. A phrase with a number in it is a function.
+[Localisation](localisation.md#words) has the recipes; the library ships no translations.
+
+<!--/svelte-->
+
 **Let an in-app setting win over the OS:**
+
+<!--compose-->
 
 ```kotlin
 KontourTheme(
@@ -156,7 +235,23 @@ KontourTheme(
 ) { AppRoot() }
 ```
 
+<!--/compose-->
+
+<!--svelte-->
+
+```svelte
+<KontourTheme darkTheme={prefs.theme === 'system' ? undefined : prefs.theme === 'dark'} reduceMotion={prefs.reduceMotion}>
+```
+
+In Svelte, `undefined` is what leaves it to the device. The server has to know the choice as
+well, or the first paint is the device's: `Appearance`, in
+[installing](installing.md), keeps it in a cookie.
+
+<!--/svelte-->
+
 **Change the accent:**
+
+<!--compose-->
 
 ```kotlin
 KontourTheme(
@@ -183,7 +278,45 @@ nobody can read on it.
 `lightColourScheme()` and `darkColourScheme()` default every parameter, so this
 keeps the rest of the palette intact.
 
+<!--/compose-->
+
+<!--svelte-->
+
+<!--sample:ThemingAccent-->
+```svelte
+<script lang="ts">
+	import { KontourTheme } from '@kontour-labs/ui';
+	import type { Snippet } from 'svelte';
+
+	let { children }: { children: Snippet } = $props();
+</script>
+
+<!-- One set of colours for light and one for dark. What is left out keeps the default. -->
+<KontourTheme
+	colours={{
+		light: {
+			accent: { solid: '#0B6E99', onSolid: '#FFFFFF', container: '#E3F2FA', onContainer: '#083D55', border: '#BEE0EF' },
+			focusRing: '#0B6E99',
+		},
+		dark: {
+			accent: { solid: '#4FC3F7', onSolid: '#002E3F', container: '#0A2A38', onContainer: '#B3E5FC', border: '#17495E' },
+			focusRing: '#4FC3F7',
+		},
+	}}
+>
+	{@render children()}
+</KontourTheme>
+```
+
+In Svelte, colours given on their own rather than as `light` and `dark` are used in both,
+which suits little but a brand's mark. Give the whole tone, all five: `solid` on its own has a
+label on it that was chosen for another colour.
+
+<!--/svelte-->
+
 **Change the typeface:**
+
+<!--compose-->
 
 ```kotlin
 KontourTheme(typography = kontourTypography(myBrandFamily, jetBrainsMonoFontFamily())) { … }
@@ -193,21 +326,47 @@ The scale — sizes, weights, line heights, tracking — is preserved; only the
 family changes. Name the mono face as well: left out, the brand face takes the
 mono role too, and code and figures stop being monospaced.
 
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte every style draws in one of two CSS variables. Give those your own in the root
+layout, and load the font with `@font-face`:
+
+```css
+:global(html:root) {
+	--k-font-text: 'Brand Sans', sans-serif;
+}
+```
+
+The scale is kept: the sizes, the weights, the line heights and the tracking. The mono face is
+`--k-font-mono`, and stays as it is. To change one style, give it to the theme:
+`typography={{ titleLarge: { size: 20, weight: 700 } }}`, with the size in pixels, which is
+written in `rem`.
+
+<!--/svelte-->
+
 **Square it off:**
 
 ```kotlin
 KontourTheme(shapes = squareShapes()) { AppRoot() }
 ```
 
+```svelte
+<KontourTheme shapes={squareShapes()}>{@render children()}</KontourTheme>
+```
+
 Every corner the library draws comes from the shape scale, including the ends
 of a progress bar, the dots on a calendar and the track a spinner runs round,
 so one argument squares all of them. A radio button stays round. Three things
-are left to choose: `squareShapes(corner = 3.dp)` takes the sharpness off,
-`roundPills = true` keeps avatars, switches, dots, spinners and progress rings
-round, and `lineCap = StrokeCap.Round` keeps the ends of lines soft.
+are left to choose: a `corner` of 3 takes the sharpness off,
+`roundPills` keeps avatars, switches, dots, spinners and progress rings
+round, and a round `lineCap` keeps the ends of lines soft.
 [Tokens](tokens.md#shape) has the detail.
 
 **Change a component's geometry, everywhere:**
+
+<!--compose-->
 
 ```kotlin
 KontourTheme(
@@ -219,6 +378,26 @@ KontourTheme(
 ) { … }
 ```
 
+<!--/compose-->
+
+<!--svelte-->
+
+<!--sample:ThemingGeometry-->
+```svelte
+<script lang="ts">
+	import { KontourTheme, squareShapes } from '@kontour-labs/ui';
+	import type { Snippet } from 'svelte';
+
+	let { children }: { children: Snippet } = $props();
+</script>
+
+<KontourTheme shapes={squareShapes({ corner: 3 })} componentDefaults={{ uppercaseLabels: true, buttonPaddingMedium: 16, navRailExpandedWidth: 240 }}>
+	{@render children()}
+</KontourTheme>
+```
+
+<!--/svelte-->
+
 `ComponentDefaults` is the youngest of the families and the one with the
 narrowest remit. Colour and type in this library have always come from the
 theme; geometry did not — it sat as constants in forty-odd per-component
@@ -229,17 +408,21 @@ or gave up.
 A constant earns a place on it when **a different design system would plausibly
 change it** and **no existing family can carry it**. Most do not: a menu's
 minimum width and a rating's five stars are facts about the component, and a
-control's corner is `Theme.shapes.control`, its border weight
-`Theme.sizing.borderWidth` and its spring `Theme.motion` already. What is left
+control's corner is the shape scale's `control`, its border weight the sizing's
+`borderWidth` and its spring the motion's already. What is left
 is button and row density, navigation geometry, the widths of overlays and
 sheets, and the backdrop dials.
 
 `uppercaseLabels` is the one field that is not a measurement, and it is here
-because there is nowhere else: casing is not something a `TextStyle` can carry.
-It applies where the library turns a `String` you passed into text **on a
+because there is nowhere else: casing is not something a type style carries.
+It applies to the words the library draws **on a
 control** — a button, an extended FAB, a tag, a chip, a tab, a segmented
 control's options and a field's label — and not to dialog titles, banner messages, list rows or menu items, which are
-prose. Writing `Text("Save")` inside a slot instead of `+"Save"` opts out, the
+prose.
+
+<!--compose-->
+
+Writing `Text("Save")` inside a slot instead of `+"Save"` opts out, the
 same way it opts out of the slot's line limit and text style.
 
 Overriding tokens mid-tree is cheap in the way that matters — `ProvideTokens`
@@ -248,12 +431,14 @@ to install a second input-modality tracker. What it is *not* is free of meaning:
 see the note under [Overriding](#overriding) for what a nested theme silently
 discards, and prefer `ProvideTokens` for every override below the root.
 
+<!--/compose-->
+
 ---
 
 ## Physical feedback
 
 Components declare an **intent** — what just happened, from the user's point of
-view — and a single `FeedbackDispatcher` decides what that feels like. So the
+view — and one dispatcher decides what that feels like. So the
 whole app's haptics retune, or mute, in one place:
 
 ```kotlin
@@ -263,6 +448,24 @@ KontourTheme(hapticsLevel = HapticsLevel.Reduced) { AppRoot() }
 KontourTheme(feedback = FeedbackDispatcher { intent -> myEngine.play(intent) }) { AppRoot() }
 ```
 
+```svelte
+<KontourTheme hapticsLevel="reduced">{@render children()}</KontourTheme>
+
+<!-- or replace the mapping outright -->
+<KontourTheme feedback={{ perform: (intent) => engine.play(intent) }}>{@render children()}</KontourTheme>
+```
+
+<!--svelte-->
+
+In Svelte an intent and a level are strings in camel case: this page's `DragThreshold` is
+`'dragThreshold'`, and `Standard` is `'standard'`. Some of the components in the tables below
+are not in the Svelte library yet.
+
+**Only Chrome on Android vibrates**, and Safari plays nothing on any device, so feedback is
+an extra there and never the only sign of anything.
+
+<!--/svelte-->
+
 Four levels, and **`Standard` is the default**:
 
 | | Allows |
@@ -271,6 +474,8 @@ Four levels, and **`Standard` is the default**:
 | `Reduced` | Outcomes only. Drops the ones that report progress — a press answered (`Tap`, `ToggleOn`, `ToggleOff`), a detent or a resting place going past (`Tick`, `Snap`, `Selection`), a slider's texture (`Scrub`), two thumbs meeting (`Bump`), a key, a hold's rumble, a drop settling (`GestureEnd`) — so a drag still reports arriving somewhere, crossing a threshold either way, or running into a wall, without buzzing the whole way there. |
 | `Standard` | Everything a control does under a finger: taps, detents, thresholds, outcomes. |
 | `Full` | Every intent, `KeyPress` included. |
+
+<!--compose-->
 
 **The app's own haptics read the level from `LocalHapticsLevel`.** The level
 filters what goes through the dispatcher; a haptic an app plays itself, through
@@ -285,6 +490,16 @@ if (level >= HapticsLevel.Standard) haptics?.play(HapticEffect.Primitive.LowTick
 
 Added for 0.5.13. Before it an app kept a copy of the level beside the theme's.
 
+<!--/compose-->
+
+<!--svelte-->
+
+**The app's own haptics ask the level**, in Svelte as `useFeedback().level`. A haptic an app
+plays itself, through `useFeedback().haptics`, isn't filtered by it. So follow the rule the
+library does: outcomes from `reduced`, progress from `standard`.
+
+<!--/svelte-->
+
 `KeyPress` is what separates the top two, and it earns the split by being the one
 intent **nothing in the library performs**: it is the only decorative one, which
 is what a level above the default is for. Everything else a reader can feel is on
@@ -297,6 +512,8 @@ rattle rather than two.
 
 ### What plays them
 
+<!--compose-->
+
 **The [`:haptics`](haptics.md) module.** The theme's dispatcher looks each intent
 up in one table, `FeedbackIntent.defaultEffect`, and plays that effect on a
 player the module makes for the platform: Android's composition primitives on a
@@ -305,6 +522,16 @@ strength — and its feedback constants on one that does not; UIKit's feedback
 generators on an iPhone, with Core Haptics for the rumble; the Vibration API in
 a browser; a Mac's Force Touch trackpad on the desktop. What an interaction gets
 is decided here, and how a platform plays it is decided there.
+
+<!--/compose-->
+
+<!--svelte-->
+
+**The [haptics](haptics.md) package**, in Svelte. The theme looks each intent up in one table,
+`defaultEffects`, and plays that effect through the browser's Vibration API. What an
+interaction gets is decided here, and how a browser plays it is decided there.
+
+<!--/svelte-->
 
 | Intent | Effect | What it is |
 |---|---|---|
@@ -317,10 +544,12 @@ is decided here, and how a platform plays it is decided there.
 | `Limit` | `Thud(0.6)` | A dull knock against a wall. |
 | `Bump` | `Impact(Soft, 0.7)` | Two parts of one control meeting — lighter than a wall, because the other one gives. |
 | `LongPress` | `LongPress()` | The platform's own long press. |
-| `Hold` | a rumble, from 15% to 45%, at 20% sharpness | Faint and building; see `FeedbackDispatcher.sustain`. |
+| `Hold` | a rumble, from 15% to 45%, at 20% sharpness | Faint and building, for as long as it is held. |
 | `GestureEnd` | `Impact(Soft, 0.6)` | A soft landing. |
 | `Confirm` / `Warn` / `Reject` | `Notification(Success / Warning / Error)` | The platform's own three — iOS has a warning of its own, which `Warn` and `Reject` sharing one constant could not reach. |
 | `Selection`, `KeyPress` | `Selection()`, `KeyPress()` | Performed by nothing in the library. |
+
+<!--compose-->
 
 Every strength is a starting point set by feel, and the catalog's **Haptics**
 page is where to feel them: it plays each intent the way the components do, each
@@ -331,12 +560,22 @@ this table in place and prints the result as Kotlin.
 test, to read back what a gesture played, or `Haptics.None` for screenshots.
 Replacing `LocalFeedback` still replaces the whole mapping.
 
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte, `<KontourTheme haptics={player}>` replaces the player: a `RecordingHaptics` in a
+test, to read back what a gesture played, or `noHaptics` for a picture.
+
+<!--/svelte-->
+
 Five feels remain as the policy in words. Three of them are one pulse of
 increasing weight and are declared lightest first; two are rhythms and are not on
-that scale, which is why the type is `FeedbackFeel` and not `FeedbackWeight` —
+that scale —
 asking whether `Danger` is heavier than `Heavy` has no answer. The theme's own
 dispatcher plays effects rather than feels; a dispatcher of your own that wants
-only a weight can still ask `FeedbackIntent.feel` for one.
+only a weight can still ask for one, from `FeedbackIntent.feel` in Compose and
+`feedbackFeels` in Svelte.
 
 | Feel | Which intents | What it is |
 |---|---|---|
@@ -346,6 +585,8 @@ only a weight can still ask `FeedbackIntent.feel` for one.
 | `Success` | `Confirm` | It worked. |
 | `Danger` | `Reject`, `Warn` | It was refused, or it is about to be irreversible. |
 
+<!--compose-->
+
 **Why not Compose's own `HapticFeedback`**, which this used to go through: it is
 the platform's fixed constants and nothing else. No strength — the lightest tick
 on a phone was the lightest constant, and a stream of detents on `VirtualKey`
@@ -353,11 +594,15 @@ was a key click per row of a drum, reported as *"all the haptics feel heavy"*.
 No rumble — a hold was a tick every 70ms. The module keeps the constants for the
 phones that have nothing better, and reaches past them where a phone has.
 
+<!--/compose-->
+
 **The rate** is a separate question from weight and always was: `DetentTicker`
 will not fire twice inside 80ms, which is a quarter duty cycle rather than the
 continuous buzz a flung wheel used to make. `Tap` and the toggles are thinned
 too, because three chips answering inside eighty milliseconds are one rattle to
 the hand however each press feels.
+
+<!--compose-->
 
 **`android.permission.VIBRATE`** is now declared by the module and merged into
 an app. It is a normal permission — granted at install, never prompted for —
@@ -365,6 +610,8 @@ and it is what the primitives and the rumble need. They are played as touch
 feedback, so the system's touch-vibration setting and intensity reach them. An
 app that removes the permission (`tools:node="remove"`) gets the system's
 feedback constants instead, which need none.
+
+<!--/compose-->
 
 **Where haptics do not happen at all**, written down so it is not re-reported as
 a bug:
@@ -399,8 +646,8 @@ whatever the level:
 | A **destructive question arriving** | `AlertDialog(destructive = true)`, and a `Dialog` whose `actions` hold a `confirm(destructive = true)` | `Warn`, the platform's own warning. The only one that fires *before* the thing it is about. Once per question, from either. Optional — see `hapticWarning`. |
 | A **full swipe done** | `SwipeActions` | `Confirm`, as the drawn tick completes, on a swipe the hand let go of — or, with the tick off, as the action runs; and the same for a tapped action, as its tick completes. The eye gets the tick; the hand gets the same news. |
 | A **menu's items arriving** | `FabMenu` | `GestureEnd`, once for each item as it lands, softer each time — the wave of them running out from the button as the items do. Each from its own item on the frame it arrives, and the items 50ms apart so each is felt on its own; under reduced motion, where nothing flies, there is one. Nothing on the way back. |
-| A **toggle flipped by a press** | `Checkbox`, `Switch` tapped, `IconToggleButton`, a password field's reveal, `Chip`, `SelectionRow`, `Table` selected, `MultiSelect`, a chart's legend entry hiding its series | `ToggleOn` or `ToggleOff` by the value it is changing to — a crisp tick on, a low one off, Android 14's pair for this. Through `rememberToggleFeedback`, which shares the tap's rate limit. A row answers for the control in it, which stays silent inside the row. |
-| A **control answering a press** | `RadioButton`, `SegmentedControl`, `Stepper`, `Rating`, `ColourSwatchPicker`, `ColourPicker`'s palette, `CalendarMonth`, `ActivityCalendar`, `Accordion`, `ExpandingListItem`, `DisclosureListItem`, a `NavScope` group's disclosure, `AnimatedCounter` landing a fall it warned of | `Tap`, a light impact — a step above the texture of a detent going past, on the controls whose whole job is to answer a press. Anything that picks a value answers only a change: a radio, a segment, a swatch, a day or a score pressed on the choice already made says nothing, because nothing happened. A counter is not a control, and taps only where it was asked to warn. Every one of them goes through `rememberTapFeedback`, which is one call site and one shared rate limit rather than a dozen of each. |
+| A **toggle flipped by a press** | `Checkbox`, `Switch` tapped, `IconToggleButton`, a password field's reveal, `Chip`, `SelectionRow`, `Table` selected, `MultiSelect`, a chart's legend entry hiding its series | `ToggleOn` or `ToggleOff` by the value it is changing to — a crisp tick on, a low one off, Android 14's pair for this. It shares the tap's rate limit. A row answers for the control in it, which stays silent inside the row. |
+| A **control answering a press** | `RadioButton`, `SegmentedControl`, `Stepper`, `Rating`, `ColourSwatchPicker`, `ColourPicker`'s palette, `CalendarMonth`, `ActivityCalendar`, `Accordion`, `ExpandingListItem`, `DisclosureListItem`, a `NavScope` group's disclosure, `AnimatedCounter` landing a fall it warned of | `Tap`, a light impact — a step above the texture of a detent going past, on the controls whose whole job is to answer a press. Anything that picks a value answers only a change: a radio, a segment, a swatch, a day or a score pressed on the choice already made says nothing, because nothing happened. A counter is not a control, and taps only where it was asked to warn. Every one of them goes through one helper, with one shared rate limit. |
 
 Nothing else does. A `Button` press, a tab, a menu item, a page control, a
 navigation destination, a stepped slider *tapped* rather than dragged: all
@@ -412,13 +659,19 @@ under the finger that is moving the pointer, and a chart that chooses the place
 under a resting pointer ticked for each place it crossed: reported as *"not
 really a fan of how hovering things on desktop causes the mac trackpad to
 rumble"*. So a hover — a pointer moving, arriving or leaving with no button or
-finger down — plays nothing, whatever it changes on screen. It is one rule, kept
+finger down — plays nothing, whatever it changes on screen.
+
+<!--compose-->
+
+It is one rule, kept
 by the theme: it watches each pointer event at its root, and every helper above
 (`DetentTicker`, `rememberTapFeedback`, `rememberToggleFeedback`,
 `rememberHoldFeedback`) asks it before playing, so a component of your own that
 ticks from a hover is quiet on one too. A click, a drag with the button held, a
 scroll and a trackpad's pan are not hovers: a slider dragged on a Mac's trackpad
 ticks there as it does under a finger on a phone.
+
+<!--/compose-->
 
 **A slider's end stop was removed once and has come back.** It went on the
 grounds that a finger pushing against the end of a range is looking at a thumb that
@@ -442,6 +695,8 @@ is a decision you made, and dragging it past its midpoint is a threshold you
 cannot see coming. Both report now — the first as a tap, the second as the
 heavier threshold — where the tap used to be silent and read as the control
 below it working and this one not.
+
+<!--compose-->
 
 ### Why it used to do much more
 
@@ -547,11 +802,15 @@ likely to be argued with:
   each position change with a `Snap` and the drop with a soft `GestureEnd`. The
   news already happened, once per gap the row crossed.
 
+<!--/compose-->
+
 ### Adding your own
 
 Everything above is reachable, and nothing here is a private mechanism. Two
 entry points, and which one you want depends on whether the thing you are
 reporting happens once or keeps happening.
+
+<!--compose-->
 
 **A one-shot.** `LocalFeedback.current` is a `FeedbackDispatcher` and
 `perform(intent)` is all of it. The [`HapticsLevel`](#physical-feedback) gate is
@@ -566,12 +825,65 @@ Button(onClick = { feedback.perform(FeedbackIntent.Warn); confirm() }) {
 }
 ```
 
+<!--/compose-->
+
+<!--svelte-->
+
+**A one-shot.** In Svelte `useFeedback()`, called as the component is set up, has
+`perform(intent)`. The [level](#physical-feedback) is applied inside, so a reader who has
+turned haptics down is respected without your code knowing.
+
+```svelte
+<script lang="ts">
+	const feedback = useFeedback();
+</script>
+
+<Button
+	variant="danger"
+	onclick={() => {
+		feedback.perform('warn');
+		confirm();
+	}}>Delete</Button
+>
+```
+
+`feedback.tap()` and `feedback.toggle(on)` are what the library's own controls answer a press
+with, and share their rate limit.
+
+<!--/svelte-->
+
 **Anything continuous.** Do *not* call `perform` from inside a drag. A gesture
 sits between two values for many frames and reports the same number on each of
 them, so a `perform` on "the value is on a detent" fires sixty times a second —
 and a vibration motor has no mass to stop it, so sixty ticks a second is one
-continuous buzz. `rememberDetentTicker()` is the guard, and it is public for
+continuous buzz. A detent ticker is the guard, and it is public for
 exactly this:
+
+<!--sample:FeedbackDetents-->
+```svelte
+<script lang="ts">
+	import { DetentTicker } from '@kontour-labs/ui';
+
+	// A value being chosen: a tick for each step crossed.
+	const ticker = new DetentTicker();
+	// A line being crossed: 0 on one side of it and 1 on the other.
+	const latch = new DetentTicker({ intent: 'dragThreshold', back: 'dragThresholdBack' });
+
+	let width = $state(1);
+
+	function drag(event: PointerEvent) {
+		if (!event.buttons) return;
+		ticker.at(Math.round(event.offsetX / 24));
+		latch.at(event.offsetX > width / 2 ? 1 : 0);
+	}
+	function release() {
+		ticker.reset();
+		latch.reset();
+	}
+</script>
+
+<div role="presentation" bind:clientWidth={width} onpointermove={drag} onpointerup={release} onpointercancel={release}></div>
+```
 
 ```kotlin
 val ticker = rememberDetentTicker()
@@ -586,7 +898,7 @@ It fires on the index *changing*, not on where it is, and it holds a floor of
 80ms between reports — the number of an infinite wheel picker flung fast enough
 to cross a row every 8ms, which is where "less punchy" was reported from.
 
-**A threshold is a detent with two sides.** Pass `FeedbackIntent.DragThreshold`,
+**A threshold is a detent with two sides.** Pass the drag's threshold,
 its softer way back, and an index of 0 or 1, and you get one report as the drag
 passes the point where letting go would do something, and a softer one if it
 comes back:
@@ -601,6 +913,8 @@ That is the same mechanism rather than an analogy for it, and it is what `Toast`
 uses. Deriving `past` from the *same expression* the release acts on is the part
 worth copying: written twice, the buzz and the commit drift apart.
 
+<!--compose-->
+
 **A toggle** reports which way it went, rate-limited like a tap:
 
 ```kotlin
@@ -609,9 +923,11 @@ val toggled = rememberToggleFeedback()
 Switch(checked = on, onCheckedChange = { toggled(it); on = it })
 ```
 
+<!--/compose-->
+
 **A hold** — keep holding and something will happen — is *sustained* rather than
 performed: a faint rumble that follows the hold's progress and is stopped when
-it ends, or when the component leaves the composition.
+it ends, or when the component goes.
 
 ```kotlin
 val hold = rememberHoldFeedback()
@@ -624,6 +940,42 @@ try {
 }
 ```
 
+<!--sample:FeedbackHold-->
+```svelte
+<script lang="ts">
+	import { HoldFeedback, useFeedback } from '@kontour-labs/ui';
+
+	let { onhold }: { onhold: () => void } = $props();
+
+	const feedback = useFeedback();
+	const hold = new HoldFeedback();
+	const length = 1200;
+	let frame = 0;
+
+	function start() {
+		const began = performance.now();
+		hold.start();
+		const step = () => {
+			const through = (performance.now() - began) / length;
+			hold.update(through);
+			if (through < 1) return void (frame = requestAnimationFrame(step));
+			stop();
+			feedback.perform('confirm');
+			onhold();
+		};
+		frame = requestAnimationFrame(step);
+	}
+	function stop() {
+		cancelAnimationFrame(frame);
+		hold.stop();
+	}
+</script>
+
+<button onpointerdown={start} onpointerup={stop} onpointercancel={stop}>Hold to end the trip</button>
+```
+
+<!--compose-->
+
 **An effect of your own**, outside the intents, is the `:haptics` module's:
 `rememberHaptics()` is the player the theme plays through, and
 `HapticEffect`s play on it directly — no level applies, so this is for a screen
@@ -634,9 +986,20 @@ about haptics rather than for a component.
 `LocalFeedback` to route the library's intents somewhere else, or to silence a
 subset without touching `HapticsLevel`.
 
+<!--/compose-->
+
+<!--svelte-->
+
+**An effect of your own**, outside the intents, is played on `useFeedback().haptics`, and no
+level applies to it. **Replacing the dispatcher entirely** is the theme's `feedback`.
+
+<!--/svelte-->
+
 ---
 
 ## Writing a whole theme
+
+<!--compose-->
 
 A theme is four values. Build them with the factory functions rather than the
 constructors, so you inherit defaults for anything you do not care about:
@@ -689,6 +1052,17 @@ fun OceanApp(content: @Composable () -> Unit) {
 }
 ```
 
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte a theme is the props of a `KontourTheme`: a `colours` with a `light` and a `dark`,
+and whichever of `typography`, `shapes`, `spacing`, `elevation`, `motion`, `sizing` and
+`componentDefaults` it changes. Everything left out keeps the default. Put it in a component of
+your own, as in [changing the accent](#overriding), and use that in the root layout.
+
+<!--/svelte-->
+
 **Verify its contrast**, with the check the built-in schemes are held to:
 
 ```kotlin
@@ -701,6 +1075,22 @@ fun theOceanSchemeIsReadable() {
 }
 ```
 
+<!--sample:ThemingContrast-->
+```ts
+import { contrastFailures, darkColours, type ColourScheme } from '@kontour-labs/ui';
+
+const oceanDark: ColourScheme = {
+	...darkColours,
+	accent: { solid: '#4FC3F7', onSolid: '#002E3F', container: '#0A2A38', onContainer: '#B3E5FC', border: '#17495E' },
+	brand: '#4FC3F7',
+	focusRing: '#4FC3F7',
+};
+
+it('is readable', () => {
+	expect(contrastFailures(oceanDark, 'standard')).toEqual([]);
+});
+```
+
 `contrastFailures` walks every foreground/background pairing a component is
 allowed to produce and returns the ones that miss, each naming the token and the
 number it needed. Contrast is not something you can eyeball — three of the values
@@ -708,9 +1098,9 @@ originally proposed for the built-in schemes looked fine and failed by a tenth o
 a point.
 
 The built-in schemes run this on every build. A scheme of your own does not,
-until you write the four lines above.
+until you write the test above.
 
-One thing it cannot promise: **a role added to `ColourScheme` owes it nothing
+One thing it cannot promise: **a role added to the scheme owes it nothing
 automatically.** The pairings are written by hand, because nothing can infer
 which ground a new token is drawn on or whether it is text.
 
@@ -722,6 +1112,8 @@ enough, set both to it.
 ---
 
 ## Contrast tiers
+
+<!--compose-->
 
 `kontourColourScheme(dark, contrast)` picks between the four built-in schemes.
 A custom theme that wants a high-contrast tier authors a second scheme and
@@ -759,7 +1151,26 @@ The factory does not run that for you. A palette that lands at 6.9:1 instead of
 7 should not crash the app, and least of all should it crash only for the people
 who have the high-contrast setting switched on.
 
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte the reader's contrast is decided in CSS, over the four built-in schemes. **The
+colours you give are used at both tiers**, over whichever scheme is showing, so check them at
+both. At the high one that is over `highContrastLightColours` and `highContrastDarkColours`:
+
+```ts
+contrastFailures({ ...highContrastLightColours, accent }, 'high');
+```
+
+One that falls short leaves a reader who asked for high contrast with less than they asked for.
+Choose colours that reach it, which a dark accent on white mostly does.
+
+<!--/svelte-->
+
 ---
+
+<!--compose-->
 
 ## The generator, later
 
@@ -803,3 +1214,5 @@ other twenty-eight instead of starting from raw hex.
 The generator is not built yet. When it is, it will need to satisfy the same
 contrast suite as the static schemes — which is the hard part of that work, and
 the reason it was deferred rather than rushed.
+
+<!--/compose-->

@@ -2,6 +2,7 @@
 
 *Also on this page: `Cursor`.*
 
+<!--compose-->
 **Named for what the pointer is over, not for what it looks like.** A component
 asks for `Cursor.ResizeColumn` because it is a divider between two columns, and
 each platform draws whatever it has for that: an east-west arrow on a desktop, a
@@ -10,7 +11,31 @@ have to know which, and the list of ten is the part that grows.
 
 Every clickable component in the library already sets one, so this is for what
 you build yourself — a splitter, a canvas, a card with its own gesture.
+<!--/compose-->
 
+<!--svelte-->
+In Svelte the cursor is CSS's own, so there is nothing to call. Every control in the
+library sets one already: `pointer` where a press does something, `default` where it is
+disabled, `grab` and `grabbing` on what is dragged. For what you build yourself, set
+`cursor` to the keyword that says what the pointer is over:
+
+<!--sample:PointerCursors-->
+```svelte
+<div class="seam"></div>
+
+<style>
+	.seam {
+		width: 8px;
+		cursor: col-resize;
+	}
+</style>
+```
+
+A drag that has called `setPointerCapture` keeps its cursor wherever the pointer
+goes.
+<!--/svelte-->
+
+<!--compose-->
 <!--sample:PointerCursors-->
 ```kotlin
 var listWidth by remember { mutableStateOf(280.dp) }
@@ -120,6 +145,7 @@ keep it away: detect the drag with Compose's own `draggable` or
 all of which use a mouse's much smaller slop and so keep the handle under the
 pointer; and set the cursor on the handle from the start, since Compose decides
 which elements a held pointer reports to at the moment it goes down.
+<!--/compose-->
 
 ---
 
@@ -127,13 +153,15 @@ which elements a held pointer reports to at the moment it goes down.
 
 A cursor is a hover affordance for a mouse, and nothing else. It is not announced,
 it does not exist on a touchscreen, and a keyboard user never sees it — so it can
-never be the only thing that says what an element does. A splitter still needs its
-`setProgress` action for a screen reader, which `ListDetailPaneScaffold`'s has; a
-refusal still needs to be said in words, not only shown as `NotAllowed`.
+never be the only thing that says what an element does. A splitter still needs a way
+to be moved from a screen reader, which `ListDetailPaneScaffold`'s has; a
+refusal still needs to be said in words, not only shown by the cursor.
 
-The modifier returns its receiver unchanged when the input cannot hover, so it
-costs a touch user nothing.
+<!--compose-->
+That way is a `setProgress` action. The modifier returns its receiver unchanged when
+the input cannot hover, so it costs a touch user nothing.
+<!--/compose-->
 
 Neither setting reaches it. At high contrast the cursor is still the platform's
 own shape at the platform's own size, because the library draws nothing here;
-under reduced motion nothing changes, because the modifier animates nothing.
+under reduced motion nothing changes, because nothing here moves.

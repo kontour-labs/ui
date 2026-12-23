@@ -15,20 +15,47 @@ RangeSlider(
 )
 ```
 
+<!--sample:RangeSliderBasics-->
+```svelte
+<script lang="ts">
+	import { RangeSlider } from '@kontour-labs/ui';
+
+	let hours: readonly [number, number] = $state([7, 19]);
+</script>
+
+<RangeSlider
+	aria-label="Depart between"
+	bind:value={hours}
+	valueRange={[0, 24]}
+	steps={23}
+	startLabel="Earliest departure"
+	endLabel="Latest departure"
+	stateDescription={([from, to]) => `${from}:00 to ${to}:00`}
+/>
+```
+
 Shares [`Slider`](slider.md)'s drag accumulator and detent feel. The filled band
 runs **between** the thumbs rather than from the start of the track, because the
 band *is* the value.
 
+<!--compose-->
 **The two thumbs are two things to a screen reader.** One node cannot express
 two values — a `ProgressBarRangeInfo` has a single `current` — so each thumb is
 its own adjustable node, and each one's range is bounded by the other. "Adjust
 to maximum" on the start thumb lands as far as a finger could take it — pushing the other
 thumb ahead of it — rather than inverting the range or stopping somewhere a
 finger would not have stopped.
+<!--/compose-->
+
+<!--svelte-->
+**The two thumbs are two things to a screen reader.** In Svelte each is a range
+input of its own, because one can't say two values. It goes as far as a finger could
+take it, pushing the other thumb ahead of it, and no further.
+<!--/svelte-->
 
 ### Two states worth knowing about
 
-**A closed range** (`0.5f..0.5f`, both thumbs on the same pixel) is what "no
+**A closed range** (0.5 to 0.5, both thumbs on the same pixel) is what "no
 filter set yet" looks like, and it is the state a range slider gets stuck in.
 Distance alone cannot say which thumb you grabbed, and picking the wrong one
 opens the range in the direction the user did not ask for. The direction of the
@@ -82,13 +109,24 @@ RangeSlider(
 )
 ```
 
+<!--sample:RangeSliderMinDistance-->
+```svelte
+<script lang="ts">
+	import { RangeSlider } from '@kontour-labs/ui';
+
+	let hours: readonly [number, number] = $state([7, 19]);
+</script>
+
+<RangeSlider aria-label="Depart between" bind:value={hours} valueRange={[0, 24]} minDistance={1} steps={23} />
+```
+
 **Reach for two `Slider`s instead** only if the two values are genuinely
 independent. If one must not exceed the other, they are a range, and two sliders
 cannot enforce that between them.
 
-**`showTicks` marks the steps**, as small dots along the bar. Only on a stepped
-range: a continuous one has nothing to mark, and the parameter draws nothing.
-Reach for it when the steps are the point — whole hours, a fare band — and leave
+**`showTicks` marks the steps** along the bar, and is on for a stepped range. A
+continuous one has nothing to mark, and it draws nothing there.
+Leave it on when the steps are the point — whole hours, a fare band — and turn
 it off when they are only there to keep the value tidy.
 
 **On a stepped range, a drag holds its step under a trembling finger.** It crosses to the next
@@ -101,10 +139,14 @@ Added for 0.5.12.
 
 ## What it refuses
 
-`valueRange.start` must be at or below `valueRange.endInclusive`, for the same
-reason and with the same history as [`Slider`](slider.md): the crash it used to
+The start of `valueRange` must be at or below its end, for the same
+reason as [`Slider`](slider.md)'s.
+
+<!--compose-->
+It has the same history too: the crash it used to
 cause came out of the `setProgress` semantics action, which is a path only
 assistive technology takes.
+<!--/compose-->
 
 `minDistance` is not in that category — it is clamped to what the track can hold
 rather than refused, because a caller asking for more separation than the range
@@ -113,10 +155,19 @@ reasonable reading of it.
 
 ## Accessibility
 
+<!--compose-->
 Two thumbs, two nodes, each with its own `contentDescription` —
 `startContentDescription` and `endContentDescription`. Without them a screen
 reader announces two identical sliders and the user cannot tell which end they
 are moving.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte each thumb is a slider named by `startLabel` or `endLabel`, which are
+"Range start" and "Range end" unless you say more, and the `aria-label` is what the range is of.
+Without names that say more, the user has to work out what they are the start and
+the end of. In a form, `startName` and `endName` are what the two are sent as.
+<!--/svelte-->
 
 `stateDescription` turns the range into something speakable: "9:00 to 17:00"
 rather than "0.375, 0.708". It takes the whole range, so it can describe the pair

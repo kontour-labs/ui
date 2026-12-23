@@ -15,12 +15,33 @@ ExtendedFloatingActionButton(
 }
 ```
 
+<!--sample:ExtendedFloatingActionButtonCollapsing-->
+```svelte
+<script lang="ts">
+	import { ExtendedFloatingActionButton } from '@kontour-labs/ui';
+	import { IconNavigation } from '@tabler/icons-svelte-runes';
+
+	let scrollY = $state(0);
+</script>
+
+<svelte:window bind:scrollY />
+
+<ExtendedFloatingActionButton
+	icon={IconNavigation}
+	aria-label="Start trip to Perth Station"
+	expanded={scrollY <= 0}
+	onclick={start}
+>
+	Start
+</ExtendedFloatingActionButton>
+```
+
 It animates its *width* when collapsing rather than cross-fading between two
 components, so the icon stays put and the label slides out from behind it.
 Cross-fading makes the icon appear to jump sideways. `NavRail` uses the same
 treatment when it expands.
 
-`contentDescription` is separate from `label` because the label may be terse
+The accessible name is separate from the label because the label may be terse
 where the announcement should not be — "Start" on screen, "Start trip to Perth
 Station" for a screen reader.
 
@@ -28,10 +49,19 @@ Station" for a screen reader.
 
 ## Accessibility
 
-The label is the accessible name while the button is expanded;
-`contentDescription` takes over once it has collapsed to an icon. Write the two
-to say the same thing, or the control is called one name at the top of a list and
-another after the user has scrolled.
+<!--compose-->
+`contentDescription` is the accessible name whether the label is out or not, so
+the control isn't called one name at the top of a list and another after the user
+has scrolled. Have it start with the label's own words, so that somebody who speaks
+to their device can ask for what they see.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte the `aria-label` is the accessible name whether the label is out or not,
+so the control isn't called one name at the top of a list and another after the
+user has scrolled. Have it start with the label's own words, so that somebody who
+speaks to their computer can ask for what they see.
+<!--/svelte-->
 
 Collapsing is driven by the caller (`expanded`), so it can be tied to something
 other than scroll — but whatever drives it, the name has to stay stable.

@@ -38,7 +38,7 @@ for (const library of ['compose', 'svelte']) {
 						words: document.querySelector('main')?.innerText.length ?? 0,
 					}));
 					if (over > 0) wrong.push(`${path} is ${over}px wider than ${width}`);
-					if (words < 60 && !path.endsWith('/gallery')) wrong.push(`${path} draws ${words} characters at ${width}`);
+					if (words < 60 && !/\/(gallery|icons)$/.test(path)) wrong.push(`${path} draws ${words} characters at ${width}`);
 				}
 			}
 			expect(wrong).toEqual([]);

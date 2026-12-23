@@ -9,7 +9,7 @@ Controls that record a choice.
 | [`RadioButton`](radio-button.md) | One of a set — the control itself | `RadioGroup`, almost always |
 | [`RadioGroup`](radio-group.md) | One of three or four visible options | `Select`, when there is no room to show them |
 | [`Switch`](switch.md) | A setting that takes effect immediately | `Checkbox`, when it takes effect on submit |
-| [`SelectionRow`](selection-row.md) | **Any of the four above, with a label** | A bare control beside a `Text` — never do this |
+| [`SelectionRow`](selection-row.md) | **Any of the four above, with a label** | A bare control beside some text — never do this |
 | [`Chip`](chip.md) | One of a *set* of small choices | `Button`, when there is only one |
 | [`SegmentedControl`](segmented-control.md) | Two to four short options, switched often | `RadioGroup`, beyond four or with long labels |
 | [`ColourSwatchPicker`](colour-swatch-picker.md) | A choice made by looking | `Select`, for anything nameable |
@@ -23,5 +23,10 @@ Controls that record a choice.
 
 **The single most important rule on this page:** every one of these belongs
 inside a [`SelectionRow`](selection-row.md) unless something else is already
-labelling it. A bare control with a `Text` beside it gives the user a small
-target and gives a screen reader two nodes for one choice.
+labelling it. A bare control with some text beside it gives the user a small
+target and gives a screen reader two things for one choice.
+
+<!--svelte-->
+In Svelte the something else can be HTML's own `<label>` round the control and its
+words, which makes them one target with one name.
+<!--/svelte-->

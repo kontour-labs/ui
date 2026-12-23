@@ -39,6 +39,7 @@
 	import { colourValue, styles } from '../theme/css.ts';
 	import { componentDefaults } from '../theme/generated/tokens.ts';
 	import { useMotion } from '../theme/theme-motion.ts';
+	import { keepsPresses } from '../interaction/keeps-presses.ts';
 	import { provideNavExpansion } from './nav-expansion.ts';
 	import { navColourVariables } from './nav-surface.svelte.ts';
 	import RailItems from './RailItems.svelte';
@@ -134,6 +135,7 @@ and its glyphs stay where they are. On a phone the same thing is a
 		},
 		style,
 	)}
+	{@attach keepsPresses}
 >
 	{#if onExpandedChange}
 		<div class="toggle">

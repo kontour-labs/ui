@@ -11,7 +11,8 @@
 	import Surface from '../../foundation/Surface.svelte';
 	import { concentricContainer } from '../../theme/concentric.ts';
 	import { lengthValue, styles } from '../../theme/css.ts';
-	import { keepsPresses, provideToolbar } from './toolbar.ts';
+	import { keepsPresses } from '../../interaction/keeps-presses.ts';
+	import { provideToolbar } from './toolbar.ts';
 
 	/** What the two bars have in common, which is everything but which way they run. */
 	let { children, orientation, shape, contentPadding, class: className, style, ...rest }: ToolbarSurfaceProps = $props();

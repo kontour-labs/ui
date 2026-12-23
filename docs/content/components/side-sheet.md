@@ -27,21 +27,49 @@ Box(Modifier.fillMaxSize()) {
 }
 ```
 
+<!--sample:SideSheetBasics-->
+```svelte
+<script lang="ts">
+	import { SheetHeader, SideSheet, Text } from '@kontour-labs/ui';
+
+	let filtersOpen = $state(true);
+</script>
+
+<div style="position: relative; height: 100dvh">
+	<!-- The list stays the list: nothing is dimmed or blocked, so a filter
+	     changed in the sheet is seen taking effect beside it. -->
+	<Departures />
+
+	<SideSheet visible={filtersOpen} paneTitle="Filters">
+		<!-- No scrim to press and no Escape to catch. The app owns `visible`, so
+		     the header's close button is how it goes away. -->
+		<SheetHeader label="Filters" onClose={() => (filtersOpen = false)} />
+		<div style="padding-inline: var(--k-spacing-md)">
+			<Text>Only show routes that run in the next hour</Text>
+		</div>
+	</SideSheet>
+</div>
+```
+
 It is to [`ModalSideSheet`](modal-side-sheet.md) what
 [`BottomSheet`](bottom-sheet.md) is to [`ModalBottomSheet`](modal-bottom-sheet.md).
 For a sheet that owns the screen until it is answered, use the modal one.
 
-**It lives in your layout**, not in the `OverlayHost`: put it in a `Box` over the
-content it sits beside, and it fills that box and places itself against its side.
-Everywhere it is not, the page underneath gets every touch and every click.
+**It lives in your layout**, not in the `OverlayHost`: put it over the content it
+sits beside, and it fills the box the two of them are in and places itself
+against its side. Everywhere it is not, the page underneath gets every touch and every click.
 
 **The app owns `visible`.** There is no scrim to tap and no back gesture to catch,
 so nothing here asks to be closed — give the sheet's header an `onClose` that sets
 `visible` to false. It slides in and out on its own spring — under reduced
-motion it fades where it rests instead — and is not composed at all once it has
+motion it fades where it rests instead — and is not in the page at all once it has
 gone.
 
-`side` is `SheetSide.Start` or `SheetSide.End`, and start/end rather than
+<!--svelte-->
+In Svelte the box needs a `position`: `relative` will do.
+<!--/svelte-->
+
+`side` is `Start` or `End`, and start/end rather than
 left/right because the whole library lays out by direction: in a right-to-left
 locale a start sheet comes from the right, which is what a reader of that locale
 expects.
@@ -62,8 +90,8 @@ is a different layout — a pane — rather than a sheet that grows.
 
 **Focus is not trapped.** The sheet is beside the page rather than over it, and a
 keyboard or switch user moves between the two as a pointer does — trapping focus
-in a rail would lock them out of the list it is filtering. It is a traversal group,
-so its controls are read together rather than interleaved with the page's.
+in a rail would lock them out of the list it is filtering. Its controls are read
+together rather than interleaved with the page's.
 
 Pass **`paneTitle`**, so a screen reader announces the region by name when focus
 enters it — the same reasoning as [`BottomSheet`](bottom-sheet.md), and the same

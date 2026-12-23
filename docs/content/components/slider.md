@@ -16,6 +16,28 @@ Slider(
 )
 ```
 
+<!--sample:SliderBasics-->
+```svelte
+<script lang="ts">
+	import { Slider } from '@kontour-labs/ui';
+
+	let walkSpeed = $state(4);
+</script>
+
+<!--
+	Without `stateDescription` the announcement is a bare percentage, which is not
+	the number the reader is choosing.
+-->
+<Slider
+	aria-label="Walking speed"
+	bind:value={walkSpeed}
+	valueRange={[2, 7]}
+	steps={4}
+	showTicks
+	stateDescription={(it) => `${it} km/h`}
+/>
+```
+
 The thumb grows while dragged and settles back with a bounce, and it **stretches
 toward whatever is pulling on it** — the finger, while a stepped drag is held
 between two notches, and its own destination while it is travelling to one. It
@@ -26,12 +48,11 @@ user changing a value without looking can feel the detents — which is most of 
 point of having steps. A continuous slider has a texture instead: faint grains as
 it moves, closer and firmer the faster it goes, and nothing while it is still.
 
-**The marks are opt-in.** `steps` no longer draws them; `showTicks` does. A row
-of marks turns a slider into a diagram of its own implementation, and on a short
-track with many steps they merge into a dashed line that reads as texture rather
-than as information. The detent is still there either way — the thumb still
-resists and still ticks. Turn them on where the count is small and *is* the
-point: five ratings, four zoom levels.
+**The steps are marked, unless `showTicks` is false.** Where the count is small it
+*is* the point: five ratings, four zoom levels. On a short
+track with many steps the marks merge into a dashed line that reads as texture rather
+than as information, so turn them off there. The detent is still there either
+way — the thumb still resists and still ticks.
 
 **They are bars, and they used to be dots.** A dot on a track shares the track's
 own axis, so it can only ever differ from it in colour — which made them hard to
@@ -39,7 +60,7 @@ pick out at any size worth drawing. A bar *crosses* the track, which is a
 difference in shape, and it stays legible when the two colours are close.
 
 `minorTicks` puts marks **between** the steps, drawn at half height:
-`steps = 4, minorTicks = 1` is a mark every half step with the halves short.
+four `steps` with one of `minorTicks` is a mark every half step with the halves short.
 They are graduations rather than detents — the value still lands on a step — and
 they are shorter rather than fainter, so the coarse scale stays readable at a
 glance without taking the fine one below the contrast floor. Worth it on a scale
@@ -84,7 +105,7 @@ has.
 
 **The head is the switch's pill**: a circle at rest, and a pill whose round ends
 meet its straight sides G2-continuously once it lengthens under the finger —
-drawn from `Shapes.pill`, the shape `Switch`'s track and thumb use. On a square box
+the theme's `pill` shape, which `Switch`'s track and thumb use. On a square box
 that shape has no straight run for its smoothing to ease into and is exactly a
 circle, so resting and held are one shape at two lengths. The value's bubble is
 the same pill.
@@ -103,9 +124,23 @@ Slider(
 )
 ```
 
+<!--sample:SliderWithValueLabel-->
+```svelte
+<script lang="ts">
+	import { Slider, useTheme } from '@kontour-labs/ui';
+
+	const theme = useTheme();
+	let volume = $state(0.4);
+</script>
+
+<Slider aria-label="Volume" bind:value={volume} valueLabel={(it) => theme.formats.percent(it)} />
+```
+
+<!--compose-->
 `valueLabel` is a plain function rather than a composable one — it is called
 while drawing, every frame the bubble moves — so `Theme.formats` is read once
 outside it and captured, as above.
+<!--/compose-->
 
 It is drawn outside the slider's bounds, so the control's size and hit area are
 the same with or without it — give it room above, or a clipping parent (a card,
@@ -139,9 +174,11 @@ sits when the value is at its minimum or maximum. Half the thumb could not be
 picked up at either end of the range, on a control that looked entirely
 normal.
 
+<!--compose-->
 > A disabled slider still exposed `setProgress` to assistive tech, so it could
 > not be dragged but could still be moved. The contract suite found it, and now
 > checks that `enabled` is honoured on both paths.
+<!--/compose-->
 
 **Reach for a `NumberField` instead** when the exact figure matters more than
 the relative position — a slider is for "about this much", and nobody sets a
@@ -158,17 +195,29 @@ because a thumb that eases toward the finger holding it reads as lag.
 
 ## What it refuses
 
-`valueRange.start` must be at or below `valueRange.endInclusive`. A range built
+The start of `valueRange` must be at or below its end. A range built
 from two computed bounds can invert when the data behind them is empty or arrives
 out of order, and an inverted one has no reading.
 
+<!--compose-->
 Worth stating because of where it used to fail. The first thing to touch the
 range was `setProgress`, the semantics action — so an inverted range drew a
 perfectly ordinary slider, passed every screenshot, and crashed the first time
 somebody moved it with a screen reader or an automated accessibility check. It
 now fails at the call, for everyone, on the first frame.
+<!--/compose-->
 
-**In the theme's shapes.** The head is the theme's `pill`, its track's ends its `capsule`, and its ticks are `pill` dots. Where the pill is squarer than round, the head is that shape at rest, stretched and squashed: pressed into the end of its track it narrows as a box rather than as an egg.
+<!--svelte-->
+In Svelte a range that runs backwards throws as the slider is drawn, on the server
+as in the browser.
+<!--/svelte-->
+
+**In the theme's shapes.** The head is the theme's `pill`, its track's ends its `capsule`, and its ticks are `pill` dots. Where the pill is squarer than round, the head is that shape at rest and stretched.
+
+<!--compose-->
+It is that shape squashed as well: pressed into the end of its track it narrows as a
+box rather than as an egg.
+<!--/compose-->
 
 ## Accessibility
 
@@ -176,6 +225,7 @@ now fails at the call, for everyone, on the first frame.
 fraction — "0.62" — and with it, "62 kilometres per hour". The raw value is
 almost never what the user is choosing.
 
+<!--compose-->
 `contentDescription` names the control, and it is separate for the reason the two
 always are: "Speed" is what it is, "62 km/h" is what it says.
 
@@ -184,6 +234,17 @@ the slider is adjustable without a drag. `steps` makes those increments
 meaningful — a continuous slider moves by an arbitrary fraction. On a stepped
 slider the arrow keys and `setProgress` land on a step, as a drag does, so a
 value set from the keyboard is one the ticks show.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte `aria-label` names the control, and it is separate for the reason the two
+always are: "Speed" is what it is, "62 km/h" is what it says.
+
+It is the browser's own `<input type="range">` underneath, so it has a `name` in a
+form and a screen reader can adjust it without a drag. The arrow keys move it a
+step, or a hundredth of the range without `steps`, Page Up and Page Down a tenth,
+and Home and End go to the ends.
+<!--/svelte-->
 
 At high contrast the track under the fill becomes `inactive`, the not-yet half of
 a pair, a stepped slider's ticks are cut into it in the page's colour, and the

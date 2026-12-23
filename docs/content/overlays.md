@@ -20,6 +20,8 @@ Install one host at the root of the app. `KontourTheme` does not install one,
 because a host has to render somewhere specific in the layout and guessing where
 would be worse than asking.
 
+<!--compose-->
+
 ```kotlin
 KontourTheme {
     OverlayHost {
@@ -32,20 +34,40 @@ Everything else finds it through `LocalOverlayHost`. That local **throws** rathe
 than defaulting: an overlay silently rendering nowhere is a bug that presents as
 a missing feature, and those take a long time to find.
 
+<!--/compose-->
+
+<!--svelte-->
+
+```svelte
+<!-- The root `+layout.svelte` -->
+<KontourTheme>
+	<OverlayHost>
+		{@render children()}
+	</OverlayHost>
+</KontourTheme>
+```
+
+In Svelte everything else finds it by itself, and `useOverlayHost()` answers it. With no
+host that **throws**, rather than leave an overlay drawn nowhere.
+
+<!--/svelte-->
+
 ---
 
 ## The stack
 
 `OverlayHost` renders its content, then every active overlay above it, ordered by
-`OverlayLayer`:
+layer: sheet, dialog, menu, tooltip, toast, critical.
 
 ```kotlin
 enum class OverlayLayer { Sheet, Dialog, Menu, Tooltip, Toast, Critical }
 ```
 
-Ordering is by ordinal, not by push order. That is the point: without a declared
+Ordering is by layer, not by push order. That is the point: without a declared
 ordering, z-order is "whichever happened to be pushed last", which is correct
 right up until someone opens a menu from inside a sheet.
+
+<!--compose-->
 
 Within a layer, push order decides — `sortedBy` is stable.
 
@@ -73,9 +95,31 @@ belongs at the root. A platform `Popup` remains available for the cases that
 genuinely need a real window — Android IME interaction, chiefly. It is just not
 the default.
 
+<!--/compose-->
+
+<!--svelte-->
+
+Within a layer, the one shown last is on top.
+
+**An overlay lives in the host, and leaves with the component that showed it.** In Svelte
+`visible={false}` closes one, and so does the component going: a page navigated away from,
+an `{#if}` round a `Dialog` turning false. Either way it leaves by its usual exit.
+
+### Why not the browser's top layer
+
+A `<dialog>` opened as a modal, or a `popover`, is drawn by the browser above everything
+else on the page, in the order they were opened. A toast could then be under a dialog, and
+each dialog would dim the page again. The host draws the stack itself, so a layer is a
+layer, and the whole stack is dimmed once. It is above the rest of the page, in the
+theme and beside the content, and what is under a modal is `inert`.
+
+<!--/svelte-->
+
 ### Scrims
 
-Each entry declares one:
+Each entry declares one: none, for a toast or a tooltip, where presses go through to the
+page; transparent, for a menu, where they are blocked and nothing is dimmed; or dimmed, for a
+dialog or a modal sheet.
 
 ```kotlin
 enum class ScrimStyle {
@@ -105,6 +149,8 @@ detail out of it says "you cannot read that anyway", which is the truer statemen
 and separates better than either does alone at twice the strength. Under a 54%
 dim a blur is invisible, so the scrim had to come down for the blur to be worth
 anything.
+
+<!--compose-->
 
 ```kotlin
 enum class BackdropStyle {
@@ -305,6 +351,22 @@ and worth measuring before you do. Android below API 31 has no `RenderEffect` an
 drops the effect silently, so the library skips building the layer there; the
 scrim still has to carry the separation on its own, and does.
 
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte a dialog blurs what is behind it, and a modal sheet pushes it back, the way a card
+slides under another. What doesn't dim the page does neither. `recedes={false}` on a sheet
+leaves the page where it is.
+
+**Blur costs a slow page something** on every frame drawn while a dialog is open.
+`<KontourTheme backdropBlur={false}>` turns it off, with the same scrim and the same
+motion. It is worth it over a live map, and worth measuring first.
+
+Under reduced motion nothing is pushed back.
+
+<!--/svelte-->
+
 ### Several overlays at once
 
 What an overlay does to the content behind it — dimming it, blurring it,
@@ -326,6 +388,8 @@ dialog reads as one surface. That is a second offscreen render while both are
 open, which a dialog, open for one decision, can afford.
 
 ### Back and dismissal
+
+<!--compose-->
 
 The host answers back itself: the Android back gesture, iOS's edge swipe,
 and ⌘[, Alt+← or a mouse's back button on the desktop all reach the topmost
@@ -406,6 +470,27 @@ something other than back — a hardware key, a toolbar button. It takes the
 topmost entry with `dismissOnBack = true` and reports whether it dismissed
 anything.
 
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte, **Escape closes the topmost overlay that may be dismissed**, and goes no further:
+it never leaves the page. A dialog that has to be answered, `dismissible={false}`, stops it,
+and stays. A menu, a select or a drag that uses Escape itself has it first.
+
+**Android's back gesture closes the topmost one too**, in a browser that has a
+`CloseWatcher`, as Chrome does.
+
+**The browser's back button is history**, so it leaves the page, whatever is open on it. For
+a sheet or a full dialog that feels like a place, `OverlayHistory` gives it a step in the
+history, so that back closes it. See
+[Navigation](navigation3.md#back-and-how-pages-move).
+
+A press on the scrim closes what it is under, a bottom sheet is dragged down, and a side
+sheet is dragged to its edge.
+
+<!--/svelte-->
+
 ### Focus and reading order
 
 While any focus-trapping entry is showing, the content beneath is removed from
@@ -418,16 +503,23 @@ behind it is built from. That includes an overlay below the top one: with a
 dialog over a sheet, the sheet is as far out of reach as the page. Only the
 keyboard's own moves are turned back. A component that places focus in code, as
 a select gives its field the focus back when Escape shuts its list, is left to.
+
+<!--compose-->
+
 Until 0.5.4 the page was kept from focus by a property that stopped at the first
 scrolling list in it, and Tab walked out of a dialog into the list.
 
 Each overlay gets a `traversalIndex` above the content, in stack order.
+
+<!--/compose-->
 
 ### Where the keyboard goes
 
 **A dialog or a modal sheet opened from the keyboard takes the focus**, at its
 first control, once its content is there, unless it has put the focus in itself
 already. A menu or a list under a field places focus itself.
+
+<!--compose-->
 
 **Where it goes when the modal closes is the app's to say.** Give the control
 that opened it a `FocusRequester`, and request it in `onDismissRequest`:
@@ -446,6 +538,15 @@ focused child, and between the host and the control that opened a modal there is
 nearly always another group, a scrolling list or a scaffold, that takes no focus
 of its own.
 
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte that is what has `autofocus`, where something in it has, and its first control
+otherwise. **When it closes, the focus goes back to what opened it**, by itself.
+
+<!--/svelte-->
+
 ### A modal opening puts the keyboard away
 
 **A modal coming to the top takes the focus off whatever had it**, so a text
@@ -459,6 +560,8 @@ Only a modal does this, meaning an overlay that dims. A menu, or a combobox's li
 A modal that puts the focus in itself, as `CommandPalette` does with its
 field, still gets it: the focus behind it goes first, and its own request
 comes after. Closing a dialog over a sheet takes nothing from the sheet.
+
+<!--compose-->
 
 ### Nothing outside an overlay moves for a field in it
 
@@ -478,11 +581,15 @@ On iOS, set `onFocusBehavior = OnFocusBehavior.DoNothing` on the
 `ComposeUIViewController`. Its default moves the whole view up for a focused
 field, which is the same push from the platform's side.
 
+<!--/compose-->
+
 ### A press on nothing puts the keyboard away
 
 `OverlayHost` also owns the other half of focus, which is losing it. A press that
 reaches the root without anything else handling it takes focus off whatever holds
 it — in practice a text field, its caret and its keyboard.
+
+<!--compose-->
 
 Compose does not do this on its own: a field takes focus and keeps it until
 something asks for it back, and empty page never asks. Without this, tapping
@@ -501,15 +608,32 @@ The rule is narrow, and reads consumption rather than hit-testing:
 OverlayHost(clearFocusOnTap = false) { … }
 ```
 
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte the host does it because not every phone's browser does. A press on a control is
+left alone, and so is a scroll, which keeps the keyboard up.
+
+```svelte
+<OverlayHost clearFocusOnTap={false}>
+```
+
+<!--/svelte-->
+
 Turn it off for a screen built to hold the keyboard up — a chat composer, a
 search-as-you-type page — where dropping focus on a stray press is the wrong
 answer.
 
 ### A press elsewhere
 
-The host also tells whatever is watching of every press, wherever it lands,
+Whatever is watching hears of every press, wherever it lands,
 which is how a swipe row left showing its actions closes and a chart's
-selection lets go when the reader taps somewhere else. `Modifier.onPressOutside`
+selection lets go when the reader taps somewhere else.
+
+<!--compose-->
+
+`Modifier.onPressOutside`
 is the same for anything of an app's own:
 
 ```kotlin
@@ -518,6 +642,28 @@ Box(Modifier.onPressOutside(enabled = picked != null) { picked = null }) { Board
 
 The press is watched and never taken, so it goes on to press what it was aimed
 at. With no host round the app, only presses on the node itself are seen.
+
+<!--/compose-->
+
+<!--svelte-->
+
+<!--sample:OverlayPressOutside-->
+```svelte
+<script lang="ts">
+	import { onPressOutside } from '@kontour-labs/ui';
+
+	let picked = $state<string>();
+</script>
+
+<div {@attach onPressOutside({ enabled: picked !== undefined, onPress: () => (picked = undefined) })}>
+	<button onclick={() => (picked = 'Platform 2')}>Platform 2</button>
+</div>
+```
+
+In Svelte, `onPressOutside` hears every press that isn't on the element. The press is heard
+and never taken, so it goes on to press what it was aimed at. It needs no host.
+
+<!--/svelte-->
 
 ---
 
@@ -530,6 +676,8 @@ A launch sequence typically has several — a forced update, onboarding, a
 legal notice, a what's-new, a review prompt — and the usual encoding is an enum
 and a `when` that has to be edited every time one is added. `OverlayQueue` takes
 them as a list instead:
+
+<!--compose-->
 
 ```kotlin
 val queue = rememberOverlayQueue(sessionCount = prefs.launches)
@@ -552,6 +700,42 @@ when (queue.current?.id) {
 }
 ```
 
+<!--/compose-->
+
+<!--svelte-->
+
+<!--sample:OverlayQueueBasics-->
+```svelte
+<script lang="ts">
+	import { Dialog, DialogConfirm, Text, useOverlayQueue } from '@kontour-labs/ui';
+
+	const queue = useOverlayQueue({ sessionCount: prefs.launches });
+
+	queue.request({ id: 'force-update', priority: 100 }, () => prefs.updateRequired);
+	queue.request({ id: 'onboarding', priority: 90 }, () => !prefs.onboarded);
+	queue.request({ id: 'review', priority: 10, prerequisites: ['onboarding'], minSessions: 5 }, () => !prefs.reviewed);
+
+	// Kept once it is up: the queue answers nothing while a dialog is showing,
+	// and this is one.
+	let showing = $state<string>();
+	$effect(() => {
+		showing ??= queue.current?.id;
+	});
+	function done() {
+		if (showing) queue.dismiss(showing);
+		showing = undefined;
+	}
+</script>
+
+<!-- One of these for each request. -->
+<Dialog visible={showing === 'onboarding'} onDismissRequest={done} title="Welcome">
+	<Text>Star the stops you use, and they will be on your home screen.</Text>
+	{#snippet actions()}<DialogConfirm onclick={done}>Start</DialogConfirm>{/snippet}
+</Dialog>
+```
+
+<!--/svelte-->
+
 `current` is the highest-priority request whose condition holds, whose
 prerequisites have all been **dismissed**, and which has met its session
 threshold.
@@ -560,15 +744,20 @@ Prerequisites requiring dismissal rather than merely display is deliberate:
 otherwise a review prompt could appear over the onboarding it was meant to
 follow.
 
+<!--compose-->
+
 `request()` is safe to call on every composition — re-registering an id replaces
 its condition rather than duplicating it.
+
+<!--/compose-->
 
 ### Suppression
 
 While any *modal* layer is showing — sheet, dialog, menu, critical — the queue is
 suppressed. So a coach mark cannot appear over a dialog, and onboarding cannot
-fire while the user is mid-way through a sheet. That is the generalisation of the
-Android app's `tooltipBlocker`.
+fire while the user is mid-way through a sheet.
+
+<!--compose-->
 
 It watches `OverlayHostState.isBusy`, **not** `isEmpty`, and the difference is
 load-bearing. Coach marks render into the tooltip layer *through this queue*. A
@@ -601,12 +790,21 @@ Requires an `OverlayQueue` in `LocalOverlayQueue`. Without one the modifier is
 inert rather than throwing, because a coach mark is by definition optional — an
 app that has not opted into scheduling them should not crash for it.
 
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte that is why the example keeps what it is showing: the dialog it opens is modal
+too. A toast or a tooltip doesn't count.
+
+<!--/svelte-->
+
 ---
 
 ## Anchoring
 
-Menus, popovers and tooltips attach to something. `positionAnchored()` is the one
-function that decides where, and it is pure:
+Menus, popovers and tooltips attach to something, and one function decides where, for
+all of them.
 
 ```kotlin
 internal fun positionAnchored(
@@ -630,6 +828,8 @@ Two corrections, in order:
 2. **Shift.** Slide along the other axis until the whole thing is inside the
    container, keeping `margin` and the window's own insets clear of the edges.
 
+<!--compose-->
+
 **Only the part of an inset that reaches the host counts.** The insets are the
 window's — status bar, home indicator, keyboard — and a host is not always the
 window. One inside a card half-way down the page is nowhere near the status bar,
@@ -638,11 +838,15 @@ too little room on either side, so it was shifted back up over its own anchor. A
 host edge that is further from the window's edge than the inset is deep keeps
 nothing clear on that side.
 
+<!--/compose-->
+
 **It leaves from where it was.** Once an overlay is closing it keeps the side it
 opened on and the size it had there, following its anchor but no longer choosing
 a side. A combobox that opened above the field because the keyboard took the room
 below closes as the keyboard does — and while choosing, it flipped back under the
 field for the length of its exit.
+
+<!--compose-->
 
 **The flip is decided by the panel's own size, before it is bounded.** A panel
 bounded to its own side fits there by construction, so the size it would have
@@ -665,12 +869,22 @@ lossy. `MenuPanel` always did; `PopoverPanel`, the tooltip bubble and the coach 
 do now. Bounding a panel without giving its overflow anywhere to go is how a
 placement fix becomes a content-loss bug, and it did once.
 
+<!--/compose-->
+
+<!--svelte-->
+
+**The flip is decided by the panel's own size.** If the preferred side can't hold all of it
+and the opposite side can, it opens there whole. Otherwise it keeps to the side with room and
+scrolls inside, so nothing in it is ever cut off.
+
+<!--/svelte-->
+
 Shifting is not constrained by the anchor. A menu aligned to the start of a
 button in the far corner slides until it fits and ends up no longer aligned with
 that button — which is correct. Alignment is a preference; being on screen is
 not.
 
-`OverlaySide.Start` and `End` follow the layout direction, so a submenu opens
+The sides `start` and `end` follow the layout direction, so a submenu opens
 leftward in an RTL locale without the caller doing anything.
 
 **It is tested directly rather than through a rendered component.** The cases
@@ -680,6 +894,8 @@ and each is one line to assert but a fiddly interaction to reproduce on a
 screen. All of them are covered.
 
 ### Getting an anchor
+
+<!--compose-->
 
 Two modifiers, both reporting `null` once the node detaches — which is what stops
 a tooltip pointing at a list item that has scrolled away. While the node is
@@ -711,6 +927,25 @@ panel passes `border = false` to `OverlaySurface`. A border would run straight
 across the arrow's base and sever it from the panel, turning a speech bubble into
 a panel with a torn corner. Arrow-bearing panels lean on the shadow instead.
 
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte, write the menu or the popover **inside** the element it belongs to, beside the
+control that opens it. That element is the anchor:
+
+```svelte
+<span>
+	<IconButton icon={IconDots} aria-label="More" onclick={() => (open = true)} />
+	<DropdownMenu bind:visible={open} aria-label="More">…</DropdownMenu>
+</span>
+```
+
+For one that is drawn somewhere else, `{@attach anchorBounds(…)}` hears where an element is,
+and `AnchoredDropdownMenu` takes it.
+
+<!--/svelte-->
+
 ---
 
 ## Picking a component
@@ -721,9 +956,9 @@ a panel with a torn corner. Arrow-bearing panels lean on the shadow instead.
 | A list of actions, on secondary click or long press | `ContextMenuArea` |
 | Arbitrary content attached to a control | `Popover` |
 | A decision that must be made before anything else | `Dialog` / `AlertDialog` |
-| A decision, awaited from a coroutine | `ConfirmHostState.confirm()` |
-| The name of a control the user is pointing at | `Modifier.tooltip` |
-| A feature the user has not discovered | `Modifier.coachmark` |
+| A decision, awaited in code | `ConfirmHostState.confirm()` |
+| The name of a control the user is pointing at | `tooltip` |
+| A feature the user has not discovered | `coachmark` |
 | Confirmation of something the user just did | `Toast` |
 | Something about the screen the user is on | `Banner` — not a toast |
 | Whole-screen, must-not-interrupt work | `LoadingOverlay` |
@@ -748,9 +983,9 @@ looked away.
 control in one that is not also available elsewhere. An action that vanishes
 after a few seconds is unusable for anyone who reads slowly.
 
-**At most three toasts at once.** Past that the stack is taller than the thing
+**At most four toasts at once.** Past that the stack is taller than the thing
 it is reporting on and the ones at the back are a stripe of colour rather than a
-message — so `ToastDefaults.MaxVisible` caps it and the rest wait their turn
+message — so `maxVisible` caps it and the rest wait their turn
 while their own timers run.
 
 **A popover is not a small dialog.** It points at the thing it is about and
@@ -791,6 +1026,20 @@ toasts.show("Added to favourites")
 toasts.show("Couldn't save", tone = Tone.Danger, actionLabel = "Retry", onAction = ::retry)
 ```
 
+<!--sample:OverlayToasts-->
+```svelte
+<script lang="ts">
+	import { Button, ToastHost, ToastHostState } from '@kontour-labs/ui';
+
+	const toasts = new ToastHostState();
+</script>
+
+<Button onclick={() => toasts.show('Added to favourites')}>Add</Button>
+<Button onclick={() => toasts.show("Couldn't save", { tone: 'danger', actionLabel: 'Retry', onAction: retry })}>Save</Button>
+
+<ToastHost state={toasts} />
+```
+
 ### They stack, and each one runs its own clock
 
 `ToastHostState` used to hold a *queue* and show its head. A toast pinned for an
@@ -798,14 +1047,14 @@ answer stopped every later one from being seen at all, and four rapid
 confirmations took sixteen seconds to get through — each waiting for the one in
 front to expire before its own timer even started.
 
-Up to `ToastDefaults.MaxVisible` are on screen at once now, newest in front,
+Up to `maxVisible` are on screen at once now, four unless told otherwise, newest in front,
 older ones scaled and offset behind, each carrying its own timer.
 
 `show` returns an id, so a specific toast can be `dismiss`ed by name.
 `dismissCurrent()` still exists and now means the one in *front* — the newest,
 which is the only reading of "current" that means anything in a stack.
 
-`showDismiss = true` puts a close control on the front toast. Off by default: one
+`showDismiss` puts a close control on the front toast. Off by default: one
 that dismisses itself in two and a half seconds does not need it. Turn it on
 where toasts are pinned. Either way a toast can be swiped away toward whichever
 edge the stack is anchored to — and the swipe target is the whole card *plus*
@@ -833,11 +1082,24 @@ under the front card on the first frame, so there was nothing to watch at all.
 
 ### How long they stay
 
-`ToastDefaults.DisplayDuration` is 2.5 seconds, and `DisplayDurationWithAction`
-is 5 — an action has to be read, decided on and reached, and a control that
+2.5 seconds, and 5 for one with an action — an action has to be read, decided on
+and reached, and a control that
 vanishes as the finger arrives is worse than one that lingers. Pass `duration`
-to override either, or `Duration.INFINITE` to pin a toast until something
+to override either, or an infinite one to pin a toast until something
 dismisses it.
+
+<!--compose-->
+
+The two are `ToastDefaults.DisplayDuration` and `DisplayDurationWithAction`, and
+the infinite one is `Duration.INFINITE`.
+
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte a `duration` is in milliseconds, and the infinite one is `Infinity`.
+
+<!--/svelte-->
 
 ### Top or bottom
 
@@ -845,15 +1107,30 @@ dismisses it.
 ToastHost(toasts, position = ToastPosition.Top)
 ```
 
-`Bottom` by default. `Top` is what a screen wants when the bottom is spoken for
+```svelte
+<ToastHost state={toasts} position="top" />
+```
+
+The bottom by default. The top is what a screen wants when the bottom is spoken for
 — a navigation bar, a sheet, a persistent player — or simply when the thumb
 rests there and a toast underneath it is a toast nobody reads.
+
+<!--compose-->
 
 The position carries the window insets with it, which is why it is an enum
 rather than an `Alignment`: a top-anchored stack needs the status bar and the
 display cutout, and the bottom-anchored default has no top side at all. It also
 decides which way the stack recedes, which way each toast slides in, and which
 way it is swiped away — one decision, not four.
+
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte a stack at the foot of the window stands clear of a navigation bar by itself. A bar
+of your own says that it is one with `{@attach toastClearance()}`.
+
+<!--/svelte-->
 
 **Deliberately not done**: expanding the stack on hover, the way sonner does. It
 is a pointer-only affordance on a component whose whole point is that it is
@@ -875,15 +1152,15 @@ mechanism; the overlay-specific behaviour is:
 A hover-only tooltip is unreachable on a phone. A long-press-only tooltip never
 fires for a mouse. Both are wired, and neither fires for the other's modality.
 
-**A tooltip is not a label.** `Modifier.tooltip` sets no semantics at all,
+**A tooltip is not a label.** It sets no semantics at all,
 because anything the user needs in order to understand a control belongs in its
-`contentDescription`. The tooltip repeats that for sighted pointer users; a
+own accessible name. The tooltip repeats that for sighted pointer users; a
 screen reader that announced both would say it twice. A control whose only
 explanation is its tooltip is a control that is unlabelled.
 
-A submenu does **not** close when the pointer leaves it. The pointer has to travel
-across the gap to reach the submenu, and closing en route is the classic
-nested-menu frustration; the outside-tap scrim closes it instead. On touch a
+A submenu does **not** close the moment the pointer leaves its row. The pointer has to
+travel across the gap to reach the submenu, and closing en route is the classic
+nested-menu frustration, so one that a hover opened waits a moment first. On touch a
 submenu does not open beside its row at all: it opens in place, over the row, in
 the same overlay as the menu — see [`DropdownMenu`](components/dropdown-menu.md).
 
@@ -907,6 +1184,8 @@ Menus scale from 0.9 rather than from nothing on purpose: a menu springing out o
 a point is a lot of movement for something the user opens dozens of times a day.
 
 ---
+
+<!--compose-->
 
 ## Coach marks, and tours
 
@@ -960,11 +1239,19 @@ Everything the scrim covers is blocked, including the lit control. A tap on the
 control being explained is the likeliest accident here, and letting it through
 would run an action the user was only being shown.
 
+<!--/compose-->
+
 ---
 
 ## `CommandPalette`
 
 Search over *actions* rather than values.
+
+<!--svelte-->
+
+The Svelte library doesn't have it yet. Nor has it coach marks or their tours.
+
+<!--/svelte-->
 
 ```kotlin
 CommandPalette(

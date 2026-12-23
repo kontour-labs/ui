@@ -18,11 +18,32 @@ Combobox(
 )
 ```
 
+<!--sample:ComboboxBasics-->
+```svelte
+<script lang="ts">
+	import { Combobox } from '@kontour-labs/ui';
+
+	let stop: string | undefined = $state();
+	const names = stops.map((it) => it.name);
+</script>
+
+<!--
+	A `Select` you can type into, for a list too long to scroll. `matches` is
+	where a fuzzier rule goes, such as matching on a stop code as well as its name.
+-->
+<Combobox bind:value={stop} options={names} label="From" />
+```
+
 **A combobox is a select with search, not an autocomplete.** The value is always
 one of the options, and typing something unmatched leaves the previous value
 alone. For free text with suggestions, use a [`SearchField`](search-field.md) and
 render results yourself — conflating the two gives a control where it is unclear
 whether what you typed counts as an answer.
+
+<!--svelte-->
+In Svelte, what is typed is matched whatever its case or accents, and it is forgotten as
+the list closes.
+<!--/svelte-->
 
 **Open, the field is a text box like any other.** A click or a tap in what has
 been typed moves the caret, a double-click or a double-tap selects a word, a

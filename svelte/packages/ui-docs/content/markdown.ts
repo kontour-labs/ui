@@ -68,7 +68,13 @@ export function readBlocks(markdown: string, { path, link, inSvelte }: MarkdownO
 			},
 			image: ({ href }) => fail(`an image, ${href}, which the site has nowhere to serve from`),
 			html: ({ text }) => (note.test(text.trim()) ? '' : fail(`HTML the site doesn't draw: ${text.trim()}`)),
-			code: ({ text, lang }) => `<pre class="code"><code>${highlight(text, lang ?? '')}</code></pre>`,
+			// A corner of a table with nothing in it isn't the name of a column.
+			tablecell({ header, tokens }) {
+				const inside = this.parser.parseInline(tokens);
+				return header && inside ? `<th scope="col">${inside}</th>` : `<td>${inside}</td>`;
+			},
+			// One in a list, which stays in it. The rest are blocks of their own.
+			code: ({ text, lang }) => `<pre class="code" tabindex="0"><code>${highlight(text, lang ?? '')}</code></pre>`,
 		},
 	});
 	const html = (tokens: Tokens.Generic[]) => marked.parser(tokens as Parameters<typeof marked.parser>[0]).trim();

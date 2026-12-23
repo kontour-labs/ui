@@ -19,6 +19,27 @@ SearchField(
 )
 ```
 
+<!--sample:SearchFieldBasics-->
+```svelte
+<script lang="ts">
+	import { SearchField } from '@kontour-labs/ui';
+
+	let query = $state('');
+</script>
+
+<!--
+	`onQuery` is debounced and `onSearch` is not: the first is for filtering
+	a list as the user types, the second for the action key. Wiring a network
+	call to every keystroke is the bug this split exists to prevent.
+-->
+<SearchField
+	bind:value={query}
+	placeholder="Search stops"
+	onQuery={(text) => openStop(text)}
+	onSearch={(text) => openStop(text)}
+/>
+```
+
 **Reach for `SearchField` over `Combobox`** when the answer is free text and the
 suggestions are a convenience. Reach for `Combobox` when the value must be one
 of the options.
@@ -28,7 +49,7 @@ of the options.
 ## Accessibility
 
 **The field is named by its `placeholder`**, which says what it searches, and by
-`Strings.search` — "Search" — without one. A search field shows no label, and a
+the theme's string `search` — "Search" — without one. A search field shows no label, and a
 screen reader would otherwise announce an unnamed edit box. So make the
 placeholder say what is searched, "Search stops and routes", rather than leaving
 it at the default where there is more than one. While it shows, the placeholder

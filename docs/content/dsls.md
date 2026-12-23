@@ -1,5 +1,7 @@
 # Slots, and the `+` that keeps them short
 
+<!--compose-->
+
 Every component in this library takes its **content** as slots rather than as
 strings. That is the whole API; there is no `label: String` to fall back to.
 
@@ -413,3 +415,152 @@ non-empty name.
 
 The trade, and how the DSLs are tested, are in
 [`building/testing.md`](../building/testing.md#what-the-slot-conversion-cost-and-what-pays-for-it).
+
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte there is no `+` and no builder. A component takes its content as its
+children, a string or a snippet for each region it has, and child components where
+Compose has a builder's `item`.
+
+<!--sample:SlotsBasics-->
+```svelte
+<script lang="ts">
+	import { Button, Icon, ListItem, Switch } from '@kontour-labs/ui';
+	import { IconBus, IconCheck } from '@tabler/icons-svelte-runes';
+
+	let saved = $state(true);
+</script>
+
+<!-- What goes between the tags is the button's content. -->
+<Button onclick={plan}>
+	<Icon icon={IconCheck} />
+	Save
+</Button>
+
+<!-- A string where words will do, and a snippet where they won't. -->
+<ListItem label="Perth Underground" supporting="Platform 2">
+	{#snippet leading()}<Icon icon={IconBus} />{/snippet}
+	{#snippet trailing()}<Switch bind:checked={saved} aria-label="Saved" />{/snippet}
+</ListItem>
+```
+
+## A string or a snippet
+
+A region such as `label`, `supporting`, `title` or `trailing` is a `Slot`: a string
+where words will do, and a snippet where they won't. A string can't carry a second
+colour or a tag, and a snippet for every line of words is long. So each takes both.
+
+**The style comes from the region, not from what is in it.** The same words are small
+and muted in a row's `supporting`, and the button's own style in a button, because the
+component sets the type and the colour round the region and they are inherited. An icon
+takes its size and colour the same way. When you write a component, style the region
+rather than the `Text` inside it.
+
+**An icon beside words is decorative**, and a screen reader isn't told of it. An icon
+alone needs a name: an `IconButton` takes an `aria-label`.
+
+A few things are strings and no more, because they aren't only drawn. A field's
+`label` is also its accessible name, an `Avatar`'s `name` is what its initials and its
+colour come from, and a `LoadingOverlay`'s `label` is announced. Where one string is
+both drawn and spoken, the two can't disagree.
+
+### Where the words have to be said as well
+
+`Stat` and `KeyValueItem` are read as one sentence, made from their strings. A snippet
+has no words to take, so say them in `announcement`:
+
+<!--sample:SlotsAnnouncement-->
+```svelte
+<script lang="ts">
+	import { AnimatedCounter, Stat } from '@kontour-labs/ui';
+
+	let { minutes }: { minutes: number } = $props();
+</script>
+
+<!-- Drawn and spoken. -->
+<Stat value="12" label="Stops away" />
+
+<!-- Drawn only, so say it. -->
+<Stat label="Until departure" announcement="{minutes} minutes until departure">
+	{#snippet value()}<AnimatedCounter value={minutes} />{/snippet}
+</Stat>
+```
+
+## Child components
+
+<!--sample:SlotsMenu-->
+```svelte
+<script lang="ts">
+	import { DropdownMenu, IconButton, MenuDivider, MenuItem, MenuSectionHeader } from '@kontour-labs/ui';
+	import { IconCopy, IconDots, IconShare, IconTrash } from '@tabler/icons-svelte-runes';
+
+	let open = $state(false);
+</script>
+
+<span>
+	<IconButton icon={IconDots} aria-label="More" aria-haspopup="menu" aria-expanded={open} onclick={() => (open = true)} />
+	<DropdownMenu bind:visible={open} aria-label="More">
+		<MenuSectionHeader title="This stop" />
+		<MenuItem label="Share" leadingIcon={IconShare} shortcut="⌘S" onclick={share} />
+		<MenuItem label="Copy stop ID" leadingIcon={IconCopy} onclick={copy} />
+		<MenuDivider />
+		<MenuItem label="Remove favourite" leadingIcon={IconTrash} destructive onclick={remove} />
+	</DropdownMenu>
+</span>
+```
+
+Each is an ordinary component, so it takes a `class` and any attribute, and anything
+else can go beside it. Two of them know what they are in, which saves a mistake each:
+
+- **A `MenuItem` closes its menu**, and closes it first, so that what it does can move
+  the focus or the page. `closeOnClick={false}` is for a row likely to be pressed
+  again, such as a filter. In a `SubMenu` it closes the whole stack.
+- **A `NavItem` draws itself for what holds it**: a circle in a bar, a row in a
+  sidebar. The same `NavItem`, `NavGroup` and `NavSection` go in a `NavBar`, a
+  `NavRail`, a `ModalNavRail` or a `NavigationSuiteScaffold`, so the destinations are
+  written once.
+
+<!--sample:SlotsNavigation-->
+```svelte
+<script lang="ts">
+	import { NavGroup, NavItem, NavRail, NavSection } from '@kontour-labs/ui';
+	import { IconHome, IconRoute, IconStar } from '@tabler/icons-svelte-runes';
+
+	let open = $state(true);
+</script>
+
+<NavRail expanded>
+	<NavItem label="Home" icon={IconHome} href="/" />
+	<NavSection title="Saved">
+		<NavItem label="Favourites" icon={IconStar} href="/favourites" />
+		<NavGroup label="Routes" icon={IconRoute} bind:expanded={open}>
+			<NavItem label="950" href="/routes/950" />
+		</NavGroup>
+	</NavSection>
+</NavRail>
+```
+
+A destination's `label` is a string, because it is drawn where there is room and
+spoken where there isn't.
+
+**A group of rows is told apart by position**: the first rounds its top, the last its
+bottom, and the rest are square. `position={groupPosition(index, count)}` on each row
+is all of it. [Patterns](patterns.md#a-list-the-groups-hairline-and-no-gap-of-your-own)
+has the whole list.
+
+## A value as words
+
+`valueLabel` on a slider and `optionLabel` on a select are functions from a value to a
+string. Read the theme once, as the component is set up, and use it inside:
+
+```svelte
+<script lang="ts">
+	const theme = useTheme();
+</script>
+
+<Slider bind:value={opacity} valueLabel={(value) => theme.formats.percent(value)} aria-label="Opacity" />
+```
+
+<!--/svelte-->

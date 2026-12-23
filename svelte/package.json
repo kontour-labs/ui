@@ -11,6 +11,6 @@
 		"check": "npm run check -w @kontour-labs/haptics && npm run check -w @kontour-labs/ui && npm run check -w @kontour-labs/ui-kit && npm run check -w @kontour-labs/ui-catalog && npm run check -w @kontour-labs/ui-samples && npm run check -w @kontour-labs/ui-docs",
 		"test": "npm run test:unit && npm run test:browser",
 		"test:unit": "npm run test -w @kontour-labs/haptics && npm run test -w @kontour-labs/ui && npm run test -w @kontour-labs/ui-kit && npm run test -w @kontour-labs/ui-docs",
-		"test:browser": "npm run test -w @kontour-labs/ui-catalog"
+		"test:browser": "npm run test -w @kontour-labs/ui-catalog && npm run test:browser -w @kontour-labs/ui-docs"
 	}
 }

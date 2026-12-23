@@ -135,8 +135,22 @@ words: `strong`, `em`, `s`, `u`, `mark`, `code` and `a`. `Span` has the rest.
 	}
 
 	:where(.text) :global(:where(a[href]:not(.k-press):active)) {
-		background-color: var(--k-colour-accent-container);
-		color: var(--k-colour-accent-on-container);
+		--_strong: calc(var(--k-high-contrast) * 100%);
+		/* At high contrast the two change places, as a TextButton's do. */
+		background-color: color-mix(in srgb, var(--k-colour-accent-solid) var(--_strong), var(--k-colour-accent-container));
+		color: color-mix(in srgb, var(--k-colour-accent-on-solid) var(--_strong), var(--k-colour-accent-on-container));
+	}
+
+	/*
+	 * A tap is over in a couple of frames, so on a touch screen the ground stays for
+	 * as long as any press does, `pressFloor`: it goes late, and comes at once.
+	 */
+	@media (hover: none) {
+		:where(.text) :global(:where(a[href]:not(.k-press):not(:active))) {
+			transition:
+				background-color 0s 120ms,
+				color 0s 120ms;
+		}
 	}
 
 	:where(.text) :global(:where(a[href]:not(.k-press):focus-visible)) {

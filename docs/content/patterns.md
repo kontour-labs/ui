@@ -18,6 +18,26 @@ KontourTheme {
 }
 ```
 
+<!--sample:PatternRoot-->
+```svelte
+<!-- Once, in the root `+layout.svelte`: the theme every component reads, and the
+     host every dialog, sheet, menu and toast draws in. Not per page. -->
+<script lang="ts">
+	import { KontourTheme, OverlayHost } from '@kontour-labs/ui';
+	import type { Snippet } from 'svelte';
+
+	let { children }: { children: Snippet } = $props();
+</script>
+
+<KontourTheme>
+	<OverlayHost>
+		{@render children()}
+	</OverlayHost>
+</KontourTheme>
+```
+
+<!--compose-->
+
 **Not a `KontourTheme` per screen**, and not one round a single component to
 change its colours. Each reads the system's settings afresh, so whatever the app
 decides at the root — a dark mode of its own, a contrast level, a reskin — does
@@ -29,11 +49,28 @@ navigation, and two hosts each dim their own half of the window. Write a
 `Dialog` or a `BottomSheet` wherever its state is, deep in a screen: it still
 draws in the root's host, over everything. [Overlays](overlays.md) has the rest.
 
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte both go in the root `+layout.svelte`. **Not an `OverlayHost` per page**: each
+has a stack of its own, and two don't know of each other, so Escape, the scrim and the
+order of what is on top are each one's own. Write a `Dialog` wherever its state is, deep
+in a page: it still draws in the root's host, over everything. [Overlays](overlays.md)
+has the rest.
+
+A `KontourTheme` inside another is fine, for a page that is always dark, say. It keeps
+all it isn't given from the one round it. See [theming](theming.md#overriding).
+
+<!--/svelte-->
+
 ## A screen that scrolls: padding inside, scrollbar on the edge
 
 The commonest mistake in apps on the library, and the easiest to see: a
 scrollbar floating a page's margin in from the edge of the screen, and rows that
 stop short of the top bar instead of scrolling under it.
+
+<!--compose-->
 
 ```kotlin
 // Not this: the margin and the bars' padding are on the list itself, so the
@@ -44,6 +81,8 @@ LazyColumn(
     state = list,
 ) { … }
 ```
+
+<!--/compose-->
 
 <!--sample:PatternScrollingScreen-->
 ```kotlin
@@ -77,6 +116,38 @@ Scaffold(topBar = { TopBar { +"Stops" } }) { bars ->
 }
 ```
 
+<!--sample:PatternScrollingScreen-->
+```svelte
+<script lang="ts">
+	import { groupPosition, Icon, ListItem, Scaffold, TopBar } from '@kontour-labs/ui';
+	import { IconBus } from '@tabler/icons-svelte-runes';
+</script>
+
+<!-- The page scrolls, not a box in it. The scaffold keeps it clear of the bar,
+     and the rows scroll under the bar as they go. -->
+<Scaffold>
+	{#snippet topBar()}<TopBar label="Stops" />{/snippet}
+	<main>
+		{#each stops as stop, index (stop.id)}
+			<ListItem label={stop.name} supporting="{stop.routes} routes" href="/stops/{stop.id}" position={groupPosition(index, stops.length)}>
+				{#snippet leading()}<Icon icon={IconBus} />{/snippet}
+			</ListItem>
+		{/each}
+	</main>
+</Scaffold>
+
+<style>
+	main {
+		display: grid;
+		gap: var(--k-list-item-spacing);
+		/* The page's margin. The bar's height is already kept clear. */
+		padding: 0 var(--k-spacing-md) var(--k-spacing-xl);
+	}
+</style>
+```
+
+<!--compose-->
+
 The rules:
 
 - **The scroller is as wide as the screen.** Anything that pads it — the
@@ -100,8 +171,30 @@ The rules:
   button's room under the last row yourself, as
   [Scaffold](components/scaffold.md) does, or the last row ends under it.
 
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte the browser scrolls the page, so there is less to get wrong:
+
+- **Let the page scroll**, and not a box inside it. The browser's own scrollbar is then
+  at the window's edge, and a phone's address bar folds away.
+- **The `Scaffold` keeps the content clear of its bars**, and of the screen's notch and
+  home indicator. Add only the page's margin, as `padding` on what is inside. A page in a
+  [`NavigationSuiteScaffold`](components/navigation-suite-scaffold.md) takes
+  `padding-bottom: var(--k-navigation-suite-bottom)`.
+- **A box that does scroll goes edge to edge**, with its padding inside it, or its
+  scrollbar floats a margin in from the edge.
+- **The room under the last row is yours**, or it ends under a floating action button.
+
+<!--/svelte-->
+
+<!--compose-->
+
 The same holds inside a sheet and a pane: they hand their content the padding
 for the same reason the `Scaffold` does.
+
+<!--/compose-->
 
 ## Rows come in groups, and the group counts the corners
 
@@ -129,6 +222,48 @@ ListSection(title = { +"Notifications" }) {
 }
 ```
 
+<!--sample:PatternRows-->
+```svelte
+<script lang="ts">
+	import { groupPosition, Icon, ListItem, Text } from '@kontour-labs/ui';
+	import { IconBell, IconStar } from '@tabler/icons-svelte-runes';
+
+	const rows = [
+		{ label: 'Service alerts', supporting: 'Delays and diversions', icon: IconBell, href: '/settings/alerts' },
+		{ label: 'Favourites', icon: IconStar, href: '/settings/favourites' },
+	];
+</script>
+
+<section>
+	<Text as="h2" textStyle="titleSmall">Notifications</Text>
+	<div class="group">
+		{#each rows as { label, supporting, icon, href }, index (href)}
+			<!-- The row is the link: its own press, its own role. -->
+			<ListItem {label} {supporting} {href} position={groupPosition(index, rows.length)}>
+				{#snippet leading()}<Icon {icon} />{/snippet}
+			</ListItem>
+		{/each}
+	</div>
+</section>
+
+<style>
+	section {
+		display: grid;
+		gap: var(--k-spacing-xs);
+	}
+	/* The title starts where the rows' words do. */
+	section > :global(h2) {
+		padding-inline: var(--k-spacing-md);
+	}
+	.group {
+		display: grid;
+		gap: var(--k-list-item-spacing);
+	}
+</style>
+```
+
+<!--compose-->
+
 - **`ListGroup`, or `listGroup` in a `LazyColumn`**, rather than passing each
   `ListItem` a `position` worked out from its index. `item { position -> … }`
   takes any row of your own that has a `position`.
@@ -140,6 +275,22 @@ ListSection(title = { +"Notifications" }) {
   already surfaces, and a group's hairline is the gap between them.
 - **A setting that toggles is a `SelectionRow`**, with the control inside it
   showing the state rather than taking it:
+
+<!--/compose-->
+
+<!--svelte-->
+
+- **A row's `position` is `groupPosition(index, count)`**, and the rows are in a grid
+  with a gap of `var(--k-list-item-spacing)`.
+- **A row that goes somewhere has an `href`**, and one that does something an `onclick`.
+  Not a link or a button round the row: the row's own has the press, the focus ring and
+  the role.
+- **No `Card` round a group, and no `HorizontalDivider` between its rows.** The rows are
+  already surfaces, and a group's hairline is the gap between them.
+- **A setting that toggles is a `SelectionRow`**, with the control inside it showing the
+  state rather than taking it:
+
+<!--/svelte-->
 
 <!--sample:PatternRowControl-->
 ```kotlin
@@ -153,7 +304,22 @@ SelectionRow(selected = alerts, onSelectedChange = { alerts = it }, role = Role.
 }
 ```
 
-A switch with its own callback inside a pressable row is two controls in one
+<!--sample:PatternRowControl-->
+```svelte
+<script lang="ts">
+	import { SelectionRow, Switch } from '@kontour-labs/ui';
+
+	let alerts = $state(true);
+</script>
+
+<!-- The whole row is the switch: the row toggles it, and the switch only shows
+     its state, so it is given nothing of its own. -->
+<SelectionRow role="switch" label="Service alerts" supporting="Delays and diversions" bind:selected={alerts}>
+	{#snippet trailing()}<Switch />{/snippet}
+</SelectionRow>
+```
+
+A switch with a state of its own inside a pressable row is two controls in one
 place: the row and the switch each take presses, a screen reader stops on both,
 and a press on the switch's edge goes to whichever it lands on.
 
@@ -209,13 +375,17 @@ Column {
 }
 ```
 
+<!--compose-->
+
 The same state instance on both: a `rememberLazyListState()` passed to the
 refresh and a second one made for the list means the pull cannot tell whether
 the list is at its top.
 
+<!--/compose-->
+
 A pull is a shortcut, not the way to refresh. A mouse doesn't pull unless the
 app asks it to, and a keyboard can't, so the refresh is also a button in the top
-bar, labelled `Theme.strings.refresh`. A screen reader has the refresh as an
+bar, labelled with the theme's `strings.refresh`. A screen reader has the refresh as an
 action on the list itself.
 
 ## Space: what a component gives, and what you add
@@ -226,6 +396,8 @@ other.** The exceptions are the containers that also hold your content: a
 spaces it, and a sheet insets its header and its footer but not its body.
 The table is the whole answer. Where it says *given*, add nothing; where it says
 *yours*, add exactly that.
+
+<!--compose-->
 
 | Between | Space | Who |
 |---|---|---|
@@ -245,6 +417,32 @@ The table is the whole answer. Where it says *given*, add nothing; where it says
 | A sheet's edge and its header, or its footer | `md` | Given by `SheetHeader`, and a part pinned to the bottom |
 | A sheet's edge and its body | `md` at the sides, the `safeArea` below | Yours: `BottomSheetDefaults.ContentPadding` |
 | An empty, loading or failed state's edge | `lg` | Given. Place it; do not pad it |
+
+<!--/compose-->
+
+<!--svelte-->
+
+| Between | Space | Who |
+|---|---|---|
+| Rows in a group | `--k-list-item-spacing`, 2px: a hairline, not a step on the scale | Yours: the `gap` of the grid round them |
+| A section's title and its rows | `xs` | Yours, with the title `md` in, where the rows' words start |
+| Sections on a page | `lg` | Yours: the `gap` of the page's grid |
+| The screen's edge and the content | `md` | Yours, as padding on the content |
+| Under the last thing on a page | `xl` | Yours, the same way |
+| Fields in a form | `md` | Yours |
+| Buttons or chips side by side | `xs` | Yours for buttons; given by `ChipGroup` and a `Dialog`'s `actions` |
+| Blocks on a detail page: a heading, chips, a table | `md` | Yours |
+| Cards in a list | `md`, or `sm` for small tiles in a grid | Yours |
+| A card's edge and its content | `md` | Given by `Card` |
+| Things inside a card | `sm` | Yours: an element inside it with a `gap` |
+| A dialog's edge, and things in its body | `lg` round, `sm` between | Given. The body scrolls itself too |
+| A sheet's edge and its header | `md` | Given by `SheetHeader` |
+| A sheet's edge and its body | `md` at the sides, and `--k-sheet-bottom` as well below | Yours |
+| An empty, loading or failed state's edge | `lg` | Given. Place it; do not pad it |
+
+Each step is a variable, `gap: var(--k-spacing-lg)`.
+
+<!--/svelte-->
 
 [Tokens](tokens.md#spacing) has the scale itself. The step that is not here,
 `xxs`, is mostly inside components, between an icon and its label.
@@ -294,6 +492,8 @@ Scaffold(topBar = { TopBar { +"Stops" } }) { bars ->
 }
 ```
 
+<!--compose-->
+
 ```kotlin
 // Not this: each row is a group of one, rounded all round, and the gap is a
 // guess. At `sm` the rows read as separate cards; at none, as one slab with
@@ -327,10 +527,36 @@ LazyColumn(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
   instead, and the list starts under it with `collapse.openHeight` in its top
   padding. [TopBar](components/top-bar.md#large-and-how-it-collapses) has both.
 
+<!--/compose-->
+
+<!--svelte-->
+
+```svelte
+<!-- Not this: each row is a group of one, rounded all round, and the gap is a
+     guess. The rows read as separate cards. -->
+<div style="display: grid; gap: var(--k-spacing-sm)">
+	{#each stops as stop (stop.id)}
+		<ListItem label={stop.name} href="/stops/{stop.id}" />
+	{/each}
+</div>
+```
+
+- **Each group is a grid of its own**, with the hairline for its gap and a `position` on
+  each row, as above. Two groups in one grid read as one with the wrong corners.
+- **A title over rows is a heading**, `<Text as="h2">`, so that a screen reader can go
+  from one section to the next.
+- **No divider between rows or between sections.** The hairline and the space are the
+  separation; a rule on top of them is a second one.
+- **An empty list is an `EmptyState` where the rows would be**, and not another page.
+- **A top bar that collapses** is told of the scroll by `{@attach topBarCollapse(collapse)}`.
+  [TopBar](components/top-bar.md#large-and-how-it-collapses) has how.
+
+<!--/svelte-->
+
 ### A page of sections
 
-A screen short enough to compose whole, like settings, is a scrolling `Column`
-with the sections spaced by `lg`. Each `ListSection` spaces its own rows.
+A screen like settings is a scrolling page with its sections spaced by `lg`, and
+each section spaces its own rows.
 
 <!--sample:PatternSettingsPage-->
 ```kotlin
@@ -369,11 +595,63 @@ Scaffold(topBar = { TopBar { +"Settings" } }) { bars ->
 }
 ```
 
+<!--sample:PatternSettingsPage-->
+```svelte
+<script lang="ts">
+	import { ListItem, Scaffold, SelectionRow, Switch, Text, TopBar } from '@kontour-labs/ui';
+
+	let alerts = $state(true);
+</script>
+
+<Scaffold>
+	{#snippet topBar()}<TopBar label="Settings" />{/snippet}
+	<main>
+		<section>
+			<Text as="h2" textStyle="titleSmall">Saved</Text>
+			<div class="group">
+				<ListItem label="Favourites" href="/favourites" position="first" />
+				<ListItem label="Notifications" href="/notifications" position="last" />
+			</div>
+		</section>
+		<section>
+			<Text as="h2" textStyle="titleSmall">Alerts</Text>
+			<SelectionRow role="switch" label="Service alerts" bind:selected={alerts} position="only">
+				{#snippet trailing()}<Switch />{/snippet}
+			</SelectionRow>
+		</section>
+	</main>
+</Scaffold>
+
+<style>
+	/* Between the sections. Inside one, the group spaces its rows. */
+	main {
+		display: grid;
+		gap: var(--k-spacing-lg);
+		padding: 0 var(--k-spacing-md) var(--k-spacing-xl);
+	}
+	section {
+		display: grid;
+		gap: var(--k-spacing-xs);
+	}
+	section > :global(h2) {
+		padding-inline: var(--k-spacing-md);
+	}
+	.group {
+		display: grid;
+		gap: var(--k-list-item-spacing);
+	}
+</style>
+```
+
+<!--compose-->
+
 A `ListSection` holding rows of its own, rather than a `ListGroup`, gives them
 the hairline but not their corners: pass each a `position` from
 `GroupPosition.of(index, count)`. Holding anything that is not a row, it puts
 its title flush with it rather than 16dp in, and fields in it want
 `spacing = Theme.spacing.md`.
+
+<!--/compose-->
 
 ### A form, and the buttons under it
 
@@ -407,16 +685,78 @@ ModalBottomSheet(visible = open, onDismissRequest = onClose) { safeArea ->
 }
 ```
 
+<!--sample:PatternSheetForm-->
+```svelte
+<script lang="ts">
+	import { Button, ModalBottomSheet, SheetHeader, TextField } from '@kontour-labs/ui';
+
+	let { open = $bindable(false) }: { open?: boolean } = $props();
+	let name = $state('');
+	let stop = $state('');
+
+	function submit(event: SubmitEvent) {
+		event.preventDefault();
+		save(name, stop);
+		open = false;
+	}
+</script>
+
+<ModalBottomSheet bind:visible={open} paneTitle="New favourite">
+	<!-- The header insets itself. What comes under it is not inset at all. -->
+	<SheetHeader label="New favourite" />
+	<form onsubmit={submit}>
+		<TextField label="Name" bind:value={name} />
+		<TextField label="Stop" supporting="As it is on the sign" bind:value={stop} />
+		<!-- Two answers share the row equally, as a dialog's do: the way out
+		     first, the action at the end. -->
+		<div class="buttons">
+			<Button variant="secondary" onclick={() => (open = false)}>Cancel</Button>
+			<Button type="submit">Save</Button>
+		</div>
+	</form>
+</ModalBottomSheet>
+
+<style>
+	form {
+		display: grid;
+		gap: var(--k-spacing-md);
+		/* The sheet's margin at the sides, and the home indicator below. */
+		padding: 0 var(--k-spacing-md) calc(var(--k-sheet-bottom) + var(--k-spacing-md));
+	}
+	.buttons {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: var(--k-spacing-xs);
+	}
+</style>
+```
+
 - **Fields are `md` apart, and own their words.** The label is `label`, the
   hint `supporting`, the error `errorMessage`: no `Text` above or below a field, and
   no fixed height on the column, since the message slot opens under a field
   in error.
+<!--compose-->
+
 - **One action is a `Button` at `fillMaxWidth()`; two share the row** with
   `weight(1f)` each, the `Secondary` one first. The button does not pad
   itself, so the gap is yours.
 - **In a `Dialog`, the buttons go in `actions`** (`cancel()`, `confirm("Save") { … }`),
   never in the body: the dialog lays them out this way, keeps them on screen
   while the body scrolls, and stacks them when a label will not fit.
+
+<!--/compose-->
+
+<!--svelte-->
+
+- **One action is a `Button` as wide as the form; two share the row** equally, the
+  `secondary` one first. The button does not pad itself, so the gap is yours.
+- **A form is a `<form>`**, and its action a `type="submit"`, so that Enter sends it and a
+  password manager knows it. [Forms](navigation3.md) have the rest.
+- **In a `Dialog`, the buttons go in `actions`**, never in the body: the dialog lays them
+  out this way, keeps them on screen while the body scrolls, and stacks them when a label
+  will not fit.
+
+<!--/svelte-->
 
 ### Containers: cards, dialogs, sheets
 
@@ -432,6 +772,31 @@ Card(Modifier.fillMaxWidth()) {
 }
 ```
 
+<!--sample:PatternCard-->
+```svelte
+<script lang="ts">
+	import { Card, Text } from '@kontour-labs/ui';
+</script>
+
+<!-- The card pads itself and puts no gap between what it holds, so what is
+     inside it does the spacing. -->
+<Card>
+	<div class="content">
+		<Text textStyle="titleSmall">Perth Underground</Text>
+		<Text colour="contentMuted">Platform 2 · Joondalup line</Text>
+	</div>
+</Card>
+
+<style>
+	.content {
+		display: grid;
+		gap: var(--k-spacing-sm);
+	}
+</style>
+```
+
+<!--compose-->
+
 - **A `Card` is for a block of mixed content**, not for rows: a group of rows
   is already a surface, and a card round one is two edges. Put no `padding` on
   its content; to run an image or a list to its edge, pass
@@ -446,14 +811,36 @@ Card(Modifier.fillMaxWidth()) {
   does a part pinned with `part(pin = SheetPartPin.Bottom)`; anything else, a
   part pinned to the top included, takes the inset at its sides from you.
 
+<!--/compose-->
+
+<!--svelte-->
+
+- **A `Card` is for a block of mixed content**, not for rows: a group of rows is already a
+  surface, and a card round one is two edges. Put no padding on its content; to run an
+  image to its edge, `contentPadding={0}`.
+- **A `Dialog`'s body is padded, spaced and scrolled for you.** Write its children straight
+  in, and the title in `title`.
+- **A sheet's body is yours to inset**, as above: `md` at the sides, and
+  `var(--k-sheet-bottom)` at the foot, which is the phone's home indicator. A
+  `SheetHeader` insets itself.
+
+<!--/svelte-->
+
 ### Empty, loading and failed
 
 `EmptyState`, `LoadingState` and `ErrorState` pad themselves by `lg` and centre
 across the width. Swap between them and the content with `StateSwitcher`, which
-fades one into the next. In a list, the state is an `item` of it, as above, so
+fades one into the next.
+
+<!--compose-->
+
+In a list, the state is an `item` of it, as above, so
 the list keeps its scroll, its header and its pull to refresh; on a screen of
 its own, centre it in a `Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center)`.
-Neither wants padding round the state. [Empty state](components/empty-state.md)
+
+<!--/compose-->
+
+None of them wants padding round it. [Empty state](components/empty-state.md)
 has what each should say.
 
 ## Numbers come from the theme
@@ -470,17 +857,39 @@ Column(Modifier.padding(Theme.spacing.md), verticalArrangement = Arrangement.spa
 }
 ```
 
+```svelte
+<!-- Not this -->
+<section style="padding: 16px">
+	<h2 style="font-size: 20px; color: #1b1b1f">Departures</h2>
+</section>
+
+<!-- This -->
+<section style="padding: var(--k-spacing-md)">
+	<Text as="h2" textStyle="titleMedium">Departures</Text>
+</section>
+```
+
 A literal is right in one theme and wrong in every other: a colour that reads on
 white disappears in dark mode, fails at high contrast, and ignores a reskin.
-`Theme.colours`, `Theme.spacing`, `Theme.typography`, `Theme.shapes` and
-`Theme.motion` follow all of them. A component's own colour defaults to the
+The theme's colours, spacing, type, shapes and motion follow all of them. A component's own colour defaults to the
 right one for where it sits; pass a colour only to change what it means — a
 destructive button, a tone on a tag — and pass the token for that meaning.
 [Tokens](tokens.md) lists them.
 
+<!--compose-->
+
 The same for `Text` and `Icon`: the library's, from `io.kontour.ui.foundation`,
 which take the colour of the surface they are on. Compose's `BasicText` does
 not, and draws black on a dark surface.
+
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte your own elements take the theme too, since a token is a CSS variable:
+`color: var(--k-colour-content-muted)`.
+
+<!--/svelte-->
 
 ## An icon on its own says what it does
 
@@ -490,8 +899,19 @@ not, and draws black on a dark surface.
 IconButton(onClick = { delete() }, icon = Tabler.Outline.Trash, contentDescription = "Remove favourite")
 ```
 
-`contentDescription` is required on `IconButton` for that reason. In a slot
-beside words — `leading { +Tabler.Outline.Bus }` on a row that says "Perth
+<!--sample:PatternIconOnly-->
+```svelte
+<script lang="ts">
+	import { IconButton } from '@kontour-labs/ui';
+	import { IconTrash } from '@tabler/icons-svelte-runes';
+</script>
+
+<!-- An icon with no words beside it says what it does to a screen reader. -->
+<IconButton icon={IconTrash} aria-label="Remove favourite" onclick={remove} />
+```
+
+The name is required on `IconButton` for that reason. In a slot
+beside words — a bus leading a row that says "Perth
 Underground" — an icon is decoration, and the row is announced by its words.
 Name what it does, "Remove favourite", rather than what it shows, "Trash".
 
@@ -524,11 +944,53 @@ Dialog(
 }
 ```
 
+<!--sample:PatternDialog-->
+```svelte
+<script lang="ts">
+	import { Button, Dialog, DialogCancel, DialogConfirm, TextField } from '@kontour-labs/ui';
+
+	let open = $state(false);
+	let name = $state('Perth Underground');
+
+	function save() {
+		rename(name);
+		open = false;
+	}
+</script>
+
+<Button onclick={() => (open = true)}>Rename</Button>
+
+<!-- Always written, shown by `visible`: it animates in and out. It draws in the
+     root's `OverlayHost`, wherever it is written. -->
+<Dialog bind:visible={open} title="Rename favourite">
+	<!-- The label is the field's own: it is what a screen reader reads for it,
+	     and what stays when the field has text in it. -->
+	<TextField label="Name" bind:value={name} />
+	{#snippet actions()}
+		<DialogCancel />
+		<DialogConfirm onclick={save}>Save</DialogConfirm>
+	{/snippet}
+</Dialog>
+```
+
+<!--compose-->
+
 - **`visible = open`, not `if (open) Dialog(…)`.** Composed only while open, a
   dialog has no time to leave: it vanishes on the frame it is closed, and its
   state goes with it.
 - **`onDismissRequest` closes it.** The back gesture, Escape and a tap on the
   scrim all ask through it; ignore it only for a dialog that must be answered.
+
+<!--/compose-->
+
+<!--svelte-->
+
+- **`bind:visible={open}`.** Escape, a tap on the scrim and the cancel button all close it
+  by putting `open` back, so there is nothing else to wire. `dismissible={false}` is only
+  for a dialog that must be answered.
+
+<!--/svelte-->
+
 - **A field's label is its `label`,** not a `Text` above it. Above it, a screen
   reader reads the field as unnamed, and the words do not move when the field
   has focus.
@@ -537,6 +999,8 @@ Dialog(
   holds a task. [Overlays](overlays.md) has the table, and the reasons.
 
 ## Smooth: what makes an app feel slow
+
+<!--compose-->
 
 Most of what makes an app on Compose feel sluggish is not a component. It is
 the build being judged, or a value that changes every frame being read in the
@@ -573,18 +1037,42 @@ to mistake for the library:
   `CADisableMinimumFrameDurationOnPhone` in `Info.plist` is what lets it past
   60Hz.
 
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte most of it is a value that changes on every frame being read by more than needs
+it, or a style that has the page laid out again. Judge `vite build`, not the dev server.
+
+<!--/svelte-->
+
 ### Read what moves where it is used
+
+<!--compose-->
 
 A value that changes every frame — a scroll position, a drag, an animation —
 recomposes whatever reads it in composition, every frame. Two ways not to.
 
+<!--/compose-->
+
+<!--svelte-->
+
+A scroll position changes on every frame, and Svelte runs again whatever reads it. Two
+ways to have it run less.
+
+<!--/svelte-->
+
 **Ask the scroll a question, and derive the answer:**
+
+<!--compose-->
 
 ```kotlin
 // Not this, in a screen's composable: the read is the screen's, so the whole
 // screen recomposes each time the list scrolls past a row.
 val atTop = list.firstVisibleItemIndex == 0
 ```
+
+<!--/compose-->
 
 <!--sample:PatternScrollAnswer-->
 ```kotlin
@@ -610,6 +1098,23 @@ Box(Modifier.fillMaxSize()) {
 }
 ```
 
+<!--sample:PatternScrollAnswer-->
+```svelte
+<script lang="ts">
+	import { ExtendedFloatingActionButton } from '@kontour-labs/ui';
+	import { IconRoute } from '@tabler/icons-svelte-runes';
+	import { scrollY } from 'svelte/reactivity/window';
+
+	// A question about the scroll, answered in a `$derived`: the button hears
+	// when the answer changes, not of every pixel the page moves.
+	const atTop = $derived((scrollY.current ?? 0) < 8);
+</script>
+
+<ExtendedFloatingActionButton icon={IconRoute} aria-label="Plan a trip" expanded={atTop} onclick={plan}>Plan a trip</ExtendedFloatingActionButton>
+```
+
+<!--compose-->
+
 **Or read it in the layout or the draw**, which Compose re-runs on its own
 without composing anything — `graphicsLayer { }`, `offset { }`,
 `drawBehind { }`, the lambda forms rather than the value forms:
@@ -618,6 +1123,16 @@ without composing anything — `graphicsLayer { }`, `offset { }`,
 // Not this: a new alpha is a new modifier, so the header recomposes every frame.
 HeroHeader(Modifier.alpha(1f - scroll.value / 300f))
 ```
+
+<!--/compose-->
+
+<!--svelte-->
+
+**Or give it to one style that costs nothing to change**: `opacity`, `translate`, `scale`
+or `rotate`. A `height` or a `top` that follows the scroll has the browser lay the page
+out on every frame.
+
+<!--/svelte-->
 
 <!--sample:PatternFadeOnScroll-->
 ```kotlin
@@ -635,11 +1150,33 @@ Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
 }
 ```
 
+<!--sample:PatternFadeOnScroll-->
+```svelte
+<script lang="ts">
+	import { scrollY } from 'svelte/reactivity/window';
+
+	const fadeDistance = 300;
+	const opacity = $derived(1 - Math.min(1, Math.max(0, scrollY.current ?? 0) / fadeDistance));
+</script>
+
+<!-- One style of one element moves with the scroll. Opacity is drawn without
+     laying the page out again. -->
+<header style:opacity>
+	<h1>Perth Underground</h1>
+</header>
+```
+
+<!--compose-->
+
 The library's own components take their moving values this way — a top bar's
 collapse, a sheet's offset, a pull's distance — so this is about your code
 around them.
 
+<!--/compose-->
+
 ### A colour that follows state: animate the state, mix the theme's colours
+
+<!--compose-->
 
 A colour animated towards one of the theme's lags a theme switch. The theme's
 new colour is a new target, so the colour sets off after it over its own
@@ -655,6 +1192,16 @@ val fill by animateColorAsState(if (live) Theme.colours.accent.container else Th
 Animate the state instead, from 0 to 1, and mix the theme's two colours by it
 where it is drawn:
 
+<!--/compose-->
+
+<!--svelte-->
+
+A `transition` on a colour fades whenever the colour changes, and a change of theme
+changes it too, so the dot fades behind a page that has already changed. Animate the state
+instead, from 0 to 1, and mix the theme's two colours by it:
+
+<!--/svelte-->
+
 <!--sample:PatternStateColour-->
 ```kotlin
 // The state is what animates, not the colour. The two ends are the theme's
@@ -666,10 +1213,49 @@ val on = Theme.colours.accent.container
 Box(Modifier.size(12.dp).drawBehind { drawCircle(lerp(off, on, lit)) })
 ```
 
+<!--sample:PatternStateColour-->
+```svelte
+<script lang="ts">
+	let { live }: { live: boolean } = $props();
+</script>
+
+<!-- The state is what moves, not the colour. The two ends are the theme's, so a
+     theme switch changes them at once and only a change of `live` fades. -->
+<span class={['dot', { live }]}></span>
+
+<style>
+	@property --lit {
+		syntax: '<number>';
+		inherits: false;
+		initial-value: 0;
+	}
+	.dot {
+		--lit: 0;
+		display: block;
+		width: 12px;
+		height: 12px;
+		border-radius: 50%;
+		background-color: color-mix(in srgb, var(--k-colour-accent-container) calc(var(--lit) * 100%), var(--k-colour-surface-raised));
+		transition: --lit var(--k-motion-tween-fast);
+	}
+	.live {
+		--lit: 1;
+	}
+</style>
+```
+
 A theme switch moves both ends at once, with the theme, on its frames; a change
-of `live` fades as before. The library's own controls do this from 0.5.1: a
+of `live` fades as before.
+
+<!--compose-->
+
+The library's own controls do this from 0.5.1: a
 button, a switch, a tab or a chip changes with the theme, and fades only for a
 change of its own.
+
+<!--/compose-->
+
+<!--compose-->
 
 ### An offscreen layer costs its whole area, every frame
 
@@ -767,6 +1353,10 @@ rather than being rebuilt in its new place; `listGroup` takes one too. Where
 rows are of different kinds — a header, a stop, an advert — give each kind a
 `contentType`, so the list reuses a stop for a stop and never a header for one.
 
+<!--/compose-->
+
+<!--compose-->
+
 ## Material stays out
 
 The library is built on Compose Foundation, without Material, and an app on it
@@ -777,3 +1367,5 @@ component in [the map](components.md) first, which lists them by what they are
 for. Where there is none, build on the library's `Surface`, `Text` and
 `Modifier.pressable`, which carry the theme, the press feedback and the
 accessibility the rest of the app has.
+
+<!--/compose-->

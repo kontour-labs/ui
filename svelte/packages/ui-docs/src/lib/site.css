@@ -55,6 +55,22 @@ body {
 	border: 0;
 	border-top: var(--k-sizing-border-width) solid var(--k-colour-outline-subtle);
 }
+.prose pre {
+	margin-block: var(--k-spacing-xs);
+	padding: var(--k-spacing-sm) var(--k-spacing-md);
+	overflow-x: auto;
+	border-radius: var(--k-shape-small);
+	background: var(--k-colour-surface-sunken);
+	font: var(--k-type-body-small-size) / 1.6 var(--k-font-mono);
+	tab-size: 2;
+	direction: ltr;
+	text-align: left;
+}
+.prose pre code {
+	padding: 0;
+	background: none;
+	font: inherit;
+}
 .prose table {
 	width: 100%;
 	border-collapse: collapse;
@@ -66,7 +82,7 @@ body {
 	text-align: start;
 	vertical-align: top;
 }
-.prose thead:not(:has(th:not(:empty))) {
+.prose thead:not(:has(th)) {
 	display: none;
 }
 

@@ -2,10 +2,10 @@
 
 **Tags joined into one: a route and where it goes, a version and its state.**
 Each part takes what a [`Tag`](tag.md) takes, a tone or its own colour with the
-text colour derived from it, and an `onClick` if it leads somewhere. The group
+text colour derived from it, and somewhere to go if it leads somewhere. The group
 does the shaping: only the outside corners round, and where two parts meet they
-are cut square across, on a slant with `join = TagJoin.Diagonal`, or to a point
-with `join = TagJoin.Flow`.
+are cut square across, on a slant with `TagJoin.Diagonal`, or to a point
+with `TagJoin.Flow`.
 
 <!--sample:TagGroupBasics-->
 ```kotlin
@@ -16,8 +16,21 @@ TagGroup(join = TagJoin.Diagonal) {
 }
 ```
 
+<!--sample:TagGroupBasics-->
+```svelte
+<script lang="ts">
+	import { TagGroup, TagGroupItem } from '@kontour-labs/ui';
+</script>
+
+<!-- A line and where it goes: one tag in two colours, cut on a slant. -->
+<TagGroup join="diagonal">
+	<TagGroupItem containerColour={routeColour}>T1</TagGroupItem>
+	<TagGroupItem>Fremantle</TagGroupItem>
+</TagGroup>
+```
+
 **`spacing` stands the parts apart.** At its default, 0, the parts are one tag
-split into pieces. With a little room, `TagGroupDefaults.Gap`, they are separate
+split into pieces. With a little room, 2dp, they are separate
 tags standing together, with tight corners where they face each other, as a
 [`ButtonGroup`](button-group.md)'s buttons have. Any join works either way: a
 diagonal group stood apart has slanted channels between its parts, and a flowing
@@ -31,6 +44,20 @@ TagGroup(spacing = TagGroupDefaults.Gap) {
     item { +"Route 960" }
     item(tone = Tone.Success) { +"Live" }
 }
+```
+
+<!--sample:TagGroupApart-->
+```svelte
+<script lang="ts">
+	import { TagGroup, TagGroupItem } from '@kontour-labs/ui';
+</script>
+
+<!-- Separate tags standing together, with tight corners where they meet. -->
+<TagGroup spacing={2}>
+	<TagGroupItem tone="accent">Bus</TagGroupItem>
+	<TagGroupItem>Route 960</TagGroupItem>
+	<TagGroupItem tone="success">Live</TagGroupItem>
+</TagGroup>
 ```
 
 **`TagJoin.Flow` makes each join an arrow**, one part coming to a point in a
@@ -50,15 +77,35 @@ TagGroup(join = TagJoin.Flow) {
 }
 ```
 
+<!--sample:TagGroupFlow-->
+```svelte
+<script lang="ts">
+	import { TagGroup, TagGroupItem } from '@kontour-labs/ui';
+</script>
+
+<!-- Each part an arrow into the next: where something is in its process. -->
+<TagGroup join="flow">
+	<TagGroupItem>Draft</TagGroupItem>
+	<TagGroupItem tone="info">Review</TagGroupItem>
+	<TagGroupItem tone="success">Published</TagGroupItem>
+</TagGroup>
+```
+
 **Two parts of one colour keep a hairline between them**, however small
 `spacing` is: flush, they would be one wider tag with no sign of where one part
 ends. Give the parts different tones, or colours, for a tag that reads as one
 shape.
 
+<!--compose-->
 It is a **builder**, as `ButtonGroup` is, because each part's shape depends on
 how many there are and where it sits, which is not known until they have all been
 declared. The builder collects rather than composes, so read a `@Composable`
 value before the group rather than inside it.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte each part is a `TagGroupItem`, which takes what a `Tag` does.
+<!--/svelte-->
 
 **Reach for a row of `Tag`s instead** when the labels only happen to sit
 together. A group says the labels belong to each other: a line and its terminus,
@@ -68,16 +115,23 @@ a platform and its side, a key and its value.
 
 ## Accessibility
 
+<!--compose-->
 A group of plain labels is **one announcement**, its parts read in order: "T1,
 Fremantle". A group with a part that can be pressed, or with a part that has its
 own `contentDescription`, is read as separate items instead, each as its own
 `Tag` would be, inside an `isTraversalGroup` so they are read together. A merged
 announcement can't carry a button, and a description on one part would be read
 in place of every other part's text.
+<!--/compose-->
 
-A part with an `onClick` is a button, announced with its text, with a focus ring
-that follows its cut. The group reserves `minTouchTarget` once, in height, rather
-than each part reserving its own and pushing its neighbours apart. `enabled` on
+<!--svelte-->
+In Svelte the parts are read in order, each as its own `Tag` would be: words, a link
+or a button. With an `aria-label` the group is a `group` of that name.
+<!--/svelte-->
+
+A part that can be pressed is a button, announced with its text, with a focus ring
+that follows its cut. The group reserves the touch target once, in height, rather
+than each part reserving its own and pushing its neighbours apart. Disabling
 the group disables every part that can be pressed.
 
 At high contrast each part takes the edge its tone takes on a `Tag`, so a part
@@ -88,7 +142,7 @@ arrows point the other way, as the text does.
 **A flow's arrows are drawn, not read.** A screen reader reads the parts in the
 order they are declared, whichever way `flow` points, so declare them in the
 order they make sense spoken. When the direction is the point, say it: a
-backward flow from `v2` to `v1` can give `v1` the `contentDescription` "made
+backward flow from `v2` to `v1` can have `v1` announced as "made
 from v1". Nothing about a group moves, and a part's press is a fade at every
 setting, so reduced motion changes nothing here.
 

@@ -14,14 +14,31 @@ ContextMenuArea(
 }
 ```
 
+<!--sample:ContextMenuAreaBasics-->
+```svelte
+<script lang="ts">
+	import { ContextMenuArea, MenuItem, Text } from '@kontour-labs/ui';
+</script>
+
+<ContextMenuArea>
+	{#snippet menu()}
+		<MenuItem label="Report a problem" onclick={report} />
+		<MenuItem label="Suggest a correction" onclick={suggest} />
+	{/snippet}
+	<Text>Perth Underground</Text>
+</ContextMenuArea>
+```
+
 **A context menu must never be the only route to an action.** Anything in one
 needs a visible path too — a toolbar button, an item in a
 [`DropdownMenu`](dropdown-menu.md), a swipe action. A context menu is a shortcut
 for people who already know the action exists.
 
+<!--compose-->
 It draws nothing of its own until something asks for it, which is why it is one
 of the two components deliberately absent from `componentRegistry`: a card of it
 would be a card of whatever is inside it.
+<!--/compose-->
 
 ---
 
@@ -37,11 +54,19 @@ anywhere in the content, and it hangs below the area as a dropdown does. The
 area takes no focus of its own, so content with nothing focusable in it has no
 keyboard route to its menu.
 
+<!--compose-->
 A screen reader finds it as a *More options* action (`Theme.strings.moreOptions`):
 in TalkBack's actions menu, and VoiceOver's actions rotor. A `ListItem`, or a
 `Card` with an `onClick`, in the area carries the action itself, since that is
 the node a screen reader lands on, and nothing inside the row offers it again;
 round other content, the area carries it.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte nothing tells a screen reader that the menu is there: the web has no
+list of actions for a page to add it to. That makes the visible path the only one
+for some readers, and not only a courtesy.
+<!--/svelte-->
 
 The menu itself is a [`DropdownMenu`](dropdown-menu.md) and behaves as one once
 open: focus, arrow keys, typeahead, Escape.

@@ -1,10 +1,10 @@
 # Accessibility
 
-The contract every component in `io.kontour.ui` meets, and — more importantly —
+The contract every component in the library meets, and — more importantly —
 how each part of it is enforced rather than merely agreed.
 
 An accessibility checklist that lives in a review guideline decays. Everything
-below is either a test that fails, a modifier applied by default, or a token
+below is either a test that fails, something applied by default, or a token
 that has no unsafe value to pick.
 
 ---
@@ -45,6 +45,16 @@ picks whichever of two candidates reads better:
 val labelColour = contentColourFor(routeColour)
 ```
 
+<!--svelte-->
+
+In Svelte, with a `#hex` or an `rgb()`:
+
+```ts
+const labelColour = contentColourFor(routeColour);
+```
+
+<!--/svelte-->
+
 ### Disabled is quieter, everywhere on the control
 
 A disabled control is exempt from contrast, and it is also never *louder* than
@@ -63,7 +73,7 @@ the same control enabled. The rule, and what every control in the library does:
   its swatches, because the colours are what it shows.
 - **A control in a disabled row is disabled too.** A `Checkbox`, `RadioButton`
   or `Switch` in a disabled `SelectionRow` or `ListItem` draws itself disabled,
-  so `enabled = false` is said once, on the row.
+  so it is said once, on the row.
 
 Asked for of the switch, whose disabled thumb was near-black in light and white
 in dark: *"the head of the switch when it's disabled is a very strong colour.
@@ -76,18 +86,32 @@ all four schemes.
 
 ## Contrast tiers
 
+<!--compose-->
+
 `ContrastLevel.Standard` and `ContrastLevel.High`. `KontourTheme` defaults to
 whatever the OS reports — `Settings.Secure.CONTRAST_LEVEL` on Android 34+,
 `UIAccessibilityDarkerSystemColorsEnabled` on iOS, `prefers-contrast: more` on
 web — and follows it live.
 
-A `Medium` tier is deliberately absent rather than stubbed. Every tier we name
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte, `standard` and `high`. The reader's own setting decides,
+`prefers-contrast: more`, in CSS, so the page is right before any JavaScript has run and
+follows a change live. `<KontourTheme contrast="high">` decides instead.
+
+<!--/svelte-->
+
+A medium tier is deliberately absent rather than stubbed. Every tier we name
 is a tier the contrast suite has to actually verify, so naming one we have not
 authored would be a lie in an enum.
 
 ### What `High` actually changes
 
 Five things, and for a long time it was only the first:
+
+<!--compose-->
 
 **The scheme.** `kontourColourScheme(dark, contrast)` returns a different
 `ColourScheme` — AAA body contrast, a near-ink `outline`, pure white on pure
@@ -131,6 +155,30 @@ round a selected tint, which at this tier is 1.25:1 from the page. The travellin
 indicators of `NavBar`, `NavRail` and `TabBar`, the current `Pagination` page, a
 selected `FilterChip`, a selected `ListItem` (and so a `CommandPalette`
 highlight and a `TimelineList` row) and a selected `Table` row take it.
+
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte each of them reaches your own CSS as a variable:
+
+- **The scheme**: every `--k-colour-*`, with AAA body text, near-ink outlines, and pure
+  white on pure black in dark mode.
+- **The pairs**: `--k-colour-inactive`, the off or not-yet half of a pair, held to 3:1
+  from the half that is on.
+- **The lines**: `--k-sizing-border-width`, `--k-sizing-border-width-strong`,
+  `--k-sizing-divider-thickness` and `--k-sizing-focus-ring-width` are all thicker.
+- **The edges**: `--k-high-contrast` is 1 at this tier and 0 below it, for an edge that is
+  only there when it is needed:
+
+```css
+.tile {
+	border: var(--k-sizing-border-width) solid
+		color-mix(in srgb, var(--k-colour-outline) calc(var(--k-high-contrast) * 100%), transparent);
+}
+```
+
+<!--/svelte-->
 
 **Marks as well as colours.** Where a state was colour and nothing else, the
 tier adds a mark, and only this tier:
@@ -190,9 +238,11 @@ ground and cannot find this shadow has lost something real.
 
 A selected **chip** is its tint and its label's colour at the standard tier; its
 unselected border goes. At the enhanced tier the tint cannot carry it alone, so
-it keeps an edge, in the accent — `selectionEdge()`. `contrastFailures` walks
+it keeps an edge, in the accent. `contrastFailures` walks
 `outlineStrong` against the fills as well as the grounds, which is what keeps
 the unselected chip's boundary honest.
+
+<!--compose-->
 
 **How this is kept honest.** `LocalContrastLevel` was provided by the theme and
 read by nothing in the repo for most of the project's life, and it went
@@ -211,12 +261,18 @@ colour — which matters because a golden ignores a channel that moves by eight 
 less, and never draws the scrim, the overlay washes, the code colours,
 `contentDisabled`, `outlineSubtle` or any status border at all.
 
+<!--/compose-->
+
 ### Colour, and a pattern beside it
 
 Where two things of one kind are told apart by colour — two series in a chart,
 a tentative meeting and a confirmed one — a `FillPattern` can say it again:
 hatching, dots or a cross-hatch drawn over the colour in a wash of the
-content's own ink, so it reads on any colour and in either scheme. A chart
+content's own ink, so it reads on any colour and in either scheme.
+
+<!--compose-->
+
+A chart
 draws one per series by itself at the high tier and wherever the reader has
 asked for colour not to be relied on (`differentiateWithoutColour()`); an
 `EventCalendar`'s event takes one as its `pattern`. `Modifier.fillPattern` is
@@ -243,9 +299,44 @@ neighbouring shapes' hatching lines up. It keeps the last 32 it made, so a
 colour that moves, as one does through a theme's fade, does not leave a tile
 behind for every frame.
 
+<!--/compose-->
+
+<!--svelte-->
+
+<!--sample:AccessiblePattern-->
+```svelte
+<script lang="ts">
+	import { fillPattern } from '@kontour-labs/ui';
+</script>
+
+<div class="event" style={fillPattern('diagonal', 'color-mix(in srgb, currentColor 25%, transparent)')}>Maybe: lunch</div>
+
+<style>
+	.event {
+		padding: var(--k-spacing-xs);
+		border-radius: var(--k-shape-small);
+		background-color: var(--k-colour-info-container);
+		color: var(--k-colour-info-on-container);
+	}
+</style>
+```
+
+In Svelte, `fillPattern` answers with a style for the element. The named patterns are
+`diagonal`, `reverseDiagonal`, `horizontal`, `vertical`, `crossHatch`, `grid` and `dots`,
+and an object is one of your own: `{ lines: ['rising'], spacing: 14, weight: 2 }`, or
+`{ dots: 3, spacing: 8, staggered: true }`.
+
+A browser has no setting for a reader who would rather not rely on colour. An app that
+offers one says so with `provideDifferentiateWithoutColour(() => settings.patterns)`, and
+asks with `differentiateWithoutColour()`.
+
+<!--/svelte-->
+
 ---
 
 ## Touch targets
+
+<!--compose-->
 
 **Enforced by** `Modifier.minimumTouchTarget()`, applied by every interactive
 component in the system.
@@ -265,12 +356,37 @@ small controls from having overlapping, ambiguous touch areas.
 It shrinks to the pointer minimum when the active input is a mouse, and grows
 back the instant a finger touches the screen. See *Input modality* below.
 
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte every control has it by default, and `--k-sizing-min-touch-target` is the number:
+44px where the device is touched, and 24px for a mouse, which is WCAG 2.2's SC 2.5.8. CSS
+decides by `pointer: coarse`.
+
+The space is reserved, and not only the area that answers widened, so two small controls
+side by side don't overlap. A small button stays as small as it is drawn, with its reach
+and its margin round it. `{@attach pressable()}` gives a button of your own the same.
+
+<!--/svelte-->
+
 ---
 
 ## Focus
 
+<!--compose-->
+
 **Enforced by** `Modifier.focusRing()`, and by the fact that `focusRing` is a
 palette token guaranteed to clear 3:1 against every ground.
+
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte it is the browser's own `:focus-visible`, drawn in `--k-colour-focus-ring`, which
+is a token guaranteed to clear 3:1 against every ground.
+
+<!--/svelte-->
 
 The ring is drawn outside the component's bounds with a 2dp gap, so it never
 eats into content or shifts layout when it appears.
@@ -279,12 +395,26 @@ It is shown **only when focus arrived from the keyboard**. A ring on every tap
 makes a touch interface look broken; no ring at all makes the app unusable
 without a mouse. Tracking input modality is what lets both be true.
 
+<!--compose-->
+
 Apply `focusRing` *before* any `clip` in a modifier chain, or the clip cuts it
 off.
+
+<!--/compose-->
+
+<!--svelte-->
+
+For an element of your own, in CSS: `outline: var(--k-sizing-focus-ring-width) solid
+var(--k-colour-focus-ring)` with an `outline-offset` of `var(--k-sizing-focus-ring-offset)`,
+under `:focus-visible`.
+
+<!--/svelte-->
 
 ---
 
 ## Input modality
+
+<!--compose-->
 
 `LocalInputModality` tracks how the user is currently driving the interface —
 `Touch`, `Mouse`, `Keyboard` or `Stylus` — updated at the theme root from
@@ -293,6 +423,17 @@ pointer and key events.
 Platform is a poor proxy for this. A Chromebook is Android with a trackpad, an
 iPad has a pointer, a phone browser is "web" but touch-first. So the system
 tracks the last used input instead:
+
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte the browser says, and mostly to CSS. `(pointer: coarse)` is a device that is
+touched, `(hover: hover)` one that can hover, and `:focus-visible` a focus that came from
+the keyboard. A component asks the press itself where it has to: a tooltip and a submenu
+do one thing for a mouse and another for a finger.
+
+<!--/svelte-->
 
 | | Touch | Mouse | Keyboard | Stylus |
 |---|---|---|---|---|
@@ -303,6 +444,8 @@ tracks the last used input instead:
 | Tooltips | long-press | hover | on focus | long-press |
 | Scrollbars | while scrolling | persistent | persistent | while scrolling |
 
+<!--compose-->
+
 Only *traversal* keys (Tab, arrows, Page Up/Down, Home/End) switch the modality
 to `Keyboard`. Typing into a text field does not — the user is already looking
 at the caret, and painting focus rings across the screen because someone typed a
@@ -311,7 +454,11 @@ letter is noise.
 The default is `Touch`: assuming touch only costs a mouse user some padding,
 whereas assuming mouse gives a touch user targets too small to hit.
 
+<!--/compose-->
+
 ### The mouse cursor
+
+<!--compose-->
 
 `Modifier.pointerCursor` puts a hand over anything that answers a click, a text
 beam over an editable field, and it takes the component's own `enabled` so a
@@ -333,11 +480,21 @@ four: the desktop JVM shows a hand for a grab and an arrow for not-allowed, and
 iOS draws none of the extra ones. `Cursor`'s KDoc has the table, platform by
 platform.
 
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte each control sets CSS's own `cursor`: a hand over what answers a click, a text beam
+over a field, and an ordinary arrow over what is disabled, which would otherwise promise a
+click it will not answer. Do the same for an element of your own.
+
+<!--/svelte-->
+
 ---
 
 ## Reduced motion
 
-`Theme.motion.reduceMotion` follows the OS — Android's transition animation
+The theme follows the OS — Android's transition animation
 scale, iOS's `UIAccessibilityIsReduceMotionEnabled`, the web's
 `prefers-reduced-motion` — live, because users turn it on precisely *because*
 something on screen is making them uncomfortable and waiting for a relaunch is
@@ -353,12 +510,14 @@ happening (WCAG 2.2.2 exempts it for that reason), and a spinner that stopped
 would say the opposite. What stops is its breathing: the arc holds one length.
 
 A theme nested inside another — a screen forcing dark mode — keeps the reader's
-setting rather than reading the platform's again, and a custom `Motion` passed
-to `KontourTheme` follows it too.
+setting rather than reading the platform's again, and motion tokens of your own
+given to `KontourTheme` follow it too.
 
 ---
 
 ## Dynamic type
+
+<!--compose-->
 
 All type sizes are in `sp` and scale with the OS text-size setting. Every style
 trims half-leading so blocks stay vertically centred as they grow.
@@ -379,9 +538,23 @@ accessibility slider on a phone moves.
 > pins every device at 100%, silently, no matter what its accessibility settings
 > say. Nothing on screen looks wrong; the setting simply stops arriving.
 
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte all type sizes are in `rem`, and follow the text size the reader chose in their
+browser. Never set a `font-size` in pixels on `<html>`, which takes that away.
+
+Components lay out correctly at **200%**. For your own, that means no fixed `height` on
+anything that holds text, and no assumption that a label stays on one line.
+
+<!--/svelte-->
+
 ---
 
 ## Semantics
+
+<!--compose-->
 
 Every interactive component declares:
 
@@ -396,7 +569,24 @@ Decorative elements are marked so, rather than left for a screen reader to
 describe. Reading order is set with `isTraversalGroup` and `traversalIndex`
 where visual order and composition order disagree.
 
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte the components are HTML's own elements wherever there is one: a `<button>`, an
+`<a href>`, an `<input type="checkbox">`. So the role, the state, the keyboard and what a
+form sends come from the browser. Where HTML has nothing, as for a menu or tabs, the
+component keeps to ARIA's own pattern for it. What announces itself, a toast or what is
+wrong with a field, is a live region.
+
+**What is yours**: an `aria-label` on a control that is only an icon, an `alt` on a
+picture, headings in order, and one `<main>`.
+
+<!--/svelte-->
+
 ### In the browser
+
+<!--compose-->
 
 The roles above reach Android's and iOS's accessibility trees as written. **In a
 browser, Compose 1.13 passes most of them on by itself**: a checkbox and a
@@ -424,14 +614,37 @@ this. Measured on the docs site 2026-12-04, for 0.5.7.
 
 **Names reach the browser too**: a label, a `contentDescription`, a field's name.
 
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte there is nothing between the component and the browser: what is on the page is
+what a screen reader reads. The browser's own find, zoom, translation and text selection
+work on it too.
+
+<!--/svelte-->
+
 ---
 
 ## The per-component contract
+
+<!--compose-->
 
 Everything on this page is asserted, not aspired to. Seven rules run over
 every component in the system on every build — a role, an accessible
 name, a disabled state that is announced as well as enforced, a touch target,
 and survival at 200% type in RTL.
 
-It is written up, with the four real bugs it found on its first run, in
-[`building/testing.md`](../building/testing.md#the-contract-suite).
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte, every component is drawn in three browsers and asked the same things: whether
+axe finds a fault in any of the four schemes, whether it is named, whether disabled means
+disabled, whether it is big enough to press, and whether it survives 200% type right to left
+in 320 pixels.
+
+<!--/svelte-->
+
+Both are written up in [`building/testing.md`](../building/testing.md#the-contract-suite), with
+the four real bugs the first run found.

@@ -3,7 +3,11 @@
 The library does not navigate. It lays out: `ListDetailPaneScaffold` puts a list
 beside its detail when there is room, and `SupportingPaneScaffold` puts a helper
 beside the main content or in a sheet over it. Which screen is showing is your
-app's business, and on Compose Multiplatform that is increasingly Navigation 3's
+app's business.
+
+<!--compose-->
+
+On Compose Multiplatform that is increasingly Navigation 3's
 back stack.
 
 `io.kontour:ui-nav3` is the small piece in between. It turns a Navigation 3 back
@@ -24,6 +28,18 @@ if Material ever reaches its classpath.
 **It needs an `OverlayHost` above the `NavDisplay`**, the one the library already
 asks for at the root. The supporting pane becomes a `ModalBottomSheet` on a
 narrow window, and a sheet draws in the host.
+
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte that is SvelteKit's routes, and `@kontour-labs/ui-kit` is the small piece
+in between. `KontourKit` goes once in the [root layout](installing.md), inside the
+theme and round the pages. From SvelteKit's routes it knows which page is open, for
+the bars and the lists, where back goes, and how one page gives way to the next. It is
+a package of its own so that `@kontour-labs/ui` takes no dependency on SvelteKit.
+
+<!--/svelte-->
 
 ---
 
@@ -52,6 +68,8 @@ NavDisplay(
     },
 )
 ```
+
+<!--compose-->
 
 Mark the list's entry with `listPane()` and each detail's with `detailPane()`.
 On a window with room for two panes, the top detail sits beside the nearest list
@@ -99,6 +117,70 @@ scenes outside composition, so a strategy cannot read the window size itself;
 crosses 840dp gets a new strategy on the next frame. Pass `twoPane` yourself to
 decide by something else.
 
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte the list is the section's `+layout.svelte`, and the detail is the page
+under it:
+
+<!--sample:KitListDetail-->
+```svelte
+<!-- src/routes/stops/+layout.svelte -->
+<script lang="ts">
+	import { page } from '$app/state';
+	import { groupPosition, ListDetailPaneScaffold, ListItem } from '@kontour-labs/ui';
+	import { provideListPage } from '@kontour-labs/ui-kit';
+	import type { Snippet } from 'svelte';
+
+	interface Stop {
+		id: string;
+		name: string;
+	}
+	let { children, data }: { children: Snippet; data: { stops: Stop[] } } = $props();
+	const toList = provideListPage('/stops');
+</script>
+
+<div class="room">
+	<ListDetailPaneScaffold focus={page.params.id ? 'detail' : 'list'} onBack={toList}>
+		{#snippet list()}
+			<div class="group">
+				{#each data.stops as { id, name }, index (id)}
+					<ListItem label={name} href="/stops/{id}" selected={page.params.id === id} position={groupPosition(index, data.stops.length)} />
+				{/each}
+			</div>
+		{/snippet}
+		<!-- `[id]/+page.svelte`, and before anything is picked, `+page.svelte`. -->
+		{#snippet detail()}{@render children()}{/snippet}
+	</ListDetailPaneScaffold>
+</div>
+
+<style>
+	.room {
+		height: 100dvh;
+	}
+	.group {
+		display: grid;
+		gap: var(--k-list-item-spacing);
+	}
+</style>
+```
+
+**On one pane each is a page of its own, and on two the layout holds both.** CSS
+decides, at 840px of the room it has, so it is right in the HTML the server sends. The
+list stays as it was when another row is picked, scrolled where it was, and only the
+detail changes.
+
+**On two panes the back button is the list's**, as in a split view on an iPad or a
+Mac. `provideListPage('/stops')` tells the detail that the list is beside it, so its
+own back, below, is there on one pane and gone on two. What it returns goes to the
+list, for `onBack`.
+
+Pages that share the list's address without being its details go outside the layout, in
+a route group of their own.
+
+<!--/svelte-->
+
 ---
 
 ## A main pane and a supporting one
@@ -124,6 +206,8 @@ NavDisplay(
 )
 ```
 
+<!--compose-->
+
 Mark the main entry with `mainPane()` and the helper with `supportingPane()`, and
 push the helper to open it. On a wide window it arrives beside the main content,
 in the same scene — the main pane does not move. On a narrow one it rises in a
@@ -140,7 +224,44 @@ host — all close the sheet, and the sheet asks the back stack to pop once it h
 Popping the entry yourself closes it too. Either way the sheet finishes leaving
 before its content is taken away, so it slides out rather than vanishing.
 
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte the helper isn't a page. It is open or shut, and an `OverlayHistory` holds
+which, so that the browser's back button closes it before it leaves the page:
+
+<!--sample:KitSupportingPane-->
+```svelte
+<script lang="ts">
+	import { Button, SupportingPaneScaffold, Text } from '@kontour-labs/ui';
+	import { OverlayHistory } from '@kontour-labs/ui-kit';
+
+	const conditions = new OverlayHistory('conditions');
+</script>
+
+<div class="room">
+	<SupportingPaneScaffold supportingVisible={conditions.visible} onDismissSupporting={() => conditions.hide()}>
+		{#snippet main()}<Button onclick={() => conditions.show()}>Conditions</Button>{/snippet}
+		{#snippet supporting()}<Text>24 °C, dry</Text>{/snippet}
+	</SupportingPaneScaffold>
+</div>
+
+<style>
+	.room {
+		height: 100dvh;
+	}
+</style>
+```
+
+On a wide window it sits beside the main content, and on a narrow one it rises in a
+sheet over it.
+
+<!--/svelte-->
+
 ---
+
+<!--compose-->
 
 ## Using both
 
@@ -156,6 +277,8 @@ sceneStrategies = listOf(
 
 Each looks only at entries it has been told about, and hands anything else on —
 to the next, and finally to Navigation 3's single pane.
+
+<!--/compose-->
 
 ---
 
@@ -205,6 +328,8 @@ NavDisplay(
 )
 ```
 
+<!--compose-->
+
 One back stack for an app with a nav bar or a rail. Asked for as *"an easy way
 to put screens above nav components"*: most pages belong inside the navigation,
 and a few — a ticket, a player, a photo — cover it.
@@ -228,6 +353,49 @@ own `content`. A covering page reads nothing: it is not inside the scaffold. Bac
 goes to the pages inside the navigation first; at its root, to the platform.
 `pageBack()` is null at the root, and set on every page after it, covering or
 not.
+
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte the bar is in a layout, and the pages inside it are that layout's:
+
+<!--sample:KitNavigation-->
+```svelte
+<!-- The app's destinations, round every page. The bar stays, and the page moves. -->
+<script lang="ts">
+	import { NavigationSuiteScaffold, NavItem } from '@kontour-labs/ui';
+	import { IconMapPin, IconStar } from '@tabler/icons-svelte-runes';
+	import type { Snippet } from 'svelte';
+
+	let { children }: { children: Snippet } = $props();
+</script>
+
+<NavigationSuiteScaffold>
+	{#snippet destinations()}
+		<NavItem label="Departures" icon={IconMapPin} href="/departures" />
+		<NavItem label="Saved" icon={IconStar} href="/saved" />
+	{/snippet}
+	<div class="page" data-k-page>{@render children()}</div>
+</NavigationSuiteScaffold>
+
+<style>
+	.page {
+		padding-bottom: var(--k-navigation-suite-bottom);
+		background-color: var(--k-colour-background);
+	}
+</style>
+```
+
+**`data-k-page` goes on what holds the page**, inside the bar and not round it, so the
+bar stays put while the page moves. A destination with an `href` knows whether it is
+the open one, and stays marked on the pages under it. The page keeps clear of the bar
+with `--k-navigation-suite-bottom`.
+
+**A page that covers the bar goes outside that layout**, in a route group:
+`(tabs)/+layout.svelte` has the bar, and `ticket/+page.svelte` beside `(tabs)` hasn't.
+
+<!--/svelte-->
 
 ---
 
@@ -254,6 +422,8 @@ NavDisplay(
     },
 )
 ```
+
+<!--compose-->
 
 `rememberPageTransitionStrategy()` goes in `sceneDecoratorStrategies`, and every
 page then moves the way its platform's pages do — `LocalBackStyle` says which:
@@ -343,7 +513,53 @@ Escape is not back. It closes the topmost overlay that may be dismissed and
 stops there: it never pops a page, closes a pane or goes back in a stack inside
 a sheet. See [Overlays](overlays.md#back-and-dismissal).
 
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte, `KontourKit` moves the pages with the browser's view transitions, from their
+place in the app: further in is a push, further out a pop, and another section a fade.
+A browser without them changes page at once, and so does one that has moved the page
+itself, under the reader's own swipe. Reduced motion is a crossfade.
+
+`backStyle` says which feel a push has: `'predictive'`, a third of the way with a
+fade, which is the default, or `'swipe'`, one page sliding over the other.
+`pageMotion` is `'none'`, or a function that is told the usual movement and answers
+with its own.
+
+```svelte
+<KontourKit pageMotion={(navigation, usual) => (navigation.to?.route.id === '/ticket' ? 'fade' : usual)}>
+```
+
+**A sheet or a full dialog that feels like a place** should close when the reader goes
+back, rather than take them off the page. `OverlayHistory` gives it an entry in the
+browser's history:
+
+<!--sample:KitOverlayHistory-->
+```svelte
+<script lang="ts">
+	import { Button, ModalBottomSheet, SheetHeader } from '@kontour-labs/ui';
+	import { OverlayHistory } from '@kontour-labs/ui-kit';
+
+	const filters = new OverlayHistory('filters');
+</script>
+
+<Button onclick={() => filters.show()}>Filters</Button>
+
+<ModalBottomSheet bind:visible={filters.visible} paneTitle="Filters">
+	<SheetHeader label="Filters" />
+</ModalBottomSheet>
+```
+
+Not for a menu, a tooltip or a question: those are not places, and back should leave
+the page. Escape closes the topmost overlay and never leaves a page. See
+[Overlays](overlays.md#back-and-dismissal).
+
+<!--/svelte-->
+
 ### A back button from the page
+
+<!--compose-->
 
 ```kotlin
 entry<StopDetail>(metadata = detailPane()) { stop ->
@@ -412,13 +628,78 @@ back is still the system's decision. The relay takes the system's back only whil
 something inside would answer it, so at the root of an app the system keeps its
 own animation home.
 
+<!--/compose-->
+
+<!--svelte-->
+
+<!--sample:KitBackButton-->
+```svelte
+<script lang="ts">
+	import { TopBar, usePageBack } from '@kontour-labs/ui';
+
+	let { data }: { data: { stop: { name: string } } } = $props();
+	const back = usePageBack();
+</script>
+
+<TopBar label={data.stop.name} onBack={back.current} />
+```
+
+In Svelte, `usePageBack().current` is going back from this page, or `undefined` where
+there is nowhere to go: on a front page, on a section's own page, and in a detail that
+has its list beside it. A `TopBar` with no `onBack` draws no button.
+
+It goes to the nearest page **above** this one, from its address: from `/stops/perth`
+to `/stops`. That holds for a reader who came in on a link, with no history to go
+back through. Where that page is also the step before, it goes back through the
+history, so the list is as they left it, scrolled and sorted. For a page whose place
+isn't its address, give `KontourKit` a `pageAbove`.
+
+<!--/svelte-->
+
+<!--svelte-->
+
+---
+
+## Forms
+
+In Svelte, `FormSubmission` ties a form to its SvelteKit action: what is wrong with
+each field, what the reader typed, and whether it is on its way.
+
+<!--sample:KitForm-->
+```svelte
+<script lang="ts">
+	import { Button, TextField } from '@kontour-labs/ui';
+	import { FormSubmission } from '@kontour-labs/ui-kit';
+
+	const login = new FormSubmission();
+</script>
+
+<form method="POST" {@attach login.enhance}>
+	<TextField label="Email" name="email" value={login.value('email')} errorMessage={login.error('email')} />
+	<Button type="submit" loading={login.submitting}>Sign in</Button>
+</form>
+```
+
+The action answers with `fail(400, { errors, values })`, each keyed by a field's
+`name`, and the first field that is wrong takes the focus. With no JavaScript the form
+posts and the page comes back saying the same.
+
+The reader's choice of theme is this package's too, in
+[installing](installing.md).
+
+<!--/svelte-->
+
 ---
 
 ## What is not here
 
 A third pane — Material's list-detail has an "extra" one — because the library
 has no three-pane scaffold to lay it out. Shared-element transitions between
-panes, which are `NavDisplay`'s to add and not a layout's.
+panes, which are the app's to add and not a layout's.
+
+<!--compose-->
 
 In two panes, a detail being dragged away uncovers the pane's ground rather
 than the detail before it, which comes up once the gesture is let go.
+
+<!--/compose-->

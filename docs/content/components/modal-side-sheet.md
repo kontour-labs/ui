@@ -4,8 +4,12 @@ A panel from the side that owns the screen until it is dealt with — filters, a
 detail, a second level of something. Scrim behind, focus held inside, dismissed by
 a tap outside, by back, or by its own close button. On every platform it can also
 be dragged towards its own edge, which it follows by its own slide, closing past
-half or on a flick; on iOS that drag is how back closes it — see
+half or on a flick.
+
+<!--compose-->
+On iOS that drag is how back closes it — see
 [Overlays](../overlays.md#back-and-dismissal).
+<!--/compose-->
 
 <!--sample:ModalSideSheetBasics-->
 ```kotlin
@@ -29,6 +33,26 @@ ModalSideSheet(
 }
 ```
 
+<!--sample:ModalSideSheetBasics-->
+```svelte
+<script lang="ts">
+	import { Button, ModalSideSheet, SheetHeader, Text } from '@kontour-labs/ui';
+
+	let open = $state(false);
+</script>
+
+<Button onclick={() => (open = true)}>Filters</Button>
+
+<!-- Given a back arrow, the sheet becomes a second level rather than a dead
+     end: the filters open, and closing them returns to the list. -->
+<ModalSideSheet bind:visible={open} side="end" onBack={() => (open = false)} paneTitle="Filters">
+	<SheetHeader label="Filters" />
+	<div style="padding-inline: var(--k-spacing-md)">
+		<Text>Only show routes that run in the next hour</Text>
+	</div>
+</ModalSideSheet>
+```
+
 The wide-screen counterpart of [`ModalBottomSheet`](modal-bottom-sheet.md). On a
 phone a bottom sheet is right because the content is near the thumb and the screen
 is taller than it is wide; on a tablet or desktop the same sheet becomes a short
@@ -40,7 +64,7 @@ It is **flush to its side**, the top and the bottom, at one width, as
 [`SideSheet`](side-sheet.md#one-width-flush-to-its-side) is. `ModalNavRail` is
 one of these.
 
-`scrim = ScrimStyle.None` lets the page behind take pointer events and stops the
+A `scrim` of `None` lets the page behind take pointer events and stops the
 sheet trapping focus, but it is still an overlay in the `OverlayHost`, above
 everything in the page. A rail that belongs *in* the layout is a `SideSheet`.
 
@@ -60,7 +84,12 @@ platform gesture, which is what makes a sheet that is a second *level* legible
 as one: filters open, and going back returns to the list rather than closing
 everything.
 
-`side` is `SheetSide.Start` / `End`, not left and right, so the sheet follows the
+<!--svelte-->
+In Svelte the panel is a `role="dialog"`, and the page behind it is `inert` while
+it is dimmed. Escape closes it.
+<!--/svelte-->
+
+`side` is `Start` or `End`, not left and right, so the sheet follows the
 layout direction. A sheet pinned to the left is a sheet that slides in from the
 wrong edge in Arabic.
 
@@ -70,8 +99,12 @@ its own.
 
 Under reduced motion the sheet fades in and out where it rests instead of
 sliding its own width across the window, and the page behind it does not recede.
-`recedes = false` keeps the page still at every setting, for a map or a video
+`recedes` off keeps the page still at every setting, for a map or a video
 behind the sheet, as a [`ModalBottomSheet`](modal-bottom-sheet.md)'s does.
 A gesture is the exception, because a drag is never touched: a drag towards the
-sheet's own edge, or a back swipe, carries the panel with the finger, and the
-rest of that close, or the way back, slides with it.
+sheet's own edge carries the panel with the finger, and the rest of that close, or
+the way back, slides with it.
+
+<!--compose-->
+A back swipe does the same.
+<!--/compose-->

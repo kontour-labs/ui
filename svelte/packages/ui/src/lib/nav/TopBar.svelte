@@ -63,6 +63,7 @@
 	import { sheetSurroundings } from '../sheet/sheet-state.svelte.ts';
 	import { useTheme } from '../theme/context.svelte.ts';
 	import { colourValue, lengthValue, styles } from '../theme/css.ts';
+	import { keepsPresses } from '../interaction/keeps-presses.ts';
 	import { easedFade } from './bar-fade.ts';
 	import BarNavigation from './BarNavigation.svelte';
 	import { barsKey, type PinnedBars } from './pinned-bars.ts';
@@ -268,6 +269,7 @@ jumps as it does.
 	style={styles({ '--k-ground': ground, color: colourValue(contentColour), '--_open': tall && (lengthValue(expandedHeight) ?? (hero && 'var(--k-top-bar-hero-height)')) }, style)}
 	data-k-top-bar={barStyle}
 	data-unpinned={tall && collapseState && !measured ? '' : undefined}
+	{@attach keepsPresses}
 >
 	{#if tall}
 		<div

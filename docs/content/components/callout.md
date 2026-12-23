@@ -12,6 +12,17 @@ Callout {
 }
 ```
 
+<!--sample:CalloutBasics-->
+```svelte
+<script lang="ts">
+	import { Callout } from '@kontour-labs/ui';
+</script>
+
+<!-- The markdown blockquote treatment, for an aside inside prose. Not a
+	status and not dismissible: if it can go away, it is a `Banner`. -->
+<Callout>Melbourne, Sydney and Canberra do not currently support journey planning.</Callout>
+```
+
 **It is a [`Banner`](banner.md) that cannot go away.** Same `Tone`, decided
 by the same table, so a warning callout and a warning banner are the same ground,
 the same border and the same ink. Two things that both mean "pay attention to
@@ -22,7 +33,7 @@ from a banner. A banner takes its icon from the call site, because the thing it 
 a message *about* is the caller's to name. A callout often has no caller worth
 asking — a documentation site turns every markdown blockquote into one — so the
 tone supplies a default and a caller with an opinion still passes its own. Pass
-`icon = null` for tint alone.
+`null` as the `icon` for tint alone.
 
 **There is no accent rule, after three attempts at one.** It was a 3dp band down
 the leading edge, and every version of it lost to the container's own corner:
@@ -47,7 +58,7 @@ worth setting apart visually and no more urgent than its neighbours.
 **The icon is why the tone is not colour alone.** WCAG 1.4.1 rules out carrying
 information in colour by itself, and a tint is exactly that — so the mark is the
 second channel, and it is on by default for that reason rather than for
-decoration. It is `contentDescription = null`, deliberately: the tone belongs in
+decoration. It says nothing to a screen reader, deliberately: the tone belongs in
 the words, and a reader is not helped by hearing "warning" read out before a
 sentence that already says so. If the severity matters, write it.
 

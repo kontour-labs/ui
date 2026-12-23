@@ -17,8 +17,36 @@ Knob(
 }
 ```
 
+<!--sample:KnobBasics-->
+```svelte
+<script lang="ts">
+	import { Knob, useTheme } from '@kontour-labs/ui';
+
+	const theme = useTheme();
+	let volume = $state(40);
+</script>
+
+<Knob
+	aria-label="Volume"
+	bind:value={volume}
+	valueRange={[0, 100]}
+	steps={9}
+	stateDescription={(it) => theme.formats.percent(it / 100)}
+>
+	{theme.formats.integer(volume)}
+</Knob>
+```
+
+<!--compose-->
 The face carries a readout, as a [`Gauge`](gauge.md)'s middle does: `+"40"` is the
 figure, in `titleMedium`, and `label("dB")` what it is of, small and muted under it.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte the face carries a readout, as a [`Gauge`](gauge.md)'s middle does: what is
+between the tags is the figure, in `titleMedium`, and `label="dB"` is what it is of,
+small and muted under it.
+<!--/svelte-->
 
 A dial the user turns: a value on an arc, set by turning a raised face with a notch
 on it. The input half of [`Gauge`](gauge.md), drawing the same scale. Where a
@@ -67,16 +95,26 @@ Under reduced motion it stops where it was let go.
 `steps` works as it does on a slider: how many stops between the ends, each with a
 tick mark outside the track. Zero turns smoothly.
 
+<!--compose-->
 **Its fill is coloured like a gauge's**: `KnobDefaults.colours(indicator = …)` takes
 a `ScaleColours` — one colour, a gradient along the scale, or bands at values in
 the knob's own units, `ScaleColours.bands { band(from = 0f, colour = green);
 band(from = 0.9f, colour = red) }`, hard-edged unless given a `smoothing`, with the
 theme's `primary` wherever no band reaches. See
 [`Gauge`](gauge.md#colour-bands).
+<!--/compose-->
+
+<!--svelte-->
+**Its fill is coloured like a gauge's.** In Svelte `colours={{ indicator: … }}` takes
+a colour, a list of them for a gradient along the scale, or bands at values in the
+knob's own units, `{ bands: [{ from: 0, colour: 'success.solid' }, { from: 0.9,
+colour: 'danger.solid' }] }`, hard-edged unless given a `smoothing`, with the theme's
+`primary` wherever no band reaches. See [`Gauge`](gauge.md#colour-bands).
+<!--/svelte-->
 
 **Stepped, it has the slider's detents.** Dragged between two steps, the notch and
-the fill lean from the step they are on toward the finger — 0.45 of the way, the
-slider's own `SliderDefaults.DetentPull`, so it reads as held by the step rather
+the fill lean from the step they are on toward the finger — 0.45 of the way, as
+a slider's thumb does, so it reads as held by the step rather
 than following freely — and crossing to the next step they carry on from where they
 had got to. Let go, spun to a stop or moved with the keyboard, the knob springs onto
 its step rather than appearing there. It used to go from step to step in a frame:
@@ -97,31 +135,50 @@ field in its own style, holding the value with all of it selected, over a decima
 keyboard. Done, Enter or tapping away sets it: read in the reader's own digits and
 decimal separator, kept inside `valueRange` and put on the nearest step. Something
 that is not a number leaves the value as it was; Escape puts it back.
-`editable = false` turns it off.
+An `editable` of false turns it off.
 
 The field holds **the value itself**, in `valueRange`'s units, to as many places as
 a step needs. So a readout that shows something else — a 0 to 1 volume written as a
 percentage — would offer a number the reader never saw: give such a knob the range
-its readout shows, `0f..100f` as above, or `editable = false`. On iOS the decimal
+its readout shows, 0 to 100 as above, or don't let it be typed. On iOS the decimal
 keyboard has no Done key, so the value is set when the field loses focus.
+
+<!--svelte-->
+In Svelte a knob with no figure between its tags can't be typed into: there is no
+readout to become the field.
+<!--/svelte-->
 
 ---
 
 ## Accessibility
 
+<!--compose-->
 It is operated like a [`Slider`](slider.md), and announced like one: a progress
 reading over `valueRange` with its steps, adjustable by assistive technology through
 the same `setProgress` action — withheld while disabled, so an inert-looking knob
 cannot be moved from under the user.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte it is an `<input type="range">` underneath, as a [`Slider`](slider.md) is,
+so a screen reader can adjust it and a form can send it.
+<!--/svelte-->
 
 **From the keyboard**, once focused: the arrow keys move a step (or a hundredth of
 the range without steps), Page Up and Page Down a tenth, Home and End to the ends.
 Enter or Space opens the value for typing, and Enter sets it and hands focus back
 to the knob. The focus ring is round, like the knob. Assistive technology gets the
-field as an action, "Edit value" (`Strings.editValue`).
+field as an action, "Edit value" (the theme's string `editValue`).
 
+<!--compose-->
 Give it a `contentDescription` naming what it sets, and a `stateDescription` for a
 value that is not a percentage.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte give it an `aria-label` naming what it sets, and a `stateDescription` for a
+value that is not a percentage.
+<!--/svelte-->
 
 At high contrast the track under the fill becomes `inactive`, the not-yet half of
 a pair, and the face's rim, the ticks and the focus ring thicken with the tier.

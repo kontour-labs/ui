@@ -21,14 +21,14 @@ if [ "${1:-}" = --docs ]; then package=ui-docs; shift; fi
 # The site is made from the pages and the tokens, which are above this folder. With
 # Compose's own list of its API it has the explanations of its parameters too.
 exec docker run --rm --init --ipc=host --memory=3g -e CI=true -e HOME=/root \
-	-v "$PWD:/work" -v "$PWD/../docs:/docs:ro" -v "$PWD/../design:/design:ro" \
-	$([ -d ../compose/ui/build/api-reference ] && echo "-v $PWD/../compose/ui/build/api-reference:/compose/ui/build/api-reference:ro") \
-	-v $set_-root:/work/node_modules \
-	-v $set_-ui:/work/packages/ui/node_modules \
-	-v $set_-haptics:/work/packages/haptics/node_modules \
-	-v $set_-kit:/work/packages/ui-kit/node_modules \
-	-v $set_-catalog:/work/packages/ui-catalog/node_modules \
-	-v $set_-samples:/work/packages/ui-samples/node_modules \
-	-v $set_-docs:/work/packages/ui-docs/node_modules \
-	-w /work "mcr.microsoft.com/playwright:v$version-noble" \
+	-v "$PWD:/repo/svelte" -v "$PWD/../docs:/repo/docs:ro" -v "$PWD/../design:/repo/design:ro" \
+	$([ -d ../compose/ui/build/api-reference ] && echo "-v $PWD/../compose/ui/build/api-reference:/repo/compose/ui/build/api-reference:ro") \
+	-v $set_-root:/repo/svelte/node_modules \
+	-v $set_-ui:/repo/svelte/packages/ui/node_modules \
+	-v $set_-haptics:/repo/svelte/packages/haptics/node_modules \
+	-v $set_-kit:/repo/svelte/packages/ui-kit/node_modules \
+	-v $set_-catalog:/repo/svelte/packages/ui-catalog/node_modules \
+	-v $set_-samples:/repo/svelte/packages/ui-samples/node_modules \
+	-v $set_-docs:/repo/svelte/packages/ui-docs/node_modules \
+	-w /repo/svelte "mcr.microsoft.com/playwright:v$version-noble" \
 	bash -c 'npm install --no-audit --no-fund --no-save >/dev/null && cd packages/'$package' && exec npx playwright test "$@"' _ "$@"

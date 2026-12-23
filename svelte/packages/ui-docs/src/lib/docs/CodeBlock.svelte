@@ -26,6 +26,7 @@
 <style>
 	.block {
 		position: relative;
+		overflow: hidden;
 		border-radius: var(--k-shape-small);
 		background: var(--k-colour-surface-sunken);
 	}
@@ -51,5 +52,7 @@
 		top: var(--k-spacing-xxs);
 		inset-inline-end: var(--k-spacing-xxs);
 		background: var(--k-colour-surface-sunken);
+		/* Code that runs on to the edge doesn't come out again beside the button. */
+		box-shadow: var(--k-spacing-xs) 0 0 var(--k-colour-surface-sunken);
 	}
 </style>

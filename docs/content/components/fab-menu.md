@@ -16,11 +16,30 @@ FabMenu(
 }
 ```
 
+<!--sample:FabMenuBasics-->
+```svelte
+<script lang="ts">
+	import { FabMenu, FabMenuItem } from '@kontour-labs/ui';
+	import { IconCurrentLocation, IconNavigation, IconPlus, IconStar } from '@tabler/icons-svelte-runes';
+</script>
+
+<FabMenu icon={IconPlus} aria-label="Add">
+	<FabMenuItem icon={IconStar} label="Save stop" onclick={save} />
+	<FabMenuItem icon={IconCurrentLocation} label="Nearby" onclick={nearby} />
+	<FabMenuItem icon={IconNavigation} label="Directions" onclick={start} />
+</FabMenu>
+```
+
 The anchor **is** a `FloatingActionButton` — same `FabSize`, same shape, same
 press scale — so a screen that already has a FAB gains a menu by changing the
 call rather than by swapping the component for a lookalike. The plus rotates 45°
 into a cross as it opens; pass `expandedIcon` when the resting icon is something
 a rotation does not usefully transform.
+
+<!--svelte-->
+In Svelte an item closes the menu by itself when it is pressed. Bind `expanded`
+where something else opens or closes it.
+<!--/svelte-->
 
 **Three layouts, and none of them takes a direction.**
 
@@ -72,8 +91,8 @@ change rather than an accessibility one, however it was reported.
 FAB, for the reason a menu does: a FAB sits in a corner, and items expanding out
 of a corner leave whatever box put it there. The FAB itself stays put, behind a
 transparent scrim — so tapping it again closes the menu without a second handler,
-the same bargain `DropdownMenu` strikes with its trigger. Pass
-`scrim = ScrimStyle.Dimmed` where the actions deserve the whole screen.
+the same bargain `DropdownMenu` strikes with its trigger. Give it a `scrim` of
+`ScrimStyle.Dimmed` where the actions deserve the whole screen.
 
 <!--sample:FabMenuFan-->
 ```kotlin
@@ -94,29 +113,54 @@ FabMenu(
 }
 ```
 
+<!--sample:FabMenuFan-->
+```svelte
+<script lang="ts">
+	import { FabMenu, FabMenuItem } from '@kontour-labs/ui';
+	import { IconBike, IconBus, IconStack, IconTrain, IconX } from '@tabler/icons-svelte-runes';
+</script>
+
+<FabMenu icon={IconStack} aria-label="Map layers" layout="fan" expandedIcon={IconX} scrim="dimmed">
+	<FabMenuItem icon={IconBus} label="Buses" onclick={openLayers} />
+	<FabMenuItem icon={IconTrain} label="Trains" onclick={openLayers} />
+	<FabMenuItem icon={IconBike} label="Bike paths" onclick={openLayers} />
+</FabMenu>
+```
+
 The items leave **one after another**, nearest first, and gather back into the
 button furthest-first — which is what makes it read as one thing unfolding
-rather than five things appearing. Under `reduceMotion` the stagger is dropped
+rather than five things appearing. Under reduced motion the stagger is dropped
 entirely: a sequence is still movement, and it drags the eye across the screen
 exactly as that preference asks it not to.
 
-Each item is a real button with its own touch target, so the 48dp minimum
-applies to every one of them rather than to the menu as a whole.
+Each item is a real button with its own touch target, so the
+[minimum](../accessibility.md#touch-targets) applies to every one of them rather
+than to the menu as a whole.
 
 > Items default to `surfaceRaised` with a **hairline border**, and the border is
 > not decoration. In the light scheme `background`, `surface` and `surfaceRaised`
 > are all the same white, so a light FAB without it is a white circle on a white
 > page held together by its shadow alone — legible over a map, and not much else.
 > It is the same hairline `OverlaySurface` puts round every menu and popover.
-> Pass `itemBorder = null` on a menu that only ever floats over photography.
+> Pass `null` as `itemBorder` on a menu that only ever floats over photography.
 
 ---
 
 ## Accessibility
 
-The trigger's `contentDescription` **changes when the menu opens** —
-`expandedContentDescription` — so a screen reader is told the control now closes
-rather than opens. That is the pattern for any button whose meaning flips.
+The trigger's name **changes when the menu opens**, so a screen reader is told the
+control now closes rather than opens. That is the pattern for any button whose
+meaning flips.
+
+<!--compose-->
+The open name is `expandedContentDescription`.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte the open name is `expandedLabel`, "Close" unless you say otherwise. The
+open menu is a dialog called by the trigger's own `aria-label`, and the focus goes
+to its first item.
+<!--/svelte-->
 
 Each item announces its own `label`; the icon inside it is cleared, so the label
 is heard once.

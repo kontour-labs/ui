@@ -3,6 +3,8 @@
 Getting Kontour UI into an app: which modules there are, what each needs, and
 what to set up once they resolve.
 
+<!--compose-->
+
 Everything is published to Kontour's Maven repository, **`https://maven.kontour.io`**,
 from [`kontour-labs/ui`](https://github.com/kontour-labs/ui), under the
 [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). It is public:
@@ -199,7 +201,14 @@ and figures, both bundled; there is nothing to add unless you reskin, which
 - **iOS.** Nothing is required. List the app's languages in
   `CFBundleLocalizations` so the system offers them; see
   [localisation](localisation.md).
-- **The web.** Nothing is required. The bundled fonts are downloads there, so
+- **The web.** **An app whose main home is the web is better built as a
+  SvelteKit app**, with the Svelte library, than on Compose for web's canvas.
+  Its pages are real HTML, so the browser's own text selection, find and zoom,
+  screen readers and search engines all work on them, and there is far less to
+  download. Compose for web stays supported, and is the right choice for an app
+  that is mainly on phones and wants to be on the web too.
+
+  Nothing is required. The bundled fonts are downloads there, so
   on a first visit `KontourTheme` shows nothing of the app until they are in,
   rather than drawing its text in the browser's fallback face and moving it
   all when they land; a page that wants something on screen sooner puts it in
@@ -617,3 +626,141 @@ if (providers.gradleProperty("kontour.ui.local").orNull.toBoolean()) {
 
 It should stay off by default: the published artifacts have to be what CI builds
 and what a fresh clone gets, or they are only ever exercised by the release job.
+
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte, the library is npm packages for a SvelteKit app. **They are not on npm
+yet: they are published with 0.6.0.** They are the design system of the Compose
+Multiplatform library, as real HTML elements, from
+[`kontour-labs/ui`](https://github.com/kontour-labs/ui), under the
+[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
+## The packages
+
+```sh
+npm install @kontour-labs/ui @kontour-labs/ui-kit
+```
+
+| Package | What it is | Add it when |
+|---|---|---|
+| `@kontour-labs/ui` | The design system: the theme, the tokens and every component | Always |
+| `@kontour-labs/ui-kit` | [What ties it to SvelteKit](navigation3.md): page transitions, the way back, overlays the back button closes, forms, and the reader's choice of theme | The app is a SvelteKit one |
+| `@kontour-labs/haptics` | [Haptics](haptics.md) for the browser, with no Svelte in it | Never beside `ui`, which brings it. On its own, for code without the design system |
+
+Keep them on the same version. They need **Svelte 5.57.1** or newer, and `ui-kit`
+needs **SvelteKit 3**. They are for browsers from about the last two years: where
+newer CSS is missing, such as a smoothed corner, there is a plainer drawing in its
+place.
+
+## The root layout
+
+<!--sample:InstallingLayout-->
+```svelte
+<!-- src/routes/+layout.svelte -->
+<script lang="ts">
+	import '@kontour-labs/ui/fonts.css';
+	import { KontourTheme, OverlayHost } from '@kontour-labs/ui';
+	import { Appearance, KontourKit, type AppearanceChoices } from '@kontour-labs/ui-kit';
+	import { untrack, type Snippet } from 'svelte';
+
+	let { children, data }: { children: Snippet; data: { appearance: AppearanceChoices } } = $props();
+
+	// What the reader has chosen, which `appearance.choose({ darkTheme: true })` changes.
+	const appearance = untrack(() => new Appearance(data.appearance));
+</script>
+
+<KontourTheme {...appearance.choices}>
+	<KontourKit>
+		<OverlayHost>
+			<div data-k-page>{@render children()}</div>
+		</OverlayHost>
+	</KontourKit>
+</KontourTheme>
+
+<style>
+	:global(html) {
+		background-color: var(--k-colour-background);
+	}
+	:global(body) {
+		margin: 0;
+	}
+</style>
+```
+
+- **`KontourTheme`** brings the tokens every component reads, as CSS variables, and
+  follows the device's dark mode, contrast and reduced motion. See
+  [theming](theming.md).
+- **`KontourKit`** tells the library's navigation which page is open, and moves
+  one page to the next. `data-k-page` goes on the one element that holds the page.
+- **`OverlayHost`** is where dialogs, sheets, menus and toasts draw. See
+  [overlays](overlays.md).
+- **`fonts.css`** is Outfit and JetBrains Mono, served from the app itself. Leave it
+  out for a typeface of your own.
+
+A component outside the theme, or a dialog with no host, **throws** and says what is
+missing.
+
+In `app.html`, say what language the page is in, and let it reach the edges of a
+phone's screen:
+
+```html
+<html lang="en-AU">
+	<head>
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+```
+
+**Give the theme a `locale` too, wherever the page isn't in Australian English**, the
+same one as `<html lang>`. The server draws the page before there is an `<html>` to
+read. [Localisation](localisation.md) has the rest.
+
+Then read [patterns](patterns.md) once, before the first page.
+
+## The reader's own choice of theme
+
+With nothing set up, the reader's device decides, in CSS, and the page is right
+before any JavaScript has run. An app that lets the reader choose needs the server
+to know what they chose, or a reader who asked for dark is shown a white page first.
+`Appearance` keeps the choice in a cookie, and two files read it back:
+
+<!--sample:InstallingHooks-->
+```ts
+// src/hooks.server.ts
+import { handleAppearance } from '@kontour-labs/ui-kit';
+
+export const handle = handleAppearance;
+```
+
+<!--sample:InstallingLayoutServer-->
+```ts
+// src/routes/+layout.server.ts
+import { readAppearance } from '@kontour-labs/ui-kit';
+import type { Cookies } from '@sveltejs/kit';
+
+export const load = ({ cookies }: { cookies: Cookies }) => ({ appearance: readAppearance(cookies) });
+```
+
+The hook writes the choice on `<html>`, which no component can reach on the server.
+With hooks of your own, `sequence(handleAppearance, …)`. Changing it is
+`appearance.choose({ darkTheme: true })`, and `undefined` goes back to the device's.
+
+## What a server renders
+
+All of it: the HTML a server sends has the components drawn, in the right theme and
+the right layout for the window, and links, forms and press feedback work before the
+JavaScript has loaded. Two things follow:
+
+- **Don't choose what to draw from `useTheme().isDark`**, or `contrast` or
+  `reduceMotion`. A server can't see the device, so it guesses light, standard and
+  full movement. A CSS variable is right in both places.
+- **Give anything that goes somewhere an `href`**, and not an `onclick` that
+  navigates. It is a link then, for the browser as well as for the reader.
+
+## Icons
+
+An icon is any Svelte component that draws an `<svg>`, so the app chooses its set. The
+documentation uses Tabler's, `npm install @tabler/icons-svelte-runes`, and gives one
+as `<Icon icon={IconBus} />`. The few the library draws itself are built in.
+
+<!--/svelte-->

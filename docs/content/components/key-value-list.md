@@ -12,13 +12,29 @@ KeyValueList {
 }
 ```
 
+<!--sample:KeyValueListBasics-->
+```svelte
+<script lang="ts">
+	import { Icon, KeyValueItem, KeyValueList } from '@kontour-labs/ui';
+	import { IconCheck } from '@tabler/icons-svelte-runes';
+</script>
+
+<KeyValueList>
+	<KeyValueItem label="Operator" value="Transperth" />
+	<KeyValueItem label="Platform" value="2" />
+	<KeyValueItem label="Fare" value="$3.20" />
+	<!-- An icon has no words in it, so the row says what to announce instead. -->
+	<KeyValueItem label="Accessible" announcement="yes"><Icon icon={IconCheck} /></KeyValueItem>
+</KeyValueList>
+```
+
 **Not a [`SelectionRow`](selection-row.md).** They draw almost the same
 row, and the difference is the whole reason both exist:
 
 | | `KeyValueList` row | `SelectionRow` |
 |---|---|---|
 | What it is | text | a control |
-| Role | none | `Role.Button`, or the control's |
+| Role | none | a button's, or the control's |
 | Touch target | none | yes |
 | Pressing it | nothing | opens or changes something |
 
@@ -33,14 +49,16 @@ column had a floor and the value had no weight at all, so anything under about
 outside the component, one glyph wide. The column is capped now, so a long label
 pushes it out but can never starve the value.
 
-**Each row announces as a pair**, "Platform, 2". Separate nodes make the reader
+**Each row announces as a pair**, "Platform, 2". Read apart, the two make the reader
 hold the label while waiting for the value, and the pairing is the entire
 content. A row whose value is not text needs `announcement` — a tick icon in an
 "Accessible" row otherwise announces as "Accessible" and stops, which reads as a
 row with its value missing.
 
+<!--compose-->
 The builder is composable, so a value is formatted where it is written:
 `item("Updated", Theme.formats.date(updated))`.
+<!--/compose-->
 
 **Two columns, always.** Every row shares one label column, as wide as the
 widest label — from `labelWidth` up to what leaves the values their room, a
@@ -52,16 +70,26 @@ the columns held only while every label was short.
 
 **`compact` for a small container of its own** — a tooltip, a popover. The rows
 take the text style and colour around them rather than a page's, sit closer,
-and the list is only as wide as its rows. A chart's tooltip lists its series
-this way, each with its swatch beside its name:
+and the list is only as wide as its rows.
+
+<!--compose-->
+A chart's tooltip lists its series this way, each with its swatch beside its name:
 `KeyValueList(labelWidth = 0.dp, compact = true) { … }`.
+<!--/compose-->
 
 ---
 
 ## Accessibility
 
+<!--compose-->
 Each row merges into one `contentDescription` — `"$label, $value"` — so a screen
 reader hears "Platform, 2" as one fact rather than two nodes it has to associate.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte it is a real `<dl>`, whose rows are a `<dt>` and a `<dd>`, so a screen
+reader knows which value goes with which label.
+<!--/svelte-->
 
 `announcement` overrides the spoken form for a value whose written form does not
 read aloud: "8m" announced as "8 minutes", "PLT 2" as "Platform 2".

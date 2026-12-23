@@ -3,6 +3,11 @@
 Picks any number; the menu stays open while toggling, because closing after each
 choice makes selecting four things take four taps plus four reopenings.
 
+<!--svelte-->
+In Svelte, `value` is a `Set` that is never changed in place: each tick gives a new one, so
+hold it in `$state.raw`. In a form, each option ticked is sent under the field's `name`.
+<!--/svelte-->
+
 <!--sample:MultiSelectBasics-->
 ```kotlin
 val modes = remember { listOf("Train", "Bus", "Ferry", "Tram") }
@@ -18,6 +23,22 @@ MultiSelect(
 )
 ```
 
+<!--sample:MultiSelectBasics-->
+```svelte
+<script lang="ts">
+	import { MultiSelect } from '@kontour-labs/ui';
+
+	const modes = ['Train', 'Bus', 'Ferry', 'Tram'];
+	let chosen: ReadonlySet<string> = $state.raw(new Set(['Train', 'Bus']));
+</script>
+
+<!--
+	The closed field summarises rather than listing everything: three fit,
+	and beyond that it says how many. `summary` overrides that.
+-->
+<MultiSelect bind:value={chosen} options={modes} label="Modes" />
+```
+
 **"Other", ticked alongside the options.** As on a [`Select`](select.md),
 `onOtherTextChange` ends the menu with "Other", or the words `otherLabel`
 gives it. Ticking it closes the menu and
@@ -31,8 +52,12 @@ draws what is ticked in the closed field — given the set, for a stack of faces
 or a row of swatches where a summary of names would do less. `summary` is still
 what a screen reader hears for it.
 
-The list opens at the first option ticked. A long one is composed as it is
-shown, and a drag on the open list is the list's, as on a [`Select`](select.md).
+The list opens at the first option ticked, and a drag on the open list is the
+list's, as on a [`Select`](select.md).
+
+<!--compose-->
+A long one is composed as it is shown.
+<!--/compose-->
 
 **Reach for a [`ChipGroup`](chip.md) of
 `FilterChip`s instead** when the options fit on screen. Chips show the current
@@ -42,6 +67,7 @@ selection without being opened, which is most of what a filter bar is for.
 
 ## Accessibility
 
+<!--compose-->
 Everything on [`Select`](select.md), except the one thing that makes it a
 different component: its options report **`Role.Checkbox`**, ticked or not,
 because any number of them can be on.
@@ -50,6 +76,15 @@ The distinction is `MenuItem(multiple = true)`, and it changes what is
 announced and nothing that is drawn. Get it wrong and a screen reader tells the
 reader that choosing a second option will clear the first — the opposite of what
 a multi-select does.
+<!--/compose-->
+
+<!--svelte-->
+Everything on [`Select`](select.md), except the one thing that makes it a different
+component: in Svelte its `listbox` says that it takes more than one
+(`aria-multiselectable`), and each option says whether it is ticked. Without that, a
+screen reader tells the reader that choosing a second option will clear the first, which
+is the opposite of what a multi-select does.
+<!--/svelte-->
 
 The keys are a select's. Enter and Space tick or untick the option the keyboard is
 on and leave the list open, as a click does; opened from the keyboard, the focus

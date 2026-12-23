@@ -1,6 +1,6 @@
 # Components
 
-The map. Every component in `io.kontour.ui`, and what family it is in.
+The map. Every component in the library, and what family it is in.
 
 **Each component has a page of its own.** It says what the component is for,
 **what to reach for instead and when**, its API, its states, and the
@@ -18,13 +18,24 @@ prose that is about the family rather than any one of them.
 | [**Text editing**](components/text-editing.md) | Fields and pickers | `TextField` `TextArea` `SearchField` `PasswordField` `SecretField` `NumberField` `PhoneField` `EmailField` `FileField` `Select` `WheelSelect` `MultiSelect` `Combobox` `rememberImeChain` |
 | [**Date and time**](components/date-time.md) | Calendars and clocks | `ActivityCalendar` `EventCalendar` `CalendarMonth` `DatePicker` `DateRangePicker` `MultiDatePicker` `DateTimePicker` `TimePicker` `TimeField` `DateField` `WheelPicker` `RelativeTimeText` `LocaleFormats` |
 | [**Display**](components/display.md) | Showing rather than taking | `Card` `Tag` `TagGroup` `Badge` `Avatar` `LinearProgress` `Spinner` `Skeleton` `Redacted` `EmptyState` `LoadingState` `StateSwitcher` `DropZone` `Banner` `Callout` `Timeline` `TimelineList` `BranchTimeline` `Accordion` `AnimatedCounter` `Modifier.marquee` `Stat` `KeyValueList` `Carousel` `PageIndicator` `ThumbnailStrip` `Kbd` `Gauge` `Meter` `ChatBubble` |
-| [**Charts**](components/charts.md) | Numbers as pictures, from `io.kontour:ui-charts` | `Chart` `SectorChart` `Sparkline` |
+| [**Charts**](components/charts.md) | Numbers as pictures, in a package of their own | `Chart` `SectorChart` `Sparkline` |
 | [**Collections**](components/collections.md) | Rows, and what happens to them | `ListItem` `ExpandingListItem` `DisclosureListItem` `SplitListItem` `TextFieldListItem` `ListSection` `SwipeActions` `ReorderableItem` `PullToRefresh` `LoadMore` `Scrollbar` `Modifier.scrollbar` `IndexScroller` `Modifier.fadingEdges` `Table` |
 | [**Navigation**](components/navigation.md) | Getting between screens | `NavigationSuiteScaffold` `NavScope` `NavBar` `NavRail` `ModalNavRail` `NavSearch` `TopBar` `TabBar` `DocumentTabs` `Breadcrumbs` `Pagination` |
 | [**Overlays**](components/overlays.md) | Things drawn over everything | `OverlayHost` `Dialog` `AlertDialog` `DropdownMenu` `SubMenu` `ContextMenuArea` `Popover` `Tooltip` `Modifier.coachmark` `Toast` `LoadingOverlay` `CommandPalette` |
 | [**Sheets**](components/sheets.md) | Bottom and side panels | `BottomSheet` `ModalBottomSheet` `SideSheet` `ModalSideSheet` `SheetHeader` `DragHandle` |
 | [**Adaptive**](components/adaptive.md) | Layout and motion by window | `Scaffold` `ListDetailPaneScaffold` `WindowSizeClass` `AspectRatioBox` `Modifier.pointerCursor` `Modifier.transformGesture` `PageTransition` `Motion.*` `Modifier.revealOnScroll` `Modifier.parallax` `Modifier.edgeVignette` `Modifier.atmosphere` |
 | [**Foundation**](components/foundation.md) | What the rest is built from | `Text` `SelectableText` `Icon` `Surface` `HorizontalDivider` `VerticalDivider` `Scrim` `SelectionIndicatorBox` `Modifier.clearFocusOnTap` |
+
+<!--svelte-->
+
+In Svelte the names are the same, with a few differences. `Modifier.marquee` is an
+attachment, `{@attach marquee()}`, and so are the others like it. `Motion.*` is
+`useTransitions()`. `NavScope` is components, `NavItem` and `NavGroup` among them. A
+few are the browser's own and need nothing: selecting text, a pointer's cursor, going
+from field to field on a phone's keyboard. **The Svelte library is still being filled
+in**, and the page of a component it doesn't have yet has no Svelte example.
+
+<!--/svelte-->
 
 Cross-cutting reading:
 [tokens](tokens.md) ·

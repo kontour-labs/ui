@@ -21,6 +21,24 @@ if (showing) {
 }
 ```
 
+<!--sample:BannerBasics-->
+```svelte
+<script lang="ts">
+	import { Banner, Button } from '@kontour-labs/ui';
+
+	let showing = $state(true);
+</script>
+
+{#if showing}
+	<Banner tone="warning" title="Track work this weekend" onDismissRequest={() => (showing = false)}>
+		Buses replace trains between Perth and Bayswater until Monday.
+		{#snippet action()}
+			<Button onclick={plan} variant="ghost" size="small">Plan around it</Button>
+		{/snippet}
+	</Banner>
+{/if}
+```
+
 The leading icon and the dismiss are both centred against the banner, so the two
 things flanking the text agree with each other. A tone icon says *this is a
 warning*, which is a fact about the whole message rather than about its first
@@ -38,13 +56,19 @@ interrupting for a routine notice trains people to ignore the interruption.
 
 ## Accessibility
 
-A banner is a **live region** — `Assertive` for `Tone.Danger`, `Polite`
-otherwise. It announces itself when it appears, because it is about the state of
+A banner is a **live region**, assertive for `Danger` and polite otherwise. It
+announces itself when it appears, because it is about the state of
 the screen the user is on and they need to know before they act on it.
 
 That is the whole difference from a [`Toast`](toast.md), which is about something
 just done, and from a [`Callout`](callout.md), which is prose and announces
 nothing.
+
+<!--svelte-->
+In Svelte, use `AnimatedBanner` for a banner that comes and goes. Its live region
+is in the page before the message is, and a screen reader is surer to hear words
+that arrive in a region it already knows.
+<!--/svelte-->
 
 The dismiss button carries `dismissLabel`. A banner with an action should keep
 that action available elsewhere too — a banner the user dismissed by accident
