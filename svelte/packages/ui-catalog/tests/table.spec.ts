@@ -41,7 +41,8 @@ test.describe('what it is', () => {
 			const page = await context.newPage();
 			if (javaScriptEnabled) await open(page, at);
 			else await page.goto(at);
-			await page.evaluate(() => document.fonts.ready);
+			// Without JavaScript Firefox never settles a promise. The page's load has waited for them.
+			if (javaScriptEnabled) await page.evaluate(() => document.fonts.ready);
 			const widths = await table(page)
 				.locator('th, td')
 				.evaluateAll((all) => all.map((each) => Math.round(each.getBoundingClientRect().width)));

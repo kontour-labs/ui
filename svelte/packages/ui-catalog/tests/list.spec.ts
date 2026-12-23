@@ -183,8 +183,11 @@ test.describe('SplitListItem', () => {
 			await choose(page, 'Split', 'Auto/square');
 			const save = page.locator('.stage').getByRole('checkbox', { name: 'Save Perth Underground' });
 			await expect(async () => {
-				const { width: across, height: down } = (await page.locator('.stage .pair').first().locator('> *').last().boundingBox())!;
-				expect(Math.abs(across - down)).toBeLessThan(1);
+				const pair = page.locator('.stage .pair').first();
+				const { width: across, height: down } = (await pair.locator('> *').last().boundingBox())!;
+				// Never more than half of the row, which it comes to where the words wrap the most.
+				const half = ((await pair.boundingBox())!.width - 2) / 2;
+				expect(Math.abs(across - Math.min(down, half))).toBeLessThan(1);
 			}).toPass();
 			await expect(save).toBeChecked();
 			await save.click();
@@ -326,7 +329,8 @@ test.describe('scrollbar', () => {
 			// Back to where it was at forty, and not wherever the mouse went past the end from.
 			await page.mouse.move(x, y + 40);
 			expect(Math.abs((await top(list)) - partly)).toBeLessThanOrEqual(1);
-			await page.mouse.move(x, y - 400);
+			// Inside the window: Playwright's Firefox hears nothing of a mouse that leaves it.
+			await page.mouse.move(x, 2);
 			expect(await top(list)).toBe(0);
 			await page.mouse.up();
 			await page.mouse.move(x, y + 40);

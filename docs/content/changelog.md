@@ -47,6 +47,8 @@ On `main`, and in the next release.
 - **`Scrollbar`**, as a component, is as thick as its `thickness` says: 6dp, and 10dp
   under a pointer, as `Modifier.scrollbar` always was. Its margins squeezed the thumb
   to 2dp whatever it was given. The bar is 8dp wider for it, over what it is beside.
+- **`WheelPicker`**: the chosen row stays on its band where the wheel has less room
+  than it asks for.
 - **`Table`**: the arrow of a sorted column keeps its size in a narrow one, over the
   cell's padding. It was squashed into what room the title left.
 - **`ReorderableItem`**: a row held against a taller one changes places with it once.

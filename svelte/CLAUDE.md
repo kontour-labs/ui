@@ -208,6 +208,9 @@ node scripts/beside-compose.mjs switch 'chip*'
   stopped as the finger lands. It is Safari's, so a calendar's Today needs a second tap.
 - **What is moved with `translate` past the end of a list makes it longer**, so a list
   that scrolls after what is dragged never stops. `ScrollRegion.limit` is the end it had.
+- **A scroller is a Tab stop of its own in Firefox**, even with buttons in it. Inside
+  something that is one stop, as a calendar is, give it `tabindex="-1"`.
+- **Playwright's Firefox loses a mouse that leaves the window**: the drag never ends.
 - **No script tag in a `.ts` file's comments.** `api-manifest.mjs` takes it for a
   component's, and fails with "Unterminated comment".
 - **SvelteKit 3 has no `$lib`.** The catalog imports from `#lib/…`, with the file's

@@ -21,11 +21,11 @@ const seen = (row: Locator) =>
 			.map(({ name, box }) => ({ name, width: Math.round(box.width), height: Math.round(box.height) })),
 	);
 
-/** A mouse that holds a row by its middle. */
-async function hold(page: Page, row: Locator) {
+/** A mouse that holds a row by its middle, or `from` further along it. It has to stay in the window, or Firefox loses it. */
+async function hold(page: Page, row: Locator, from = 0.5) {
 	await row.scrollIntoViewIfNeeded();
 	const box = (await row.boundingBox())!;
-	const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+	const [x, y] = [box.x + box.width * from, box.y + box.height / 2];
 	await page.mouse.move(x, y);
 	await page.mouse.down();
 	return {
@@ -292,7 +292,7 @@ test.describe('SwipeActions', () => {
 		const faults: string[] = [];
 		page.on('pageerror', (error) => faults.push(error.message));
 		await open(page, '/pulled?actions=1&motion=full');
-		const hand = await hold(page, rowOf(page, 'Departure 2'));
+		const hand = await hold(page, rowOf(page, 'Departure 2'), 0.9);
 		await hand.to(-hand.width * 0.55 - 20);
 		await hand.drop();
 		await expect(page.getByText('Departure 2', { exact: true })).toHaveCount(0);

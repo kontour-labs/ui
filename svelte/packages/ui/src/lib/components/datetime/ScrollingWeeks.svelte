@@ -188,7 +188,7 @@ quieter. Not exported.
 	<div
 		class="scroller"
 		role="rowgroup"
-		tabindex={stop ? undefined : 0}
+		tabindex={stop ? -1 : 0}
 		data-settles={settles ? '' : undefined}
 		data-draws={drag ? '' : undefined}
 		data-drawing={drag?.live ? '' : undefined}

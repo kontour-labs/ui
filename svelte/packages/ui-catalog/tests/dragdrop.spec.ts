@@ -552,7 +552,8 @@ test.describe('ReorderableItem', () => {
 		await page.waitForTimeout(500);
 		await page.mouse.up();
 		await expect(held(page)).toHaveCount(0);
-		await expect.poll(() => list.evaluate((it) => Math.ceil(it.scrollTop + it.clientHeight) - it.scrollHeight)).toBeGreaterThanOrEqual(-1);
+		// The row springs a pixel past its place as it lands, and Firefox's list is that much shorter for as long.
+		await expect.poll(() => list.evaluate((it) => Math.ceil(it.scrollTop + it.clientHeight) - it.scrollHeight)).toBeGreaterThanOrEqual(-2);
 		expect(await list.evaluate((it) => it.scrollTop)).toBeLessThan(250);
 		expect((await order(page)).at(-1)).toBe(first);
 	});

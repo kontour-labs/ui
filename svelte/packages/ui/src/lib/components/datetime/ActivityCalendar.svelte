@@ -406,7 +406,7 @@ and a week, and Home and End to either end.
 		</div>
 	{/if}
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex (what scrolls has to be reachable, and a calendar that can be picked from has a day that is) -->
-	<div class="viewport" role="presentation" tabindex={scrolls && !interactive ? 0 : undefined} {onscroll} {@attach fadesEdges({ orientation: 'horizontal', fadeLength: 24 }, (now) => (scrolls = now))}>
+	<div class="viewport" role="presentation" tabindex={scrolls ? (interactive ? -1 : 0) : undefined} {onscroll} {@attach fadesEdges({ orientation: 'horizontal', fadeLength: 24 }, (now) => (scrolls = now))}>
 		<div class="content" bind:this={content}>
 			{#if showMonthLabels}
 				<div class="months k-type-label-small" aria-hidden="true" {@attach measures}>

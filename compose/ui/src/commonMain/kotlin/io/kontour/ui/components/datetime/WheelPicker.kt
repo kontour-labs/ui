@@ -961,6 +961,7 @@ internal fun <T> WheelDrum(
     Box(
         modifier
             .height(itemHeight * visibleItems)
+            .clipToBounds()
             /**
              * The wheel stops here, whether or not the drum could use it.
              *
@@ -1092,6 +1093,10 @@ internal fun <T> WheelDrum(
             // letting go returns exactly where it started.
             modifier = Modifier
                 .fillMaxWidth()
+                // The whole drum's height however little room there is, about the
+                // middle and so about the band. Squeezed, it was laid out from the
+                // top, and the chosen row sat below its band.
+                .requiredHeight(itemHeight * visibleItems)
                 .graphicsLayer { translationY = band.offset },
         ) {
             rows()
