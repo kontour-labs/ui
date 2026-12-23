@@ -19,12 +19,32 @@ BranchTimeline(
     }
 }
 ```
+
+<!--sample:BranchTimelineBasics-->
+```svelte
+<script lang="ts">
+	import { BranchTimeline, TimelineRow } from '@kontour-labs/ui';
+</script>
+
+<!--
+	Only which commit comes from which: the lanes are laid out from that. The
+	merge's second parent opens a lane of its own, which closes back into the
+	commit it forked from.
+-->
+<BranchTimeline items={commits} key={(commit) => commit.sha} parents={(commit) => commit.parents}>
+	{#snippet children(commit)}
+		<!-- Each commit is a row, as a TimelineList's stop is. -->
+		<TimelineRow label={commit.message} supporting="{commit.author} · {commit.sha}" onclick={() => openCommit(commit)} />
+	{/snippet}
+</BranchTimeline>
+```
+
 `BranchTimeline` draws a history that branches and merges, the way `git log --graph`
 does. Each commit is a list row, and the lanes run beside the rows for the branches.
 Use it for a repository's commits, a document's versions, or a plan's revisions.
 
 **You say only which items come from which, and the lanes are laid out for you.**
-`id` names each item, and `parents` names the items it comes from, first parent
+`key` names each item, and `parents` names the items it comes from, first parent
 first:
 
 - **A commit continues the lane of its first parent.** A straight history is one
@@ -41,31 +61,38 @@ straight down, so the curve has a whole row's height.
 
 ## Each commit is a timeline stop
 
+<!--compose-->
 The builder declares each commit's row with `item`, the same `item` a `TimelineList`
-stop takes, so a commit gets everything a timeline's stop does:
+stop takes, so a commit gets everything a timeline's stop does.
+<!--/compose-->
 
-- **`onClick`, `selected`, `enabled`, `role`**: the row is a `ListItem`, and
-  presses, selects and reads like one.
+<!--svelte-->
+In Svelte each commit's row is a `TimelineRow`, the same as a `TimelineList`'s stop,
+so a commit gets everything a timeline's stop does.
+<!--/svelte-->
+
+- **A press, `selected` and `role`**: the row is a `ListItem`, and presses, selects
+  and reads like one.
 - **`nodeColour`**: the node's colour.
 - **`filled`**: whether the node is a dot or a ring.
 - **`loading`**: a spinner in the node's place while the commit is being built or
   checked.
 - **`icon`, `iconColour`**: a small icon inside the node, for a release or a merge,
   and the icon's colour, where it says something of its own. A node with an icon is
-  `TimelineDefaults.IconNodeSize` across, which fills a default lane. Give the
-  timeline a wider `laneWidth` if commits off the first lane have them.
+  20dp across, which fills a default lane. Give the timeline a wider `laneWidth` if
+  commits off the first lane have them.
 - **`connector`, `connectorColour`, `connectorWidth`**: how the commit's lines down
   to its parents are drawn, in every row they pass. Use a dashed line for a branch
   that only exists locally, a dotted one for work nobody has committed to, or one
   colour for all of a release branch's commits.
 
-**`nodeGroup(count)` stands for several commits in one row**, "12 more commits". Its
-node is a few nodes bunched down the lane, as a `TimelineList`'s is. The commit's
+**A node group stands for several commits in one row**, "12 more commits". Its node
+is a few nodes bunched down the lane, as a `TimelineList`'s is. The commit's
 `parents` still say where its lines go.
 
-**A merge is a ring unless it says otherwise.** `filled` defaults to the scope's
-`filledByDefault`, which is false for a commit with more than one parent, so a merge
-looks different from a commit of work. Pass `filled = true` for a solid one.
+**A merge is a ring unless it says otherwise.** Left out, `filled` is false for a
+commit with more than one parent, so a merge looks different from a commit of work.
+Set it for a solid one.
 
 The nodes are the size and weight of a `Timeline`'s, and one lane is laid out
 exactly like a `TimelineList`: the text starts the same distance past the last lane
@@ -86,15 +113,15 @@ order.
 ## Colour
 
 Lanes take the colours of `colours.lanes` in turn as they open: `primary` first,
-then the status colours, from `BranchTimelineDefaults.palette()`. A commit's
+then the status colours. A commit's
 `connectorColour` gives its own lines a colour of their own. To keep a release
 branch green however many branches opened before it, give every commit on it the
 same one.
 
 ## Progress
 
-`progress = BranchProgress(reached = "c3")` marks how far a history has got: the
-commit a deploy has reached, the last one reviewed. The commit reached pulses, and
+`progress` is a `BranchProgress`, which marks how far a history has got: `reached` is
+the commit a deploy has reached, the last one reviewed. The commit reached pulses, and
 everything it descends from keeps its colours. The commits it has not reached, and
 their lines, are muted. An explicit `nodeColour` or `connectorColour` keeps its
 colour whatever the progress.
@@ -102,22 +129,24 @@ colour whatever the progress.
 For a deploy that is on its way, name `towards`, one of the reached commit's
 children. The line from one to the other turns faint while a band sweeps up it. The
 band shows on a line with its own colour too, since the line under it is faint.
-`progressMotion = TimelineMotion.Arrow` sends an arrow up that line instead of a
+With `progressMotion`, `TimelineMotion.Arrow` sends an arrow up that line instead of a
 band, and `TimelineMotion.Arrows` a run of them.
 
 Under reduced motion the pulse stands still and there is no band, and arrows stand
 where they are.
 
+<!--compose-->
 ## In a `LazyColumn`
 
-`branchTimeline(items, id, parents)` draws the same history inside a `LazyColumn`,
-keyed by `id`. The lanes are laid out for the whole list up front, because a row
+`branchTimeline(items, key, parents)` draws the same history inside a `LazyColumn`,
+keyed by `key`. The lanes are laid out for the whole list up front, because a row
 cannot know which lanes pass it without every commit above it. The rows themselves
 stay lazy, and they move into place as the history changes, as a `timelineList`'s
 do.
 
 **Leave the column's `verticalArrangement` alone.** The lanes are unbroken because
 the rows touch.
+<!--/compose-->
 
 The graph is only as wide as the most lanes any one row uses, and every row leaves
 that much room, so the rows' text lines up. There is no limit on lanes, but a
@@ -127,9 +156,17 @@ history that needs many at once gets too wide to read on a phone.
 
 ## Accessibility
 
+<!--compose-->
 Every commit is a `ListItem`: one merged node carrying its row's words. With
 `onClick` it is a button. With `selected` true it is tinted, and it announces as
 selected when it is also a button.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte the commits are an `<ol>`, and in each is a `ListItem`. With an `onclick` it
+is a button and with an `href` a link. With `selected` it is tinted, and it announces
+as selected when it can be pressed.
+<!--/svelte-->
 
 **The graph is drawn, not announced.** A screen reader hears nothing of the lanes,
 the colours, the rings for merges, the muting or the pulse. Put what they show in
@@ -139,10 +176,9 @@ thing that says which branch a commit is on. A commit that is `loading` or reach
 should say so: "Building", "Deployed".
 
 At high contrast, with `progress`, the commits not yet reached are hollow and the
-halo round the reached one is a solid ring, not a wash. Lines and rings default to
-`borderWidthStrong`, which thickens with the tier, and a selected row keeps an edge
-in the accent round its tint. The rows take no other edge, having no ground of their
-own.
+halo round the reached one is a solid ring, not a wash. Lines and rings are thicker
+at this tier, and a selected row keeps an edge in the accent round its tint. The
+rows take no other edge, having no ground of their own.
 
 Under reduced motion the reached commit's halo holds still and no band sweeps the
 line up to `towards`. A still stub the band's length marks its start, so it reads as

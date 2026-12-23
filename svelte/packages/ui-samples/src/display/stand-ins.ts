@@ -24,3 +24,18 @@ export interface Task {
 	title: string;
 }
 export const taskType = new DragType<Task>('task');
+
+/** A history's commits, newest first, each naming its parents. */
+export interface Commit {
+	sha: string;
+	message: string;
+	author: string;
+	parents: string[];
+}
+export const commits: Commit[] = [
+	{ sha: 'e41', message: 'Merge feature/maps', author: 'Sam', parents: ['c32', 'b17'] },
+	{ sha: 'b17', message: 'Map tiles', author: 'Kai', parents: ['a09'] },
+	{ sha: 'c32', message: 'Fix stop search', author: 'Ari', parents: ['a09'] },
+	{ sha: 'a09', message: 'Add journey planner', author: 'Sam', parents: [] },
+];
+export const openCommit = (_commit: Commit) => {};

@@ -19,13 +19,42 @@ TimelineList(progress = 1.5f) {
     }
 }
 ```
+
+<!--sample:TimelineListBasics-->
+```svelte
+<script lang="ts">
+	import { TimelineList, TimelineRow } from '@kontour-labs/ui';
+</script>
+
+<!--
+	One and a half stops along: the first leg is travelled, the walk is half done,
+	and the rows are list rows, so each one opens its stop.
+-->
+<TimelineList progress={1.5}>
+	<TimelineRow label="Perth Station" supporting="Platform 3" trailing="08:12" onclick={() => openStop('Perth Station')} />
+	<!-- The connector is the leg after the stop: this one is the walk. -->
+	<TimelineRow label="Walk 4 min" connector="dashed" filled={false} />
+	<TimelineRow label="Elizabeth Quay" supporting="Stand C" trailing="08:21" onclick={() => openStop('Elizabeth Quay')} />
+</TimelineList>
+```
+
 `TimelineList` is a stop list: `Timeline`'s rail beside list rows. Use it for a
 trip's stops, a delivery's scans, or a day's appointments, where each step is
 something to open and has a value at the end of its line.
 
 The rows are `ListItem`s, so they press, select and read like every other list in
-the library. They take the same slots: a bare `+` for the label, then `supporting`,
+the library.
+
+<!--compose-->
+They take the same slots: a bare `+` for the label, then `supporting`,
 `overline`, `leading` and `trailing` by name.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte each stop is a `TimelineRow`, which takes what a
+[`ListItem`](list-item.md) does, and `listStyle` is what `style` is below, since
+`style` is CSS.
+<!--/svelte-->
 
 **`style` chooses the rows.** `Plain`, the default, draws clear rows on the page
 with the rail running beside them. `Grouped` draws sunken rows grouped as one
@@ -48,12 +77,11 @@ as one built all at once. The dots and dashes are spaced so the two halves meet 
 one whole gap between them.
 
 **`icon` puts a small icon inside a stop's node**: how the stop is left, a transfer,
-the end of the trip. That node grows to `TimelineDefaults.IconNodeSize` to hold it,
-and the stops without an icon keep their dot. On a solid node the icon takes
-whichever of light or dark reads on it, so a route colour straight from a feed stays
-legible. Inside a ring it takes the ring's colour. `iconColour` sets it instead:
-pick one that holds 3:1 against the node, in both schemes. A `loading` stop shows
-its spinner and no icon.
+the end of the trip. That node grows to 20dp to hold it, and the stops without an
+icon keep their dot. On a solid node the icon takes whichever of light or dark reads
+on it, so a route colour straight from a feed stays legible. Inside a ring it takes
+the ring's colour. `iconColour` sets it instead: pick one that holds 3:1 against the
+node, in both schemes. A `loading` stop shows its spinner and no icon.
 
 <!--sample:TimelineIcons-->
 ```kotlin
@@ -66,9 +94,33 @@ TimelineList {
 }
 ```
 
+<!--sample:TimelineIcons-->
+```svelte
+<script lang="ts">
+	import { TimelineList, TimelineRow } from '@kontour-labs/ui';
+	import { IconFlag2, IconTrain, IconWalk } from '@tabler/icons-svelte-runes';
+</script>
+
+<!-- An icon inside a node grows it to hold one; the stops without keep their dot. -->
+<TimelineList>
+	<TimelineRow label="Perth Station" trailing="08:12" icon={IconTrain} />
+	<TimelineRow label="Walk 4 min" connector="dashed" filled={false} icon={IconWalk} />
+	<TimelineRow label="Elizabeth Quay" trailing="08:21" />
+	<TimelineRow label="Perth Busport" trailing="08:29" icon={IconFlag2} />
+</TimelineList>
+```
+
 ## Node groups
 
-**`nodeGroup(count)` is one row standing for several stops**, for the stretch of a
+<!--compose-->
+A group is `nodeGroup(count)`, beside `item`.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte a group is a `TimelineGroupRow`, with a `count`.
+<!--/svelte-->
+
+**A node group is one row standing for several stops**, for the stretch of a
 route nobody needs to see stop by stop. It stays folded until it is pressed open.
 Its node is a few nodes overlapping along the rail, up to three however many stops
 it stands for. The last is whole and each before it is cut back where the next
@@ -88,6 +140,27 @@ TimelineList(progress = 2f) {
 }
 ```
 
+<!--sample:TimelineNodeGroupBasics-->
+```svelte
+<script lang="ts">
+	import { TimelineGroupRow, TimelineList, TimelineRow } from '@kontour-labs/ui';
+
+	let { onshowpast, onshowupcoming }: { onshowpast: () => void; onshowupcoming: () => void } = $props();
+</script>
+
+<!--
+	Each group is one row for the stops it folds away: one node to progress, one
+	press to open them.
+-->
+<TimelineList progress={2}>
+	<TimelineRow label="Hospital Av" trailing="11:34 pm" />
+	<TimelineGroupRow label="Show 10 past stops" count={10} connector="dotted" onclick={onshowpast} />
+	<TimelineRow label="Elizabeth Quay Bus Station" supporting="Stand A6" trailing="11:47 pm" />
+	<TimelineGroupRow label="Show 38 upcoming stops" count={38} connector="dotted" onclick={onshowupcoming} />
+	<TimelineRow label="Morley" supporting="Stand 10" trailing="12:19 am" />
+</TimelineList>
+```
+
 To the rail a group is a stop: its `connector` is the leg after it, and the legs
 either side clear the whole stack. To `progress` it is one stop too. When the
 journey is somewhere among the stops a group folds, put `progress` at the group's
@@ -102,8 +175,8 @@ line below it.
 
 ## Progress
 
-`progress` is how far along the journey is, counted in stops. `0f` is at the
-first stop, `1f` at the second, and `1.5f` halfway along the leg between the
+`progress` is how far along the journey is, counted in stops. 0 is at the first
+stop, 1 at the second, and 1.5 halfway along the leg between the
 second and the third. The rail and the nodes up to that point take the progress
 colour. The nodes not reached yet take the rail's colour. A node given its own
 `nodeColour` keeps it either way.
@@ -113,7 +186,7 @@ colour. The nodes not reached yet take the rail's colour. A node given its own
 - **Between two**, the leg turns faint and a band sweeps its whole length, from one
   stop to the next and again. It is the same band a `StepProgress` step shows while
   it is working. It is visible whatever colour the leg is, and crosses from one row to
-  the next without a jump, in a `LazyColumn` too.
+  the next without a jump.
 
 `progressMotion` shows that leg with arrows instead of a band.
 `TimelineMotion.Arrow` sends one at a time along the whole leg towards the next
@@ -122,7 +195,7 @@ escalator, each growing in at the stop behind and fading out at the next. Each r
 fits a whole number of arrows to its half of the leg, so they cross from one row to
 the next without a jump too.
 
-`progressReversed = true` runs the journey back up the list, from the last stop
+`progressReversed` runs the journey back up the list, from the last stop
 towards the first, a return trip on the same stops. The stops reached are the ones
 at and after `progress`, and the band or arrows climb. When you turn it round while
 the arrows move, they turn in place, with a bounce, and set off the other way, the
@@ -135,9 +208,11 @@ The colours are a `TimelineColours`, the same as a `Timeline`'s, and
 `containerColour` is the grouped rows' ground.
 
 Each leg changes colour where one row hands it to the next. That is the middle of
-the leg when the rows are the same height, and near the middle when they are not. A
-row does not know how tall the next one is, and not needing to know is what lets the
-list be lazy.
+the leg when the rows are the same height, and near the middle when they are not.
+
+<!--compose-->
+A row does not know how tall the next one is, and not needing to know is what lets
+the list be lazy.
 
 ## In a `LazyColumn`
 
@@ -154,11 +229,19 @@ gone), keyed rows fade in and out and slide into place, as a `listSection`'s row
 do. Under reduced motion they don't slide. The builder puts `animateItem` on each
 item's root, so don't add it yourself. If your app puts it on the rows through a
 `LazyListScope` of its own, take that out, or they animate twice.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte the stops are an `{#each}` in the list, however it scrolls. **Give it a key
+and the stops move.** When the list changes (a fold opened, a stop gone), the rows
+fade in and out and slide into place, as a `ListSection`'s do. Under reduced motion
+they don't slide.
+<!--/svelte-->
 
 ## Not a `Timeline`
 
-`Timeline` takes arbitrary content beside a rail: a map, a ticket, two lines of
-text. Use it when the steps are something to read. Use `TimelineList` when each step
+`Timeline` takes any content beside its rail: a map, a ticket, two lines of text.
+Use it when the steps are something to read. Use `TimelineList` when each step
 is a row to tap, with a trailing time and a selected state. They share their
 connectors, nodes and spacing, so they match when both are on one screen.
 
@@ -166,10 +249,20 @@ connectors, nodes and spacing, so they match when both are on one screen.
 
 ## Accessibility
 
+<!--compose-->
 Every stop is a `ListItem`: one merged node carrying its label, second line and
 trailing value. When it has an `onClick` it is a button, or whatever its `role`
-says, and a selected stop announces as selected. A disabled list disables every
-row, and the rows stay in the reading order.
+says, and a selected stop announces as selected.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte the stops are an `<ol>`, so a screen reader says how many there are and
+which one it is on, and in each is a `ListItem`. With an `onclick` it is a button and
+with an `href` a link, whose name is its words. A selected stop announces as
+selected.
+<!--/svelte-->
+
+A disabled list disables every row, and the rows stay in the reading order.
 
 The rail, the nodes and their icons, a node group's stack, the progress colour and
 the ring round the current stop are drawn, not announced. The words have to carry
@@ -181,9 +274,8 @@ should say what is being waited for.
 At [high contrast](../accessibility.md#what-high-actually-changes), on a travelled
 list, the stops not yet reached are hollow and the halo round the current stop is a
 solid ring, so reached and not reached differ in shape as well as colour. The rail
-and the rings take their weight from `borderWidthStrong`, which is thicker at this
-tier. Grouped rows take a list row's edge, and a selected stop an accent outline
-round its tint.
+and the rings are thicker at this tier. Grouped rows take a list row's edge, and a
+selected stop an accent outline round its tint.
 
 Under reduced motion the pulse off the current stop and the band running along the
 leg ahead both stop, and the rail is drawn still, filled as far as `progress` says.
