@@ -203,11 +203,9 @@ laid out as a row. A carried tab moves along the strip and not off it. It stays
 between the first tab's start and the last tab's end, flat on the page and on
 its line. Its moves are said as "Move left" and "Move right", as any row's are.
 
-<!--compose-->
 With `movesBetweenStrips` on, a tab pulled well clear lifts and follows the pointer
 anywhere. Carried to within a strip's height of another strip, it is drawn onto that
 one and moves along it.
-<!--/compose-->
 
 ## Any target
 
