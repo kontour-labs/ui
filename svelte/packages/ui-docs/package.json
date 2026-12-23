@@ -19,6 +19,7 @@
 		"@kontour-labs/haptics": "^0.6.0-alpha.0",
 		"@kontour-labs/ui": "^0.6.0-alpha.0",
 		"@kontour-labs/ui-catalog": "^0.0.0",
+		"@kontour-labs/ui-charts": "^0.6.0-alpha.0",
 		"@kontour-labs/ui-kit": "^0.6.0-alpha.0",
 		"@kontour-labs/ui-samples": "^0.0.0",
 		"@playwright/test": "^1.66.1",

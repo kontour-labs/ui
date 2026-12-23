@@ -24,35 +24,11 @@
         "CalendarEvent",
         "CalendarSwitcher",
         "CalendarView",
-        "Chart",
-        "ChartAxis",
-        "ChartAxisPosition",
-        "ChartColours",
-        "ChartDataTable",
-        "ChartHoverSelection",
-        "ChartInterpolation",
-        "ChartLegendPosition",
-        "ChartRangeMode",
-        "ChartRangeSelectionState",
-        "ChartScope",
-        "ChartSelectedValue",
-        "ChartSelection",
-        "ChartSelectionState",
-        "ChartSeries",
-        "ChartSeriesVisibilityState",
-        "ChartStacking",
-        "ChartStrings",
         "EmptyMenuScope",
         "EventCalendar",
         "EventCalendarState",
         "EventMenuScope",
-        "EventPresentation",
-        "LinePattern",
-        "PointSymbol",
-        "SectorChart",
-        "SectorChartScope",
-        "SeriesStyle",
-        "Sparkline"
+        "EventPresentation"
       ]
     }
   },
@@ -376,7 +352,8 @@
       "side": "svelte",
       "name": [
         "pseudoLocalisedFormats.formats",
-        "pseudoLocalisedStrings.strings"
+        "pseudoLocalisedStrings.strings",
+        "pseudoLocalisedChartStrings.strings"
       ],
       "kind": "idiom",
       "reason": "What Compose's extension function is called on, which a function has to be given."
@@ -425,6 +402,8 @@
         "hslToColour.hsl",
         "hsvToColour.hsv",
         "provideDifferentiateWithoutColour.asked",
+        "provideChartStrings.strings",
+        "provideSeriesColours.colours",
         "provideFileChooser.chooser",
         "provideBackStyle.style"
       ],
@@ -600,16 +579,39 @@
       "reason": "What `LocalOverlayQueue` carries in Compose. `useOverlayQueue()` answers a queue and puts it nowhere, so the tip is given it."
     },
     {
+      "side": "compose",
+      "name": "ChartScope.bar.stacking",
+      "of": "default",
+      "kind": "idiom",
+      "reason": "The same `stacked`, which is written in the function: it takes `y`, or `yStart` and `yEnd`, and TypeScript allows no default in an overload."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "Sector.series",
+        "Sector.value",
+        "Sector.style"
+      ],
+      "kind": "idiom",
+      "reason": "What `sectors()` works out for each item, which in Compose is recorded inside the chart."
+    },
+    {
       "side": "svelte",
       "name": [
         "CoachmarkOptions",
         "CoachmarkStepOptions",
         "CoachmarkTourOptions",
         "ConfirmOptions",
-        "TooltipOptions"
+        "TooltipOptions",
+        "AxisOptions",
+        "NumberAxisOptions",
+        "DateAxisOptions",
+        "InstantAxisOptions",
+        "CategoryAxisOptions",
+        "SectorOptions"
       ],
       "kind": "idiom",
-      "reason": "The type of the settings that each takes in one object, where Kotlin names arguments. Each setting is checked as a parameter of its function or class."
+      "reason": "The type of the settings that a function takes in one object, where Kotlin names arguments. Each setting is checked as a parameter of its function or class."
     },
     {
       "side": "svelte",
@@ -931,7 +933,7 @@
     },
     {
       "side": "svelte",
-      "name": ["Table.aria-label", "ActivityCalendar.aria-label"],
+      "name": ["Table.aria-label", "ActivityCalendar.aria-label", "ChartDataTable.aria-label"],
       "kind": "idiom",
       "reason": "In Compose a name for the whole of one goes on its modifier, `Modifier.semantics`. Here it has to reach the table or the grid inside, which is not the element that the other attributes go on."
     },

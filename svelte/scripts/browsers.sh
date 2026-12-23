@@ -26,6 +26,7 @@ exec docker run --rm --init --ipc=host --memory=3g -e CI=true -e HOME=/root \
 	-v $set_-root:/repo/svelte/node_modules \
 	-v $set_-ui:/repo/svelte/packages/ui/node_modules \
 	-v $set_-haptics:/repo/svelte/packages/haptics/node_modules \
+	-v $set_-charts:/repo/svelte/packages/ui-charts/node_modules \
 	-v $set_-kit:/repo/svelte/packages/ui-kit/node_modules \
 	-v $set_-catalog:/repo/svelte/packages/ui-catalog/node_modules \
 	-v $set_-samples:/repo/svelte/packages/ui-samples/node_modules \

@@ -114,7 +114,12 @@ internal fun appendRun(path: Path, run: List<Offset>, interpolation: ChartInterp
     if (run.isEmpty()) return
     val first = run.first()
     if (moveFirst) path.moveTo(first.x, first.y) else path.lineTo(first.x, first.y)
-    if (run.size == 1) return
+    if (run.size == 1) {
+        // To where it is, for a line's round ends to make a dot of. A move alone
+        // is drawn as nothing, so a value with a gap either side of it was lost.
+        if (moveFirst) path.lineTo(first.x, first.y)
+        return
+    }
     when (interpolation) {
         ChartInterpolation.Linear -> for (i in 1 until run.size) path.lineTo(run[i].x, run[i].y)
         ChartInterpolation.StepStart -> for (i in 1 until run.size) {

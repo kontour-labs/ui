@@ -655,6 +655,7 @@ npm install @kontour-labs/ui @kontour-labs/ui-kit
 |---|---|---|
 | `@kontour-labs/ui` | The design system: the theme, the tokens and every component | Always |
 | `@kontour-labs/ui-kit` | [What ties it to SvelteKit](navigation3.md): page transitions, the way back, overlays the back button closes, forms, and the reader's choice of theme | The app is a SvelteKit one |
+| `@kontour-labs/ui-charts` | [Charts](components/charts.md): `Chart`, `SectorChart`, `Sparkline` and `ChartDataTable` | The app draws a chart |
 | `@kontour-labs/haptics` | [Haptics](haptics.md) for the browser, with no Svelte in it | Never beside `ui`, which brings it. On its own, for code without the design system |
 
 Keep them on the same version. They need **Svelte 5.57.1** or newer, and `ui-kit`

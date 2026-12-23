@@ -110,7 +110,7 @@ internal fun interpolate(start: ResolvedChart, to: ResolvedChart, fraction: Floa
     // the plot, and its label vanished for the first frames of the move.
     val rules = to.rules.mapIndexed { i, rule ->
         val old = from.rules.getOrNull(i)?.takeIf { it.label == rule.label && it.onEnd == rule.onEnd } ?: return@mapIndexed rule
-        Rule(blendEnd(old.x, rule.x, t), blendEnd(old.y, rule.y, t), rule.label, rule.style, rule.onEnd)
+        rule.at(blendEnd(old.x, rule.x, t), blendEnd(old.y, rule.y, t))
     }
     val regions = to.regions.mapIndexed { i, region ->
         val old = from.regions.getOrNull(i)?.takeIf { it.label == region.label && it.onEnd == region.onEnd } ?: return@mapIndexed region
@@ -419,8 +419,8 @@ private fun inUnitsOf(from: ResolvedChart, to: ResolvedChart): ResolvedChart {
     val rules = from.rules.map { rule ->
         when {
             rule.onEnd -> rule
-            from.horizontal -> Rule(movedOr(rule.x), rule.y, rule.label, rule.style, rule.onEnd)
-            else -> Rule(rule.x, movedOr(rule.y), rule.label, rule.style, rule.onEnd)
+            from.horizontal -> rule.at(movedOr(rule.x), rule.y)
+            else -> rule.at(rule.x, movedOr(rule.y))
         }
     }
     val regions = from.regions.map { region ->

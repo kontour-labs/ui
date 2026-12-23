@@ -16,6 +16,8 @@
 		"paths": {
 			"@kontour-labs/haptics": ["../haptics/src/lib/index.ts"],
 			"@kontour-labs/ui": ["../ui/src/lib/index.ts"],
+			"@kontour-labs/ui/internal": ["../ui/src/lib/internal.ts"],
+			"@kontour-labs/ui-charts": ["../ui-charts/src/lib/index.ts"],
 			"@kontour-labs/ui-kit": ["../ui-kit/src/lib/index.ts"]
 		}
 	},

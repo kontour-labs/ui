@@ -1,5 +1,8 @@
 package io.kontour.ui.charts
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import io.kontour.ui.theme.Tone
 import io.kontour.ui.locale.LocaleFormats
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -69,6 +72,19 @@ class ChartReferencesTest {
      * Two events close together: the second's pin would touch the first's, so
      * it goes up a row; the third is clear of both and back on the plot.
      */
+    /** It lost both for the length of a move, and its pin turned to its label in the axis's colour and back. */
+    @Test
+    fun aRuleKeepsItsIconAndItsToneWhileTheChartMoves() {
+        val icon = ImageVector.Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f).build()
+        fun withRiders(riders: Int) = chart(ChartAxis.number(), ChartAxis.number()) {
+            line(listOf(1, 2, 3), x = { it }, y = { it * riders })
+            rule(x = 2, label = "Outage", icon = icon, tone = Tone.Warning)
+        }
+        val moving = interpolate(withRiders(10), withRiders(200), 0.5f).rules.single()
+        assertEquals(icon, moving.icon)
+        assertEquals(Tone.Warning, moving.tone)
+    }
+
     @Test
     fun pinsThatWouldTouchStandOneOnAnother() {
         val rows = stackPins(listOf(0f to 40f, null, 30f to 70f, 100f to 140f, 35f to 60f), pad = 4f)
