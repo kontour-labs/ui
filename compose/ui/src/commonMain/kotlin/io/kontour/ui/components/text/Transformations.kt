@@ -94,9 +94,9 @@ fun InputTransformation.Companion.limit(max: Int): InputTransformation =
  * and never has to strip formatting back out, which is where mask
  * implementations usually go wrong.
  *
- * @param groups Sizes of each run of characters. Digits past the last group are
- *   shown unseparated rather than dropped — truncation belongs in an
- *   [InputTransformation], not here.
+ * @param groups Sizes of each run of characters. Digits past the last group
+ *   make one more, however many there are, as a 19-digit card number's do.
+ *   Refusing them is an [InputTransformation]'s work.
  */
 class MaskTransformation(
     private val groups: List<Int>,

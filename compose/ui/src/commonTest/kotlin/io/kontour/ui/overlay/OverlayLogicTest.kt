@@ -338,7 +338,7 @@ class OverlayQueueTest {
     }
 
     @Test
-    fun suppressionHidesEverythingWithoutLosingIt() {
+    fun suppressionShowsNothingNewWithoutLosingIt() {
         val q = queue()
         q.request(OverlayRequest("onboarding", priority = 90)) { true }
 
@@ -348,6 +348,30 @@ class OverlayQueueTest {
 
         q.suppressed = false
         assertEquals("onboarding", q.current?.id)
+    }
+
+    /**
+     * What it is showing is a dialog as often as not, and a dialog is what
+     * suppresses it: answering null then closed the dialog as it opened.
+     */
+    @Test
+    fun whatItIsShowingStaysWhileItIsSuppressed() {
+        val q = queue()
+        var wanted = true
+        q.request(OverlayRequest("onboarding", priority = 90)) { wanted }
+        assertEquals("onboarding", q.current?.id)
+
+        q.suppressed = true
+        q.request(OverlayRequest("force-update", priority = 100)) { true }
+        assertEquals("onboarding", q.current?.id, "nothing new, however urgent, until it has gone")
+        wanted = false
+        assertNull(q.current, "its condition still counts")
+        wanted = true
+        q.dismiss("onboarding")
+        assertNull(q.current, "the next waits for the host to be clear")
+
+        q.suppressed = false
+        assertEquals("force-update", q.current?.id)
     }
 
     @Test

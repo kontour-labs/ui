@@ -30,9 +30,24 @@ describe('a queue', () => {
 		queue.request({ id: 'review', priority: 1, minSessions: 5 }, always);
 		expect(queue.current).toBeUndefined();
 		visits = 5;
-		expect(queue.current?.id).toBe('review');
 		busy = true;
 		expect(queue.current).toBeUndefined();
+		busy = false;
+		expect(queue.current?.id).toBe('review');
+	});
+
+	it('keeps what it is showing, which is what makes the stack busy, and shows nothing else', () => {
+		let busy = false;
+		const queue = new OverlayQueue(() => 0, () => busy);
+		queue.request({ id: 'welcome', priority: 1 }, always);
+		expect(queue.current?.id).toBe('welcome');
+		busy = true;
+		queue.request({ id: 'update', priority: 2 }, always);
+		expect(queue.current?.id).toBe('welcome');
+		queue.dismiss('welcome');
+		expect(queue.current).toBeUndefined();
+		busy = false;
+		expect(queue.current?.id).toBe('update');
 	});
 
 	it('brings back only what is repeatable, or has been reset', () => {

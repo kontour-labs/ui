@@ -38,6 +38,8 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.WindowInsets
@@ -491,8 +493,11 @@ private fun PaletteBody(
                                 // its label is.
                                 command.shortcut?.let { shortcut ->
                                     trailing {
-                                        Kbd(colour = if (command.enabled) Theme.colours.contentMuted else Theme.colours.contentDisabled) {
-                                            +shortcut
+                                        // Said after the label, as a menu item's is.
+                                        Box(Modifier.semantics { this.text = AnnotatedString(shortcut) }) {
+                                            Kbd(colour = if (command.enabled) Theme.colours.contentMuted else Theme.colours.contentDisabled) {
+                                                +shortcut
+                                            }
                                         }
                                     }
                                 }

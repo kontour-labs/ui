@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kontour UI Catalog</title>
+    <title>Kontour UI gallery</title>
+    <meta name="description" content="Every component of the Compose library, running in the browser.">
+    <!-- The page a reader searches for is the documentation, not this canvas. -->
+    <meta name="robots" content="noindex">
     <link type="text/css" rel="stylesheet" href="styles.css">
     <!--
       Two things the page does for Skia, which Compose draws with, before the
@@ -74,8 +77,67 @@
             if (streaming) WebAssembly.instantiateStreaming = function (source, imports) { return streaming.call(WebAssembly, source, viaJs(imports)); };
         })();
     </script>
+
+    <!--
+      Printing, and a canvas that loses its drawing context. installing.md,
+      "Printing, and a lost canvas", has the same for an app's own page.
+
+      Cmd+P took the site down for good. A print lays the page out again at the
+      paper's size, Compose follows its container there and redraws its canvas
+      for the printer, which reads it back empty — "Attempt to read from an
+      uninitialized SharedImage", measured in Chrome 2026-12-04 — and when the
+      browser drops the canvas's WebGL context, as it may over a print, nothing
+      brings it back: Compose does not ask for the context to be restored, so
+      the browser refuses to, and cannot carry on with a new one if it were.
+
+      So while the browser prints, the page keeps the size it had on screen,
+      and the stylesheet prints a note instead of the app. And a context that is
+      lost is asked back, and the page reloads when it comes: the address keeps
+      the page the reader was on.
+    -->
+    <script>
+        (function () {
+            var kept = null;
+            window.addEventListener("beforeprint", function () {
+                var html = document.documentElement, body = document.body;
+                kept = [html.style.width, html.style.height, body.style.width, body.style.height];
+                var w = window.innerWidth + "px", h = window.innerHeight + "px";
+                html.style.width = w; html.style.height = h; body.style.width = w; body.style.height = h;
+            });
+            window.addEventListener("afterprint", function () {
+                if (!kept) return;
+                var html = document.documentElement, body = document.body;
+                html.style.width = kept[0]; html.style.height = kept[1]; body.style.width = kept[2]; body.style.height = kept[3];
+                kept = null;
+            });
+            var getContext = HTMLCanvasElement.prototype.getContext;
+            var watched = new WeakSet();
+            HTMLCanvasElement.prototype.getContext = function (type) {
+                if ((type === "webgl2" || type === "webgl") && !watched.has(this)) {
+                    watched.add(this);
+                    this.addEventListener("webglcontextlost", function (e) { e.preventDefault(); });
+                    this.addEventListener("webglcontextrestored", function () { window.location.reload(); });
+                }
+                return getContext.apply(this, arguments);
+            };
+        })();
+    </script>
+
+    <!--
+      The preloads are not here. `docs/checks/lay-out-site.py` writes them for
+      the documentation site, from the files the build produced: a preload that
+      names a file that isn't there, or asks for it in the wrong mode, fails
+      without a word.
+    -->
 </head>
 <body>
-    <script type="application/javascript" src="ui-catalog.js"></script>
+    <!--
+      Shown until the bundle boots and Compose paints over it: a blank page can't
+      be told from a broken one, and the first load is several megabytes.
+    -->
+    <div id="booting">
+        <p>Loading the gallery…</p>
+    </div>
+    <script type="application/javascript" src="ui-catalog.js" defer></script>
 </body>
 </html>

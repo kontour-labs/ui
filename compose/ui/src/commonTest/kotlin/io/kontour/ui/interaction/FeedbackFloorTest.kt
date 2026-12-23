@@ -1,7 +1,11 @@
 package io.kontour.ui.interaction
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.v2.runComposeUiTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TestTimeSource
@@ -174,5 +178,27 @@ class FeedbackFloorTest {
         clock += 55.milliseconds
         assertTrue(!floor.claim(FeedbackIntent.Tick), "a tick 55ms after a grain is the same rattle")
         assertTrue(floor.claim(FeedbackIntent.Bump))
+    }
+
+    /** A row picked up knocks, and the detent it starts on doesn't cut that short. */
+    @OptIn(ExperimentalTestApi::class)
+    @Test
+    fun aDetentWaitsForALongPress() = runComposeUiTest {
+        val clock = TestTimeSource()
+        val floor = FeedbackFloor(clock)
+        val recorder = Recorder()
+        lateinit var longPress: () -> Unit
+        setContent {
+            CompositionLocalProvider(LocalFeedback provides recorder, LocalFeedbackFloor provides floor) {
+                longPress = rememberLongPressFeedback()
+            }
+        }
+        waitForIdle()
+        clock += 200.milliseconds
+        longPress()
+        assertFalse(floor.claim(FeedbackIntent.Tick), "a tick straight after a long press")
+        clock += 200.milliseconds
+        assertTrue(floor.claim(FeedbackIntent.Tick))
+        assertEquals(listOf(FeedbackIntent.LongPress), recorder.intents)
     }
 }

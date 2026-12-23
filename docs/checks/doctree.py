@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """Where the documentation lives, and what shape it is.
 
-Imported by `generate-doc-pages.py`, `check-components.py` and
-`sync-samples.py`, which between them had three copies of the family list and
-two of the content root. Three copies of a list is three chances for one of
-them to be a version behind, and the failure is silent in every direction: a
-family the generator knows about and the checker does not is a family whose
-pages nothing verifies.
+Imported by `lay-out-site.py`, `check-components.py` and `sync-samples.py`, which
+between them had three copies of the family list and two of the content root.
+Three copies of a list is three chances for one of them to be a version behind,
+and the failure is silent in every direction: a family one script knows about and
+another does not is a family whose pages nothing verifies. The list itself is
+`tree.json`, which the site reads too.
 """
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -32,27 +33,13 @@ COMPONENTS = CONTENT / "components"
 # run, which defeats Gradle's up-to-date check and moved a page between sidebar
 # groups at random.
 #
-# The order here is the order `components.md` presents the families in, so the
+# They are in `tree.json`, beside the pages, because the site reads them too.
+# The order there is the order `components.md` presents the families in, so the
 # tie is broken by the same thing a reader would use.
-INDEXES = (
-    "actions", "selection", "text-editing", "date-time", "display", "charts",
-    "collections", "overlays", "sheets", "navigation", "adaptive", "foundation",
-)
+_TREE = json.loads((CONTENT / "tree.json").read_text())
 
-FAMILY = {
-    "actions": "Actions",
-    "selection": "Selection",
-    "text-editing": "Text editing",
-    "date-time": "Date and time",
-    "display": "Display",
-    "charts": "Charts",
-    "collections": "Collections",
-    "overlays": "Overlays",
-    "sheets": "Sheets",
-    "navigation": "Navigation",
-    "adaptive": "Adaptive",
-    "foundation": "Foundation",
-}
+FAMILY = _TREE["families"]
+INDEXES = tuple(FAMILY)
 
 # The pages that are about the library rather than about a component. They get
 # routes on the site like everything else — before this round they had none, and
@@ -68,7 +55,7 @@ FAMILY = {
 #
 # "The detent model" is gone from here entirely: it was a guide about one
 # family, and it now opens that family's own index at `components/sheets.md`.
-GUIDES = ("installing", "tokens", "theming", "dsls", "patterns", "accessibility", "localisation", "overlays", "drag-and-drop", "navigation3", "haptics", "components", "agents", "changelog", "migrating")
+GUIDES = tuple(_TREE["guides"])
 
 
 # A link to a page, as these files write them: `(button.md)`, `(chip.md#tone)`.

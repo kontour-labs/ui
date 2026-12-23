@@ -14,13 +14,15 @@ the site is built from:
 
 | Path | What it is |
 |---|---|
-| `/ui/` | The Compose/Wasm site. Routes are URL fragments (`/ui/#/components/button`), so the host needs no rewrite rules |
+| `/ui/` | The site, `svelte/packages/ui-docs`: a file of HTML for each page, which the host serves without its `.html`. An address from before 0.6.0, `/ui/#/components/button`, is sent on by the home page's own script, because a fragment never reaches a host |
+| `/ui/compose-gallery/` | The Compose gallery, `:ui-catalog`'s web app, which the Gallery page has in a frame |
 | `/ui/api/` | The Dokka reference |
 | `/ui/md/<path>.md` | Every page as the Markdown it was built from, for agents and for find-in-page |
 | `/ui/llms.txt`, `/ui/llms-full.txt` | The index of those, one line a page; and all of them in one file |
-| `/ui/icons/manifest.txt`, `/ui/icons/<hash>/` | The Icons page's data: every Tabler icon's name, category and tags, and their paths in chunks of 128, fetched as rows scroll into view. Laid out by `docs/checks/icondata.py` from the `@tabler/icons` release the library is built from, the directory named for its content |
+| `/ui/icon-data/manifest.txt`, `/ui/icon-data/<hash>/` | The Icons page's data: every Tabler icon's name, category and tags, and their paths in chunks of 128, fetched as rows scroll into view. Laid out by `docs/checks/icondata.py` from the `@tabler/icons` release the library is built from, the directory named for its content |
 | `/llms.txt` | The root index, pointing at each library's own |
-| `/_headers` | A year's cache for the two content-hashed `.wasm` files and the content-named icon data, and no other; plain text for the mirror |
+| `/_headers` | A year's cache for what is named by its content, and no other: the site's scripts and styles, the gallery's two `.wasm` files and the icon data; plain text for the mirror |
+| `/robots.txt`, `/404.html` | Where the sitemap is; and an answer for an address outside every library |
 | `/_redirects` | `/` goes to `/ui/`, with a 302 so no browser remembers it after the root gains a second library |
 
 The `deploy` job uploads it with `wrangler pages deploy`. **A Direct Upload
@@ -29,8 +31,7 @@ this upload is the entire site. When a second library's documentation arrives,
 the upload has to be assembled from both, or each deploy will delete the other's.
 
 There are no `Cross-Origin-Opener-Policy`/`Cross-Origin-Embedder-Policy` headers.
-They exist to unlock `SharedArrayBuffer`, which a single-threaded Wasm app never
-uses, and `require-corp` would only break a cross-origin asset someone adds
+They exist to unlock `SharedArrayBuffer`, which nothing here uses, and `require-corp` would only break a cross-origin asset someone adds
 later.
 
 ## When CI runs
@@ -78,6 +79,6 @@ agent reads. It covers what to fetch and a `CLAUDE.md` snippet for an app. For
 Claude Code on the web, `docs.kontour.io` has to be allowed by the environment's
 network access.
 
-Building the site in a sandboxed environment needs `codeload.github.com`
+Building the gallery in a sandboxed environment needs `codeload.github.com`
 allowed. The Kotlin/JS toolchain fetches a package from there, and without it
-`:ui-docs:wasmJsBrowserDistribution` fails before compiling anything.
+`:ui-catalog:wasmJsBrowserDistribution` fails before compiling anything.

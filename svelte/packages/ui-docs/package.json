@@ -1,0 +1,37 @@
+{
+	"name": "@kontour-labs/ui-docs",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#lib/*": "./src/lib/*",
+		"#content/*": "./content/*"
+	},
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+		"test": "vitest run",
+		"test:browser": "playwright test"
+	},
+	"devDependencies": {
+		"@axe-core/playwright": "^4.14.1",
+		"@kontour-labs/haptics": "^0.6.0-alpha.0",
+		"@kontour-labs/ui": "^0.6.0-alpha.0",
+		"@kontour-labs/ui-catalog": "^0.0.0",
+		"@kontour-labs/ui-kit": "^0.6.0-alpha.0",
+		"@kontour-labs/ui-samples": "^0.0.0",
+		"@playwright/test": "^1.66.1",
+		"@sveltejs/adapter-static": "^4.0.2",
+		"@sveltejs/kit": "^3.6.0",
+		"@sveltejs/vite-plugin-svelte": "^7.4.0",
+		"@tabler/icons-svelte-runes": "^3.57.0",
+		"@types/node": "^26.6.12",
+		"marked": "^18.4.4",
+		"svelte": "^5.63.0",
+		"svelte-check": "^4.8.2",
+		"typescript": "^7.1.2",
+		"vite": "^8.4.5",
+		"vitest": "^5.1.2"
+	}
+}

@@ -234,6 +234,8 @@ export function sideWhereWhole(
 		if (isVertical(side)) {
 			if (panel.heightAt(bounds.maxWidth) <= room) return { side, room };
 		} else {
+			// A card with 74px beside its anchor isn't wrapped into it, whichever side was asked for.
+			if (room < floor && panel.widest() > room) continue;
 			const width = Math.min(room, bounds.maxWidth);
 			if (panel.narrowest() <= width && panel.heightAt(width) <= bounds.maxHeight) return { side, room };
 		}

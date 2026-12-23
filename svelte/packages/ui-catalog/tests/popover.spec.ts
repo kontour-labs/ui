@@ -14,7 +14,8 @@ test('opens beside what it is written in, and takes the focus there and back', a
 	const [by, at_] = [(await opener(page).boundingBox())!, await box(page)];
 	// The arrow and the gap, and in the middle.
 	expect(at_.y - (by.y + by.height)).toBeCloseTo(11, 0);
-	expect(at_.x + at_.width / 2).toBeCloseTo(by.x + by.width / 2, 0);
+	// To the pixel: one of an odd width has its middle in between two.
+	expect(Math.abs(at_.x + at_.width / 2 - (by.x + by.width / 2))).toBeLessThanOrEqual(1);
 	await page.keyboard.press('Escape');
 	await expect(panel(page)).toHaveCount(0);
 	await expect(opener(page)).toBeFocused();

@@ -258,6 +258,8 @@ test.describe('SubMenu, for a finger', () => {
 		await row(page, 'Add to a list').tap();
 		await row(page, 'Another list').tap();
 		await expect(row(page, 'Weekend')).toBeVisible();
+		// The focus has gone in as well, or Escape is the whole menu's.
+		await expect.poll(() => row(page, 'Weekend').evaluate((it) => it.closest('.level')!.contains(document.activeElement))).toBe(true);
 		await press(page, 'Escape');
 		await expect(row(page, 'Weekend')).toHaveCount(0);
 		await expect(row(page, 'Favourites')).toBeVisible();

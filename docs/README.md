@@ -81,9 +81,9 @@ and sheets. Public; agents read the Markdown mirror at `/ui/llms.txt`
 ([`agents.md`](content/agents.md)).
 
 The source is [`docs/content/`](content), and it is markdown that
-reads on GitHub too. It lives inside `:ui-docs` rather than here because that is
-what it is for — the site is built from it on every push, and a published page
-belongs with the thing publishing it.
+reads on GitHub too. The site, `svelte/packages/ui-docs`, is built from it on every
+push. [`building/pages.md`](building/pages.md) is how a page is written for both
+libraries.
 
 The **API reference** is generated from the KDoc and lists every public symbol,
 which is the half those pages do not attempt:
@@ -104,6 +104,7 @@ That is what the rest of this directory is.
 | [`building/parity.md`](building/parity.md) | Keeping the Compose and Svelte libraries the same: the rule and its exceptions |
 | [`building/svelte-port.md`](building/svelte-port.md) | The plan for the Svelte library, and what was decided |
 | [`building/contributing.md`](building/contributing.md) | The shape of a component, the naming rules, the checklist |
+| [`building/pages.md`](building/pages.md) | Writing a documentation page for both libraries |
 | [`building/testing.md`](building/testing.md) | Every gate, what each one asks, and what they have caught |
 | [`building/hosting.md`](building/hosting.md) | Where the site is served, what is uploaded, and the one-time Cloudflare and GitHub set-up |
 | [`building/releasing.md`](building/releasing.md) | How a version reaches `maven.kontour.io`, and the one-time bucket, domain and token set-up |
@@ -111,13 +112,12 @@ That is what the rest of this directory is.
 | [`check-links.py`](checks/check-links.py) | Every link in the repository resolves |
 | [`check-components.py`](checks/check-components.py) | Twenty-three rules over the pages: a page per component, an example, a demo the gallery renders, an index entry, a parameter explained, and prose written for a reader |
 | [`check-api-links.py`](checks/check-api-links.py) | Every "API reference" link points at a page the reference published |
-| [`sync-samples.py`](checks/sync-samples.py) | The examples on the pages are the code `:ui-samples` compiles |
-| [`generate-doc-pages.py`](checks/generate-doc-pages.py) | The content, turned into the Kotlin the site renders |
+| [`sync-samples.py`](checks/sync-samples.py) | The examples on the pages are the code the two libraries' samples compile |
 | [`doctree.py`](checks/doctree.py) | Where the pages live and what families there are — imported by the three above |
 | [`pull-device-corners.py`](checks/pull-device-corners.py) | The per-device corner table, the check that it matches the data it was generated from, and the check that every codename it names is a device Google lists |
 
 Every example on a documentation page is compiled: they live in
-[`ui-samples/`](../compose/ui-samples) and the pages hold checked copies, so one that no
+[`compose/ui-samples/`](../compose/ui-samples) and [`svelte/packages/ui-samples/`](../svelte/packages/ui-samples), and the pages hold checked copies, so one that no
 longer works fails the build.
 
 `pull-device-corners.py` is the one script with a network mode, and it is split
@@ -164,26 +164,21 @@ default mode gates a contributor's tree with no token and no rate limit. Re-run
 
 ```sh
 compose/gradlew -p compose :ui:jvmTest :ui:checkNoMaterial :ui:checkApiConventions \
-          :ui:checkKdocSamples :ui-catalog:jvmTest :ui-docs:jvmTest \
+          :ui:checkKdocSamples :ui-catalog:jvmTest \
           :ui-samples:compileKotlinJvm :ui-samples:checkDocSamples \
           :ui:compileIosMainKotlinMetadata \
           :ui-catalog:compileIosMainKotlinMetadata \
           :ui:dokkaGenerateHtml
 python3 docs/checks/check-links.py
 python3 docs/checks/check-components.py
-python3 docs/checks/check-api-links.py   # after the two builds above, and only then
+python3 docs/checks/check-api-links.py   # after `:ui:writeApiReference` and the reference's build
 ```
 
 All on the JVM without an emulator or a simulator — the contract suite,
 `checkNoMaterial`, `checkApiConventions`, `EverythingRespondsTest`, the
-screenshot goldens, the documentation's compiled examples, every page of the
-site drawn at four window widths, every link in the repository, every
+screenshot goldens, the documentation's compiled examples, every link in the repository, every
 cross-reference in the KDoc, and a page for every component. What each one asks,
 and what each has caught, is in [`building/testing.md`](building/testing.md).
-
-`:ui-docs:jvmTest` writes a contact sheet per width class to
-`compose/ui-docs/build/site-shots/`, and looking through it is the review step no
-assertion replaces.
 
 ## The catalog
 

@@ -2,11 +2,12 @@
 
 *Also on this page: `HeroImages`.*
 
-Title and actions. Four styles from `TopBarStyle`: `Small`, `Centred`, `Large`
-and `Hero`. `Centred` centres the title on the bar where it fits — the title alone
-decides, and a subtitle under it is fitted to the same width with an ellipsis —
-and where the controls leave it too little room it is laid out exactly as
-`Small`, against the leading controls — never centred in what was left over.
+A title and its actions, in four styles: `Small`, `Centred`, `Large` and `Hero`.
+
+`Centred` centres the title on the bar where it fits. Only the title decides that: a
+subtitle under it is fitted to the same width with an ellipsis. Where the controls
+leave the title too little room, the bar is laid out exactly as `Small`, with the
+title against the leading controls.
 
 <!--sample:TopBarCollapsing-->
 ```kotlin
@@ -30,64 +31,96 @@ Column(Modifier.topBarCollapse(collapse)) {
 }
 ```
 
+<!--sample:TopBarCollapsing-->
+```svelte
+<script lang="ts">
+	import { TopBar, TopBarCollapseState } from '@kontour-labs/ui';
+
+	const collapse = new TopBarCollapseState();
+</script>
+
+<!-- The bar stays at the top of whatever scrolls it, the page or a box, and
+     collapses as that scrolls. -->
+<TopBar barStyle="large" label="Perth Underground" supporting="Platform 2" backHref="/stops" collapseState={collapse} />
+<StopRows />
+```
+
 ### `Large`, and how it collapses
 
 `Large` puts the actions on a first line and a large title on a second, and
-collapses into a `Small` bar as the content scrolls. **With nothing for the
-first line** — no back button, navigation or actions — the line is left out,
-and the title keeps the margin it has at its sides above it: `Theme.spacing.md`,
-or the status bar where that is deeper, not the two added. In a desktop window,
-with no status bar, the title used to start on the window's top edge. **The title travels**: it
-rises into the first line, shrinking from the large type to the small as it
-goes, and lands where a `Small` bar's title sits — beside the back button when
-there is one, at the margin when there is not, so without one it rises straight
-up. The bar grows shorter in step, from both lines to one. Over the last part of
-the way the small title takes over from the large one, drawn at the same size on
-the same baseline, so what shows is the weight easing rather than one title
-fading into another; a title the large type wraps onto two lines lets its second
-line go early, as its words arrive beside the first. **The subtitle travels
-too**, under the title the whole way, and lands under the small title as a
-`Small` bar has it: collapsed, the bar is a `Small` bar with its subtitle. It
-used to fade out early, and the collapsed bar lost it.
+collapses into a `Small` bar as the content scrolls.
 
-The bar does not own the scroll. `rememberTopBarCollapseState()` is the usual
-way to drive it: put `Modifier.topBarCollapse(state)` on something that holds
-both the bar and the list, as above, and hand the state to the bar. The bar then
-takes the scroll until it has collapsed, and the rows move exactly with the
-finger the whole way — a bar that shrank while the list scrolled under it would
-carry the rows twice as far as the finger. Scrolling back, the list returns to
-its top first and the bar opens after it, and a collapse the finger leaves
-part-way finishes to whichever end is nearer.
+With no back button, navigation or actions, the first line is left out. The title
+then has the same margin above it as at its sides: the theme's `md`, or the status
+bar where that is deeper, not the two added.
+
+**The title travels.** It rises into the first line, shrinking from the large type
+to the small, and lands where a `Small` bar's title sits: beside the back button
+when there is one, and at the margin when there is not, so without one it rises
+straight up. The bar grows shorter in step, from both lines to one. Over the last
+part of the way the small title takes over from the large one, at the same size on
+the same baseline, so only the weight seems to change. If the large type wraps onto
+two lines, the second line fades early, as its words arrive beside the first.
+
+**The subtitle travels too**, under the title the whole way, and lands under the
+small title. Collapsed, the bar is a `Small` bar with its subtitle.
+
+<!--svelte-->
+In Svelte the bar follows whatever scrolls it by itself, the document or the box it
+is in, once it is given a `new TopBarCollapseState()`. It keeps the room it had
+open, so nothing under it jumps. For a list that scrolls by itself under the bar,
+write the list straight after the bar in a column and put the collapse on the list:
+
+```svelte
+<TopBar barStyle="large" label="Departures" collapseState={collapse} />
+<div class="list" {@attach topBarCollapse(collapse)}>…</div>
+```
+
+To drive it from anything else, pass `collapseProgress` instead: 0 open, 1
+collapsed. The function of the same name works one out from any two numbers.
+<!--/svelte-->
+
+<!--compose-->
+The bar does not own the scroll. `rememberTopBarCollapseState()` is the usual way to
+drive it: put `Modifier.topBarCollapse(state)` on something that holds both the bar
+and the list, as above, and hand the state to the bar.
+
+The bar then takes the scroll until it has collapsed, and the rows move exactly with
+the finger the whole way. If the bar shrank while the list scrolled under it, the
+rows would move twice as far as the finger. Scrolling back, the list returns to its
+top first and the bar opens after it. If the finger leaves a collapse part-way, it
+finishes to whichever end is nearer.
 
 **Past the content's end, the bar goes with the content.** On iOS the system's
-overscroll is a rubber band that slides the whole content, so on a page only
-just long enough to scroll, a push past its end carried the page up under a bar
-that had not finished collapsing — reported as *"scrolling under large or hero
-top bars on iOS does weird things when there's not enough content on the screen
-for it to be properly scrollable"*. There `topBarCollapse` hands the push to the
-bar instead, through a rubber band as stiff as the system's, and the page goes
-no further up than the bar's foot: the push carries the collapse on, and the
-collapse finishes as any does. A page that cannot scroll at all gets no
-overscroll from the system, and its bar could be left collapsed over nothing;
-there too, once the page has shown it cannot move, the rest of the push folds
-the bar on through the band, and it opens again when the finger lifts, as a
-large title over a page that does not scroll does. Android's stretch and the
-desktop, which never move the content's top, are left as they are.
+overscroll is a rubber band that slides the whole content. On a page only just long
+enough to scroll, that would carry the page up under a bar that had not finished
+collapsing. So on iOS `topBarCollapse` hands the push to the bar instead, through a
+rubber band as stiff as the system's. The page goes no further up than the bar's
+foot, the push carries the collapse on, and the collapse finishes as any does.
+
+On iOS a page that cannot scroll at all gets no overscroll from the system. Once the
+page has shown it cannot move, the rest of the push folds the bar on through the
+band, and the bar opens again when the finger lifts. Android's stretch and the
+desktop never move the content's top, so they are left as they are.
 
 **A mouse wheel opens it all the way too.** A list at its top declines a wheel's
 notch before it becomes a scroll, so nothing listening to the scroll hears it.
-`topBarCollapse` hears the notches the content declined, and moves the bar as
-far as each would have scrolled, the way the wheel turned; a trackpad's small
-pieces of scroll move it as little as they go, so a slow scroll opens it slowly. The state's `nestedScrollConnection` is still there
-for wiring the scroll yourself with `Modifier.nestedScroll`, without that.
+`topBarCollapse` hears the notches the content declined, and moves the bar as far as
+each would have scrolled, the way the wheel turned. A trackpad's small pieces of
+scroll move it as little as they go, so a slow scroll opens it slowly. To wire the
+scroll yourself, use the state's `nestedScrollConnection` with
+`Modifier.nestedScroll`, which does not hear those notches.
 
 To drive it from anything else, pass `collapseProgress` directly: 0 open, 1
 collapsed. `collapseProgress(scrolled, distance)` works one out from any two
-numbers. For a bar drawn over its list rather than above it, hand the bar
-`rememberTopBarCollapseState(list)` — the Hero example below — rather than
-`collapseProgress(listState)`: the state follows the list where the bar lays
-out, and the function reads the scroll in composition, so the screen that calls
-it recomposes on every frame of the scroll.
+numbers.
+
+For a bar drawn over its list instead of above it, as in the Hero example below,
+hand the bar `rememberTopBarCollapseState(list)` and not
+`collapseProgress(listState)`. The state follows the list where the bar lays out.
+The function reads the scroll in composition, so the screen that calls it recomposes
+on every frame of the scroll.
+<!--/compose-->
 
 ### `Hero`: a large bar over a picture
 
@@ -121,54 +154,77 @@ Box {
 }
 ```
 
+<!--sample:TopBarHeroCollapsing-->
+```svelte
+<script lang="ts">
+	import { TopBar, TopBarCollapseState } from '@kontour-labs/ui';
+
+	const collapse = new TopBarCollapseState();
+</script>
+
+<!-- The picture runs under the status bar and fades into the bar's colour under
+     the title, and the bar collapses as the rows go up under it. -->
+<TopBar barStyle="hero" label="Kings Park" supporting="Fraser Avenue" backHref="/stops" collapseState={collapse}>
+	{#snippet image()}<img src={photo} alt="" />{/snippet}
+</TopBar>
+<StopRows />
+```
+
 A `Large` bar with a picture behind it, for the page of a place, a person or an
-album: `style = TopBarStyle.Hero` and the picture as `image`. The picture runs to
-the window's top, under the status bar, and is `expandedHeight` tall —
-`TopBarDefaults.HeroHeight`, 360dp, about half a phone, unless you say — or
-taller if the title needs it. The controls stay below the status bar, and the
-title rests at the foot, as a `Large` bar's does.
+album. Use the `Hero` style and give the picture as `image`. The picture runs to the
+window's top, under the status bar. It is `expandedHeight` tall, 360dp (about half a
+phone) unless you say, or taller if the title needs it. The controls stay below the
+status bar, and the title rests at the foot, as a `Large` bar's does.
 
-**The picture runs under the title and fades into the bar's colour.** It is
-left alone down to a little above the title, then eases into the bar's
-background — most of the way by the title's top, and the bar's colour alone by
-the subtitle — so the title and subtitle stand over the fade in the bar's own
-ink, and the page below starts where the picture ends with no line between
-them. A scrim that darkened the picture under the title was tried first, and
-read as a dark band that the picture stopped short of.
+**The picture runs under the title and fades into the bar's colour.** It is left
+alone down to a little above the title, then eases into the bar's background. It is
+most of the way there by the title's top, and by the subtitle there is only the
+bar's colour. So the title and subtitle stand over the fade in the bar's own ink,
+and there is no line between the picture and the page below.
 
-**The controls carry their own ground.** Over the picture, the back button and
-each action sit on a disc of the bar's colour, so a dark glyph is not lost on a
-dark photograph. The discs go as the bar collapses.
+**The controls have their own ground.** Over the picture, the back button and each
+action sit on a disc of the bar's colour, so a dark glyph is not lost on a dark
+photograph. The discs go as the bar collapses.
 
+<!--compose-->
 **It is drawn over its list, and follows the list's scroll.**
-`rememberTopBarCollapseState(list)` — or `(scrollState)` for a `verticalScroll`
-— reads how far the list has gone, and the list pads its top by the state's
-`openHeight`, the bar's height open, status bar included. The list is the only
-thing that scrolls: as the rows go up, the bar's foot goes with them, the
-picture going as the title comes in, and wherever the finger leaves the list
-the bar stays — there is no finishing to the nearer end over a tall picture.
-Laid out above its list with `topBarCollapse`, a hero shared each drag with
-the list, and on an iPhone the system's stretch, still relaxing from a pull,
-sometimes took the start of the next drag before the bar was asked for it —
-reported as *"sometimes when i start scrolling up, it doesn't and just does the
-overscroll animation"*. That wiring still works, and a `Large` bar keeps it.
+`rememberTopBarCollapseState(list)`, or `(scrollState)` for a `verticalScroll`,
+reads how far the list has gone. The list pads its top by the state's `openHeight`,
+which is the bar's height open, status bar included.
 
-**`topBarCollapse` goes on the list**, never round the bar, for what the
-scroll cannot say: a push past the list's end. On iOS, on a list that scrolls
-less far than the bar collapses, that went to the system's rubber band, which
-slid the rows up under the picture while the bar stayed where the scroll had
-stopped. With it on the list the bar takes the push — the rows go up and the
-bar's foot with them, through a band as stiff as the system's — and both come
-back down to where the scroll left them when the finger lifts. On a
-`verticalScroll` it goes ahead of the scroll. Without it the bar still follows
-the list, and on iOS a short page can still slide under it. Put round a box
-that holds the bar as well — where it once went — it moves that box, and a bar
-inside its own collapse puts itself back, so the list still goes up and the bar
-stays where it is; on the list is still the place for it.
+The list is the only thing that scrolls. As the rows go up, the bar's foot goes with
+them, and the picture goes as the title comes in. Wherever the finger leaves the
+list, the bar stays: it does not finish to the nearer end over a tall picture.
 
-Collapsed it is a `Small` bar to the pixel: the title travels into the first
-line, the picture rises behind the bar at half the speed and fades out over the
-second half of the way.
+A hero can also be laid out above its list with `topBarCollapse`, as a `Large` bar
+is. It then shares each drag with the list, and on an iPhone the system's stretch,
+still relaxing from a pull, can take the start of the next drag before the bar gets
+it.
+
+**`topBarCollapse` goes on the list**, never round the bar. It handles a push past
+the list's end, which the scroll cannot report. With it, the bar takes the push: the
+rows go up and the bar's foot with them, through a band as stiff as the system's,
+and both come back down to where the scroll left them when the finger lifts. On a
+`verticalScroll` it goes ahead of the scroll.
+
+Without it the bar still follows the list, but on iOS, on a list that scrolls less
+far than the bar collapses, the system's rubber band can slide the rows up under the
+picture.
+
+Put round a box that holds the bar as well, it moves that box. A bar inside its own
+collapse puts itself back, so the list still goes up and the bar stays where it is,
+but the list is the right place for it.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte it is written above its rows like any other bar, and follows the page's
+scroll. As the rows go up, the bar's foot goes with them, and the picture goes as
+the title comes in.
+<!--/svelte-->
+
+Collapsed, it is a `Small` bar to the pixel. The title travels into the first line.
+The picture rises behind the bar at half the speed, and fades out over the second
+half of the way.
 
 **Several pictures are a `HeroImages`**, swiped between:
 
@@ -190,39 +246,62 @@ TopBar(
 }
 ```
 
-It is a [`Carousel`](carousel.md) filling the picture, one page at a time, and
-the carousel's [`PageIndicator`](page-indicator.md) at the bottom end of the bar,
-over the fade, on the last line of the title block — the subtitle, or the title
-without one — which stops short of the dots. A finger swipes anywhere on the picture that is not a button, and a pointer
-clicks or drags along the dots. One picture shows no dots. As the bar collapses
-the dots go up with the title and are gone a third of the way in, before the
-title nears the first line. Like a single picture, it is decoration and hidden
-from screen readers, dots and all: a set of photos someone needs to page through
-is a `Carousel` in the page, where each page is announced.
+<!--sample:TopBarHeroImages-->
+```svelte
+<script lang="ts">
+	import { HeroImages, TopBar } from '@kontour-labs/ui';
+</script>
+
+<!-- Several pictures, swiped between, with the carousel's dots over the fade
+     beside the end of the title. -->
+<TopBar barStyle="hero" label="Kings Park" supporting="Fraser Avenue" backHref="/stops">
+	{#snippet image()}
+		<HeroImages pageCount={photos.length}>
+			{#snippet children(page)}<img src={photos[page]} alt="" />{/snippet}
+		</HeroImages>
+	{/snippet}
+</TopBar>
+```
+
+It is a [`Carousel`](carousel.md) filling the picture, one page at a time. The
+carousel's [`PageIndicator`](page-indicator.md) is at the bottom end of the bar,
+over the fade, on the last line of the title block: the subtitle, or the title
+without one. That line stops short of the dots. One picture shows no dots.
+
+A finger swipes anywhere on the picture that is not a button, and a pointer clicks
+or drags along the dots. As the bar collapses the dots go up with the title, and are
+gone a third of the way in, before the title nears the first line.
+
+Like a single picture, it is decoration and hidden from screen readers, dots and
+all. For a set of photos someone needs to page through, put a `Carousel` in the
+page, where each page is announced.
 
 **Without an `image`** it is a `Large` bar that opens to the hero's height, so a
-page whose picture is sometimes missing keeps its shape. `expandedHeight` works
-on `Large` too, as the least it opens to, with the title resting at the foot of
-the extra; `Small` and `Centred` ignore it, and only `Hero` draws an `image`.
+page whose picture is sometimes missing keeps its shape. `expandedHeight` works on
+`Large` too, as the least height it opens to, with the title resting at the foot of
+the extra. `Small` and `Centred` ignore it, and only `Hero` draws an `image`.
 
-**In a sheet**, give the sheet `dragHandleFloats = true`, and the hero at the
-top of its content runs to the sheet's edge under the handle, and under the
-status bar at full height, with its controls and title clear of both: see
-[the bottom sheet](bottom-sheet.md#draghandlefloats--content-to-the-sheets-edge-under-the-handle).
-Without it the hero starts below the handle's band, and its default
-`windowInsets` is the status bar.
+**In a sheet**, give the sheet `dragHandleFloats`. The hero at the top of its
+content then runs to the sheet's edge under the handle, and under the status bar at
+full height, with its controls and title clear of both: see [the bottom
+sheet](bottom-sheet.md#draghandlefloats--content-to-the-sheets-edge-under-the-handle).
+Without it the hero starts below the handle's band.
 
 ### Content fading under the bar
 
-`fadeUnder = true` lets content pass *under* the bar fading out, rather than
-stopping square at its foot: the bar's ground thins out over its last 12dp, so
-content shows faintly through there, and is gone 4dp past the foot — about
-where a divider would be. Any style; a collapsing bar's fade follows its foot.
-Off by default.
+`fadeUnder` lets content fade out as it passes under the bar, instead of stopping
+square at its foot. The bar's ground thins out over its last 12dp, so content shows
+faintly through there, and is gone 4dp past the foot, about where a divider would
+be. It works with any style, and a collapsing bar's fade follows its foot. It is off
+by default.
 
-The content has to be under the bar for it to fade there, so put the bar over
-it rather than above it in a `Column`. A [`Scaffold`](scaffold.md) does, and
-hands the content the bar's height to pad by:
+The content has to be under the bar for it to fade there. A
+[`Scaffold`](scaffold.md) puts it there:
+
+<!--compose-->
+Outside one, put the bar over the content, not above it in a `Column`. The scaffold
+hands the content the bar's height to pad by.
+<!--/compose-->
 
 ```kotlin
 Scaffold(
@@ -232,62 +311,105 @@ Scaffold(
 }
 ```
 
-The fade is only drawn: a tap on a row under it reaches the row. A
-`showDivider` line at the foot is where the fade starts, so the two rarely want
-to be together.
+<!--sample:TopBarFadeUnder-->
+```svelte
+<script lang="ts">
+	import { Scaffold, TopBar } from '@kontour-labs/ui';
+</script>
+
+<Scaffold>
+	{#snippet topBar()}<TopBar label="Departures" fadeUnder />{/snippet}
+	<StopRows />
+</Scaffold>
+```
+
+The fade is only drawn: a tap on a row under it reaches the row. A `showDivider`
+line at the foot is where the fade starts, so you rarely want both.
 
 ### The back button
 
-`onBack = null` draws no back button. In a page that a navigation host shows,
-pass `pageBack()`, which is null exactly when back would not leave the page:
+Without an `onBack` there is no back button.
+
+<!--compose-->
+In a page that a navigation host shows, pass `pageBack()`, which is null exactly
+when back would not leave the page:
+<!--/compose-->
+
+<!--svelte-->
+In Svelte give it a `backHref` where you know what the page is under. It is a link,
+and works before any script has run. Under [`KontourKit`](navigation.md),
+`usePageBack()` has the way back of the page it is in, and nothing where there is
+none:
+<!--/svelte-->
 
 ```kotlin
 TopBar(onBack = pageBack()) { +"Perth Busport" }
 ```
 
-Not `backStack.size > 1`. During a back gesture the back stack still holds the
-page being swiped away, and the page under it is already on screen, so a button
-shown by the stack's size appears on the root page while the gesture runs. See
+<!--sample:TopBarBack-->
+```svelte
+<script lang="ts">
+	import { TopBar, usePageBack } from '@kontour-labs/ui';
+
+	const back = usePageBack();
+</script>
+
+<TopBar label="Perth Busport" onBack={back.current} />
+```
+
+<!--compose-->
+Don't use `backStack.size > 1`. During a back gesture the back stack still holds the
+page being swiped away, while the page under it is already on screen. A button shown
+by the stack's size would appear on the root page while the gesture runs. See
 [Navigation 3](../navigation3.md#a-back-button-from-the-page).
+<!--/compose-->
 
 ---
 
 ## Accessibility
 
-The title is marked `heading()`, so a screen reader can jump straight to it —
-which is how a user finds out what screen they are on after navigating.
+The title is marked as a heading, so a screen reader can jump straight to it. That
+is how a user finds out what screen they are on after navigating.
 
-The back button carries `backLabel`. Action icons need their own
-`contentDescription`; the bar cannot invent one.
+<!--svelte-->
+In Svelte it is an `<h1>`, or the level you give as `headingLevel`: 2 for a bar in
+a sheet, whose page has a title already.
+<!--/svelte-->
 
-`windowInsets` defaults to the top edge, so the bar is not under the status bar
-on an iOS PWA. A `Large` bar's collapse moves the title and changes nothing about
-what is announced: the title is heard once, from the large one, however far the
-bar has collapsed.
+The back button carries `backLabel`. Action icons need a name of their own, because
+the bar cannot invent one.
 
-At high contrast the bar takes the enhanced scheme's colours and adds no edge of
-its own — it is the page's ground by default — and the rule `showDivider` draws
-under it thickens with the tier. `fadeUnder` draws no fade there: content stops
-square at the bar's foot, rather than passing under text through a wash of the
-bar's colour. The back button is a ghost
-[`IconButton`](icon-button.md), so it gains a ring there.
+The bar keeps clear of the top edge by default, so it is not under the status bar on
+an iOS PWA. A `Large` bar's collapse moves the title and changes nothing about what
+is announced: the title is heard once, from the large one, however far the bar has
+collapsed.
 
-A `Hero` bar's picture is hidden from screen readers: the title says what the
-page is about, and a picture behind a bar is decoration. Put a description of it
-in the page if it says something the title does not. At the title's top the
-fade leaves 40% of the picture, which gives the title's ink about 5:1 over the
-worst of pictures — large type needs 3:1 — and the subtitle is on the bar's
-colour alone. At high contrast the fade is a solid band of the bar's colour
-under the words, with nothing of the picture behind them, and the discs behind
-the controls take an edge. Under reduced motion the
-picture does not rise as the bar collapses; it fades where it is.
+At high contrast the bar takes the enhanced scheme's colours and adds no edge of its
+own, since it is the page's ground by default. The rule that `showDivider` draws
+under it thickens with the tier. `fadeUnder` draws no fade there, and content stops
+square at the bar's foot, so that it never passes under text. The back button is a
+ghost [`IconButton`](icon-button.md), so it gains a ring there.
 
-`windowInsets` is for a bar at the top of the window. **A bar anywhere else — in
-a card, a sheet, a demo on a page — passes `WindowInsets(0)`**, or it pads itself
-by the status bar's height wherever it is; over a `Hero` picture that put the
-buttons well down it.
+A `Hero` bar's picture is hidden from screen readers: the title says what the page
+is about, and a picture behind a bar is decoration. If the picture says something
+the title does not, describe it in the page.
 
-Reduced motion leaves the large title's collapse as it is: it is driven by the
-scroll position rather than by a clock, so the title moves only as the content
-under it does. A collapse left part-way lands at once rather than travelling the
-rest of the way, and a push past the content's end is let go of at once. The back button keeps its press wash and loses its shrink.
+At the title's top the fade leaves 40% of the picture. That gives the title's ink
+about 5:1 over the worst of pictures, where large type needs 3:1, and the subtitle
+is on the bar's colour alone. At high contrast the fade is a solid band of the bar's
+colour under the words, with nothing of the picture behind them, and the discs
+behind the controls take an edge. Under reduced motion the picture does not rise as
+the bar collapses: it fades where it is.
+
+<!--compose-->
+`windowInsets` is for a bar at the top of the window. **A bar anywhere else, such as
+in a card, a sheet or a demo on a page, passes `WindowInsets(0)`.** Otherwise it
+pads itself by the status bar's height wherever it is, and over a `Hero` picture
+that puts the buttons too far down.
+<!--/compose-->
+
+Reduced motion leaves the large title's collapse as it is, because the scroll
+position drives it and not a clock: the title moves only as the content under it
+does. A collapse left part-way lands at once instead of travelling the rest of the
+way, and a push past the content's end is let go of at once. The back button keeps
+its press wash and does not shrink.

@@ -2,8 +2,8 @@
 
 *Also on this page: `ScrimStyle`, `BackdropStyle`.*
 
-Where everything that draws over the screen actually renders. Installed once, at
-the root, inside the theme.
+Everything that draws over the screen renders here. Install one, at the root, inside the
+theme.
 
 <!--sample:OverlayHostBasics-->
 ```kotlin
@@ -14,40 +14,78 @@ OverlayHost(Modifier.fillMaxSize()) {
 }
 ```
 
-Every dialog, menu, popover, tooltip, toast and sheet finds the **nearest** host
-through `LocalOverlayHost` and renders into it — which is why a screen with no
-host throws rather than quietly drawing nothing, and why a panel that installs
-its own host contains its overlays inside that panel's bounds.
+<!--sample:OverlayHostBasics-->
+```svelte
+<script lang="ts">
+	import { KontourTheme, OverlayHost } from '@kontour-labs/ui';
+	import type { Snippet } from 'svelte';
 
-That "nearest wins" rule is the one that surprises people. A demo card with its
-own host keeps its dialog inside the card; the same dialog without one covers the
-whole page, scrim and all. Both are correct and only one is usually wanted.
+	let { children }: { children: Snippet } = $props();
+</script>
 
-`ScrimStyle` says what the layer behind an entry does: `None` dims nothing and
-lets pointers through, `Transparent` blocks without dimming — which is what a
-menu wants, so a tap outside closes it without the screen going grey — and
-`Dimmed` does both.
+<!-- One host at the root of the window, in `+layout.svelte`. Every dialog, menu,
+     popover and tooltip below it draws into this, above everything and clipped
+     by nothing. -->
+<KontourTheme>
+	<OverlayHost>
+		{@render children()}
+	</OverlayHost>
+</KontourTheme>
+```
 
-`BackdropStyle` says what happens to the content *behind* an entry, past dimming
-it: `None` leaves it alone, `Blur` softens it, `Scale` insets it by
-`BackdropDefaults.Inset` the way one card slides under another, and
-`BlurAndScale` does both. It is a property of `OverlayEntry` rather than a
-parameter of a component, because **components derive it** — `Dialog` and
-`Popover` take the default, which follows the scrim: blur for anything that dims,
-nothing for anything that does not. A dropdown sits over content the reader is
-still using and has no business softening it.
+Every dialog, menu, popover, tooltip, toast and modal sheet finds the **nearest** host and
+renders into it. A screen with no host throws, so a missing one is never silent. A panel
+that installs its own host contains its overlays inside that panel's bounds.
 
-**A backdrop needs a dimmed scrim.** The host only takes one from an entry that
-dims, because the scrim and the recede are one movement and half of it is worse
-than neither. Set `backdrop` on an undimmed entry and nothing happens.
+Check which host is nearest when an overlay covers more or less than you expect. A demo
+card with its own host keeps its dialog inside the card. The same dialog without one
+covers the whole page, scrim and all.
 
-**Every dimmed entry's backdrop applies, not only the topmost's.** A dialog over
-a sheet blurs the page while the sheet keeps it pushed back, and each effect is
-as far in as the furthest-in entry asking for it. See
-[several overlays at once](../overlays.md#several-overlays-at-once).
+<!--compose-->
+The host is found through `LocalOverlayHost`.
+<!--/compose-->
 
-The blur is not free — see [the overlay guide](../overlays.md) for what it costs
-per frame, and why sheets recede rather than blur.
+<!--svelte-->
+In Svelte `useOverlayHost()` answers the same host, for an overlay of your own:
+`host.show({ key, layer, content })` puts a snippet on the stack and `host.hide(key)`
+takes it away.
+<!--/svelte-->
+
+`ScrimStyle` says what the layer behind an entry does:
+
+- `None` dims nothing and lets pointers through.
+- `Transparent` blocks without dimming. A menu uses it, so a tap outside closes the menu
+  without the screen going grey.
+- `Dimmed` does both.
+
+`BackdropStyle` says what happens to the content behind an entry, besides dimming it:
+
+- `None` leaves it alone.
+- `Blur` softens it.
+- `Scale` insets it by 12dp, the way one card slides under another.
+- `BlurAndScale` does both.
+
+It belongs to the entry on the stack and is not a parameter of a component, because
+components derive it. `Dialog` and `Popover` take the default, which follows the scrim:
+blur for anything that dims, nothing for anything that does not. A dropdown does not
+blur, because it sits over content the reader is still using.
+
+<!--svelte-->
+In Svelte the choices are written `'none'`, `'transparent'` and `'dimmed'`, and
+`'none'`, `'blur'`, `'scale'` and `'blurAndScale'`.
+<!--/svelte-->
+
+**A backdrop needs a dimmed scrim.** The scrim and the backdrop are one movement, so the
+host only takes a backdrop from an entry that dims. Set `backdrop` on an undimmed entry
+and nothing happens.
+
+**Every dimmed entry's backdrop applies, not only the topmost's.** A dialog over a sheet
+blurs the page while the sheet keeps it pushed back. Each effect is as far in as the
+furthest-in entry asking for it. See [several overlays at
+once](../overlays.md#several-overlays-at-once).
+
+The blur has a cost on every frame. [The overlay guide](../overlays.md) says what it is,
+and why sheets recede and do not blur.
 
 The stack, the queue, back handling and focus order are in
 [the overlay guide](../overlays.md).
@@ -56,45 +94,72 @@ The stack, the queue, back handling and focus order are in
 
 ## Accessibility
 
-The host is what makes an overlay reachable rather than merely visible.
+The host puts each overlay where assistive technology can reach it.
 
-Each entry is an `isTraversalGroup` with `traversalIndex = index + 1`, and the
-screen underneath is `traversalIndex = 0`. Traversal order therefore follows the
-stack: a screen reader reaches the newest overlay first and the page after it,
-however the composables happen to be nested. Without that, an overlay drawn last
-in a `Box` is read *after* the content it covers.
+<!--compose-->
+Each entry is an `isTraversalGroup` with `traversalIndex = index + 1`, and the screen
+underneath is `traversalIndex = 0`. Traversal order therefore follows the stack: a
+screen reader reaches the newest overlay first and the page after it, however the
+composables happen to be nested. Without that, an overlay drawn last in a `Box` is read
+after the content it covers.
+<!--/compose-->
 
-**A dimmed overlay removes the page rather than ordering it last.** While any
-entry with `ScrimStyle.Dimmed` is on the stack — a dialog, a modal sheet — the
-content underneath is cleared from the semantics tree entirely, so there is no
-page to traverse to. That is the same statement the dimming makes to a sighted
-user and the focus trap makes to a keyboard one; before it, a button under an
-open sheet kept its click action and could be announced and activated by
-assistive technology alone.
+<!--svelte-->
+In Svelte the stack is written after the page, so a reader meets the page first and then
+the overlays in the order they stack. The focus moves a reader into an overlay: a menu,
+a popover, a dialog and a modal sheet each take it as they open.
+<!--/svelte-->
 
-Menus and popovers are deliberately outside that. `ScrimStyle.Transparent`
-blocks pointer input without dimming, the page behind a dropdown keeps
-scrolling, and it stays readable.
+**A dimmed overlay removes the page, and does not only order it last.** While any entry
+with a dimmed scrim is on the stack, such as a dialog or a modal sheet, the content
+underneath is gone for assistive technology. The dimming tells a sighted user the same,
+and the focus trap a keyboard user.
 
-The scrim is not decoration. Where an overlay is dismissible it carries an
-`onClick` action with a real label — `Theme.strings.dismiss`, or whatever the
-overlay passes — so "tap outside to close" exists for someone who cannot tap
-outside. Where it is not, the scrim still consumes input, so taps cannot reach
-content the user can no longer see.
+<!--compose-->
+It is cleared from the semantics tree, so a button under an open sheet cannot be
+announced or activated by assistive technology.
+<!--/compose-->
 
-**Once an overlay is dismissed, the page is the reader's again at once**, while
-the overlay is still animating away. Its scrim fades without taking taps, focus
-and screen readers go back to the page, and back goes past it. That includes a
-sheet sliding down, a FAB menu folding and a search panel going back into its
-pill. An entry that animates its own exit (`managesOwnExit`) is removed the
-moment it calls `hide`, with no fade of the host's on top.
+<!--svelte-->
+In Svelte the page is `inert`, and doesn't scroll, for as long as the overlay is up.
+<!--/svelte-->
 
-At high contrast a dimmed scrim is darker, because what it separates from is
-higher contrast too. The host draws no edge of its own; each panel in it takes
-the tier on its own page.
+Menus and popovers don't do this. A transparent scrim blocks pointer input without
+dimming, and the page behind stays readable.
 
-Under [reduced motion](../tokens.md#motion) the host brings an entry in on a
-short tween rather than a spring, and a dialog, menu, popover or tooltip fades in
-where it will sit rather than scaling into place. `Scale` and `BlurAndScale` stop
-insetting the page, while the dimming and the blur stay. A back gesture still
-drives an entry's exit with the finger.
+<!--compose-->
+Turning a wheel or scrolling a trackpad over the page closes a menu, and a popover
+unless its `dismissOnScroll` is off. The rest of the scroll then moves the page. A
+finger dragged over the page does not scroll it.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte a wheel or a trackpad still scrolls the page, and closes a menu as it does,
+and a popover unless its `dismissOnScroll` is off. A finger dragged over the page does
+not scroll it.
+<!--/svelte-->
+
+Where an overlay is dismissible, its scrim carries an action with a real label:
+"Dismiss", or whatever the overlay passes. Someone who cannot tap outside can close the
+overlay with it. Where an overlay is not dismissible, the scrim still consumes input, so
+taps cannot reach content the user can no longer see.
+
+**Once an overlay is dismissed, the page can be used again at once**, while the overlay
+is still animating away. Its scrim fades without taking taps, focus and screen readers
+go back to the page, and back goes past it. That includes a sheet sliding down, a FAB
+menu folding and a search panel going back into its pill. An entry that animates its own
+exit (`managesOwnExit`) is removed the moment it is hidden, with no fade of the host's
+on top.
+
+At high contrast a dimmed scrim is darker, because what it separates from is higher
+contrast too. The host draws no edge of its own. Each panel's page says what the panel
+does at this tier.
+
+Under [reduced motion](../tokens.md#motion) the host brings an entry in on a short tween
+and not a spring. A dialog, menu, popover or tooltip fades in where it will sit instead
+of scaling into place. `Scale` and `BlurAndScale` stop insetting the page, while the
+dimming and the blur stay.
+
+<!--compose-->
+A back gesture still drives an entry's exit with the finger.
+<!--/compose-->

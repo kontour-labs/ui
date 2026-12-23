@@ -90,6 +90,26 @@ class FabMenuLabelTest {
         )
     }
 
+    /**
+     * A label too long for the room beside its button is cut short there.
+     *
+     * It was measured against the whole window and then moved back on screen,
+     * over the button it names. So the button's own column is read, with a short
+     * label and with a long one: it is the same in both.
+     */
+    @Test
+    fun aLongLabelLeavesItsButtonAlone() {
+        val (short, long) = listOf("Nearby", "Report something wrong with this stop or with its timetable today").map { label ->
+            var anchor = Rect.Zero
+            val frame = render(items = 1, layout = FabMenuLayout.Vertical, label = label, onAnchor = { anchor = it })
+            val left = (anchor.center.x - ItemRadius * Density).toInt()
+            val bottom = (anchor.center.y - ItemClearance * Density).toInt()
+            (0 until bottom).sumOf { y -> (left until frame.width).count { x -> frame.isChip(x, y) } }
+        }
+        assertTrue(short > 0, "no item was drawn above the button, so this checks nothing")
+        assertEquals(short, long, "the long label covers some of the button beside it")
+    }
+
     /** Chip pixels strictly above the item circles, which is where a label belongs. */
     private fun labelArea(items: Int): Int {
         var anchor = Rect.Zero
@@ -106,9 +126,16 @@ class FabMenuLabelTest {
      * the threshold, which is the whole reason for choosing a dark page.
      */
     private fun BufferedImage.chipPixelsIn(y: Int): Int =
-        (0 until width).count { x -> (getRGB(x, y) shr 8 and 0xFF) > SurfaceChannel }
+        (0 until width).count { x -> isChip(x, y) }
 
-    private fun render(items: Int, onAnchor: (Rect) -> Unit): BufferedImage {
+    private fun BufferedImage.isChip(x: Int, y: Int): Boolean = (getRGB(x, y) shr 8 and 0xFF) > SurfaceChannel
+
+    private fun render(
+        items: Int,
+        layout: FabMenuLayout = FabMenuLayout.Horizontal,
+        label: String = "Nearby",
+        onAnchor: (Rect) -> Unit,
+    ): BufferedImage {
         val expanded = mutableStateOf(true)
         var frame: BufferedImage? = null
         Scene(width = Width, height = Height, density = Density.toFloat()) {
@@ -119,7 +146,7 @@ class FabMenuLabelTest {
                         onExpandedChange = { expanded.value = it },
                         icon = Tabler.Outline.Plus,
                         contentDescription = "Add",
-                        layout = FabMenuLayout.Horizontal,
+                        layout = layout,
                         modifier = Modifier.reportBounds(onAnchor),
                     ) {
                         // The same word every time, deliberately: the assertion is
@@ -127,7 +154,7 @@ class FabMenuLabelTest {
                         // area, and three different words would be three different
                         // areas with nothing to compare.
                         repeat(items) { index ->
-                            item(Tabler.Outline.Star, "Nearby", onClick = {})
+                            item(Tabler.Outline.Star, label, onClick = {})
                         }
                     }
                 }
@@ -166,6 +193,9 @@ class FabMenuLabelTest {
          * that and still below the labels, which start a further `LabelGap` up.
          */
         const val ItemClearance = 32
+
+        /** Half of an item's circle. */
+        const val ItemRadius = 20
 
         /** Dark enough that nothing raised or shadowed can be confused with it. */
         val Page = Color(0xFF101820)

@@ -3,13 +3,14 @@
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import DemoWindow from '../../DemoWindow.svelte';
+	import { queryOf } from '../../query.ts';
 	import MapGround from './MapGround.svelte';
 
 	let { children }: { children: Snippet } = $props();
 
 	// In the address, so that the browser's own back leaves it.
-	const full = $derived(page.url.searchParams.has('full'));
-	const href = $derived(`${page.url.pathname}?${new URLSearchParams([...page.url.searchParams, ['full', '']])}`);
+	const full = $derived(queryOf(page.url).has('full'));
+	const href = $derived(`${page.url.pathname}?${new URLSearchParams([...queryOf(page.url), ['full', '']])}`);
 </script>
 
 <DemoWindow height={520} {full}>

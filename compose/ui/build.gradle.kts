@@ -1252,8 +1252,8 @@ tasks.named("check") {
 // The Compose plugin registers a `checkComposeUiTestConfiguration<Target>` task
 // for each web target of any project depending on `compose.uiTest`, and fails it
 // unless that target declares `binaries.executable()` — the webpack bundling a
-// browser test runner needs in order to load Skiko. `:ui-catalog` and `:ui-docs`
-// both declare one, because both genuinely ship a web bundle, and both pass.
+// browser test runner needs in order to load Skiko. `:ui-catalog` declares one,
+// because it genuinely ships a web bundle, and passes.
 // This module is a library and does not, so `check` and `build` have never run
 // to completion here; CI names its test tasks one by one to route around it.
 //
@@ -1275,7 +1275,7 @@ tasks.named("check") {
 // runs on the JVM.** `runComposeUiTest` renders through Skiko, and Skiko is also
 // what iOS and desktop draw with, so a JVM run exercises the same rasteriser two
 // of the four platforms ship. The web targets are covered by compiling every one
-// of them in the `targets` job, and by `:ui-docs` building and deploying a real
+// of them in the `targets` job, and by `:ui-catalog` building and deploying a real
 // wasm bundle of this library on every commit — which puts more of it through a
 // browser than a unit test would.
 //
@@ -1373,4 +1373,23 @@ tasks.register<Test>("jvmOnScreenTest") {
         "kontour.onScreen.captureDir",
         layout.buildDirectory.dir("on-screen").get().asFile.absolutePath,
     )
+}
+
+// What the documentation site's Compose tables are written from. The site is
+// built by node, which can't read Kotlin; without this file it falls back to the
+// parity manifest, which has no descriptions, and a deploy refuses to.
+tasks.register("writeApiReference") {
+    group = "documentation"
+    description = "Writes this library's and :ui-charts' public declarations, with what their KDoc says, as JSON for the site"
+    // Captured here: reaching for another project while it runs is invisible to the configuration cache.
+    val library = layout.projectDirectory.dir("src/commonMain/kotlin")
+    val charts = project(":ui-charts").layout.projectDirectory.dir("src/commonMain/kotlin")
+    val out = layout.buildDirectory.file("api-reference/compose.json")
+    inputs.dir(library).withPropertyName("library")
+    inputs.dir(charts).withPropertyName("charts")
+    outputs.file(out).withPropertyName("reference")
+    doLast {
+        out.get().asFile.apply { parentFile.mkdirs() }
+            .writeText(ApiReference.json(listOf(library.asFile to "kontour-ui", charts.asFile to "kontour-ui-charts")))
+    }
 }

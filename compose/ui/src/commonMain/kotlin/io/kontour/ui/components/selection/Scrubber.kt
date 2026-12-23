@@ -18,6 +18,7 @@ import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.rememberScrollableState
 import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.gestures.stopScroll
 import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
 import androidx.compose.foundation.gestures.snapping.snapFlingBehavior
@@ -606,7 +607,26 @@ fun Scrubber(
         settleJob[0] = null
     }
 
-    /** Where a tap, a key or an action sends it: travelled to, in either mode. */
+    /**
+     * Where a screen reader's action puts it: there at once, whatever it was
+     * doing. The drawing goes back to being the value's, where stopping a settle
+     * left it at wherever the settle had got to.
+     */
+    fun setAt(to: Float) {
+        stopSettling()
+        if (scrolls && scrollable.isScrollInProgress) {
+            shown = to
+            report(to)
+            // What ends a scroll finishes it too, from here.
+            scope.launch { scrollable.stopScroll() }
+        } else {
+            moving = false
+            currentOnValueChange(to)
+            currentFinished?.invoke()
+        }
+    }
+
+    /** Where a tap or a key sends it: travelled to, in either mode. */
     fun goTo(target: Float) {
         val to = clamp(target)
         if (scrolls) {
@@ -835,25 +855,19 @@ fun Scrubber(
                 // the value it set.
                 if (enabled) {
                     setProgress { target ->
-                        stopSettling()
-                        currentOnValueChange(stepped(target))
-                        currentFinished?.invoke()
+                        setAt(stepped(target))
                         true
                     }
                     if (labelled.isNotEmpty()) {
                         customActions = listOf(
                             CustomAccessibilityAction(strings.nextSegment) {
                                 val to = nextSegmentFrom(currentValue) ?: return@CustomAccessibilityAction false
-                                stopSettling()
-                                currentOnValueChange(stepped(to, up = true))
-                                currentFinished?.invoke()
+                                setAt(stepped(to, up = true))
                                 true
                             },
                             CustomAccessibilityAction(strings.previousSegment) {
                                 val to = previousSegmentFrom(currentValue) ?: return@CustomAccessibilityAction false
-                                stopSettling()
-                                currentOnValueChange(stepped(to, up = true))
-                                currentFinished?.invoke()
+                                setAt(stepped(to, up = true))
                                 true
                             },
                         )

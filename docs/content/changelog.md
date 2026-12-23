@@ -40,6 +40,33 @@ On `main`, and in the next release.
 - **Cursors**: `ColourPicker` has them, a crosshair over the area and a hand to grab
   its tracks with, and a `Switch`, a `SegmentedControl` and a `PageIndicator` show
   a closed hand while they are dragged.
+- **`ConfirmHostState.confirm`**: a second question asked while the first is up takes
+  its place. It was taken off the screen as the first ended, and its caller waited
+  for ever.
+- **`OverlayQueue`**: what it is showing stays until it is dismissed. A dialog or a
+  sheet shown from the queue suspended the queue, which closed it as it opened. Nothing
+  new is shown while something else is up, as before.
+- **`Scrubber`**: moved by a screen reader while it was still travelling to a tap, it
+  is drawn at the value again. It stayed where it had stopped.
+- **`DragHandle`**: an arrow key pressed while the sheet is still moving is a step from
+  where it is going. Up and then Down quickly left it a place too low.
+- **`Pagination`**: the last arrow keeps its width in a row that only just fits. The
+  arrows were counted as page numbers, which are narrower.
+- **`FabMenu`**: a long label is cut short in the room beside its button, and no longer
+  covers the button.
+- **`Tooltip`**: a card asked for beside its anchor, where there is little room, opens on
+  the other side if that has more. It was wrapped into what there was.
+- **`IconToggleButton`** with a `strikethrough`: the slash has a gap on each side on
+  every button. On one with no ground of its own it ran straight into the glyph.
+- **Haptics**: a long press isn't cut short by a tick straight after it.
+- **Accessibility**: a menu item and a command say their `shortcut`, and a `Combobox`
+  says when nothing matches.
+- **This site** is a new one, for both libraries. A switch chooses Compose or
+  Svelte, and every page has the Svelte components running on it. Each page has an
+  address of its own, `/ui/components/button`, and the old ones with a `#` still
+  arrive. The Compose gallery is at `/ui/gallery` and loads when it is opened.
+  There is full-text search, a list of what is on each page, and links to headings.
+  `llms.txt` and the Markdown pages are where they were, and cover both.
 
 ---
 

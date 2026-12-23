@@ -78,6 +78,8 @@
 		if (closeOnClick) menu?.dismiss();
 		onclick?.(event);
 	};
+	/** The key drawn at the end of the row is only a picture of one. Svelte's types don't know the attribute yet. */
+	const hint = $derived(shortcut === undefined ? {} : { 'aria-description': shortcut });
 	const look = $derived({
 		...menuStop,
 		class: ['item', 'k-press', className],
@@ -118,6 +120,7 @@ the menu and then does what it is for.
 
 {#if href !== undefined}
 	<a
+		{...hint}
 		{...rest as HTMLAnchorAttributes}
 		{...said as HTMLAnchorAttributes}
 		{...look}
@@ -130,7 +133,7 @@ the menu and then does what it is for.
 		{@render content()}
 	</a>
 {:else}
-	<button {...rest} {...said} {...look} role={role ?? said.role} type="button" {disabled} onclick={pressed} {@attach press}>
+	<button {...hint} {...rest} {...said} {...look} role={role ?? said.role} type="button" {disabled} onclick={pressed} {@attach press}>
 		{@render content()}
 	</button>
 {/if}

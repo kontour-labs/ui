@@ -1356,12 +1356,6 @@ enum class PageIndicatorStyle {
      * rests like the first and travels like the second, which is the only one of
      * the three that is legible in both states.
      *
-     * It also fixes something [Worm] gets wrong and this one cannot: under a
-     * worm every dot is drawn inactive and **no dot reports as selected**, so a
-     * screen reader hears a row of page buttons with none of them current. The
-     * pill is drawn on top of the dots rather than in place of them, so the
-     * selection is a fact about a dot again.
-     *
      * Its layout **is** [Dots]': the row widens the current dot to `ActiveWidth`
      * exactly as that style does, and the pill at rest is that dot's own box. So
      * the gaps are the one gap everywhere, the two styles are the same width, and

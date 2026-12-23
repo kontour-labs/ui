@@ -5,17 +5,17 @@
 
 Needs two build outputs and fails if either is absent, which is the point:
 
-  * `compose/ui-docs/build/generated/apiTables/ApiTables.kt` — written by
-    `:ui-docs:generateApiTables`, and carrying `apiReferencePaths`, the map the
-    site turns a symbol into a URL with.
+  * `compose/ui/build/api-reference/compose.json` — written by
+    `:ui:writeApiReference`, and carrying `reference`, the map the site turns a
+    symbol into a URL with.
   * `compose/ui/build/dokka/html/scripts/pages.json` — written by
     `:ui:dokkaGenerateHtml`, and listing every page the reference published.
 
 ## Why the site derives a path instead of reading this file
 
-Build order. CI builds the site *before* it builds the reference, so making
-`:ui-docs` depend on `pages.json` would reverse the two for the sake of a
-mapping that is a pure function of a package and a name. So the generator
+Build order. The reference is the slow half and is built again for each release,
+so making the site wait for `pages.json` would hold it up for the sake of a
+mapping that is a pure function of a package and a name. So the task
 derives it — every capital becomes a dash and a lowercase letter, a function is
 a file and a type is a directory with an index in it — and this script is what
 stops that being a guess: run after both, it compares all 357 derived paths
@@ -39,23 +39,16 @@ import re
 import sys
 from pathlib import Path
 
-TABLES = Path("compose/ui-docs/build/generated/apiTables/ApiTables.kt")
+TABLES = Path("compose/ui/build/api-reference/compose.json")
 # One per module the site links into: the library's, and the charts', which
 # `lay-out-site.py --api-module` mounts beside it. A derived path starts with
 # the module's directory, as each `pages.json` location does.
 PAGES = [Path("compose/ui/build/dokka/html/scripts/pages.json"), Path("compose/ui-charts/build/dokka/html/scripts/pages.json")]
 
-ENTRY = re.compile(r'^\s*"([^"]+)" to "([^"]+)",$', re.MULTILINE)
-
 
 def derived() -> dict[str, str]:
-    """`apiReferencePaths`, read out of the generated Kotlin."""
-    text = TABLES.read_text()
-    marker = "internal val apiReferencePaths: Map<String, String> = mapOf("
-    if marker not in text:
-        raise SystemExit(f"{TABLES} has no apiReferencePaths — regenerate it")
-    block = text.split(marker, 1)[1].split("\n)", 1)[0]
-    return {name: path for name, path in ENTRY.findall(block)}
+    """The path the site links each symbol to."""
+    return json.loads(TABLES.read_text())["reference"]
 
 
 def published() -> set[str]:
@@ -77,8 +70,8 @@ def page_symbols() -> list[tuple[str, str]]:
 
 
 def main() -> int:
-    needed = [(TABLES, ":ui-docs:generateApiTables")]
-    needed += [(pages, f":{pages.parts[0]}:dokkaGenerateHtml") for pages in PAGES]
+    needed = [(TABLES, ":ui:writeApiReference")]
+    needed += [(pages, f":{pages.parts[1]}:dokkaGenerateHtml") for pages in PAGES]
     for required, task in needed:
         if not required.exists():
             print(f"missing {required} — run `compose/gradlew -p compose {task}` first", file=sys.stderr)

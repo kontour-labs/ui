@@ -41,6 +41,8 @@ says what the field shows and what the rows are.
 		query?: string;
 		onquery?: (query: string) => void;
 		rows: Snippet;
+		/** Says that nothing matches what was typed. */
+		nothing?: string;
 		/** What is under the value, within the outline. */
 		inside?: Snippet;
 	}
@@ -83,6 +85,7 @@ says what the field shows and what the rows are.
 		query,
 		onquery,
 		rows,
+		nothing,
 		inside,
 		id,
 		class: className,
@@ -115,7 +118,8 @@ says what the field shows and what the rows are.
 
 	const turn = animated(
 		() => (expanded ? 180 : 0),
-		() => (motion.reduceMotion ? null : motion.spring('default')),
+		// Past the half turn and back, as every chevron that turns does.
+		() => (motion.reduceMotion ? null : motion.spring('bouncy')),
 		0.05,
 	);
 
@@ -284,6 +288,8 @@ says what the field shows and what the rows are.
 			{/if}
 		</button>
 	{/if}
+	<!-- The focus stays in the field, so nothing else tells a screen reader that the rows have gone. -->
+	{#if searches}<span class="said" role="status">{expanded ? nothing : ''}</span>{/if}
 </FieldScaffold>
 
 {#snippet trailing()}

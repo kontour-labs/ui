@@ -682,7 +682,7 @@ private fun FabMenuItems(
             if (constraints.hasBoundedHeight) constraints.maxHeight else 0,
         )
         val loose = Constraints(maxWidth = container.width, maxHeight = container.height)
-        val placeables = measurables.map { it.measure(loose) }
+        val buttons = items.indices.map { measurables[it * 2 + 1].measure(loose) }
 
         val anchor = (anchorInRoot() ?: Rect.Zero).translate(-host.originInRoot)
         val centre = anchor.center
@@ -705,11 +705,25 @@ private fun FabMenuItems(
             gap = gapPx,
             margin = marginPx,
         )
+        // No wider than the room beside its own button, where a long one was
+        // held on screen by moving it back over the button it names.
+        val labels = items.indices.map { index ->
+            val room = if (layout == FabMenuLayout.Horizontal) {
+                container.width.toFloat()
+            } else {
+                val edge = buttons[index].width / 2f - roomPx + labelGapPx
+                val x = geometry.points[index].x
+                (if (geometry.labelOnLeft) x - edge else container.width - x - edge) + roomPx - marginPx
+            }
+            measurables[index * 2].measure(
+                loose.copy(maxWidth = room.toInt().coerceIn(0, container.width)),
+            )
+        }
 
         layout(container.width, container.height) {
             items.indices.forEach { index ->
-                val label = placeables[index * 2]
-                val button = placeables[index * 2 + 1]
+                val label = labels[index]
+                val button = buttons[index]
                 val fraction = if (stayPut) 1f else fractions[index].value
 
                 // Out of the FAB and back into it. The travel is interpolated

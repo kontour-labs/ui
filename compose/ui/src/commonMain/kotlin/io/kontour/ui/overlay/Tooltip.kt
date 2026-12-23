@@ -608,7 +608,8 @@ fun Modifier.coachmark(
     DisposableEffect(id) { onDispose { queue.withdraw(id) } }
 
     CoachMarkOverlay(
-        visible = queue.current?.id == id,
+        // A mark is not what makes the host busy, so it goes while something else does.
+        visible = queue.current?.id == id && !queue.suppressed,
         anchor = { bounds },
         title = title,
         message = message,

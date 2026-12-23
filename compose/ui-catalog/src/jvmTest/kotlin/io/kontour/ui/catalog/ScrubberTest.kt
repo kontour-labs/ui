@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -21,6 +22,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
@@ -272,6 +274,52 @@ class ScrubberTest {
         node.performSemanticsAction(SemanticsActions.SetProgress) { it(150f) }
         waitForIdle()
         assertEquals(100f, value, "setProgress past the end is held at the end")
+    }
+
+    /**
+     * Set by a screen reader while it is still travelling to a tap, it is drawn
+     * at the value from then on. It stopped where it was and stayed there,
+     * whatever the value did next.
+     */
+    @Test
+    fun setWhileItTravelsItIsDrawnWhereItWasSet() {
+        for (span in listOf(null, 40f)) runDesktopComposeUiTest(width = 400, height = 200) {
+            var value by mutableStateOf(50f)
+            var finished = 0
+            setContent {
+                KontourTheme {
+                    Scrubber(
+                        value = value,
+                        onValueChange = { value = it },
+                        valueRange = 0f..100f,
+                        visibleSpan = span,
+                        segments = segments,
+                        contentDescription = "Replay",
+                        onValueChangeFinished = { finished++ },
+                    )
+                }
+            }
+            val node = onNodeWithContentDescription("Replay")
+            mainClock.autoAdvance = false
+            node.performTouchInput { click(Offset(centerX + width / 4f, centerY)) }
+            mainClock.advanceTimeBy(48)
+            // A tap on a fitted one has finished already, as the finger lifted.
+            val before = finished
+            node.performSemanticsAction(SemanticsActions.SetProgress) { it(20f) }
+            mainClock.autoAdvance = true
+            waitForIdle()
+            assertEquals(20f, value, "showing $span at once")
+            assertEquals(before + 1, finished, "showing $span at once, it finished once")
+            // The app moves it, and the drawing goes too.
+            value = 80f
+            waitForIdle()
+            val moved = node.captureToImage().toPixelMap()
+            value = 20f
+            waitForIdle()
+            val back = node.captureToImage().toPixelMap()
+            val differs = (0 until moved.width).any { x -> moved[x, moved.height / 2] != back[x, back.height / 2] }
+            assertTrue(differs, "showing $span at once, it is drawn the same at 80 as at 20")
+        }
     }
 
     @Test

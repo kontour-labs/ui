@@ -503,7 +503,7 @@ fun BreadcrumbsBasics() {
 fun PaginationBasics() {
     var page by remember { mutableStateOf(0) }
 
-    // `window` is how many numbers sit either side of the current one; the run
-    // collapses differently at each end so the control never changes width.
+    // `window` is how many numbers sit either side of the current one. A gap
+    // stands for the rest.
     Pagination(value = page, pageCount = 40, onValueChange = { page = it })
 }

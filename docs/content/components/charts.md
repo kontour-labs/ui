@@ -1,7 +1,7 @@
 # Charts
 
-Numbers as pictures. In their own module, `io.kontour:ui-charts`, so an app
-with no chart carries none of them.
+Charts are in their own module, `io.kontour:ui-charts`, so an app with no chart
+carries none of them.
 
 | | For | Instead of |
 |---|---|---|
@@ -9,8 +9,8 @@ with no chart carries none of them.
 | [`SectorChart`](chart.md#sectorchart) | The parts of one whole, as a pie or a donut | A `Chart` of bars, for more than six parts or more than one whole |
 | [`Sparkline`](chart.md#sparkline) | A trend at the size of a word | A `Stat`'s trend, when the direction is all that matters |
 
-Every chart takes its colours from the theme, writes its numbers and dates
-with `Theme.formats`, and says what it shows to a screen reader in a sentence
-before anything in it. Where colour is not enough (at the high contrast tier,
-or where the reader has asked), each series also has its own dash, symbol and
-hatching. See [`Chart`](chart.md#accessibility).
+Every chart takes its colours from the theme and writes its numbers and dates with
+`Theme.formats`. To a screen reader it says what it shows in a sentence before
+anything in it. Where colour is not enough (at the high contrast tier, or where the
+reader has asked), each series also has its own dash, symbol and hatching. See
+[`Chart`](chart.md#accessibility).

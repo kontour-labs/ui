@@ -68,6 +68,7 @@
 	import { colourValue, styles } from '../theme/css.ts';
 	import { ease, springAt, springLength } from '../theme/motion.ts';
 	import { useMotion } from '../theme/theme-motion.ts';
+	import { keepsPresses } from '../interaction/keeps-presses.ts';
 	import { carryingAttribute, rovingTabs } from './roving-tabs.ts';
 	import { StripDrag, stripTab } from './strip-drag.svelte.ts';
 	import StripScrollbar from './StripScrollbar.svelte';
@@ -372,6 +373,7 @@ scrolls. For views of one thing, which the reader doesn't open and close, use a
 	onpointerdowncapture={(event) => (byMouse = event.pointerType === 'mouse')}
 	onpointerleave={() => (frozen = undefined)}
 	{@attach measures}
+	{@attach keepsPresses}
 >
 	<div class="tabs">
 		<div class="scroller" bind:this={scroller} {@attach overflows && fadingEdges(undefined, true)}>

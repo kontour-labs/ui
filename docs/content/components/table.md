@@ -28,25 +28,26 @@ Table(
 `Table` is for rows of records you compare across columns: departures by route,
 platform and time, or trips by date, distance and fare. Each item is a row, and
 each `column` says what its cell shows for an item. **The header stays put while
-the rows scroll under it**, lazily, so a table of thousands composes only the
-rows on screen. A footer row, if any column has one, stays at the bottom.
+the rows scroll under it.** The rows are lazy, so a table of thousands composes
+only the ones on screen. A footer row, if any column has one, stays at the bottom.
 
 ## Sizing columns
 
 Each column is sized one of three ways:
 
 - **`width`** is fixed: a route number, a status icon.
-- **`weight`** takes a share of the room left once the others are sized, the way
-  a `Row`'s weights share it. The table fills its width exactly when it can. A
-  weighted column never goes narrower than its title, or than `minWidth`.
+- **`weight`** takes a share of the room left once the others are sized, as in a
+  `Row`. The table fills its width exactly when it can. A weighted column never
+  goes narrower than its title, or than `minWidth`.
 - **Neither** fits the column to its title and to fifty of its rows: the first
-  twenty, the last ten and twenty spread between, so a wider value further down
-  is seen as well as the ones on screen when the table opens. It is fitted
-  again when `items` is a new list — a page loaded in, a refresh, a sort — and
-  takes the wider of the two: a column can widen once when the data changes,
-  and never narrows or moves while it scrolls. A row the sample misses can still
-  be wider than its column and is cut short, so a column whose values must
-  never be — dates, amounts — is given a `width` or a `minWidth`.
+  twenty, the last ten and twenty spread between. That way a wider value further
+  down counts too.
+  - The column is fitted again when `items` is a new list, such as a page loaded
+    in, a refresh or a sort, and takes the wider of the two. So it can widen once
+    when the data changes, and never narrows or moves while it scrolls.
+  - A row the sample misses can still be wider than its column, and is cut short.
+    Give a column whose values must never be cut, such as dates or amounts, a
+    `width` or a `minWidth`.
 
 `numeric = true` sets a column in tabular figures, so its digits line up down
 the rows, and against its end edge. `align` places any column's cells, and
@@ -54,20 +55,20 @@ the rows, and against its end edge. `align` places any column's cells, and
 
 ## Scrolling across
 
-When the columns are wider than the table, **they scroll across together**:
-header, rows and footer as one. A drag anywhere moves every row, and a fling on
-one is not stopped by another. The first `stickyColumns` stay pinned at the
-start, so a row keeps its name however far across it is read, and a rule
-appears at their edge once something has slid under it. Pinned columns never
-cover more than half the table. On a screen too narrow for that, the last of
-them scroll too.
+When the columns are wider than the table, **they scroll across together**: header,
+rows and footer as one. A drag anywhere moves every row, and a fling on one is not
+stopped by another.
+
+The first `stickyColumns` stay pinned at the start, so a row keeps its name however
+far across it is read. A rule appears at their edge once something has slid under
+it. Pinned columns never cover more than half the table. On a screen too narrow for
+that, the last of them scroll too.
 
 With `narrowStickyColumns`, the pinned columns **narrow a little as the rest are
-scrolled across**, to about two thirds of their width, giving the scrolling
-columns the room. They narrow in step with the first stretch of the scroll, so
-they follow the finger, and widen again as the table comes back to its start.
-What is in them is cut and faded at their ends rather than wrapped, so nothing
-reflows as they move; a checkbox column keeps its width.
+scrolled across**, to about two thirds of their width, which gives the scrolling
+columns more room. They narrow in step with the first stretch of the scroll and
+widen again as the table comes back to its start. What is in them is cut and faded
+at the end and does not wrap, so nothing reflows. A checkbox column keeps its width.
 
 `TableState` holds both scroll positions: down through its `listState`, and
 across through `horizontalOffset` and `scrollHorizontallyTo`. `rememberTableState`
@@ -75,12 +76,12 @@ keeps them across recreation.
 
 ## Sorting is yours
 
-A tap on a sortable header calls `onSortChange` with the sort it asks for: the
-same column the other way round, or a new column ascending. The header shows an
-arrow for `sort`. **The table sorts nothing itself.** Sort the items and pass
-them back. That is where a sort belongs when the rows come from a query or
-arrive a page at a time. `sortable = false` leaves one column's header alone,
-and without `onSortChange` no header is sortable.
+A tap on a sortable header calls `onSortChange` with the sort it asks for: the same
+column the other way round, or a new column ascending. The header shows an arrow for
+`sort`. **The table sorts nothing itself.** Sort the items and pass them back. When
+the rows come from a query or arrive a page at a time, that is where the sort
+belongs. `sortable = false` leaves one column's header alone, and without
+`onSortChange` no header is sortable.
 
 ## Picking rows
 

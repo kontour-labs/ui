@@ -511,7 +511,7 @@ private fun IconButtonSurface(
                             contentDescription = contentDescription,
                             modifier = Modifier
                                 .then(turn)
-                                .slash(strike, contentColour, container, strikeWidth),
+                                .slash(strike, contentColour, strikeWidth),
                             size = metrics.iconSize,
                         )
                     }
@@ -521,7 +521,7 @@ private fun IconButtonSurface(
                         contentDescription = contentDescription,
                         modifier = Modifier
                             .then(turn)
-                            .slash(strike, contentColour, container, strikeWidth),
+                            .slash(strike, contentColour, strikeWidth),
                         size = metrics.iconSize,
                     )
                 }
@@ -534,13 +534,11 @@ private fun IconButtonSurface(
  * The slash across a toggled-off glyph, or nothing at all.
  *
  * A tiny wrapper so the two `Icon` call sites above read the same whether or not
- * a slash was asked for — see [strikethrough] for what it draws and why the
- * groove is the container's colour rather than the page's.
+ * a slash was asked for — see [strikethrough] for what it draws.
  */
 private fun Modifier.slash(
     strike: (() -> Float)?,
     colour: Color,
-    container: Color,
     width: Dp,
 ): Modifier = if (strike == null) {
     this
@@ -548,7 +546,6 @@ private fun Modifier.slash(
     strikethrough(
         progress = strike,
         colour = colour,
-        halo = container,
         width = width,
     )
 }

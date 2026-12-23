@@ -24,9 +24,8 @@ import io.kontour.icons.tabler.outline.Windmill
  * gallery be *generated from* the demos rather than be a second, hand-written
  * list of the same components that has to be remembered.
  *
- * The names match `familyOrder` in `:ui-docs`, checked there rather than here
- * because the dependency runs `:ui-docs` → `:ui-catalog` and this module cannot
- * see that list.
+ * The names, and their order, are the documentation's, in `docs/content/tree.json`:
+ * `check-components.py` holds the two together.
  */
 @Immutable
 class DemoFamily(

@@ -16,48 +16,46 @@ val commands = remember {
 CommandPalette(visible = open, onDismissRequest = { open = false }, commands = commands)
 ```
 
-Commands carry `keywords` as well as a label, so "prefs" finds Settings, and a
-`shortcut` string that is shown rather than bound — the binding lives with the
-action, and a palette that claimed to own it would be a second source of truth.
+Commands carry `keywords` as well as a label, so "prefs" finds Settings. The `shortcut`
+string is shown but not bound: bind the keys where the action is.
 
-It hangs near the top of the window rather than in the middle, so the list grows
-down as it filters instead of the panel jumping up, and keeps clear of the
-window's insets and, by `Theme.spacing.md`, its sides: on a phone it is the
-width of the screen less a margin, and wider up it stops at `width`.
-**The closest first.** Typing filters the commands with `matches` and orders
-what is left by `similarity`, closest first: "set" puts *Set theme* (the label
-starts with it) ahead of *Sync settings* (a word in it does), ahead of
-*Preferences* (its keyword *settings* does), ahead of *Reset zoom* (the query is
-inside a word). The highlight is on the top row, so Enter runs the closest.
-Commands that answer as closely keep their order in `commands`, and with
-nothing typed the list is in that order.
+The palette hangs near the top of the window, so the list grows down as it filters and
+the panel does not jump. It keeps clear of the window's insets and, by
+`Theme.spacing.md`, its sides. On a phone it is the width of the screen less a margin,
+and on a wider window it stops at `width`.
 
-Past `maxHeight` the results scroll, and fade out at whichever end there are
-more of them ([`fadingEdges`](modifier-fading-edges.md)), so a row cut off at the panel's
-foot does not read as the last.
+**The closest first.** Typing filters the commands with `matches` and orders what is
+left by `similarity`, closest first. "set" puts *Set theme* (the label starts with it)
+ahead of *Sync settings* (a word in it does), ahead of *Preferences* (its keyword
+*settings* does), ahead of *Reset zoom* (the query is inside a word). The highlight is
+on the top row, so Enter runs the closest. Commands that answer as closely keep their
+order in `commands`, and with nothing typed the list is in that order.
 
-**The keyboard is the point.** It opens on a chord, filters as you type, moves
-with the arrow keys and runs on Enter, without the pointer being touched — see
-[the overlay guide](../overlays.md#the-keyboard-is-the-point).
+Past `maxHeight` the results scroll. They fade out at whichever end there are more of
+them ([`fadingEdges`](modifier-fading-edges.md)), so a row cut off at the panel's foot
+does not read as the last.
+
+**It is made for the keyboard.** It opens on a chord, filters as you type, moves with
+the arrow keys and runs on Enter, without the pointer being touched. See [the overlay
+guide](../overlays.md#the-keyboard-is-the-point).
 
 ---
 
 ## Accessibility
 
-The field takes focus when the palette opens, so a keyboard user types straight
-into it. Up and down move the selection, Enter runs it, Escape closes — through
+The field takes focus when the palette opens, so a keyboard user types straight into it.
+Up and down move the selection, Enter runs it and Escape closes. These go through
 `onPreviewKeyEvent`, before the field's own editing handlers.
 
-Being keyboard-first is the point of the component, which makes the same warning
-as the context menu load-bearing: **a command reachable only from the palette is
-unreachable on a phone**, where there is no keyboard shortcut to open it. The
-palette is an accelerator over actions that already exist.
+**A command reachable only from the palette is unreachable on a phone**, where there is
+no keyboard shortcut to open it. As with a context menu, use the palette as a faster way
+to actions that already exist elsewhere.
 
-At high contrast each result row and the search field take an outline, and the
-highlighted row takes an accent one as well: the `selectionEdge()` a selected
-[`ListItem`](list-item.md) has. The panel takes an edge too, as a
-[`Dialog`](dialog.md) on the same dimmed layer does.
+At high contrast each result row and the search field take an outline. The highlighted
+row takes an accent one as well: the `selectionEdge()` a selected
+[`ListItem`](list-item.md) has. The panel takes an edge too, as a [`Dialog`](dialog.md)
+on the same dimmed layer does.
 
-Under reduced motion the palette fades in where it rests instead of settling
-from a slightly larger scale, and arrowing past the last visible row brings the
-highlight into view at once rather than scrolling to it.
+Under reduced motion the palette fades in where it rests instead of settling from a
+slightly larger scale. Arrowing past the last visible row brings the highlight into view
+at once instead of scrolling to it.

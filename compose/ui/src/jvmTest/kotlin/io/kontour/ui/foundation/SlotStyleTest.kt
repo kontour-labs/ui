@@ -15,6 +15,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -116,7 +117,8 @@ class SlotStyleTest {
         // nothing.
         fun ink(): Int {
             waitForIdle()
-            val key = onNodeWithText("⌘S", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            // The first of two: what says it, and the key cap that draws it inside.
+            val key = onAllNodesWithText("⌘S", useUnmergedTree = true)[0].fetchSemanticsNode().boundsInRoot
             val map = onRoot().captureToImage().toPixelMap()
             val ground = map[(key.left - 48f).toInt(), key.center.y.toInt()]
             var count = 0

@@ -13,7 +13,9 @@ check, the foundations, the everyday components (the actions, the selection
 controls, the plain fields, the simpler display components and haptics), the
 overlays and sheets, and navigation with `ui-kit`. What each still leaves out
 waits for a later phase and is `pending` in `design/parity/`. Phase 5, the docs
-site, is next. `status` is moved over on a branch of its own, which waits for the
+site, is written: `packages/ui-docs`, with [`pages.md`](pages.md) on how a page
+says things about both libraries. The old site's gTurbo theme, and its settings for
+input modality and a pseudo-locale, are not in it. The next phase is 6. `status` is moved over on a branch of its own, which waits for the
 packages to be on npm.
 
 ## What was decided
@@ -87,17 +89,16 @@ both.
 ```
 compose/      The Gradle root: ui, ui-nav3, ui-charts, haptics,
               ui-catalog, ui-samples, showcase, probes, buildSrc
-              (and ui-docs, today's Wasm site, until docs/site replaces it)
               CLAUDE.md for Compose
 svelte/       The npm workspace: packages/{ui,ui-charts,haptics,ui-kit},
-              catalog, samples
+              and ui-catalog, ui-samples and ui-docs, the documentation site
               CLAUDE.md for Svelte
 design/       What both are made from
   tokens/     colours, type, spacing, shapes, elevation, motion, sizing
   strings/    the library's English, with its plural forms
   fixtures/   test cases both libraries run
   parity/     the mapping, the exemptions and the generated manifest
-docs/         content/ (the pages), site/ (SvelteKit), building/, checks/
+docs/         content/ (the pages), building/, checks/
 CLAUDE.md     The parity rule, and which file to read next
 ```
 

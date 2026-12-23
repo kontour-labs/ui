@@ -6,8 +6,8 @@ its own with its conventions and traps: read it before working in that folder.
 
 | | |
 |---|---|
-| [`compose/`](compose/CLAUDE.md) | The Gradle build: `io.kontour:ui`, `ui-nav3`, `ui-charts` and `haptics`, the gallery, the samples and the docs site |
-| [`svelte/`](svelte/CLAUDE.md) | The npm packages, `@kontour-labs/ui` and the rest. **Being ported for 0.6.0**: [`svelte-port.md`](docs/building/svelte-port.md) is the plan and says which phase it is in |
+| [`compose/`](compose/CLAUDE.md) | The Gradle build: `io.kontour:ui`, `ui-nav3`, `ui-charts` and `haptics`, the gallery and the samples |
+| [`svelte/`](svelte/CLAUDE.md) | The npm packages, `@kontour-labs/ui` and the rest, and the documentation site for both libraries. **Being ported for 0.6.0**: [`svelte-port.md`](docs/building/svelte-port.md) is the plan and says which phase it is in |
 | [`design/`](design/README.md) | What both libraries are made from: tokens, strings, shared test cases, and the parity manifest |
 | `docs/content/` | The documentation's pages, one set for both libraries |
 | `docs/checks/` | The Python checks and generators. **Run them from the top of the repository** |
@@ -19,6 +19,7 @@ The full reasons are in these files, which win where a `CLAUDE.md` disagrees:
 |---|---|
 | [`docs/building/parity.md`](docs/building/parity.md) | Keeping the two libraries the same: the rule, the exceptions, how to add something to both |
 | [`docs/building/contributing.md`](docs/building/contributing.md) | How a component is shaped: parameter order, names, tokens, state, accessibility, and its checklist |
+| [`docs/building/pages.md`](docs/building/pages.md) | Writing a documentation page for both libraries, and its compiled examples |
 | [`docs/building/testing.md`](docs/building/testing.md) | Every gate, what CI runs and when, the goldens, the clocks |
 | [`docs/building/releasing.md`](docs/building/releasing.md) | Tags, `maven.kontour.io`, a failed release |
 | [`docs/README.md`](docs/README.md) | The library's layers and the rules that follow from them |

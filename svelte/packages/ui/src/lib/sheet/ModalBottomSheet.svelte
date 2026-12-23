@@ -125,7 +125,7 @@ drag down closes it:
 
 ```svelte
 <ModalBottomSheet bind:visible={open} paneTitle="Rename favourite">
-	<SheetHeader title="Rename favourite" supporting="Perth Underground" />
+	<SheetHeader label="Rename favourite" supporting="Perth Underground" />
 	<Button onclick={save}>Save</Button>
 </ModalBottomSheet>
 ```

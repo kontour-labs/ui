@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """What a reader downloads, with ceilings that only go down.
 
-The site's load time had no budget, no gate and no test. `docs/building/testing.md`
-says the suite is "counted, not timed", which is the right call for a component —
-a recomposition count is the same number on a JVM and on a phone — and it left the
-one thing a reader actually complains about unmeasured. Nothing anywhere asserted
-on the size of the bundle.
+`docs/building/testing.md` says the suite is "counted, not timed", which is the
+right call for a component — a recomposition count is the same number on a JVM and
+on a phone — and it leaves out the one thing a reader actually complains about,
+which is waiting. This is the cheap half of that. `docs/checks/measure-web.mjs`
+opens a browser and reports what a load *costs*; this reports what it *weighs*,
+needs no browser, and runs in under a second, so it can sit in CI on every change.
 
-This is the cheap half of that. `docs/checks/measure-web.mjs` opens a browser and reports
-what the load *costs*; this reports what it *weighs*, needs no browser, and runs in
-under a second, so it can sit in CI on every change.
+Three things are weighed: the Compose gallery, which until 0.6.0 was inside the
+documentation site and was most of it; with `--site`, what opening a page of the
+site fetches; and with `--probes`, the smallest apps on the Compose library.
 
 Sizes are gzip, because that is what crosses the wire — the host compresses text
 and Wasm and leaves fonts alone, and the difference between the two numbers is a
@@ -23,6 +24,7 @@ binary is invisible inside a number Skia dominates. Splitting them is what makes
 this a ratchet on our own code.
 
     python3 docs/checks/check-bundle-size.py [--dist DIR] [--update]
+    python3 docs/checks/check-bundle-size.py --site
     python3 docs/checks/check-bundle-size.py --probes [--update]
 
 `--probes` weighs the apps in `probes/` instead: one app each, so the figure is
@@ -323,15 +325,27 @@ import sys
 # takes it out as well; measured after that.
 #
 # `js` through `--update`'s rule by hand, over this figure.
+#
+# Lowered 2026-12-23 for 0.6.0, `--update` over a full distribution measured here,
+# on a Mac: what is weighed is now `:ui-catalog`'s own web app and not the site,
+# which is SvelteKit's. `app` is 3,279,857 against 4,076,928 in 0.5.7: the pages'
+# prose, the parameter tables, the icon browser and the site's own shell were
+# compiled into it, and are HTML now.
 
 CEILINGS = {
-    "skiko": 3_430_000,
-    "app": 4_320_000,
+    "skiko": 3_130_000,
+    "app": 3_380_000,
     "js": 160_000,
     "fonts": 370_000,
     "other": 10_000,
-    "total": 8_290_000,
+    "total": 7_040_000,
 }
+
+# What opening a page of the site fetches before anything is touched, in gzip
+# bytes: its HTML, and every script and style that the HTML names. Fonts aren't
+# in it, and neither is a demo's code that arrives later. Set 2026-12-23 with room
+# to grow, because the pages are still being written.
+SITE_CEILINGS = {"index": 230_000, "components/button": 250_000, "changelog": 460_000}
 
 # The whole *distribution*, in files — `dist.rglob("*")`, which is every file the
 # build emits and not the subset a browser fetches to show the first frame. The
@@ -418,17 +432,20 @@ def transfer_size(path: pathlib.Path) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dist", default="compose/ui-docs/build/dist/wasmJs/productionExecutable")
+    parser.add_argument("--dist", default="compose/ui-catalog/build/dist/wasmJs/productionExecutable")
     parser.add_argument("--update", action="store_true")
     parser.add_argument("--probes", action="store_true")
+    parser.add_argument("--site", action="store_true")
     options = parser.parse_args()
 
     if options.probes:
         return check_probes(options.update)
+    if options.site:
+        return check_site()
 
     dist = pathlib.Path(options.dist)
     if not dist.is_dir():
-        print(f"no distribution at {dist} — run :ui-docs:wasmJsBrowserDistribution first")
+        print(f"no distribution at {dist} — run :ui-catalog:wasmJsBrowserDistribution first")
         return 2
 
     skiko_sizes = {p.stat().st_size for p in pathlib.Path("compose").glob("*/build/compose/**/skiko.wasm")}
@@ -487,6 +504,29 @@ def main() -> int:
         )
         return 1
 
+    print("\n  Under every ceiling.")
+    return 0
+
+
+SITE = pathlib.Path("svelte/packages/ui-docs/build")
+
+
+def check_site() -> int:
+    over = []
+    for name, ceiling in SITE_CEILINGS.items():
+        page = SITE / f"{name}.html"
+        if not page.is_file():
+            print(f"no {page} — run `npm run build -w @kontour-labs/ui-docs` in svelte/ first")
+            return 2
+        html = page.read_text()
+        named = {SITE / path for path in re.findall(r'(?:href|src|import\()=?"/ui/(_app/[^"]+\.(?:js|css))"', html)}
+        size = transfer_size(page) + sum(transfer_size(path) for path in named)
+        print(f"  {name:>20}  {size:10,}  of {ceiling:10,}   {len(named)} files")
+        if size > ceiling:
+            over.append(name)
+    if over:
+        print(f"\n  Over: {', '.join(over)}. A page got heavier for everybody who opens it.")
+        return 1
     print("\n  Under every ceiling.")
     return 0
 

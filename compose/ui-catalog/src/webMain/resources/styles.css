@@ -4,4 +4,45 @@ html, body {
     margin: 0;
     padding: 0;
     overflow: hidden;
+    background: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+    html, body { background: #121212; }
+}
+
+/*
+  The boot state. Compose draws over the whole viewport once it starts, so this
+  needs no removing.
+*/
+#booting {
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #6b6b6b;
+    padding: 48px;
+}
+
+#booting p { margin: 0; }
+
+@media (prefers-color-scheme: dark) {
+    #booting { color: #a3a3a3; }
+}
+
+/*
+  Printing: a note, and nothing of the app, which prints as an empty canvas.
+  On the root, not in the body: Compose replaces the body's children with its
+  own element as it starts. See installing.md, "Printing, and a lost canvas".
+*/
+@media print {
+    html, body { overflow: visible; background: #ffffff; }
+    body { visibility: hidden; }
+    html::before {
+        content: "The gallery is drawn by an app and does not print. The documentation at docs.kontour.io/ui does.";
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+        padding: 48px;
+        font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+        color: #121212;
+    }
 }

@@ -1,7 +1,8 @@
 # `PullToRefresh`
 
-Pull at the top of a list to reload. The indicator appears past a threshold, so
-a list that is merely over-scrolled does not fire a request.
+Pull at the top of a list to reload. The indicator grows in with the pull, and only
+a pull past the threshold refreshes, so a list that is merely over-scrolled does not fire
+a request.
 
 <!--sample:PullToRefreshBasics-->
 ```kotlin
@@ -16,77 +17,56 @@ PullToRefresh(refreshing = refreshing, onRefresh = { refresh() }, scrollState = 
 ```
 
 **Hand it the list's state.** `scrollState` is the content's `LazyListState`,
-`LazyGridState` or `ScrollState`, and it is how the refresh knows the list is at
-its top. It is required, and `null` is an answer: for content that does not
-scroll, or whose state cannot be had.
+`LazyGridState` or `ScrollState`, and it tells the refresh when the list is at its
+top. It is required. Pass `null` for content that does not scroll, or whose state
+you cannot get.
 
-**A finger, not a mouse.** A finger or a pen pulls; since 0.5.7 a mouse does
-not, unless `pullsWithMouse = true`. A desktop's lists do not drag, and a page
-that came down under a mouse felt like a phone's gesture worn by a computer. A
-laptop with a touchscreen pulls by touch. Turned on, a mouse pulls only where
-`scrollState` says the list is at its top: without it the refresh judges from
-the scrolls it sees going past, and a list moved any other way — a key,
-`animateScrollToItem`, a position restored partway down — is not seen to move.
+**A finger or a pen pulls, and a mouse does not.** Since 0.5.7 a mouse pulls only
+with `pullsWithMouse = true`, because a desktop's lists do not drag. A laptop with
+a touchscreen pulls by touch. With it on, a mouse pulls only where `scrollState`
+says the list is at its top. Without a `scrollState` the refresh judges from the
+scrolls it sees going past, so it misses a list moved any other way: by a key, by
+`animateScrollToItem`, or by a position restored partway down.
 
-**A scrollbar's thumb is not a pull.** Dragged up past the top of its track,
-the thumb pushes the list well past its end to be sure of reaching it; until
-0.5.7 the refresh took all of that for a pull, pushed the list off the screen
-and refreshed when the thumb was let go.
+**A scrollbar's thumb is not a pull.** Dragging the thumb up past the top of its
+track does not start a refresh. Before 0.5.7 it did.
 
-**A pull straight after a fling works.** A fling into the top of a list leaves
-the platform's bounce settling, and on iOS the bounce took a finger's pull for
-itself until it was back, so a refresh had to wait for it. Since 0.5.7 the
-pull is heard at once.
+**A pull straight after a fling works.** A fling into the top of a list leaves the
+platform's bounce settling. Since 0.5.7 a pull is heard at once, without waiting
+for iOS's bounce to finish.
 
-**A wheel is not a pull.** Spinning a wheel at the top of a list is a request to
-read what is above; there is nothing above, so nothing happens. The distinction
-is a held pointer rather than the kind of scroll: a pull is a sustained gesture —
-press, drag, decide, let go — and a notch is not.
+**A wheel is not a pull.** Spinning a wheel at the top of a list asks for what is
+above, and there is nothing there, so nothing happens. A pull needs a held
+pointer: press, drag, decide, let go.
 
-**The ring stops at three quarters, and the spinner contracts out of it.** The
-arc grows and turns with the finger to about 270° at the threshold, and the
-spinner then opens *at that length and that angle* and shortens into its own over
-a beat — so the moment the gesture commits is a change of meaning rather than a
-change of picture. It used to close the circle and then empty; more recently it
-matched the length but not the position, so an arc that had been dragged most of
-the way round the dial jumped back to three o'clock in one frame.
-
-The three quarters is what the ceiling used to cost. It was pinned to the
-spinner's own opening length — a hair over half a circle — purely so the swap
-would not be a step, which made a gesture taken all the way to its threshold look
-like it had barely committed. Handing the length *to* the spinner keeps the swap
-smooth without holding the arc back.
+**The ring stops at three quarters, and the spinner contracts out of it.** The arc
+grows and turns with the finger to about 270° at the threshold. The spinner then
+opens at that length and that angle, and shortens into its own over a beat, so
+nothing jumps when the gesture commits.
 
 **The indicator reaches full size before the finger is done.** Its scale and its
-opacity ramp over the first 40% of the pull rather than the whole of it. While
-they tracked the whole pull they multiplied with the sweep — the arc's apparent
-length grew as the *square* of the pull — and a half pull drew a short arc at
-half size and half opacity, which measured as no ink at all. It still grows in
-from nothing, so a stray one-pixel drag does not flash a control onto the screen;
-it just finishes early and leaves the rest of the gesture to the arc.
+opacity ramp over the first 40% of the pull, so the arc can be seen from early on.
+It still grows in from nothing, so a stray one-pixel drag does not flash a control
+onto the screen.
 
-**The circle never overlaps the list, and is never cut off by the top edge.** It
-is centred in the gap the list has vacated, so a 40dp circle in a gap shorter than
-that hangs over both ends at once — over the content below and above the container's
-own edge, where a clipping ancestor shaves it flat. There is no position that fixes
-it, because a 40dp circle does not fit in a 20dp gap, so the circle is *sized* to
-the gap: its drawn diameter is the smaller of 40dp and the gap, and it grows out of
-the top edge as the list comes away from it. Once the gap is 40dp or more the bound
-does nothing at all and the indicator is the size it has always been.
+**The circle never overlaps the list, and is never cut off by the top edge.** It is
+centred in the gap the list has vacated, and its drawn diameter is the smaller of
+40dp and that gap less a little room at each end. So it grows out of the top edge as the list comes away from it,
+and stays at 40dp once the gap is that tall.
 
 **Letting it back slowly does not scroll the page.** Past the threshold the pull
-resists, so the indicator moves less than the finger does; the way back closes at
+resists, so the indicator moves less than the finger does. The way back closes at
 full rate and consumes all of it, and the list underneath stays where it is until
 the indicator is fully in.
 
 ## Under a top bar
 
-What it holds is what a pull brings down, and the indicator comes in at its top
-edge. So put it round the list alone, below the page's `TopBar`, not round the
-page: round the page, the bar comes down with the pull and the indicator appears
-above it. With a collapsing bar, put `Modifier.topBarCollapse(collapse)` on the
-list, inside the refresh, so a pull at the top opens the bar before it starts a
-refresh:
+A pull brings down whatever is inside `PullToRefresh`, and the indicator comes in
+at its top edge. So put it round the list alone, below the page's `TopBar`. Round
+the whole page, the bar would come down with the pull and the indicator would
+appear above it. With a collapsing bar, put `Modifier.topBarCollapse(collapse)` on
+the list, inside the refresh, so a pull at the top opens the bar before it starts
+a refresh:
 
 ```kotlin
 Column {
@@ -97,10 +77,10 @@ Column {
 }
 ```
 
-**Under a bar drawn over the list** — a `Hero` following its list, with
-`rememberTopBarCollapseState(list)` — the list starts below the bar, and so does
-the gap a pull opens. Give `indicatorPadding` the top the list's content has,
-and the indicator comes in there rather than under the bar:
+**Under a bar drawn over the list**, such as a `Hero` following its list with
+`rememberTopBarCollapseState(list)`, the list starts below the bar, and so does
+the gap a pull opens. Set `indicatorPadding` to the top padding of the list's
+content, and the indicator comes in there and not under the bar:
 
 ```kotlin
 Box {
@@ -117,28 +97,25 @@ Box {
 
 ---
 
-**In the theme's shapes.** The badge is the theme's `pill`, and the pull's arc runs round the badge's own shape, as the spinner that takes over from it does: a circle by default, a square in a square theme.
+**In the theme's shapes.** The badge is the theme's `pill`. The pull's arc runs round the badge's own shape, and so does the spinner that takes over from it: a circle by default, a square in a square theme.
 
 ## Accessibility
 
-The indicator is a **polite live region** whose description tracks the gesture —
-pull, release, refreshing — so a state that is otherwise conveyed only by a
-rotating arrow is spoken.
+The indicator is a **polite live region** whose description follows the gesture:
+pull, release, refreshing. Otherwise only a rotating arrow would show that state.
 
-But it is still a gesture, and a gesture is not an affordance: **pull to refresh
-must never be the only way to refresh.** Put the same action in a menu or a
-toolbar. This is the single most common place a screen becomes unrefreshable
-without a swipe.
+**Pull to refresh must never be the only way to refresh.** Nothing on the screen shows
+that the gesture is there. Put the same action in a menu or a toolbar.
 
-`pullLabel`, `releaseLabel` and `refreshingLabel` are the three things that
-region says, and they default from `Theme.strings`. Override them where "refresh"
-is not the word — a timetable is *reloaded*, a trip is *replanned*.
+`pullLabel`, `releaseLabel` and `refreshingLabel` are the three things that region
+says, and they default from `Theme.strings`. Override them where "refresh" is not
+the word: a timetable is *reloaded*, a trip is *replanned*.
 
 At high contrast the disc takes an edge, since a raised disc over the list is
 1.00:1 at that tier. The arc drawn while pulling is half a line heavier than a
 strong border, so it thickens with the tier.
 
-Under reduced motion the list still follows the finger, and the arc fills with
-the pull without turning. Once refreshing, the spinner keeps turning with its
-breathing stilled. The list's step to the refreshing position after you let go,
-and its return to rest, happen at once: no finger is moving it then.
+Under reduced motion the list still follows the finger, and the arc fills with the
+pull without turning. Once refreshing, the spinner keeps turning but stops
+breathing. After you let go, the list's step to the refreshing position and its
+return to rest happen at once, because no finger is moving it then.

@@ -1,11 +1,15 @@
 package io.kontour.ui.overlay
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.LayoutScopeMarker
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import io.kontour.ui.components.display.Kbd
 import io.kontour.ui.theme.Theme
 
@@ -157,7 +161,10 @@ internal class MenuScopeImpl(
                     // a key. In the disabled grey with the row it is on: it
                     // kept `contentMuted`, the one dark thing on a disabled row.
                     if (shortcut != null) {
-                        Kbd(colour = if (enabled) Theme.colours.contentMuted else Theme.colours.contentDisabled) { +shortcut }
+                        // Said after the label: a key cap on its own says nothing.
+                        Box(Modifier.semantics { this.text = AnnotatedString(shortcut) }) {
+                            Kbd(colour = if (enabled) Theme.colours.contentMuted else Theme.colours.contentDisabled) { +shortcut }
+                        }
                     }
                 }
             }

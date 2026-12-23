@@ -58,7 +58,7 @@ The golden-orphan check still runs on the everyday run, and skips only
 | [`dokkaGenerateHtml`](#the-api-reference-is-a-gate) | Does every `[Link]` in the KDoc resolve? |
 | [`check-components.py`](#every-component-has-a-page) | Does every public component have a page, an index entry, a demo and an example? |
 | [`check-settings.py`](#every-component-honours-the-readers-settings) | Does any source pattern break high contrast, reduced motion or the reader's locale? |
-| [`SiteRenderTest`](#the-site-is-drawn-and-looked-at) | Does every page of the site draw, at every window width? |
+| [`browsers.sh --docs`](#every-page-of-the-site-is-opened) | Does every page of the site draw, and fit, in both libraries? |
 
 Per-target compilation runs only in CI
 ([`ci.yml`](../../.github/workflows/ci.yml)) because it is slow:
@@ -92,10 +92,9 @@ require status checks, or every merge waits for one that never starts.
 | `changes` | every run | Decides what a push has to run: nothing that has passed already for the same inputs |
 | `test` | a gate of it that has not passed | The Python checks and the JVM suites `changes` asks for |
 | `targets` | inputs that have not compiled | Every target compiled, the ABI check, the Android host tests |
-| `site` | a change to anything the site is made from, and every tag | The Wasm bundle (unless these inputs built one), the API reference and the text mirror — the slowest thing here |
+| `site` | a change to anything the site is made from, and every tag | The site and the Compose gallery in it (unless these inputs built them), the API reference and the text mirror — the slowest thing here |
 | `deploy` | `main` and `v*` tags | Cloudflare Pages, `docs.kontour.io/ui` |
 | `publish` | a `v*` tag, or a manual version | `maven.kontour.io`: see [`releasing.md`](releasing.md) |
-| `renders` | a manual run that asks | Contact sheets of every page |
 
 Every job has a `timeout-minutes` of about twice its ordinary length. The
 default is six hours, and a runner that has stopped answering holds all of them.
@@ -115,7 +114,7 @@ below are in `compose/` too; `docs/` and the README are at the top.
 | checks | the whole tree | The Python checks, which between them read all of it |
 | library | `ui/`, `ui-nav3/`, `haptics/` | Their suites, convention checks, and the on-screen cursor test |
 | catalog | the library's, `ui-catalog/` | The catalog's suite and its goldens |
-| docs | the library's, `ui-catalog/`, `ui-samples/`, `ui-docs/`, `docs/`, the README | `:ui-docs`, the samples, `checkKdocSamples`, and the site |
+| docs | the library's, `ui-catalog/`, `ui-samples/`, `svelte/`, `design/`, `docs/`, the README | The samples, `checkKdocSamples`, and the site |
 | targets | the library's, `ui-catalog/`, `showcase/` | `targets`, with the ABI check and the Android host tests |
 
 A gate that passes leaves a marker, a small artifact named
@@ -401,7 +400,7 @@ is the smaller: the parameter lowers and never raises.
 
 The cap therefore lives in the build files, as
 `systemProperty("kotlinx.coroutines.test.default_timeout", "5m")` on the `Test`
-tasks of `:ui`, `:ui-catalog` and `:ui-docs`. It is the outer `runTest`'s only
+tasks of `:ui` and `:ui-catalog`. It is the outer `runTest`'s only
 reachable dial.
 
 ## Screenshot goldens
@@ -1055,10 +1054,11 @@ Counts are therefore the gates.
 | `ThemeFadeCostDiagnostic` | `:ui-catalog` | *times* frames inside a fade, with and without shadows — diagnostic only |
 | `ThemeSwitchCostDiagnostic` | `:ui-catalog` | *times* a switch under the overlay it is made from, and **counts** the recompositions across one |
 | `FrameReadout` | `:ui-catalog`, on screen | real frames, on a real device |
-| `docs/checks/check-bundle-size.py` | CI | gzip bytes a reader downloads |
+| `docs/checks/check-bundle-size.py` | CI | gzip bytes the Compose gallery is |
+| `docs/checks/check-bundle-size.py --site` | CI | gzip bytes that opening a page of the site fetches |
 | `docs/checks/check-bundle-size.py --probes` | CI | gzip bytes an app on the library ships, one small app at a time |
 | `docs/checks/probe-attribution.py` | CI, printed | what is in a probe's Wasm, by package |
-| `docs/checks/measure-web.mjs` | local only | a real browser on the built site |
+| `docs/checks/measure-web.mjs` | local only | a real browser on the built gallery |
 
 ### The two things a count cannot see
 
@@ -1075,7 +1075,7 @@ settles, and that an indeterminate one does not.
 **Anything about the web.** Every count above is taken on JVM Skia, and both of
 the symptoms that started Round 23 — a site that takes seconds to appear, and
 animation that is rough on web specifically — are properties of a browser.
-`docs/checks/measure-web.mjs` opens one: it serves the laid-out site, gzipping as Pages
+`docs/checks/measure-web.mjs` opens one: it serves the built gallery, gzipping as Pages
 does, and drives Chromium over the DevTools Protocol with no dependencies. It
 reports when the application actually starts (the first animation frame Compose
 asks for, not `first-contentful-paint`, which fires for the static boot screen),
@@ -1119,14 +1119,14 @@ was not what the reports were about, which is the claim that was needed.
 same everywhere. Skia is ratcheted separately from the application binary — at
 roughly two thirds of the payload it would swamp any total that mixed them.
 
-The site's figure is the whole library, gallery and documentation, so it says
-how fast the site grows and nothing about what an app ships. `--probes` weighs
+The gallery's figure is the whole library and every demo, so it says how fast
+those grow and nothing about what an app ships. `--probes` weighs
 the five apps in [`probes/`](../../compose/probes/README.md) instead, each one the
 library with a little drawn on it, and prints each against the probe it is read
 from: `theme` against `empty` is what the theme alone costs every app,
 `button` against `theme` is one component, and `icons` against `icon` is
 forty-nine icons. A probe has its own ceiling, `PROBE_CEILINGS`, under the same
-rule as the site's. `probe-attribution.py` then says what the weight is made of,
+rule as the gallery's. `probe-attribution.py` then says what the weight is made of,
 by package, from the binary before Binaryen stripped its names: a package in
 `theme` at all is one every app pays for.
 
@@ -1589,40 +1589,26 @@ clean pass.
 A link to a symbol in another package needs the path, and the display form keeps
 the page readable: `[Select][io.kontour.ui.components.text.Select]`.
 
-### The site is drawn, and looked at
+### Every page of the site is opened
 
 ```sh
-compose/gradlew -p compose :ui-docs:jvmTest        # compose/ui-docs/build/site-shots/<class>/index.html
+cd svelte && scripts/browsers.sh --docs
 ```
 
-Every page of the documentation site, at 390, 700, 1024 and 1440 — one width
-inside each `WindowWidthClass` bucket — with a contact sheet per width.
+Builds the site and opens every page of it in Chromium, in both libraries, at 360
+and 1,280 wide. Each has to draw, say nothing in the console, and fit. Those are
+the three that are never intentional, and each has shipped: the old site went out
+with a front page that threw on a narrow window and half its pages showing nothing,
+while every gate in this file was green. The switch between the libraries, the old
+`#/` addresses and the search are tried in WebKit and Firefox as well, and axe
+reads five pages in light and dark.
 
-`:ui-docs` was a `wasmJs`-only module until Round 16, which is not a small
-detail: it had no test source set that could run on a laptop, so there was
-nowhere to put a test even if somebody had wanted one. The site shipped with a
-landing page that threw on any window narrower than 600dp, a `ProseWidth` that
-had never once applied, and half its pages showing nothing at all — and every
-gate in this file was green throughout.
+**There are a few pictures and not one of each page.** A documentation page changes
+every time somebody improves a sentence, and a review of 165 changed pictures is a
+rubber stamp within a fortnight.
 
-Two things are asserted, and they are the two that are never intentional:
-
-- **it renders** — an exception from any page at any width fails, which is the
-  class of defect that shipped;
-- **it drew something** — a page whose content area is one flat colour is a page
-  with no content. The check starts below the top bar and to the right of the
-  index, because chrome draws on every page and satisfied the naive version.
-
-**Not goldens.** A component's appearance should not change quietly; a
-documentation page changes every time somebody improves a sentence, and 122
-pages times four widths of churning PNGs is a review tax paid in rubber stamps
-within a fortnight.
-
-The contact sheets are the point, and going through them is a person's job. The
-complaint that started Round 16 was "most components don't have live previews,
-and the ones that do aren't interactive" — which is true, was true, and is not
-a sentence any assertion in that file could have written. CI uploads them as an
-artifact on every run for the same reason.
+What a build of the site finds by itself: a link to a page or a heading that isn't
+there, Markdown it can't draw, and a demo on no page.
 
 ### Every component has a page
 
@@ -1685,9 +1671,9 @@ sibling `Text`, so the control's announced name was its own value; and
 user that choosing a second mode of transport would clear the first.
 
 Rules 6 and 7 are what "every page is the same shape" is enforced by, and the
-shape is only half enforced — the other half is generated. `:ui-docs` renders a
+shape is only half enforced — the other half is generated. The site writes a
 `## API` section on every page from
-[`generateApiTables`](#the-parameter-tables-are-generated), so a page that never
+[each library's source](#the-parameter-tables-are-generated), so a page that never
 grows another paragraph still carries a working demo, a compiled example and a
 complete parameter table.
 
@@ -1739,18 +1725,23 @@ of `reduceMotion` excuse every transform beside it.
 ### The parameter tables are generated
 
 ```sh
-compose/gradlew -p compose :ui-docs:generateApiTables
+compose/gradlew -p compose :ui:writeApiReference
 ```
 
-Every component page on the site carries a full parameter table — name, type and
-default — and none of them is written by hand. `KotlinSignatures` reads `:ui`'s
-own source and emits `ApiTables.kt` into the site's generated sources.
+Every component page on the site carries a full parameter table for each library —
+name, type and default — and none of them is written by hand. For Compose,
+`KotlinSignatures` reads `:ui`'s own source and writes
+`compose/ui/build/api-reference/compose.json`. For Svelte,
+`svelte/scripts/api-manifest.mjs` reads the types of each component's props. The
+site is built from the two. Without the first it makes do with the names in
+`design/parity/compose.json`, which is enough to write a page by, and it refuses
+to be published like that.
 
-That parser lives in `buildSrc` rather than in a build script because three tasks
-in two modules use it: `checkApiConventions` and `checkKdocSamples` in `:ui`, and
-this. One reader means the table on the page cannot disagree with the rules the
-conventions check enforces, and a renamed parameter changes the page on the next
-build rather than on the day somebody notices.
+The Kotlin parser lives in `buildSrc` rather than in a build script because three
+tasks use it: `checkApiConventions`, `checkKdocSamples`, and this. One reader means
+the table on the page cannot disagree with the rules the conventions check
+enforces, and a renamed parameter changes the page on the next build rather than on
+the day somebody notices.
 
 Before this the tree contained no parameter table at all — not one, on any page.
 That is not an oversight anybody made: 103 hand-written tables are 103 things to

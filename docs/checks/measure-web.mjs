@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 //
-// What the docs site costs a browser, measured in one.
+// What the Compose gallery costs a browser, measured in one. Until 0.6.0 it was
+// the whole documentation site, which was one Compose app with the gallery in it.
 //
 // Everything else in this repository's performance work is counted on a JVM,
 // which is the right call for a recomposition count — the number is the same on
@@ -50,8 +51,7 @@
 // coordinate; pass both and the shot is taken after the click, which is how you
 // check the thing you meant to press was pressed.
 //
-//   node docs/checks/measure-web.mjs --dist site --path '#/components/side-sheet' \
-//     --click 733,576 --screenshot after.png
+//   node docs/checks/measure-web.mjs --click 733,576 --screenshot after.png
 //
 // ### Driving a *finger*
 //
@@ -62,7 +62,7 @@
 // `HOLD` is milliseconds of stillness before the finger moves, which is the only
 // way to reach anything behind a long press.
 //
-//   node docs/checks/measure-web.mjs --dist site --mobile --path '#/components/reorderable-item' \
+//   node docs/checks/measure-web.mjs --mobile \
 //     --touch-drag 200,400,200,560,20,700 --screenshot after.png
 //
 // `--vibration` prints every `navigator.vibrate` pattern the run produced, in
@@ -71,8 +71,8 @@
 // below what a phone's motor can spin up to produce. Pair it with `--mobile`
 // and a touch drag:
 //
-//   node docs/checks/measure-web.mjs --dist site --mobile --vibration \
-//     --path '#/components/slider' --touch-drag 200,400,340,400,20
+//   node docs/checks/measure-web.mjs --mobile --vibration \
+//     --touch-drag 200,400,340,400,20
 //
 // `--dark` emulates `prefers-color-scheme: dark`, which drives the *system* half
 // of the site's `settings.dark ?: systemDark`. It cannot reach the in-app
@@ -128,7 +128,7 @@ function arg(name, fallback) {
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback
 }
 
-const DIST = resolve(arg('dist', 'compose/ui-docs/build/dist/wasmJs/productionExecutable'))
+const DIST = resolve(arg('dist', 'compose/ui-catalog/build/dist/wasmJs/productionExecutable'))
 /** Long enough for an enter animation, short enough not to outlive a toast. */
 const FILM_SETTLE_MS = 400
 
@@ -510,7 +510,7 @@ function kb(n) { return (n / 1024).toFixed(1).padStart(9) }
 
 async function main() {
   if (!existsSync(DIST)) {
-    console.error(`no distribution at ${DIST} — run :ui-docs:wasmJsBrowserDistribution first`)
+    console.error(`no distribution at ${DIST} — run :ui-catalog:wasmJsBrowserDistribution first`)
     process.exit(2)
   }
 

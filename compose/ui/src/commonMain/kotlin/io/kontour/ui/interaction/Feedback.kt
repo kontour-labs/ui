@@ -466,7 +466,7 @@ val Feedback: FeedbackDispatcher
  * val level = LocalHapticsLevel.current
  * val haptics = LocalHaptics.current
  * // A step of progress, which the library's own levels drop below Standard.
- * if (level >= HapticsLevel.Standard) haptics?.play(HapticEffect.Primitive.LowTick(strength = 0.4f))
+ * if (level >= HapticsLevel.Standard) haptics?.play(HapticEffect.LowTick(strength = 0.4f))
  * ```
  *
  * Provided by [KontourTheme][io.kontour.ui.theme.KontourTheme]. Added for 0.5.13, for an app that kept a copy of
@@ -610,6 +610,11 @@ class ToggleFeedback internal constructor(
 internal fun rememberLongPressFeedback(): () -> Unit {
     val feedback = LocalFeedback.current
     val hover = LocalHoverWatch.current
-    return remember(feedback, hover) { { if (!hover.hovering) feedback.perform(FeedbackIntent.LongPress) } }
+    // Through the floor, which never holds it back but hears of it, so a detent
+    // straight after a row is picked up waits rather than cutting the knock short.
+    val floor = LocalFeedbackFloor.current
+    return remember(feedback, floor, hover) {
+        { if (!hover.hovering && floor.claim(FeedbackIntent.LongPress)) feedback.perform(FeedbackIntent.LongPress) }
+    }
 }
 

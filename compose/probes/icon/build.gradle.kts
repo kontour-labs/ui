@@ -27,7 +27,7 @@ kotlin {
     }
 }
 
-// The site's Binaryen, for the reason `ui-docs/build.gradle.kts` gives, so that
+// The gallery's Binaryen, for the reason `ui-catalog/build.gradle.kts` gives, so that
 // a probe and the site are optimised by the same passes.
 // Experimental since Kotlin 2.4.20, which asks for the opt-in.
 @OptIn(ExperimentalWasmDsl::class)

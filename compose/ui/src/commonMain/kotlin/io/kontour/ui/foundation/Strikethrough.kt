@@ -3,8 +3,11 @@ package io.kontour.ui.foundation
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 
 /**
@@ -21,22 +24,25 @@ import androidx.compose.ui.unit.Dp
  *
  * A line laid straight over a glyph reads as an artefact — two dark shapes
  * overlapping with no depth between them. Every hand-drawn slashed icon cuts a
- * groove out of the glyph where the line passes, and that is what [halo] is: the
- * same stroke, wider, in the colour of whatever is behind the icon, drawn first.
- * The slash then sits in its own gap and reads as being on top.
+ * groove out of the glyph where the line passes, and so does this: the same
+ * stroke, wider, erased first. The slash then sits in its own gap and reads as
+ * being on top.
+ *
+ * Erased, and not painted in the container's colour, which it was until 0.6.0:
+ * a quiet button's container is transparent, so on most of them there was no gap.
  *
  * @param progress A lambda, so the value is read in the draw phase. A slash that
  *   animates through a parameter recomposes its whole button sixty times a
  *   second to move a line.
- * @param halo The colour behind the glyph — the button's container, not the
- *   page. A groove cut in the wrong colour is a second line beside the first.
  */
 internal fun Modifier.strikethrough(
     progress: () -> Float,
     colour: Color,
-    halo: Color,
     width: Dp,
-): Modifier = drawWithContent {
+): Modifier = graphicsLayer {
+    // Its own layer, so that what is erased is the glyph and not the page.
+    compositingStrategy = if (progress() > 0f) CompositingStrategy.Offscreen else CompositingStrategy.Auto
+}.drawWithContent {
     drawContent()
 
     val fraction = progress().coerceIn(0f, 1f)
@@ -54,11 +60,12 @@ internal fun Modifier.strikethrough(
 
     val strokeWidth = width.toPx()
     drawLine(
-        color = halo,
+        color = Color.Black,
         start = start,
         end = to,
         strokeWidth = strokeWidth * HaloWidth,
         cap = StrokeCap.Round,
+        blendMode = BlendMode.Clear,
     )
     drawLine(
         color = colour,

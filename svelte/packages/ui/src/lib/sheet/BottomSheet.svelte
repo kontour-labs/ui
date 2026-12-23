@@ -466,7 +466,7 @@ fills what it is written in, which has a height and is `position: relative`:
 <div class="screen">
 	<Map />
 	<BottomSheet state={sheet}>
-		<SheetHeader title="Perth Underground" {@attach sheetPeekAnchor(sheet)} />
+		<SheetHeader label="Perth Underground" {@attach sheetPeekAnchor(sheet)} />
 		<Departures />
 	</BottomSheet>
 </div>

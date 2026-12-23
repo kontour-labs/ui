@@ -55,7 +55,7 @@ images in the docs.
 
 ```sh
 compose/gradlew -p compose :ui:jvmTest :ui:checkNoMaterial :ui:checkApiConventions \
-          :ui:checkKdocSamples :ui-catalog:jvmTest :ui-docs:jvmTest \
+          :ui:checkKdocSamples :ui-catalog:jvmTest \
           :ui-samples:compileKotlinJvm :ui-samples:checkDocSamples \
           :ui-nav3:jvmTest :ui-nav3:checkNoMaterial \
           :haptics:jvmTest :haptics:checkNoCompose \

@@ -195,6 +195,27 @@ that slides, and a glyph that called itself one would be describing another cont
 		scale: 0.7;
 	}
 
+	/*
+	 * The glyph is cut away along the slash, so that the line has a gap on each side
+	 * and doesn't run into what it crosses. The cut grows with the line.
+	 */
+	.toggle[data-struck] .glyph > :global(:first-child) {
+		mask-image:
+			linear-gradient(45deg, transparent calc(50% - var(--_border-width)), #000 0 calc(50% + var(--_border-width)), transparent 0),
+			linear-gradient(#000, #000);
+		mask-size:
+			0 0,
+			auto;
+		mask-repeat: no-repeat;
+		mask-composite: exclude;
+		transition: mask-size var(--k-motion-tween-default);
+	}
+	.toggle[data-struck]:has(:checked) .glyph > :global(:first-child) {
+		mask-size:
+			95% 95%,
+			auto;
+	}
+
 	/* From corner to corner, held a little off both. A diagonal is the side by √2. */
 	.slash {
 		position: absolute;

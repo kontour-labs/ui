@@ -127,6 +127,9 @@ fun Pagination(
             value = value,
             pageCount = pageCount,
             button = maxOf(PageButtonSize, Theme.sizing.minTouchTarget),
+            // An `IconButton`, which is wider than a page's square. Counted as
+            // one, the last arrow was squashed where a row only just fitted.
+            arrow = maxOf(Theme.sizing.controlHeightMedium, Theme.sizing.minTouchTarget),
             // The same whether the gap can be tapped or not: `JumpGap` keeps an
             // ellipsis's width.
             ellipsis = GapWidth,
@@ -319,16 +322,16 @@ private fun widestWindowThatFits(
     value: Int,
     pageCount: Int,
     button: Dp,
+    arrow: Dp,
     ellipsis: Dp,
     gap: Dp,
 ): Int {
     for (window in requested downTo 1) {
         val slots = paginationSlots(value, pageCount, window)
         val gaps = slots.count { it == PaginationSlot.Gap }
-        // The two arrows are buttons the slot list does not know about.
-        val buttons = slots.size - gaps + 2
+        // The slot list does not know about the two arrows.
         val width =
-            button * buttons + ellipsis * gaps + gap * (buttons + gaps - 1)
+            button * (slots.size - gaps) + arrow * 2 + ellipsis * gaps + gap * (slots.size + 1)
         if (width <= available) return window
     }
     return 0

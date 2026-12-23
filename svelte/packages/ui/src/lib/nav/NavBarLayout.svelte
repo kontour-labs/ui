@@ -10,6 +10,7 @@
 	import { enclosingTheme, useTheme } from '../theme/context.svelte.ts';
 	import { cornerValue, lengthValue, radiusValue, styles } from '../theme/css.ts';
 	import { componentDefaults } from '../theme/generated/tokens.ts';
+	import { keepsPresses } from '../interaction/keeps-presses.ts';
 	import { MarkerDrag } from './marker-drag.svelte.ts';
 	import { arranged, markerParts } from './nav-bar.ts';
 	import { barExpansion, provideNavExpansion } from './nav-expansion.ts';
@@ -157,6 +158,7 @@
 		},
 		style,
 	)}
+	{@attach keepsPresses}
 >
 	<div class="capsule" {@attach clearance}>
 		<Surface shape={shape ?? (floating ? 'pill' : 0)} containerColour={colours?.container ?? 'surface'} shadow={floating ? 'high' : 'low'} style="height: 100%">

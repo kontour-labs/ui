@@ -35,6 +35,7 @@
 	import { SelectionIndicatorState } from '../foundation/selection-indicator.ts';
 	import Surface from '../foundation/Surface.svelte';
 	import { colourValue } from '../theme/css.ts';
+	import { keepsPresses } from '../interaction/keeps-presses.ts';
 	import { MarkerDrag } from './marker-drag.svelte.ts';
 	import { rovingTabs } from './roving-tabs.ts';
 	import StripScrollbar from './StripScrollbar.svelte';
@@ -101,7 +102,7 @@ Where each tab is a page of its own, give the bar `links` and each tab an
 It is for one screen, and not for the app's own destinations. To choose a value
 and not a view, use a `SegmentedControl`.
 -->
-<Surface class={['tab-bar', className]} {style} {containerColour} data-scrollable={scrollable ? '' : undefined}>
+<Surface class={['tab-bar', className]} {style} {containerColour} data-scrollable={scrollable ? '' : undefined} {@attach keepsPresses}>
 	<div class="line">
 		<div class="room">
 			<div class="scroller" bind:this={scroller}>

@@ -1,7 +1,7 @@
 # `Scaffold`
 
-The frame a screen sits in: a top bar, a bottom bar, a floating action button,
-and content handed the padding rather than squeezed by it.
+The frame a screen sits in: a top bar, a bottom bar, a floating action button, and
+content that scrolls under the bars.
 
 <!--sample:ScaffoldBasics-->
 ```kotlin
@@ -36,35 +36,89 @@ Scaffold(
 }
 ```
 
-Handing out `PaddingValues` instead of insetting the content is the decision
-worth knowing about. A list inside a scaffold should scroll *under* the top bar
-rather than starting below it, which it can only do if it receives the padding
-and applies it to its own content rather than to itself.
+<!--sample:ScaffoldBasics-->
+```svelte
+<script lang="ts">
+	import { fabHeights, FloatingActionButton, groupPosition, ListItem, Scaffold, TopBar } from '@kontour-labs/ui';
+	import { IconStar } from '@tabler/icons-svelte-runes';
+</script>
 
-`windowInsets` defaults to `safeDrawing`, so the status bar, the gesture
-bar and a display cutout are already accounted for.
+<Scaffold>
+	{#snippet topBar()}<TopBar label="Favourites" />{/snippet}
+	{#snippet floatingActionButton()}
+		<FloatingActionButton icon={IconStar} aria-label="Add a favourite" onclick={add} />
+	{/snippet}
 
-**The padding clears the bars, not the floating action button**: the list adds
+	<!-- The page is laid out clear of the bars and the window's edges, not of the
+		button, so the list adds the button's room under its last row: its height,
+		over its margin. -->
+	<div class="stops" style:padding-bottom="{fabHeights.medium + 16}px">
+		{#each stops as stop, index (stop.name)}
+			<ListItem
+				label={stop.name}
+				position={groupPosition(index, stops.length)}
+				onclick={() => openStop(stop.name)}
+			/>
+		{/each}
+	</div>
+</Scaffold>
+
+<style>
+	.stops {
+		display: grid;
+		gap: var(--k-list-item-spacing);
+		padding-inline: var(--k-spacing-md);
+	}
+</style>
+```
+
+<!--compose-->
+`Scaffold` gives you `PaddingValues` and does not inset the content itself. A list
+inside it should scroll under the top bar, and it can only do that if it applies the
+padding to its own content, as its `contentPadding`.
+
+`windowInsets` defaults to `safeDrawing`, so the status bar, the gesture bar and a
+display cutout are already accounted for.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte it is the page itself that scrolls, under the bars. So a phone hides its
+address bar, and the browser puts the reader back where they were. The content is
+already laid out clear of the bars, of the status bar and the gesture bar, and of a
+display cutout.
+
+To put something under a bar, such as a map or a picture, take the room back with
+`margin-top: calc(var(--k-scaffold-top) * -1)`. Give `top: var(--k-scaffold-top)` to
+what stays at the top as the rest scrolls.
+<!--/svelte-->
+
+**The room kept clear is for the bars, not the floating action button.** The list adds
 the button's room under its last row, as above.
-[Patterns](../patterns.md#space-what-a-component-gives-and-what-you-add) has the
-page margin and every other space round a screen.
+[Patterns](../patterns.md#space-what-a-component-gives-and-what-you-add) has the page
+margin and every other space round a screen.
 
 ---
 
 ## Accessibility
 
-`windowInsets` defaults to `safeDrawing`, and the padding is **handed to
-the content rather than applied to it**. That is what lets a list scroll under a
-translucent bar while still ending above the home indicator — apply it to the
-scrolling container and the last row is unreachable behind the gesture area,
-which is a real defect and not a cosmetic one.
+<!--compose-->
+`windowInsets` defaults to `safeDrawing`, and the padding is **handed to the content**
+for it to apply. So a list can scroll under a translucent bar and still end above the
+home indicator. Give it to the list as its `contentPadding`. As a padding round the
+list it would end the list at the bars, with nothing passing under them.
+<!--/compose-->
 
-The bars are ordinary composables and carry their own semantics; `TopBar` marks
-its title as a heading. Nothing here traps or reorders focus, so traversal
-follows the layout: bar, content, bottom bar.
+<!--svelte-->
+In Svelte what takes the focus is scrolled clear of the bars, so the keyboard never
+lands on something behind one, and the last row ends above the home indicator.
+<!--/svelte-->
 
-At high contrast the frame paints the enhanced scheme's `background` and hands
-its `content` colour down. It draws no line of its own; the bars and the
-floating action button take the tier on their own pages.
+The bars say what they are themselves, and `TopBar` marks its title as a heading.
+Nothing here traps or reorders focus, so traversal follows the layout: bar, content,
+bottom bar.
+
+At high contrast the frame paints the enhanced scheme's `background` and hands its
+`content` colour down. It draws no line of its own. The pages for the bars and the
+floating action button say how they take the tier.
 
 Nothing in the frame animates, so reduced motion changes nothing about it.

@@ -125,6 +125,7 @@ list closes. For words of the reader's own, a `Select` with an `otherText`.
 	onnative={([at]) => at !== undefined && choose(options[at]!)}
 	onreset={reset}
 	{rows}
+	nothing={places.length ? undefined : (emptyLabel ?? theme.strings.noMatches)}
 />
 
 <style>

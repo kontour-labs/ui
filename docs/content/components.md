@@ -1,15 +1,14 @@
 # Components
 
-The map. Every component in `io.kontour.ui`, and what family it is in.
+Every component in the library, and the family it is in.
 
-**Each component has a page of its own.** It says what the component is for,
-**what to reach for instead and when**, its API, its states, and the
-accessibility notes specific to it — with a render of it alone, light and dark,
-taken from the same registry the
-[contract suite](../building/testing.md#the-contract-suite) runs over.
+**Each component has a page of its own.** It says what the component is for, what
+to use instead and when, its API, its states, and its accessibility notes. It also
+shows a render of the component alone, light and dark, taken from the same registry
+the [contract suite](../building/testing.md#the-contract-suite) runs over.
 
-A family page is the index of its components: the "which one" table, and the
-prose that is about the family rather than any one of them.
+A family page is the index of its components. It has the "which one" table, and the
+text that is about the whole family.
 
 | Family | | |
 |---|---|---|
@@ -18,7 +17,7 @@ prose that is about the family rather than any one of them.
 | [**Text editing**](components/text-editing.md) | Fields and pickers | `TextField` `TextArea` `SearchField` `PasswordField` `SecretField` `NumberField` `PhoneField` `EmailField` `FileField` `Select` `WheelSelect` `MultiSelect` `Combobox` `rememberImeChain` |
 | [**Date and time**](components/date-time.md) | Calendars and clocks | `ActivityCalendar` `EventCalendar` `CalendarMonth` `DatePicker` `DateRangePicker` `MultiDatePicker` `DateTimePicker` `TimePicker` `TimeField` `DateField` `WheelPicker` `RelativeTimeText` `LocaleFormats` |
 | [**Display**](components/display.md) | Showing rather than taking | `Card` `Tag` `TagGroup` `Badge` `Avatar` `LinearProgress` `Spinner` `Skeleton` `Redacted` `EmptyState` `LoadingState` `StateSwitcher` `DropZone` `Banner` `Callout` `Timeline` `TimelineList` `BranchTimeline` `Accordion` `AnimatedCounter` `Modifier.marquee` `Stat` `KeyValueList` `Carousel` `PageIndicator` `ThumbnailStrip` `Kbd` `Gauge` `Meter` `ChatBubble` |
-| [**Charts**](components/charts.md) | Numbers as pictures, from `io.kontour:ui-charts` | `Chart` `SectorChart` `Sparkline` |
+| [**Charts**](components/charts.md) | Numbers as pictures, in a package of their own | `Chart` `SectorChart` `Sparkline` |
 | [**Collections**](components/collections.md) | Rows, and what happens to them | `ListItem` `ExpandingListItem` `DisclosureListItem` `SplitListItem` `TextFieldListItem` `ListSection` `SwipeActions` `ReorderableItem` `PullToRefresh` `LoadMore` `Scrollbar` `Modifier.scrollbar` `IndexScroller` `Modifier.fadingEdges` `Table` |
 | [**Navigation**](components/navigation.md) | Getting between screens | `NavigationSuiteScaffold` `NavScope` `NavBar` `NavRail` `ModalNavRail` `NavSearch` `TopBar` `TabBar` `DocumentTabs` `Breadcrumbs` `Pagination` |
 | [**Overlays**](components/overlays.md) | Things drawn over everything | `OverlayHost` `Dialog` `AlertDialog` `DropdownMenu` `SubMenu` `ContextMenuArea` `Popover` `Tooltip` `Modifier.coachmark` `Toast` `LoadingOverlay` `CommandPalette` |
@@ -26,7 +25,19 @@ prose that is about the family rather than any one of them.
 | [**Adaptive**](components/adaptive.md) | Layout and motion by window | `Scaffold` `ListDetailPaneScaffold` `WindowSizeClass` `AspectRatioBox` `Modifier.pointerCursor` `Modifier.transformGesture` `PageTransition` `Motion.*` `Modifier.revealOnScroll` `Modifier.parallax` `Modifier.edgeVignette` `Modifier.atmosphere` |
 | [**Foundation**](components/foundation.md) | What the rest is built from | `Text` `SelectableText` `Icon` `Surface` `HorizontalDivider` `VerticalDivider` `Scrim` `SelectionIndicatorBox` `Modifier.clearFocusOnTap` |
 
-Cross-cutting reading:
+<!--svelte-->
+
+In Svelte the names are the same, with a few differences. `Modifier.marquee` is an
+attachment, `{@attach marquee()}`, and so are the others like it. `Motion.*` is
+`useTransitions()`. `NavScope` is components, `NavItem` and `NavGroup` among them. The
+browser does a few of them itself, so they need nothing: selecting text, a pointer's
+cursor, going from field to field on a phone's keyboard. **The Svelte library is still
+being filled in**, and the page of a component it doesn't have yet has no Svelte
+example.
+
+<!--/svelte-->
+
+See also:
 [tokens](tokens.md) ·
 [theming](theming.md) ·
 [the `+` vocabulary](dsls.md) ·
@@ -36,7 +47,7 @@ Cross-cutting reading:
 
 ## Picking between the close calls
 
-The comparisons that get made wrongly, and where each is argued:
+These are the comparisons people often get wrong, and the page that explains each:
 
 | | |
 |---|---|
@@ -58,20 +69,19 @@ The comparisons that get made wrongly, and where each is argued:
 
 ## Status
 
-Per phase — see [README](../README.md#status). Everything above is built.
+Everything above is built. The [README](../README.md#status) has the status of each
+phase.
 
 ## Not yet built
 
-Listed so the shape of the finished system is visible.
+These are planned:
 
-**Date and time, remaining** — `DurationPicker`, and a multi-month scrolling
-calendar that shows several months at once
+**Date and time:** `DurationPicker`, and a scrolling calendar that shows several
+months at once.
 
-**Text editing, remaining** — `OtpField`, `TagInput`, `CurrencyField`
-
-**Display, remaining** — `Marquee`
+**Text editing:** `OtpField`, `TagInput`, `CurrencyField`.
 
 ### Deliberately not being built
 
-`CodeBlock` and `TreeList` are admin-web patterns with no usage in the mobile
-app, and are not being built on spec.
+`CodeBlock` and `TreeList` are admin-web patterns that the mobile app doesn't use, so
+they are not being built on spec.

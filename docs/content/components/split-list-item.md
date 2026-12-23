@@ -1,11 +1,10 @@
 # `SplitListItem`
 
 **Two rows of a list, side by side, as one row.** Each half is a
-[`ListItem`](list-item.md) of its own — its own press, its own selection, its
-own focus — and the two are joined as the rows of a group are: a hairline
-between them, and the corners that face each other cut square. In a
-[`ListSection`](list-section.md) it is one row among the others, and takes its
-outside corners from `position` as they do.
+[`ListItem`](list-item.md) with its own press, selection and focus. The two are
+joined as the rows of a group are, with a hairline between them and the corners
+that face each other cut square. In a [`ListSection`](list-section.md) it is one
+row among the others, and takes its outside corners from `position` as they do.
 
 <!--sample:SplitListItemBasics-->
 ```kotlin
@@ -30,8 +29,8 @@ SplitListItem(split = ListItemSplit.AutoSquare) {
 }
 ```
 
-**`split` says how the width is shared**, from a few presets or a ratio of
-your own:
+**`split` says how the width is shared**, from a few presets or a ratio of your
+own:
 
 | `split` | The start half | The end half | For |
 |---|---|---|---|
@@ -42,20 +41,20 @@ your own:
 | `ListItemSplit.OneToTwo` | one third | two thirds | the same, the other way round |
 | `ListItemSplit.ratio(3f, 1f)` | three quarters | a quarter | anything else |
 
-**A square is as wide as the row is tall**, and grows with it: a start half
-that wraps to two lines makes a taller row and a wider square, and the words
-beside it make room. It holds what it is given in its middle, which is for a
-glyph or a word or two — a square of nothing but a glyph needs a
-`contentDescription`, or a screen reader has nothing to call it.
+**A square is as wide as the row is tall**, and grows with it. A start half that
+wraps to two lines makes a taller row and a wider square, and the words beside it
+make room. The square centres what it is given, so use it for a glyph or a word or
+two. A square with only a glyph needs a `contentDescription`, or a screen reader
+has nothing to call it.
 
-**Both halves are always as tall as the taller one**, so the seam runs the
-full height of the row whatever either half holds.
+**Both halves are always as tall as the taller one**, so the seam runs the full
+height of the row.
 
-Each half takes what a `ListItem` takes for its own press, selection and
-colours — `enabled`, `onClick`, `selected`, `role`, `containerColour` and
-`contentColour` — and a `ListItem`'s builder for what it says: `+` is the label, and `leading`, `supporting`, `overline` and
-`trailing` read as they do on any row. A half with no `onClick` is not a
-control, and its words are content, as a row's are.
+Each half takes what a `ListItem` takes for its own press, selection and colours:
+`enabled`, `onClick`, `selected`, `role`, `containerColour` and `contentColour`.
+It takes a `ListItem`'s builder for what it says: `+` is the label, and `leading`,
+`supporting`, `overline` and `trailing` read as they do on any row. A half with no
+`onClick` is not a control, and its words are content, as a row's are.
 
 In a [`ListGroup`](list-item.md), `split` adds a split row and works out its
 corners as it does every other row's:
@@ -70,11 +69,11 @@ ListGroup {
 }
 ```
 
-In [`SwipeActions`](swipe-actions.md), a split row slides as one row: the
-actions belong to the pair, not to either half, and come out beside its end half
-as they would beside any row's edge. Each half keeps its own press, and a drag
-that starts on either one swipes the pair. Give `SwipeActions` the pair's
-`shape` as for any row in a group, so it clips as the pair is drawn:
+In [`SwipeActions`](swipe-actions.md), a split row slides as one row. The actions
+belong to the pair and come out beside its end half, as they would beside any
+row's edge. Each half keeps its own press, and a drag that starts on either one
+swipes the pair. Give `SwipeActions` the pair's `shape`, as for any row in a
+group, so it clips as the pair is drawn:
 
 ```kotlin
 SwipeActions(
@@ -94,17 +93,14 @@ SwipeActions(
 
 ## Accessibility
 
-A split row is two stops, not one: each half is its own node, named by its
-words and announced with its own role and state, in reading order — the start
-half first, which is the right-hand one in a language read right to left. A
-half that is only a glyph says nothing on its own; give it a
-`contentDescription`.
+A split row is two stops. Each half is its own node, named by its words and
+announced with its own role and state. They come in reading order, the start half
+first, which is the right-hand one in a language read right to left. A half that
+is only a glyph says nothing on its own, so give it a `contentDescription`.
 
-Each half takes the touch target, focus ring and press feedback a
-[`ListItem`](list-item.md) has, and its own: a press on one never shows on the
-other.
+Each half has the touch target, focus ring and press feedback of a
+[`ListItem`](list-item.md). A press on one never shows on the other.
 
 At high contrast each half takes the edge a row takes, so the seam between them
-stays visible, and a selected half is outlined in the accent as a selected row
-is. Nothing in a split row moves on its own, so reduced motion changes nothing
-here.
+stays visible. A selected half is outlined in the accent, as a selected row is.
+Nothing in a split row moves on its own, so reduced motion changes nothing here.

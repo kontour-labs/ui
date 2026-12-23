@@ -10,6 +10,7 @@
 	import { DropdownMenu, IconButton, MenuItem, Tab, TabBar, tabSwipe, Text, type NavMarkerDrag } from '@kontour-labs/ui';
 	import { IconDotsVertical } from '@tabler/icons-svelte-runes';
 	import type { KnobValues } from '../../knobs.ts';
+	import { queryOf } from '../../query.ts';
 
 	let { values }: { values: KnobValues } = $props();
 	let tab = $state(1);
@@ -19,7 +20,7 @@
 	const divider = $derived(values['Divider'] === true);
 	const scrollable = $derived(values['Scrollable'] === true);
 	const names = $derived(['Departures', 'Route map', 'Alerts', ...(scrollable ? ['Timetable', 'Accessibility', 'Fares and passes'] : [])]);
-	const at = $derived(page.url.searchParams.get('view') ?? 'departures');
+	const at = $derived(queryOf(page.url).get('view') ?? 'departures');
 </script>
 
 <div class="demo">
