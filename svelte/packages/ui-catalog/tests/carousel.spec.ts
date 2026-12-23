@@ -18,7 +18,11 @@ async function drag(page: Page, by: number, { rest = true } = {}) {
 	await page.mouse.move(x, y + 45);
 	await page.mouse.down();
 	const steps = rest ? 12 : 3;
-	await page.mouse.move(x + by, y + 45, { steps });
+	for (let i = 1; i <= steps; i++) {
+		await page.mouse.move(x + (by * i) / steps, y + 45);
+		// Some time between them, or it has no speed.
+		if (!rest) await page.waitForTimeout(8);
+	}
 	// Held where it is, so that it isn't thrown.
 	if (rest) await page.waitForTimeout(150);
 	await page.mouse.up();
@@ -45,7 +49,7 @@ test.describe('A hero carousel', () => {
 			const pitch = await page.locator('.stop').nth(1).evaluate((it) => (it as HTMLElement).offsetLeft);
 			await scroller(page).evaluate((it, to) => {
 				// Held between two pages, as under a finger, or it would go to one.
-				it.dispatchEvent(new Event('touchstart'));
+				it.dispatchEvent(Object.assign(new Event('touchstart'), { touches: [] }));
 				it.toggleAttribute('data-free', true);
 				it.scrollLeft = to;
 			}, each.at * pitch);
@@ -205,8 +209,8 @@ for (const style of ['slide', 'hero']) {
 			await open(page, path);
 			const { x, y } = await middle(frame(page));
 			await page.mouse.move(x, y);
-			// A test's wheel is a mouse's in Chromium and Firefox, each turn of which is snapped by itself, so it is all one there.
-			const turns = browserName === 'webkit' ? 8 : 1;
+			// A test's wheel is a mouse's, each turn of which is snapped by itself, so it is all one: but in Safari on a Mac it is a trackpad's.
+			const turns = browserName === 'webkit' && process.platform === 'darwin' ? 8 : 1;
 			for (let i = 0; i < turns; i++) await page.mouse.wheel(160 / turns, 0);
 			await expect(at(page)).toHaveText('1');
 			// Down is the page's, once the browser has let go of what the last push was scrolling: a second and a half, in Firefox.

@@ -19,6 +19,8 @@ export interface CarouselOwner {
 
 /** How long after the last of its scrolling it has stopped, in a browser that doesn't say. */
 const quiet = 150;
+/** How long a browser may go on taking back a page that script has taken from it. */
+const snapsBack = 500;
 /** How long after a wheel has turned a scroll the same way is still that wheel's. */
 const wheelLasts = 100;
 
@@ -60,6 +62,9 @@ export class CarouselMotion implements CarouselMover {
 	#spring: SpringValue | undefined;
 	#arrived: (() => void) | undefined;
 	#timer: ReturnType<typeof setTimeout> | undefined;
+	/** Whether script has it from a finger that was lifted, and when it may snap again after that. */
+	#lifted = false;
+	#snaps: ReturnType<typeof setTimeout> | undefined;
 
 	constructor(owner: CarouselOwner, motion: ThemeMotion, ticker: DetentTicker) {
 		this.#owner = owner;
@@ -104,6 +109,7 @@ export class CarouselMotion implements CarouselMover {
 
 	/** Without snapping, which would put it on a page after everything script does. */
 	#free(free: boolean) {
+		clearTimeout(this.#snaps);
 		this.#element?.toggleAttribute('data-free', free);
 	}
 	#put(along: number) {
@@ -179,7 +185,11 @@ export class CarouselMotion implements CarouselMover {
 		this.#mover = undefined;
 		this.#felt = this.#handled = false;
 		this.#ticker.reset();
-		this.#free(false);
+		if (!this.#lifted) this.#free(false);
+		// Until Chromium's own way back from there is over, or it goes on with that as soon as
+		// it may snap again. A hand on it meanwhile has it settled by script.
+		else if (this.#element.hasAttribute('data-free')) this.#snaps = setTimeout(() => this.#free(false), snapsBack);
+		this.#lifted = false;
 	}
 
 	#rest(after: number) {
@@ -255,13 +265,13 @@ export class CarouselMotion implements CarouselMover {
 			if (this.#touching || wheeled) {
 				this.#forward = forward;
 				this.#handled = true;
-				if (this.#touching) this.#velocity.add(along, performance.now());
 			} else if (this.#handled && forward !== this.#forward) {
 				this.#handled = false;
 				// Let go, and on its way back. A browser wants half a page, and this was turned by a quarter.
 				const page = this.#landing(0);
 				if (forward ? page * this.#pitch < along : page * this.#pitch > along) {
 					void this.#turn(page, { taken: true });
+					this.#lifted = true;
 					return;
 				}
 			}
@@ -272,9 +282,16 @@ export class CarouselMotion implements CarouselMover {
 			if (this.#mover === 'browser' && !this.#touching) this.#still();
 		};
 
-		const touched = () => {
+		// By the finger, since a busy page hears of few of the scrolls it makes.
+		const moved = ({ touches, timeStamp }: TouchEvent) => {
+			if (touches.length === 1) this.#velocity.add(-this.#way * touches[0]!.clientX, timeStamp);
+		};
+		const touched = (event: TouchEvent) => {
 			this.#touching = true;
+			// Not in the middle of this.
+			clearTimeout(this.#snaps);
 			this.#velocity.reset();
+			moved(event);
 			this.#feel();
 			if (this.#mover !== 'turn') return;
 			this.#halt();
@@ -284,16 +301,21 @@ export class CarouselMotion implements CarouselMover {
 			if (event.touches.length) return;
 			this.#touching = false;
 			if (this.#mover !== 'browser') {
-				if (!this.#mover) this.#felt = false;
+				if (!this.#mover) {
+					this.#felt = false;
+					this.#free(false);
+				}
 				return;
 			}
-			const speed = this.#velocity.at(performance.now());
+			const speed = this.#velocity.at(event.timeStamp);
 			// The browser can't snap one that was caught on its way, and takes back one that was turned by a quarter.
 			const caught = element.hasAttribute('data-free');
 			const slow = Math.abs(speed) < flickSpeed && this.#handled;
 			const at = this.#along / this.#pitch;
-			if (caught || (slow && this.#landing(0) !== Math.round(at))) this.#settle(speed, true);
-			else this.#rest('onscrollend' in window ? 1000 : quiet);
+			if (caught || (slow && this.#landing(0) !== Math.round(at))) {
+				this.#settle(speed, true);
+				this.#lifted = true;
+			} else this.#rest('onscrollend' in window ? 1000 : quiet);
 		};
 
 		const wheeled = (event: WheelEvent) => {
@@ -335,6 +357,7 @@ export class CarouselMotion implements CarouselMover {
 		element.addEventListener('scroll', scrolled, { passive: true });
 		element.addEventListener('scrollend', ended);
 		element.addEventListener('touchstart', touched, { passive: true });
+		element.addEventListener('touchmove', moved, { passive: true });
 		element.addEventListener('touchend', lifted);
 		element.addEventListener('touchcancel', lifted);
 		element.addEventListener('wheel', wheeled, { passive: false });
@@ -343,6 +366,7 @@ export class CarouselMotion implements CarouselMover {
 			stopDrags();
 			sizes.disconnect();
 			this.#halt();
+			clearTimeout(this.#snaps);
 			if (state.mover === this) state.mover = undefined;
 			this.#element = undefined;
 			this.#pitch = 0;
@@ -350,6 +374,7 @@ export class CarouselMotion implements CarouselMover {
 			element.removeEventListener('scroll', scrolled);
 			element.removeEventListener('scrollend', ended);
 			element.removeEventListener('touchstart', touched);
+			element.removeEventListener('touchmove', moved);
 			element.removeEventListener('touchend', lifted);
 			element.removeEventListener('touchcancel', lifted);
 			element.removeEventListener('wheel', wheeled);
