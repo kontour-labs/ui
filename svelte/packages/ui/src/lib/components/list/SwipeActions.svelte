@@ -148,7 +148,11 @@
 	let committing = $state(false);
 	/** A full swipe, from when it is decided until the row is home, or the others would open again on its way out. */
 	let fullSwipe = $state(false);
-	/** One that has reached the edge, and is waiting for its tick before its action runs. */
+	/**
+	 * One that is decided, until its action has run: its tick has begun, or it is at the
+	 * edge. Nothing takes the row back from here. Until 0.6.0 a hand could for as long as
+	 * the row was on its way, and one that went back and forth saw a tick each time.
+	 */
 	let finishing = $state(false);
 	/** The action a tap is confirming. The row stays where it is until it has run. */
 	let tapped = $state.raw<SwipeAction>();
@@ -195,7 +199,10 @@
 		fullSwipe = finishing = true;
 		if (action.fullSwipeConfirmation ?? fullSwipeConfirmation) {
 			await drawing;
-			if (!gone && confirmation < 1) await drawTick();
+			if (!gone && confirmation < 1) {
+				await drawTick();
+				if (!gone && releasedToCommit) feedback.perform('confirm');
+			}
 			if (!gone) await held();
 		} else if (releasedToCommit) {
 			feedback.perform('confirm');
@@ -253,13 +260,17 @@
 		pointOfNoReturn.at(0);
 		dealt.arm(swipe.offset);
 	};
-	/** Takes the row from whatever was moving it. A tick on its way is undone with it. */
-	const take = () => {
-		inner.stop();
+	/** A full swipe that isn't one after all, its tick put away with it. */
+	const undo = () => {
 		drawing = undefined;
 		releasedToCommit = false;
 		if (tick.running || confirmation) tick.snapTo(0);
-		fullSwipe = false;
+		fullSwipe = finishing = false;
+	};
+	/** Takes the row from whatever was moving it. */
+	const take = () => {
+		inner.stop();
+		undo();
 	};
 	const direction = () => (element && isRtl(element) ? -1 : 1);
 
@@ -287,8 +298,10 @@
 		pointOfNoReturn.reset();
 		if (action) {
 			fullSwipe = true;
+			finishing = !guessed;
 			// Under way as the finger lifts, and not once the row has arrived, so that the two are one answer.
-			if (action.fullSwipeConfirmation ?? fullSwipeConfirmation) {
+			// On a guess it waits until the row is there, because until then it can be taken back.
+			if (!guessed && (action.fullSwipeConfirmation ?? fullSwipeConfirmation)) {
 				drawing = drawTick().then((whole) => {
 					if (whole) feedback.perform('confirm');
 					return whole;
@@ -302,6 +315,8 @@
 		// On a guess it is a while in arriving, even at an edge that it has been pushed to, or there would be no taking it back.
 		void inner.settle(target, motion.spring(action ? 'snappy' : 'default'), velocity, action && guessed ? commitsAfter : 0).then((arrived) => {
 			if (arrived && again) void settled(target);
+			// The app sent the row somewhere else before it got there.
+			else if (!arrived && action && !guessed && !gone) undo();
 		});
 	}
 
@@ -323,6 +338,7 @@
 	});
 	const scroll = rowScroll({
 		enabled: free,
+		decided: () => finishing,
 		begin,
 		move: (by) => {
 			take();

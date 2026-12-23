@@ -90,6 +90,9 @@ most of them found in making the second library:
   by scrolling the other way, even with the row pushed as far as the edge. It ran the
   action as it passed the point. It is now let go of when the fingers lift, or once it
   has stopped for a moment.
+- **`SwipeActions`**: once a full swipe shows its tick, it is taken, and nothing pulls the
+  row back. Swiped back and forth over the point of no return, a row kept starting the
+  tick and undoing it. Until the tick shows, it can still be taken back.
 - **`SwipeActions`**: a row taken on its way home from a full swipe and swiped again runs
   its action again. It stayed at the edge.
 - **`SwipeActions`**: a trackpad that pans, an iPad's or an Android tablet's, moves a row

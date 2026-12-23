@@ -126,6 +126,11 @@ The tick starts when you let go: the icon leaves while the row is still
 travelling, and the stroke begins about as it arrives, a tenth of a second after
 release. Only the action waits for the row to settle.
 
+**Once the tick shows, the swipe is taken.** Nothing pulls the row back from there, so
+it never shows a tick for something it then doesn't do. A trackpad or a wheel may not
+say when it was let go of. The tick then waits until the row is at the edge, and
+scrolling the other way before that takes the swipe back.
+
 Turn `fullSwipeConfirmation` off to run the action the moment the row arrives,
 for a list where the row disappearing is confirmation enough. Under reduced motion
 the tick appears whole and does not draw itself.
@@ -212,9 +217,9 @@ A scroll is the row's only if it begins clearly sideways, twice as far across as
 down. A vertical scroll with a little drift in it stays the list's. While the row has
 it, the browser does not take it for its own way back a page.
 
-**A scroll can make a full swipe**, the way a drag does. It runs the moment it is
-carried past the point of no return, and the trackpad's coasting after that moves
-nothing. There is no backing off, as there is under a finger.
+**A scroll can make a full swipe**, the way a drag does. Carried past the point of no
+return, it runs once the trackpad is only coasting, or once it has been quiet for a
+moment. Backing off before then undoes it, as it does under a finger.
 <!--/svelte-->
 
 <!--compose-->

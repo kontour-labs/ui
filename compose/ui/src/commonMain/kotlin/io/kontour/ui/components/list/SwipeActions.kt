@@ -581,9 +581,9 @@ fun SwipeActions(
     /**
      * The icon turning into a tick, from wherever it has got to.
      *
-     * Cut back to the icon if it is interrupted — a finger taking the row again
-     * on its way to the edge has undone the swipe, and a half-drawn tick on a row
-     * that is not going anywhere is a promise nothing keeps.
+     * Cut back to the icon if it is interrupted — the app has sent the row somewhere
+     * else on its way to the edge, and a half-drawn tick on a row that is not going
+     * anywhere is a promise nothing keeps.
      */
     suspend fun drawConfirmation() {
         if (reduceMotion) {
@@ -627,7 +627,17 @@ fun SwipeActions(
     fun confirmed() = feedback.perform(FeedbackIntent.Confirm)
     var releasedToCommit by remember { mutableStateOf(false) }
 
-    /** The row is at the edge and its action has yet to run. */
+    /**
+     * A full swipe that is decided, until its action has run: its tick has begun, or
+     * the row is at the edge. Nothing takes the row back from here.
+     *
+     * It could be taken for as long as it was on its way, with the tick already
+     * drawing. Reported as *"if you swipe back and forth quickly, then it can't decide
+     * whether it wants to accept it or not. it just keeps showing the tick, and then
+     * letting you swipe it back"*, 2026-12-23 for 0.6.0. So the tick is the decision:
+     * a release starts it, and where nothing said that there was a release, it waits
+     * until the row has arrived.
+     */
     var finishing by remember { mutableStateOf(false) }
 
     /**
@@ -655,7 +665,10 @@ fun SwipeActions(
                 // The drawing the release set off, finished; a row sent to the
                 // edge in code had no release, so its drawing starts here.
                 confirmDraw.job?.join()
-                if (confirmation.value < 1f) drawConfirmation()
+                if (confirmation.value < 1f) {
+                    drawConfirmation()
+                    if (releasedToCommit) confirmed()
+                }
                 // Held on the frame clock, like the drawing before it, so the
                 // pause is part of the animation rather than a timer beside it.
                 Animatable(0f).animateTo(1f, tween(SwipeConfirmHoldMillis))
@@ -731,6 +744,8 @@ fun SwipeActions(
 
     // The row's settle, one at a time: a new drag cancels a settle in flight.
     var settling by remember { mutableStateOf<Job?>(null) }
+    // Counts them, so that one that was cut short clears nothing of the next one's.
+    var swipes by remember { mutableIntStateOf(0) }
     val settleSpec: AnimationSpec<Float> = motion.springOrTween(motion.springDefault)
     val commitSpec: AnimationSpec<Float> = motion.springOrTween(motion.springSnappy)
 
@@ -767,6 +782,11 @@ fun SwipeActions(
         pointOfNoReturn.reset()
         settling?.cancel()
         val again = committed && !finishing && state.anchoredState.settledValue == target
+        if (committed && !guessed) finishing = true
+        // Undone if it never gets there: taken back while it was a guess, or sent
+        // somewhere else by the app.
+        val swipe = ++swipes
+        var arrived = false
         settling = scope.launch {
             val anchors = state.anchoredState.anchors
             val to = anchors.positionOf(target)
@@ -776,18 +796,18 @@ fun SwipeActions(
             val spec = if (committed) commitSpec else settleSpec
             // The tick sets off with the row rather than after it: the icon
             // leaves while the row travels and the stroke starts as it arrives.
-            // A child of the settle, so a finger taking the row back cancels it.
+            // A child of the settle, so the app sending the row elsewhere cancels it.
             //
             // And the hand gets the same news the eye does, as the tick
             // completes: the action is done. Only here, on a release — a row
             // sent to the edge in code has nobody holding it to feel anything.
-            if (confirms) {
+            if (confirms && !guessed) {
                 confirmDraw.job = launch {
                     drawConfirmation()
                     confirmed()
                 }
             }
-            if (committed && !confirms) releasedToCommit = true
+            if (committed && (!confirms || guessed)) releasedToCommit = true
             // A row let go where it already rests has nowhere to go, and a spring
             // started with the finger's speed from there overshoots and comes
             // back — the jump. From rest, it stays.
@@ -812,7 +832,17 @@ fun SwipeActions(
                     dragTo(to)
                 }
             }
+            arrived = true
             if (again) arrivedAgain++
+        }
+        if (committed) {
+            settling?.invokeOnCompletion {
+                if (!arrived && swipe == swipes) {
+                    fullSwipe = false
+                    finishing = false
+                    releasedToCommit = false
+                }
+            }
         }
     }
 
@@ -913,7 +943,7 @@ fun SwipeActions(
             // on the content, which moves with the drag, the finger stayed still
             // under it and a fast swipe let go as a flick back towards closed.
             .horizontalDragOwning(
-                enabled = swipeable && tapped == null,
+                enabled = swipeable && tapped == null && !finishing,
                 interactionSource = null,
                 scope = scope,
                 claimsOn = DragClaim.Direction,
@@ -1007,7 +1037,7 @@ fun SwipeActions(
              * its point of no return, once it is only [Coasting]. What scroll
              * follows either before a quiet spell moves nothing, unless it goes
              * the other way: those are fingers, and the swipe is theirs to take
-             * back until the row is at the edge.
+             * back until the tick begins.
              *
              * It was let go of the moment it passed that point until 2026-12-23,
              * for 0.6.0. Reported as *"if i go past the threshold and decide i
@@ -1133,6 +1163,20 @@ fun SwipeActions(
                             while (true) {
                                 val event = awaitPointerEvent()
                                 val changes = event.changes
+                                if (finishing && event.type in SideScrolls) {
+                                    // Decided, and what is left of the gesture is
+                                    // nobody's until a quiet spell, or it would move
+                                    // the row on its way home.
+                                    waiting?.cancel()
+                                    armed = false
+                                    ours = null
+                                    coasting = true
+                                    letGoWay = 0f
+                                    lastScroll = changes.first().uptimeMillis
+                                    val across = changes.fold(Offset.Zero) { sum, it -> sum + it.scrollDelta + it.panOffset }
+                                    if (abs(across.x) >= abs(across.y)) changes.forEach { it.consume() }
+                                    continue
+                                }
                                 when (event.type) {
                                     PointerEventType.PanStart -> {
                                         begin()
@@ -1194,12 +1238,6 @@ fun SwipeActions(
                                                 }
                                                 // `letGoWay` is 0 after a pan, which said when it ended.
                                                 if (letGoWay == 0f || back < undoesAt) continue
-                                                if (finishing) {
-                                                    // Too late: it is at the edge. And the rest of this
-                                                    // is not for the row on its way home either.
-                                                    letGoWay = 0f
-                                                    continue
-                                                }
                                                 // Taken back, and the same swipe still.
                                                 ours = true
                                             }
@@ -1952,6 +1990,14 @@ private val SwipeFlickVelocity: Dp = 400.dp
  * settles by where it is.
  */
 private val SwipeTrackpadFlickVelocity: Dp = 1200.dp
+
+/** What a trackpad's push and a wheel's turn arrive as. */
+private val SideScrolls = setOf(
+    PointerEventType.PanStart,
+    PointerEventType.PanMove,
+    PointerEventType.PanEnd,
+    PointerEventType.Scroll,
+)
 
 /** How long a scroll past the point of no return is quiet before the row goes. */
 private val SwipeCommitsAfter: Duration = 300.milliseconds

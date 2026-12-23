@@ -88,11 +88,12 @@ export const rowDrag =
 
 export interface RowScroll {
 	enabled: () => boolean;
+	/** Whether a full swipe is under way that nothing takes back. What is left of the scroll is then nobody's. */
+	decided: () => boolean;
 	/** A gesture begins, whosever it turns out to be. */
 	begin(): void;
 	/** Pixels to the right, and answers whether letting go now would run the action. */
 	move(by: number): boolean;
-	/** It has been let go of, as far as anything can tell. */
 	/** Let go of, or `guessed` to have been: nothing said so, and it is to be possible to take back for a while. */
 	settle(guessed?: boolean): void;
 }
@@ -120,7 +121,7 @@ const undoesAt = 8;
  * there is no finger. It has no end, so it is let go of once it has been quiet or,
  * past the point of no return, once it is only coasting. What comes after that moves
  * nothing, unless it goes the other way: those are fingers, and the swipe is theirs
- * to take back until the row is at the edge.
+ * to take back until the tick begins.
  */
 export const rowScroll =
 	(on: RowScroll): Attachment<HTMLElement> =>
@@ -150,6 +151,14 @@ export const rowScroll =
 			const notches = event.deltaMode !== WheelEvent.DOM_DELTA_PIXEL;
 			const quiet = event.timeStamp - last > quietAfter;
 			last = event.timeStamp;
+			if (on.decided()) {
+				clearTimeout(waiting);
+				waiting = undefined;
+				// All of it until the next quiet spell, or the rest would move the row on its way home.
+				[coasting, back] = [1, -Infinity];
+				if (Math.abs(across) >= Math.abs(down)) event.preventDefault();
+				return;
+			}
 			const letGo = coasting !== 0 && !quiet;
 			if (letGo) {
 				if (Math.abs(across) >= Math.abs(down)) event.preventDefault();

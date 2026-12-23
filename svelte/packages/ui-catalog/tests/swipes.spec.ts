@@ -203,6 +203,52 @@ test.describe('SwipeActions', () => {
 		await expect(said(page)).toHaveText('');
 	});
 
+	test('let go of past it, nothing takes the row back', async ({ page }) => {
+		await open(page, demo);
+		const row = rowOf(page, 'Perth Busport');
+		const hand = await hold(page, row, 0.95);
+		const box = (await row.boundingBox())!;
+		await hand.to(-hand.width * 0.55 - 20);
+		// Caught again at once, and pulled the other way.
+		await page.mouse.up();
+		await page.mouse.down();
+		await page.mouse.move(box.x + box.width * 0.9, box.y + box.height / 2, { steps: 6 });
+		await rests(row, -hand.width);
+		await expect(said(page)).toHaveText('Removed');
+		await page.mouse.up();
+		await rests(row, 0);
+	});
+
+	test('back and forth over it, a trackpad sees no tick until the swipe is taken', async ({ page }) => {
+		await open(page, demo);
+		const row = rowOf(page, 'Perth Busport');
+		await row.evaluate((element) => {
+			const seen = { ticks: 0, offAfter: 0 };
+			Object.assign(window, { seen });
+			const watch = () => {
+				const tick = [...element.querySelectorAll<HTMLElement>('.glyph')].some((it) => Number(it.style.getPropertyValue('--_gone')) > 0);
+				if (tick) seen.ticks++;
+				else if (seen.ticks) seen.offAfter++;
+				requestAnimationFrame(watch);
+			};
+			watch();
+		});
+		const seen = () => page.evaluate(() => (window as unknown as { seen: { ticks: number; offAfter: number } }).seen);
+		// Slowing down to each turn, as fingers do, which is what looks like letting go.
+		const there = [...steady(24, 24), ...coasts(24, 9)];
+		const back = there.map((by) => -by);
+		for (let i = 0; i < 3; i++) await push(row, [...there, ...back]);
+		expect(await seen()).toEqual({ ticks: 0, offAfter: 0 });
+		await expect(said(page)).toHaveText('');
+		// And once it is taken, what comes after moves nothing.
+		await push(row, there);
+		await expect.poll(async () => (await seen()).ticks).toBeGreaterThan(0);
+		const places = await push(row, back.slice(0, 16));
+		expect(new Set(places.map(Math.round))).toEqual(new Set([-(await row.boundingBox())!.width]));
+		await expect(said(page)).toHaveText('Removed');
+		await rests(row, 0);
+	});
+
 	test('taken on its way home from a full swipe, it can be swiped again', async ({ page }) => {
 		await open(page, demo);
 		const row = rowOf(page, 'Perth Busport');
@@ -584,15 +630,15 @@ test.describe('PullToRefresh', () => {
 		await open(page, '/components/pull-to-refresh');
 		const list = page.getByRole('region', { name: 'Stops' });
 		const said = page.getByText(/^Refreshed/);
-		/** Scrolls by each in turn, a frame apart. */
-		const scroll = (deltas: number[]) =>
-			list.evaluate(async (element, each) => {
+		/** Scrolls by each in turn, a frame apart, or `atOnce` where a machine that stalled between two would have let go. */
+		const scroll = (deltas: number[], atOnce = false) =>
+			list.evaluate(async (element, [each, atOnce]) => {
 				for (const deltaY of each) {
 					// What the browser would do with one that nothing took.
 					if (element.firstElementChild!.dispatchEvent(new WheelEvent('wheel', { deltaY, bubbles: true, cancelable: true }))) element.scrollBy(0, deltaY);
-					await new Promise(requestAnimationFrame);
+					if (!atOnce) await new Promise(requestAnimationFrame);
 				}
-			}, deltas);
+			}, [deltas, atOnce] as const);
 		const steady = (by: number, times: number) => Array.from({ length: times }, () => by);
 		const coasts = (from: number, times: number) => Array.from({ length: times }, (_, i) => from * 0.95 ** i);
 		await scroll(steady(-100, 5));
@@ -603,9 +649,9 @@ test.describe('PullToRefresh', () => {
 		// Not far enough, taken back, and arriving from further down.
 		await scroll(steady(-100, 2));
 		await page.waitForTimeout(400);
-		await scroll([...steady(-20, 12), ...steady(20, 14)]);
+		await scroll([...steady(-20, 12), ...steady(20, 14)], true);
 		await page.waitForTimeout(400);
-		await scroll([...steady(40, 5), ...steady(-40, 20)]);
+		await scroll([...steady(40, 5), ...steady(-40, 20)], true);
 		await page.waitForTimeout(400);
 		await expect(said).toHaveCount(0);
 		expect(await list.evaluate((element) => element.scrollTop)).toBe(0);
