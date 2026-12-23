@@ -62,6 +62,7 @@
 </script>
 
 <script lang="ts">
+	import { scrollbar } from '../components/list/scrollbar.ts';
 	import { onDestroy, untrack } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import { contentColour as contentColourOn } from '../foundation/surface-colours.ts';
@@ -525,7 +526,7 @@ For a task that owns the screen until it is finished, `ModalBottomSheet`.
 		{@attach drag}
 	>
 		<div class="clip">
-			<div class="column" bind:this={column} style:translate="0 {px(shift)}" style:max-height={ceiling ? px(ceiling.most) : '100cqh'} {@attach watch(measureContent)}>
+			<div class="column" data-lifts={scrollExpands && inner.above ? '' : undefined} bind:this={column} style:translate="0 {px(shift)}" style:--_bar-foot={px(footRoom + (at.edgeness < 1 && floats ? Math.max(...cornerRoom) : 0))} style:max-height={ceiling ? px(ceiling.most) : '100cqh'} {@attach watch(measureContent)}>
 				{#if handled}
 					<div class={['handle', dragHandleFloats && 'over']} style:padding-block={px(Math.max(...cornerRoom) / 2)} {@attach watch((it) => (handleHeight = it.offsetHeight))}>
 						{#if dragHandle}{@render dragHandle()}{:else}<DragHandle />{/if}
@@ -540,6 +541,7 @@ For a task that owns the screen until it is finished, `ModalBottomSheet`.
 					style:clip-path={unused ? `inset(${px(unused)} 0 0)` : undefined}
 					onscroll={() => (room.scrolled = content.scrollTop)}
 					onscrollcapture={slots.collapsed ? followPlace : undefined}
+					{@attach scrollbar({ contentPadding: { top: 'var(--k-sheet-top)', bottom: 'var(--_bar-foot)' } })}
 				>
 					{#if room.reserved > room.fixed && !room.pages.size && !dragHandleFloats}<div class="room" style:height={px(room.reserved - room.fixed)}></div>{/if}
 					{@render children()}
@@ -701,6 +703,11 @@ For a task that owns the screen until it is finished, `ModalBottomSheet`.
 		overscroll-behavior: contain;
 		/* What is raised in it, a bar that stays at its top, is still under the handle. */
 		isolation: isolate;
+	}
+
+	/* Short of its top a scroll moves the sheet, so there is nothing for a bar to say of what is in it. */
+	.column[data-lifts] > :global(.k-scrollbar) {
+		visibility: hidden;
 	}
 
 	.veil {

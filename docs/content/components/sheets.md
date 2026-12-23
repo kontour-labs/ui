@@ -312,6 +312,12 @@ off still does that.
 
 Dragging a scrollbar's thumb scrolls the list and leaves the sheet where it is.
 
+<!--svelte-->
+What a sheet scrolls has the library's [scrollbar](scrollbar.md), so a browser that keeps its
+own on show takes no room from it. Until the sheet is as far up as it goes there is none,
+because a scroll moves the sheet.
+<!--/svelte-->
+
 <!--compose-->
 A list that fills the sheet and is too short to scroll is the one the wheel doesn't open.
 The sheet can't see where its rows end, and would open onto nothing. Where its last rows

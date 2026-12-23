@@ -59,9 +59,9 @@ export function runScrollbar(bar: HTMLElement, scroller: HTMLElement, { orientat
 
 	const read = () => {
 		placed?.();
-		// What a sheet that isn't all the way up has below the bottom of the window.
+		// What a sheet that isn't all the way up has below the bottom of the window, or of what it is in.
 		const box = sheet && scroller.getBoundingClientRect();
-		const hidden = box ? Math.min(box.height, Math.max(0, box.bottom - window.innerHeight)) : 0;
+		const hidden = box ? Math.min(box.height, Math.max(0, box.bottom - Math.min(window.innerHeight, sheet.parentElement!.getBoundingClientRect().bottom))) : 0;
 		bar.hidden = isIndexed(scroller);
 		if (bar.hidden) return;
 		now = scrollbarThumb({

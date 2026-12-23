@@ -28,6 +28,7 @@
 </script>
 
 <script lang="ts">
+	import { scrollbar } from '../components/list/scrollbar.ts';
 	import BarNavigation from '../nav/BarNavigation.svelte';
 	import Surface from '../foundation/Surface.svelte';
 	import { keyboardTaken, onWindowRoom, windowEdges } from '../overlay/window-room.ts';
@@ -135,6 +136,7 @@
 			<div
 				class="body"
 				data-k-side-sheet-body
+				{@attach scrollbar()}
 				style:padding-left={clear(flush?.left, 'left')}
 				style:padding-top={flush?.top ? `max(env(safe-area-inset-top, 0px), ${keyboard.top}px)` : undefined}
 				style:padding-right={clear(flush?.right, 'right')}

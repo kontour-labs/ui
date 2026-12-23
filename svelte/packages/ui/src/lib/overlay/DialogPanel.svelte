@@ -3,6 +3,7 @@ A dialog's panel, in the middle of what the window has left. It goes in an
 `Overlay`: `Dialog` is that and this.
 -->
 <script lang="ts">
+	import { scrollbar } from '../components/list/scrollbar.ts';
 	import type { Attachment } from 'svelte/attachments';
 	import Surface from '../foundation/Surface.svelte';
 	import { styles } from '../theme/css.ts';
@@ -112,9 +113,9 @@ A dialog's panel, in the middle of what the window has left. It goes in an
 			style,
 		)}
 	>
-		<div class="whole" data-scrolls={rowScrolls ? '' : undefined} {@attach fadingEdges()}>
+		<div class="whole" data-scrolls={rowScrolls ? '' : undefined} {@attach fadingEdges()} {@attach rowScrolls && scrollbar({ cornerInset: 'panel' })}>
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-			<div bind:this={body} class="body" data-over-buttons={actions && !rowScrolls ? '' : undefined} tabindex={bodyIsStop ? 0 : undefined} {@attach fadesEdges({ orientation: 'vertical', fadeLength: 24 }, bodyScrolls)}>
+			<div bind:this={body} class="body" data-over-buttons={actions && !rowScrolls ? '' : undefined} tabindex={bodyIsStop ? 0 : undefined} {@attach fadesEdges({ orientation: 'vertical', fadeLength: 24 }, bodyScrolls)} {@attach !rowScrolls && scrollbar({ contentPadding: { top: 'var(--k-shape-panel)' } })}>
 				<div class="content" data-over-buttons={actions ? '' : undefined}>
 					{#if title !== undefined}<OverlayTitle id="{id}-title" content={title} textStyle="titleLarge" />{/if}
 					{@render children?.()}

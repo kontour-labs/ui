@@ -4,6 +4,7 @@ scrolls, its keys, and the submenus a finger has opened in place over it. It is
 the one element an `Anchored` is given.
 -->
 <script lang="ts">
+	import { scrollbar } from '../components/list/scrollbar.ts';
 	import { flushSync, onDestroy, tick, untrack, type Snippet } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import type { HTMLAttributes } from 'svelte/elements';
@@ -209,7 +210,7 @@ the one element an `Anchored` is given.
 			style={styles({ 'max-width': fieldWidth && !level ? `max(320px, ${fieldWidth}px)` : undefined, 'min-width': fieldWidth ? '0' : undefined }, level ? undefined : style)}
 			{@attach held(level)}
 		>
-			<div class="list" {@attach scrolls(level)}>
+			<div class="list" {@attach scrolls(level)} {@attach scrollbar({ cornerInset: 'container' })}>
 				<div class="rows">{@render rows()}</div>
 			</div>
 		</OverlaySurface>
@@ -282,7 +283,6 @@ the one element an `Anchored` is given.
 		border-radius: inherit;
 		corner-shape: inherit;
 		overscroll-behavior: contain;
-		scrollbar-width: thin;
 	}
 	.list:global([data-k-fits]),
 	.list:global([data-k-fits]) > .rows {
