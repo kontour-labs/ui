@@ -300,10 +300,11 @@ A row: what it is, and what comes before and after it.
 	.row[data-rail] {
 		padding-inline-start: 0;
 	}
-	.row[data-rail='clear'] {
+	/* With no ground there is nothing to edge, but the chosen one has its tint. */
+	.row[data-rail='clear']:is(:not([data-selected]), [data-disabled]) {
 		--_edge: 0%;
 	}
-	.row[data-rail='clear'][data-disabled]:not([data-selected]) {
+	.row[data-rail='clear'][data-disabled] {
 		--_ground: transparent;
 	}
 	.row[data-rail] > .action {

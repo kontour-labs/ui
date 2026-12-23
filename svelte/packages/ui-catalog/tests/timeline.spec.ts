@@ -266,6 +266,25 @@ test.describe('BranchTimeline', () => {
 		expect(new Set(await filled())).toEqual(new Set(['1']));
 	});
 
+	test('at high contrast only the chosen row has an edge, as the others have no ground', async ({ page }) => {
+		await page.goto('/specimen/branchtimeline?contrast=high');
+		const edges = () =>
+			page.locator('main li .row').evaluateAll((all) =>
+				all.map((it) => {
+					const ink = document.createElement('canvas').getContext('2d')!;
+					const probe = it.appendChild(document.createElement('i'));
+					probe.style.color = 'var(--_line)';
+					ink.fillStyle = getComputedStyle(probe).color;
+					probe.remove();
+					ink.fillRect(0, 0, 1, 1);
+					return ink.getImageData(0, 0, 1, 1).data[3];
+				}),
+			);
+		expect(new Set(await edges())).toEqual(new Set([0]));
+		await page.locator('main li .row').nth(1).evaluate((it) => it.setAttribute('data-selected', ''));
+		await expect.poll(async () => (await edges()).slice(0, 3)).toEqual([0, 255, 0]);
+	});
+
 	test('what is being deployed moves the whole way up to it', async ({ page }) => {
 		await open(page, '/components/branch-timeline');
 		await choose(page, 'Progress', 'Deploying the tip');
