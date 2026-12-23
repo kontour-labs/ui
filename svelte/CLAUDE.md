@@ -203,6 +203,9 @@ node scripts/beside-compose.mjs switch 'chip*'
 - **Script that writes `scrollTop` ends a flick in Safari**, and an element moved in the
   document, as an overlay is into the stack, has every scroller in it back at the top.
   `datetime/wheel-motion.svelte.ts` waits for the first and watches for the second.
+- **A tap while anything is still scrolling is no `click` in Safari on an iPhone**, on
+  any button on the page: there is a `touchend` and nothing more, even if the scroll is
+  stopped as the finger lands. It is Safari's, so a calendar's Today needs a second tap.
 - **What is moved with `translate` past the end of a list makes it longer**, so a list
   that scrolls after what is dragged never stops. `ScrollRegion.limit` is the end it had.
 - **No script tag in a `.ts` file's comments.** `api-manifest.mjs` takes it for a
