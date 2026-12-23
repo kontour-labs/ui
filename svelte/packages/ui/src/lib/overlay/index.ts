@@ -2,6 +2,8 @@ export type { OverlayAlignment, OverlaySide, Rect } from './anchoring.ts';
 export { default as AlertDialog, type AlertDialogProps } from './AlertDialog.svelte';
 export { anchorBounds } from './anchor-bounds.ts';
 export { default as AnchoredDropdownMenu, type AnchoredDropdownMenuProps } from './AnchoredDropdownMenu.svelte';
+export { commandMatches, commandSimilarity, type Command } from './command-matching.ts';
+export { default as CommandPalette, type CommandPaletteProps } from './CommandPalette.svelte';
 export { default as ConfirmHost, type ConfirmHostProps } from './ConfirmHost.svelte';
 export { ConfirmHostState, type ConfirmOptions } from './confirm-host-state.svelte.ts';
 export { default as ContextMenuArea, type ContextMenuAreaProps } from './ContextMenuArea.svelte';
