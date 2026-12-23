@@ -72,6 +72,8 @@ that is only a glyph needs an `aria-label`.
 		--k-pair-start: var(--k-joined-start, 0);
 		--k-pair-end: var(--k-joined-end, 0);
 		--_square: max(var(--k-list-item-min-height), var(--k-sizing-min-touch-target));
+		/* Half a row is narrow: at twice the size, two lines cut a stop's name short. */
+		--k-label-lines: none;
 		display: grid;
 		gap: var(--k-list-item-spacing);
 		width: 100%;

@@ -28,8 +28,9 @@
 	let list = $state<HTMLElement>();
 </script>
 
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div class="whole">
-	<div class="list" bind:this={list} role="region" aria-label="Stops">
+	<div class="list" bind:this={list} tabindex="0" role="region" aria-label="Stops">
 		{#each indexed.groups as group (group.label)}
 			<ListSection title={group.label}>
 				{#each group.items as name (name)}<ListItem label={name} />{/each}

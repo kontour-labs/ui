@@ -313,6 +313,10 @@ A row: what it is, and what comes before and after it.
 		text-box: var(--k-text-box, trim-both text);
 	}
 
+	.label {
+		-webkit-line-clamp: var(--k-label-lines, 2);
+		line-clamp: var(--k-label-lines, 2);
+	}
 	.overline {
 		-webkit-line-clamp: 1;
 		line-clamp: 1;
