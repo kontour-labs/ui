@@ -21,10 +21,11 @@ const swipeThreshold = 0.25;
  * Whether something between `target` and `pane` has a sideways drag of its own: a
  * row that scrolls, a slider, a field being typed in. The browser takes such a
  * drag away only once it has begun, which is after the swipe would have claimed it.
+ * A finger selects no text by moving, so a swipe by one needn't mind a field.
  */
-function takesDrags(target: Element, pane: Element): boolean {
+export function takesDrags(target: Element, pane: Element, { fields = true } = {}): boolean {
 	for (let at: Element | null = target; at && at !== pane; at = at.parentElement) {
-		if (at.matches('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return true;
+		if (fields && at.matches('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return true;
 		const { overflowX, touchAction } = getComputedStyle(at);
 		if (/^(none|pan-[yud])/.test(touchAction)) return true;
 		if (at.scrollWidth - at.clientWidth > 1 && /auto|scroll/.test(overflowX)) return true;
