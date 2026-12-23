@@ -3253,7 +3253,8 @@ val componentRegistry: List<ComponentSpec> = buildList {
             // has to overflow or there is no thumb to draw.
             Box(modifier.height(96.dp)) {
                 val scroll = rememberScrollState()
-                Column(Modifier.verticalScroll(scroll)) {
+                // With the bar's margin at its end, or the thumb is on the words.
+                Column(Modifier.verticalScroll(scroll).padding(end = Theme.spacing.md)) {
                     repeat(12) { Text("Stop ${it + 1}") }
                 }
                 Scrollbar(
