@@ -936,8 +936,7 @@
     },
     {
       "side": "svelte",
-      "name": [
-        "ChartDataTable.aria-label","Table.aria-label", "ActivityCalendar.aria-label"],
+      "name": ["Table.aria-label", "ActivityCalendar.aria-label", "ChartDataTable.aria-label"],
       "kind": "idiom",
       "reason": "In Compose a name for the whole of one goes on its modifier, `Modifier.semantics`. Here it has to reach the table or the grid inside, which is not the element that the other attributes go on."
     },

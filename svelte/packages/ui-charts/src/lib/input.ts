@@ -148,6 +148,8 @@ export function chartPointer(input: ChartInput): Attachment<HTMLElement> {
 			const drag = spent;
 			spent = false;
 			if (drag || !input.enabled()) return;
+			// A range's own buttons, for a screen reader, which hear their press after this does.
+			if (event.target instanceof Element && event.target.closest('button')) return;
 			// A place that was pressed by a screen reader, which has no pointer to be anywhere.
 			const place = event.detail === 0 && event.target instanceof Element ? event.target.closest<HTMLElement>('[data-index]') : null;
 			input.brush()?.clear();

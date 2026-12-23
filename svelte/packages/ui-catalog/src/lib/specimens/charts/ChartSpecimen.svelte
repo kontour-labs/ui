@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { useTheme } from '@kontour-labs/ui';
 	import { area, band, bar, box, cell, Chart, ChartAxis, ChartSelectionState, line, onEndAxis, point, region, rule, stem } from '@kontour-labs/ui-charts';
 	import type { SpecimenProps } from '../../specimen.ts';
@@ -9,7 +10,7 @@
 	const theme = useTheme();
 	const selection = new ChartSelectionState<string>();
 	$effect(() => {
-		if (selection.x) onactivate?.();
+		if (selection.x) untrack(() => onactivate?.());
 	});
 
 	const common = $derived({ ...rest, animateData: false, style: `height: ${shows === 'annotated' ? 280 : 220}px; ${style}` });

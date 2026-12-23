@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { ChartSelectionState, SectorChart, sectors, type ChartSeries } from '@kontour-labs/ui-charts';
 	import type { SpecimenProps } from '../../specimen.ts';
 
@@ -6,7 +7,7 @@
 
 	const selection = new ChartSelectionState<ChartSeries>();
 	$effect(() => {
-		if (selection.x) onactivate?.();
+		if (selection.x) untrack(() => onactivate?.());
 	});
 	const parts = [
 		{ name: 'Rent', share: 45 },
