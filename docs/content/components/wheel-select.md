@@ -20,6 +20,18 @@ WheelSelect(
 )
 ```
 
+<!--sample:WheelSelectBasics-->
+```svelte
+<script lang="ts">
+	import { WheelSelect } from '@kontour-labs/ui';
+
+	let passengers = $state(2);
+</script>
+
+<!-- A press opens the wheel over the field. A drag up or down on the closed field turns it at once, and it closes when it comes to rest. -->
+<WheelSelect bind:value={passengers} options={[1, 2, 3, 4, 5, 6, 7, 8, 9]} label="Passengers" />
+```
+
 ### Two ways in
 
 **A tap opens it, and it stays open.** Turn it, tap a row to bring it to the
@@ -42,7 +54,12 @@ The drag is quicker for someone who knows what they want. The tap is easier to f
 **The drag takes the page's scroll.** A vertical drag that starts on the field turns
 the wheel instead of scrolling the page, as a slider's sideways drag stays with the
 slider inside a pager. That can be wrong in a long scrolling form. With
-`dragToPick = false` the field opens only on a tap.
+`dragToPick` off the field opens only on a tap.
+
+<!--svelte-->
+In Svelte only up and down is the wheel's. A finger that sets off sideways is still the
+page's.
+<!--/svelte-->
 
 ### When to use it
 
@@ -50,7 +67,7 @@ Use it instead of a `Select` when the options are an ordered run, such as a coun
 size or a duration, and the usual change is a step or two either way. A list of
 unrelated names reads better as a menu, and a long one as a [`Combobox`](combobox.md).
 
-`infinite = true` wraps the wheel round, for something cyclic such as minutes or
+`infinite` wraps the wheel round, for something cyclic such as minutes or
 months. The `WheelPicker` page says why a list of names should not wrap.
 
 **Where it opens** depends on the room around it. The open wheel is as wide as the
@@ -64,8 +81,8 @@ the other side, fading out, to say the wheel goes on that way too. Only where ne
 side has room does it move off the field to fit. A drag on the field turns it the same
 however it opened.
 
-Like every select it is outlined by default, and `variant = TextFieldVariant.Plain`
-takes the box away: see [`Select`](select.md).
+Like every select it is outlined by default, and the `Plain` variant takes the box
+away: see [`Select`](select.md).
 
 It shares `SelectState` with `Select`, so an app can open or close it from
 elsewhere.
@@ -75,12 +92,28 @@ shows. Put a save, a request or a toast in `onValueChangeFinished`, which comes 
 the wheel has stopped: a flick through twenty stops is one call, not twenty. A value
 set by the caller does not call it.
 
+<!--svelte-->
+In Svelte the field is the browser's own `<select>` until the page's JavaScript has loaded,
+so it works from the start. With a `name` it sends what `optionValue` says of the option
+chosen.
+<!--/svelte-->
+
 ---
 
 ## Accessibility
 
+<!--compose-->
 The closed field is a `Role.DropdownList` named by its `label` and announcing the
-current value, like a `Select`'s. The open wheel is a `WheelPicker`, and announces its
+current value, like a `Select`'s.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte the closed field is a `combobox` named by its `label` and announcing the
+current value, like a `Select`'s. It says that it opens a dialog, which is the panel
+the wheel is in.
+<!--/svelte-->
+
+The open wheel is a `WheelPicker`, and announces its
 value the same way. The drag is only a shortcut for a finger. A screen reader opens
 the wheel by activating the field, and works it as any other wheel.
 
