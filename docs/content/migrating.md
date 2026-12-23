@@ -15,6 +15,32 @@ from the version the app is on.
 
 ---
 
+## 0.5.19 to 0.6.0
+
+**Nothing to change.** 0.6.0 adds a library for Svelte. The Compose API is the same,
+and an app built against 0.5.19 builds against 0.6.0 as it is.
+
+**Check**
+
+- **A sheet under a mouse's wheel or a trackpad.** `BottomSheet` and `ModalBottomSheet`
+  now open to their next size before what is in them scrolls. For the list to scroll
+  first, as it did, turn `scrollExpands` off.
+- **A `Carousel` that is flicked.** A short, quick flick turns the page now. It used to
+  slide back.
+- **A `transformGesture` inside another.** The inner one gets the pinch, where the outer
+  one did.
+- **`Scrollbar` as a component** is 8dp wider, because its thumb is now as thick as its
+  `thickness` says.
+- **A dialog from `ConfirmHostState.confirm` while another is up** waits its turn. It
+  used to take the first one's place and answer it no.
+
+**Moving a Compose web app to Svelte** is a new front end and not an upgrade: the
+screens are written again. The design carries over whole, since the components, their
+parameters and the tokens have the same names. Each page of this site shows both, with
+the switch at the top.
+
+---
+
 ## 0.5.18 to 0.5.19
 
 **Nothing to change.** The API is the same, and an app built against 0.5.18

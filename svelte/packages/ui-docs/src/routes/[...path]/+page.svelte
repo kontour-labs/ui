@@ -32,7 +32,7 @@
 		</header>
 
 		{#if !doc.inSvelte}
-			<div data-for="svelte"><Callout>Not in the Svelte library yet. It is coming before 0.6.0, and what follows is the Compose one.</Callout></div>
+			<div data-for="svelte"><Callout>The Svelte library doesn’t have this. What follows is the Compose one.</Callout></div>
 		{/if}
 		{#key doc.path}
 			{#each data.demos as demo (demo.name)}<DemoCard {demo} titled={data.demos.length > 1} />{/each}

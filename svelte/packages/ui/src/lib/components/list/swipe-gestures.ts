@@ -88,17 +88,27 @@ export const rowDrag =
 
 export interface RowScroll {
 	enabled: () => boolean;
+	/** Whether a full swipe is under way that nothing takes back. What is left of the scroll is then nobody's. */
+	decided: () => boolean;
 	/** A gesture begins, whosever it turns out to be. */
 	begin(): void;
 	/** Pixels to the right, and answers whether letting go now would run the action. */
 	move(by: number): boolean;
-	/** It has been let go of, as far as anything can tell. */
-	/** Let go of, or `guessed` to have been: nothing said so, and it is to be possible to take back for a while. */
-	settle(guessed?: boolean): void;
+	/** Let go of, or guessed to have been, and then it can be taken back for this many milliseconds. */
+	settle(undoable?: number): void;
+	/** It was let go of, as it turns out, and there is no more to wait for. */
+	sure(): void;
 }
 
-/** How far a row goes for one click of a wheel, and the most for any one event. */
+/** How far a row goes for one click of a wheel, and the most for an event on its own. */
 const scrollStep = 24;
+/**
+ * And the most for one of a stream, which is a trackpad's: a wheel's clicks are further
+ * apart. All of them stopped at the 24 until 2026-12-23, and a flick could go no
+ * faster: *"it also feels like you can't flick it fast enough"*.
+ */
+const flickStep = 72;
+const streams = 50;
 /** How far it goes for each pixel of a trackpad's, which are quicker than the fingers. */
 const trackpadGain = 0.6;
 /** How far a scroll goes before its direction is known, and how much more across than down it is to be the row's. */
@@ -111,7 +121,16 @@ const quietAfter = 250;
  * And past the point of no return, where being quiet runs the action. Fingers that
  * have stopped to think send nothing, as fingers that have gone do.
  */
-export const commitsAfter = 300;
+const commitsAfter = 300;
+/**
+ * One that seems to have been let go of can be taken back for as long as that, or until
+ * it is sure. Coasting goes on losing its speed gently, and fingers about to turn round
+ * stop within a few frames: so it is sure where it was `fast`, in the row's pixels a
+ * millisecond, and this much later has still kept this share of its speed.
+ */
+const fast = 0.6;
+const sureAfter = 120;
+const sureAt = 0.6;
 /** How far back a scroll goes to undo what its coasting had decided. Fingers slip a little as they lift. */
 const undoesAt = 8;
 
@@ -120,7 +139,7 @@ const undoesAt = 8;
  * there is no finger. It has no end, so it is let go of once it has been quiet or,
  * past the point of no return, once it is only coasting. What comes after that moves
  * nothing, unless it goes the other way: those are fingers, and the swipe is theirs
- * to take back until the row is at the edge.
+ * to take back until the tick begins.
  */
 export const rowScroll =
 	(on: RowScroll): Attachment<HTMLElement> =>
@@ -130,6 +149,8 @@ export const rowScroll =
 		const momentum = new Coasting();
 		/** Which way it was going when it was let go of for coasting, and how far it has been back since. */
 		let coasting = 0;
+		/** When that was, and how big its last event, for one that could be sure of it. */
+		let letGoAt: { time: number; size: number } | undefined;
 		let back = 0;
 		let settledQuietly = false;
 		let committed = false;
@@ -148,12 +169,25 @@ export const rowScroll =
 			const { deltaX: across, deltaY: down } = event;
 			if (!across && !down) return;
 			const notches = event.deltaMode !== WheelEvent.DOM_DELTA_PIXEL;
-			const quiet = event.timeStamp - last > quietAfter;
+			const since = event.timeStamp - last;
+			const quiet = since > quietAfter;
 			last = event.timeStamp;
+			if (on.decided()) {
+				clearTimeout(waiting);
+				waiting = undefined;
+				// All of it until the next quiet spell, or the rest would move the row on its way home.
+				[coasting, back] = [1, -Infinity];
+				if (Math.abs(across) >= Math.abs(down)) event.preventDefault();
+				return;
+			}
 			const letGo = coasting !== 0 && !quiet;
 			if (letGo) {
 				if (Math.abs(across) >= Math.abs(down)) event.preventDefault();
 				back = Math.max(back === -Infinity ? back : 0, back - across * coasting * (notches ? undoesAt : 1));
+				if (letGoAt && back === 0 && event.timeStamp - letGoAt.time >= sureAfter) {
+					if (Math.abs(across) >= letGoAt.size * sureAt) on.sure();
+					letGoAt = undefined;
+				}
 				if (back < undoesAt) return;
 				// Too late: it is at the edge. The rest of this isn't for the row on its way home either.
 				if (!on.enabled()) return void (back = -Infinity);
@@ -181,13 +215,18 @@ export const rowScroll =
 			}
 			if (!ours) return;
 			event.preventDefault();
-			const runs = across !== 0 && on.move(-clamp(notches ? across * scrollStep : across * trackpadGain, -scrollStep, scrollStep));
-			if (runs && momentum.hear(across)) {
+			const by = notches ? across * scrollStep : across * trackpadGain;
+			const most = !notches && since < streams ? flickStep : scrollStep;
+			const runs = across !== 0 && on.move(-clamp(by, -most, most));
+			// Heard from the start, so that a flick is known for one as it passes the point.
+			const lifted = across !== 0 && momentum.hear(across);
+			if (runs && lifted) {
 				clearTimeout(waiting);
 				waiting = undefined;
 				coasting = Math.sign(across);
 				momentum.reset();
-				on.settle(true);
+				letGoAt = Math.abs(by) / Math.max(since, 1) >= fast ? { time: last, size: Math.abs(across) } : undefined;
+				on.settle(commitsAfter);
 				return;
 			}
 			committed = across ? runs : committed;

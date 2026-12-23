@@ -2,7 +2,21 @@
 	"name": "@kontour-labs/ui-charts",
 	"version": "0.6.0-alpha.0",
 	"description": "Charts for Kontour UI: lines, areas, bars, points and more on two axes, pies and donuts, sparklines, and the same data as a table.",
+	"keywords": [
+		"svelte",
+		"charts",
+		"svg",
+		"sparkline",
+		"accessibility"
+	],
 	"license": "Apache-2.0",
+	"homepage": "https://docs.kontour.io/ui/components/charts",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/kontour-labs/ui.git",
+		"directory": "svelte/packages/ui-charts"
+	},
+	"bugs": "https://github.com/kontour-labs/ui/issues",
 	"type": "module",
 	"svelte": "./dist/src/index.js",
 	"types": "./dist/types/index.d.ts",
@@ -26,12 +40,11 @@
 		"test": "vitest run"
 	},
 	"peerDependencies": {
+		"@kontour-labs/ui": "^0.6.0-alpha.0",
 		"svelte": "^5.57.1"
 	},
-	"dependencies": {
-		"@kontour-labs/ui": "^0.6.0-alpha.0"
-	},
 	"devDependencies": {
+		"@kontour-labs/ui": "^0.6.0-alpha.0",
 		"@sveltejs/package": "^4.0.1",
 		"@sveltejs/ts-content-mapper": "^0.2.2",
 		"@sveltejs/vite-plugin-svelte": "^7.4.0",
@@ -42,5 +55,8 @@
 		"typescript": "^7.1.2",
 		"vite": "^8.4.5",
 		"vitest": "^5.1.2"
+	},
+	"publishConfig": {
+		"access": "public"
 	}
 }

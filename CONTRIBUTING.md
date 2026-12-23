@@ -4,7 +4,7 @@ How the library is built, checked and released. Using it is the
 [README](README.md) and [docs.kontour.io/ui](https://docs.kontour.io/ui/).
 
 The repository holds two libraries that are kept the same: Compose Multiplatform
-in `compose/`, and SvelteKit in `svelte/`, which is being ported for 0.6.0.
+in `compose/`, and SvelteKit in `svelte/`, new in 0.6.0.
 **Nothing is added to one without the other.** [`parity.md`](docs/building/parity.md)
 has the rule and its three exceptions.
 
@@ -14,7 +14,7 @@ Every command here runs from the top of the repository. In an IDE, open
 | | |
 |---|---|
 | [`docs/building/parity.md`](docs/building/parity.md) | Keeping the two libraries the same, and adding something to both |
-| [`docs/building/svelte-port.md`](docs/building/svelte-port.md) | The plan for the Svelte library |
+| [`docs/building/svelte-port.md`](docs/building/svelte-port.md) | How the Svelte library came to be, and what was decided |
 | [`docs/building/contributing.md`](docs/building/contributing.md) | The conventions every component follows: parameter order, names, tokens, state, accessibility, and what a pull request needs |
 | [`docs/building/testing.md`](docs/building/testing.md) | Every check, what it asks and what it has caught; what CI runs and when |
 | [`docs/building/releasing.md`](docs/building/releasing.md) | Tagging a release, `maven.kontour.io`, and the secrets it needs |

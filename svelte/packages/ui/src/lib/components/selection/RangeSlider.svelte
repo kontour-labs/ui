@@ -372,7 +372,7 @@
 		// Last, and by hand: a browser fits a value to the range it has when it is given it.
 		for (const { which, input, bounds } of thumbs) {
 			void [bounds, steps];
-			if (input.element) input.element.value = String(value[which]);
+			input.hold(value[which]);
 		}
 		rtl = start.input.element ? isRtl(start.input.element) : false;
 	});

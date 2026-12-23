@@ -29,6 +29,7 @@
 	import { colourValue, lengthValue, styles } from '../../theme/css.ts';
 	import { chaseDelay } from './chase-delay.svelte.ts';
 	import { noGap, stepShares, stepsAt } from './progress.ts';
+	import { spokenName } from '../../interaction/spoken-name.ts';
 
 	let {
 		current,
@@ -75,6 +76,7 @@ How far through a set of steps something is: a bar in as many pieces as there ar
 		aria-valuemax={current === null ? undefined : total}
 		aria-valuenow={steps.value}
 		aria-valuetext={current === null ? undefined : label === undefined ? theme.formats.percent((steps.value ?? 0) / total) : words}
+		{@attach spokenName}
 		class={['steps', className]}
 		data-indeterminate={current === null ? '' : undefined}
 		style={styles(

@@ -12,6 +12,10 @@ import glob
 import xml.etree.ElementTree as ET
 
 MAX_LINES = 12
+# What was behind it, which can be far down the trace: a coroutine's exception that
+# nobody caught is thrown by whichever test is next, and its own is only `Suppressed`.
+BEHIND = ("Caused by:", "Suppressed:")
+MAX_BEHIND = 3
 MAX_FAILURES = 30
 
 failures = []
@@ -24,7 +28,11 @@ for path in sorted(glob.glob("**/build/test-results/**/TEST-*.xml", recursive=Tr
     for case in suite.iter("testcase"):
         for problem in list(case.findall("failure")) + list(case.findall("error")):
             text = (problem.get("message") or "") + "\n" + (problem.text or "")
-            lines = [line for line in text.strip().splitlines() if line.strip()][:MAX_LINES]
+            every = [line for line in text.strip().splitlines() if line.strip()]
+            lines = every[:MAX_LINES]
+            behind = [at for at, line in enumerate(every) if at >= MAX_LINES and line.strip().startswith(BEHIND)]
+            for at in behind[:MAX_BEHIND]:
+                lines += ["\t…", *every[at : at + MAX_LINES]]
             failures.append((task, case.get("classname", "?"), case.get("name", "?"), lines))
 
 if not failures:

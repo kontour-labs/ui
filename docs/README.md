@@ -1,10 +1,10 @@
 # Kontour UI
 
 One design system in two libraries that are kept the same: Compose Multiplatform
-in [`compose/`](../compose), and SvelteKit in [`svelte/`](../svelte), which is
-being ported for 0.6.0. [`building/parity.md`](building/parity.md) is the rule
-that links them, and [`building/svelte-port.md`](building/svelte-port.md) is the
-plan.
+in [`compose/`](../compose), and SvelteKit in [`svelte/`](../svelte), new in
+0.6.0. [`building/parity.md`](building/parity.md) is the rule
+that links them, and [`building/svelte-port.md`](building/svelte-port.md) is how the
+second came to be.
 
 This page is about the Compose library, in [`compose/ui/`](../compose/ui): a custom
 component library built directly on Compose Foundation, with no Material

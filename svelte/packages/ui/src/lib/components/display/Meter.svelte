@@ -68,6 +68,7 @@
 	import { labelSizes } from './label-sizes.svelte.ts';
 	import { useLineEnds } from './progress.ts';
 	import { colourStops } from './scale-colours.ts';
+	import { spokenName } from '../../interaction/spoken-name.ts';
 
 	let {
 		value,
@@ -212,6 +213,7 @@ It is a measurement. How far along a piece of work is, is a `LinearProgress`.
 	aria-valuemax={range[1]}
 	aria-valuenow={clamp(value, range[0], range[1])}
 	aria-valuetext={stateDescription?.(value) ?? theme.formats.percent(clamp(fractionOf(value, range)))}
+	{@attach spokenName}
 	class={['k-gauge', 'meter', className]}
 	data-orientation={orientation}
 	data-content={contentPlacement}

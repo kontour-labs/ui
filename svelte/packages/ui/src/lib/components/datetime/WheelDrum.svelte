@@ -40,6 +40,7 @@ chosen, and a turn that can be waited for.
 	import { useMotion } from '../../theme/theme-motion.ts';
 	import { wrapped } from './wheel.ts';
 	import { WheelMotion } from './wheel-motion.svelte.ts';
+	import { spokenName, talkBackTurn, turnedByTalkBack } from '../../interaction/spoken-name.ts';
 
 	let {
 		items,
@@ -155,7 +156,9 @@ chosen, and a turn that can be waited for.
 		onkeydown?.(event);
 		if (event.defaultPrevented || disabled || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
 		const stepped = (by: number) => (infinite ? wrapped(wheel.heading + by, items.length) : Math.min(items.length - 1, Math.max(0, wheel.heading + by)));
+		const turn = talkBackTurn(event);
 		const to = () => {
+			if (turn) return stepped(turn);
 			switch (event.key) {
 				case 'ArrowDown':
 					return stepped(1);
@@ -200,6 +203,8 @@ chosen, and a turn that can be waited for.
 			aria-valuemax={items.length - 1}
 			aria-valuenow={wheel.index}
 			aria-valuetext={itemLabel(items[Math.min(wheel.index, items.length - 1)]!)}
+			{@attach spokenName}
+			{@attach turnedByTalkBack}
 			aria-disabled={disabled || undefined}
 			data-still={wheel.ready ? undefined : ''}
 			data-k-own-drag

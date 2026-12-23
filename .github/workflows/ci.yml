@@ -15,12 +15,13 @@
 #            only on a manual run with **full** ticked
 #   targets  the one that catches a component compiling on the JVM and nowhere
 #            else, and the public API moving
-#   svelte   the Svelte library: types, tests in three browsers, pictures, and
-#            the package it would publish
+#   svelte   the Svelte library: types, unit tests, sizes, and the site; and, in
+#            `svelte-browsers`, its tests in three browsers and its pictures
 #   site     the documentation site, the Compose gallery in it and the API
 #            reference, and the slowest thing here
 #   deploy   uploads the site to Cloudflare Pages, docs.kontour.io/ui
-#   publish  uploads the library to maven.kontour.io, for a release only
+#   publish  uploads the Compose library to maven.kontour.io, for a release only
+#   npm      publishes the Svelte library's packages, for a release or an alpha
 #
 # `deploy` needs only `site`, deliberately: a library regression should not take
 # the documentation offline, and a broken page should not block a release.
@@ -565,13 +566,57 @@ jobs:
         if: failure()
         run: python3 .github/failed-tests.py | tee -a "$GITHUB_STEP_SUMMARY"
 
-  # The Svelte library. In Playwright's own container, because the pictures are
-  # of text and text is drawn by whatever fonts and rasteriser the machine has.
-  # Its version has to be the one in svelte/package-lock.json.
-  svelte:
-    name: Svelte
+  # The Svelte library in three browsers, and its pictures. In Playwright's own
+  # container, because the pictures are of text and text is drawn by whatever fonts and
+  # rasteriser the machine has. Its version has to be the one in
+  # svelte/package-lock.json.
+  #
+  # **In six parts, each on a runner of its own.** It is nearly 7,000 tests, and a runner
+  # has room for two at a time: on one, it was a third of the way through when its
+  # twenty minutes ran out, on every push from phase 3 to phase 7, so it had never once
+  # passed here and a release would have waited for it for ever. Found 2026-12-23. Give
+  # it more parts when one takes much over ten minutes.
+  svelte-browsers:
+    name: Svelte in the browsers
     needs: changes
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.svelte == 'true') }}
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.66.1-noble
+    timeout-minutes: 25
+    strategy:
+      # Each part's failures are its own, and all of them are wanted at once.
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    defaults:
+      run:
+        working-directory: svelte
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - name: Test in Chromium, WebKit and Firefox
+        run: npm run test -w @kontour-labs/ui-catalog -- --shard=${{ matrix.part }}/6
+        env:
+          CI: 'true'
+          # Firefox won't start as root in a home that belongs to somebody else.
+          HOME: /root
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        continue-on-error: true
+        with:
+          name: svelte-test-results-${{ matrix.part }}
+          path: svelte/packages/ui-catalog/test-results/
+          if-no-files-found: ignore
+          retention-days: 1
+
+  # The rest of what the Svelte library is asked, and the one that says it has passed:
+  # it waits for every part above, and is skipped if one of them failed.
+  svelte:
+    name: Svelte
+    needs: [changes, svelte-browsers]
+    if: >-
+      ${{ !cancelled() && needs.svelte-browsers.result == 'success'
+        && (needs.changes.result != 'success' || needs.changes.outputs.svelte == 'true') }}
     runs-on: ubuntu-latest
     container: mcr.microsoft.com/playwright:v1.66.1-noble
     timeout-minutes: 20
@@ -589,11 +634,12 @@ jobs:
         run: npm run test:unit
       - name: Build the packages
         run: npm run build -w @kontour-labs/haptics -w @kontour-labs/ui -w @kontour-labs/ui-charts -w @kontour-labs/ui-kit
-      - name: Test in Chromium, WebKit and Firefox
-        run: npm run test:browser
+      - name: Weigh an app on them
+        run: node scripts/sizes.mjs
+      - name: Test the documentation site in the browsers
+        run: npm run test:browser -w @kontour-labs/ui-docs
         env:
           CI: 'true'
-          # Firefox won't start as root in a home that belongs to somebody else.
           HOME: /root
 
       - id: passed
@@ -603,15 +649,6 @@ jobs:
         continue-on-error: true
         if: steps.passed.outcome == 'success'
         with: { path: passed.txt, key: "passed-svelte-${{ needs.changes.outputs.svelte-fp }}" }
-
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        continue-on-error: true
-        with:
-          name: svelte-test-results
-          path: svelte/packages/ui-catalog/test-results/
-          if-no-files-found: ignore
-          retention-days: 1
 
   targets:
     name: Compile every target
@@ -1037,10 +1074,17 @@ jobs:
     # of, or the branch's manual run before it merged. A job `changes` skipped
     # is one with nothing left to prove; one skipped because `changes` failed
     # is not, and neither is one that failed.
-    needs: [changes, test, targets]
+    #
+    # `svelte` too, though nothing of it is published here: one tag is a release
+    # of both libraries, and one that only half goes out can't be taken back.
+    #
+    # Not an alpha, `v0.6.0-alpha.1`, which is of the Svelte library alone.
+    needs: [changes, test, targets, svelte]
     if: >-
       ${{ !cancelled()
-        && (startsWith(github.ref, 'refs/tags/v') || inputs.version != '')
+        && ((startsWith(github.ref, 'refs/tags/v') && !contains(github.ref, '-alpha.')) || inputs.version != '')
+        && (needs.svelte.result == 'success'
+          || (needs.changes.result == 'success' && needs.changes.outputs.svelte == 'false'))
         && (needs.test.result == 'success'
           || (needs.changes.result == 'success' && needs.changes.outputs.test == 'false'))
         && (needs.targets.result == 'success'
@@ -1082,6 +1126,10 @@ jobs:
           key: konan-${{ runner.os }}-${{ hashFiles('compose/gradle/libs.versions.toml') }}
           restore-keys: konan-${{ runner.os }}-
 
+      # Nothing left for later in the parity manifest: see `parity.md`.
+      - name: Check nothing is pending
+        run: python3 docs/checks/check-parity.py --release
+
       # Say what is about to be uploaded before uploading it. The version is
       # resolved from three sources with a precedence between them, and a
       # package registry has no undo.
@@ -1119,3 +1167,49 @@ jobs:
             ${{ inputs.version && format('-Pkontour.version={0}', inputs.version) || '' }} \
             publishAllPublicationsToReleaseRepository
           .github/scripts/r2-release.sh upload compose/build/release-repo
+
+  # The Svelte library's packages, `@kontour-labs/*`: see `releasing.md`.
+  #
+  # After Maven, for a release, so that npm doesn't have a version Compose failed to
+  # get. An alpha goes to npm alone, under `next`. A 0.5 release is Compose's only.
+  #
+  # **There is no token.** npm trusts this workflow, by the name of this file, and
+  # `id-token: write` is how a run proves it is this one. It also signs where each
+  # package was built. So the file can't be renamed without telling npm.
+  npm:
+    name: Publish to npm
+    needs: [changes, test, targets, svelte, publish]
+    if: >-
+      ${{ !cancelled()
+        && startsWith(github.ref, 'refs/tags/v') && !startsWith(github.ref, 'refs/tags/v0.5.')
+        && (needs.publish.result == 'success'
+          || (contains(github.ref, '-alpha.')
+            && (needs.svelte.result == 'success'
+              || (needs.changes.result == 'success' && needs.changes.outputs.svelte == 'false'))
+            && (needs.test.result == 'success'
+              || (needs.changes.result == 'success' && needs.changes.outputs.test == 'false')))) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: svelte
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - name: Check nothing is pending
+        run: python3 ../docs/checks/check-parity.py --release
+      - name: Build the packages
+        run: npm run build -w @kontour-labs/haptics -w @kontour-labs/ui -w @kontour-labs/ui-charts -w @kontour-labs/ui-kit
+      - name: Stage them at the tag's version
+        run: node scripts/release.mjs stage "$GITHUB_REF_NAME"
+      - name: Try them in a new app
+        run: node scripts/try-release.mjs
+      - name: Publish
+        run: node scripts/release.mjs publish "$GITHUB_REF_NAME"

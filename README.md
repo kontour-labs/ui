@@ -1,10 +1,13 @@
 # Kontour UI
 
-A Compose Multiplatform design system, built on **Foundation** — no Material.
+One design system in two libraries that are kept the same:
 
-Android, iOS, desktop and the web from one source set, and a plain Jetpack
-Compose app on Android takes the same artifacts: see
-[In a Jetpack Compose app](docs/content/installing.md#in-a-jetpack-compose-app).
+- **Compose Multiplatform**, for Android, iOS, desktop and the web, built on
+  **Foundation** with no Material. A plain Jetpack Compose app takes the same
+  artifacts: see [In a Jetpack Compose app](docs/content/installing.md#in-a-jetpack-compose-app).
+- **Svelte**, for SvelteKit apps: real HTML elements, drawn on the server. It is what
+  we recommend for a web app.
+
 <!--counts-->180 public components across 138 pages<!--/counts-->, every one with
 a demo you can operate, a compiled example and a generated parameter table.
 
@@ -19,6 +22,15 @@ KontourTheme {
 }
 ```
 
+```svelte
+<KontourTheme>
+	<ListItem label={stop.name} supporting={stop.detail} onclick={() => open(stop)}>
+		{#snippet leading()}<Icon icon={IconBus} />{/snippet}
+		{#snippet trailing()}<Switch bind:checked={saved} aria-label="Saved" />{/snippet}
+	</ListItem>
+</KontourTheme>
+```
+
 ### **[docs.kontour.io/ui](https://docs.kontour.io/ui/)**
 
 Every component running, not pictured, with its parameters, its accessibility
@@ -28,7 +40,18 @@ as Markdown for agents at
 
 ---
 
-## Installing
+## Installing in a SvelteKit app
+
+From 0.6.0:
+
+```sh
+npm install @kontour-labs/ui @kontour-labs/ui-kit
+```
+
+[Installing](https://docs.kontour.io/ui/installing?library=svelte) has the root layout,
+which is one file.
+
+## Installing in a Compose app
 
 From Kontour's Maven repository, which needs no token:
 

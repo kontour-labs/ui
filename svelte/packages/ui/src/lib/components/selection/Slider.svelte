@@ -208,7 +208,7 @@
 	$effect(() => {
 		// Last, and by hand: a browser fits a value to the range it has when it is given it.
 		void [valueRange, steps];
-		if (input.element) input.element.value = String(value);
+		input.hold(value);
 		rtl = input.element ? isRtl(input.element) : false;
 	});
 </script>

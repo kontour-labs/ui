@@ -2,7 +2,19 @@
 	"name": "@kontour-labs/haptics",
 	"version": "0.6.0-alpha.0",
 	"description": "Kontour's haptics for the web: effects, patterns and rumbles over the Vibration API, and silence where there is none.",
+	"keywords": [
+		"haptics",
+		"vibration",
+		"web"
+	],
 	"license": "Apache-2.0",
+	"homepage": "https://docs.kontour.io/ui/haptics",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/kontour-labs/ui.git",
+		"directory": "svelte/packages/haptics"
+	},
+	"bugs": "https://github.com/kontour-labs/ui/issues",
 	"type": "module",
 	"types": "./dist/index.d.ts",
 	"files": [
@@ -24,5 +36,8 @@
 		"publint": "^0.3.25",
 		"typescript": "^7.1.2",
 		"vitest": "^5.1.2"
+	},
+	"publishConfig": {
+		"access": "public"
 	}
 }

@@ -34,3 +34,6 @@ __pycache__/
 # diagnostic rather than something to commit.
 site/
 dist/
+
+# The npm packages as `svelte/scripts/release.mjs stage` lays them out.
+/svelte/release/

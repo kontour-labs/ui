@@ -28,6 +28,6 @@ if (notInSvelte) {
 		await page.goto(`/ui/${notInSvelte}?library=svelte`);
 		await page.waitForFunction(() => document.documentElement.dataset.hydrated === '');
 		await page.evaluate(() => document.fonts.ready.then(() => {}));
-		await expect(page.locator('[data-for="svelte"]', { hasText: 'Not in the Svelte library yet' })).toHaveScreenshot('not-in-svelte-phone.png');
+		await expect(page.locator('[data-for="svelte"]', { hasText: 'The Svelte library doesn’t have this' })).toHaveScreenshot('not-in-svelte-phone.png');
 	});
 }

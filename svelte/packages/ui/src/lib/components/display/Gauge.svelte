@@ -62,6 +62,7 @@
 	import { checkRange, colourAlong, fractionOf, hasNeedle, hasThumb, labelsOf, majorTick, minorTick, thumbShare, tickGap, ticksOf } from './gauge.ts';
 	import { labelSizes } from './label-sizes.svelte.ts';
 	import { colourStops } from './scale-colours.ts';
+	import { spokenName } from '../../interaction/spoken-name.ts';
 
 	let {
 		value,
@@ -177,6 +178,7 @@ It is read and not touched: `Knob` is the one that is turned.
 	aria-valuemax={range[1]}
 	aria-valuenow={clamp(value, range[0], range[1])}
 	aria-valuetext={stateDescription?.(value) ?? theme.formats.percent(clamp(fractionOf(value, range)))}
+	{@attach spokenName}
 	class={['k-gauge', 'gauge', className]}
 	bind:clientWidth={across}
 	style={styles({ '--_size': `${size}px`, ...dialColours(colours) }, style)}

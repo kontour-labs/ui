@@ -1,8 +1,9 @@
 # Changelog
 
-What changed in each release, newest first. `io.kontour:ui`, `:ui-nav3`,
-`:ui-charts` and `:haptics` are released together at one version, so one entry
-covers all four. `:ui-charts` is new in 0.5.0.
+What changed in each release, newest first. One version covers both libraries: for
+Compose, `io.kontour:ui`, `:ui-nav3`, `:ui-charts` and `:haptics`, and for Svelte,
+from 0.6.0, `@kontour-labs/ui`, `ui-kit`, `ui-charts` and `haptics`. A line about only
+one of them says which.
 
 The library is before 1.0, and a release can break its API. When one does, the
 break is listed under **Breaking** with what to write instead. There are no
@@ -26,6 +27,21 @@ The version an app is on is the `kontour` entry in its version catalog. See
 ## Unreleased
 
 On `main`, and in the next release.
+
+**A second library: Kontour UI for Svelte.** The same design system as real HTML
+elements, for SvelteKit, on npm as `@kontour-labs/ui`, `@kontour-labs/ui-kit`,
+`@kontour-labs/ui-charts` and `@kontour-labs/haptics`. It has the components, tokens and
+strings the Compose library has, under the same names, apart from what only one platform
+can do. From here on, nothing is added to one without the other. To start, see
+[Installing](installing.md) with the site's switch on Svelte.
+
+Compose still runs on the web and is still supported there. **For a web app, we
+recommend the Svelte library.** Its pages are HTML, so they are there before any script
+runs, and a browser's own search, zoom, translation and screen reader work on them. It
+is also far smaller.
+
+For Compose there is nothing new in the API and nothing to change. It has these fixes,
+most of them found in making the second library:
 
 - **`Chart` and `Sparkline`**: a line's value with a gap on either side of it, or the
   only one it has, is drawn as a dot. It wasn't drawn at all.
@@ -74,6 +90,12 @@ On `main`, and in the next release.
   by scrolling the other way, even with the row pushed as far as the edge. It ran the
   action as it passed the point. It is now let go of when the fingers lift, or once it
   has stopped for a moment.
+- **`SwipeActions`**: once a full swipe shows its tick, it is taken, and nothing pulls the
+  row back. Swiped back and forth over the point of no return, a row kept starting the
+  tick and undoing it. Until the tick shows, it can still be taken back.
+- **`SwipeActions`**: a trackpad's flick in a browser or on a Mac moves the row up to
+  72dp an event, and not 24dp, so it goes as fast as it is flicked. A click of a wheel
+  moves it as far as before.
 - **`SwipeActions`**: a row taken on its way home from a full swipe and swiped again runs
   its action again. It stayed at the edge.
 - **`SwipeActions`**: a trackpad that pans, an iPad's or an Android tablet's, moves a row

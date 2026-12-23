@@ -19,6 +19,7 @@
 	import { useTheme } from '../../theme/context.svelte.ts';
 	import { colourValue, lengthValue, styles } from '../../theme/css.ts';
 	import { restFraction } from './progress.ts';
+	import { spokenName } from '../../interaction/spoken-name.ts';
 
 	let { progress, colour = 'primary', trackColour, height = 6, class: className, style, ...rest }: LinearProgressProps = $props();
 
@@ -42,6 +43,7 @@ A bar that fills as something gets done, or runs while there is no saying how fa
 	aria-valuemax={known === undefined ? undefined : 1}
 	aria-valuenow={known}
 	aria-valuetext={known === undefined ? undefined : theme.formats.percent(known)}
+	{@attach spokenName}
 	class={['bar', className]}
 	style={styles(
 		{

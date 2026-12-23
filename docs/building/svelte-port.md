@@ -13,8 +13,9 @@ the Svelte one or has its reason in `design/parity/exemptions.json`: the layout,
 parity rule and its check, the foundations, the everyday components, the overlays and
 sheets, navigation with `ui-kit`, the docs site, the collections and dates, and the
 large ones (the event calendar, the charts in a package of their own, the timelines,
-the carousel, the coachmarks and the command palette). What is left is phase 8, the
-release. The docs site is
+the carousel, the coachmarks and the command palette). Phase 8, the release, is what is
+under way: [`releasing.md`](releasing.md) has how both libraries go out on one tag, and
+what has to be done by hand on npm first. The docs site is
 `packages/ui-docs`, with [`pages.md`](pages.md) on how a page says things about
 both libraries. The old site's gTurbo theme, and its settings for input modality
 and a pseudo-locale, are not in it. `status` is moved over on a branch of its own,
@@ -202,7 +203,7 @@ before the last two phases so their pages are written once.
   run the Svelte tests or the other way round. A change to `design/` runs both.
 - **Sizes have ceilings**: an app with the theme alone, with one button, and
   with everything, as the probes do now.
-- **Before 0.6.0, tags split** (proposed): `v0.5.x` publishes only to Maven and
+- **Before 0.6.0, tags split**: `v0.5.x` publishes only to Maven and
   `v0.6.0-alpha.N` only to npm, under the `next` tag. A Compose alpha would be
   0.5.x with nothing new. From 0.6.0 one tag publishes both.
 - **npm can't replace a version either**, so a bad release is fixed forward, as
@@ -221,8 +222,11 @@ before the last two phases so their pages are written once.
 
 ## What Aaron has to do
 
-- Create the `kontour-labs` organisation on npm, before alpha 1. The name looked
-  free on 2026-12-22, which isn't a guarantee. CI then publishes through npm's
-  trusted publishing, with no token to store.
+- ~~Create the `kontour-labs` organisation on npm.~~ Done.
+- Publish the first alpha by hand, and tell npm to trust CI for the ones after it:
+  [`releasing.md`](releasing.md#setting-npm-up). npm trusts a workflow only for a package
+  that exists.
+- Try the library with VoiceOver on an iPhone and TalkBack on an Android phone. axe has
+  looked at every component in every theme, and it can't hear what one is like to use.
 - Start the CI run that checks phase 0, since Android and every other target
   should compile after the move.

@@ -330,6 +330,41 @@ class SwipeCommitTest {
     }
 
     /**
+     * Let go of past the point, the row is no longer the finger's: caught again on its
+     * way to the edge and pulled back, it runs the action all the same, once. The tick
+     * was undone and drawn again for as long as a finger went back and forth.
+     */
+    @Test
+    fun aFullSwipeLetGoOfIsNotTakenBack() {
+        var bounds = Rect.Zero
+        var runs = 0
+        lateinit var state: SwipeActionsState
+        Scene(width = Width, height = Height) {
+            state = rememberSwipeActionsState()
+            Box(Modifier.fillMaxSize().background(Color.White)) {
+                SwipeActions(
+                    end = twoActions(OptIn.OuterOnly) { runs++ },
+                    state = state,
+                    modifier = Modifier.fillMaxWidth().height(RowHeight.dp).reportBounds { bounds = it },
+                ) {
+                    ListItem { +"Perth Underground" }
+                }
+            }
+        }.use { scene ->
+            scene.frames(4)
+            val from = Offset(Width - 20f, bounds.center.y)
+            val to = Offset(from.x - Travel, from.y)
+            scene.drag(from = from, to = to, steps = SlowSteps)
+            scene.frames(3)
+            scene.drag(from = to, to = from, steps = FlickSteps)
+            scene.frames(SettleFrames * 2)
+            assertEquals(1, runs, "caught on its way to the edge, a full swipe ran its action $runs time(s)")
+            assertEquals(SwipeValue.Resting, onComposeUiThread { state.currentValue })
+            assertEquals(0f, onComposeUiThread { state.offset }, 0.5f)
+        }
+    }
+
+    /**
      * Dark pixels inside the action's red strip on the row's band: the icon, the
      * tick and the label, and not the row sliding away beside it.
      */

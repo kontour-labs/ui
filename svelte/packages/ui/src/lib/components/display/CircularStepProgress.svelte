@@ -31,6 +31,7 @@
 	import { colourValue, lengthValue, styles } from '../../theme/css.ts';
 	import { chaseDelay } from './chase-delay.svelte.ts';
 	import { noGap, restFraction, stepShares, stepsAt, useLineEnds, useSquarePill } from './progress.ts';
+	import { spokenName } from '../../interaction/spoken-name.ts';
 
 	let {
 		current,
@@ -96,6 +97,7 @@
 		aria-valuemax={current === null ? undefined : total}
 		aria-valuenow={steps.value}
 		aria-valuetext={current === null ? undefined : label === undefined ? theme.formats.percent((steps.value ?? 0) / total) : words}
+		{@attach spokenName}
 		class={['k-ring', 'ring', className]}
 		data-square={square() && !seamless && current !== null ? '' : undefined}
 		style={styles(

@@ -233,25 +233,29 @@ class SwipeScrollTest {
      * away, nor at the far edge, a whole row's width off, which it never reaches.
      * Reported as *"if you swipe it all the way across, it just stays there for
      * a bit before it decides to respond"*: each coasting event put the settle
-     * off again, or cancelled the one under way. A second of coasting at a
-     * frame apart runs the action within it, and once.
+     * off again, or cancelled the one under way. It runs the action while a
+     * trackpad is still coasting, and once: in 1.2s, of which 0.3 is for changing
+     * one's mind before the tick, and 0.6 is the tick.
      */
     @Test
     fun aScrollCarriedPastThePointOfNoReturnRunsTheActionWhileTheTrackpadIsStillCoasting() {
         var ran = 0
         var whileCoasting = 0
+        var ranAt = -1
         row(onArchive = { ran++ }, settleFrames = 120) { scene, at, _ ->
             repeat(12) {
                 scene.scroll(at, Offset(1f, 0f))
                 scene.frame()
             }
-            repeat(60) {
+            repeat(100) {
                 scene.scroll(at, Offset(0.9f * 0.95f.pow(it), 0f))
                 scene.frame()
+                if (ran > 0 && ranAt < 0) ranAt = it
             }
             whileCoasting = ran
         }
         assertEquals(1, whileCoasting, "carried past the point of no return, the row waited out the coasting")
+        assertTrue(ranAt <= 72, "it ran $ranAt frames into the coasting, and 72 are 1.2s")
         assertEquals(1, ran, "the coasting after a full swipe ran the action again")
     }
 
@@ -286,6 +290,40 @@ class SwipeScrollTest {
             assertEquals(0, ran, "a swipe taken back after $pushes events and ${slowing.size} slower ones ran the action")
             assertTrue(settled != SwipeValue.EndCommitted, "it was left at the edge")
         }
+    }
+
+    /**
+     * Rocked over the point and slowing to each turn, the row runs nothing, and shows
+     * no tick for a swipe that is then taken back. Reported as *"it just keeps showing
+     * the tick, and then letting you swipe it back"*. The tick is at least 0.3s before
+     * the action, so a swipe that is taken stays taken: what comes after it, the
+     * other way, stops nothing.
+     */
+    @Test
+    fun aScrollRockedOverThePointIsTakenOnceAndForGood() {
+        val there = List(11) { 1f } + List(9) { 0.9f * 0.93f.pow(it) }
+        var ran = 0
+        var rocked = 0
+        val (_, settled) = row(onArchive = { ran++ }, settleFrames = 160) { scene, at, state ->
+            fun push(deltas: List<Float>) = deltas.forEach {
+                scene.scroll(at, Offset(it, 0f))
+                scene.frame()
+            }
+            repeat(3) {
+                push(there)
+                push(there.map { -it })
+            }
+            rocked = ran
+            push(there)
+            // As long as a guess is held for, and the tick has begun.
+            var waited = 0
+            while (abs(state.offset) < 699.5f && waited++ < 60) scene.frame()
+            scene.frames(3)
+            push(List(12) { -1f })
+        }
+        assertEquals(0, rocked, "rocked over the point and back, the row ran its action")
+        assertEquals(1, ran, "a swipe that was taken was undone, or ran $ran times")
+        assertEquals(SwipeValue.Resting, settled)
     }
 
     /**
