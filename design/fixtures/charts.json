@@ -1,5 +1,11 @@
 {
-  "about": "The sums of a chart: its ticks, its curves, a box plot's numbers, and what whole charts turn into before they are drawn. Read by svelte/packages/ui-charts/src/lib/charts.test.ts and compose/ui-charts/src/jvmTest/kotlin/io/kontour/ui/charts/ChartsFixtureTest.kt. A missing value is null, a date is `2026-10-12`, and every number is to six places. Dates on an axis are days since 1970, and a category is its index. A row is where it is, its series, and its value, or its two ends, or a box's samples: a lying bar's value is across, and a cell's second part is its row.",
+  "about": "The sums of a chart: its series' colours, its ticks, its curves, a box plot's numbers, and what whole charts turn into before they are drawn. Read by svelte/packages/ui-charts/src/lib/charts.test.ts, charts-geometry.test.ts and compose/ui-charts/src/jvmTest/kotlin/io/kontour/ui/charts/ChartsFixtureTest.kt. A missing value is null, a date is `2026-10-12`, and every number is to six places. Dates on an axis are days since 1970, and a category is its index. A row is where it is, its series, and its value, or its two ends, or a box's samples: a lying bar's value is across, and a cell's second part is its row.",
+  "palettes": {
+    "light": ["#7f51c1", "#e05d3d", "#931157", "#03999f", "#7e5403", "#025884"],
+    "dark": ["#c28efb", "#e3645e", "#15e5b4", "#ecbe24", "#19a4b7", "#a9c4fc"],
+    "highContrastLight": ["#6331a0", "#bd3d1b", "#710341", "#0c7d87", "#014069", "#604008"],
+    "highContrastDark": ["#c28efb", "#5cf1ac", "#ef852e", "#f2cf3b", "#b3cafc", "#14bbc2"]
+  },
   "numbers": [
     {"low":3,"high":97,"count":5,"expected":{"values":[0,25,50,75,100],"low":0,"high":100,"fractionDigits":0}},
     {"low":0,"high":1,"count":5,"expected":{"values":[0,0.25,0.5,0.75,1],"low":0,"high":1,"fractionDigits":2}},

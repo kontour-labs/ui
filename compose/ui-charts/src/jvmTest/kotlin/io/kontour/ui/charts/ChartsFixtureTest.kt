@@ -2,6 +2,7 @@ package io.kontour.ui.charts
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathSegment
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import io.kontour.ui.locale.LocaleFormats
@@ -24,6 +25,12 @@ class ChartsFixtureTest {
     private val fixture = design("fixtures/charts.json")
     private val formats = LocaleFormats.english()
     private val strings = ChartStrings()
+
+    @Test
+    fun theColoursOfSeries() = with(SeriesPalettes) {
+        val ours = mapOf("light" to Light, "dark" to Dark, "highContrastLight" to HighContrastLight, "highContrastDark" to HighContrastDark)
+        assertEquals(fixture["palettes"], ours.mapValues { (_, tier) -> tier.map { "#%06x".format(it.toArgb() and 0xFFFFFF) } })
+    }
 
     @Test
     fun theTicksOfNumbers() = cases("numbers") { niceTicks(it.number("low"), it.number("high"), it.number("count").toInt()).written() }
