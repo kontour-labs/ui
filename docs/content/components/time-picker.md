@@ -19,8 +19,9 @@ between the hour and the minute (`.` in Finnish), and the digits.
 
 `onValueChange` follows every row a wheel passes. `onValueChangeFinished` comes
 once a wheel has come to rest, so put a save or a request there. A `value`
-between two of `minuteStep`'s rows is put on the row before it, in the same
-hour, and reported: 9:58 by fives opens on 9:55.
+between two of `minuteStep`'s rows is put on the row after it, and reported: 9:52
+by fives opens on 9:55. Past the hour's last row it is put on that one, so 9:58
+opens on 9:55 too and stays in its hour.
 
 **Now, under the wheels.** A small button scrolls the wheels to the time now,
 rounded to the nearest `minuteStep`. They turn through the rows to get there, so
