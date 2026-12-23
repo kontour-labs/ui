@@ -75,8 +75,8 @@ test.describe('A hero carousel', () => {
 
 	test('is drawn by script where a stylesheet can’t follow a scroll, within its padding', async ({ page }) => {
 		await open(page, '/carousels?style=hero&peek=100&padding=24&frame=448');
-		// As in a browser with no scroll-driven animations, which Firefox is.
-		await page.addStyleTag({ content: '.hero { animation: none !important; }' });
+		// As in a browser with no scroll-driven animations.
+		await page.addStyleTag({ content: '.hero { animation: none !important; --_at: var(--k-carousel-at) !important; }' });
 		const { x, y, left } = await middle(frame(page));
 		await page.mouse.move(x, y);
 		await page.mouse.down();
@@ -205,12 +205,12 @@ for (const style of ['slide', 'hero']) {
 			await open(page, path);
 			const { x, y } = await middle(frame(page));
 			await page.mouse.move(x, y);
-			// A test's wheel is a mouse's in Chromium, each turn of which is snapped by itself, so it is all one there.
-			const turns = browserName === 'chromium' ? 1 : 8;
+			// A test's wheel is a mouse's in Chromium and Firefox, each turn of which is snapped by itself, so it is all one there.
+			const turns = browserName === 'webkit' ? 8 : 1;
 			for (let i = 0; i < turns; i++) await page.mouse.wheel(160 / turns, 0);
 			await expect(at(page)).toHaveText('1');
-			// Down is the page's, once Chromium has let go of what the last push was scrolling.
-			await page.waitForTimeout(700);
+			// Down is the page's, once the browser has let go of what the last push was scrolling: a second and a half, in Firefox.
+			await page.waitForTimeout(browserName === 'firefox' ? 1700 : 700);
 			await page.mouse.wheel(0, 200);
 			await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
 			await expect(at(page)).toHaveText('1');

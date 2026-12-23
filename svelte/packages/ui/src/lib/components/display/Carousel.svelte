@@ -185,6 +185,11 @@ with `onPageClick`, or a `ThumbnailStrip`.
 		inherits: true;
 		initial-value: 0;
 	}
+	@property --k-carousel-through {
+		syntax: '<number>';
+		inherits: true;
+		initial-value: 0;
+	}
 
 	.carousel {
 		position: relative;
@@ -282,10 +287,11 @@ with `onPageClick`, or a `ThumbnailStrip`.
 		--_wide: max(100cqi - var(--_reserve), 100cqi / 3);
 		/* In a page of another carousel's, it is still this one's own. */
 		--k-carousel-at: 0;
+		--_at: var(--k-carousel-at);
 	}
 	.hero > .page {
 		/* How many pages on from the one in the frame. */
-		--_ahead: calc(var(--_page) - var(--k-carousel-at));
+		--_ahead: calc(var(--_page) - var(--_at));
 		--_from: clamp(0px, var(--_ahead) * var(--_pitch) - (100cqi - var(--_wide)), var(--_wide));
 		--_to: clamp(0px, var(--_ahead) * -1 * var(--_pitch), var(--_wide));
 		position: sticky;
@@ -322,19 +328,23 @@ with `onPageClick`, or a `ThumbnailStrip`.
 		margin-inline-start: calc((var(--_drift) - 1) * var(--_from) - var(--_drift) * var(--_to));
 	}
 
-	/* The browser's own word for how far it is, a frame sooner than script has it, and with no script at all. */
+	/*
+	 * The browser's own word for how far it is, a frame sooner than script has it, and with
+	 * no script at all. From 0 to 1, since Firefox jumps to a keyframe with a variable in it.
+	 */
 	@supports (animation-timeline: scroll()) {
 		.hero {
-			animation: along linear both;
+			--_at: calc(var(--k-carousel-through) * var(--_steps));
+			animation: through linear both;
 			animation-timeline: scroll(nearest inline);
 		}
 	}
-	@keyframes along {
+	@keyframes through {
 		from {
-			--k-carousel-at: 0;
+			--k-carousel-through: 0;
 		}
 		to {
-			--k-carousel-at: var(--_steps);
+			--k-carousel-through: 1;
 		}
 	}
 </style>
