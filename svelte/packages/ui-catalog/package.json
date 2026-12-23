@@ -17,6 +17,7 @@
 		"@axe-core/playwright": "^4.14.1",
 		"@kontour-labs/haptics": "^0.6.0-alpha.0",
 		"@kontour-labs/ui": "^0.6.0-alpha.0",
+		"@kontour-labs/ui-charts": "^0.6.0-alpha.0",
 		"@kontour-labs/ui-kit": "^0.6.0-alpha.0",
 		"@playwright/test": "^1.66.1",
 		"@sveltejs/adapter-node": "^6.0.8",

@@ -7,7 +7,6 @@
 	import LibrarySwitch from '#lib/shell/LibrarySwitch.svelte';
 
 	const guides = site.families[0]!.pages.map((path) => site.pages[path]!);
-	const ported = Object.values(site.pages).filter((page) => page.kind === 'component' && page.inSvelte).length;
 
 	// `/ui/#tokens`, which was an address too, before 0.6.0. `app.html` sends on the ones with a slash.
 	afterNavigate(({ to }) => {
@@ -25,7 +24,7 @@
 		A design system for Compose Multiplatform, built on Compose Foundation with no Material. {site.components} components, each with a page of its own.
 	</Text>
 	<Text as="p" textStyle="bodyLarge" colour="contentMuted" data-for="svelte">
-		A design system for SvelteKit, in native HTML. {ported} of its {site.components} components are here so far, and each runs on its own page. The rest arrive before 0.6.0.
+		A design system for SvelteKit, in native HTML. {site.components} components, each running on its own page.
 	</Text>
 	<div class="ways">
 		<Button href="{base}/installing">Install it</Button>

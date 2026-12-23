@@ -24,3 +24,24 @@ export interface Task {
 	title: string;
 }
 export const taskType = new DragType<Task>('task');
+
+/** A history's commits, newest first, each naming its parents. */
+export interface Commit {
+	sha: string;
+	message: string;
+	author: string;
+	parents: string[];
+}
+export const commits: Commit[] = [
+	{ sha: 'e41', message: 'Merge feature/maps', author: 'Sam', parents: ['c32', 'b17'] },
+	{ sha: 'b17', message: 'Map tiles', author: 'Kai', parents: ['a09'] },
+	{ sha: 'c32', message: 'Fix stop search', author: 'Ari', parents: ['a09'] },
+	{ sha: 'a09', message: 'Add journey planner', author: 'Sam', parents: [] },
+];
+export const openCommit = (_commit: Commit) => {};
+/** A photo of the app's own, with the size it was taken at. */
+export const photos = [
+	{ url: '/photos/platform.jpg', alt: 'The platforms at Elizabeth Quay', width: 1600, height: 1200 },
+	{ url: '/photos/entrance.jpg', alt: 'The entrance from the Esplanade', width: 900, height: 1200 },
+	{ url: '/photos/stand-e.jpg', alt: 'Stand E, with a shelter', width: 1600, height: 900 },
+];

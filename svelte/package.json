@@ -7,10 +7,10 @@
 	"scripts": {
 		"dev": "npm run dev -w @kontour-labs/ui-catalog",
 		"docs": "npm run dev -w @kontour-labs/ui-docs -- --port 5182",
-		"build": "npm run build -w @kontour-labs/haptics && npm run build -w @kontour-labs/ui && npm run build -w @kontour-labs/ui-kit && npm run build -w @kontour-labs/ui-catalog && npm run build -w @kontour-labs/ui-docs",
-		"check": "npm run check -w @kontour-labs/haptics && npm run check -w @kontour-labs/ui && npm run check -w @kontour-labs/ui-kit && npm run check -w @kontour-labs/ui-catalog && npm run check -w @kontour-labs/ui-samples && npm run check -w @kontour-labs/ui-docs",
+		"build": "npm run build -w @kontour-labs/haptics && npm run build -w @kontour-labs/ui && npm run build -w @kontour-labs/ui-charts && npm run build -w @kontour-labs/ui-kit && npm run build -w @kontour-labs/ui-catalog && npm run build -w @kontour-labs/ui-docs",
+		"check": "npm run check -w @kontour-labs/haptics && npm run check -w @kontour-labs/ui && npm run check -w @kontour-labs/ui-charts && npm run check -w @kontour-labs/ui-kit && npm run check -w @kontour-labs/ui-catalog && npm run check -w @kontour-labs/ui-samples && npm run check -w @kontour-labs/ui-docs",
 		"test": "npm run test:unit && npm run test:browser",
-		"test:unit": "npm run test -w @kontour-labs/haptics && npm run test -w @kontour-labs/ui && npm run test -w @kontour-labs/ui-kit && npm run test -w @kontour-labs/ui-docs",
+		"test:unit": "npm run test -w @kontour-labs/haptics && npm run test -w @kontour-labs/ui && npm run test -w @kontour-labs/ui-charts && npm run test -w @kontour-labs/ui-kit && npm run test -w @kontour-labs/ui-docs",
 		"test:browser": "npm run test -w @kontour-labs/ui-catalog && npm run test:browser -w @kontour-labs/ui-docs"
 	}
 }

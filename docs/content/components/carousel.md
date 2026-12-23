@@ -15,22 +15,50 @@ Carousel(carousel, contentDescription = "Stop photos") { page ->
 PageIndicator(carousel, onPageClick = { scope.launch { carousel.animateScrollToPage(it) } })
 ```
 
+<!--sample:CarouselWithIndicator-->
+```svelte
+<script lang="ts">
+	import { Carousel, CarouselState, PageIndicator } from '@kontour-labs/ui';
+
+	const carousel = new CarouselState({ pageCount: () => photos.length });
+</script>
+
+<Carousel state={carousel} aria-label="Stop photos">
+	{#snippet children(page)}<img src={photos[page]!.url} alt={photos[page]!.alt} />{/snippet}
+</Carousel>
+<PageIndicator state={carousel} onPageClick={(page) => carousel.animateScrollToPage(page)} />
+```
+
 It always settles on a page. Stopped between two, it would be showing neither, and
 the indicator under it would be wrong.
 
-**A quarter of a page turns it.** `CarouselDefaults.SnapThreshold` is a quarter,
-counted from wherever the gesture began. Compose's own snapping goes to the nearest
-page. A carousel's page fills the viewport, so that would mean dragging a full-width
-card past its own middle, and anything less would slide all the way back.
+**A quarter of a page turns it**, counted from wherever the gesture began, and so does
+a flick, however short. Snapping usually goes to the nearest page. A carousel's page
+fills the viewport, so that would mean dragging a full-width card past its own middle,
+and anything less would slide all the way back.
+<!--compose-->
+The quarter is `CarouselDefaults.SnapThreshold`.
+<!--/compose-->
 
 A **trackpad** uses the same threshold. A two-finger sideways push moves a little at
 a time, so with a half-page threshold it would land back where it started every
 time.
 
-`currentPage` is derived from the scroll **offset**, not from
-`firstVisibleItemIndex`. That index changes as soon as a single pixel of the next
-page appears, so an indicator driven by it would flip forward at the very start of a
-drag, while the user is still looking at the previous page.
+<!--svelte-->
+In Svelte the pages are in a scroller of the browser's own, and it is the browser that
+scrolls them, with its own momentum, and snaps them. So they can be swiped before any
+script has run. Every page is in the document, for the browser's own search to find and
+for the first HTML to have, so give a long set's pictures `loading="lazy"`. They can't
+be selected or dragged out of the page, because a mouse's drag turns it.
+
+`new CarouselState({ pageCount })` takes a function, so that a set that is still loading
+is counted again. `scrollToPage` goes to a page at once, and `animateScrollToPage`
+slides there. Both answer with a promise.
+<!--/svelte-->
+
+`currentPage` is derived from the scroll **offset**, and is the page nearest the
+middle. The first page with a single pixel showing would flip the indicator at the very
+start of a drag back, while the user is still looking at the page they were on.
 
 ### The swipe is a shortcut, not the route
 
@@ -38,11 +66,10 @@ The rule from [collections](collections.md#gestures-are-shortcuts-never-routes)
 applies here too. A drag is invisible, has no keyboard equivalent, and is
 unreachable for anyone who cannot make a sustained one. So:
 
-- the carousel carries **previous** and **next** as custom accessibility actions,
-  the same way `SwipeActions` and `ReorderableItem` do;
-- it announces "3 of 5" as its state;
+- the carousel carries **previous** and **next** for a screen reader;
+- it says "3 of 5";
 - `PageIndicator` becomes a real target when you give it `onPageClick`. It is one
-  full-height band that sends a tap to the nearest dot, a named `Role.RadioButton`
+  full-height band that sends a tap to the nearest dot, a named radio button
   per page for a screen reader, and one Tab stop whose arrows move through the
   pages: [its keys](page-indicator.md#accessibility).
 
@@ -71,6 +98,12 @@ Carousel(
     style = CarouselStyle.Hero,
     peek = 96.dp,
 ) { page -> Image(photos[page]) }
+```
+
+```svelte
+<Carousel state={carousel} aria-label="Stop photos" carouselStyle="hero" peek={96}>
+	{#snippet children(page)}<img src={photos[page].url} alt={photos[page].alt} />{/snippet}
+</Carousel>
 ```
 
 `peek` is how much of the next page shows, and `pageSpacing` is the gap between the
@@ -103,7 +136,7 @@ Laying text out again sixty times a second under a finger would cost too much.
 The last page grows to the whole frame, past a hero's width, because there is no
 page after it to fill the gap and the peek.
 
-The drag, the snap, the accessibility actions and the announcement are the same as a
+The drag, the snap, the keys and what a screen reader is told are the same as a
 slide's.
 
 ### Indicator styles
@@ -140,18 +173,31 @@ The `pageCount` lambda must not return a negative number. Zero is fine: it is wh
 collection reports before it has loaded, and an empty carousel draws nothing.
 
 A negative count is nearly always a subtraction against something that has not
-arrived. The carousel throws where the lambda is read, naming the carousel and the
-parameter. Otherwise the error would be a `NegativeArraySizeException` from inside
+arrived. The carousel throws where it is read, naming the carousel and the parameter.
+<!--compose-->
+Otherwise the error would be a `NegativeArraySizeException` from inside
 [`PageIndicator`](page-indicator.md), which sizes an array with the count.
+<!--/compose-->
 
 ## Accessibility
 
-`contentDescription` is required. It names the set, "Stop photos", because a
-carousel is one control containing several pages.
+Its name is required. It names the set, "Stop photos", because a carousel is one
+control containing several pages.
 
-The current page is the carousel's `stateDescription`, and it exposes previous and
-next as `CustomAccessibilityAction`s, so paging does not depend on a swipe or a
-pointer.
+<!--compose-->
+The name is `contentDescription`. The current page is the carousel's
+`stateDescription`, and it exposes previous and next as `CustomAccessibilityAction`s,
+so paging does not depend on a swipe or a pointer.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte the name is `aria-label`. The pages are a group in it, called "3 of 5", with a
+previous and a next button before them that only a screen reader finds. The new page is
+read out after one of those or a key, and not after a swipe. The pages are one Tab stop,
+whose left and right arrows turn a page, mirrored for right-to-left reading, and whose
+Home and End go to the first and last. Tab goes on into what is in a page, and turns to
+it.
+<!--/svelte-->
 
 A carousel hides content by default, so anything essential inside one is behind a
 gesture. Give it a [`PageIndicator`](page-indicator.md) with `onPageClick`, or

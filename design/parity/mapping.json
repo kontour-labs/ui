@@ -10,6 +10,11 @@
     { "compose": "highContrastDarkColourScheme", "svelte": "highContrastDarkColours", "why": "The same." },
     { "compose": "TimePickerDefaults", "svelte": null, "members": true, "why": "The clock an app can also read is a function of its own." },
     { "compose": "TimePickerDefaults.currentTime", "svelte": "currentTime", "why": "What a component does by itself has no object to be in, so it is a function." },
+    { "compose": "EventCalendarDefaults", "svelte": null, "members": true, "why": "What an app can put in a header or an event of its own is a component of its own." },
+    { "compose": "EventCalendarDefaults.Header", "svelte": "CalendarHeader", "why": "The header a calendar has by itself, to be given other props." },
+    { "compose": "EventCalendarDefaults.EventContent", "svelte": "EventContent", "why": "The same, for what is in an event." },
+    { "compose": ["EventCalendarDefaults.currentDate", "EventCalendarDefaults.currentDateTime"], "svelte": null, "why": "`currentDate()` and `currentDateTime()`, which the date pickers have. A calendar that isn't given the time keeps it up to date by itself." },
+    { "compose": "CalendarEvent.copy", "svelte": null, "why": "An event is a plain object: `{ ...event, start, end }`." },
     { "compose": "*Defaults", "svelte": null, "why": "A component's own defaults are in its stylesheet and its props. Overriding some of them is a partial `colours` or `metrics`." },
     { "compose": ["rememberTapFeedback", "TapFeedback", "TapFeedback.invoke"], "svelte": "Feedback.tap", "why": "`useFeedback().tap()`: a function can't be an object too, so the call is a method of what a component already has." },
     { "compose": ["rememberToggleFeedback", "ToggleFeedback", "ToggleFeedback.invoke"], "svelte": "Feedback.toggle", "why": "The same, with the value being changed to." },
@@ -31,6 +36,7 @@
     { "compose": "LocalFileChooser", "svelte": "provideFileChooser", "why": "The same." },
     { "compose": "rememberPlatformFileChooser", "svelte": "platformFileChooser", "why": "A browser's picker belongs to no component, so there is nothing to remember." },
     { "compose": "InputTransformation.Companion.*", "svelte": "InputTransformation.*", "why": "A plain object of the same name as the type." },
+    { "compose": "CoachmarkSkip.target", "svelte": "CoachmarkSkip", "why": "It is the function itself." },
     { "compose": "LocalOverlayHost", "svelte": "useOverlayHost", "why": "The host in force, asked for while a component is being set up." },
     { "compose": ["LocalOverlayQueue", "rememberOverlayQueue"], "svelte": "useOverlayQueue", "why": "It waits for the host it is under, so it is made by a function that finds that host." },
     { "compose": "SheetContentScope.part", "svelte": "SheetPart", "why": "What the scope adds to a column is a component here, to write among the rest." },
@@ -74,6 +80,12 @@
     { "compose": "DragItemScope.Modifier.dragHandle", "svelte": "DragItemScope.dragHandle", "why": "An attachment on what the item's snippet is given: `{@attach drag.dragHandle}`." },
     { "compose": "LazyItemScope.ReorderableItem", "svelte": "ReorderableItem", "why": "Any list will do, so it needs no scope of a lazy one." },
     { "compose": "Modifier.pageEffects", "svelte": null, "why": "The dim and the shadow are part of what `usePageMotion()` answers, since a Svelte transition can draw them on the page it moves." },
+    { "compose": "ChartScope.*", "svelte": "*", "why": "A function that gives back a mark, for the list in `marks`. The server draws the chart before a child component could have said what is on it, and a `ChartDataTable` takes the same list." },
+    { "compose": "ChartScope", "svelte": "ChartMark", "why": "What the scope records is a list of these." },
+    { "compose": "SectorChartScope.sectors", "svelte": "sectors", "why": "The same, for the list in a `SectorChart`'s `sectors`." },
+    { "compose": "SectorChartScope", "svelte": "Sector", "why": "What the scope records is a list of these." },
+    { "compose": "LocalChartStrings", "svelte": ["provideChartStrings", "englishChartStrings"], "why": "An app's own words are given to the charts inside by a function, as any Svelte context is. What is left out stays in English, and the English is an object to read." },
+    { "compose": "LocalSeriesColours", "svelte": "provideSeriesColours", "why": "The same, for an app's own palette." },
     { "compose": "Local[A-Z]*", "svelte": null, "why": "What a composition local carries is inherited in CSS, or read with `useTheme()`." },
     { "compose": ["ProvideTokens", "ProvideContentColour", "ProvideTextStyle"], "svelte": null, "why": "CSS inherits these, and a nested KontourTheme changes only what it is given." },
     { "compose": ["platformPrefers*", "deviceInDarkTheme", "highContrast", "platformLocale"], "svelte": null, "why": "Media queries and the document's `lang` say this. `useTheme()` has it for script." },
@@ -94,7 +106,9 @@
     { "compose": "LocaleFormats.pseudoLocalised", "svelte": "pseudoLocalisedFormats", "why": "JavaScript has no extension functions, so what it is about is in the name." },
     { "compose": "Strings.pseudoLocalised", "svelte": "pseudoLocalisedStrings", "why": "The same." },
     { "compose": "Strings.from", "svelte": null, "why": "An app gives `strings` an object made with whatever looks its words up." },
-    { "compose": "StringLookup", "svelte": null, "why": "Only `Strings.from` takes one." },
+    { "compose": "ChartStrings.pseudoLocalised", "svelte": "pseudoLocalisedChartStrings", "why": "The same as the library's own." },
+    { "compose": "ChartStrings.from", "svelte": null, "why": "The same: `provideChartStrings` takes an object." },
+    { "compose": "StringLookup", "svelte": null, "why": "Only `Strings.from` and `ChartStrings.from` take one." },
     { "compose": "SystemIcons.tone", "svelte": "toneIcon", "why": "The icons are a plain object, which can't carry a function, so one takes them." },
     { "compose": "IndicatorSizing.*", "svelte": null, "why": "A union: `'fill'`, or one of three plain objects that differ by their keys." },
     { "compose": "Color.*", "svelte": "*", "why": "A colour is a string, which can't carry a function, so one takes it." },
@@ -133,6 +147,10 @@
     { "compose": "BannerScope.*", "svelte": "Banner.*", "why": "Each part of a banner is a prop that takes a string or a snippet." },
     { "compose": "TagGroupScope.item", "svelte": "TagGroupItem", "why": "A child component, which can be in an `{#if}` or an `{#each}`." },
     { "compose": "KeyValueScope.item", "svelte": "KeyValueItem", "why": "The same." },
+    { "compose": "TimelineRowScope.item", "svelte": "TimelineRow", "why": "A child component, which can be in an `{#if}` or an `{#each}`. It is a `ListItem` with the rail beside it." },
+    { "compose": "TimelineRowScope.nodeGroup", "svelte": "TimelineGroupRow", "why": "The same." },
+    { "compose": "LazyListScope.timelineList", "svelte": "TimelineList", "why": "One component round an `{#each}`, in a list that scrolls or not. A key on it is what its rows move by." },
+    { "compose": "LazyListScope.branchTimeline", "svelte": "BranchTimeline", "why": "The same component, in a list that scrolls or not." },
     { "compose": "AvatarDecorationScope.status", "svelte": "AvatarStatus", "why": "The same, in the avatar's `decorations` snippet." },
     { "compose": "AvatarDecorationScope.count", "svelte": "AvatarCount", "why": "The same." },
     { "compose": "AvatarDecorationScope.icon", "svelte": "AvatarIcon", "why": "The same." },
@@ -142,6 +160,9 @@
     { "compose": "MenuScope.divider", "svelte": "MenuDivider", "why": "The same." },
     { "compose": "MenuScope.actionRow", "svelte": "MenuActionRow", "why": "The same." },
     { "compose": "MenuScope.submenu", "svelte": "SubMenu", "why": "The same." },
+    { "compose": "EventMenuScope.adjustTime", "svelte": "EventMenuAdjustTime", "why": "A child component, in an EventCalendar's `eventMenu`. From the keyboard it is a row for each way to move the event, which Compose gives a screen reader as actions." },
+    { "compose": "EventMenuScope.delete", "svelte": "EventMenuDelete", "why": "The same." },
+    { "compose": "EmptyMenuScope.newEvent", "svelte": "EmptyMenuNewEvent", "why": "The same, in its `emptyMenu`." },
     { "compose": "MenuActionRowScope.action", "svelte": "MenuAction", "why": "The same, in a MenuActionRow." },
     { "compose": "TabBarScope.Tab", "svelte": "Tab", "why": "A child component, which can be in an `{#if}` or an `{#each}`." },
     { "compose": ["PaginationSlot.Page", "PaginationSlot.Gap"], "svelte": "PaginationSlot", "why": "An object whose `type` is `page` or `gap`, where Kotlin has a class for each." },
@@ -174,11 +195,33 @@
     { "compose": "windowInsets", "svelte": null, "why": "`env(safe-area-inset-*)` in the stylesheet." }
   ],
   "components": {
+    "Carousel": [
+      { "compose": "style", "svelte": "carouselStyle", "why": "`style` is HTML's inline CSS." }
+    ],
     "DateField": [
       { "compose": "style", "svelte": "dateStyle", "why": "`style` is HTML's inline CSS." }
     ],
     "DayDecoration": [
       { "compose": "contentDescription", "svelte": "contentDescription", "why": "An object handed to the calendar, and not an element with attributes." }
+    ],
+    "Chart": [
+      { "compose": "content", "svelte": "marks", "why": "A list of what `line()`, `bar()` and the rest give back, so that the server has every mark before it draws an axis." }
+    ],
+    "ChartDataTable": [
+      { "compose": "content", "svelte": "marks", "why": "The chart's own list." }
+    ],
+    "ChartScope.onEndAxis": [
+      { "compose": "content", "svelte": "marks", "why": "A list of its own, inside the chart's." }
+    ],
+    "ChartSeries": [
+      { "compose": "Default", "svelte": null, "why": "A mark whose `series` is left out has one with no name." }
+    ],
+    "SectorChart": [
+      { "compose": "content", "svelte": "sectors", "why": "A list, as a `Chart`'s `marks` is." }
+    ],
+    "ChartRangeSelectionState.select": [
+      { "compose": "start", "svelte": "xStart", "why": "One function for both of Kotlin's: a stretch across is a box with nothing up." },
+      { "compose": "end", "svelte": "xEnd", "why": "The same." }
     ],
     "Table": [
       { "compose": "state", "svelte": "scroller", "why": "The element that scrolls, to bind, which has its own `scrollTop`, `scrollLeft` and `scrollTo`." },
@@ -397,6 +440,22 @@
       { "compose": ["text", "content"], "svelte": "content", "why": "One argument that takes words or a snippet, where Compose has an overload for each." },
       { "compose": "enabled", "svelte": "enabled", "why": "Not an element's `disabled`, but whether to do it at all." }
     ],
+    "CoachmarkSkip": [
+      { "compose": "ToLast", "svelte": "toLast", "why": "A function, and an object of its name with the usual ones." },
+      { "compose": "End", "svelte": "end", "why": "The same." }
+    ],
+    "Modifier.coachmark": [
+      { "compose": "enabled", "svelte": "enabled", "why": "Not an element's `disabled`, but whether to do it at all." }
+    ],
+    "Modifier.coachmarkStep": [
+      { "compose": "enabled", "svelte": "enabled", "why": "Not an element's `disabled`, but whether to do it at all." }
+    ],
+    "CoachmarkStep": [
+      { "compose": "enabled", "svelte": "enabled", "why": "Not an element's `disabled`, but whether to do it at all." }
+    ],
+    "CommandPalette": [
+      { "compose": "key", "svelte": null, "why": "Its place in the overlay host's stack, as a `Dialog`'s." }
+    ],
     "TopBar": [
       { "compose": "content", "svelte": ["label", "supporting"], "why": "What the builder builds, as `ListItem` has it." },
       { "compose": "style", "svelte": "barStyle", "why": "`style` is CSS on every component here." }
@@ -439,6 +498,22 @@
     ],
     "Modifier.fadingEdges": [
       { "compose": "state", "svelte": null, "why": "It is on the scroller, which has it." }
+    ],
+    "LazyListScope.timelineList": [
+      { "compose": "style", "svelte": "listStyle", "why": "`style` is CSS on every component here." },
+      { "compose": ["items", "key"], "svelte": null, "why": "The `{#each}` inside it has them." }
+    ],
+    "TimelineItem": [
+      { "compose": "content", "svelte": ["label", "supporting", "overline", "trailing"], "why": "Each part the builder makes is a prop that takes a string or a snippet." }
+    ],
+    "TimelineNodeGroup": [
+      { "compose": "content", "svelte": ["label", "supporting", "overline", "trailing"], "why": "The same." }
+    ],
+    "HorizontalTimeline": [
+      { "compose": "scrollState", "svelte": "scroller", "why": "The element that scrolls, to bind, which has its own `scrollLeft` and `scrollTo`." }
+    ],
+    "TimelineList": [
+      { "compose": "style", "svelte": "listStyle", "why": "`style` is CSS on every component here." }
     ],
     "LazyListScope.listGroup": [
       { "compose": ["items", "key"], "svelte": null, "why": "The `{#each}` inside it has them." }

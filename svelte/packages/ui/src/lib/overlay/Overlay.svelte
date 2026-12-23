@@ -63,6 +63,9 @@ drawn. Nothing on the server, where there is no window to be over.
 		get takesFocus() {
 			return props.takesFocus;
 		},
+		get modal() {
+			return props.modal;
+		},
 		get passThrough() {
 			return props.passThrough;
 		},

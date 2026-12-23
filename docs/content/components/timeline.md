@@ -22,19 +22,42 @@ Timeline {
 }
 ```
 
+<!--sample:TimelineBasics-->
+```svelte
+<script lang="ts">
+	import { Timeline, TimelineItem } from '@kontour-labs/ui';
+</script>
+
+<Timeline>
+	<TimelineItem label="Perth Underground" supporting="08:14 · Platform 2" />
+	<TimelineItem label="Elizabeth Quay" supporting="08:21 · Platform 1" />
+	<!-- The last item draws no connector below it, because there is nothing for it to connect to. -->
+	<TimelineItem label="Perth Busport" supporting="08:29 · Stand 24" filled={false} connector="none" />
+</Timeline>
+```
+
 `Timeline` lays its `TimelineItem`s out in a vertical sequence, such as a journey's
 itinerary.
 
+<!--compose-->
 An item says what it is the way a list row does. `+"Perth Busport"` is the stop, in
 `titleSmall`. `supporting { +"08:29 · Stand 24" }` is the detail under it, smaller
 and muted. `overline { }` is a line above, and `trailing { }` a value at the end of
 the stop's line, or under the detail across a `HorizontalTimeline`. `label { }`
 takes any composable for the stop. A leg between two stops, such as a walk, can be
 `supporting` alone.
+<!--/compose-->
 
-**The connector is drawn to the full height of its row**, using `IntrinsicSize.Min`.
-A fixed-height connector would leave gaps against tall rows and overshoot short
-ones.
+<!--svelte-->
+In Svelte an item says what it is with the props a list row has. `label` is the
+stop, in `titleSmall`. `supporting` is the detail under it, smaller and muted.
+`overline` is a line above, and `trailing` a value at the end of the stop's line, or
+under the detail across a `HorizontalTimeline`. Each is a string or a snippet, for
+anything else. A leg between two stops, such as a walk, can be `supporting` alone.
+<!--/svelte-->
+
+**The connector is drawn to the full height of its row**, whatever that is. A
+fixed-height connector would leave gaps against tall rows and overshoot short ones.
 
 **`connector` says what kind of leg follows.** `Solid` is a ride, `Dashed` a walk,
 and `Dotted` a wait, such as a transfer window or an estimate nobody has committed
@@ -46,17 +69,15 @@ fit the run they have. There is a dot on each end, and the pitch between dots
 stretches by under half a diameter so that a whole number of them fit. The dashes
 keep their length and the gap between them changes.
 
-`loading = true` puts a spinner where the node's dot would be, for the step a
+`loading` puts a spinner where the node's dot would be, for the step a
 timeline is waiting on: a train with no platform yet, a payment being taken. The
 connector below it is unchanged, because only that one step is in doubt. The spinner
 stands on the same line as every other node, so the rail does not bend around it. It
-is drawn at `connectorWidth`, the same weight as the hollow dot it replaces. A
-`Spinner` otherwise takes its stroke from its size, which at a 12dp node is 1.5dp
-against the ring's 2dp, so the step would look thinner than the rail around it.
+is drawn at `connectorWidth`, the same weight as the hollow dot it replaces.
 
 **`icon` puts a small icon inside the dot**: a train, a walk, a flag at the end. If
-`nodeSize` is smaller than `TimelineDefaults.IconNodeSize`, that item's dot grows to
-it. The others keep their size, and the rail still clears each by the same gap.
+`nodeSize` is smaller than 20dp, that item's dot grows to it. The others keep their
+size, and the rail still clears each by the same gap.
 
 On a solid dot the icon takes whichever of light or dark reads on it. Inside a
 hollow one it takes the ring's colour. `iconColour` sets it instead, for an icon
@@ -65,19 +86,19 @@ both schemes. A `loading` item shows its spinner and no icon. The icon is drawn,
 announced, as the dot is, so say what it means in the item's words. Across a
 `HorizontalTimeline` it is the same.
 
-**`TimelineNodeGroup(count)` is one item standing for several stops.** Its node is a
+**A `TimelineNodeGroup` is one item standing for several stops.** Its node is a
 few nodes bunched along the rail, up to three however many it stands for, and its
 words say how many: "Show 10 past stops". It is one item to the rail and to
 `progress`, whose halo goes round the whole stack, and it takes the same content and
 connector as a `TimelineItem`. Across a `HorizontalTimeline` the stack runs across.
-A `TimelineList` has the same as `nodeGroup`.
+A [`TimelineList`](timeline-list.md#node-groups) has the same.
 
 ## Progress
 
-`progress` says how far along a timeline the journey is, counted in items: `0f` at
-the first, `1f` at the second, `1.5f` halfway along the leg between the second and
-the third. Everything up to there takes the progress colour, and everything after it
-the rail's.
+`progress` says how far along a timeline the journey is, counted in items: 0 at the
+first, 1 at the second, 1.5 halfway along the leg between the second and the third.
+Everything up to there takes the progress colour, and everything after it the
+rail's.
 
 - **At an item**, its node gets a halo that swells and fades, over and over, while
   the journey is there.
@@ -98,23 +119,21 @@ Under reduced motion the arrows stand still on the part of the leg still to cove
 with the part travelled drawn in full, so they still say which way the journey is
 going.
 
-**A journey back.** `progressReversed = true` runs the journey from the last item
+**A journey back.** `progressReversed` runs the journey from the last item
 towards the first, a return trip on the same stops. `progress` is still counted from
-the first item. At `1.5f` reversed, the third item onwards is reached, the leg
+the first item. At 1.5 reversed, the third item onwards is reached, the leg
 between the second and third is travelled from the third's end, and the band or
 arrows run back up it. When you turn it round while the arrows move, they stop where
 they are, turn in place on the same bouncy spring as the library's chevrons, and set
-off the other way. Every row works this out from the frame clock as the rail draws,
-so a leg split between two rows turns as one, and nothing composes while it moves.
+off the other way, and a leg split between two rows turns as one.
 
 Under reduced motion the halo holds still and there is no band. The leg the journey
 is on is coloured as far as it has got instead.
 
 An item's own `nodeColour` or `connectorColour` keeps its colour whatever the
-progress. Leave them unspecified to take `colours`, which are the same
-`TimelineColours` a `TimelineList` takes. Items count in the order they are laid
-out, so one wrapped in a `Box` or added between two others takes its place in the
-count.
+progress. Leave them out to take `colours`, which are the same `TimelineColours` a
+`TimelineList` takes. Items count in the order they are laid out, so one that is in
+something else or added between two others takes its place in the count.
 
 ## Across the page
 
@@ -141,6 +160,25 @@ HorizontalTimeline {
     }
 }
 ```
+
+<!--sample:HorizontalTimelineBasics-->
+```svelte
+<script lang="ts">
+	import { HorizontalTimeline, TimelineItem } from '@kontour-labs/ui';
+</script>
+
+<!--
+	The same items, laid across: each node at its item's start, the words under
+	it, and the connector running on to the next.
+-->
+<HorizontalTimeline>
+	<TimelineItem label="Ordered" supporting="Mon 3" />
+	<TimelineItem label="Packed" supporting="Tue 4" />
+	<TimelineItem label="On its way" supporting="Wed 5" connector="dashed" />
+	<TimelineItem label="Delivered" supporting="Thu 6, expected" filled={false} connector="none" />
+</HorizontalTimeline>
+```
+
 `HorizontalTimeline` lays the same `TimelineItem`s across the page, for a handful of
 stages read at a glance: an order's progress, a short trip. Each item puts its node
 at its start with the content under it, and its connector runs to the item's end
@@ -148,11 +186,13 @@ edge, where the next node begins. The connectors are the same three styles, and
 every one of them reaches the next node here too.
 
 Each item is as wide as its content, up to about 200dp, past which its text wraps.
-**`equalWidths = true`** makes every item as wide as the widest, or an even share of
+**`equalWidths`** makes every item as wide as the widest, or an even share of
 the width when that is more. Use it when the spacing between stages should not
 depend on how long their names are. When the items are wider than the screen, the
-timeline scrolls sideways, and `scrollState` lets you bring the current stage into
-view. Right to left, the first stage is at the right.
+timeline scrolls sideways. Right to left, the first stage is at the right.
+
+<!--compose-->
+`scrollState` lets you bring the current stage into view.
 
 It is not a `Row`, and its items get no `RowScope`. They are measured inside a
 scroller, where a `weight` would have to share an unbounded width. For even spacing,
@@ -161,6 +201,13 @@ use `equalWidths`.
 An item across is two parts, its node on the rail and its content under it. **An
 item's `modifier` is its content's**: a click or a width applies to the words, not
 the rail.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte `bind:scroller` is the element that scrolls, for bringing the current
+stage into view: `scroller.children[0].children[2].scrollIntoView({ inline: 'center' })`.
+One that has more than fits can be scrolled from the keyboard.
+<!--/svelte-->
 
 `progress` works across as it does down, with the first stage moved in far
 enough that its pulse is not cut off at the edge.
@@ -176,14 +223,22 @@ stages in order, not all the ones above the rail first.
 ---
 
 **In the theme's shapes.** A stop's dot, its halo and its loading spinner are in the
-theme's `pill`. A rail's ends are its `lineCap`. Both are round by default and
+theme's `pill`. A rail's ends are its line cap. Both are round by default and
 square in a square theme.
 
 ## Accessibility
 
+<!--compose-->
 The timeline is a `Column` and its items are read top to bottom, which is the order
 they mean. A `HorizontalTimeline` is read start to end, the same order. Nothing here
 adds a role, because a journey is content and not a control.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte the timeline is an `<ol>` and each item an `<li>`, so a screen reader says
+how many there are and which one it is on. A `HorizontalTimeline` is the same list,
+read in the same order.
+<!--/svelte-->
 
 The connectors and nodes are drawn, not announced, so the text has to carry the
 sequence. "08:14 Perth Underground" then "08:21 Elizabeth Quay" reads as an

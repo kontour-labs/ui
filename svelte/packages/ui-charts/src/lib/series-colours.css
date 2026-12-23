@@ -1,0 +1,41 @@
+/*
+ * The colours a chart's series take, in the order they take them.
+ *
+ * Spread round the hue circle from the brand's violet, each the furthest from
+ * those before it, for a reader with any kind of colour vision, of the colours
+ * that stand 3:1 off the ground, or 4.5:1 at high contrast. The first two are the
+ * furthest apart, as a chart of two is the commonest.
+ *
+ * On every theme and not only the page's, as the library's colours are: the
+ * browser may work a `light-dark()` out where it is declared.
+ */
+:root,
+[data-k-theme] {
+	--k-series-1: light-dark(#7f51c1, #c28efb);
+	--k-series-2: light-dark(#e05d3d, #e3645e);
+	--k-series-3: light-dark(#931157, #15e5b4);
+	--k-series-4: light-dark(#03999f, #ecbe24);
+	--k-series-5: light-dark(#7e5403, #19a4b7);
+	--k-series-6: light-dark(#025884, #a9c4fc);
+}
+
+@media (prefers-contrast: more) {
+	:root:not([data-k-contrast]),
+	[data-k-theme]:not([data-k-contrast]) {
+		--k-series-1: light-dark(#6331a0, #c28efb);
+		--k-series-2: light-dark(#bd3d1b, #5cf1ac);
+		--k-series-3: light-dark(#710341, #ef852e);
+		--k-series-4: light-dark(#0c7d87, #f2cf3b);
+		--k-series-5: light-dark(#014069, #b3cafc);
+		--k-series-6: light-dark(#604008, #14bbc2);
+	}
+}
+
+[data-k-contrast='high'] {
+	--k-series-1: light-dark(#6331a0, #c28efb);
+	--k-series-2: light-dark(#bd3d1b, #5cf1ac);
+	--k-series-3: light-dark(#710341, #ef852e);
+	--k-series-4: light-dark(#0c7d87, #f2cf3b);
+	--k-series-5: light-dark(#014069, #b3cafc);
+	--k-series-6: light-dark(#604008, #14bbc2);
+}

@@ -738,9 +738,14 @@ It watches `OverlayHostState.isBusy`, **not** `isEmpty`. Coach marks are drawn
 in the tooltip layer *through this queue*. A queue that stopped for anything at
 all would count its own coach mark as a reason to stop.
 
+<!--/compose-->
+
 ### Coach marks
 
-`Modifier.coachmark` uses the queue and has no scheduler of its own.
+A `coachmark` uses the queue and has no scheduler of its own.
+
+<!--compose-->
+
 `TooltipManager` in the Android app is this same class with different field
 names.
 
@@ -767,7 +772,23 @@ doesn't schedule them should not crash.
 
 <!--svelte-->
 
-In Svelte too, a toast or a tooltip doesn't stop the queue.
+```svelte
+<IconButton
+	icon={IconBookmark}
+	aria-label="Save this trip"
+	onclick={save}
+	{@attach coachmark(queue, {
+		id: 'save-trip',
+		title: 'Save this trip',
+		message: 'Trips you save show up on the home screen.',
+		priority: 40,
+		minSessions: 3,
+	})}
+/>
+```
+
+In Svelte the attachment is given its queue. A toast or a tooltip doesn't stop
+the queue, and a coach mark, which is one of those, doesn't stop its own.
 
 <!--/svelte-->
 
@@ -1142,13 +1163,11 @@ lot of movement for something the user opens dozens of times a day.
 
 ---
 
-<!--compose-->
-
 ## Coach marks, and tours
 
 These two have similar names and do opposite things.
 
-[`Modifier.coachmark`](#the-queue) is a single tip the *app* decides to show,
+[A coach mark](#coach-marks) is a single tip the *app* decides to show,
 through the queue. It leaves the interface undimmed: the user is being shown a
 thing **in** the screen, so the screen has to stay legible around it.
 
@@ -1173,7 +1192,22 @@ IconButton(
 Button(onClick = tour::start) { +"Show me around" }
 ```
 
-| | `Modifier.coachmark` | `CoachmarkTour` |
+```svelte
+<script lang="ts">
+	const tour = new CoachmarkTour(['plan', 'saved']);
+</script>
+
+<IconButton
+	icon={IconBookmark}
+	aria-label="Saved trips"
+	onclick={openSaved}
+	{@attach coachmarkStep(tour, { id: 'saved', title: 'Saved trips', message: 'The ones you keep show up here.' })}
+/>
+
+<Button onclick={() => tour.start()}>Show me around</Button>
+```
+
+| | `coachmark` | `CoachmarkTour` |
 |---|---|---|
 | Who starts it | the app, through a queue | the user |
 | How many | one | several, in order |
@@ -1185,29 +1219,25 @@ they describe, so they can be kept right when that control changes. A list of
 steps somewhere else would have to name every control again, and would be out of
 date the first time one was renamed.
 
+<!--compose-->
+
 The spotlight is one `drawPath` with two contours and an even-odd fill: the
 outer one is the window, the inner one is the control. The other way is to draw
 the dim, then clear the hole with `BlendMode.Clear`. That needs the whole thing
 in an offscreen buffer every frame, and a blend mode that every backend
 supports.
 
+<!--/compose-->
+
 Everything the scrim covers is blocked, including the lit control. A user is
 likely to tap the control being explained, and that would run an action they
 were only being shown.
-
-<!--/compose-->
 
 ---
 
 ## `CommandPalette`
 
 Search over *actions*, not values.
-
-<!--svelte-->
-
-The Svelte library doesn't have it yet, nor coach marks and their tours.
-
-<!--/svelte-->
 
 ```kotlin
 CommandPalette(
@@ -1218,6 +1248,16 @@ CommandPalette(
         Command("saved", "Saved trips", onAction = ::openSaved, keywords = listOf("favourites")),
     ),
 )
+```
+
+```svelte
+<CommandPalette
+	bind:visible={paletteOpen}
+	commands={[
+		{ id: 'plan', label: 'Plan a trip', onAction: plan, shortcut: '⌘P' },
+		{ id: 'saved', label: 'Saved trips', onAction: openSaved, keywords: ['favourites'] },
+	]}
+/>
 ```
 
 **Not a [`Combobox`](components/combobox.md).** A combobox picks a *value* and
@@ -1236,8 +1276,8 @@ these have to be right.
 
 Two things there are easy to get wrong:
 
-- **Wrapping upward.** Kotlin's `%` keeps the sign of its left operand, so
-  `(0 - 1) % 3` is `-1`, not `2`. Without the `+ size`, pressing up from the
+- **Wrapping upward.** `%` keeps the sign of its left operand, in Kotlin and in
+  JavaScript, so `(0 - 1) % 3` is `-1`, not `2`. Without the `+ size`, pressing up from the
   first row takes the highlight out of bounds, and Enter then runs nothing.
 - **The stale index.** Typing shrinks the list, so a remembered highlight would
   point at the wrong row. It resets to the top on every keystroke, because after

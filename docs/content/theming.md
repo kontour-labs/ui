@@ -460,8 +460,7 @@ KontourTheme(feedback = FeedbackDispatcher { intent -> myEngine.play(intent) }) 
 <!--svelte-->
 
 In Svelte an intent and a level are strings in camel case: this page's `DragThreshold` is
-`'dragThreshold'`, and `Standard` is `'standard'`. Some of the components in the tables below
-are not in the Svelte library yet.
+`'dragThreshold'`, and `Standard` is `'standard'`.
 
 **Only Chrome on Android vibrates**, and Safari plays nothing on any device. So
 feedback is an extra there, and never the only sign of anything.

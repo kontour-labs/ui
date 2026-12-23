@@ -39,7 +39,7 @@
 	const soft = $derived(choices.backdropBlur ?? true);
 
 	const dimmers = $derived(inner.rendered.filter((each) => each.dims));
-	const shut = $derived(dimmers.some((each) => !each.going));
+	const shut = $derived(inner.rendered.some((each) => each.shuts && !each.going));
 
 	$effect(hearInput);
 	$effect(() => {

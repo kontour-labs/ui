@@ -11,8 +11,12 @@ export { default as AvatarStatus, type AvatarStatusProps } from './AvatarStatus.
 export { default as Badge, type BadgeProps } from './Badge.svelte';
 export { default as BadgedBox, type BadgedBoxProps } from './BadgedBox.svelte';
 export { default as Banner, type BannerProps } from './Banner.svelte';
+export { default as BranchTimeline, type BranchTimelineProps } from './BranchTimeline.svelte';
 export { default as Callout, type CalloutProps } from './Callout.svelte';
 export { default as Card, type CardProps, type CardVariant } from './Card.svelte';
+export { default as Carousel, type CarouselProps } from './Carousel.svelte';
+export { CarouselState } from './carousel-state.svelte.ts';
+export type { CarouselStyle } from './carousel.ts';
 export { default as ChatBubble, type BubbleSide, type ChatBubbleProps } from './ChatBubble.svelte';
 export { default as CircularProgress, type CircularProgressProps } from './CircularProgress.svelte';
 export { default as CircularStepProgress, type CircularStepProgressProps } from './CircularStepProgress.svelte';
@@ -22,6 +26,7 @@ export { default as EmptyState, type EmptyStateProps } from './EmptyState.svelte
 export { default as ErrorState, type ErrorStateProps } from './ErrorState.svelte';
 export { default as Gauge, type GaugeProps } from './Gauge.svelte';
 export type { GaugeIndicator, GaugeTickPlacement } from './gauge.ts';
+export { default as HorizontalTimeline, type HorizontalTimelineProps } from './HorizontalTimeline.svelte';
 export { KbdGlyphs, KbdIcons } from './kbd-icons.ts';
 export { default as Kbd, type KbdProps } from './Kbd.svelte';
 export { default as KeyValueItem, type KeyValueItemProps } from './KeyValueItem.svelte';
@@ -42,3 +47,19 @@ export type { TagFlow, TagJoin } from './tag-group.ts';
 export { default as Tag, type TagProps } from './Tag.svelte';
 export { default as TagGroup, type TagGroupProps } from './TagGroup.svelte';
 export { default as TagGroupItem, type TagGroupItemProps } from './TagGroupItem.svelte';
+export { default as Timeline, type TimelineProps } from './Timeline.svelte';
+export type {
+	BranchProgress,
+	BranchTimelineColours,
+	ConnectorStyle,
+	TimelineColours,
+	TimelineLabelPlacement,
+	TimelineListStyle,
+	TimelineMotion,
+} from './timeline.ts';
+export { default as TimelineGroupRow, type TimelineGroupRowProps } from './TimelineGroupRow.svelte';
+export { default as TimelineItem, type TimelineItemProps } from './TimelineItem.svelte';
+export { default as TimelineList, type TimelineListProps } from './TimelineList.svelte';
+export { default as TimelineNodeGroup, type TimelineNodeGroupProps } from './TimelineNodeGroup.svelte';
+export { default as TimelineRow, type TimelineRowProps } from './TimelineRow.svelte';
+export { default as ThumbnailStrip, type ThumbnailStripProps } from './ThumbnailStrip.svelte';

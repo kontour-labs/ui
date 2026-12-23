@@ -311,6 +311,9 @@ In Svelte, `fillPattern` returns a style for the element. The named patterns are
 For one of your own, pass an object: `{ lines: ['rising'], spacing: 14, weight: 2 }`, or
 `{ dots: 3, spacing: 8, staggered: true }`.
 
+A chart draws one per series by itself at high contrast, and where the reader has asked
+for colour not to be relied on.
+
 A browser has no setting for a reader who would rather not rely on colour. An app that
 offers one passes it on with `provideDifferentiateWithoutColour(() => settings.patterns)`,
 and reads it with `differentiateWithoutColour()`.

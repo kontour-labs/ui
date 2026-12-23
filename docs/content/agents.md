@@ -34,7 +34,7 @@ The Markdown has both, marked:
 - everything else is true of both.
 
 A page with nothing marked for Svelte, and no `svelte` example, may be for something
-the Svelte library doesn't have yet.
+that only Compose has.
 
 ## No sign-in
 

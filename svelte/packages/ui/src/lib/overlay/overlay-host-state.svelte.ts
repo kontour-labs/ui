@@ -13,6 +13,8 @@ export interface OwnEntry extends Omit<OverlayEntry, 'content'> {
 	dismissible?: boolean;
 	/** Whether the focus goes into it as it opens, for one that doesn't dim. One that does always takes it. */
 	takesFocus?: boolean;
+	/** Whether the page under it is out of reach, as it is under one that dims, for one that draws a dimming of its own. */
+	modal?: boolean;
 	/** A part of the page that can still be used through its scrim: a combobox's field. */
 	passThrough?: () => DOMRect | undefined;
 }
@@ -45,6 +47,10 @@ export class Shown {
 	}
 	get dims(): boolean {
 		return this.scrim === 'dimmed';
+	}
+	/** Whether what is under it is out of reach. */
+	get shuts(): boolean {
+		return this.dims || this.entry.modal === true;
 	}
 	get backdrop(): BackdropStyle {
 		return this.dims ? (this.entry.backdrop ?? 'blur') : 'none';
@@ -191,9 +197,9 @@ export class OverlayHostState {
 			get bars() {
 				return state.#bars;
 			},
-			// One that dims and may not be closed keeps Escape from what is under it.
+			// One that shuts the page out and may not be closed keeps Escape from what is under it.
 			get backTarget() {
-				return state.#here.findLast((each) => each.backDismisses || each.dims);
+				return state.#here.findLast((each) => each.backDismisses || each.shuts);
 			},
 			find: (key) => state.#find(key),
 			origin(shown) {

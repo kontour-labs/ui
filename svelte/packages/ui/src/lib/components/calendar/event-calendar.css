@@ -1,0 +1,96 @@
+/*
+ * What every view of an event calendar shares.
+ *
+ * An event's type is the small label's, a little smaller and lighter: a day in a
+ * phone's month is about fifty pixels, and in the label's own its title was three
+ * letters.
+ */
+.k-event-calendar {
+	--_line: calc(var(--k-type-label-small-size) * var(--k-type-label-small-line-height));
+	--_title-line: calc(var(--k-type-label-medium-size) * var(--k-type-label-medium-line-height));
+	--_pad: var(--k-spacing-xxs);
+	--_gap: calc(var(--k-spacing-xxs) / 2);
+	/* An event on one line, in a month and above the hours. */
+	--_item: calc(var(--_line) + var(--_pad) * 2);
+	/* The number of a day, with today's ring round it, and what is round that. */
+	--_date: calc(var(--k-type-label-medium-size) * var(--k-type-label-medium-line-height) + var(--k-spacing-xs));
+	--_grid-line: color-mix(in srgb, var(--k-colour-outline-strong) calc(var(--k-high-contrast, 0) * 100%), var(--k-colour-outline));
+	--_quiet: color-mix(in srgb, var(--k-colour-content) calc(var(--k-high-contrast, 0) * 100%), var(--k-colour-content-muted));
+}
+
+/*
+ * Words cut where the room ends, fading out rather than giving up a letter to an
+ * ellipsis: at their own end, which in a title of another script isn't the page's.
+ */
+.k-event-fades {
+	overflow: clip;
+	white-space: nowrap;
+	mask-image: linear-gradient(calc(90deg * var(--k-direction, 1)), #000 calc(100% - 0.8em), transparent);
+}
+/* As wide as they are, beside what is before them. The fade is past their end, and reaches them only where they have run out of room. */
+.k-event-fits {
+	flex: 0 1 auto;
+	min-width: 0;
+	margin-inline-end: -0.8em;
+	padding-inline-end: 0.8em;
+}
+
+/* The number of days on, after a time: the line's own type, smaller and lifted. */
+.k-event-days-on {
+	font-size: 0.7em;
+	line-height: 0;
+	vertical-align: 0.5em;
+	unicode-bidi: isolate;
+}
+
+/* Today, gone back to: two pulses inside its ring, as in the date picker. */
+@keyframes k-event-today {
+	17%,
+	67% {
+		opacity: 0.45;
+	}
+	0%,
+	42%,
+	100% {
+		opacity: 0;
+	}
+}
+.k-event-number {
+	position: relative;
+	display: inline-grid;
+	place-items: center;
+	box-sizing: border-box;
+	border: 0;
+	border-radius: var(--k-shape-pill);
+	corner-shape: var(--k-corner-shape-capsule);
+}
+.k-event-number[data-today] {
+	border: var(--k-sizing-border-width) solid var(--k-colour-outline-strong);
+}
+.k-event-number[data-flash]::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border-radius: inherit;
+	background: var(--k-colour-accent-solid);
+	opacity: 0;
+	animation: k-event-today 520ms linear;
+}
+
+/* An event on a line of a row of days, with a gap round it but where it goes on. */
+.k-event-calendar .k-event-piece {
+	--_before: var(--_gap);
+	--_after: var(--_gap);
+	position: absolute;
+	z-index: 1;
+	inset-inline-start: calc(var(--_from) * 100% + var(--_before));
+	width: calc(var(--_across) * 100% - var(--_before) - var(--_after));
+	height: calc(var(--_event) - var(--_gap));
+}
+.k-event-calendar .k-event-piece[data-cut-start] {
+	--_before: 0px;
+}
+.k-event-calendar .k-event-piece[data-cut-end] {
+	--_after: 0px;
+}

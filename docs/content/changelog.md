@@ -27,6 +27,10 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 On `main`, and in the next release.
 
+- **`Chart` and `Sparkline`**: a line's value with a gap on either side of it, or the
+  only one it has, is drawn as a dot. It wasn't drawn at all.
+- **`Chart`**: a `rule`'s icon and tone stay on its pin while the chart moves to new
+  data. For as long as the move took, the pin had its label in the axis's colour.
 - **`ColourPicker`**: the colours end where the marker does. The marker stops short
   of the edge, to share the corner's centre, and the colours ran on past it, so at
   an end it stood on a colour that wasn't the one it had chosen. They now hold
@@ -44,6 +48,13 @@ On `main`, and in the next release.
   off with its month still in the header. It did nothing there.
   `CalendarNavigationState.jumpTo` does the same for any date in the month on show.
   The days of the months either side are a little stronger, so that they can be read.
+- **`Carousel`**: a quick flick turns the page however short it is. One that hadn't
+  covered a quarter of the page slid back. A mouse's drag turns it at the same quarter
+  a finger's does, or with a flick, where it had to go past the middle.
+- **`Modifier.transformGesture`**: of two nodes one inside the other, fingers and a
+  scroll with Ctrl held go to the inner one, as a trackpad's pinch did. The outer one
+  took them. In a browser, a notch of a mouse's wheel with Ctrl held zooms by about a
+  fifth, as it does elsewhere, where it was nearly three times.
 - **`Scrollbar`**, as a component, is as thick as its `thickness` says: 6dp, and 10dp
   under a pointer, as `Modifier.scrollbar` always was. Its margins squeezed the thumb
   to 2dp whatever it was given. The bar is 8dp wider for it, over what it is beside.
@@ -86,6 +97,8 @@ On `main`, and in the next release.
   arrows were counted as page numbers, which are narrower.
 - **`FabMenu`**: a long label is cut short in the room beside its button, and no longer
   covers the button.
+- **`CommandPalette`**: commands taken away while it is open leave the highlight on the
+  last of what is left. No row had it, and Enter ran nothing.
 - **`Tooltip`**: a card asked for beside its anchor, where there is little room, opens on
   the other side if that has more. It was wrapped into what there was.
 - **`IconToggleButton`** with a `strikethrough`: the slash has a gap on each side on

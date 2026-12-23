@@ -48,6 +48,8 @@ if either was forgotten.
   is where a menu, a popover or a tooltip goes beside its anchor, as the Compose
   library places it. `dates.json` is the arithmetic a calendar counts in.
   `activity-grid.json` is which day each cell of an activity calendar is, where
-  its months' names go, and which shade a count gets.
+  its months' names go, and which shade a count gets. `timelines.json` is which
+  lane each branch of a history is in, what a journey has reached, and how a
+  leg's dots and dashes fit the length it has.
 
 [`parity.md`](../docs/building/parity.md) has the rule this folder is for.

@@ -193,6 +193,27 @@
         "floatingControls?: Snippet",
         "floatingControlsAlignment?: OverlayAlignment = 'end'"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children' | 'draggable'>"] },
+      "BranchProgress": { "kind": "interface", "in": "components/display", "properties": [
+        "reached: unknown",
+        "towards?: unknown"
+      ] },
+      "BranchTimeline": { "kind": "component", "in": "components/display", "params": [
+        "items: readonly T[]",
+        "key: (item: T) => string | number",
+        "parents: (item: T) => readonly (string | number)[]",
+        "children: Snippet<[item: T]>",
+        "disabled?: boolean = false",
+        "progress?: BranchProgress",
+        "progressMotion?: TimelineMotion = 'band'",
+        "colours?: Partial<BranchTimelineColours>",
+        "nodeSize?: Length = 12",
+        "laneWidth?: Length = 20",
+        "gutterWidth?: Length = 28"
+      ], "extends": ["Omit<HTMLOlAttributes, 'children' | 'reversed' | 'start' | 'type'>"] },
+      "BranchTimelineColours": { "kind": "interface", "in": "components/display", "properties": [
+        "lanes: readonly Colour[]",
+        "muted: Colour"
+      ] },
       "Breadcrumbs": { "kind": "component", "in": "nav", "params": [
         "crumbs: readonly Crumb[]",
         "separator?: IconSource",
@@ -242,6 +263,28 @@
       ] },
       "ButtonSize": { "kind": "enum", "in": "components/action", "entries": ["xSmall", "small", "medium", "large", "xLarge"] },
       "ButtonVariant": { "kind": "enum", "in": "components/action", "entries": ["primary", "secondary", "tertiary", "accent", "ghost", "destructive", "destructiveGhost"] },
+      "CalendarDaysStyle": { "kind": "enum", "in": "components/calendar", "entries": ["hours", "condensed"] },
+      "CalendarEvent": { "kind": "interface", "in": "components/calendar", "properties": [
+        "id: string | number",
+        "title: string",
+        "start: LocalDateTime",
+        "end: LocalDateTime",
+        "allDay?: boolean",
+        "tone?: Tone",
+        "location?: string",
+        "supporting?: string",
+        "editable?: boolean",
+        "icon?: IconSource",
+        "pattern?: FillPattern"
+      ] },
+      "CalendarHeader": { "kind": "component", "in": "components/calendar", "params": [
+        "state: EventCalendarState",
+        "views?: readonly CalendarView[] = allViews",
+        "switcher?: CalendarSwitcher = 'segmented'",
+        "previousIcon?: IconSource",
+        "nextIcon?: IconSource",
+        "todayIcon?: IconSource"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
       "CalendarMonth": { "kind": "component", "in": "components/datetime", "params": [
         "month: LocalDate",
         "isSelected: (date: LocalDate) => boolean",
@@ -267,6 +310,8 @@
       "CalendarNavigationState.step": { "kind": "function", "in": "components/datetime", "params": [
         "months: number"
       ] },
+      "CalendarSwitcher": { "kind": "enum", "in": "components/calendar", "entries": ["segmented", "dropdown"] },
+      "CalendarView": { "kind": "enum", "in": "components/calendar", "entries": ["day", "week", "month", "year", "threeDays", "schedule"] },
       "Callout": { "kind": "component", "in": "components/display", "params": [
         "children: Snippet",
         "tone?: Tone = 'accent'",
@@ -285,6 +330,33 @@
         "contentPadding?: Length = 'var(--k-spacing-md)'"
       ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'onclick' | 'type' | 'value' | 'name'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
       "CardVariant": { "kind": "enum", "in": "components/display", "entries": ["elevated", "outlined", "filled"] },
+      "Carousel": { "kind": "component", "in": "components/display", "params": [
+        "state: CarouselState",
+        "'aria-label': string",
+        "disabled?: boolean = false",
+        "carouselStyle?: CarouselStyle = 'slide'",
+        "contentPadding?: Length | { top?: Length; bottom?: Length; start?: Length; end?: Length } = 0",
+        "pageSpacing?: Length",
+        "peek?: Length",
+        "parallax?: number = 0",
+        "previousLabel?: string",
+        "nextLabel?: string",
+        "children: Snippet<[page: number]>"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
+      "CarouselState": { "kind": "class", "in": "components/display", "params": [
+        "pageCount: () => number"
+      ], "properties": [
+        "pageCount: number",
+        "currentPage: number",
+        "pagePosition: number"
+      ] },
+      "CarouselState.animateScrollToPage": { "kind": "function", "in": "components/display", "params": [
+        "page: number"
+      ] },
+      "CarouselState.scrollToPage": { "kind": "function", "in": "components/display", "params": [
+        "page: number"
+      ] },
+      "CarouselStyle": { "kind": "enum", "in": "components/display", "entries": ["slide", "hero"] },
       "ChatBubble": { "kind": "component", "in": "components/display", "params": [
         "children: Snippet",
         "side: BubbleSide",
@@ -336,6 +408,79 @@
         "weights?: readonly number[]",
         "gap?: Length = 4"
       ], "extends": ["Omit<SVGAttributes<SVGSVGElement>, 'children' | 'role'>"] },
+      "CoachmarkOptions": { "kind": "interface", "in": "overlay", "properties": [
+        "id: string",
+        "title: string",
+        "message: string",
+        "icon?: IconSource",
+        "side?: OverlaySide",
+        "alignment?: OverlayAlignment",
+        "tone?: Tone",
+        "priority?: number",
+        "minSessions?: number",
+        "prerequisites?: readonly string[]",
+        "dismissLabel?: string",
+        "enabled?: boolean"
+      ] },
+      "CoachmarkSkip": { "kind": "object", "in": "overlay", "properties": [
+        "toLast",
+        "end",
+        "to"
+      ] },
+      "CoachmarkStep": { "kind": "component", "in": "overlay", "params": [
+        "tour: CoachmarkTour",
+        "id: string",
+        "title: string",
+        "message: string",
+        "icon?: IconSource",
+        "tone?: Tone = 'accent'",
+        "enabled?: boolean = true"
+      ] },
+      "CoachmarkStepOptions": { "kind": "interface", "in": "overlay", "properties": [
+        "id: string",
+        "title: string",
+        "message: string",
+        "icon?: IconSource",
+        "side?: OverlaySide",
+        "alignment?: OverlayAlignment",
+        "padding?: number",
+        "shape?: Shape",
+        "tone?: Tone",
+        "enabled?: boolean"
+      ] },
+      "CoachmarkTour": { "kind": "class", "in": "overlay", "params": [
+        "steps: readonly string[]",
+        "transition?: CoachmarkTransition",
+        "dismissible?: boolean",
+        "showSkip?: boolean",
+        "skipTo?: CoachmarkSkip",
+        "navigate?: (step: string) => void | Promise<unknown>"
+      ], "properties": [
+        "index: number",
+        "isFinished: boolean",
+        "isRunning: boolean",
+        "current: string | undefined",
+        "position: number",
+        "count: number",
+        "hasPrevious: boolean",
+        "hasNext: boolean"
+      ] },
+      "CoachmarkTour.finish": { "kind": "function", "in": "overlay", "params": [] },
+      "CoachmarkTour.next": { "kind": "function", "in": "overlay", "params": [] },
+      "CoachmarkTour.previous": { "kind": "function", "in": "overlay", "params": [] },
+      "CoachmarkTour.skip": { "kind": "function", "in": "overlay", "params": [] },
+      "CoachmarkTour.skipTo": { "kind": "function", "in": "overlay", "params": [
+        "step: string"
+      ] },
+      "CoachmarkTour.start": { "kind": "function", "in": "overlay", "params": [] },
+      "CoachmarkTourOptions": { "kind": "interface", "in": "overlay", "properties": [
+        "transition?: CoachmarkTransition",
+        "dismissible?: boolean",
+        "showSkip?: boolean",
+        "skipTo?: CoachmarkSkip",
+        "navigate?: (step: string) => void | Promise<unknown>"
+      ] },
+      "CoachmarkTransition": { "kind": "enum", "in": "overlay", "entries": ["morph", "fade"] },
       "Colour": { "kind": "type", "in": "theme", "properties": [
         "Colour: ColourName | (string & {})"
       ] },
@@ -430,6 +575,30 @@
         "emptyLabel?: string",
         "valueContent?: Snippet<[T]>"
       ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'value' | 'type' | 'disabled' | 'name'>"] },
+      "Command": { "kind": "interface", "in": "overlay", "properties": [
+        "id: string",
+        "label: string",
+        "onAction: () => void",
+        "icon?: IconSource",
+        "shortcut?: string",
+        "group?: string",
+        "keywords?: readonly string[]",
+        "disabled?: boolean"
+      ] },
+      "CommandPalette": { "kind": "component", "in": "overlay", "params": [
+        "visible?: boolean = false",
+        "onDismissRequest?: () => void",
+        "commands: readonly Command[]",
+        "query?: string = ''",
+        "placeholder?: string = theme.strings.commandPalettePlaceholder",
+        "emptyLabel?: string = theme.strings.noMatchingCommands",
+        "width?: Length",
+        "maxHeight?: Length",
+        "topInset?: Length",
+        "dismissible?: boolean = true",
+        "matches?: (command: Command, query: string) => boolean = (command, typed) => commandMatches(command, typed, theme.formats)",
+        "similarity?: (command: Command, query: string) => number = (command, typed) => commandSimilarity(command, typed, theme.formats)"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
       "ConfirmHost": { "kind": "component", "in": "overlay", "params": [
         "state: State"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children' | 'title'>"] },
@@ -448,6 +617,7 @@
         "cancelLabel?: string",
         "destructive?: boolean"
       ] },
+      "ConnectorStyle": { "kind": "enum", "in": "components/display", "entries": ["solid", "dashed", "dotted", "none"] },
       "ContentTransform": { "kind": "interface", "in": "motion", "properties": [
         "enter: (element: Element) => TransitionConfig",
         "exit: (element: Element) => TransitionConfig"
@@ -508,6 +678,10 @@
         "onValueChange?: (value: LocalDate) => void",
         "name?: string"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "DateRange": { "kind": "interface", "in": "components/calendar", "properties": [
+        "start: LocalDate",
+        "end: LocalDate"
+      ] },
       "DateRangePicker": { "kind": "component", "in": "components/datetime", "params": [
         "disabled?: boolean = false",
         "today?: LocalDate | null = null",
@@ -794,6 +968,7 @@
         "colours?: Partial<TextFieldColours>",
         "metrics?: Partial<TextFieldMetrics>"
       ], "extends": ["Omit<HTMLInputAttributes, 'children' | 'value' | 'size' | 'disabled' | 'placeholder' | 'type'>"] },
+      "EmptyMenuNewEvent": { "kind": "component", "in": "components/calendar", "params": [], "extends": ["Pick<MenuItemProps, 'class' | 'style'>"] },
       "EmptyState": { "kind": "component", "in": "components/display", "params": [
         "title?: Slot",
         "message?: Slot",
@@ -808,6 +983,59 @@
         "onRetry?: () => void",
         "retryLabel?: string"
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title' | 'role'>"] },
+      "EventCalendar": { "kind": "component", "in": "components/calendar", "params": [
+        "state: EventCalendarState",
+        "events: readonly CalendarEvent[]",
+        "disabled?: boolean = false",
+        "now?: LocalDateTime | null",
+        "onEventClick?: (event: CalendarEvent) => void",
+        "onDateClick?: (date: LocalDate) => void",
+        "onTimeClick?: (time: LocalDateTime) => void",
+        "onCreateRequest?: (start: LocalDateTime, end: LocalDateTime) => void",
+        "onEventMove?: (event: CalendarEvent, start: LocalDateTime, end: LocalDateTime) => void",
+        "onEventResize?: (event: CalendarEvent, start: LocalDateTime, end: LocalDateTime) => void",
+        "onEventDelete?: (event: CalendarEvent) => void",
+        "snap?: number = 15",
+        "hourHeight?: Length",
+        "daysStyle?: CalendarDaysStyle = 'hours'",
+        "showTimedEvents?: boolean = true",
+        "views?: readonly CalendarView[] = allViews",
+        "formats?: LocaleFormats",
+        "eventMenu?: Snippet<[event: CalendarEvent]> | null",
+        "emptyMenu?: Snippet<[start: LocalDateTime, end: LocalDateTime]> | null",
+        "header?: Snippet<[state: EventCalendarState]> | null",
+        "eventContent?: Snippet<[event: CalendarEvent, presentation: EventPresentation]>"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "EventCalendarState": { "kind": "class", "in": "components/calendar", "params": [
+        "initialDate?: LocalDate",
+        "initialView?: CalendarView = 'month'",
+        "initialScrollTime?: LocalTime",
+        "firstDayOfWeek?: DayOfWeek",
+        "initialWeekCount?: number = 1"
+      ], "properties": [
+        "date: LocalDate",
+        "view: CalendarView",
+        "weekCount: number",
+        "visibleDates: DateRange"
+      ] },
+      "EventCalendarState.show": { "kind": "function", "in": "components/calendar", "params": [
+        "date: LocalDate | CalendarView",
+        "view?: CalendarView"
+      ] },
+      "EventCalendarState.showToday": { "kind": "function", "in": "components/calendar", "params": [] },
+      "EventCalendarState.showWeeks": { "kind": "function", "in": "components/calendar", "params": [
+        "count: number"
+      ] },
+      "EventCalendarState.step": { "kind": "function", "in": "components/calendar", "params": [
+        "periods: number"
+      ] },
+      "EventContent": { "kind": "component", "in": "components/calendar", "params": [
+        "event: CalendarEvent",
+        "presentation: EventPresentation"
+      ] },
+      "EventMenuAdjustTime": { "kind": "component", "in": "components/calendar", "params": [], "extends": ["Pick<MenuItemProps, 'class' | 'style'>"] },
+      "EventMenuDelete": { "kind": "component", "in": "components/calendar", "params": [], "extends": ["Pick<MenuItemProps, 'class' | 'style'>"] },
+      "EventPresentation": { "kind": "enum", "in": "components/calendar", "entries": ["block", "bar", "line"] },
       "ExpandingListItem": { "kind": "component", "in": "components/list", "params": [
         "label: Slot",
         "supporting?: Slot",
@@ -1004,6 +1232,8 @@
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
       "GaugeIndicator": { "kind": "enum", "in": "components/display", "entries": ["none", "needle", "thumb", "needleAndThumb"] },
       "GaugeTickPlacement": { "kind": "enum", "in": "components/display", "entries": ["inside", "outside"] },
+      "GestureDevice": { "kind": "enum", "in": "input", "entries": ["touch", "trackpad", "wheel"] },
+      "GesturePhase": { "kind": "enum", "in": "input", "entries": ["began", "changed", "ended"] },
       "GroupPosition": { "kind": "enum", "in": "foundation", "entries": ["only", "first", "middle", "last"] },
       "HapticsLevel": { "kind": "enum", "in": "interaction", "entries": ["off", "reduced", "standard", "full"] },
       "HeroImages": { "kind": "component", "in": "nav", "params": [
@@ -1028,6 +1258,16 @@
         "startIndent?: Length = 0",
         "endIndent?: Length = 0"
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "HorizontalTimeline": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "progress?: number",
+        "progressMotion?: TimelineMotion = 'band'",
+        "progressReversed?: boolean = false",
+        "colours?: Partial<TimelineColours>",
+        "labelPlacement?: TimelineLabelPlacement = 'below'",
+        "equalWidths?: boolean = false",
+        "scroller?: HTMLElement"
+      ], "extends": ["Omit<HTMLOlAttributes, 'children' | 'reversed' | 'start' | 'type'>"] },
       "HourCycle": { "kind": "enum", "in": "locale", "entries": ["h11", "h12", "h23", "h24"] },
       "Hsl": { "kind": "interface", "in": "foundation", "properties": [
         "hue: number",
@@ -3148,6 +3388,13 @@
         "sizing?: Partial<Sizing>",
         "componentDefaults?: Partial<ComponentDefaults>"
       ] },
+      "ThumbnailStrip": { "kind": "component", "in": "components/display", "params": [
+        "state: CarouselState",
+        "disabled?: boolean = false",
+        "pageDescription?: (page: number, count: number) => string",
+        "thumbnailAspectRatio?: (page: number) => number | null | undefined",
+        "thumbnail: Snippet<[page: number]>"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'>"] },
       "TimeField": { "kind": "component", "in": "components/datetime", "params": [
         "disabled?: boolean",
         "label?: string",
@@ -3176,6 +3423,79 @@
         "onValueChangeFinished?: () => void",
         "name?: string"
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "Timeline": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "progress?: number",
+        "progressMotion?: TimelineMotion = 'band'",
+        "progressReversed?: boolean = false",
+        "colours?: Partial<TimelineColours>"
+      ], "extends": ["Omit<HTMLOlAttributes, 'children' | 'reversed' | 'start' | 'type'>"] },
+      "TimelineColours": { "kind": "interface", "in": "components/display", "properties": [
+        "node: Colour",
+        "rail: Colour",
+        "progress: Colour"
+      ] },
+      "TimelineGroupRow": { "kind": "component", "in": "components/display", "params": [
+        "count: number",
+        "filled?: boolean = false"
+      ], "extends": ["Omit<TimelineRowProps, 'loading' | 'icon' | 'iconColour' | 'selected'>"] },
+      "TimelineItem": { "kind": "component", "in": "components/display", "params": [
+        "label?: Slot",
+        "supporting?: Slot",
+        "overline?: Slot",
+        "trailing?: Slot",
+        "connector?: ConnectorStyle = 'solid'",
+        "nodeColour?: Colour",
+        "connectorColour?: Colour",
+        "filled?: boolean = true",
+        "loading?: boolean = false",
+        "icon?: IconSource",
+        "iconColour?: Colour",
+        "nodeSize?: Length = 12",
+        "gutterWidth?: Length = 28",
+        "connectorWidth?: Length"
+      ], "extends": ["Omit<HTMLLiAttributes, 'children' | 'value'>"] },
+      "TimelineLabelPlacement": { "kind": "enum", "in": "components/display", "entries": ["below", "above", "alternating"] },
+      "TimelineList": { "kind": "component", "in": "components/display", "params": [
+        "children: Snippet",
+        "disabled?: boolean = false",
+        "listStyle?: TimelineListStyle = 'plain'",
+        "progress?: number",
+        "progressMotion?: TimelineMotion = 'band'",
+        "progressReversed?: boolean = false",
+        "leadIn?: ConnectorStyle = 'none'",
+        "leadOut?: ConnectorStyle = 'none'",
+        "colours?: Partial<TimelineColours>",
+        "containerColour?: Colour = 'surfaceSunken'",
+        "nodeSize?: Length = 12",
+        "gutterWidth?: Length = 28"
+      ], "extends": ["Omit<HTMLOlAttributes, 'children' | 'reversed' | 'start' | 'type'>"] },
+      "TimelineListStyle": { "kind": "enum", "in": "components/display", "entries": ["plain", "grouped"] },
+      "TimelineMotion": { "kind": "enum", "in": "components/display", "entries": ["band", "arrow", "arrows"] },
+      "TimelineNodeGroup": { "kind": "component", "in": "components/display", "params": [
+        "count: number",
+        "label?: Slot",
+        "supporting?: Slot",
+        "overline?: Slot",
+        "trailing?: Slot",
+        "connector?: ConnectorStyle = 'solid'",
+        "nodeColour?: Colour",
+        "connectorColour?: Colour",
+        "filled?: boolean = false",
+        "nodeSize?: Length = 12",
+        "gutterWidth?: Length = 28",
+        "connectorWidth?: Length"
+      ], "extends": ["Omit<HTMLLiAttributes, 'children' | 'value'>"] },
+      "TimelineRow": { "kind": "component", "in": "components/display", "params": [
+        "nodeColour?: Colour",
+        "filled?: boolean",
+        "loading?: boolean = false",
+        "icon?: IconSource",
+        "iconColour?: Colour",
+        "connector?: ConnectorStyle = 'solid'",
+        "connectorColour?: Colour",
+        "connectorWidth?: Length"
+      ], "extends": ["Omit<ListItemProps, 'position' | 'shape' | 'containerColour' | 'selectedContainerColour' | 'contentColour' | 'minHeight'>"] },
       "ToastCountdown": { "kind": "enum", "in": "overlay", "entries": ["none", "wipe", "bar"] },
       "ToastHost": { "kind": "component", "in": "overlay", "params": [
         "state: ToastHostState",
@@ -3260,6 +3580,17 @@
         "openHeight: number"
       ] },
       "TopBarStyle": { "kind": "enum", "in": "nav", "entries": ["small", "centred", "large", "hero"] },
+      "TransformGestureValue": { "kind": "interface", "in": "input", "properties": [
+        "phase: GesturePhase",
+        "device: GestureDevice",
+        "magnification: number",
+        "rotation: number",
+        "translation: { x: number; y: number }",
+        "anchor: { x: number; y: number }",
+        "magnificationChange: number",
+        "rotationChange: number",
+        "translationChange: { x: number; y: number }"
+      ] },
       "Transitions": { "kind": "interface", "in": "motion", "properties": [
         "fadeThrough: () => …",
         "sharedAxis: () => …",
@@ -3356,6 +3687,10 @@
         "children: Snippet"
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
       "WindowWidthClass": { "kind": "enum", "in": "adaptive", "entries": ["compact", "medium", "expanded", "large"] },
+      "allDayEvent": { "kind": "function", "in": "components/calendar", "params": [
+        "startDate: LocalDate",
+        "endDate?: LocalDate = startDate"
+      ] },
       "anchorBounds": { "kind": "function", "in": "overlay", "params": [
         "onBounds: (bounds: Rect | undefined) => void"
       ] },
@@ -3380,12 +3715,50 @@
         "enabled?: boolean = true"
       ] },
       "closeEnclosingSheet": { "kind": "function", "in": "sheet", "params": [] },
+      "coachmark": { "kind": "function", "in": "overlay", "params": [
+        "queue: OverlayQueue",
+        "id: string",
+        "title: string",
+        "message: string",
+        "icon?: IconSource",
+        "side?: OverlaySide = 'bottom'",
+        "alignment?: OverlayAlignment = 'centre'",
+        "tone?: Tone = 'accent'",
+        "priority?: number = 0",
+        "minSessions?: number = 0",
+        "prerequisites?: readonly string[] = []",
+        "dismissLabel?: string",
+        "enabled?: boolean = true"
+      ] },
+      "coachmarkStep": { "kind": "function", "in": "overlay", "params": [
+        "tour: CoachmarkTour",
+        "id: string",
+        "title: string",
+        "message: string",
+        "icon?: IconSource",
+        "side?: OverlaySide = 'bottom'",
+        "alignment?: OverlayAlignment = 'centre'",
+        "padding?: number = componentDefaults.coachmarkSpotlightPadding",
+        "shape?: Shape = 'container'",
+        "tone?: Tone = 'accent'",
+        "enabled?: boolean = true"
+      ] },
       "collapseProgress": { "kind": "function", "in": "nav", "params": [
         "scrolled: number",
         "distance?: number = 56"
       ] },
       "colourFromHex": { "kind": "function", "in": "foundation", "params": [
         "text: string"
+      ] },
+      "commandMatches": { "kind": "function", "in": "overlay", "params": [
+        "command: Command",
+        "query: string",
+        "formats?: LocaleFormats = englishFormats()"
+      ] },
+      "commandSimilarity": { "kind": "function", "in": "overlay", "params": [
+        "command: Command",
+        "query: string",
+        "formats?: LocaleFormats = englishFormats()"
       ] },
       "compareDates": { "kind": "function", "in": "locale", "params": [
         "a: LocalDate",
@@ -3504,6 +3877,11 @@
       "localeFormats": { "kind": "function", "in": "locale", "params": [
         "locale: string"
       ] },
+      "magnifyGesture": { "kind": "function", "in": "input", "params": [
+        "onChanged: (value: TransformGestureValue) => void",
+        "onEnded?: (value: TransformGestureValue) => void",
+        "disabled?: boolean = false"
+      ] },
       "marquee": { "kind": "function", "in": "motion", "params": [
         "iterations?: number = 3",
         "pause?: number = 1600",
@@ -3591,6 +3969,11 @@
         "delay?: number = 0",
         "distance?: number = 24"
       ] },
+      "rotateGesture": { "kind": "function", "in": "input", "params": [
+        "onChanged: (value: TransformGestureValue) => void",
+        "onEnded?: (value: TransformGestureValue) => void",
+        "disabled?: boolean = false"
+      ] },
       "sameDate": { "kind": "function", "in": "locale", "params": [
         "a: LocalDate | null | undefined",
         "b: LocalDate | null | undefined"
@@ -3660,6 +4043,14 @@
       "topBarCollapse": { "kind": "function", "in": "nav", "params": [
         "state: TopBarCollapseState"
       ] },
+      "transformGesture": { "kind": "function", "in": "input", "params": [
+        "onChanged: (value: TransformGestureValue) => void",
+        "onEnded?: (value: TransformGestureValue) => void",
+        "disabled?: boolean = false",
+        "magnifies?: boolean = true",
+        "rotates?: boolean = true",
+        "pans?: boolean = true"
+      ] },
       "useFeedback": { "kind": "function", "in": "interaction", "params": [] },
       "useNavExpansion": { "kind": "function", "in": "nav", "params": [] },
       "useOverlayHost": { "kind": "function", "in": "overlay", "params": [] },
@@ -3680,6 +4071,400 @@
       ] },
       "windowWidthClassFor": { "kind": "function", "in": "adaptive", "params": [
         "width: number"
+      ] }
+    },
+    "ui-charts": {
+      "AxisOptions": { "kind": "interface", "in": "", "properties": [
+        "title?: string",
+        "position?: ChartAxisPosition",
+        "showGridlines?: boolean",
+        "showLabels?: boolean"
+      ] },
+      "CategoryAxisOptions": { "kind": "interface", "in": "", "properties": [
+        "title?: string",
+        "position?: ChartAxisPosition",
+        "showGridlines?: boolean",
+        "showLabels?: boolean",
+        "categories?: readonly C[]",
+        "label?: (value: C) => string"
+      ] },
+      "Chart": { "kind": "component", "in": "", "params": [
+        "xAxis: ChartAxis<X>",
+        "yAxis: ChartAxis<Y>",
+        "marks: readonly ChartMark<NoInfer<X>, NoInfer<Y>>[]",
+        "disabled?: boolean = false",
+        "endYAxis?: ChartAxis<NoInfer<Y>>",
+        "selection?: ChartSelectionState<NoInfer<X>>",
+        "rangeSelection?: ChartRangeSelectionState<NoInfer<X>, NoInfer<Y>>",
+        "hoverSelection?: ChartHoverSelection = 'exceptWhileDragging'",
+        "seriesVisibility?: ChartSeriesVisibilityState",
+        "'aria-label'?: string",
+        "colours?: Partial<ChartColours>",
+        "legendPosition?: ChartLegendPosition = 'bottom'",
+        "showLegend?: boolean = true",
+        "showPatterns?: boolean",
+        "showSelectionTooltip?: boolean = true",
+        "animateData?: boolean = true",
+        "strings?: Partial<ChartStrings>",
+        "tooltip?: Snippet<[selection: ChartSelection<NoInfer<X>>]>"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "ChartAxis": { "kind": "class", "in": "", "params": [] },
+      "ChartAxis.category": { "kind": "function", "in": "", "params": [
+        "title?: string",
+        "position?: ChartAxisPosition = 'auto'",
+        "showGridlines?: boolean = false",
+        "showLabels?: boolean = true",
+        "categories?: readonly C[]",
+        "label?: (value: C) => string"
+      ] },
+      "ChartAxis.date": { "kind": "function", "in": "", "params": [
+        "title?: string",
+        "position?: ChartAxisPosition = 'auto'",
+        "showGridlines?: boolean = true",
+        "showLabels?: boolean = true",
+        "domain?: readonly [first: LocalDate, last: LocalDate]",
+        "label?: (value: LocalDate) => string",
+        "tickCount?: number = 5"
+      ] },
+      "ChartAxis.instant": { "kind": "function", "in": "", "params": [
+        "title?: string",
+        "position?: ChartAxisPosition = 'auto'",
+        "showGridlines?: boolean = true",
+        "showLabels?: boolean = true",
+        "timeZone?: string",
+        "domain?: readonly [first: Date, last: Date]",
+        "label?: (value: Date) => string",
+        "tickCount?: number = 5"
+      ] },
+      "ChartAxis.number": { "kind": "function", "in": "", "params": [
+        "title?: string",
+        "position?: ChartAxisPosition = 'auto'",
+        "showGridlines?: boolean = true",
+        "showLabels?: boolean = true",
+        "domain?: readonly [low: number, high: number]",
+        "label?: (value: number) => string",
+        "tickCount?: number = 5",
+        "includeZero?: boolean = false"
+      ] },
+      "ChartAxisPosition": { "kind": "enum", "in": "", "entries": ["auto", "start", "end"] },
+      "ChartColours": { "kind": "interface", "in": "", "properties": [
+        "series: readonly Colour[]",
+        "grid: Colour",
+        "axis: Colour",
+        "label: Colour",
+        "selection: Colour",
+        "patternInk: Colour",
+        "ground: Colour",
+        "ramp: readonly Colour[]"
+      ] },
+      "ChartDataTable": { "kind": "component", "in": "", "params": [
+        "xAxis: ChartAxis<X>",
+        "yAxis: ChartAxis<Y>",
+        "marks: readonly ChartMark<NoInfer<X>, NoInfer<Y>>[]",
+        "endYAxis?: ChartAxis<NoInfer<Y>>",
+        "striped?: boolean = false",
+        "'aria-label'?: string",
+        "strings?: Partial<ChartStrings>"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "ChartHoverSelection": { "kind": "enum", "in": "", "entries": ["always", "exceptWhileDragging", "never"] },
+      "ChartInterpolation": { "kind": "enum", "in": "", "entries": ["linear", "monotone", "stepStart", "stepCentre", "stepEnd"] },
+      "ChartLegendPosition": { "kind": "enum", "in": "", "entries": ["top", "bottom", "start", "end"] },
+      "ChartMark": { "kind": "type", "in": "", "properties": [
+        "ChartMark: ((recorder: ChartRecorder) => void) & { readonly [values]?: readonly [X, Y] }"
+      ] },
+      "ChartRangeMode": { "kind": "enum", "in": "", "entries": ["across", "box"] },
+      "ChartRangeSelectionState": { "kind": "class", "in": "", "params": [
+        "mode?: ChartRangeMode = 'across'"
+      ], "properties": [
+        "mode: ChartRangeMode",
+        "xStart: X | null",
+        "xEnd: X | null",
+        "yStart: Y | null",
+        "yEnd: Y | null",
+        "isEmpty: boolean"
+      ] },
+      "ChartRangeSelectionState.clear": { "kind": "function", "in": "", "params": [] },
+      "ChartRangeSelectionState.select": { "kind": "function", "in": "", "params": [
+        "xStart: X",
+        "xEnd: X",
+        "yStart?: Y | null = null",
+        "yEnd?: Y | null = null"
+      ] },
+      "ChartSelectedValue": { "kind": "interface", "in": "", "properties": [
+        "series: ChartSeries",
+        "value: number",
+        "label: string"
+      ] },
+      "ChartSelection": { "kind": "interface", "in": "", "properties": [
+        "x: X",
+        "label: string",
+        "values: ChartSelectedValue[]"
+      ] },
+      "ChartSelectionState": { "kind": "class", "in": "", "params": [
+        "initialX?: X | null = null"
+      ], "properties": [
+        "x: X | null"
+      ] },
+      "ChartSelectionState.clear": { "kind": "function", "in": "", "params": [] },
+      "ChartSelectionState.select": { "kind": "function", "in": "", "params": [
+        "x: X"
+      ] },
+      "ChartSeries": { "kind": "interface", "in": "", "properties": [
+        "name: string",
+        "key?: string | number",
+        "style?: SeriesStyle"
+      ] },
+      "ChartSeriesVisibilityState": { "kind": "class", "in": "", "params": [
+        "initialHidden?: Iterable<ChartSeries> = []"
+      ], "properties": [
+        "hidden: readonly ChartSeries[]"
+      ] },
+      "ChartSeriesVisibilityState.hide": { "kind": "function", "in": "", "params": [
+        "series: ChartSeries"
+      ] },
+      "ChartSeriesVisibilityState.isShown": { "kind": "function", "in": "", "params": [
+        "series: ChartSeries"
+      ] },
+      "ChartSeriesVisibilityState.show": { "kind": "function", "in": "", "params": [
+        "series: ChartSeries"
+      ] },
+      "ChartSeriesVisibilityState.showAll": { "kind": "function", "in": "", "params": [] },
+      "ChartSeriesVisibilityState.toggle": { "kind": "function", "in": "", "params": [
+        "series: ChartSeries"
+      ] },
+      "ChartStacking": { "kind": "enum", "in": "", "entries": ["none", "stacked", "grouped", "normalised", "centred"] },
+      "ChartStrings": { "kind": "interface", "in": "generated", "properties": [
+        "lineChart: string",
+        "areaChart: string",
+        "barChart: string",
+        "scatterChart: string",
+        "chart: string",
+        "pieChart: string",
+        "donutChart: string",
+        "trend: string",
+        "seriesCount: (count: Quantity) => string",
+        "horizontalAxis: string",
+        "verticalAxis: string",
+        "axisRange: (axis: string, from: string, to: string) => string",
+        "seriesSummary: (name: string, least: string, most: string, direction: string) => string",
+        "valuesSummary: (least: string, most: string, direction: string) => string",
+        "trendRising: string",
+        "trendFalling: string",
+        "trendSteady: string",
+        "seriesValue: (series: string, amount: string) => string",
+        "atPosition: (position: string, values: string) => string",
+        "valueRange: (from: string, to: string) => string",
+        "sectorShare: (name: string, percent: string) => string",
+        "noData: string",
+        "dateColumn: string",
+        "categoryColumn: string",
+        "valueColumn: string",
+        "boxPlot: string",
+        "heatMap: string",
+        "boxSummary: (low: string, lowerQuartile: string, median: string, upperQuartile: string, high: string) => string",
+        "boxOutliers: (values: string) => string",
+        "lowColumn: string",
+        "lowerQuartileColumn: string",
+        "medianColumn: string",
+        "upperQuartileColumn: string",
+        "highColumn: string",
+        "outliersColumn: string",
+        "seriesColumn: (series: string, column: string) => string",
+        "total: string",
+        "selectedRange: (from: string, to: string) => string",
+        "selectedBox: (fromAcross: string, toAcross: string, fromUp: string, toUp: string) => string",
+        "startRangeHere: string",
+        "endRangeHere: string"
+      ] },
+      "DateAxisOptions": { "kind": "interface", "in": "", "properties": [
+        "title?: string",
+        "position?: ChartAxisPosition",
+        "showGridlines?: boolean",
+        "showLabels?: boolean",
+        "domain?: readonly [first: LocalDate, last: LocalDate]",
+        "label?: (value: LocalDate) => string",
+        "tickCount?: number"
+      ] },
+      "InstantAxisOptions": { "kind": "interface", "in": "", "properties": [
+        "title?: string",
+        "position?: ChartAxisPosition",
+        "showGridlines?: boolean",
+        "showLabels?: boolean",
+        "timeZone?: string",
+        "domain?: readonly [first: Date, last: Date]",
+        "label?: (value: Date) => string",
+        "tickCount?: number"
+      ] },
+      "LinePattern": { "kind": "enum", "in": "", "entries": ["solid", "dashed", "dotted", "dashDot", "longDash"] },
+      "NumberAxisOptions": { "kind": "interface", "in": "", "properties": [
+        "title?: string",
+        "position?: ChartAxisPosition",
+        "showGridlines?: boolean",
+        "showLabels?: boolean",
+        "domain?: readonly [low: number, high: number]",
+        "label?: (value: number) => string",
+        "tickCount?: number",
+        "includeZero?: boolean"
+      ] },
+      "PointSymbol": { "kind": "enum", "in": "", "entries": ["circle", "square", "triangle", "diamond", "invertedTriangle", "cross", "plus"] },
+      "Sector": { "kind": "interface", "in": "", "properties": [
+        "series: ChartSeries",
+        "value: number",
+        "style?: SeriesStyle"
+      ] },
+      "SectorChart": { "kind": "component", "in": "", "params": [
+        "sectors: readonly Sector[]",
+        "disabled?: boolean = false",
+        "selection?: ChartSelectionState<ChartSeries>",
+        "hoverSelection?: ChartHoverSelection = 'always'",
+        "seriesVisibility?: ChartSeriesVisibilityState",
+        "innerRadius?: number = 0",
+        "'aria-label'?: string",
+        "colours?: Partial<ChartColours>",
+        "legendPosition?: ChartLegendPosition = 'end'",
+        "showLegend?: boolean = true",
+        "showPatterns?: boolean",
+        "showSelectionTooltip?: boolean = true",
+        "animateData?: boolean = true",
+        "strings?: Partial<ChartStrings>",
+        "tooltip?: Snippet<[selection: ChartSelection<ChartSeries>]>",
+        "centre?: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "SectorOptions": { "kind": "interface", "in": "", "properties": [
+        "value: (item: T) => number",
+        "series: (item: T) => ChartSeries",
+        "style?: SeriesStyle"
+      ] },
+      "SeriesStyle": { "kind": "interface", "in": "", "properties": [
+        "colour?: Colour",
+        "line?: LinePattern",
+        "symbol?: PointSymbol",
+        "pattern?: FillPattern"
+      ] },
+      "Sparkline": { "kind": "component", "in": "", "params": [
+        "values: readonly (number | null)[]",
+        "'aria-label'?: string",
+        "colour?: Colour",
+        "showArea?: boolean = false",
+        "animateData?: boolean = true",
+        "strings?: Partial<ChartStrings>"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
+      "area": { "kind": "function", "in": "", "params": [
+        "items: readonly T[]",
+        "series?: (item: T) => ChartSeries",
+        "style?: SeriesStyle",
+        "x: Read<T, X>",
+        "y: Read<T, Y | Gap>",
+        "stacking?: ChartStacking = 'none'",
+        "interpolation?: ChartInterpolation = 'linear'"
+      ] },
+      "band": { "kind": "function", "in": "", "params": [
+        "items: readonly T[]",
+        "series?: (item: T) => ChartSeries",
+        "style?: SeriesStyle",
+        "x: Read<T, X>",
+        "yStart: Read<T, Y | Gap>",
+        "yEnd: Read<T, Y | Gap>",
+        "interpolation?: ChartInterpolation = 'linear'"
+      ] },
+      "bar": { "kind": "function", "in": "", "params": [
+        "items: readonly T[]",
+        "series?: (item: T) => ChartSeries",
+        "style?: SeriesStyle",
+        "x: Read<T, X>",
+        "y: Read<T, Y | Gap>",
+        "stacking?: ChartStacking",
+        "yStart: Read<T, Y | Gap>",
+        "yEnd: Read<T, Y | Gap>"
+      ] },
+      "box": { "kind": "function", "in": "", "params": [
+        "items: readonly T[]",
+        "series?: (item: T) => ChartSeries",
+        "style?: SeriesStyle",
+        "x: Read<T, X>",
+        "samples: Read<T, readonly Y[]>",
+        "low: Read<T, Y>",
+        "lowerQuartile: Read<T, Y>",
+        "median: Read<T, Y>",
+        "upperQuartile: Read<T, Y>",
+        "high: Read<T, Y>",
+        "outliers?: Read<T, readonly Y[]>"
+      ] },
+      "cell": { "kind": "function", "in": "", "params": [
+        "items: readonly T[]",
+        "x: Read<T, X>",
+        "y: Read<T, Y>",
+        "value: Read<T, number | Gap>"
+      ] },
+      "englishChartStrings": { "kind": "value", "in": "generated" },
+      "line": { "kind": "function", "in": "", "params": [
+        "items: readonly T[]",
+        "series?: (item: T) => ChartSeries",
+        "style?: SeriesStyle",
+        "x: Read<T, X>",
+        "y: Read<T, Y | Gap>",
+        "interpolation?: ChartInterpolation = 'linear'",
+        "showPoints?: boolean = false"
+      ] },
+      "onEndAxis": { "kind": "function", "in": "", "params": [
+        "marks: readonly ChartMark<X, Y>[]"
+      ] },
+      "point": { "kind": "function", "in": "", "params": [
+        "items: readonly T[]",
+        "series?: (item: T) => ChartSeries",
+        "style?: SeriesStyle",
+        "x: Read<T, X>",
+        "y: Read<T, Y | Gap>",
+        "symbol?: PointSymbol"
+      ] },
+      "provideChartStrings": { "kind": "function", "in": "", "params": [
+        "strings: () => Partial<ChartStrings>"
+      ] },
+      "provideSeriesColours": { "kind": "function", "in": "", "params": [
+        "colours: () => readonly Colour[]"
+      ] },
+      "pseudoLocalisedChartStrings": { "kind": "function", "in": "", "params": [
+        "strings: ChartStrings",
+        "mode: PseudoLocale"
+      ] },
+      "rectangle": { "kind": "function", "in": "", "params": [
+        "items: readonly T[]",
+        "series?: (item: T) => ChartSeries",
+        "style?: SeriesStyle",
+        "xStart: Read<T, X>",
+        "xEnd: Read<T, X>",
+        "yStart: Read<T, Y>",
+        "yEnd: Read<T, Y>"
+      ] },
+      "region": { "kind": "function", "in": "", "params": [
+        "xStart?: X",
+        "xEnd?: X",
+        "yStart?: Y",
+        "yEnd?: Y",
+        "label?: string",
+        "style?: SeriesStyle"
+      ] },
+      "rule": { "kind": "function", "in": "", "params": [
+        "x?: X",
+        "y?: Y",
+        "label?: string",
+        "icon?: IconSource",
+        "style?: SeriesStyle",
+        "tone?: Tone"
+      ] },
+      "sectors": { "kind": "function", "in": "", "params": [
+        "items: readonly T[]",
+        "value: (item: T) => number",
+        "series: (item: T) => ChartSeries",
+        "style?: SeriesStyle"
+      ] },
+      "stem": { "kind": "function", "in": "", "params": [
+        "items: readonly T[]",
+        "series?: (item: T) => ChartSeries",
+        "style?: SeriesStyle",
+        "x: Read<T, X>",
+        "yStart: Read<T, Y | Gap>",
+        "yEnd: Read<T, Y | Gap>"
       ] }
     },
     "haptics": {

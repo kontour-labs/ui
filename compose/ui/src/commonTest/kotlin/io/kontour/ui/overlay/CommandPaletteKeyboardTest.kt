@@ -40,6 +40,7 @@ class CommandPaletteKeyboardTest {
         val ran = mutableListOf<String>()
         var visible by mutableStateOf(true)
         val query = TextFieldState()
+        var few by mutableStateOf(false)
     }
 
     @Composable
@@ -56,7 +57,7 @@ class CommandPaletteKeyboardTest {
                             Command("saved", "Saved trips", onAction = { fixture.ran += "saved" }),
                             Command("settings", "Settings", onAction = { fixture.ran += "settings" }),
                         )
-                    },
+                    }.let { if (fixture.few) it.take(2) else it },
                 )
             }
         }
@@ -149,6 +150,30 @@ class CommandPaletteKeyboardTest {
             fixture.ran,
             "after filtering, Enter should run the first match rather than a stale index",
         )
+    }
+
+    /**
+     * Commands the app takes away leave the highlight on the last of what is left.
+     *
+     * With nothing typed there is no keystroke to put it back at the top. It was
+     * off the end: Enter ran nothing, and the last row was announced as having it.
+     */
+    @Test
+    fun commandsTakenAwayLeaveTheHighlightOnTheLast() = runComposeUiTest {
+        val fixture = Fixture()
+        setContent { Harness(fixture) }
+        waitForIdle()
+
+        onNodeWithText("Plan a trip").performKeyInput { pressKey(Key.DirectionUp) }
+        waitForIdle()
+        fixture.few = true
+        waitForIdle()
+
+        onNodeWithContentDescription("Saved trips, 2 of 2").assertExists()
+        onNodeWithText("Plan a trip").performKeyInput { pressKey(Key.Enter) }
+        waitForIdle()
+
+        assertEquals(listOf("saved"), fixture.ran)
     }
 
     /** Escape closes it without running anything. */

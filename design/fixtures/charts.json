@@ -1,0 +1,313 @@
+{
+  "about": "The sums of a chart: its series' colours, its ticks, its curves, a box plot's numbers, and what whole charts turn into before they are drawn. Read by svelte/packages/ui-charts/src/lib/charts.test.ts, charts-geometry.test.ts and compose/ui-charts/src/jvmTest/kotlin/io/kontour/ui/charts/ChartsFixtureTest.kt. A missing value is null, a date is `2026-10-12`, and every number is to six places. Dates on an axis are days since 1970, and a category is its index. A row is where it is, its series, and its value, or its two ends, or a box's samples: a lying bar's value is across, and a cell's second part is its row.",
+  "palettes": {
+    "light": ["#7f51c1", "#e05d3d", "#931157", "#03999f", "#7e5403", "#025884"],
+    "dark": ["#c28efb", "#e3645e", "#15e5b4", "#ecbe24", "#19a4b7", "#a9c4fc"],
+    "highContrastLight": ["#6331a0", "#bd3d1b", "#710341", "#0c7d87", "#014069", "#604008"],
+    "highContrastDark": ["#c28efb", "#5cf1ac", "#ef852e", "#f2cf3b", "#b3cafc", "#14bbc2"]
+  },
+  "numbers": [
+    {"low":3,"high":97,"count":5,"expected":{"values":[0,25,50,75,100],"low":0,"high":100,"fractionDigits":0}},
+    {"low":0,"high":1,"count":5,"expected":{"values":[0,0.25,0.5,0.75,1],"low":0,"high":1,"fractionDigits":2}},
+    {"low":0,"high":0.8,"count":5,"expected":{"values":[0,0.2,0.4,0.6,0.8],"low":0,"high":0.8,"fractionDigits":1}},
+    {"low":13,"high":17.5,"count":5,"expected":{"values":[13,14,15,16,17,18],"low":13,"high":18,"fractionDigits":0}},
+    {"low":-40,"high":260,"count":5,"expected":{"values":[-100,0,100,200,300],"low":-100,"high":300,"fractionDigits":0}},
+    {"low":0.001,"high":0.0042,"count":5,"expected":{"values":[0.001,0.002,0.003,0.004,0.005],"low":0.001,"high":0.005,"fractionDigits":3}},
+    {"low":1000000,"high":9200000,"count":5,"expected":{"values":[0,2000000,4000000,6000000,8000000,10000000],"low":0,"high":10000000,"fractionDigits":0}},
+    {"low":0,"high":1.0000000000000002,"count":5,"expected":{"values":[0,0.25,0.5,0.75,1],"low":0,"high":1,"fractionDigits":2}},
+    {"low":-0.3,"high":0.3,"count":7,"expected":{"values":[-0.3,-0.2,-0.1,0,0.1,0.2,0.3],"low":-0.3,"high":0.3,"fractionDigits":1}},
+    {"low":40,"high":40,"count":5,"expected":{"values":[20,30,40,50,60],"low":20,"high":60,"fractionDigits":0}},
+    {"low":0,"high":0,"count":5,"expected":{"values":[-1,-0.5,0,0.5,1],"low":-1,"high":1,"fractionDigits":1}},
+    {"low":97,"high":3,"count":5,"expected":{"values":[0,25,50,75,100],"low":0,"high":100,"fractionDigits":0}},
+    {"low":-812,"high":-790,"count":4,"expected":{"values":[-815,-810,-805,-800,-795,-790],"low":-815,"high":-790,"fractionDigits":0}}
+  ],
+  "aligned": [
+    {"low":1790,"high":2640,"intervals":4,"expected":{"values":[1750,2000,2250,2500,2750],"low":1750,"high":2750,"fractionDigits":0}},
+    {"low":0,"high":1,"intervals":4,"expected":{"values":[0,0.25,0.5,0.75,1],"low":0,"high":1,"fractionDigits":2}},
+    {"low":3,"high":3,"intervals":5,"expected":{"values":[1,2,3,4,5,6],"low":1,"high":6,"fractionDigits":0}},
+    {"low":-20,"high":45,"intervals":3,"expected":{"values":[-25,0,25,50],"low":-25,"high":50,"fractionDigits":0}},
+    {"low":0.2,"high":0.9,"intervals":6,"expected":{"values":[0.2,0.4,0.6,0.8,1,1.2,1.4],"low":0.2,"high":1.4,"fractionDigits":1}}
+  ],
+  "dates": [
+    {"low":"2026-10-12","high":"2026-10-16","count":5,"firstDayOfWeek":"monday","expected":{"values":[20738,20739,20740,20741,20742],"low":20738,"high":20742,"fractionDigits":0,"unit":"day"}},
+    {"low":"2026-03-01","high":"2026-03-31","count":5,"firstDayOfWeek":"monday","expected":{"values":[20507,20521,20535],"low":20507,"high":20535,"fractionDigits":0,"unit":"week"}},
+    {"low":"2026-03-01","high":"2026-03-31","count":5,"firstDayOfWeek":"sunday","expected":{"values":[20513,20527,20541],"low":20513,"high":20541,"fractionDigits":0,"unit":"week"}},
+    {"low":"2026-01-09","high":"2026-12-20","count":5,"firstDayOfWeek":"monday","expected":{"values":[20454,20544,20635,20727],"low":20454,"high":20727,"fractionDigits":0,"unit":"month"}},
+    {"low":"1983-06-01","high":"2026-06-01","count":5,"firstDayOfWeek":"monday","expected":{"values":[3652,10957,18262],"low":3652,"high":18262,"fractionDigits":0,"unit":"year"}},
+    {"low":"2026-06-05","high":"2026-06-05","count":5,"firstDayOfWeek":"monday","expected":{"values":[20608,20609,20610],"low":20608,"high":20610,"fractionDigits":0,"unit":"day"}},
+    {"low":"2024-11-20","high":"2026-02-10","count":5,"firstDayOfWeek":"monday","expected":{"values":[19905,20089,20270,20454],"low":19905,"high":20454,"fractionDigits":0,"unit":"month"}}
+  ],
+  "moments": [
+    {"low":"2026-06-05T00:00:00Z","high":"2026-06-05T03:40:00Z","count":5,"zone":"UTC","firstDayOfWeek":"monday","expected":{"values":[1780617600000,1780621200000,1780624800000,1780628400000],"low":1780617600000,"high":1780628400000,"fractionDigits":0}},
+    {"low":"2026-03-28T22:00:00Z","high":"2026-03-29T09:00:00Z","count":5,"zone":"Europe/London","firstDayOfWeek":"monday","expected":{"values":[1774731600000,1774742400000,1774749600000,1774760400000,1774771200000],"low":1774731600000,"high":1774771200000,"fractionDigits":0}},
+    {"low":"2026-10-24T22:00:00Z","high":"2026-10-25T06:00:00Z","count":5,"zone":"Europe/London","firstDayOfWeek":"monday","expected":{"values":[1792872000000,1792882800000,1792897200000,1792908000000],"low":1792872000000,"high":1792908000000,"fractionDigits":0}},
+    {"low":"2026-06-05T01:00:00Z","high":"2026-06-05T01:00:20Z","count":5,"zone":"Australia/Perth","firstDayOfWeek":"monday","expected":{"values":[1780621200000,1780621205000,1780621210000,1780621215000,1780621220000],"low":1780621200000,"high":1780621220000,"fractionDigits":0}},
+    {"low":"2026-06-01T00:00:00Z","high":"2026-06-09T00:00:00Z","count":5,"zone":"Australia/Perth","firstDayOfWeek":"monday","expected":{"values":[1780243200000,1780848000000],"low":1780243200000,"high":1780848000000,"fractionDigits":0}}
+  ],
+  "boxes": [
+    {"samples":[1,2,3,4,5,6,7,8,9,10],"expected":[1,3.25,5.5,7.75,10,[]]},
+    {"samples":[41,10,12,11,13,14,12,3],"expected":[10,10.75,12,13.25,14,[3,41]]},
+    {"samples":[7],"expected":[7,7,7,7,7,[]]},
+    {"samples":[null,1,2,3],"expected":[1,1.5,2,2.5,3,[]]},
+    {"samples":[],"expected":null},
+    {"samples":[null],"expected":null},
+    {"samples":[2,2,2,2,9],"expected":[2,2,2,2,2,[9]]}
+  ],
+  "trends": [
+    {"values":[1,2,3],"expected":1},
+    {"values":[3,2,1],"expected":-1},
+    {"values":[5,5,5],"expected":0},
+    {"values":[10,2,30,10.1],"expected":0},
+    {"values":[null,4,null,9],"expected":1},
+    {"values":[],"expected":0}
+  ],
+  "curves": [
+    {"interpolation":"linear","points":[[0,40],[10,10],[20,12],[40,12],[50,60]],"expected":[0,40,10,10,20,12,40,12,50,60]},
+    {"interpolation":"monotone","points":[[0,40],[10,10],[20,12],[40,12],[50,60]],"expected":[0,40,3.33,30,6.67,10,10,10,13.33,10,16.67,12,20,12,26.67,12,33.33,12,40,12,43.33,12,46.67,44,50,60]},
+    {"interpolation":"stepStart","points":[[0,40],[10,10],[20,12],[40,12],[50,60]],"expected":[0,40,10,40,10,10,20,10,20,12,40,12,40,12,50,12,50,60]},
+    {"interpolation":"stepCentre","points":[[0,40],[10,10],[20,12],[40,12],[50,60]],"expected":[0,40,5,40,5,10,10,10,15,10,15,12,20,12,30,12,30,12,40,12,45,12,45,60,50,60]},
+    {"interpolation":"stepEnd","points":[[0,40],[10,10],[20,12],[40,12],[50,60]],"expected":[0,40,0,10,10,10,10,12,20,12,20,12,40,12,40,60,50,60]},
+    {"interpolation":"monotone","points":[[0,0],[10,5],null,[20,8],[30,2],[40,20]],"expected":[0,0,3.33,1.67,6.67,3.33,10,5,20,8,23.33,6,26.67,2,30,2,33.33,2,36.67,14,40,20]},
+    {"interpolation":"monotone","points":[[0,3],null,[8,8],[16,8]],"expected":[0,3,0,3,8,8,10.67,8,13.33,8,16,8]}
+  ],
+  "charts": [
+    {
+      "name": "a line for each route, in categories",
+      "x": {"kind":"category"},
+      "y": {"kind":"number","title":"Riders"},
+      "marks": [{"kind":"line","rows":[["Mon","950",40],["Mon","951",10],["Tue","950",55],["Tue","951",-5],["Wed","950",30],["Wed","951",20]]}],
+      "expected": {
+        "x": {"low":-0.5,"high":2.5,"ticks":[0,1,2],"labels":["Mon","Tue","Wed"]},
+        "y": {"low":-20,"high":60,"ticks":[-20,0,20,40,60],"labels":["-20","0","20","40","60"]},
+        "layers": [{"series":"950","across":[0,1,2],"up":[40,55,30],"base":null,"values":[40,55,30],"width":1,"offset":0},{"series":"951","across":[0,1,2],"up":[10,-5,20],"base":null,"values":[10,-5,20],"width":1,"offset":0}],
+        "summary": "Line chart. 2 series. Horizontal axis, Mon to Wed. Riders, -20 to 60. 950, 30 to 55, falling. 951, -5 to 20, rising",
+        "places": ["Mon: 950, 40 and 951, 10","Tue: 950, 55 and 951, -5","Wed: 950, 30 and 951, 20"],
+        "table": [["Category","950","951"],["Mon","40","10"],["Tue","55","-5"],["Wed","30","20"]]
+      }
+    },
+    {
+      "name": "dates, with a day missing from one line",
+      "x": {"kind":"date"},
+      "y": {"kind":"number","title":"Riders"},
+      "marks": [{"kind":"line","rows":[["2026-10-12","950",640],["2026-10-12","951",410],["2026-10-13","950",null],["2026-10-13","951",380],["2026-10-14","950",690],["2026-10-14","951",455],["2026-10-16","950",905],["2026-10-16","951",520]]}],
+      "expected": {
+        "x": {"low":20738,"high":20742,"ticks":[20738,20739,20740,20741,20742],"labels":["12/10/26","13/10/26","14/10/26","15/10/26","16/10/26"]},
+        "y": {"low":300,"high":1000,"ticks":[300,400,500,600,700,800,900,1000],"labels":["300","400","500","600","700","800","900","1,000"]},
+        "layers": [{"series":"950","across":[20738,20739,20740,20742],"up":[640,null,690,905],"base":null,"values":[640,null,690,905],"width":1,"offset":0},{"series":"951","across":[20738,20739,20740,20742],"up":[410,380,455,520],"base":null,"values":[410,380,455,520],"width":1,"offset":0}],
+        "summary": "Line chart. 2 series. Horizontal axis, 12 Oct 2026 to 16 Oct 2026. Riders, 300 to 1,000. 950, 640 to 905, rising. 951, 380 to 520, rising",
+        "places": ["12 Oct 2026: 950, 640 and 951, 410","13 Oct 2026: 951, 380","14 Oct 2026: 950, 690 and 951, 455","16 Oct 2026: 950, 905 and 951, 520"],
+        "table": [["Date","950","951"],["12 Oct 2026","640","410"],["13 Oct 2026","","380"],["14 Oct 2026","690","455"],["16 Oct 2026","905","520"]]
+      }
+    },
+    {
+      "name": "bars stacked, with a negative one under zero",
+      "x": {"kind":"category"},
+      "y": {"kind":"number"},
+      "marks": [{"kind":"bar","stacking":"stacked","rows":[["Mon","950",40],["Mon","951",10],["Tue","950",55],["Tue","951",-5],["Wed","950",30],["Wed","951",20]]}],
+      "expected": {
+        "x": {"low":-0.5,"high":2.5,"ticks":[0,1,2],"labels":["Mon","Tue","Wed"]},
+        "y": {"low":-20,"high":60,"ticks":[-20,0,20,40,60],"labels":["-20","0","20","40","60"]},
+        "layers": [{"series":"950","across":[0,1,2],"up":[40,55,30],"base":[0,0,0],"values":[40,55,30],"width":1,"offset":0},{"series":"951","across":[0,1,2],"up":[50,-5,50],"base":[40,0,30],"values":[10,-5,20],"width":1,"offset":0}],
+        "summary": "Bar chart. 2 series. Horizontal axis, Mon to Wed. Vertical axis, -20 to 60. 950, 30 to 55, falling. 951, -5 to 20, rising",
+        "places": ["Mon: 950, 40 and 951, 10","Tue: 950, 55 and 951, -5","Wed: 950, 30 and 951, 20"],
+        "table": [["Category","950","951"],["Mon","40","10"],["Tue","55","-5"],["Wed","30","20"]]
+      }
+    },
+    {
+      "name": "bars side by side",
+      "x": {"kind":"category"},
+      "y": {"kind":"number"},
+      "marks": [{"kind":"bar","stacking":"grouped","rows":[["Mon","950",40],["Mon","951",10],["Tue","950",55],["Tue","951",-5],["Wed","950",30],["Wed","951",20]]}],
+      "expected": {
+        "x": {"low":-0.5,"high":2.5,"ticks":[0,1,2],"labels":["Mon","Tue","Wed"]},
+        "y": {"low":-20,"high":60,"ticks":[-20,0,20,40,60],"labels":["-20","0","20","40","60"]},
+        "layers": [{"series":"950","across":[0,1,2],"up":[40,55,30],"base":[0,0,0],"values":[40,55,30],"width":0.5,"offset":-0.25},{"series":"951","across":[0,1,2],"up":[10,-5,20],"base":[0,0,0],"values":[10,-5,20],"width":0.5,"offset":0.25}],
+        "summary": "Bar chart. 2 series. Horizontal axis, Mon to Wed. Vertical axis, -20 to 60. 950, 30 to 55, falling. 951, -5 to 20, rising",
+        "places": ["Mon: 950, 40 and 951, 10","Tue: 950, 55 and 951, -5","Wed: 950, 30 and 951, 20"],
+        "table": [["Category","950","951"],["Mon","40","10"],["Tue","55","-5"],["Wed","30","20"]]
+      }
+    },
+    {
+      "name": "bars as shares of each day",
+      "x": {"kind":"category"},
+      "y": {"kind":"number"},
+      "marks": [{"kind":"bar","stacking":"normalised","rows":[["Mon","950",40],["Mon","951",10],["Tue","950",55],["Tue","951",5],["Wed","950",30],["Wed","951",20]]}],
+      "expected": {
+        "x": {"low":-0.5,"high":2.5,"ticks":[0,1,2],"labels":["Mon","Tue","Wed"]},
+        "y": {"low":0,"high":1,"ticks":[0,0.25,0.5,0.75,1],"labels":["0%","25%","50%","75%","100%"]},
+        "layers": [{"series":"950","across":[0,1,2],"up":[0.8,0.916667,0.6],"base":[0,0,0],"values":[0.8,0.916667,0.6],"width":1,"offset":0},{"series":"951","across":[0,1,2],"up":[1,1,1],"base":[0.8,0.916667,0.6],"values":[0.2,0.083333,0.4],"width":1,"offset":0}],
+        "summary": "Bar chart. 2 series. Horizontal axis, Mon to Wed. Vertical axis, 0% to 100%. 950, 60% to 91.7%, falling. 951, 8.3% to 40%, rising",
+        "places": ["Mon: 950, 80% and 951, 20%","Tue: 950, 91.7% and 951, 8.3%","Wed: 950, 60% and 951, 40%"],
+        "table": [["Category","950","951"],["Mon","80%","20%"],["Tue","91.7%","8.3%"],["Wed","60%","40%"]]
+      }
+    },
+    {
+      "name": "one series normalised is shared out over its places",
+      "x": {"kind":"category"},
+      "y": {"kind":"number"},
+      "marks": [{"kind":"bar","stacking":"normalised","rows":[["Mon","950",1],["Tue","950",3]]}],
+      "expected": {
+        "x": {"low":-0.5,"high":1.5,"ticks":[0,1],"labels":["Mon","Tue"]},
+        "y": {"low":0,"high":1,"ticks":[0,0.25,0.5,0.75,1],"labels":["0%","25%","50%","75%","100%"]},
+        "layers": [{"series":"950","across":[0,1],"up":[0.25,0.75],"base":[0,0],"values":[0.25,0.75],"width":1,"offset":0}],
+        "summary": "Bar chart. Horizontal axis, Mon to Tue. Vertical axis, 0% to 100%. 950, 25% to 75%, rising",
+        "places": ["Mon: 950, 25%","Tue: 950, 75%"],
+        "table": [["Category","950"],["Mon","25%"],["Tue","75%"]]
+      }
+    },
+    {
+      "name": "areas stacked",
+      "x": {"kind":"number","title":"Week"},
+      "y": {"kind":"number"},
+      "marks": [{"kind":"area","stacking":"stacked","rows":[[1,"a",3],[2,"a",5],[4,"a",4],[1,"b",2],[2,"b",2.5],[4,"b",1]]}],
+      "expected": {
+        "x": {"low":1,"high":4,"ticks":[1,2,3,4],"labels":["1","2","3","4"]},
+        "y": {"low":0,"high":8,"ticks":[0,2,4,6,8],"labels":["0","2","4","6","8"]},
+        "layers": [{"series":"a","across":[1,2,4],"up":[3,5,4],"base":[0,0,0],"values":[3,5,4],"width":1,"offset":0},{"series":"b","across":[1,2,4],"up":[5,7.5,5],"base":[3,5,4],"values":[2,2.5,1],"width":1,"offset":0}],
+        "summary": "Area chart. 2 series. Week, 1 to 4. Vertical axis, 0 to 8. a, 3 to 5, rising. b, 1 to 2.5, falling",
+        "places": ["1: a, 3 and b, 2","2: a, 5 and b, 2.5","4: a, 4 and b, 1"],
+        "table": [["Week","a","b"],["1","3","2"],["2","5","2.5"],["4","4","1"]]
+      }
+    },
+    {
+      "name": "a stream about its middle",
+      "x": {"kind":"number"},
+      "y": {"kind":"number"},
+      "marks": [{"kind":"area","stacking":"centred","rows":[[1,"a",30],[2,"a",50],[3,"a",40],[1,"b",20],[2,"b",25],[3,"b",10]]}],
+      "expected": {
+        "x": {"low":1,"high":3,"ticks":[1,1.5,2,2.5,3],"labels":["1.0","1.5","2.0","2.5","3.0"]},
+        "y": {"low":-37.5,"high":37.5,"ticks":[],"labels":[]},
+        "layers": [{"series":"a","across":[1,2,3],"up":[5,12.5,15],"base":[-25,-37.5,-25],"values":[30,50,40],"width":1,"offset":0},{"series":"b","across":[1,2,3],"up":[25,37.5,25],"base":[5,12.5,15],"values":[20,25,10],"width":1,"offset":0}],
+        "summary": "Area chart. 2 series. Horizontal axis, 1.0 to 3.0. a, 30 to 50, rising. b, 10 to 25, falling",
+        "places": ["1.0: a, 30 and b, 20","2.0: a, 50 and b, 25","3.0: a, 40 and b, 10"],
+        "table": [["Value","a","b"],["1.0","30","20"],["2.0","50","25"],["3.0","40","10"]]
+      }
+    },
+    {
+      "name": "bars lying down",
+      "x": {"kind":"number","title":"Riders"},
+      "y": {"kind":"category"},
+      "marks": [{"kind":"lying","stacking":"stacked","rows":[["Mon","950",40],["Mon","951",10],["Tue","950",55],["Tue","951",-5],["Wed","950",30],["Wed","951",20]]}],
+      "expected": {
+        "x": {"low":-20,"high":60,"ticks":[-20,0,20,40,60],"labels":["-20","0","20","40","60"]},
+        "y": {"low":-0.5,"high":2.5,"ticks":[0,1,2],"labels":["Mon","Tue","Wed"]},
+        "layers": [{"series":"950","across":[40,55,30],"up":[0,1,2],"base":[0,0,0],"values":[40,55,30],"width":1,"offset":0},{"series":"951","across":[50,-5,50],"up":[0,1,2],"base":[40,0,30],"values":[10,-5,20],"width":1,"offset":0}],
+        "summary": "Bar chart. 2 series. Riders, -20 to 60. Vertical axis, Mon to Wed. 950, 30 to 55, falling. 951, -5 to 20, rising",
+        "places": ["Mon: 950, 40 and 951, 10","Tue: 950, 55 and 951, -5","Wed: 950, 30 and 951, 20"],
+        "table": [["Category","950","951"],["Mon","40","10"],["Tue","55","-5"],["Wed","30","20"]]
+      }
+    },
+    {
+      "name": "points in two measures",
+      "x": {"kind":"number"},
+      "y": {"kind":"number"},
+      "marks": [{"kind":"point","rows":[[620,"950",28],[711.5,"950",31],[380,"951",34],[402,"951",33]]}],
+      "expected": {
+        "x": {"low":300,"high":800,"ticks":[300,400,500,600,700,800],"labels":["300","400","500","600","700","800"]},
+        "y": {"low":28,"high":34,"ticks":[28,30,32,34],"labels":["28","30","32","34"]},
+        "layers": [{"series":"950","across":[620,711.5],"up":[28,31],"base":null,"values":[28,31],"width":1,"offset":0},{"series":"951","across":[380,402],"up":[34,33],"base":null,"values":[34,33],"width":1,"offset":0}],
+        "summary": "Scatter chart. 2 series. Horizontal axis, 380 to 711.5. Vertical axis, 28 to 34. 950, 28 to 31, rising. 951, 33 to 34, falling",
+        "places": ["380: 951, 34","402: 951, 33","620: 950, 28","711.5: 950, 31"],
+        "table": [["Value","950","951"],["380","","34"],["402","","33"],["620","28",""],["711.5","31",""]]
+      }
+    },
+    {
+      "name": "ranges, from coldest to warmest",
+      "x": {"kind":"category"},
+      "y": {"kind":"number","title":"°C"},
+      "marks": [{"kind":"range","rows":[["Mar","",17,25],["Apr","",14,23],["May","",11,20]]}],
+      "expected": {
+        "x": {"low":-0.5,"high":2.5,"ticks":[0,1,2],"labels":["Mar","Apr","May"]},
+        "y": {"low":10,"high":25,"ticks":[10,15,20,25],"labels":["10","15","20","25"]},
+        "layers": [{"series":"","across":[0,1,2],"up":[25,23,20],"base":[17,14,11],"values":[17,14,11],"width":1,"offset":0}],
+        "summary": "Bar chart. Horizontal axis, Mar to May. °C, 10 to 25. 11 to 25, rising",
+        "places": ["Mar: 17 to 25","Apr: 14 to 23","May: 11 to 20"],
+        "table": [["Category","°C"],["Mar","17 to 25"],["Apr","14 to 23"],["May","11 to 20"]]
+      }
+    },
+    {
+      "name": "a stem between two points that say its ends",
+      "x": {"kind":"category"},
+      "y": {"kind":"number"},
+      "marks": [{"kind":"stem","rows":[["950","",3.1,4.4],["T1","",4.2,6.1]]},{"kind":"point","rows":[["950","Off-peak",3.1],["T1","Off-peak",4.2]]},{"kind":"point","rows":[["950","Peak",4.4],["T1","Peak",6.1]]}],
+      "expected": {
+        "x": {"low":-0.5,"high":1.5,"ticks":[0,1],"labels":["950","T1"]},
+        "y": {"low":3,"high":6.5,"ticks":[3,3.5,4,4.5,5,5.5,6,6.5],"labels":["3.0","3.5","4.0","4.5","5.0","5.5","6.0","6.5"]},
+        "layers": [{"series":"","across":[0,1],"up":[4.4,6.1],"base":[3.1,4.2],"values":[3.1,4.2],"width":1,"offset":0},{"series":"Off-peak","across":[0,1],"up":[3.1,4.2],"base":null,"values":[3.1,4.2],"width":1,"offset":0},{"series":"Peak","across":[0,1],"up":[4.4,6.1],"base":null,"values":[4.4,6.1],"width":1,"offset":0}],
+        "summary": "Chart. 2 series. Horizontal axis, 950 to T1. Vertical axis, 3.0 to 6.5. Off-peak, 3.1 to 4.2, rising. Peak, 4.4 to 6.1, rising",
+        "places": ["950: Off-peak, 3.1 and Peak, 4.4","T1: Off-peak, 4.2 and Peak, 6.1"],
+        "table": [["Category","Off-peak","Peak"],["950","3.1","4.4"],["T1","4.2","6.1"]]
+      }
+    },
+    {
+      "name": "a band under its line",
+      "x": {"kind":"date"},
+      "y": {"kind":"number"},
+      "marks": [{"kind":"band","rows":[["2026-10-16","950",905,905],["2026-10-17","950",860,990],["2026-10-18","950",840,1060]]},{"kind":"line","rows":[["2026-10-16","950",905],["2026-10-17","950",930],["2026-10-18","950",955]]}],
+      "expected": {
+        "x": {"low":20742,"high":20744,"ticks":[20742,20743,20744],"labels":["16/10/26","17/10/26","18/10/26"]},
+        "y": {"low":800,"high":1100,"ticks":[800,850,900,950,1000,1050,1100],"labels":["800","850","900","950","1,000","1,050","1,100"]},
+        "layers": [{"series":"950","across":[20742,20743,20744],"up":[905,990,1060],"base":[905,860,840],"values":[905,860,840],"width":1,"offset":0},{"series":"950","across":[20742,20743,20744],"up":[905,930,955],"base":null,"values":[905,930,955],"width":1,"offset":0}],
+        "summary": "Chart. Horizontal axis, 16 Oct 2026 to 18 Oct 2026. Vertical axis, 800 to 1,100. 950, 840 to 1,060, rising",
+        "places": ["16 Oct 2026: 950, 905 and 950, 905","17 Oct 2026: 950, 860 to 990 and 950, 930","18 Oct 2026: 950, 840 to 1,060 and 950, 955"],
+        "table": [["Date","950"],["16 Oct 2026","905, 905"],["17 Oct 2026","860 to 990, 930"],["18 Oct 2026","840 to 1,060, 955"]]
+      }
+    },
+    {
+      "name": "boxes, one with an outlier",
+      "x": {"kind":"category"},
+      "y": {"kind":"number","title":"Minutes"},
+      "marks": [{"kind":"box","rows":[["950","",[24,26,27,27,28,29,31,33,52]],["951","",[30,31,33,34,36,36,38,41,43]]]}],
+      "expected": {
+        "x": {"low":-0.5,"high":1.5,"ticks":[0,1],"labels":["950","951"]},
+        "y": {"low":20,"high":55,"ticks":[20,25,30,35,40,45,50,55],"labels":["20","25","30","35","40","45","50","55"]},
+        "layers": [{"series":"","across":[0,1],"up":[31,38],"base":[27,33],"values":[28,36],"width":1,"offset":0}],
+        "summary": "Box plot. Horizontal axis, 950 to 951. Minutes, 20 to 55. 24 to 52, rising",
+        "places": ["950: median 28, quartiles 27 to 31, range 24 to 33, outliers 52","951: median 36, quartiles 33 to 38, range 30 to 43"],
+        "table": [["Category","Low","Lower quartile","Median","Upper quartile","High","Outliers"],["950","24","27","28","31","33","52"],["951","30","33","36","38","43",""]]
+      }
+    },
+    {
+      "name": "a heat map",
+      "x": {"kind":"category"},
+      "y": {"kind":"category"},
+      "marks": [{"kind":"cell","rows":[["Mon","6am",120],["Mon","7am",340],["Tue","6am",145],["Tue","7am",365],["Wed","7am",410]]}],
+      "expected": {
+        "x": {"low":-0.5,"high":2.5,"ticks":[0,1,2],"labels":["Mon","Tue","Wed"]},
+        "y": {"low":-0.5,"high":1.5,"ticks":[0,1],"labels":["6am","7am"]},
+        "layers": [{"series":"","across":[0,0,1,1,2],"up":[0,1,0,1,1],"base":null,"values":[120,340,145,365,410],"width":1,"offset":0}],
+        "summary": "Heat map. Horizontal axis, Mon to Wed. Vertical axis, 6am to 7am. Value, 120 to 410",
+        "places": ["Mon: 6am, 120 and 7am, 340","Tue: 6am, 145 and 7am, 365","Wed: 7am, 410"],
+        "table": [["Category","6am","7am"],["Mon","120","340"],["Tue","145","365"],["Wed","","410"]]
+      }
+    },
+    {
+      "name": "small fractions, in one column to as many digits",
+      "x": {"kind":"category"},
+      "y": {"kind":"number"},
+      "marks": [{"kind":"line","rows":[["a","x",0.1],["b","x",0.25],["c","x",0.3]]}],
+      "expected": {
+        "x": {"low":-0.5,"high":2.5,"ticks":[0,1,2],"labels":["a","b","c"]},
+        "y": {"low":0.1,"high":0.3,"ticks":[0.1,0.15,0.2,0.25,0.3],"labels":["0.10","0.15","0.20","0.25","0.30"]},
+        "layers": [{"series":"x","across":[0,1,2],"up":[0.1,0.25,0.3],"base":null,"values":[0.1,0.25,0.3],"width":1,"offset":0}],
+        "summary": "Line chart. Horizontal axis, a to c. Vertical axis, 0.10 to 0.30. x, 0.10 to 0.30, rising",
+        "places": ["a: x, 0.10","b: x, 0.25","c: x, 0.30"],
+        "table": [["Category","x"],["a","0.10"],["b","0.25"],["c","0.30"]]
+      }
+    },
+    {
+      "name": "nothing",
+      "x": {"kind":"category"},
+      "y": {"kind":"number"},
+      "marks": [{"kind":"line","rows":[]}],
+      "expected": {
+        "x": {"low":-0.5,"high":0.5,"ticks":[],"labels":[]},
+        "y": {"low":0,"high":1,"ticks":[0,0.25,0.5,0.75,1],"labels":["0.00","0.25","0.50","0.75","1.00"]},
+        "layers": [],
+        "summary": "Line chart. No data",
+        "places": [],
+        "table": [["Category"]]
+      }
+    }
+  ]
+}

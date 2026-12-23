@@ -157,8 +157,8 @@ test('with its list scrolling in place, a wheel scrolls that, and opens it once 
 });
 
 /**
- * Turns `every` milliseconds apart by the page's own clock, which a busy machine can't
- * stretch. Nothing scrolls by these, so what the sheet left alone is what they answer.
+ * Turns `every` milliseconds apart by the page's own clock, which is paused, so a busy
+ * machine can't stretch it. Nothing scrolls by these, so what the sheet left alone is what they answer.
  */
 async function turn(page: Page, turns: number[], { every = 16, on = '[data-k-sheet] .column > .content', init = {} as { deltaX?: number; ctrlKey?: boolean } } = {}) {
 	let left = 0;
@@ -178,8 +178,10 @@ async function turn(page: Page, turns: number[], { every = 16, on = '[data-k-she
 /** Two fingers' push, and the tail a trackpad goes on sending once they have lifted. */
 const flick = [1, 3, 9, 20, 34, 42, ...Array.from({ length: 70 }, (_, at) => Math.round(42 * 0.95 ** (at + 1)))].filter((by) => by > 0);
 async function openStill(page: Page) {
-	await page.clock.install();
+	await page.clock.install({ time: 0 });
 	await open(page, plain);
+	// Paused, or it goes on by itself between one turn and the next.
+	await page.clock.pauseAt(60_000);
 	await page.clock.runFor(500);
 	return { peek: await top(page), half: await halfWay(page) };
 }

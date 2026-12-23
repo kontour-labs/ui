@@ -1,0 +1,512 @@
+/*
+ * The one rail that every timeline draws: its legs, its nodes, and what moves along it.
+ *
+ * It is all CSS, on SVG that says nothing of its own size, so it is whole in the
+ * server's HTML, in a row of any height, and right again the moment a row's words wrap.
+ * A leg is in a cell that has its length, and is a container, so `100cqh` is that
+ * length. What is worked out from it is registered, for two reasons: each is worked out
+ * once, and a browser that can't divide a length by a length can take the angle between
+ * two that are already in pixels, whose tangent is the same number.
+ */
+@property --k-rail-run {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0px;
+}
+@property --k-rail-high {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0px;
+}
+@property --k-rail-wide {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0px;
+}
+@property --k-rail-line {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 2px;
+}
+/* How many of `each` are in `room`, for its dashes. */
+@property --k-rail-room {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 0px;
+}
+@property --k-rail-each {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 1px;
+}
+@property --k-rail-marks {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 1;
+}
+@property --k-rail-whole-leg {
+	syntax: '<length>';
+	inherits: true;
+	initial-value: 1px;
+}
+@property --k-rail-count {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 1;
+}
+@property --k-rail-ramp {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0.3;
+}
+/* Where what moves is in its loop, 0 to 1. */
+@property --k-rail-phase {
+	syntax: '<number>';
+	inherits: true;
+	initial-value: 0;
+}
+@property --k-rail-heading {
+	syntax: '<angle>';
+	inherits: true;
+	initial-value: 0deg;
+}
+@property --k-rail-at {
+	syntax: '<number>';
+	inherits: false;
+	initial-value: 0;
+}
+@property --k-rail-down {
+	syntax: '<number>';
+	inherits: false;
+	initial-value: 0;
+}
+@property --k-rail-near {
+	syntax: '<number>';
+	inherits: false;
+	initial-value: 0;
+}
+@property --k-rail-nearer {
+	syntax: '<number>';
+	inherits: false;
+	initial-value: 0;
+}
+@property --k-rail-t {
+	syntax: '<number>';
+	inherits: false;
+	initial-value: 0;
+}
+@property --k-rail-grown {
+	syntax: '<number>';
+	inherits: false;
+	initial-value: 1;
+}
+@property --k-rail-aside {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+@property --k-rail-along {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 1px;
+}
+
+/* What the node is, for whatever it is in: `--_size` across, and `--_bunch` of them overlapping by half. */
+.k-rail {
+	--_gap: 2px;
+	--_half: calc(var(--_size) / 2 * (1 + (var(--_bunch, 1) - 1) / 2));
+	--_clear: calc(var(--_half) + var(--_gap));
+}
+
+/* A leg's room, with no width of its own. */
+.k-rail-cell {
+	position: relative;
+	container-type: size;
+	width: 0;
+	pointer-events: none;
+}
+.k-rail-cell[data-across] {
+	width: auto;
+	height: 0;
+}
+
+.k-rail-leg {
+	--k-rail-line: var(--_width, var(--k-sizing-border-width-strong));
+	--k-rail-high: 100cqh;
+	--k-rail-run: var(--k-rail-high);
+	position: absolute;
+	top: 0;
+	inset-inline-start: calc(var(--_base, 0px) + var(--_lane-from) * var(--_lane, 0px));
+	width: 1px;
+	height: 100%;
+	scale: var(--k-direction, 1) 1;
+}
+/* The band it is in is turned round as a whole. */
+.k-rail-leg[data-across] {
+	--k-rail-run: 100cqw;
+	left: 0;
+	right: auto;
+	width: 100%;
+	height: 1px;
+	scale: none;
+}
+/*
+ * A lane that bends to another. The curve leaves and arrives straight, and is stretched
+ * with the row, so its length is added up from eight chords, which is under a third of a
+ * percent short.
+ */
+.k-rail-leg[data-bends] {
+	--k-rail-wide: calc(var(--_lanes) * var(--_lane));
+	--k-rail-run: calc(
+		2 *
+			(
+				hypot(var(--k-rail-wide) * 0.04296875, var(--k-rail-high) * 0.166015625) + hypot(var(--k-rail-wide) * 0.11328125, var(--k-rail-high) * 0.130859375) +
+					hypot(var(--k-rail-wide) * 0.16015625, var(--k-rail-high) * 0.107421875) + hypot(var(--k-rail-wide) * 0.18359375, var(--k-rail-high) * 0.095703125)
+			)
+	);
+	width: var(--k-rail-wide);
+}
+
+.k-rail-path {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	fill: none;
+	stroke: var(--_colour);
+	stroke-width: var(--k-rail-line);
+	stroke-linecap: var(--k-line-cap);
+	/* Cut off where the next row takes it on, for the two to meet and not overlap. */
+	clip-path: inset(var(--_open-start) -50px var(--_open-end) -50px);
+}
+.k-rail-path path {
+	vector-effect: non-scaling-stroke;
+}
+.k-rail-leg {
+	--_open-start: -50px;
+	--_open-end: -50px;
+}
+.k-rail-leg[data-seams~='start'] {
+	--_open-start: 0px;
+}
+.k-rail-leg[data-seams~='end'] {
+	--_open-end: 0px;
+}
+
+/* Over the seam by a hair, but for what can be seen through, which would be darker there. */
+.k-rail-leg[data-style='solid'][data-seams~='start']:not([data-moves]) {
+	--_open-start: -0.5px;
+}
+.k-rail-leg[data-style='solid'][data-seams~='end']:not([data-moves]) {
+	--_open-end: -0.5px;
+}
+
+/*
+ * Dots and dashes are spaced to the run they have, by less than half of what they would
+ * be, so that one is on each end of it. At a seam the run stops half a gap short, for the
+ * two halves of a leg to meet with a whole one between them.
+ *
+ * `tan(atan2())` is one length over another, and a hair out in some browsers. The
+ * thousandth is for a half to be rounded up in all of them, as it is in Compose.
+ */
+.k-rail-leg[data-style='dotted'] {
+	--k-rail-each: calc(var(--k-rail-line) * 2);
+	--k-rail-marks: max(1, round(tan(atan2(var(--k-rail-run), var(--k-rail-each))) + 0.001));
+	--_pitch: calc(var(--k-rail-run) / var(--k-rail-marks));
+}
+.k-rail-leg[data-style='dotted'][data-seams='start'],
+.k-rail-leg[data-style='dotted'][data-seams='end'] {
+	--k-rail-marks: max(1, round(tan(atan2(var(--k-rail-run), var(--k-rail-each))) + 0.501));
+	--_pitch: calc(var(--k-rail-run) / (var(--k-rail-marks) - 0.5));
+}
+.k-rail-leg[data-style='dotted'] .k-rail-path {
+	stroke-linecap: var(--_dots, var(--k-line-cap));
+	/* A hair under, for the last to be on the line and not past its end. */
+	stroke-dasharray: 0.01px max(0.1px, var(--_pitch) - 0.0101px);
+}
+.k-rail-leg[data-style='dotted'][data-seams='start end'] .k-rail-path {
+	stroke-dashoffset: calc(var(--_pitch) / 2);
+}
+
+.k-rail-leg[data-style='dashed'] {
+	--_on: calc(var(--k-rail-line) * 1.5);
+	--k-rail-room: calc(var(--k-rail-run) - var(--k-rail-line) * 1.5);
+	--k-rail-each: calc(var(--k-rail-line) * 3.5);
+	--k-rail-marks: round(tan(atan2(var(--k-rail-room), var(--k-rail-each))) + 0.001);
+	--_off: calc(var(--k-rail-room) / max(1, var(--k-rail-marks)) - var(--_on));
+}
+.k-rail-leg[data-style='dashed'][data-seams='start'],
+.k-rail-leg[data-style='dashed'][data-seams='end'] {
+	--k-rail-room: calc(var(--k-rail-run) + var(--k-rail-line));
+	--_off: calc((var(--k-rail-run) - var(--k-rail-marks) * var(--_on)) / max(0.5, var(--k-rail-marks) - 0.5));
+}
+.k-rail-leg[data-style='dashed'][data-seams='start end'] {
+	--k-rail-room: var(--k-rail-run);
+	--_off: calc(var(--k-rail-run) / max(1, var(--k-rail-marks)) - var(--_on));
+}
+/* With no room for a dash and a gap it is one line. */
+.k-rail-leg[data-style='dashed'] .k-rail-path {
+	--_dash-off: max(0px, var(--_off) * min(1, var(--k-rail-marks)));
+	stroke-dasharray: var(--_on) var(--_dash-off);
+}
+.k-rail-leg[data-style='dashed'][data-seams='start end'] .k-rail-path {
+	stroke-dashoffset: calc(var(--_on) + var(--_dash-off) / 2);
+}
+
+/*
+ * The leg the journey is on. Its band and its arrows are drawn over it faint, so that
+ * they show whatever its colour is. Without movement a band is the part travelled drawn
+ * in full, and arrows stand on what is left. It is the stroke that is faint: Safari
+ * cuts off what is outside an `<svg>` with an `opacity`, which is half of a line.
+ */
+.k-rail-leg[data-moves] {
+	animation: k-rail-go 1400ms linear infinite;
+	animation-direction: var(--k-rail-way, normal);
+	animation-iteration-count: calc(1000000 * var(--k-motion-amount));
+}
+[data-k-turning] .k-rail-leg[data-moves] {
+	--k-rail-phase: var(--k-rail-turning);
+	animation: none;
+}
+@keyframes k-rail-go {
+	from {
+		--k-rail-phase: 0;
+	}
+	to {
+		--k-rail-phase: 1;
+	}
+}
+.k-rail-leg[data-moves='band'] > .k-rail-under {
+	stroke-opacity: calc(1 - 0.65 * var(--k-motion-amount));
+}
+.k-rail-leg:is([data-moves='arrow'], [data-moves='arrows']) > .k-rail-under {
+	stroke-opacity: 0.35;
+}
+.k-rail-leg[data-moves] > .k-rail-still {
+	opacity: calc(1 - var(--k-motion-amount));
+}
+.k-rail-moving {
+	opacity: var(--k-motion-amount);
+}
+
+/* A stretch of the leg, from `--_low` to `--_high` of the way down it. */
+.k-rail-part {
+	clip-path: inset(max(var(--_open-start), var(--_low) * 100%) -50px max(var(--_open-end), (1 - var(--_high)) * 100%) -50px);
+}
+.k-rail-leg[data-across] > .k-rail-path {
+	clip-path: inset(-50px var(--_open-end) -50px var(--_open-start));
+}
+.k-rail-leg[data-across] > .k-rail-part {
+	clip-path: inset(-50px max(var(--_open-end), (1 - var(--_high)) * 100%) -50px max(var(--_open-start), var(--_low) * 100%));
+}
+/* `--_top` is the place on the whole connector where this leg's top is, and `--_bottom` where its bottom is. */
+.k-rail-band {
+	--_back: calc(1.35 * var(--k-rail-phase) - 0.35);
+	--_one: calc((var(--_back) - var(--_top)) / (var(--_bottom) - var(--_top)));
+	--_other: calc((var(--_back) + 0.35 - var(--_top)) / (var(--_bottom) - var(--_top)));
+	--_low: min(var(--_one), var(--_other));
+	--_high: max(var(--_one), var(--_other));
+}
+
+/*
+ * The arrows. There may be more of them in the page than the leg has room for, and those
+ * past the number it has are not seen. Each belongs to the piece that its middle is in,
+ * grows in over the first of the leg and fades out over the last.
+ */
+.k-rail-leg:is([data-moves='arrow'], [data-moves='arrows']) {
+	--k-rail-count: max(1, round(tan(atan2(var(--k-rail-run), 11px)) + 0.001));
+	--k-rail-whole-leg: calc(var(--k-rail-run) / (var(--_until) - var(--_since)));
+	--k-rail-ramp: min(0.3, tan(atan2(16px, var(--k-rail-whole-leg))));
+}
+.k-rail-arrow {
+	--k-rail-at: var(--k-rail-phase);
+	--_seen: clamp(0, (var(--k-rail-at) - var(--_since)) * 100000 + 1, 1) * clamp(0, (var(--_until) - var(--k-rail-at)) * 100000, 1);
+	--_risen: clamp(0, min(var(--k-rail-at), 1 - var(--k-rail-at)) / var(--k-rail-ramp), 1);
+	--k-rail-grown: calc(var(--_risen) * var(--_risen) * (3 - 2 * var(--_risen)));
+	--k-rail-down: calc((var(--k-rail-at) - var(--_top)) / (var(--_bottom) - var(--_top)));
+	position: absolute;
+	top: calc(var(--k-rail-down) * 100%);
+	left: 0;
+	width: calc(max(8px, var(--k-rail-line) * 4) * (0.4 + 0.6 * var(--k-rail-grown)));
+	aspect-ratio: 1;
+	overflow: visible;
+	translate: -50% -50%;
+	rotate: calc(var(--_facing) + var(--k-rail-heading));
+	opacity: calc(var(--k-rail-grown) * var(--_seen));
+	fill: none;
+	stroke: var(--_colour);
+	stroke-width: var(--k-rail-line);
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.k-rail-arrow path {
+	vector-effect: non-scaling-stroke;
+}
+.k-rail-leg[data-moves='arrows'] .k-rail-arrow {
+	--k-rail-at: calc(var(--_since) + (var(--_until) - var(--_since)) * (var(--_nth) + mod(var(--k-rail-phase) * 2, 1)) / var(--k-rail-count));
+	--_seen: clamp(0, var(--k-rail-count) - var(--_nth), 1);
+}
+.k-rail-leg .k-rail-still .k-rail-arrow {
+	--k-rail-at: var(--_stands);
+}
+.k-rail-leg[data-moves='arrows'] .k-rail-still .k-rail-arrow {
+	--k-rail-at: calc(var(--_since) + (var(--_until) - var(--_since)) * var(--_nth) / var(--k-rail-count));
+	--_seen: clamp(0, var(--k-rail-count) - var(--_nth), 1) * clamp(0, (var(--k-rail-at) - var(--_left-from)) * 100000 + 1, 1) *
+		clamp(0, (var(--_left-to) - var(--k-rail-at)) * 100000 + 1, 1);
+}
+.k-rail-leg[data-across] .k-rail-arrow {
+	top: 0;
+	left: calc(var(--k-rail-down) * 100%);
+	rotate: calc(var(--_facing) + var(--k-rail-heading) - 90deg);
+}
+/*
+ * On a bend, how far along the curve is worked back from how far down it: three goes at
+ * `t = down - t(1 - t)(½ - t)`, which is then as near as can be seen.
+ */
+.k-rail-leg[data-bends] .k-rail-arrow {
+	--k-rail-near: calc(var(--k-rail-down) - var(--k-rail-down) * (1 - var(--k-rail-down)) * (0.5 - var(--k-rail-down)));
+	--k-rail-nearer: calc(var(--k-rail-down) - var(--k-rail-near) * (1 - var(--k-rail-near)) * (0.5 - var(--k-rail-near)));
+	--k-rail-t: calc(var(--k-rail-down) - var(--k-rail-nearer) * (1 - var(--k-rail-nearer)) * (0.5 - var(--k-rail-nearer)));
+	--_over: calc(var(--k-rail-t) * var(--k-rail-t) * (3 - 2 * var(--k-rail-t)));
+	--k-rail-aside: calc(var(--k-rail-wide) * 6 * var(--k-rail-t) * (1 - var(--k-rail-t)) * (1 - 2 * var(--_starts-over)) * -1);
+	--k-rail-along: calc(var(--k-rail-high) * (1.5 - 3 * var(--k-rail-t) * (1 - var(--k-rail-t))));
+	left: calc((var(--_starts-over) + (1 - 2 * var(--_starts-over)) * var(--_over)) * 100%);
+	rotate: calc(var(--_facing) + var(--k-rail-heading) + atan2(var(--k-rail-aside), var(--k-rail-along)));
+}
+
+/* The node, in the theme's `pill`: a circle, unless the theme is squarer. */
+.k-rail-node {
+	/* Solid, unless it is a ring, or hasn't been reached at high contrast, where the two have to differ in shape too. */
+	--_solid: calc(var(--_filled) * (1 - var(--_ahead) * var(--k-high-contrast)));
+	position: absolute;
+	box-sizing: border-box;
+	width: var(--_size);
+	height: calc(var(--_half) * 2);
+	pointer-events: none;
+}
+.k-rail-node[data-across] {
+	width: calc(var(--_half) * 2);
+	height: var(--_size);
+}
+.k-rail-dot {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	border: var(--_ring) solid var(--_node);
+	border-radius: var(--k-shape-pill);
+	background: color-mix(in srgb, var(--_node) calc(var(--_solid) * 100%), transparent);
+	color: var(--_icon);
+}
+.k-rail-dot > .icon {
+	flex: none;
+	/* Whichever of light and dark reads on the node, as a line's own colour may be anything. */
+	--_on-node: var(--k-colour-on-primary);
+	color: var(--_node-icon, color-mix(in srgb, var(--_on-node) calc(var(--_solid) * 100%), var(--_node)));
+}
+@supports (color: lab(from red l a b)) {
+	.k-rail-dot > .icon {
+		--_on-node: lab(from var(--_node) clamp(5.5, (50.8 - l) * 1000, 100) 0 0);
+	}
+}
+
+/* A bunch: the last is whole, and each before it is cut back where the next covers it. */
+.k-rail-bunch {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+.k-rail-bunch rect {
+	x: calc(var(--_ring) / 2);
+	y: calc(var(--_ring) / 2 + var(--_nth) * var(--_size) / 2);
+	width: calc(var(--_size) - var(--_ring));
+	height: calc(var(--_size) - var(--_ring));
+	rx: min(var(--k-shape-pill), (var(--_size) - var(--_ring)) / 2);
+	ry: min(var(--k-shape-pill), (var(--_size) - var(--_ring)) / 2);
+	fill: var(--_node);
+	fill-opacity: var(--_solid);
+	stroke: var(--_node);
+	stroke-width: var(--_ring);
+}
+.k-rail-bunch mask rect {
+	x: calc(-1 * var(--_ring));
+	y: calc(var(--_nth) * var(--_size) / 2 - var(--_ring));
+	width: calc(var(--_size) + 2 * var(--_ring));
+	height: calc(var(--_size) + 2 * var(--_ring));
+	rx: min(var(--k-shape-pill), var(--_size) / 2 + var(--_ring));
+	ry: min(var(--k-shape-pill), var(--_size) / 2 + var(--_ring));
+	fill: black;
+	fill-opacity: 1;
+	stroke: none;
+}
+.k-rail-bunch mask .all {
+	x: -50px;
+	y: -50px;
+	width: 1000px;
+	height: 1000px;
+	rx: 0;
+	ry: 0;
+	fill: white;
+}
+[data-across] > .k-rail-bunch rect:not(.all) {
+	x: calc(var(--_ring) / 2 + var(--_nth) * var(--_size) / 2);
+	y: calc(var(--_ring) / 2);
+}
+[data-across] > .k-rail-bunch mask rect:not(.all) {
+	x: calc(var(--_nth) * var(--_size) / 2 - var(--_ring));
+	y: calc(-1 * var(--_ring));
+}
+
+/* The stop the journey is at: a wash round it, or a ring where a wash may not be seen, and a pulse off that. */
+.k-rail-halo {
+	position: absolute;
+	inset: -2px;
+	border: var(--_ring) solid color-mix(in srgb, var(--_node) calc(var(--k-high-contrast) * 100%), transparent);
+	border-radius: var(--k-shape-pill);
+	background: color-mix(in srgb, var(--_node) calc((1 - var(--k-high-contrast)) * 30%), transparent);
+}
+.k-rail-pulse {
+	opacity: 0;
+	animation:
+		k-rail-swell 1400ms cubic-bezier(0.3333, 1, 0.6667, 1) infinite,
+		k-rail-fade 1400ms linear infinite;
+	animation-iteration-count: calc(1000000 * var(--k-motion-amount));
+}
+/* A bunch's grows by as much on every side, and stays a capsule. */
+.k-rail-node[data-bunch] > .k-rail-pulse {
+	animation-name: k-rail-spread, k-rail-fade;
+}
+@keyframes k-rail-swell {
+	from {
+		scale: 1;
+	}
+	to {
+		scale: 1.75;
+	}
+}
+@keyframes k-rail-spread {
+	from {
+		inset: -2px;
+	}
+	to {
+		inset: calc(-2px - 0.75 * (var(--_size) / 2 + 2px));
+	}
+}
+@keyframes k-rail-fade {
+	from {
+		opacity: 1;
+	}
+	to {
+		opacity: 0;
+	}
+}
+
+.k-rail-arrows {
+	position: absolute;
+	inset: 0;
+}
