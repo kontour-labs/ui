@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.Color
 import io.kontour.ui.components.display.Carousel
 import io.kontour.ui.components.display.CarouselState
 import io.kontour.ui.components.display.rememberCarouselState
+import androidx.compose.ui.input.pointer.PointerType
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -70,15 +71,47 @@ class CarouselDetentTest {
     }
 
     /**
+     * A quick flick turns the card however short it is.
+     *
+     * The threshold is for a finger that stopped and let go. A flick is a finger
+     * still moving, and forty pixels of one is the commonest way anyone turns a
+     * card. The threshold used to be asked of it as well, and sent it back.
+     */
+    @Test
+    fun aShortFlickTurnsThePage() {
+        assertEquals(1, pageAfterDragging(fraction = 0.12f, steps = 4, held = 0), "a quick flick an eighth of a page long did not turn it")
+        assertEquals(
+            0,
+            pageAfterDragging(fraction = 0.12f, from = 1, backwards = true, steps = 4, held = 0),
+            "nor did one going back",
+        )
+    }
+
+    /** The mouse drags the strip from outside the list, and is held to the same quarter. */
+    @Test
+    fun aMouseDragPastAQuarterTurnsThePageToo() {
+        assertEquals(1, pageAfterDragging(fraction = 0.40f, pointer = PointerType.Mouse), "a mouse drag of forty per cent slid back")
+        assertEquals(0, pageAfterDragging(fraction = 0.12f, pointer = PointerType.Mouse), "a mouse drag of an eighth turned the page")
+        assertEquals(
+            0,
+            pageAfterDragging(fraction = 0.40f, from = 1, backwards = true, pointer = PointerType.Mouse),
+            "a mouse drag back past the threshold did not go back",
+        )
+    }
+
+    /**
      * Drags [fraction] of a page across and reports where the carousel settles.
      *
-     * Touch, not a mouse: the threshold lives in the list's fling behaviour, and
-     * a mouse drag goes through the `draggable` wrapped around it instead.
+     * Touch unless it says: the list scrolls for a finger, and a mouse drag goes
+     * through the `draggable` wrapped around it instead.
      */
     private fun pageAfterDragging(
         fraction: Float,
         from: Int = 0,
         backwards: Boolean = false,
+        pointer: PointerType = PointerType.Touch,
+        steps: Int = Steps,
+        held: Int = Held,
     ): Int {
         var page = 0
         var bounds = Rect.Zero
@@ -118,14 +151,14 @@ class CarouselDetentTest {
             // wrong distance.
             val travel = bounds.width * fraction + SlopPx
             val direction = if (backwards) 1f else -1f
-            scene.press(start)
-            repeat(Steps) { step ->
-                scene.move(Offset(start.x + direction * travel * (step + 1) / Steps, start.y))
+            scene.press(start, pointer)
+            repeat(steps) { step ->
+                scene.move(Offset(start.x + direction * travel * (step + 1) / steps, start.y), pointer)
                 scene.frame()
             }
-            val held = Offset(start.x + direction * travel, start.y)
-            repeat(Held) { scene.move(held); scene.frame() }
-            scene.release(held)
+            val end = Offset(start.x + direction * travel, start.y)
+            repeat(held) { scene.move(end, pointer); scene.frame() }
+            scene.release(end, pointer)
             scene.frames(90)
         }
 

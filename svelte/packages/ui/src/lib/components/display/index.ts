@@ -14,6 +14,9 @@ export { default as Banner, type BannerProps } from './Banner.svelte';
 export { default as BranchTimeline, type BranchTimelineProps } from './BranchTimeline.svelte';
 export { default as Callout, type CalloutProps } from './Callout.svelte';
 export { default as Card, type CardProps, type CardVariant } from './Card.svelte';
+export { default as Carousel, type CarouselProps } from './Carousel.svelte';
+export { CarouselState } from './carousel-state.svelte.ts';
+export type { CarouselStyle } from './carousel.ts';
 export { default as ChatBubble, type BubbleSide, type ChatBubbleProps } from './ChatBubble.svelte';
 export { default as CircularProgress, type CircularProgressProps } from './CircularProgress.svelte';
 export { default as CircularStepProgress, type CircularStepProgressProps } from './CircularStepProgress.svelte';
@@ -59,3 +62,4 @@ export { default as TimelineItem, type TimelineItemProps } from './TimelineItem.
 export { default as TimelineList, type TimelineListProps } from './TimelineList.svelte';
 export { default as TimelineNodeGroup, type TimelineNodeGroupProps } from './TimelineNodeGroup.svelte';
 export { default as TimelineRow, type TimelineRowProps } from './TimelineRow.svelte';
+export { default as ThumbnailStrip, type ThumbnailStripProps } from './ThumbnailStrip.svelte';

@@ -44,6 +44,13 @@ On `main`, and in the next release.
   off with its month still in the header. It did nothing there.
   `CalendarNavigationState.jumpTo` does the same for any date in the month on show.
   The days of the months either side are a little stronger, so that they can be read.
+- **`Carousel`**: a quick flick turns the page however short it is. One that hadn't
+  covered a quarter of the page slid back. A mouse's drag turns it at the same quarter
+  a finger's does, or with a flick, where it had to go past the middle.
+- **`Modifier.transformGesture`**: of two nodes one inside the other, fingers and a
+  scroll with Ctrl held go to the inner one, as a trackpad's pinch did. The outer one
+  took them. In a browser, a notch of a mouse's wheel with Ctrl held zooms by about a
+  fifth, as it does elsewhere, where it was nearly three times.
 - **`Scrollbar`**, as a component, is as thick as its `thickness` says: 6dp, and 10dp
   under a pointer, as `Modifier.scrollbar` always was. Its margins squeezed the thumb
   to 2dp whatever it was given. The bar is 8dp wider for it, over what it is beside.

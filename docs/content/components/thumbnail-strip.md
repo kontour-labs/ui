@@ -17,6 +17,31 @@ Column {
 }
 ```
 
+<!--sample:ThumbnailStripBasics-->
+```svelte
+<script lang="ts">
+	import { Carousel, CarouselState, ThumbnailStrip } from '@kontour-labs/ui';
+
+	const pages = new CarouselState({ pageCount: () => photos.length });
+</script>
+
+<Carousel state={pages} aria-label="Trip photos">
+	{#snippet children(page)}<img src={photos[page]!.url} alt={photos[page]!.alt} />{/snippet}
+</Carousel>
+<!-- Under the photos: dragged, it scrubs through them; a thumbnail pressed goes to it. -->
+<ThumbnailStrip state={pages}>
+	{#snippet thumbnail(page)}<img src={photos[page]!.url} alt="" />{/snippet}
+</ThumbnailStrip>
+
+<style>
+	img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+</style>
+```
+
 **It shares the carousel's state.** Give it the `CarouselState` the carousel has,
 and the two move together. Swipe the photos and the strip slides with them, a
 thumbnail widening as its page comes to the middle and narrowing as it leaves. Drag
@@ -26,20 +51,20 @@ passed under the finger is felt as a detent where the platform has haptics.
 
 **`thumbnail` draws a page's thumbnail**, filling the box it is given: the same
 picture as the page, cropped to fit. Each is cut to the theme's smallest corner.
-Only the thumbnails on screen are composed, so a strip of thousands of photos costs
+Only the thumbnails on screen are drawn, so a strip of thousands of photos costs
 what a screenful does.
 
 **`pageDescription`** says what a thumbnail is, "Page 2 of 40" by default, as a
 [`PageIndicator`](page-indicator.md)'s dot is. Where the carousel's own
-`contentDescription` does not say what the pages are, name them here: "Photo 2 of
+name does not say what the pages are, name them here: "Photo 2 of
 40".
 
 **`thumbnailAspectRatio` gives the current thumbnail its photo's own shape.** It
 returns each page's width over its height, so a portrait widens less than a
-landscape does. A page it returns `null` for takes `CurrentWidth`. Moving from one
+landscape does. A page it returns `null` for takes the usual width, 64dp. Moving from one
 page to the next, the strip slides from one shape to the other without a jump.
 
-The width is kept between `ThumbnailWidth` and 112dp, a little over a 7:3 panorama
+The width is kept between a thumbnail's own 28dp and 112dp, a little over a 7:3 panorama
 at the strip's height, so one panorama does not take the strip. A photo narrower
 than a thumbnail is shown whole at that width, with black bars at its sides.
 
@@ -57,10 +82,39 @@ Column {
 }
 ```
 
-`ThumbnailStripDefaults` has the sizes: `Height`, a fingertip's 48dp;
-`ThumbnailWidth`, how wide each thumbnail beside the current one is; `CurrentWidth`,
-how wide the current one grows; and `Gap`. `enabled = false` shows the strip without
-letting it be pressed, dragged or stepped.
+<!--sample:ThumbnailStripShapes-->
+```svelte
+<script lang="ts">
+	import { Carousel, CarouselState, ThumbnailStrip } from '@kontour-labs/ui';
+
+	const pages = new CarouselState({ pageCount: () => photos.length });
+</script>
+
+<Carousel state={pages} aria-label="Trip photos">
+	{#snippet children(page)}<img src={photos[page]!.url} alt={photos[page]!.alt} />{/snippet}
+</Carousel>
+<!-- The current one widens to its photo's own shape. -->
+<ThumbnailStrip state={pages} thumbnailAspectRatio={(page) => photos[page]!.width / photos[page]!.height}>
+	{#snippet thumbnail(page)}<img src={photos[page]!.url} alt="" />{/snippet}
+</ThumbnailStrip>
+
+<style>
+	img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+</style>
+```
+
+The strip is a fingertip's 48dp tall. Disabled, it is shown without letting it be
+pressed, dragged or stepped.
+
+<!--compose-->
+`ThumbnailStripDefaults` has the sizes: `Height`; `ThumbnailWidth`, how wide each
+thumbnail beside the current one is; `CurrentWidth`, how wide the current one grows;
+and `Gap`.
+<!--/compose-->
 
 ## Accessibility
 

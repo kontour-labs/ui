@@ -169,6 +169,83 @@ class TransformGestureTest {
     }
 
     /**
+     * Fingers and a scroll with Ctrl held go to the innermost node that takes
+     * them, as a trackpad's pinch does: a map in a page that zooms.
+     */
+    @Test
+    fun fingersAndAWheelLandOnTheInnermostNodeToo() = runComposeUiTest {
+        var outer = 0
+        var inner = 0
+        setContent {
+            KontourTheme(reduceMotion = true) {
+                Box(Modifier.size(400.dp).transformGesture { outer++ }) {
+                    Box(Modifier.size(200.dp).align(Alignment.Center).testTag("inner").transformGesture { inner++ })
+                }
+            }
+        }
+        onNodeWithTag("inner").performTouchInput {
+            down(0, center - Offset(20f, 0f))
+            down(1, center + Offset(20f, 0f))
+            repeat(10) { step ->
+                moveTo(0, center - Offset(20f + step * 6f, 0f))
+                moveTo(1, center + Offset(20f + step * 6f, 0f))
+            }
+            up(0)
+            up(1)
+        }
+        assertEquals(0, outer, "the outer node took a pinch made on the inner one")
+        assertTrue(inner > 0, "the inner node did not hear the fingers")
+        inner = 0
+        onNodeWithTag("inner").performMultiModalInput {
+            mouse { moveTo(center) }
+            key { keyDown(Key.CtrlLeft) }
+            mouse { scroll(-1f) }
+            key { keyUp(Key.CtrlLeft) }
+        }
+        mainClock.advanceTimeBy(1_000)
+        waitForIdle()
+        assertEquals(0, outer, "the outer node took a Ctrl and scroll made over the inner one")
+        assertEquals(1, inner, "the inner node did not hear the wheel")
+    }
+
+    /** A pinch-only node inside one that also turns hands the twist on to it, and keeps the pinch. */
+    @Test
+    fun aTwistOnAPinchOnlyNodeIsTheOneRoundIts() = runComposeUiTest {
+        var outer = 0
+        var inner = 0
+        setContent {
+            KontourTheme(reduceMotion = true) {
+                Box(Modifier.size(400.dp).transformGesture { outer++ }) {
+                    Box(Modifier.size(200.dp).align(Alignment.Center).testTag("inner").magnifyGesture { inner++ })
+                }
+            }
+        }
+        onNodeWithTag("inner").performTouchInput {
+            down(0, center - Offset(60f, 0f))
+            down(1, center + Offset(60f, 0f))
+            repeat(10) { step ->
+                val angle = (step + 1) / 10f * Math.PI / 2
+                val arm = Offset((60 * Math.cos(angle)).toFloat(), (60 * Math.sin(angle)).toFloat())
+                updatePointerTo(0, center - arm)
+                updatePointerTo(1, center + arm)
+                move()
+            }
+            up(0)
+            up(1)
+        }
+        assertEquals(0, inner, "the pinch-only node took a twist")
+        assertTrue(outer > 0, "the node round it did not hear the twist")
+    }
+
+    /** In a browser, whose notch is a hundred pixels, a notch scales as much as it does anywhere else. */
+    @Test
+    fun aNotchInPixelsIsANotch() {
+        assertEquals(wheelZoom(1f, inPixels = false), wheelZoom(100f, inPixels = true))
+        assertEquals(wheelZoom(-1f, inPixels = false), wheelZoom(-120f, inPixels = true))
+        assertTrue(abs(wheelZoom(-4f, inPixels = true) - 1.0408f) < 0.001f, "a trackpad's own four pixels are a twenty-fifth")
+    }
+
+    /**
      * Once the pointer has left the node, a platform pinch is not its: in
      * Safari that is a pinch the page's own zoom gets.
      */

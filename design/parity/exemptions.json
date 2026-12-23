@@ -24,9 +24,6 @@
         "CalendarEvent",
         "CalendarSwitcher",
         "CalendarView",
-        "Carousel",
-        "CarouselState",
-        "CarouselStyle",
         "Chart",
         "ChartAxis",
         "ChartAxisPosition",
@@ -58,21 +55,14 @@
         "EventCalendarState",
         "EventMenuScope",
         "EventPresentation",
-        "GestureDevice",
-        "GesturePhase",
         "LinePattern",
         "Modifier.coachmark",
         "Modifier.coachmarkStep",
-        "Modifier.magnifyGesture",
-        "Modifier.rotateGesture",
-        "Modifier.transformGesture",
         "PointSymbol",
         "SectorChart",
         "SectorChartScope",
         "SeriesStyle",
-        "Sparkline",
-        "ThumbnailStrip",
-        "TransformGestureValue"
+        "Sparkline"
       ]
     }
   },
@@ -978,6 +968,22 @@
       ],
       "kind": "idiom",
       "reason": "Compose's has the same four. They are declared in its constructor, which is internal, so its manifest doesn't list them."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "TransformGestureValue.phase",
+        "TransformGestureValue.device",
+        "TransformGestureValue.magnification",
+        "TransformGestureValue.rotation",
+        "TransformGestureValue.translation",
+        "TransformGestureValue.anchor",
+        "TransformGestureValue.magnificationChange",
+        "TransformGestureValue.rotationChange",
+        "TransformGestureValue.translationChange"
+      ],
+      "kind": "idiom",
+      "reason": "Compose's has the same nine. They are declared in its constructor, which is internal, so its manifest doesn't list them."
     }
   ]
 }
