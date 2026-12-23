@@ -1,0 +1,40 @@
+/*
+ * How a `<details>` of the library's opens: `k-unfolds` on it, and `k-fold` round
+ * what is in it.
+ *
+ * What the browser keeps the content in is a grid whose one row opens. Shut,
+ * it isn't drawn, and that is put off until it has closed. A browser that
+ * can't be told how to draw it opens at once.
+ */
+.k-unfolds::details-content {
+	display: grid;
+	grid-template-rows: 0fr;
+	opacity: 0;
+	transition:
+		grid-template-rows calc(var(--k-motion-duration-default) * var(--k-motion-amount)) var(--k-motion-easing-standard) var(--_wait),
+		opacity var(--k-motion-tween-fast),
+		content-visibility var(--k-motion-tween-default) allow-discrete;
+	/* Under reduced motion it fades in place, and its room goes once it has. */
+	--_wait: calc(var(--k-motion-duration-fast) * (1 - var(--k-motion-amount)));
+}
+.k-unfolds[open]::details-content {
+	--_wait: 0ms;
+	grid-template-rows: 1fr;
+	opacity: 1;
+}
+.k-fold {
+	min-height: 0;
+	overflow: hidden;
+	transition: overflow 0s allow-discrete;
+}
+/* Once it is open nothing is cut off, a focus ring least of all. */
+.k-unfolds[open] > .k-fold {
+	overflow: visible;
+	transition-delay: calc(var(--k-motion-duration-default) * var(--k-motion-amount));
+}
+/* Shut, it wasn't drawn, and has nothing to go from. */
+@starting-style {
+	.k-unfolds[open] > .k-fold {
+		overflow: hidden;
+	}
+}

@@ -53,6 +53,16 @@
     { "compose": "NavBarScope.slot", "svelte": "NavSlot", "why": "The same." },
     { "compose": "ListGroupScope.item", "svelte": "ListItem", "why": "What the group's builder makes is a component here, which finds its own corners from where it is in the group." },
     { "compose": "ListGroupScope.setting", "svelte": "SelectionRow", "why": "The row that `setting` makes." },
+    { "compose": "ListGroupScope.field", "svelte": "TextFieldListItem", "why": "The row that `field` makes." },
+    { "compose": "ListGroupScope.split", "svelte": "SplitListItem", "why": "The row that `split` makes." },
+    { "compose": ["SplitListItemScope", "SplitListItemScope.*"], "svelte": "ListItem", "why": "Its halves are two `ListItem`s, the first at the start and the second at the end." },
+    { "compose": "LazyListScope.listGroup", "svelte": "ListGroup", "why": "One component round an `{#each}`, in a list that scrolls or not. Its rows find their own corners." },
+    { "compose": "LazyListScope.listSection", "svelte": "ListSection", "why": "The same: a key on the `{#each}` is what its rows move by." },
+    { "compose": "List.indexedBy", "svelte": ["indexedBy", "IndexedByOptions"], "why": "A function that takes the list first, and what can be left out by name." },
+    { "compose": "Modifier.scrollbar", "svelte": ["scrollbar", "ScrollbarOptions"], "why": "An attachment, with its options in an object." },
+    { "compose": "Modifier.fadingEdges", "svelte": ["fadingEdges", "FadingEdgesOptions"], "why": "The same." },
+    { "compose": "ListItemSplit.ratio", "svelte": null, "why": "`{ start: 3, end: 1 }`, one of the forms of the union." },
+    { "compose": "rememberScrollbarListState", "svelte": null, "why": "It measures rows that a lazy list hasn't drawn, for the bar to know how long they all are. The browser has laid out every row, and `scrollHeight` is that." },
     { "compose": ["NavScope", "NavBarScope"], "svelte": null, "members": true, "why": "What each builds is above." },
     { "compose": ["NavBarMarker.Destination", "NavBarMarker.Glyph"], "svelte": "NavBarMarker", "why": "A string, or an object where it says more: `{ around: 'glyph', width: 56, height: 32 }`." },
     { "compose": "LocalBackStyle", "svelte": ["provideBackStyle", "PageMotion.style"], "why": "An app's own answer is given to the pages inside by a function, as any Svelte context is. `usePageMotion().style` reads it." },
@@ -378,6 +388,44 @@
     ],
     "NavBar": [
       { "compose": "style", "svelte": "barStyle", "why": "`style` is CSS on every component here, and NavigationSuiteScaffold calls it this in both." }
+    ],
+    "ExpandingListItem": [
+      { "compose": "header", "svelte": ["label", "supporting", "overline", "leading"], "why": "What the builder builds, as `ListItem` has it." },
+      { "compose": ["expandedLabel", "collapsedLabel"], "svelte": null, "why": "The browser says whether a `<details>` is open, in the reader's own language." }
+    ],
+    "DisclosureListItem": [
+      { "compose": "header", "svelte": ["label", "supporting", "overline", "leading"], "why": "What the builder builds, as `ListItem` has it." },
+      { "compose": ["expandedLabel", "collapsedLabel"], "svelte": null, "why": "The browser says whether a `<details>` is open, in the reader's own language." }
+    ],
+    "IndexAlphabet": [
+      { "compose": "Latin", "svelte": "latin", "why": "A constant in JavaScript's spelling." },
+      { "compose": "Cyrillic", "svelte": "cyrillic", "why": "The same." },
+      { "compose": "Greek", "svelte": "greek", "why": "The same." },
+      { "compose": "Hebrew", "svelte": "hebrew", "why": "The same." },
+      { "compose": "Arabic", "svelte": "arabic", "why": "The same." },
+      { "compose": "Kana", "svelte": "kana", "why": "The same." },
+      { "compose": "Hangul", "svelte": "hangul", "why": "The same." }
+    ],
+    "IndexScroller": [
+      { "compose": "state", "svelte": "list", "why": "The element itself, which has all that the list's state is asked for." }
+    ],
+    "Scrollbar": [
+      { "compose": "state", "svelte": "scroller", "why": "The element itself, which has all that a scroller's state is asked for." }
+    ],
+    "Modifier.scrollbar": [
+      { "compose": "state", "svelte": null, "why": "It is on the scroller, which has it." }
+    ],
+    "Modifier.fadingEdges": [
+      { "compose": "state", "svelte": null, "why": "It is on the scroller, which has it." }
+    ],
+    "LazyListScope.listGroup": [
+      { "compose": ["items", "key"], "svelte": null, "why": "The `{#each}` inside it has them." }
+    ],
+    "LazyListScope.listSection": [
+      { "compose": ["items", "key", "sectionKey"], "svelte": null, "why": "The `{#each}` inside it has the first two, and one round it the third." }
+    ],
+    "List.indexedBy": [
+      { "compose": ["alphabet", "formats", "text"], "svelte": null, "why": "The function's own arguments, after the list." }
     ]
   }
 }

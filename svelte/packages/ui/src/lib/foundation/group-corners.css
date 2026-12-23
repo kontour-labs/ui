@@ -52,3 +52,7 @@
 	--k-joined-start: 0;
 	--k-joined-end: 0;
 }
+/* A focused row's ring is over the rows either side, which are nearer than it is wide. */
+:where(.k-group-row:has(:focus-visible), .k-group-row:focus-visible) {
+	z-index: 1;
+}

@@ -24,45 +24,20 @@
         "ActivityMark",
         "DateTimeField",
         "DateTimePicker",
-        "DisclosureListItem",
         "DragItemScope",
         "DragStart",
         "DragType",
         "DropEvent",
         "DropListState",
-        "ExpandingListItem",
-        "IndexAlphabet",
-        "IndexedGroup",
-        "IndexedItems",
-        "IndexScroller",
-        "IndexScrollerColours",
-        "IndexSection",
         "LazyItemScope.ReorderableItem",
         "LazyListScope.dragItems",
-        "LazyListScope.listGroup",
-        "LazyListScope.listSection",
-        "List.indexedBy",
-        "ListGroupScope.field",
-        "ListGroupScope.split",
-        "ListItemSplit",
-        "listPositions",
-        "ListSection",
-        "LoadMore",
-        "LoadMoreStatus",
         "Modifier.dragAutoScroll",
         "Modifier.dragSource",
         "Modifier.dropList",
-        "Modifier.fadingEdges",
-        "Modifier.scrollbar",
         "RelativeTimeText",
-        "rememberScrollbarListState",
         "ReorderableState",
         "ReorderHandleSide",
-        "Scrollbar",
-        "SectionHeader",
         "SortDirection",
-        "SplitListItem",
-        "SplitListItemScope",
         "Table",
         "TableAlign",
         "TableColours",
@@ -70,8 +45,7 @@
         "TableScope",
         "TableSelection",
         "TableSort",
-        "TableState",
-        "TextFieldListItem"
+        "TableState"
       ]
     },
     "7": {
@@ -299,10 +273,27 @@
     },
     {
       "side": "compose",
-      "name": "ListItem.position",
+      "name": [
+        "ListItem.position",
+        "DisclosureListItem.position",
+        "ExpandingListItem.position",
+        "SplitListItem.position",
+        "TextFieldListItem.position"
+      ],
       "of": "default",
       "kind": "idiom",
       "reason": "By itself it is the same `only`. Left out in a `ListGroup`, the row finds its place there, which Compose's builder passes to it."
+    },
+    {
+      "side": "svelte",
+      "name": [
+        "indexedBy.items",
+        "indexedBy.alphabet",
+        "indexedBy.formats",
+        "indexedBy.text"
+      ],
+      "kind": "idiom",
+      "reason": "Compose's own four, the list among them, taken in order before the options."
     },
     {
       "side": "compose",
@@ -845,7 +836,11 @@
     },
     {
       "side": "svelte",
-      "name": "TopBar.headingLevel",
+      "name": [
+        "TopBar.headingLevel",
+        "SectionHeader.headingLevel",
+        "ListSection.headingLevel"
+      ],
       "kind": "platform",
       "reason": "A heading on the web has a level, and only the page knows which. Compose says no more than that it is one."
     },

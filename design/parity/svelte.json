@@ -553,6 +553,18 @@
         "children: Snippet",
         "disabled?: boolean"
       ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>"] },
+      "DisclosureListItem": { "kind": "component", "in": "components/list", "params": [
+        "label: Slot",
+        "supporting?: Slot",
+        "overline?: Slot",
+        "leading?: Slot",
+        "disabled?: boolean",
+        "chevron?: IconSource | null",
+        "children: Snippet",
+        "expanded?: boolean = false",
+        "onExpandedChange?: (expanded: boolean) => void",
+        "position?: GroupPosition"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
       "DocumentTabs": { "kind": "component", "in": "nav", "params": [
         "items: readonly T[]",
         "key: (item: T) => string",
@@ -651,6 +663,19 @@
         "onRetry?: () => void",
         "retryLabel?: string"
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title' | 'role'>"] },
+      "ExpandingListItem": { "kind": "component", "in": "components/list", "params": [
+        "label: Slot",
+        "supporting?: Slot",
+        "overline?: Slot",
+        "leading?: Slot",
+        "disabled?: boolean",
+        "chevron?: IconSource | null",
+        "children?: Snippet",
+        "expanded?: boolean = false",
+        "onExpandedChange?: (expanded: boolean) => void",
+        "position?: GroupPosition",
+        "spacing?: Length"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
       "ExtendedFloatingActionButton": { "kind": "component", "in": "components/action", "params": [
         "icon: IconSource",
         "children: Snippet",
@@ -712,6 +737,10 @@
       "FabMenuLayout": { "kind": "enum", "in": "components/action", "entries": ["vertical", "horizontal", "fan"] },
       "FabPosition": { "kind": "enum", "in": "adaptive", "entries": ["start", "centre", "end"] },
       "FabSize": { "kind": "enum", "in": "components/action", "entries": ["small", "medium", "large"] },
+      "FadingEdgesOptions": { "kind": "interface", "in": "components/list", "properties": [
+        "orientation?: 'vertical' | 'horizontal'",
+        "fadeLength?: number"
+      ] },
       "Feedback": { "kind": "interface", "in": "interaction", "properties": [
         "tap: () => …",
         "toggle: () => …",
@@ -914,6 +943,59 @@
       "ImeChainStep": { "kind": "type", "in": "components/text", "properties": [
         "ImeChainStep: Pick<HTMLInputAttributes, 'enterkeyhint'> & Record<symbol, Attachment<HTMLElement>>"
       ] },
+      "IndexAlphabet": { "kind": "class", "in": "components/list", "params": [
+        "labels: readonly string[]",
+        "other?: string = '#'"
+      ], "properties": [
+        "labels: readonly string[]",
+        "other: string",
+        "latin: IndexAlphabet",
+        "cyrillic: IndexAlphabet",
+        "greek: IndexAlphabet",
+        "hebrew: IndexAlphabet",
+        "arabic: IndexAlphabet",
+        "kana: IndexAlphabet",
+        "hangul: IndexAlphabet"
+      ] },
+      "IndexAlphabet.forLocale": { "kind": "function", "in": "components/list", "params": [
+        "locale: string"
+      ] },
+      "IndexAlphabet.labelFor": { "kind": "function", "in": "components/list", "params": [
+        "text: string",
+        "formats: LocaleFormats"
+      ] },
+      "IndexAlphabet.plus": { "kind": "function", "in": "components/list", "params": [
+        "more: IndexAlphabet"
+      ] },
+      "IndexScroller": { "kind": "component", "in": "components/list", "params": [
+        "list: HTMLElement | undefined",
+        "sections: readonly IndexSection[]",
+        "disabled?: boolean = false",
+        "alphabet?: IndexAlphabet = Alphabets.forLocale(theme.locale)",
+        "colours?: Partial<IndexScrollerColours>"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "IndexScrollerColours": { "kind": "interface", "in": "components/list", "properties": [
+        "label: Colour",
+        "current: Colour",
+        "empty: Colour",
+        "disabled: Colour"
+      ] },
+      "IndexSection": { "kind": "interface", "in": "components/list", "properties": [
+        "label: string",
+        "itemIndex: number"
+      ] },
+      "IndexedByOptions": { "kind": "interface", "in": "components/list", "properties": [
+        "leadingItems?: number",
+        "headers?: boolean"
+      ] },
+      "IndexedGroup": { "kind": "interface", "in": "components/list", "properties": [
+        "label: string",
+        "items: T[]"
+      ] },
+      "IndexedItems": { "kind": "interface", "in": "components/list", "properties": [
+        "groups: IndexedGroup<T>[]",
+        "sections: IndexSection[]"
+      ] },
       "IndicatorEdge": { "kind": "enum", "in": "foundation", "entries": ["top", "bottom", "start", "end"] },
       "IndicatorSizing": { "kind": "type", "in": "foundation", "properties": [
         "IndicatorSizing: | 'fill' | { inset: number | { horizontal: number; vertical: number } } | { width: number; height: number; verticalBias?: number } | { edge: IndicatorEdge; thickness: number; inset?: number }"
@@ -1042,7 +1124,7 @@
         "children: Snippet"
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
       "ListItem": { "kind": "component", "in": "components/list", "params": [
-        "label: Slot",
+        "label?: Slot",
         "supporting?: Slot",
         "overline?: Slot",
         "leading?: Slot",
@@ -1058,7 +1140,31 @@
         "contentColour?: Colour = 'content'",
         "minHeight?: Length"
       ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'onclick' | 'type' | 'value' | 'name'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "ListItemSplit": { "kind": "type", "in": "components/list", "properties": [
+        "ListItemSplit: 'halves' | 'autoSquare' | 'squareAuto' | 'twoToOne' | 'oneToTwo' | { start: number; end: number }"
+      ] },
+      "ListSection": { "kind": "component", "in": "components/list", "params": [
+        "title?: Slot",
+        "supporting?: Slot",
+        "action?: Snippet",
+        "headingLevel?: SectionHeaderProps['headingLevel']",
+        "footer?: Slot",
+        "spacing?: Length",
+        "textInset?: Length",
+        "children: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title'>"] },
       "ListStyle": { "kind": "enum", "in": "locale", "entries": ["and", "or", "unit"] },
+      "LoadMore": { "kind": "component", "in": "components/list", "params": [
+        "status: LoadMoreStatus",
+        "onLoadMore: () => void",
+        "disabled?: boolean = false",
+        "onRetry?: () => void",
+        "loadingLabel?: string",
+        "errorMessage?: string",
+        "retryLabel?: string",
+        "endLabel?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "LoadMoreStatus": { "kind": "enum", "in": "components/list", "entries": ["idle", "loading", "error", "end"] },
       "LoadingOverlay": { "kind": "component", "in": "overlay", "params": [
         "visible: boolean",
         "label: string",
@@ -1948,6 +2054,27 @@
         "monoFamilies?: Readonly<Record<string, string>>",
         "adjustMetrics?: boolean"
       ] },
+      "Scrollbar": { "kind": "component", "in": "components/list", "params": [
+        "orientation?: 'vertical' | 'horizontal' = 'vertical'",
+        "colour?: Colour",
+        "thickness?: Length",
+        "hoveredThickness?: Length",
+        "minThumbLength?: number = 32",
+        "cornerInset?: Shape",
+        "alwaysVisible?: boolean = false",
+        "contentPadding?: Length | { top?: Length; bottom?: Length; start?: Length; end?: Length }",
+        "scroller: HTMLElement | undefined"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
+      "ScrollbarOptions": { "kind": "interface", "in": "components/list", "properties": [
+        "orientation?: 'vertical' | 'horizontal'",
+        "colour?: Colour",
+        "thickness?: Length",
+        "hoveredThickness?: Length",
+        "minThumbLength?: number",
+        "cornerInset?: Shape",
+        "alwaysVisible?: boolean",
+        "contentPadding?: Length | { top?: Length; bottom?: Length; start?: Length; end?: Length }"
+      ] },
       "Scrubber": { "kind": "component", "in": "components/selection", "params": [
         "value?: number = 0",
         "onValueChange?: (value: number) => void",
@@ -2021,6 +2148,12 @@
         "colours?: Partial<TextFieldColours>",
         "metrics?: Partial<TextFieldMetrics>"
       ], "extends": ["Omit<HTMLInputAttributes, 'children' | 'value' | 'size' | 'disabled' | 'placeholder' | 'type'>"] },
+      "SectionHeader": { "kind": "component", "in": "components/list", "params": [
+        "title?: Slot",
+        "supporting?: Slot",
+        "action?: Snippet",
+        "headingLevel?: 1 | 2 | 3 | 4 | 5 | 6 = 2"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children' | 'title'>"] },
       "SegmentedControl": { "kind": "component", "in": "components/selection", "params": [
         "options: readonly T[]",
         "value?: T",
@@ -2265,6 +2398,11 @@
         "chevron?: IconSource = theme.icons.chevronDown",
         "shape?: Shape = 'control'"
       ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'disabled'>", "Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'>"] },
+      "SplitListItem": { "kind": "component", "in": "components/list", "params": [
+        "children: Snippet",
+        "split?: ListItemSplit = 'halves'",
+        "position?: GroupPosition"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
       "Stat": { "kind": "component", "in": "components/display", "params": [
         "label?: Slot",
         "value?: Slot",
@@ -2706,6 +2844,23 @@
         "cursor: Colour",
         "selectionBackground: Colour"
       ] },
+      "TextFieldListItem": { "kind": "component", "in": "components/list", "params": [
+        "value?: string = ''",
+        "onValueChange?: (value: string) => void",
+        "disabled?: boolean = false",
+        "readonly?: boolean",
+        "label?: string",
+        "placeholder?: string",
+        "supporting?: string",
+        "errorMessage?: string",
+        "leadingIcon?: IconSource",
+        "trailing?: Slot",
+        "position?: GroupPosition",
+        "inputTransformation?: InputTransformation | readonly InputTransformation[]",
+        "outputTransformation?: OutputTransformation",
+        "shape?: Shape = 'container'",
+        "containerColour?: Colour = 'surfaceSunken'"
+      ], "extends": ["Omit<HTMLInputAttributes, 'children' | 'value' | 'size' | 'disabled' | 'readonly' | 'placeholder'>"] },
       "TextFieldMetrics": { "kind": "interface", "in": "components/text", "properties": [
         "minHeight: Length",
         "horizontalPadding: Length",
@@ -3027,6 +3182,10 @@
         "conventions?: Conventions = {}"
       ] },
       "fabHeights": { "kind": "value", "in": "components/action" },
+      "fadingEdges": { "kind": "function", "in": "components/list", "params": [
+        "orientation?: 'vertical' | 'horizontal' = 'vertical'",
+        "fadeLength?: number = 24"
+      ] },
       "feedbackFeels": { "kind": "value", "in": "interaction" },
       "fillPattern": { "kind": "function", "in": "foundation", "params": [
         "pattern: FillPattern",
@@ -3056,6 +3215,14 @@
         "hsv: Hsv",
         "alpha?: number = 1"
       ] },
+      "indexedBy": { "kind": "function", "in": "components/list", "params": [
+        "items: readonly T[]",
+        "alphabet: IndexAlphabet",
+        "formats: LocaleFormats",
+        "text: (item: T) => string",
+        "leadingItems?: number = 0",
+        "headers?: boolean = true"
+      ] },
       "isCurrentPage": { "kind": "function", "in": "nav", "params": [
         "href: string",
         "current: PageUrl",
@@ -3067,6 +3234,9 @@
         "day: number"
       ] },
       "lightColours": { "kind": "value", "in": "theme/generated" },
+      "listPositions": { "kind": "function", "in": "foundation", "params": [
+        "count: number"
+      ] },
       "localeFormats": { "kind": "function", "in": "locale", "params": [
         "locale: string"
       ] },
@@ -3160,6 +3330,16 @@
       "sameDate": { "kind": "function", "in": "locale", "params": [
         "a: LocalDate | null | undefined",
         "b: LocalDate | null | undefined"
+      ] },
+      "scrollbar": { "kind": "function", "in": "components/list", "params": [
+        "orientation?: 'vertical' | 'horizontal' = 'vertical'",
+        "colour?: Colour",
+        "thickness?: Length",
+        "hoveredThickness?: Length",
+        "minThumbLength?: number = 32",
+        "cornerInset?: Shape",
+        "alwaysVisible?: boolean = false",
+        "contentPadding?: Length | { top?: Length; bottom?: Length; start?: Length; end?: Length }"
       ] },
       "selectionIndicatorItem": { "kind": "function", "in": "foundation", "params": [
         "key: string | number",

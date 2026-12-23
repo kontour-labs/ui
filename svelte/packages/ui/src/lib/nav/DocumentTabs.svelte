@@ -62,7 +62,7 @@
 	import { holds } from '../interaction/pressable.ts';
 	import { useFeedback } from '../interaction/use-feedback.ts';
 	import type { Rect } from '../overlay/anchoring.ts';
-	import { fadingEdges } from '../overlay/fading-edges.ts';
+	import { fadingEdges } from '../components/list/fading-edges.ts';
 	import MenuOverlay from '../overlay/MenuOverlay.svelte';
 	import { useTheme } from '../theme/context.svelte.ts';
 	import { colourValue, styles } from '../theme/css.ts';
@@ -376,7 +376,7 @@ scrolls. For views of one thing, which the reader doesn't open and close, use a
 	{@attach keepsPresses}
 >
 	<div class="tabs">
-		<div class="scroller" bind:this={scroller} {@attach overflows && fadingEdges(undefined, true)}>
+		<div class="scroller" bind:this={scroller} {@attach overflows && fadingEdges({ orientation: 'horizontal' })}>
 			<div
 				{...rest}
 				class="row"

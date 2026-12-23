@@ -5,7 +5,7 @@
  */
 [data-k-fades] {
 	--_fade-most: calc(1 - var(--k-high-contrast));
-	--_fade-stop: min(24px, 40%);
+	--_fade-stop: min(var(--_fade-length), 40%);
 	--_fade-way: 180deg;
 	mask-image: linear-gradient(
 		var(--_fade-way),
