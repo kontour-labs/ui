@@ -44,6 +44,11 @@
 		"components/text": [
 			"Span"
 		],
+		"drag-and-drop": [
+			"DropList",
+			"DragItems",
+			"DragSource"
+		],
 		"haptics": [
 			"Haptics"
 		],

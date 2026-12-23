@@ -280,8 +280,10 @@ ListSection(title = { +"Notifications" }) {
 
 <!--svelte-->
 
-- **A row's `position` is `groupPosition(index, count)`**, and the rows are in a grid
-  with a gap of `var(--k-list-item-spacing)`.
+- **Use `ListGroup`, or `ListSection` for a title over the rows.** Each row in one works
+  out its own corners, and the hairline between them is given. The example above counts by
+  hand, with `groupPosition(index, count)` and a gap of `var(--k-list-item-spacing)`,
+  which is for a layout of your own.
 - **A row that goes somewhere has an `href`**, and one that does something an `onclick`.
   Don't put a link or a button round the row. The row's own has the press, the focus ring
   and the role.
@@ -325,14 +327,14 @@ the switch's edge goes to whichever it lands on.
 
 ### A swipe row in a group
 
-<!--svelte-->
-
-The Svelte library doesn't have `SwipeActions` yet, nor `PullToRefresh`, which is next.
-
-<!--/svelte-->
-
 `SwipeActions` clips its row, so in a group it needs the row's shape. Without it, the
 row slides out with rounded corners where it should meet its neighbours square.
+
+<!--svelte-->
+
+In Svelte it takes that shape from the group by itself.
+
+<!--/svelte-->
 
 <!--sample:PatternSwipeInGroup-->
 ```kotlin
@@ -347,6 +349,24 @@ stops.forEachIndexed { index, stop ->
         ListItem(onClick = { openStop(stop.name) }, position = position) { +stop.name }
     }
 }
+```
+
+<!--sample:PatternSwipeInGroup-->
+```svelte
+<script lang="ts">
+	import { ListGroup, ListItem, SwipeActions } from '@kontour-labs/ui';
+	import { IconTrash } from '@tabler/icons-svelte-runes';
+</script>
+
+<!-- In a group, the swipe clips the row as the group draws it: square where
+	it meets a neighbour, round at the group's ends. -->
+<ListGroup>
+	{#each stops as stop (stop.id)}
+		<SwipeActions end={[{ label: 'Remove', icon: IconTrash, onAction: remove, background: 'danger.solid' }]}>
+			<ListItem label={stop.name} href="/stops/{stop.id}" />
+		</SwipeActions>
+	{/each}
+</ListGroup>
 ```
 
 A swipe is a shortcut for people who know it is there. Put every action it offers
@@ -381,6 +401,31 @@ Column {
 }
 ```
 
+<!--sample:PatternPullToRefresh-->
+```svelte
+<script lang="ts">
+	import { IconButton, ListGroup, ListItem, PullToRefresh, TopBar } from '@kontour-labs/ui';
+	import { IconRefresh } from '@tabler/icons-svelte-runes';
+
+	let refreshing = $state(false);
+</script>
+
+<!-- The same refresh where a mouse finds it: the pull is the shortcut, not
+	the route. -->
+<TopBar label="Stops">
+	{#snippet actions()}
+		<IconButton icon={IconRefresh} aria-label="Refresh" loading={refreshing} onclick={refresh} />
+	{/snippet}
+</TopBar>
+<PullToRefresh {refreshing} onRefresh={refresh}>
+	<ListGroup>
+		{#each stops as stop (stop.id)}
+			<ListItem label={stop.name} />
+		{/each}
+	</ListGroup>
+</PullToRefresh>
+```
+
 <!--compose-->
 
 Use the same state instance on both. If the refresh gets one `rememberLazyListState()`
@@ -388,10 +433,29 @@ and the list gets another, the pull cannot tell whether the list is at its top.
 
 <!--/compose-->
 
+<!--svelte-->
+
+In Svelte there is no state to share: `PullToRefresh` finds what scrolls the list, the
+page or a box.
+
+<!--/svelte-->
+
 A pull must not be the only way to refresh. A mouse doesn't pull unless the app asks it
 to, and a keyboard can't. So the refresh is also a button in the top bar, labelled with
-the theme's `strings.refresh`. A screen reader has the refresh as an action on the list
-itself.
+the theme's `strings.refresh`.
+
+<!--compose-->
+
+A screen reader has the refresh as an action on the list itself.
+
+<!--/compose-->
+
+<!--svelte-->
+
+In Svelte a keyboard and a screen reader also find a "Refresh" button just before the
+list, which is drawn only while the keyboard is on it.
+
+<!--/svelte-->
 
 ## Space: what a component gives, and what you add
 
@@ -428,12 +492,12 @@ Where the table says *given*, add nothing. Where it says *yours*, add exactly th
 
 | Between | Space | Who |
 |---|---|---|
-| Rows in a group | `--k-list-item-spacing`, 2px: a hairline, not a step on the scale | Yours: the `gap` of the grid round them |
-| A section's title and its rows | `xs` | Yours, with the title `md` in, where the rows' words start |
+| Rows in a group | `--k-list-item-spacing`, 2px: a hairline, not a step on the scale | Given by `ListGroup` and `ListSection` |
+| A section's title and its rows' words | `md` in | Given by `ListSection`. Put no padding on a title or a row |
 | Sections on a page | `lg` | Yours: the `gap` of the page's grid |
 | The screen's edge and the content | `md` | Yours, as padding on the content |
 | Under the last thing on a page | `xl` | Yours, the same way |
-| Fields in a form | `md` | Yours |
+| Fields in a form | `md` | Yours: a `gap`, or the `spacing` of a `ListSection` |
 | Buttons or chips side by side | `xs` | Yours for buttons; given by `ChipGroup` and a `Dialog`'s `actions` |
 | Blocks on a detail page: a heading, chips, a table | `md` | Yours |
 | Cards in a list | `md`, or `sm` for small tiles in a grid | Yours |
@@ -544,10 +608,13 @@ LazyColumn(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
 </div>
 ```
 
-- **Each group is a grid of its own**, with the hairline for its gap and a `position` on
-  each row, as above. Two groups in one grid read as one with the wrong corners.
-- **A title over rows is a heading**, `<Text as="h2">`, so that a screen reader can go
-  from one section to the next.
+- **Each group is a `ListGroup` or a `ListSection` of its own**, with an `{#each}` in it
+  that has a key. Two groups in one read as one, with the wrong corners. A long list is
+  the same thing, with
+  [the browser drawing only what is near the screen](components/list-section.md#in-a-lazy-list-listsection).
+- **A title over rows is the section's `title`**, or a `SectionHeader`, never a `Text`
+  with padding. It lines its words up with the rows' and is a real heading, so that a
+  screen reader can go from one section to the next.
 - **No divider between rows or between sections.** The hairline and the space already
   separate them.
 - **An empty list is an `EmptyState` where the rows would be**, and not another page.
@@ -654,6 +721,15 @@ hairline but not their corners. Pass each a `position` from
 title flush with that and not 16dp in. Fields in it want `spacing = Theme.spacing.md`.
 
 <!--/compose-->
+
+<!--svelte-->
+
+In Svelte each of those sections can be a `ListSection` with a `title` and the rows
+inside it, which then needs none of the styles the example gives its headings and
+groups. If it holds anything that is not a row, it puts its title flush with that and
+not 16px in. Fields in it want `spacing="var(--k-spacing-md)"`.
+
+<!--/svelte-->
 
 ### A form, and the buttons under it
 

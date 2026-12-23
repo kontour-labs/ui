@@ -1,15 +1,15 @@
 # `ReorderableItem`
 
-Drag to reorder, with `rememberReorderableState`.
+Drag to reorder, with a state the whole list shares.
 
 For a row that has to leave its list, such as a card moving between a board's
-columns or a stop moving to another trip, use
-[drag and drop](../drag-and-drop.md): `dragItems` in a `dropList`.
+columns or a stop moving to another trip, use a drop list, from
+[drag and drop](../drag-and-drop.md).
 `ReorderableItem` is simpler. It is for a list whose rows only move within it, and
 it reorders live under the finger, not at the drop.
 
 A picked-up row lifts, with a shadow, a scale and an offset. Nothing shows at
-rest. `ReorderableState.start(index)`, `drag(delta)` and `stop()` are public, so
+rest. The state's `start(index)`, `drag(delta)` and `stop()` are public, so
 you can start a drag without the gesture: for a keyboard affordance, or for a test
 that needs a row already lifted.
 
@@ -40,14 +40,43 @@ LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(ListIte
 }
 ```
 
+<!--sample:ReorderableList-->
+```svelte
+<script lang="ts">
+	import { ListGroup, ListItem, ReorderableItem, ReorderableState } from '@kontour-labs/ui';
+
+	let stops = $state(initial);
+	const reorder = new ReorderableState({
+		onMove: (from, to) => stops.splice(to, 0, ...stops.splice(from, 1)),
+	});
+</script>
+
+<!-- One group: a list item's gap between the rows, each in its place. -->
+<ListGroup>
+	{#each stops as stop, index (stop.name)}
+		<ReorderableItem state={reorder} {index} itemCount={stops.length}>
+			<ListItem label={stop.name} />
+		</ReorderableItem>
+	{/each}
+</ListGroup>
+```
+
+<!--compose-->
 **`index` is the row's index in the `LazyColumn`**, and it is what `onMove` is
 given. In a list of rows and nothing else that is the row's index in your
 collection. With a header item above the rows it is one more, so take the header
 off both indices in `onMove` before you move anything.
+<!--/compose-->
+
+<!--svelte-->
+**In Svelte `index` is the row's index in your array**, whatever else is in the list
+with it, and it is what `onMove` is given. Key the `{#each}`, as above, so that a row
+keeps its element as it moves.
+<!--/svelte-->
 
 An item that is not a `ReorderableItem`, such as a header, a footer or a "load
 more", is never where a drag lands. A row carried over one stays where it was, so
-`add(to, removeAt(from))` above is never given an index past the end.
+`onMove` above is never given an index past the end.
 
 **A `handleIcon` adds a gesture and keeps the other.** The grip picks the row up
 the moment it is pressed, because a grip has no scroll to steal. The row stays
@@ -57,7 +86,7 @@ that is a link safe.
 
 **A mouse picks a row up as soon as it moves**, a few dp up or down, because a
 mouse has no scroll for the drag to steal. On rows that are also clicked, such as
-a sidebar's pages, pass `start = DragStart.LongPress`. A mouse then holds first, as
+a sidebar's pages, give `start` as `DragStart.LongPress`. A mouse then holds first, as
 a finger does, so a click with a little movement in it opens the page and does not
 move it. The grip picks up at once whatever `start` says.
 
@@ -82,24 +111,39 @@ drag-shaped path for a screen reader.
 
 ## Accessibility
 
+<!--compose-->
 Reordering is exposed as `CustomAccessibilityAction`s, move up and move down, on
-each row. They use the same state as the drag. Without them a screen-reader user
-could not reorder the list at all. A row with `enabled = false` offers neither, as
-it offers no drag.
+each row.
+<!--/compose-->
 
-`moveUpLabel` and `moveDownLabel` are what those actions announce. The defaults
+<!--svelte-->
+In Svelte each row has a "Move up" and a "Move down" button after it, which are read
+out and not drawn. The first row has no way up and the last no way down. The focus
+stays on the button after a move, so it can be pressed again.
+<!--/svelte-->
+
+They use the same state as the drag. Without them a screen-reader user could not
+reorder the list at all. A disabled row offers neither, as it offers no drag.
+
+<!--svelte-->
+**In Svelte the Tab key passes those buttons by**, since two for every row would be a
+long way through a list, and nothing would show where the focus was. So a sighted
+reader with only a keyboard has no way to reorder these rows. Where they need one, put
+buttons of your own on the row, or use a [drop list](../drag-and-drop.md), whose grips
+the keyboard picks up.
+<!--/svelte-->
+
+`moveUpLabel` and `moveDownLabel` are what those moves are called. The defaults
 are generic. Where the rows are ordered stops or ranked preferences, use labels
 that say so.
 
 **The hold tolerates a finger.** A fingertip is a centimetre wide and rolls as it
-presses. Compose's own long press gives up the moment the pointer leaves
-`touchSlop`, so this one allows a fingertip's worth of wander during the hold
-instead. A gesture that meant to scroll would have gone further than that by then.
+presses, so a fingertip's worth of wander is allowed during the hold. A gesture that meant to scroll would have gone further than that by then.
 
 High contrast changes nothing here. A lifted row is marked by its shadow and a 2%
 lift at both tiers, and the row it wraps takes the tier as it would anywhere.
 
 Under [reduced motion](../tokens.md#motion) the rows a reorder displaces take
-their new places at once, including after a move made through the actions. A grip
+their new places at once, including after a move made without a drag. A grip
 turned on or off fades where it sits. The row under the finger follows it at every
 setting.
