@@ -1,6 +1,7 @@
 package io.kontour.ui.components.datetime
 
 import io.kontour.ui.input.isWheelOrPan
+import io.kontour.ui.sheet.ownsSheetWheel
 import androidx.compose.ui.unit.max
 import io.kontour.ui.theme.clipProxy
 import kotlinx.coroutines.flow.collectLatest
@@ -979,6 +980,7 @@ internal fun <T> WheelDrum(
              * already consumed and this changes nothing, and one it declined
              * stops here instead of going up.
              */
+            .ownsSheetWheel()
             .pointerInput(Unit) {
                 awaitPointerEventScope {
                     while (true) {
@@ -1423,6 +1425,8 @@ private fun <T> InfiniteWheel(
             // cut them off — without this they drew over whatever the picker
             // was sitting in.
             .clipToBounds()
+            // In a sheet, a wheel over it turns it and leaves the sheet alone.
+            .ownsSheetWheel()
             // A grab, which `scrollable` does not answer.
             //
             // `scrollable` handles a finger and a wheel notch, and on desktop

@@ -52,7 +52,7 @@
 		 */
 		children: Snippet;
 		state: SheetState;
-		/** Whether drawing a list up opens the sheet before it scrolls. False scrolls it where it is, over a map. */
+		/** Whether drawing a list up, or scrolling it with a wheel or a trackpad, moves the sheet before it scrolls. False scrolls it where it is, over a map. */
 		scrollExpands?: boolean;
 		/** What rides on its top edge: a map's recentre button. Give each a `FloatingControl` to say where it goes at full height. */
 		floatingControls?: Snippet;
@@ -354,12 +354,14 @@
 		}
 	});
 
-	const stepUp = () => {
-		const { above } = inner;
-		if (above) void sheet.animateTo(above);
-		return above !== undefined;
+	const next = (way: 'up' | 'down') => (way === 'up' ? inner.above : inner.below);
+	const step = (way: 'up' | 'down') => {
+		const to = next(way);
+		if (to) void sheet.animateTo(to);
 	};
-	const drag = $derived(draggable ? sheetDrag({ sheet: inner, onStepUp: stepUp, grabBand: () => handleHeight + topHeight + shift }) : undefined);
+	const drag = $derived(
+		draggable ? sheetDrag({ sheet: inner, canStep: (way) => next(way) !== undefined, onStep: step, grabBand: () => handleHeight + topHeight + shift }) : undefined,
+	);
 
 	/** The keyboard has gone to something the sheet's own bottom edge hides, which nothing but the sheet can bring into view. */
 	const reveal = (event: FocusEvent) => {

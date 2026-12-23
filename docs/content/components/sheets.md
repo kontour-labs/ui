@@ -298,14 +298,25 @@ own. The scrolling is the browser's, except where a drag goes on from the sheet 
 list.
 <!--/svelte-->
 
-**A wheel or a trackpad scrolls the list, not the sheet.** The handoff above is for a
-finger. With a wheel, a half-height sheet stays half height while the list in it
-scrolls, both ways. At the end of the list, if the sheet's content carries on below the
-screen, a turn further down opens the sheet a detent, which shows the rest. A turn up at
-the list's top does nothing, so a wheel never closes a sheet or moves it down. Dragging
-a scrollbar's thumb scrolls the list too, and leaves the sheet where it is.
+**A wheel or a trackpad moves the sheet first, a size at a time.** Scrolling down over a
+half-height sheet opens it, and scrolls the list only once the sheet is as far up as it
+goes. Scrolling up scrolls the list to its top. The next scroll up from there lowers the
+sheet a size, but never past its lowest and never closed. One gesture is one size: the
+rest of a flick, which a trackpad goes on sending after the fingers have lifted, moves
+nothing. Fingers that go on pushing, or a wheel that goes on turning, carry on to the
+next size and into the list. A scroll across, a zoom, and anything with a wheel of its
+own, such as a `WheelPicker` or a long text field, are left alone, and so is a sheet with
+only one size. Until 0.6.0 the list scrolled first. `BottomSheet`'s
+[`scrollExpands`](bottom-sheet.md#scrollexpands--a-list-that-scrolls-where-it-is) turned
+off still does that.
+
+Dragging a scrollbar's thumb scrolls the list and leaves the sheet where it is.
 
 <!--compose-->
+A list that fills the sheet and is too short to scroll is the one the wheel doesn't open.
+The sheet can't see where its rows end, and would open onto nothing. Where its last rows
+are under the screen, a drag opens it.
+
 A wheel or a trackpad that stops hands the sheet no fling, even under a list with a
 fling of its own. Nor does a scrollbar's thumb when it is let go, however fast it was
 moving.

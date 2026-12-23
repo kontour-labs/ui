@@ -3,6 +3,7 @@ package io.kontour.ui.components.text
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.animation.AnimatedVisibility
+import io.kontour.ui.sheet.ownsSheetWheel
 import io.kontour.ui.motion.animateColorAsState
 import io.kontour.ui.motion.animateDpAsState
 import androidx.compose.animation.expandVertically
@@ -426,6 +427,8 @@ internal fun TextFieldImpl(
                     modifier = Modifier
                         .fillMaxWidth()
                         .onPlaced { aim.input = it }
+                        // One of several lines scrolls by a wheel, in a sheet too.
+                        .ownsSheetWheel()
                         .then(if (routed) Modifier.tapPlacesCaret(state, browser, requester) else Modifier)
                         .browserText(browser)
                         // Compose 1.13's element in a browser, kept holding the
