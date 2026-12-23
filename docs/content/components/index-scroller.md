@@ -104,9 +104,9 @@ It takes keyboard focus, with a ring. The up and down arrows move a section at a
 time, and Home and End go to the first and last.
 
 The current section's letter is drawn in the accent and in bold, so it is not told
-apart by colour alone. A letter with nothing under it is in the disabled grey. At high
-contrast it keeps the muted ink of the others, because it can still be pressed and has
-to be read. When the rail is disabled, every letter is grey, the rail does nothing,
+apart by colour alone. A letter with nothing under it is in the disabled grey. At
+high contrast it keeps the muted ink of the others, because it can still be pressed
+and has to be read. When the rail is disabled, every letter is grey, the rail does nothing,
 and its actions are withheld.
 
 A tick is felt as the finger crosses from one letter to the next.
