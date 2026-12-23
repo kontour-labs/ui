@@ -54,9 +54,15 @@ class DatePickerTodayTest {
         }
         waitForIdle()
         val before = rowOf("17")
-        onNodeWithTag("picker").performMouseInput {
-            moveTo(center)
-            repeat(4) { scroll(1f) }
+        // A notch goes three times as far on Linux as on a Mac, and the weeks
+        // settle on a whole one after it, so: until the first of them has gone.
+        var notches = 0
+        while (rowOf("17") >= before - 10f && notches++ < 12) {
+            onNodeWithTag("picker").performMouseInput {
+                moveTo(center)
+                scroll(1f)
+            }
+            mainClock.advanceTimeBy(32)
         }
         waitForIdle()
         assertTrue(rowOf("17") < before - 10f, "the wheel moved the weeks from $before to ${rowOf("17")}")

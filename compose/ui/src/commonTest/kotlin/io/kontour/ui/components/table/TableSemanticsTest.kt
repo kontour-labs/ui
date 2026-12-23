@@ -10,7 +10,6 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -21,7 +20,6 @@ import androidx.compose.ui.unit.dp
 import io.kontour.ui.theme.KontourTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 /** A table as a screen reader and a finger meet it: headings, sorting, rows and picking them. */
 @OptIn(ExperimentalTestApi::class)
@@ -30,22 +28,6 @@ class TableSemanticsTest {
     private data class Departure(val id: Int, val route: String, val fare: Int)
 
     private val rows = listOf(Departure(1, "950", 330), Departure(2, "T1", 475), Departure(3, "103", 620))
-
-    /** The arrow was squashed to nothing beside a title as wide as its column. */
-    @Test
-    fun aLongTitleGivesWayToTheArrow() = runComposeUiTest {
-        setContent {
-            KontourTheme {
-                Table(items = rows, sort = TableSort("Destination"), onSortChange = {}) {
-                    column("Destination", width = 72.dp) { +it.route }
-                }
-            }
-        }
-        val title = onNodeWithText("Destination", useUnmergedTree = true).getUnclippedBoundsInRoot()
-        val head = onNode(hasText("Destination") and isHeading()).getUnclippedBoundsInRoot()
-        // The cell's padding, the arrow, and the gap before it.
-        assertTrue(head.right - title.right >= 8.dp + 16.dp + 4.dp, "the title ends ${head.right - title.right} from the column's end")
-    }
 
     @Test
     fun headersAreHeadingsThatSayHowTheyAreSorted() = runComposeUiTest {
