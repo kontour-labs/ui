@@ -19,6 +19,7 @@
 	import { EndStopLatch } from '../interaction/detents.ts';
 	import { useTheme } from '../theme/context.svelte.ts';
 	import { paneRange, seamKeyTarget } from './pane-seam.ts';
+	import { spokenName } from '../interaction/spoken-name.ts';
 
 	let { share, total, resizable, showDivider, controls, onShareChange, opacity }: PaneSeamProps = $props();
 
@@ -85,6 +86,7 @@
 		aria-valuemax={percent(range[1])}
 		aria-valuenow={percent(at)}
 		aria-valuetext={theme.formats.percent(at)}
+		{@attach spokenName}
 		data-dragging={dragging ? '' : undefined}
 		style:opacity
 		onpointerdown={down}

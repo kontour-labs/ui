@@ -88,7 +88,7 @@
 	}
 
 	$effect(() => {
-		if (input.element) input.element.value = String(fraction);
+		input.hold(fraction);
 	});
 </script>
 

@@ -8,6 +8,7 @@
 	import { useTheme } from '../../theme/context.svelte.ts';
 	import { cellColour, cellOf, paletteColumns, paletteRows, type ColourPickerMode } from './colour-picker.ts';
 	import { plainKey } from './slider.ts';
+	import { spokenName } from '../../interaction/spoken-name.ts';
 
 	interface Props {
 		hsv: Hsv;
@@ -143,6 +144,7 @@
 	aria-valuemax="100"
 	aria-valuenow={Math.round(hsv.saturation * 100)}
 	aria-valuetext={theme.formats.list(words)}
+	{@attach spokenName}
 	aria-disabled={disabled ? 'true' : undefined}
 	data-disabled={disabled ? '' : undefined}
 	data-mode={mode}

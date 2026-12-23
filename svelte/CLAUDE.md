@@ -237,6 +237,10 @@ node scripts/beside-compose.mjs switch 'chip*'
   pass `state={calendar}`.
 - **A `dir="auto"` element's direction can't be asked of CSS** in a build, for `:dir()` is
   rewritten. `calendar/words-direction.ts` works it out from the first letter.
+- **Chrome on Android drops the name of anything with an `aria-valuetext`**, moves a range
+  input with `step="any"` by 1 whatever its range, and calls a spin button read-only. Give
+  the first `{@attach spokenName}` and the last `{@attach turnedByTalkBack}`, both in
+  `interaction/spoken-name.ts`. `RangeInput` does the first two itself.
 - **No script tag in a `.ts` file's comments.** `api-manifest.mjs` takes it for a
   component's, and fails with "Unterminated comment".
 - **SvelteKit 3 has no `$lib`.** The catalog imports from `#lib/…`, with the file's

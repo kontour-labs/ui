@@ -480,7 +480,7 @@
 	);
 	$effect(() => {
 		void [valueRange, steps, scrolls];
-		if (input.element) input.element.value = String(value);
+		input.hold(value);
 	});
 
 	const words = $derived.by(() => {

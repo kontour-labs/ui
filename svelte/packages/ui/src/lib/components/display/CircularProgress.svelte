@@ -20,6 +20,7 @@
 	import { clamp } from '../../interaction/clamp.ts';
 	import { useTheme } from '../../theme/context.svelte.ts';
 	import { colourValue, lengthValue, styles } from '../../theme/css.ts';
+	import { spokenName } from '../../interaction/spoken-name.ts';
 	import './progress.css';
 	import Spinner from './Spinner.svelte';
 
@@ -56,6 +57,7 @@ A ring that fills from twelve o'clock as something gets done.
 		aria-valuemax={1}
 		aria-valuenow={known}
 		aria-valuetext={theme.formats.percent(known)}
+		{@attach spokenName}
 		class={['k-ring', 'ring', className]}
 		style={styles(
 			{

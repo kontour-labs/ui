@@ -1,4 +1,5 @@
 import type { Attachment } from 'svelte/attachments';
+import { chromeOnAndroid, spokenName } from '../../interaction/spoken-name.ts';
 
 /**
  * What a range input was set to before the page's JavaScript arrived, or
@@ -16,6 +17,19 @@ export function setEarly(id: string | null | undefined): number | undefined {
 }
 
 /**
+ * Where a swipe of TalkBack's was meant to take a range input that can stop
+ * anywhere. Chrome on Android moves one by 1 whatever its range is, so a slider
+ * from 0 to 1 went from end to end. This is a twentieth of the range, as Android
+ * moves its own and Compose's.
+ */
+export function nudged(was: number, now: number, min: number, max: number): number {
+	const by = Math.abs(now - was);
+	const cut = by < 1 && (now === min || now === max);
+	if (by === 0 || (Math.abs(by - 1) > 1e-6 && !cut)) return now;
+	return Math.min(max, Math.max(min, was + (Math.sign(now - was) * (max - min)) / 20));
+}
+
+/**
  * Keeps a native range input with a control that is drawn and moved by script:
  * it carries the name, the value and the form, and is what a screen reader
  * operates.
@@ -23,6 +37,8 @@ export function setEarly(id: string | null | undefined): number | undefined {
 export class RangeInput {
 	element: HTMLInputElement | undefined;
 	#saying = false;
+	/** What it was last given, for how far it has been moved from there. */
+	#value: number | undefined;
 
 	/**
 	 * `heard` is what to do when something other than us sets it: a screen reader,
@@ -40,6 +56,12 @@ export class RangeInput {
 		const heard = () => {
 			if (!this.#saying) this.heard(Number(input.value));
 		};
+		const moved = () => {
+			if (this.#saying) return;
+			const now = Number(input.value);
+			const nudge = input.step === 'any' && this.#value !== undefined && chromeOnAndroid();
+			this.heard(nudge ? nudged(this.#value!, now, Number(input.min), Number(input.max)) : now);
+		};
 		// The input has its first value back only once every listener has been asked.
 		const reset = (event: Event) => {
 			if (event.target === input.form) setTimeout(heard);
@@ -53,16 +75,24 @@ export class RangeInput {
 		};
 		input.addEventListener('input', refuse, true);
 		input.addEventListener('change', refuse, true);
-		input.addEventListener('input', heard);
+		input.addEventListener('input', moved);
 		document.addEventListener('reset', reset);
+		const named = spokenName(input);
 		return () => {
+			named?.();
 			this.element = undefined;
 			input.removeEventListener('input', refuse, true);
 			input.removeEventListener('change', refuse, true);
-			input.removeEventListener('input', heard);
+			input.removeEventListener('input', moved);
 			document.removeEventListener('reset', reset);
 		};
 	};
+
+	/** Puts it where the control is, saying nothing. */
+	hold(value: number): void {
+		this.#value = value;
+		if (this.element) this.element.value = String(value);
+	}
 
 	/** Sets it as the reader has just set the control, for whoever is listening to the input itself. */
 	say(type: 'input' | 'change', value: number): void {

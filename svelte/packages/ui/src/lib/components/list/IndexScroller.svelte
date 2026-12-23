@@ -38,6 +38,7 @@
 	import { hearsScroll, isPage, jumpTo, listItems, listScroller, topLine, topOf } from './list-places.ts';
 	import { hasIndex } from './scrollbar-parts.ts';
 	import { watchesContent } from './watches-content.ts';
+	import { spokenName, talkBackTurn, turnedByTalkBack } from '../../interaction/spoken-name.ts';
 
 	const theme = useTheme();
 	const ticker = new DetentTicker();
@@ -199,7 +200,8 @@
 		onkeydown?.(event);
 		if (disabled || !sections.length || event.defaultPrevented || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
 		const last = sections.length - 1;
-		const to = { ArrowDown: Math.min(at + 1, last), ArrowUp: Math.max(at - 1, 0), Home: 0, End: last }[event.key];
+		const turn = talkBackTurn(event);
+		const to = turn ? Math.min(last, Math.max(0, at + turn)) : { ArrowDown: Math.min(at + 1, last), ArrowUp: Math.max(at - 1, 0), Home: 0, End: last }[event.key];
 		if (to === undefined) return;
 		event.preventDefault();
 		goTo(to);
@@ -246,6 +248,8 @@ while it is there, so the list draws no scrollbar.
 	aria-valuemax={Math.max(0, sections.length - 1)}
 	aria-valuenow={Math.max(0, at)}
 	aria-valuetext={spoken}
+	{@attach spokenName}
+	{@attach turnedByTalkBack}
 	style={styles(
 		{
 			'--_count': String(labels.length),
