@@ -27,6 +27,10 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 On `main`, and in the next release.
 
+- **`Chart` and `Sparkline`**: a line's value with a gap on either side of it, or the
+  only one it has, is drawn as a dot. It wasn't drawn at all.
+- **`Chart`**: a `rule`'s icon and tone stay on its pin while the chart moves to new
+  data. For as long as the move took, the pin had its label in the axis's colour.
 - **`ColourPicker`**: the colours end where the marker does. The marker stops short
   of the edge, to share the corner's centre, and the colours ran on past it, so at
   an end it stood on a colour that wasn't the one it had chosen. They now hold

@@ -98,7 +98,10 @@ internal class Rule(
     /** Drawn in its pin in place of the [label], which it is then spoken as. */
     val icon: ImageVector? = null,
     val tone: Tone? = null,
-)
+) {
+    /** The same rule somewhere else, on its way from one chart to the next. */
+    fun at(x: Double?, y: Double?): Rule = Rule(x, y, label, style, onEnd, icon, tone)
+}
 
 /**
  * A [ChartScope.region], in the chart's own units: `null` on an axis it spans

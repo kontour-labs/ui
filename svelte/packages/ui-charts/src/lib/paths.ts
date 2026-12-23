@@ -106,7 +106,7 @@ export const linePath = (points: readonly (Point | undefined)[], interpolation: 
 export function runPath(run: readonly Point[], interpolation: ChartInterpolation, start: 'M' | 'L' = 'M'): string {
 	const first = `${start}${at(run[0]!.x, run[0]!.y)}`;
 	// Drawn as a dot, which a move alone isn't.
-	if (run.length === 1) return start === 'M' ? `${first}h0` : first;
+	if (run.length === 1) return start === 'M' ? `${first}L${at(run[0]!.x, run[0]!.y)}` : first;
 	if (interpolation === 'monotone') return first + monotone(run);
 	let path = first;
 	for (let i = 1; i < run.length; i++) {
