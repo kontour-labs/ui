@@ -17,11 +17,6 @@
       "what": "Collections and dates",
       "names": [
         "DocumentTabs.movesBetweenStrips",
-        "ActivityCalendar",
-        "ActivityCalendarColours",
-        "ActivityLegend",
-        "ActivityLevels",
-        "ActivityMark",
         "CalendarMonth",
         "CalendarNavigationState",
         "DateField",
@@ -65,13 +60,11 @@
         "PullToRefresh",
         "PullToRefreshState",
         "RangePosition",
-        "RelativeTimeText",
         "rememberScrollbarListState",
         "ReorderableState",
         "ReorderHandleSide",
         "Scrollbar",
         "SectionHeader",
-        "SortDirection",
         "SplitListItem",
         "SplitListItemScope",
         "SwipeAction",
@@ -79,14 +72,6 @@
         "SwipeActionsState",
         "SwipeToDismiss",
         "SwipeValue",
-        "Table",
-        "TableAlign",
-        "TableColours",
-        "TableLines",
-        "TableScope",
-        "TableSelection",
-        "TableSort",
-        "TableState",
         "TextFieldListItem",
         "TimeField",
         "TimePicker",
@@ -258,7 +243,8 @@
         "ExtendedFloatingActionButton.href",
         "Card.href",
         "Tag.href",
-        "MenuItem.href"
+        "MenuItem.href",
+        "Table.rowHref"
       ],
       "kind": "platform",
       "reason": "On the web what goes somewhere is a link, which opens in a new tab and works before the JavaScript has loaded. In Compose a press navigates in code."
@@ -948,6 +934,24 @@
       ],
       "kind": "platform",
       "reason": "A server draws the page before the reader's browser has it, so a choice of dark or light has to reach it in a cookie. A Compose app passes its own setting to the theme."
+    },
+    {
+      "side": "svelte",
+      "name": ["Table.aria-label", "ActivityCalendar.aria-label"],
+      "kind": "idiom",
+      "reason": "In Compose a name for the whole of one goes on its modifier, `Modifier.semantics`. Here it has to reach the table or the grid inside, which is not the element that the other attributes go on."
+    },
+    {
+      "side": "svelte",
+      "name": ["ActivityCalendarColours.empty", "ActivityCalendarColours.full"],
+      "kind": "idiom",
+      "reason": "`ActivityCalendarDefaults.colours()` takes both, and makes the levels between them. A partial `colours` is where that function's arguments go."
+    },
+    {
+      "side": "svelte",
+      "name": ["TableColumn.title", "TableColumn.text", "TableColumn.cell", "TableColumn.key", "TableColumn.width", "TableColumn.weight", "TableColumn.minWidth", "TableColumn.maxWidth", "TableColumn.numeric", "TableColumn.align", "TableColumn.sortable", "TableColumn.maxLines", "TableColumn.footer"],
+      "kind": "idiom",
+      "reason": "What `TableScope.column` takes, where a column is an object here. `text` is the cell that is only words, since a function that gives words and a snippet can't be told apart."
     }
   ]
 }

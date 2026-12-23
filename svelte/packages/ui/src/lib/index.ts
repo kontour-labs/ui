@@ -20,4 +20,5 @@ export * from './components/datetime/index.ts';
 export * from './components/display/index.ts';
 export * from './components/list/index.ts';
 export * from './components/selection/index.ts';
+export * from './components/table/index.ts';
 export * from './components/text/index.ts';
