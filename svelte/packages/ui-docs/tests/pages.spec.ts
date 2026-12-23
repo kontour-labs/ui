@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { notInSvelte } from './not-in-svelte.ts';
 
 /**
  * Every page there is, in both libraries, narrow and wide.
@@ -51,7 +52,7 @@ for (const [name, path] of [
 	['a component', '/ui/components/button?library=svelte'],
 	['a guide', '/ui/tokens'],
 	['the icons', '/ui/icons'],
-	['a component that is only in Compose', '/ui/components/event-calendar?library=svelte'],
+	...(notInSvelte ? [['a component that is only in Compose', `/ui/${notInSvelte}?library=svelte`] as const] : []),
 ] as const) {
 	for (const colorScheme of ['light', 'dark'] as const) {
 		test(`axe has nothing to say about ${name}, ${colorScheme}`, async ({ page }) => {
