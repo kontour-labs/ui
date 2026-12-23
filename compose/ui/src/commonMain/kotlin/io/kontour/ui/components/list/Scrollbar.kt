@@ -132,9 +132,6 @@ object ScrollbarDefaults {
         @Composable @ReadOnlyComposable get() = Theme.componentDefaults.scrollbarHoveredThickness
     val MinThumbLength: Dp = 32.dp
 
-    /** The hairline over a strip of tabs, which has no room of its own for a bar, and doesn't widen under a pointer. */
-    internal val StripThickness: Dp = 2.dp
-
     /**
      * How thick the bar is under touch, where it is an indicator rather than a
      * handle: thinner than a pointer's, as every phone's is.
@@ -684,6 +681,9 @@ private fun rememberShownWhileScrolling(state: ScrollableState, held: Boolean): 
     }
     return scrolling || lingering
 }
+
+/** The hairline over a strip of tabs, which has no room of its own for a bar, and doesn't widen under a pointer. */
+internal val StripScrollbarThickness: Dp = 2.dp
 
 /**
  * How long a touch scroller's bar stays after the scroll stops, before it

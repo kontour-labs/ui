@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { groupPosition, Icon, ListItem, Text } from '@kontour-labs/ui';
+	import { Icon, ListItem, ListSection } from '@kontour-labs/ui';
 	import { IconBell, IconStar } from '@tabler/icons-svelte-runes';
 
 	const rows = [
@@ -8,29 +8,13 @@
 	];
 </script>
 
-<section>
-	<Text as="h2" textStyle="titleSmall">Notifications</Text>
-	<div class="group">
-		{#each rows as { label, supporting, icon, href }, index (href)}
-			<!-- The row is the link: its own press, its own role. -->
-			<ListItem {label} {supporting} {href} position={groupPosition(index, rows.length)}>
-				{#snippet leading()}<Icon {icon} />{/snippet}
-			</ListItem>
-		{/each}
-	</div>
-</section>
-
-<style>
-	section {
-		display: grid;
-		gap: var(--k-spacing-xs);
-	}
-	/* The title starts where the rows' words do. */
-	section > :global(h2) {
-		padding-inline: var(--k-spacing-md);
-	}
-	.group {
-		display: grid;
-		gap: var(--k-list-item-spacing);
-	}
-</style>
+<!-- A titled group: the section lines its title up with the rows' words, and rounds
+     the first and the last. -->
+<ListSection title="Notifications">
+	{#each rows as { label, supporting, icon, href } (href)}
+		<!-- The row is the link: its own press, its own role. -->
+		<ListItem {label} {supporting} {href}>
+			{#snippet leading()}<Icon {icon} />{/snippet}
+		</ListItem>
+	{/each}
+</ListSection>

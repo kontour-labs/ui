@@ -120,7 +120,7 @@ Scaffold(topBar = { TopBar { +"Stops" } }) { bars ->
 <!--sample:PatternScrollingScreen-->
 ```svelte
 <script lang="ts">
-	import { groupPosition, Icon, ListItem, Scaffold, TopBar } from '@kontour-labs/ui';
+	import { Icon, ListGroup, ListItem, Scaffold, TopBar } from '@kontour-labs/ui';
 	import { IconBus } from '@tabler/icons-svelte-runes';
 </script>
 
@@ -129,18 +129,18 @@ Scaffold(topBar = { TopBar { +"Stops" } }) { bars ->
 <Scaffold>
 	{#snippet topBar()}<TopBar label="Stops" />{/snippet}
 	<main>
-		{#each stops as stop, index (stop.id)}
-			<ListItem label={stop.name} supporting="{stop.routes} routes" href="/stops/{stop.id}" position={groupPosition(index, stops.length)}>
-				{#snippet leading()}<Icon icon={IconBus} />{/snippet}
-			</ListItem>
-		{/each}
+		<ListGroup>
+			{#each stops as stop (stop.id)}
+				<ListItem label={stop.name} supporting="{stop.routes} routes" href="/stops/{stop.id}">
+					{#snippet leading()}<Icon icon={IconBus} />{/snippet}
+				</ListItem>
+			{/each}
+		</ListGroup>
 	</main>
 </Scaffold>
 
 <style>
 	main {
-		display: grid;
-		gap: var(--k-list-item-spacing);
 		/* The page's margin. The bar's height is already kept clear. */
 		padding: 0 var(--k-spacing-md) var(--k-spacing-xl);
 	}
@@ -225,7 +225,7 @@ ListSection(title = { +"Notifications" }) {
 <!--sample:PatternRows-->
 ```svelte
 <script lang="ts">
-	import { groupPosition, Icon, ListItem, Text } from '@kontour-labs/ui';
+	import { Icon, ListItem, ListSection } from '@kontour-labs/ui';
 	import { IconBell, IconStar } from '@tabler/icons-svelte-runes';
 
 	const rows = [
@@ -234,32 +234,16 @@ ListSection(title = { +"Notifications" }) {
 	];
 </script>
 
-<section>
-	<Text as="h2" textStyle="titleSmall">Notifications</Text>
-	<div class="group">
-		{#each rows as { label, supporting, icon, href }, index (href)}
-			<!-- The row is the link: its own press, its own role. -->
-			<ListItem {label} {supporting} {href} position={groupPosition(index, rows.length)}>
-				{#snippet leading()}<Icon {icon} />{/snippet}
-			</ListItem>
-		{/each}
-	</div>
-</section>
-
-<style>
-	section {
-		display: grid;
-		gap: var(--k-spacing-xs);
-	}
-	/* The title starts where the rows' words do. */
-	section > :global(h2) {
-		padding-inline: var(--k-spacing-md);
-	}
-	.group {
-		display: grid;
-		gap: var(--k-list-item-spacing);
-	}
-</style>
+<!-- A titled group: the section lines its title up with the rows' words, and rounds
+     the first and the last. -->
+<ListSection title="Notifications">
+	{#each rows as { label, supporting, icon, href } (href)}
+		<!-- The row is the link: its own press, its own role. -->
+		<ListItem {label} {supporting} {href}>
+			{#snippet leading()}<Icon {icon} />{/snippet}
+		</ListItem>
+	{/each}
+</ListSection>
 ```
 
 <!--compose-->
@@ -281,9 +265,8 @@ ListSection(title = { +"Notifications" }) {
 <!--svelte-->
 
 - **Use `ListGroup`, or `ListSection` for a title over the rows.** Each row in one works
-  out its own corners, and the hairline between them is given. The example above counts by
-  hand, with `groupPosition(index, count)` and a gap of `var(--k-list-item-spacing)`,
-  which is for a layout of your own.
+  out its own corners, and the hairline between them is given. In a layout of your own,
+  `groupPosition(index, count)` counts them, with a gap of `var(--k-list-item-spacing)`.
 - **A row that goes somewhere has an `href`**, and one that does something an `onclick`.
   Don't put a link or a button round the row. The row's own has the press, the focus ring
   and the role.
@@ -668,7 +651,7 @@ Scaffold(topBar = { TopBar { +"Settings" } }) { bars ->
 <!--sample:PatternSettingsPage-->
 ```svelte
 <script lang="ts">
-	import { ListItem, Scaffold, SelectionRow, Switch, Text, TopBar } from '@kontour-labs/ui';
+	import { ListItem, ListSection, Scaffold, SelectionRow, Switch, TopBar } from '@kontour-labs/ui';
 
 	let alerts = $state(true);
 </script>
@@ -676,39 +659,24 @@ Scaffold(topBar = { TopBar { +"Settings" } }) { bars ->
 <Scaffold>
 	{#snippet topBar()}<TopBar label="Settings" />{/snippet}
 	<main>
-		<section>
-			<Text as="h2" textStyle="titleSmall">Saved</Text>
-			<div class="group">
-				<ListItem label="Favourites" href="/favourites" position="first" />
-				<ListItem label="Notifications" href="/notifications" position="last" />
-			</div>
-		</section>
-		<section>
-			<Text as="h2" textStyle="titleSmall">Alerts</Text>
-			<SelectionRow role="switch" label="Service alerts" bind:selected={alerts} position="only">
+		<ListSection title="Saved">
+			<ListItem label="Favourites" href="/favourites" />
+			<ListItem label="Notifications" href="/notifications" />
+		</ListSection>
+		<ListSection title="Alerts" footer="Delays and diversions on the lines you use.">
+			<SelectionRow role="switch" label="Service alerts" bind:selected={alerts}>
 				{#snippet trailing()}<Switch />{/snippet}
 			</SelectionRow>
-		</section>
+		</ListSection>
 	</main>
 </Scaffold>
 
 <style>
-	/* Between the sections. Inside one, the group spaces its rows. */
+	/* Between the sections. Inside one, the section spaces its rows. */
 	main {
 		display: grid;
 		gap: var(--k-spacing-lg);
 		padding: 0 var(--k-spacing-md) var(--k-spacing-xl);
-	}
-	section {
-		display: grid;
-		gap: var(--k-spacing-xs);
-	}
-	section > :global(h2) {
-		padding-inline: var(--k-spacing-md);
-	}
-	.group {
-		display: grid;
-		gap: var(--k-list-item-spacing);
 	}
 </style>
 ```
@@ -724,9 +692,8 @@ title flush with that and not 16dp in. Fields in it want `spacing = Theme.spacin
 
 <!--svelte-->
 
-In Svelte each of those sections can be a `ListSection` with a `title` and the rows
-inside it, which then needs none of the styles the example gives its headings and
-groups. If it holds anything that is not a row, it puts its title flush with that and
+In Svelte a `ListSection` gives the rows inside it their corners as well as the
+hairline. If it holds anything that is not a row, it puts its title flush with that and
 not 16px in. Fields in it want `spacing="var(--k-spacing-md)"`.
 
 <!--/svelte-->
