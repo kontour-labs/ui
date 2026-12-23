@@ -99,6 +99,35 @@ class KeyboardFocusRingTest {
         Box(Modifier.pressable(onClick = {}, showsPress = false).padding(12.dp)) { Text("Claisebrook") }
     }
 
+    /**
+     * A swiped row's red action has its ring in white, which on a white page has
+     * to have red outside it too, or it is only a smaller red button.
+     */
+    @Test
+    fun anInsetRingWithAGapHasItsGroundOnBothSides() = runComposeUiTest {
+        setContent {
+            KontourTheme {
+                CompositionLocalProvider(LocalInputModality provides InputModality.Keyboard) {
+                    val interactions = remember { MutableInteractionSource() }
+                    Box(
+                        Modifier
+                            .testTag("action")
+                            .size(40.dp)
+                            .background(Color.Red)
+                            .insetFocusRing(interactions, colour = Color.White, gap = 2.dp)
+                            .focusable(interactionSource = interactions),
+                    )
+                }
+            }
+        }
+        val action = onNodeWithTag("action")
+        action.requestFocus()
+        waitForIdle()
+        val pixels = action.captureToImage().toPixelMap()
+        val across = (0 until 6).map { pixels[it, pixels.height / 2] }
+        assertEquals(listOf(Color.Red, Color.Red, Color.White, Color.White, Color.Red, Color.Red), across)
+    }
+
     @Test
     fun theColourPickersSquareAndTracksTakeFocusAndShowIt() {
         ringAppears({ onNodeWithContentDescription("Hue") }) { picker() }
