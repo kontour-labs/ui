@@ -15,14 +15,33 @@ DatePicker(
 )
 ```
 
-**It stops widening at `CalendarMonthDefaults.MaxWidth`**, a phone's 308dp, with
-weeks a little shorter than its days are wide. A wider picker would be larger
-but no more legible. Given more room, as with `fillMaxWidth` in a desktop
-window, it sits in the middle, its header and its weeks the same width. Give it
-less width if you want it narrower.
+<!--sample:DatePickerBasics-->
+```svelte
+<script lang="ts">
+	import { DatePicker, isoDate, type LocalDate } from '@kontour-labs/ui';
 
-Until 0.5.7 a `fillMaxWidth` or a `width` stretched the header across all of it
-while the weeks stopped at the cap.
+	const today: LocalDate = { year: 2026, month: 6, day: 12 };
+	let travelDate = $state<LocalDate | null>(null);
+</script>
+
+<!-- Timetables do not go back, so neither does the picker. -->
+<DatePicker bind:value={travelDate} {today} isDateSelectable={(date) => isoDate(date) >= isoDate(today)} />
+```
+
+**It stops widening at 308dp**, a phone's width of calendar, with weeks a little
+shorter than its days are wide. A wider picker would be larger but no more legible.
+Given more room, as in a desktop window, it sits in the middle, its header and its
+weeks the same width. Give it less width if you want it narrower.
+
+<!--compose-->
+The cap is `CalendarMonthDefaults.MaxWidth`. Until 0.5.7 a `fillMaxWidth` or a `width`
+stretched the header across all of it while the weeks stopped at the cap.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte `value` is a [plain object](date-time.md), and `bind:value` keeps yours in step.
+With a `name` the picker sends the date in a form as `2026-06-18`.
+<!--/svelte-->
 
 ### The header
 
@@ -52,8 +71,19 @@ DatePicker(
 )
 ```
 
+```svelte
+<script lang="ts">
+	import { currentDate, DatePicker, useTheme, type LocalDate } from '@kontour-labs/ui';
+
+	const theme = useTheme();
+	let birthday = $state<LocalDate | null>(null);
+</script>
+
+<DatePicker bind:value={birthday} today={currentDate()} chooserIcon={theme.icons.chevronDown} />
+```
+
 **`chooserIcon` turns the wheels on**, as well as being the glyph. Pass one and
-the header becomes a `Role.Button` with a focus ring and a press state. Leave it
+the header becomes a button with a focus ring and a press state. Leave it
 out and the header is only a title. Unlike the arrows it is off by default,
 because a popover needs an `OverlayHost` and throws without one, and calendars
 are used in tests, previews and pages that have none.
@@ -62,27 +92,35 @@ The wheels drive the calendar live, so the weeks behind the popover are already
 on the month the drum is showing. They are jumped to, not scrolled through,
 while the wheels are up.
 
+<!--compose-->
 **The year drum reaches 120 years either side of wherever the calendar
 started.** That point is fixed: a range that followed the visible year would
 shift the list under the finger as it moved. It widens if you go outside it, so
 the drum always has a row for the month on screen.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte the year drum reaches 120 years either side of the year on show when the wheels
+open. It stays there while they are open, because a range that followed the visible year
+would shift the list under the finger as it moved.
+<!--/svelte-->
 
 A jump is navigation, not selection. Landing on a month whose days are all
 outside `isDateSelectable` shows weeks of disabled days.
 
 **A button with a calendar glyph goes back to today.** The header has it
 whenever `today` is known. Pressing it brings the calendar to today's month if
-it is somewhere else, and then flashes today's date: a colour from the theme
+it is somewhere else, or if today's week has been scrolled off with its month still
+in the header, and then flashes today's date: a colour from the theme
 pulses in and out of the day's circle, twice. So it always does something, even
 on a month where today is easy to miss. The flash stays inside the circle, so on
 a range picker it does not spill into the band when today is in the range.
 
-The library draws that glyph itself, so the button is there with nothing
-supplied. `todayIcon` swaps in an app's own to match its icon set, and
-`todayIcon = null` leaves it out. The same goes for
-[`DateRangePicker`](date-range-picker.md). A
-[`CalendarMonth`](calendar-month.md) on its own has no header: the month it
-shows is the caller's to change.
+The library draws that glyph itself, so the button is there with nothing supplied.
+`todayIcon` swaps in an app's own to match its icon set, and null leaves
+it out. The same goes for [`DateRangePicker`](date-range-picker.md). A
+[`CalendarMonth`](calendar-month.md) on its own has no header: the month it shows is
+the caller's to change.
 
 ### The weeks scroll
 
@@ -97,6 +135,17 @@ A finger's drag scrolls them and settles on a week. A wheel or a trackpad
 scrolls them and stops where it stops. The arrows, the today button, the
 chooser's wheels and a `jumpTo` from your code scroll to the month's first week.
 
+<!--compose-->
+`jumpTo` is on the `CalendarNavigationState` you pass as `navigation`, from
+`rememberCalendarNavigationState(date)`.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte `jumpTo` is on the `CalendarNavigationState` you pass as `navigation`. Make one
+with `new CalendarNavigationState(date)`, and read its `visibleMonth` to know which month
+is in the header.
+<!--/svelte-->
+
 A month more than half a year away slides in a screen's height, as the event
 calendar's does, so today pressed years away is there as soon as the next month
 would be. While the chooser's wheels are turning, and under reduced motion, a
@@ -106,8 +155,10 @@ month is jumped to.
 scrolling page does, so a drag that starts on the weeks moves the weeks. Drag
 the header, or anything outside the picker, to scroll the page.
 
+<!--compose-->
 It paged sideways a month at a time until 0.5.7. See
 [Migrating](../migrating.md#056-to-057).
+<!--/compose-->
 
 ### What the app has to say about a day
 
@@ -154,6 +205,39 @@ DatePicker(
 )
 ```
 
+<!--sample:DatePickerDecorated-->
+```svelte
+<script lang="ts">
+	import { DatePicker, isoDate, useTheme, type DayDecoration, type LocalDate } from '@kontour-labs/ui';
+
+	const theme = useTheme();
+	let travelDate = $state<LocalDate | null>(null);
+
+	const fares: Record<string, number> = { '2026-06-15': 42, '2026-06-16': 38 };
+	const holidays = ['2026-06-08'];
+	const booked = ['2026-06-16'];
+
+	function decoration(date: LocalDate): DayDecoration | null {
+		const day = isoDate(date);
+		const fare = fares[day];
+		if (fare === undefined && !holidays.includes(day) && !booked.includes(day)) return null;
+		return {
+			// The fare under the day, the cheapest in green, and said in words after the date.
+			text: fare === undefined ? undefined : theme.formats.currency(fare, 'AUD'),
+			textColour: fare !== undefined && fare < 40 ? 'success.solid' : undefined,
+			// A dot for a trip already booked.
+			dots: booked.includes(day) ? ['info.solid'] : [],
+			// A public holiday in a colour of its own; the chosen day is drawn over it.
+			containerColour: holidays.includes(day) ? 'warning.container' : undefined,
+			// Green and blue on the chosen day too, not its ink.
+			keepColours: true,
+		};
+	}
+</script>
+
+<DatePicker bind:value={travelDate} today={{ year: 2026, month: 6, day: 12 }} decorationFor={decoration} />
+```
+
 | Field | What it draws |
 |---|---|
 | `dots` | A dot under the day for each colour, up to three: one per calendar the day is busy in |
@@ -169,26 +253,26 @@ its colours. A day that cannot be chosen greys it. The chosen day and the range
 are drawn over the day's own colour, so a fortnight across a holiday still reads
 as one range.
 
-`keepColours = true` keeps the colours everywhere. On a chosen day each dot is
+`keepColours` keeps the colours everywhere. On a chosen day each dot is
 ringed and the line sits on a patch of the page's own ground, so a green fare is
 still green on the near-black fill. A day's own colour is a ring inside the
 fill, or a circle on the band of a range.
 
 **Given decorations, every week is a line taller**, in every month, so the
 picker does not change height between a month with fares and one without. The
-numbers stay where they were. A picker that only draws dots says
-`showDecorationLine = false` and keeps its weeks as they were; text and icons
+numbers stay where they were. A picker that only draws dots turns
+`showDecorationLine` off and keeps its weeks as they were; text and icons
 are then not drawn. `DateRangePicker`, `DateTimePicker` and `CalendarMonth` take
 the same two.
 
 ### It needs its whole month
 
-**Every month is six weeks tall**, with blank weeks at the end of a shorter one.
-Months are four, five or six weeks, and a picker as tall as each would change
-height with the month and move a scrolling page. A
-[`CalendarMonth`](calendar-month.md) on its own is still as tall as its weeks.
+**The picker is six weeks tall, whichever month it is on.** Months are four, five or
+six weeks, and a picker as tall as each would change height with the month and move
+a scrolling page. A [`CalendarMonth`](calendar-month.md) on its own is still as tall
+as its weeks.
 
-So it has nowhere to put its sixth row in a window shorter than about 400dp, and
+So it has nowhere to put its sixth week in a window shorter than about 400dp, and
 a phone turned sideways is 360. **Put it somewhere that scrolls.**
 
 ---
@@ -198,14 +282,42 @@ a phone turned sideways is 360. **Put it somewhere that scrolls.**
 The month header is a polite live region, so a change of month is announced. The
 arrows carry "Previous month" and "Next month".
 
-It is also a `Role.Button` labelled "Choose month and year", which is the
-keyboard and screen-reader route to the wheels. The wheels inside are
-`WheelPicker`s, each in a box named "Month" and "Year".
+<!--compose-->
+Given a `chooserIcon`, it is also a `Role.Button` labelled "Choose month and year", which
+is the keyboard and screen-reader route to the wheels.
+<!--/compose-->
 
-The grid itself is [`CalendarMonth`](calendar-month.md). Each day is a
-`selectable` node with `Role.Button` and
-`stateDescription = formats.dateFull(date)` ("Thursday 18 June 2026"), set on
-the node that is pressed.
+<!--svelte-->
+In Svelte, given a `chooserIcon`, it is also a button named by the month, with "Choose
+month and year" as its description. It is the keyboard and screen-reader route to the
+wheels.
+<!--/svelte-->
+
+The wheels inside are `WheelPicker`s, each in a box named "Month" and "Year".
+
+<!--compose-->
+The days are [`CalendarMonth`](calendar-month.md)'s. Each is a `selectable` node with
+`Role.Button` and `stateDescription = formats.dateFull(date)` ("Thursday 18 June 2026"),
+set on the node that is pressed.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte the weeks are a `grid` named by the month in the header, and the days are
+[`CalendarMonth`](calendar-month.md)'s: a button each, named by its full date, "Thursday,
+18 June 2026".
+
+**The whole calendar is one stop for the keyboard**, at the chosen day, or today, or the
+first that can be chosen. The keys pass over days that can't be, and the weeks scroll to
+keep up:
+
+| Key | Goes |
+|---|---|
+| Left and Right | A day, the way the page is read |
+| Up and Down | A week |
+| Home and End | To the ends of the week |
+| Page Up and Page Down | A month, and with Shift a year |
+| Enter and Space | Nowhere: they choose the day |
+<!--/svelte-->
 
 `isDateSelectable` disables a day and doesn't hide it, so the shape of the month
 stays readable and an unavailable date is announced as unavailable.
@@ -215,8 +327,7 @@ it opens the chooser, gain the edge every ghost button takes at this tier. The
 grid draws today's ring and the focus ring thicker. The wheels take the tier as
 [`WheelPicker`](wheel-picker.md) does.
 
-Under reduced motion a new month fades in where the old one was rather than
-sliding a third of the calendar's width, and the chooser fades in place rather
-than scaling up. A swipe leaves the months where they are, and a swipe past the
-line fades the next one in, as the arrows do. The today button's flash pulses a colour in the day at
-every setting, which is not movement.
+Under reduced motion a month is jumped to and not scrolled to, and the chooser
+fades in place rather than scaling up. The weeks still scroll under a finger. The
+today button's flash pulses a colour in the day at every setting, which is not
+movement.

@@ -17,6 +17,19 @@ DateRangePicker(
 )
 ```
 
+<!--sample:DateRangePickerBasics-->
+```svelte
+<script lang="ts">
+	import { DateRangePicker, type LocalDate } from '@kontour-labs/ui';
+
+	let start = $state<LocalDate | null>(null);
+	let end = $state<LocalDate | null>(null);
+</script>
+
+<!-- `end` is null after the first press and there after the second, so a half-picked range can be shown. -->
+<DateRangePicker bind:start bind:end today={{ year: 2026, month: 6, day: 12 }} />
+```
+
 **The first tap sets the start and clears any end, and the second sets the
 end.** Tapping before the current start restarts the range there, so a range is
 never backwards.
@@ -27,8 +40,8 @@ many months as it needs. From the 20th back to the 16th chooses the 16th to the
 the press moves, and the band fills each day at once as the press reaches it.
 Each day reached is a tick in the hand.
 
-- **A mouse or a pen** draws one by dragging from its first day. Neither scrolls
-  the weeks by dragging, so the drag is the range.
+- **A mouse** draws one by dragging from its first day. It doesn't scroll the weeks
+  by dragging, so the drag is the range.
 - **A finger** scrolls the weeks when it drags up or down. To draw a range, set
   off across from the first day, which starts at once, or hold the day still for
   a quarter of a second and then drag any way. **Or press the start or the end
@@ -49,28 +62,43 @@ it is in.
 ends that it may not have, such as a weekend in a run of weekdays, are still in
 the band, with their numbers greyed.
 
+<!--compose-->
+A pen draws a range as a mouse does.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte a pen is treated as a finger, because the browser scrolls with both.
+<!--/svelte-->
+
 Dragging is never the only way to reach a range, because both ends can be
 tapped. See the accessibility note below.
 
-**The weeks scroll**, six in view, as on [`DatePicker`](date-picker.md#the-weeks-scroll),
-so a range across a month's end is one band. The header's calendar glyph brings
-them back to today and flashes the day, as on
-[`DatePicker`](date-picker.md#the-header).
+**The weeks scroll**, six in view, as on
+[`DatePicker`](date-picker.md#the-weeks-scroll), so a range across a month's end is
+one band. The header's calendar glyph brings them back to today and flashes the day,
+as on [`DatePicker`](date-picker.md#the-header).
 
 **The month header opens two wheels**, as it does on
 [`DatePicker`](date-picker.md#the-header), because a range six months out is a
 long scroll otherwise.
 
+<!--compose-->
 Until 0.5.7 the months paged sideways, and a drag crossed into the next by the
 header's arrows. See [Migrating](../migrating.md#056-to-057).
+<!--/compose-->
+
+<!--svelte-->
+In Svelte `bind:start` and `bind:end` keep yours in step, and `onRangeChange` hears both.
+`startName` and `endName` are what a form sends them under, as `2026-06-18`.
+<!--/svelte-->
 
 ## Decorations in a range
 
 `decorationFor` and `showDecorationLine` are a
-[`DatePicker`](date-picker.md#what-the-app-has-to-say-about-a-day)'s. In the
-band between the range's ends a decoration keeps its colours, so a fare in green
-is still green. On the ends it takes their ink, unless it keeps its colours
-there too with `keepColours`. Today's ring stays a circle inside the band.
+[`DatePicker`](date-picker.md#what-the-app-has-to-say-about-a-day)'s. In the band
+between the range's ends a decoration keeps its colours, so a fare in green is still
+green. On the ends it takes their ink, unless it keeps its colours there too with
+`keepColours`. Today's ring stays a circle inside the band.
 
 ---
 
@@ -80,11 +108,11 @@ Everything on [`DatePicker`](date-picker.md) applies to the grid.
 
 The range is announced through each day's own state, with no separate summary,
 so a user reviewing the selection hears it by moving across the days. After its
-date, the first day says `Theme.strings.rangeStart`, a day inside says
+date, the first day says the theme's string `rangeStart`, a day inside says
 `inRange`, and the last says `rangeEnd`: "Range start", "In range", "Range end"
 in English. A start with no end yet, or a range of one day, says it is the
 start. Where the range matters as a whole, put it in the prose beside the
-picker: "18 to 22 June" as `Text`.
+picker: "18 to 22 June".
 
 `onRangeChange` fires with a null end on the first tap. Show the half-picked
 range and don't wait for both, or a screen reader user gets no confirmation that
@@ -100,4 +128,5 @@ month instead of scrolling there, and a tapped end's fill arrives without its
 overshoot. A drag is left alone: the range follows the press at every setting.
 
 Not everyone can hold a finger still to start a drag, or move a range's end
-under a finger. Tapping the two ends reaches every range a drag does.
+under a finger. Tapping the two ends reaches every range a drag does, and so does
+choosing each from the keyboard.

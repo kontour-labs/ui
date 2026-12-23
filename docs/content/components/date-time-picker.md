@@ -1,7 +1,7 @@
 # `DateTimePicker`
 
 **A [`DatePicker`](date-picker.md) and a [`TimePicker`](time-picker.md), as one
-value.** It has the month grid with its header, paging, chooser and marks, and
+value.** It has the scrolling weeks with their header, chooser and marks, and
 the hour and minute wheels on the reader's own clock. Each is as it is on its
 own, except for the wheels' width. A day tapped keeps the time, and a wheel
 turned keeps the day.
@@ -19,6 +19,19 @@ DateTimePicker(
     isDateSelectable = { it >= LocalDate(2026, 6, 12) },
     minuteStep = 5,
 )
+```
+
+<!--sample:DateTimePickerBasics-->
+```svelte
+<script lang="ts">
+	import { compareDates, DateTimePicker, type LocalDateTime } from '@kontour-labs/ui';
+
+	const today = { year: 2026, month: 6, day: 12 };
+	let leaveAt = $state.raw<LocalDateTime>({ ...today, hour: 8, minute: 15 });
+</script>
+
+<!-- One value, a day and a time: a day pressed keeps the time, and a wheel turned keeps the day. -->
+<DateTimePicker bind:value={leaveAt} {today} isDateSelectable={(date) => compareDates(date, today) >= 0} minuteStep={5} />
 ```
 
 The calendar's parameters (`today`, `isDateSelectable`, `decorationFor`, the
@@ -45,18 +58,43 @@ DateTimePicker(
 )
 ```
 
+```svelte
+<script lang="ts">
+	import { currentDateTime, DateTimePicker } from '@kontour-labs/ui';
+
+	// Leave no sooner than now: earlier days are refused, and today the wheels
+	// start at the next five minutes.
+	const now = currentDateTime();
+	let leaveAt = $state.raw(now);
+</script>
+
+<DateTimePicker bind:value={leaveAt} minuteStep={5} earliest={now} />
+```
+
+<!--svelte-->
+In Svelte `value` is a [plain object](date-time.md) with the date and the time in it. With
+a `name` the picker sends it in a form as `2026-06-18T08:15`.
+<!--/svelte-->
+
 The hour and minute wheels go round, as the time picker's do, unless
-`infinite = false`. The day stays as it is when the hours pass midnight, because
-a wheel that moved it would page the calendar while the reader was using the
+`infinite` is off. The day stays as it is when the hours pass midnight, because
+a wheel that moved it would scroll the calendar while the reader was using the
 wheels.
 
 **Now** is under the wheels, as on the time picker, both beside the calendar and
 in the popover described below. The wheels scroll to the time now, and the day
-becomes today, the calendar paging to it, or tomorrow when the time rounds past
+becomes today, the calendar scrolling to it, or tomorrow when the time rounds past
 midnight. Where `isDateSelectable` refuses tomorrow, the wheels stop at the last
-step of today instead: 23:55 by fives. `now` reads the clock,
-`DateTimePickerDefaults.currentDateTime()` by default, and `null` hides the
-button.
+step of today instead: 23:55 by fives. `now` is the function it reads, the
+device's own clock by default, and `null` hides the button.
+
+<!--compose-->
+The default is `DateTimePickerDefaults.currentDateTime()`.
+<!--/compose-->
+
+<!--svelte-->
+In Svelte the default is `currentDateTime`.
+<!--/svelte-->
 
 **Each change, and then the settled one.** `onValueChange` hears every change: a
 day tapped, and each row a wheel turns past. `onValueChangeFinished` hears a
@@ -89,6 +127,12 @@ away. The popover is a [`Popover`](popover.md), so it needs an
 [`OverlayHost`](overlay-host.md) to open into, as a menu does. It scales from
 its pill as it fades, and under reduced motion it only fades.
 
+<!--svelte-->
+In Svelte, with no `OverlayHost` the row still says the time, and pressing it does nothing.
+What the server draws is arranged by the same widths, so the picker doesn't change as the
+page loads.
+<!--/svelte-->
+
 Only the width the picker is given decides, never its height, so nothing changes
 arrangement as a page scrolls or a sheet is dragged. The calendar keeps its
 month through a change of arrangement. The wheels never go under the calendar,
@@ -107,15 +151,15 @@ today than now: only the caller knows whether now is the floor.
 ## Accessibility
 
 It reads as the two pickers do. The month header is a live region that announces
-each month paged to. Each day says its full date when pressed and whether it can
-be chosen. The wheels are named "Hour", "Minute" and, on a 12-hour clock, "AM or
-PM", each reporting its centred value as its state.
+each month scrolled to. Each day says its full date and whether it can be chosen.
+The wheels are named "Hour", "Minute" and, on a 12-hour clock, "AM or PM", each
+reporting its centred value as its state.
 
-Where the time is a row under the calendar, its pill is a button named "Time"
-that says the time as its state ("Time, 8:15 pm, button") and can be expanded
-and collapsed. Opened from the keyboard, the focus goes to the hour wheel in the
-popover, which the arrows and typing turn as a [`TimePicker`](time-picker.md)'s
-do. When it closes the focus comes back to the pill.
+Where the time is a row under the calendar, its pill is a button that says "Time"
+and then the time ("Time, 8:15 pm, button") and can be expanded and collapsed.
+Opened from the keyboard, the focus goes to the hour wheel in the popover, which the
+arrows and typing turn as a [`TimePicker`](time-picker.md)'s do. When it closes the
+focus comes back to the pill.
 
 Set `minuteStep` here where you can, as on the time picker: at 1 the minute
 wheel has sixty stops to swipe across.
