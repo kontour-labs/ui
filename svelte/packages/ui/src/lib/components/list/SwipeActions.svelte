@@ -61,7 +61,7 @@
 	} from './swipe-actions.ts';
 	import { innerSwipe, SwipeActionsState as State, type SwipeAnchors } from './swipe-actions-state.svelte.ts';
 	import SwipeActionButton from './SwipeActionButton.svelte';
-	import { rowDrag, rowScroll } from './swipe-gestures.ts';
+	import { commitsAfter, rowDrag, rowScroll } from './swipe-gestures.ts';
 
 	const context = enclosingTheme();
 	const tokens = $derived(context?.choices.tokens);
@@ -271,7 +271,7 @@
 		pointOfNoReturn.at(committing ? 1 : 0);
 		dealt.at(offset);
 	}
-	function letGo(velocity: number) {
+	function letGo(velocity: number, guessed = false) {
 		if (band.stretched) void band.release(motion.spring('default'));
 		const target = swipeTarget({
 			offset: swipe.offset,
@@ -299,7 +299,8 @@
 		}
 		// Taken on its way home from one full swipe and let go of in another, it never rested between them, and nothing says that it has arrived.
 		const again = action !== undefined && swipe.currentValue === target;
-		void inner.settle(target, motion.spring(action ? 'snappy' : 'default'), velocity).then((arrived) => {
+		// On a guess it is a while in arriving, even at an edge that it has been pushed to, or there would be no taking it back.
+		void inner.settle(target, motion.spring(action ? 'snappy' : 'default'), velocity, action && guessed ? commitsAfter : 0).then((arrived) => {
 			if (arrived && again) void settled(target);
 		});
 	}
@@ -329,7 +330,7 @@
 			moved(swipe.offset);
 			return committing;
 		},
-		settle: () => letGo(0),
+		settle: (guessed) => letGo(0, guessed),
 	});
 
 	// Putting an open row away.

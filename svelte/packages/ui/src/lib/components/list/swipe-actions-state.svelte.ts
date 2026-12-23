@@ -20,8 +20,8 @@ export interface InnerSwipe {
 	anchor(anchors: SwipeAnchors): void;
 	/** A finger moves it by this much, and it answers how much of that it went. */
 	drag(by: number): number;
-	/** Let go of. Answers whether it arrived. */
-	settle(value: SwipeValue, by: Spring | Tween, velocity: number): Promise<boolean>;
+	/** Let go of. Answers whether it arrived, which takes it `atLeast` this many milliseconds. */
+	settle(value: SwipeValue, by: Spring | Tween, velocity: number, atLeast?: number): Promise<boolean>;
 	stop(): void;
 	/** What draws it has gone. */
 	forget(): void;
@@ -51,6 +51,8 @@ export class SwipeActionsState {
 	#anchors: SwipeAnchors | undefined;
 	/** Whether a finger or a wheel has it. */
 	#held = false;
+	/** Counts what has moved it, so that one waiting to have arrived knows of another. */
+	#moves = 0;
 	#pending: { value: SwipeValue; done: () => void } | undefined;
 	#reduceMotion = () => false;
 	#onSettled: ((value: SwipeValue) => void) | undefined;
@@ -87,23 +89,30 @@ export class SwipeActionsState {
 		else await this.#move(value, slide, 0);
 	}
 
-	async #move(value: SwipeValue, by: Spring | Tween, velocity: number): Promise<boolean> {
+	async #move(value: SwipeValue, by: Spring | Tween, velocity: number, atLeast = 0): Promise<boolean> {
 		const to = this.#anchors?.[value];
 		this.#held = false;
 		if (to === undefined || Number.isNaN(to)) return false;
 		this.#place.stop();
 		this.#target = value;
+		const move = ++this.#moves;
+		const held = atLeast ? new Promise((done) => setTimeout(done, atLeast)) : undefined;
 		// Let go where it rests, it stays there. A spring given the finger's speed would go out and come back.
 		if (Math.abs(to - this.#offset) < 0.5) {
+			if (held) await held;
+			if (move !== this.#moves) return false;
 			this.#snap(value);
 			return true;
 		}
 		this.#place.snapTo(this.#offset);
 		if (!(await this.#place.animateTo(to, by, { velocity }))) return false;
+		if (held) await held;
+		if (move !== this.#moves) return false;
 		this.#rest(value);
 		return true;
 	}
 	#snap(value: SwipeValue) {
+		this.#moves++;
 		this.#held = false;
 		this.#place.snapTo(this.#anchors?.[value] || 0);
 		this.#rest(value);
@@ -146,16 +155,21 @@ export class SwipeActionsState {
 			drag(by) {
 				const all = Object.values(state.#anchors ?? {}).filter((at) => !Number.isNaN(at));
 				state.#held = true;
+				state.#moves++;
 				const to = Math.min(Math.max(...all, 0), Math.max(Math.min(...all, 0), state.#offset + by));
 				const used = to - state.#offset;
 				state.#offset = to;
 				return used;
 			},
-			settle: (value, by, velocity) => state.#move(value, by, velocity),
-			stop: () => state.#place.stop(),
+			settle: (value, by, velocity, atLeast) => state.#move(value, by, velocity, atLeast),
+			stop() {
+				state.#moves++;
+				state.#place.stop();
+			},
 			forget() {
 				state.#pending?.done();
 				state.#pending = undefined;
+				state.#moves++;
 				state.#place.stop();
 				state.#onSettled = undefined;
 				state.#settled = state.#target;

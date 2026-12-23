@@ -93,7 +93,8 @@ export interface RowScroll {
 	/** Pixels to the right, and answers whether letting go now would run the action. */
 	move(by: number): boolean;
 	/** It has been let go of, as far as anything can tell. */
-	settle(): void;
+	/** Let go of, or `guessed` to have been: nothing said so, and it is to be possible to take back for a while. */
+	settle(guessed?: boolean): void;
 }
 
 /** How far a row goes for one click of a wheel, and the most for any one event. */
@@ -110,7 +111,7 @@ const quietAfter = 250;
  * And past the point of no return, where being quiet runs the action. Fingers that
  * have stopped to think send nothing, as fingers that have gone do.
  */
-const commitsAfter = 300;
+export const commitsAfter = 300;
 /** How far back a scroll goes to undo what its coasting had decided. Fingers slip a little as they lift. */
 const undoesAt = 8;
 
@@ -186,7 +187,7 @@ export const rowScroll =
 				waiting = undefined;
 				coasting = Math.sign(across);
 				momentum.reset();
-				on.settle();
+				on.settle(true);
 				return;
 			}
 			committed = across ? runs : committed;

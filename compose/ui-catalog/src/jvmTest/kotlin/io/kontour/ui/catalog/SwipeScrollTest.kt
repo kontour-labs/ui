@@ -258,15 +258,17 @@ class SwipeScrollTest {
     /**
      * And a trackpad that turns round past the point takes the swipe back: straight
      * away, and once it had slowed enough to have been taken for coasting. It ran
-     * the action the moment it passed the point, until 2026-12-23.
+     * the action the moment it passed the point, until 2026-12-23. And with the row
+     * pushed as far as the edge, which has no way left to go in.
      */
     @Test
     fun aScrollThatTurnsRoundPastThePointOfNoReturnRunsNothing() {
-        for (slowing in listOf(emptyList(), List(9) { 0.9f * 0.93f.pow(it) })) {
+        val slower = List(9) { 0.9f * 0.93f.pow(it) }
+        for ((pushes, slowing) in listOf(11 to emptyList(), 11 to slower, 20 to slower)) {
             var ran = 0
             var furthest = 0f
             val (_, settled) = row(onArchive = { ran++ }, settleFrames = 120) { scene, at, state ->
-                repeat(11) {
+                repeat(pushes) {
                     scene.scroll(at, Offset(1f, 0f))
                     scene.frame()
                 }
@@ -281,7 +283,7 @@ class SwipeScrollTest {
                 }
             }
             assertTrue(furthest > 448f, "the row got to $furthest, short of the point of no return")
-            assertEquals(0, ran, "a swipe taken back after ${slowing.size} slower events ran the action")
+            assertEquals(0, ran, "a swipe taken back after $pushes events and ${slowing.size} slower ones ran the action")
             assertTrue(settled != SwipeValue.EndCommitted, "it was left at the edge")
         }
     }

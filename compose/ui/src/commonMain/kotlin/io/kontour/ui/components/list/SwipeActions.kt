@@ -106,6 +106,7 @@ import kotlin.math.abs
 import kotlin.math.sign
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -733,7 +734,11 @@ fun SwipeActions(
     val settleSpec: AnimationSpec<Float> = motion.springOrTween(motion.springDefault)
     val commitSpec: AnimationSpec<Float> = motion.springOrTween(motion.springSnappy)
 
-    fun settle(velocity: Float, flickVelocity: Float = flickVelocityPx) {
+    // [guessed] where nothing said that the row was let go of, and it only looks it.
+    // A full swipe is then this long in arriving at least, so that there is always
+    // time to take it back. A row already pushed as far as the edge had no way to go,
+    // and ran its action there and then. Found 2026-12-23, for 0.6.0.
+    fun settle(velocity: Float, flickVelocity: Float = flickVelocityPx, guessed: Boolean = false) {
         // The give comes home on the row's own spring, from rest: it was never a
         // place the row was, so there is nothing to carry through it.
         if (band.stretched) scope.launch { band.release(motion.springOrTween(motion.springDefault)) }
@@ -787,8 +792,25 @@ fun SwipeActions(
             // started with the finger's speed from there overshoots and comes
             // back — the jump. From rest, it stays.
             val thrown = if (abs(to - from) < 0.5f) 0f else velocity
+            val held = if (committed && guessed) {
+                async { Animatable(0f).animateTo(1f, tween(SwipeCommitsAfter.inWholeMilliseconds.toInt())) }
+            } else {
+                null
+            }
             state.anchoredState.anchoredDrag(target) { _, _ ->
-                animate(from, to, thrown, spec) { value, speed -> dragTo(value, speed) }
+                if (held == null) {
+                    animate(from, to, thrown, spec) { value, speed -> dragTo(value, speed) }
+                } else {
+                    // A pixel short until then: one interrupted within half a pixel
+                    // of an anchor has settled there, and taking the row back would
+                    // be what ran its action.
+                    val short = abs(to) - 1f
+                    animate(from, to, thrown, spec) { value, speed -> dragTo(value.coerceIn(-short, short), speed) }
+                    // Awaited and not joined: cancelled along with this, a job is
+                    // over like any other, and the row went on to the edge.
+                    held.await()
+                    dragTo(to)
+                }
             }
             if (again) arrivedAgain++
         }
@@ -1247,7 +1269,7 @@ fun SwipeActions(
                                             coasting = true
                                             letGoWay = sign(delta.x)
                                             momentum.reset()
-                                            settle(0f)
+                                            settle(0f, guessed = true)
                                             continue
                                         }
                                         settleWhenQuiet()

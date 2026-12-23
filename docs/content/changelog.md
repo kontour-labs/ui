@@ -60,9 +60,9 @@ On `main`, and in the next release.
   the top of the list pulls it too. A scroll that began further down still stops at the
   top.
 - **`SwipeActions`**: a trackpad's swipe can be taken back past the point of no return,
-  by scrolling the other way before the row reaches the edge. It ran the action as it
-  passed the point. It is now let go of when the fingers lift, or once it has stopped
-  for a moment.
+  by scrolling the other way, even with the row pushed as far as the edge. It ran the
+  action as it passed the point. It is now let go of when the fingers lift, or once it
+  has stopped for a moment.
 - **`SwipeActions`**: a row taken on its way home from a full swipe and swiped again runs
   its action again. It stayed at the edge.
 - **`SwipeActions`**: a trackpad that pans, an iPad's or an Android tablet's, moves a row

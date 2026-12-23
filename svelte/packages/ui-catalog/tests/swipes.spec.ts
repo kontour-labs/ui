@@ -191,6 +191,10 @@ test.describe('SwipeActions', () => {
 		await page.waitForTimeout(400);
 		await page.mouse.click(5, 5);
 		await rests(row, 0);
+		// And pushed as far as the edge first, with nowhere left to go when it is taken for let go of.
+		await push(row, [...steady(24, 36), ...coasts(24, 9), ...steady(-24, 28)]);
+		await rests(row, 0);
+		await page.waitForTimeout(400);
 		await push(row, steady(24, 24));
 		await page.waitForTimeout(150);
 		await push(row, steady(-24, 24));
