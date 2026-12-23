@@ -1,6 +1,9 @@
 export { default as ActivityCalendar, type ActivityCalendarProps } from './ActivityCalendar.svelte';
 export type { ActivityCalendarColours, ActivityLegend, ActivityLevels, ActivityMark } from './activity-marks.ts';
 export { default as FieldPicker, type FieldPickerProps } from './FieldPicker.svelte';
+export { default as DateTimeField, type DateTimeFieldProps } from './DateTimeField.svelte';
+export { default as DateTimePicker, type DateTimePickerProps } from './DateTimePicker.svelte';
+export { currentDateTime } from './date-times.ts';
 export { default as TimeField, type TimeFieldProps } from './TimeField.svelte';
 export { default as TimePicker, type TimePickerProps } from './TimePicker.svelte';
 export { default as WheelPicker, type WheelPickerProps } from './WheelPicker.svelte';

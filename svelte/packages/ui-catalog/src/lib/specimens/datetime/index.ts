@@ -32,6 +32,16 @@ export const datetime: Specimen[] = [
 		reportsDisabled: true,
 		minimumTarget: true,
 	},
+	calendar('DateTimePicker'),
+	{
+		name: 'DateTimeField',
+		slug: 'datetimefield',
+		draw: 'DateTimeField',
+		role: 'button',
+		accessibleName: 'Publish at 18 Jun 2026, 8:31 am',
+		reportsDisabled: true,
+		minimumTarget: true,
+	},
 	{
 		name: 'TimePicker',
 		slug: 'timepicker',

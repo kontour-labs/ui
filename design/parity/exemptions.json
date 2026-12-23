@@ -17,8 +17,6 @@
       "what": "Collections and dates",
       "names": [
         "DocumentTabs.movesBetweenStrips",
-        "DateTimeField",
-        "DateTimePicker",
         "DragItemScope",
         "DragStart",
         "DragType",
@@ -304,6 +302,8 @@
         "RangeSlider.endName",
         "DateField.name",
         "DatePicker.name",
+        "DateTimeField.name",
+        "DateTimePicker.name",
         "DateRangePicker.startName",
         "DateRangePicker.endName",
         "MultiDateField.name",
@@ -374,6 +374,7 @@
       "name": [
         "DayOfWeek",
         "LocalDate",
+        "LocalDateTime",
         "LocalTime"
       ],
       "kind": "idiom",
@@ -384,6 +385,12 @@
       "name": "currentDate",
       "kind": "idiom",
       "reason": "Compose's is `DatePickerDefaults.currentDate()`. Defaults are the props' own here, so it is a function by itself."
+    },
+    {
+      "side": "svelte",
+      "name": "currentDateTime",
+      "kind": "idiom",
+      "reason": "Compose's is `DateTimePickerDefaults.currentDateTime()`. Defaults are the props' own here, so it is a function by itself."
     },
     {
       "side": "svelte",

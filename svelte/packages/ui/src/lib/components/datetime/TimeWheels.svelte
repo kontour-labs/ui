@@ -25,6 +25,8 @@
 		onNow?: (tomorrow: boolean) => boolean;
 		/** Wheels as wide as their numbers, and not 72px, to be beside a calendar on a phone. */
 		narrow?: boolean;
+		/** Whether a time they can't show is moved to one they can. Not by wheels that are only there to be measured. */
+		corrects?: boolean;
 		/** What a form sends it as. */
 		name?: string;
 	}
@@ -54,6 +56,7 @@
 		onFinished,
 		onNow,
 		narrow = false,
+		corrects = true,
 		name,
 		class: className,
 		...rest
@@ -115,6 +118,7 @@
 	// What can't be shown is put where it is shown: a time outside the bounds, which may
 	// have moved past it, or between two steps.
 	$effect(() => {
+		if (!corrects) return;
 		const [to, from] = [shown, value];
 		untrack(() => {
 			if (!sameTime(to, from)) report(to);

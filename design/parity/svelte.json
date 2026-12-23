@@ -542,6 +542,38 @@
         "day: DayOfWeek"
       ] },
       "DateTimeConventions.weekdays": { "kind": "function", "in": "locale", "params": [] },
+      "DateTimeField": { "kind": "component", "in": "components/datetime", "params": [
+        "disabled?: boolean",
+        "label?: string",
+        "supporting?: string",
+        "errorMessage?: string",
+        "name?: string",
+        "value: LocalDateTime",
+        "formats?: LocaleFormats = theme.formats"
+      ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'value' | 'type' | 'disabled' | 'name'>"] },
+      "DateTimePicker": { "kind": "component", "in": "components/datetime", "params": [
+        "disabled?: boolean = false",
+        "today?: LocalDate | null = null",
+        "isDateSelectable?: (date: LocalDate) => boolean = () => true",
+        "decorationFor?: (date: LocalDate) => DayDecoration | null | undefined",
+        "showDecorationLine?: boolean",
+        "previousIcon?: IconSource | null",
+        "nextIcon?: IconSource | null",
+        "todayIcon?: IconSource | null",
+        "chooserIcon?: IconSource | null",
+        "navigation?: CalendarNavigationState",
+        "formats?: LocaleFormats = theme.formats",
+        "firstDayOfWeek?: DayOfWeek",
+        "value: LocalDateTime",
+        "onValueChange?: (value: LocalDateTime) => void",
+        "minuteStep?: number = 1",
+        "infinite?: boolean = true",
+        "earliest?: LocalDateTime | null",
+        "latest?: LocalDateTime | null",
+        "now?: (() => LocalDateTime) | null = currentDateTime",
+        "onValueChangeFinished?: () => void",
+        "name?: string"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
       "DayDecoration": { "kind": "interface", "in": "components/datetime", "properties": [
         "dots?: readonly Colour[]",
         "text?: string",
@@ -1226,6 +1258,13 @@
         "year: number",
         "month: number",
         "day: number"
+      ] },
+      "LocalDateTime": { "kind": "interface", "in": "locale", "properties": [
+        "year: number",
+        "month: number",
+        "day: number",
+        "hour: number",
+        "minute: number"
       ] },
       "LocalTime": { "kind": "interface", "in": "locale", "properties": [
         "hour: number",
@@ -3273,6 +3312,7 @@
         "background: string"
       ] },
       "currentDate": { "kind": "function", "in": "components/datetime", "params": [] },
+      "currentDateTime": { "kind": "function", "in": "components/datetime", "params": [] },
       "currentTime": { "kind": "function", "in": "components/datetime", "params": [] },
       "darkColours": { "kind": "value", "in": "theme/generated" },
       "dayOfWeek": { "kind": "function", "in": "locale", "params": [

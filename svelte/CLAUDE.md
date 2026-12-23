@@ -173,8 +173,9 @@ node scripts/beside-compose.mjs switch 'chip*'
   put would be scrolled to as if it were behind it. `Table` takes the padding away while
   the focus is there, with `:has(… :focus)`.
 - **`:has(input:checked)` slows every checkbox on the page in Safari**, whether or not
-  the component is there: a third of a second for a thousand. Name the way to it,
-  `:has(> .mark > input:checked)`, or give the input a class.
+  the component is there: a third of a second for a thousand. Give the input a class
+  and ask for that. The way to it, `> .mark > input`, doesn't help, though a single
+  `> input` is cheap.
 - **Safari zooms in on a field with text under 16px.** `field-input.css` makes it 16
   there, and only there.
 - **A control with a `z-index` inside needs `isolation: isolate`.** Without it an
