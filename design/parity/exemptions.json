@@ -37,7 +37,6 @@
         "DropEvent",
         "DropListState",
         "ExpandingListItem",
-        "FieldPicker",
         "IndexAlphabet",
         "IndexedGroup",
         "IndexedItems",
@@ -49,8 +48,8 @@
         "LazyListScope.listGroup",
         "LazyListScope.listSection",
         "List.indexedBy",
-        "ListGroup",
-        "ListGroupScope",
+        "ListGroupScope.field",
+        "ListGroupScope.split",
         "ListItemSplit",
         "listPositions",
         "ListSection",
@@ -317,6 +316,13 @@
       ],
       "kind": "idiom",
       "reason": "Compose's `AvatarSize` is a class around a diameter, with these five in its companion. A union can have the names, and `size` takes any other as a number."
+    },
+    {
+      "side": "compose",
+      "name": "ListItem.position",
+      "of": "default",
+      "kind": "idiom",
+      "reason": "By itself it is the same `only`. Left out in a `ListGroup`, the row finds its place there, which Compose's builder passes to it."
     },
     {
       "side": "compose",

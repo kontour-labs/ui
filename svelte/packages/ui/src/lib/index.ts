@@ -16,6 +16,7 @@ export * from './nav/index.ts';
 export * from './files/index.ts';
 export * from './dragdrop/index.ts';
 export * from './components/action/index.ts';
+export * from './components/datetime/index.ts';
 export * from './components/display/index.ts';
 export * from './components/list/index.ts';
 export * from './components/selection/index.ts';

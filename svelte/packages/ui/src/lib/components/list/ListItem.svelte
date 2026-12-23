@@ -24,7 +24,7 @@
 		disabled?: boolean;
 		/** Whether this is the chosen one. A screen reader hears it as pressed, checked or selected, as the `role` has it. */
 		selected?: boolean;
-		/** Where the row sits in a run of them, which decides its corners. */
+		/** Where the row sits in a run of them, which decides its corners. In a `ListGroup` it knows by itself. */
 		position?: GroupPosition;
 		shape?: Shape;
 		containerColour?: Colour;
@@ -37,6 +37,7 @@
 
 <script lang="ts">
 	import { provideNamedByContent } from '../../a11y/named-by-content.ts';
+	import { inGroup } from '../../foundation/group-context.ts';
 	import SlotContent from '../../foundation/SlotContent.svelte';
 	import { press } from '../../interaction/press.ts';
 	import { colourValue, cornerValue, lengthValue, radiusValue, styles } from '../../theme/css.ts';
@@ -52,7 +53,7 @@
 		disabled = false,
 		selected,
 		role,
-		position = 'only',
+		position,
 		shape = 'container',
 		containerColour = 'surfaceSunken',
 		selectedContainerColour = 'accent.container',
@@ -65,6 +66,7 @@
 
 	const id = $props.id();
 	provideNamedByContent(() => true);
+	const grouped = inGroup();
 	const interactive = $derived(onclick !== undefined || href !== undefined);
 
 	// A row of one line is too short for the theme's smoothed corner, which runs
@@ -104,8 +106,8 @@ A row: what it is, and what comes before and after it.
 {/snippet}
 
 <div
-	class={['row', className]}
-	data-position={position}
+	class={['row', 'k-group-row', className]}
+	data-position={position ?? (grouped ? 'grouped' : 'only')}
 	data-lines={supporting || overline ? 'two' : 'one'}
 	data-selected={selected ? '' : undefined}
 	data-disabled={disabled ? '' : undefined}
@@ -172,7 +174,6 @@ A row: what it is, and what comes before and after it.
 		--_ground: var(--_container);
 		--_edge: calc(var(--k-high-contrast) * 100%);
 		--_line: color-mix(in srgb, var(--k-colour-outline) var(--_edge), transparent);
-		--_flat: calc(4px * var(--k-corner-scale));
 		/* What is over what in here is its own affair, and never over what covers the page. */
 		isolation: isolate;
 		position: relative;
@@ -211,16 +212,6 @@ A row: what it is, and what comes before and after it.
 	}
 	.row[data-interactive][data-lines='two'] {
 		min-height: max(var(--_min-height, var(--k-list-item-two-line-min-height)), var(--k-sizing-min-touch-target));
-	}
-
-	/* The corners that meet a neighbour are nearly square. */
-	.row:is([data-position='first'], [data-position='middle']) {
-		border-end-start-radius: min(var(--_flat), var(--_radius));
-		border-end-end-radius: min(var(--_flat), var(--_radius));
-	}
-	.row:is([data-position='last'], [data-position='middle']) {
-		border-start-start-radius: min(var(--_flat), var(--_radius));
-		border-start-end-radius: min(var(--_flat), var(--_radius));
 	}
 
 	.row[data-selected] {
@@ -273,17 +264,10 @@ A row: what it is, and what comes before and after it.
 		outline: var(--k-sizing-focus-ring-width) solid var(--k-colour-focus-ring);
 		outline-offset: var(--k-sizing-focus-ring-offset);
 	}
+	/* The row's own, by the variables: this is measured from the row, and is no child of it. */
 	.row > .action.k-press::after {
-		border-radius: var(--_radius);
+		border-radius: var(--_radius-start, var(--_radius)) var(--_radius-start, var(--_radius)) var(--_radius-end, var(--_radius)) var(--_radius-end, var(--_radius));
 		pointer-events: auto;
-	}
-	.row:is([data-position='first'], [data-position='middle']) > .action.k-press::after {
-		border-end-start-radius: min(var(--_flat), var(--_radius));
-		border-end-end-radius: min(var(--_flat), var(--_radius));
-	}
-	.row:is([data-position='last'], [data-position='middle']) > .action.k-press::after {
-		border-start-start-radius: min(var(--_flat), var(--_radius));
-		border-start-end-radius: min(var(--_flat), var(--_radius));
 	}
 
 	.leading {

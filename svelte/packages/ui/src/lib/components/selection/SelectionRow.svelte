@@ -35,6 +35,7 @@
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
+	import { inGroup } from '../../foundation/group-context.ts';
 	import SlotContent from '../../foundation/SlotContent.svelte';
 	import { press } from '../../interaction/press.ts';
 	import { useFeedback } from '../../interaction/use-feedback.ts';
@@ -64,6 +65,7 @@
 	}: SelectionRowProps = $props();
 
 	const feedback = useFeedback();
+	const grouped = inGroup();
 	const id = $derived(given ?? uid);
 	let input: HTMLInputElement | undefined = $state();
 	let element: HTMLElement | undefined = $state();
@@ -104,9 +106,9 @@
 	}
 
 	const shared = $derived({
-		class: ['row', className],
+		class: ['row', 'k-group-row', className],
 		style,
-		'data-position': position,
+		'data-position': position ?? (grouped ? 'grouped' : undefined),
 		'data-lines': supporting || overline ? 'two' : 'one',
 	});
 </script>
@@ -229,7 +231,6 @@ A choice that opens somewhere else has no `role`, and its value at the end:
 	/* In a run of them it looks as `ListItem` does. */
 	.row[data-position] {
 		--_edge: calc(var(--k-high-contrast) * 100%);
-		--_flat: min(4px * var(--k-corner-scale), var(--_radius));
 		gap: var(--k-spacing-md);
 		min-height: max(var(--k-list-item-min-height), var(--k-sizing-min-touch-target));
 		padding: var(--k-spacing-xs) var(--k-spacing-md);
@@ -238,15 +239,6 @@ A choice that opens somewhere else has no `role`, and its value at the end:
 	.row[data-position][data-lines='two'] {
 		min-height: max(var(--k-list-item-two-line-min-height), var(--k-sizing-min-touch-target));
 	}
-	.row:is([data-position='first'], [data-position='middle']) {
-		border-end-start-radius: var(--_flat);
-		border-end-end-radius: var(--_flat);
-	}
-	.row:is([data-position='last'], [data-position='middle']) {
-		border-start-start-radius: var(--_flat);
-		border-start-end-radius: var(--_flat);
-	}
-
 	.row:is([data-disabled], :disabled, [aria-disabled='true'], :has(> input:disabled)) {
 		--_ink: var(--k-colour-content-disabled);
 		--_muted: var(--k-colour-content-disabled);

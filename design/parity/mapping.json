@@ -49,6 +49,8 @@
     { "compose": "NavScope.divider", "svelte": "NavDivider", "why": "The same." },
     { "compose": "NavScope.more", "svelte": "NavMore", "why": "The same." },
     { "compose": "NavBarScope.slot", "svelte": "NavSlot", "why": "The same." },
+    { "compose": "ListGroupScope.item", "svelte": "ListItem", "why": "What the group's builder makes is a component here, which finds its own corners from where it is in the group." },
+    { "compose": "ListGroupScope.setting", "svelte": "SelectionRow", "why": "The row that `setting` makes." },
     { "compose": ["NavScope", "NavBarScope"], "svelte": null, "members": true, "why": "What each builds is above." },
     { "compose": ["NavBarMarker.Destination", "NavBarMarker.Glyph"], "svelte": "NavBarMarker", "why": "A string, or an object where it says more: `{ around: 'glyph', width: 56, height: 32 }`." },
     { "compose": "LocalBackStyle", "svelte": ["provideBackStyle", "PageMotion.style"], "why": "An app's own answer is given to the pages inside by a function, as any Svelte context is. `usePageMotion().style` reads it." },

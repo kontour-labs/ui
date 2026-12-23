@@ -644,6 +644,13 @@
       ] },
       "FeedbackFeel": { "kind": "enum", "in": "interaction", "entries": ["light", "medium", "heavy", "success", "danger"] },
       "FeedbackIntent": { "kind": "enum", "in": "interaction", "entries": ["selection", "tap", "tick", "scrub", "snap", "toggleOn", "toggleOff", "confirm", "reject", "warn", "longPress", "dragThreshold", "dragThresholdBack", "limit", "bump", "hold", "gestureEnd", "keyPress"] },
+      "FieldPicker": { "kind": "component", "in": "components/datetime", "params": [
+        "title: Slot",
+        "children: Snippet",
+        "visible?: boolean = false",
+        "onDismissRequest?: () => void",
+        "done?: boolean = false"
+      ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children' | 'title' | 'draggable'>"] },
       "FileChooser": { "kind": "interface", "in": "files", "properties": [
         "choose: () => …"
       ] },
@@ -948,6 +955,10 @@
         "resizable?: boolean = false",
         "showDivider?: boolean = true"
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'list'>"] },
+      "ListGroup": { "kind": "component", "in": "components/list", "params": [
+        "spacing?: Length",
+        "children: Snippet"
+      ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
       "ListItem": { "kind": "component", "in": "components/list", "params": [
         "label: Slot",
         "supporting?: Slot",
@@ -958,7 +969,7 @@
         "href?: string",
         "disabled?: boolean = false",
         "selected?: boolean",
-        "position?: GroupPosition = 'only'",
+        "position?: GroupPosition",
         "shape?: Shape = 'container'",
         "containerColour?: Colour = 'surfaceSunken'",
         "selectedContainerColour?: Colour = 'accent.container'",
