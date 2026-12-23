@@ -7,7 +7,8 @@ const option = (page: Page, name: string) => page.getByRole('option', { name, ex
 const options = (page: Page) => page.getByRole('listbox').getByRole('option');
 const flag = (page: Page, name: string) => page.getByRole('form', { name: 'Knobs' }).getByRole('switch', { name });
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
-const said = (page: Page) => page.getByRole('status');
+/** What the form sent. A field that is searched has a status of its own, for when nothing matches. */
+const said = (page: Page) => page.locator('.stage [role=status]:not(.said)');
 const press = async (page: Page, ...keys: string[]) => {
 	for (const key of keys) await page.keyboard.press(key);
 };

@@ -141,8 +141,13 @@ test('the queue shows one at a time, in turn, and waits for the stack', async ({
 	const next = page.getByRole('button', { name: /Next after/ });
 	await expect(next).toHaveText('Next after welcome');
 	await opener(page).click();
-	await expect(page.getByText(/Next after/)).toHaveCount(0);
+	await expect(first(page)).toBeVisible();
+	// What it is showing stays, because a dialog of its own is itself in the stack.
+	const under = page.getByText(/Next after/);
+	await expect(under).toHaveText('Next after welcome');
+	// And once that is finished with, nothing new comes until the stack is empty.
+	await under.evaluate((it: HTMLElement) => it.closest('button')!.click());
+	await expect(under).toHaveCount(0);
 	await page.keyboard.press('Escape');
-	await next.click();
 	await expect(next).toHaveText('Next after review');
 });
