@@ -203,6 +203,21 @@ test.describe('SwipeActions', () => {
 		await expect(said(page)).toHaveText('');
 	});
 
+	test('a flick goes as fast as it is made, and is taken without a wait at the edge', async ({ page }) => {
+		await open(page, demo);
+		const row = rowOf(page, 'Perth Busport');
+		const flick = [15, 50, 100, 120, ...coasts(115, 60)];
+		const places = await push(row, flick);
+		// All the way across in a tenth of a second or so. At 24px an event it was a quarter.
+		const width = (await row.boundingBox())!.width;
+		expect(places.findIndex((at) => at < -width + 4)).toBeLessThan(12);
+		await expect(said(page)).toHaveText('Removed');
+		await rests(row, 0);
+		// One click of a wheel is as far as ever.
+		await page.waitForTimeout(400);
+		expect((await push(row, [120]))[0]).toBeCloseTo(-24, 0);
+	});
+
 	test('let go of past it, nothing takes the row back', async ({ page }) => {
 		await open(page, demo);
 		const row = rowOf(page, 'Perth Busport');
@@ -238,6 +253,9 @@ test.describe('SwipeActions', () => {
 		const there = [...steady(24, 24), ...coasts(24, 9)];
 		const back = there.map((by) => -by);
 		for (let i = 0; i < 3; i++) await push(row, [...there, ...back]);
+		// And faster, as a hand swings: quickest in the middle, and stopped at each end.
+		const swing = Array.from({ length: 18 }, (_, i) => 60 * Math.sin((Math.PI * (i + 0.5)) / 18));
+		for (let i = 0; i < 4; i++) await push(row, [...swing, ...swing.map((by) => -by)]);
 		expect(await seen()).toEqual({ ticks: 0, offAfter: 0 });
 		await expect(said(page)).toHaveText('');
 		// And once it is taken, what comes after moves nothing.

@@ -128,8 +128,8 @@ release. Only the action waits for the row to settle.
 
 **Once the tick shows, the swipe is taken.** Nothing pulls the row back from there, so
 it never shows a tick for something it then doesn't do. A trackpad or a wheel may not
-say when it was let go of. The tick then waits until the row is at the edge, and
-scrolling the other way before that takes the swipe back.
+say when it was let go of. The tick then waits for at most a third of a second, and
+scrolling the other way before that takes the swipe back. After a flick it waits less.
 
 Turn `fullSwipeConfirmation` off to run the action the moment the row arrives,
 for a list where the row disappearing is confirmation enough. Under reduced motion
@@ -231,7 +231,7 @@ moment. Backing off before then undoes it, as it does under a finger.
 - **A mouse's sideways wheel** moves the row 24dp a notch and settles shortly after
   the last. Two clicks open a single action, four the first of several.
 - **In a browser** a scroll arrives in pixels, not notches. A trackpad follows the
-  fingers the same way, and one event never moves the row more than a notch would.
+  fingers the same way, and a click of a wheel moves the row a notch.
 
 A scroll is the row's only if it begins clearly sideways: over a whole touch slop,
 and twice as far across as up or down. A vertical scroll with a little drift in it

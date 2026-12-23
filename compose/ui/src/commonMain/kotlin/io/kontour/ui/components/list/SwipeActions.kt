@@ -585,13 +585,13 @@ fun SwipeActions(
      * else on its way to the edge, and a half-drawn tick on a row that is not going
      * anywhere is a promise nothing keeps.
      */
-    suspend fun drawConfirmation() {
+    suspend fun drawConfirmation(millis: Int = SwipeConfirmDrawMillis) {
         if (reduceMotion) {
             confirmation.snapTo(1f)
             return
         }
         try {
-            confirmation.animateTo(1f, tween(SwipeConfirmDrawMillis))
+            confirmation.animateTo(1f, tween(millis))
         } catch (e: CancellationException) {
             withContext(NonCancellable) { confirmation.snapTo(0f) }
             throw e
@@ -636,7 +636,7 @@ fun SwipeActions(
      * whether it wants to accept it or not. it just keeps showing the tick, and then
      * letting you swipe it back"*, 2026-12-23 for 0.6.0. So the tick is the decision:
      * a release starts it, and where nothing said that there was a release, it waits
-     * until the row has arrived.
+     * a moment first, in which the swipe can still be taken back.
      */
     var finishing by remember { mutableStateOf(false) }
 
@@ -665,10 +665,7 @@ fun SwipeActions(
                 // The drawing the release set off, finished; a row sent to the
                 // edge in code had no release, so its drawing starts here.
                 confirmDraw.job?.join()
-                if (confirmation.value < 1f) {
-                    drawConfirmation()
-                    if (releasedToCommit) confirmed()
-                }
+                if (confirmation.value < 1f) drawConfirmation()
                 // Held on the frame clock, like the drawing before it, so the
                 // pause is part of the animation rather than a timer beside it.
                 Animatable(0f).animateTo(1f, tween(SwipeConfirmHoldMillis))
@@ -746,14 +743,16 @@ fun SwipeActions(
     var settling by remember { mutableStateOf<Job?>(null) }
     // Counts them, so that one that was cut short clears nothing of the next one's.
     var swipes by remember { mutableIntStateOf(0) }
+    // Ends the time a swipe can still be taken back in, once it is sure to have been let go of.
+    var sure by remember { mutableStateOf<() -> Unit>({}) }
     val settleSpec: AnimationSpec<Float> = motion.springOrTween(motion.springDefault)
     val commitSpec: AnimationSpec<Float> = motion.springOrTween(motion.springSnappy)
 
-    // [guessed] where nothing said that the row was let go of, and it only looks it.
+    // [undoable] where nothing said that the row was let go of, and it only looks it.
     // A full swipe is then this long in arriving at least, so that there is always
     // time to take it back. A row already pushed as far as the edge had no way to go,
     // and ran its action there and then. Found 2026-12-23, for 0.6.0.
-    fun settle(velocity: Float, flickVelocity: Float = flickVelocityPx, guessed: Boolean = false) {
+    fun settle(velocity: Float, flickVelocity: Float = flickVelocityPx, undoable: Duration? = null) {
         // The give comes home on the row's own spring, from rest: it was never a
         // place the row was, so there is nothing to carry through it.
         if (band.stretched) scope.launch { band.release(motion.springOrTween(motion.springDefault)) }
@@ -782,12 +781,13 @@ fun SwipeActions(
         pointOfNoReturn.reset()
         settling?.cancel()
         val again = committed && !finishing && state.anchoredState.settledValue == target
-        if (committed && !guessed) finishing = true
+        if (committed && undoable == null) finishing = true
         // Undone if it never gets there: taken back while it was a guess, or sent
         // somewhere else by the app.
         val swipe = ++swipes
         var arrived = false
         settling = scope.launch {
+            val settle = this
             val anchors = state.anchoredState.anchors
             val to = anchors.positionOf(target)
             if (to.isNaN()) return@launch
@@ -801,19 +801,30 @@ fun SwipeActions(
             // And the hand gets the same news the eye does, as the tick
             // completes: the action is done. Only here, on a release — a row
             // sent to the edge in code has nobody holding it to feel anything.
-            if (confirms && !guessed) {
-                confirmDraw.job = launch {
-                    drawConfirmation()
-                    confirmed()
+            fun decide(millis: Int) {
+                finishing = true
+                if (confirms) {
+                    confirmDraw.job = settle.launch {
+                        drawConfirmation(millis)
+                        confirmed()
+                    }
+                } else {
+                    releasedToCommit = true
                 }
             }
-            if (committed && (!confirms || guessed)) releasedToCommit = true
+            if (committed && undoable == null) decide(SwipeConfirmDrawMillis)
             // A row let go where it already rests has nowhere to go, and a spring
             // started with the finger's speed from there overshoots and comes
             // back — the jump. From rest, it stays.
             val thrown = if (abs(to - from) < 0.5f) 0f else velocity
-            val held = if (committed && guessed) {
-                async { Animatable(0f).animateTo(1f, tween(SwipeCommitsAfter.inWholeMilliseconds.toInt())) }
+            val held = if (committed && undoable != null) {
+                async {
+                    val mind = launch { Animatable(0f).animateTo(1f, tween(undoable.inWholeMilliseconds.toInt())) }
+                    sure = { mind.cancel() }
+                    mind.join()
+                    // The row is most of the way there by now, so the tick is quicker.
+                    decide(SwipeConfirmDrawLateMillis)
+                }
             } else {
                 null
             }
@@ -1079,6 +1090,10 @@ fun SwipeActions(
                         // the scroll has been back since.
                         var letGoWay = 0f
                         var back = 0f
+                        // When that was, and how big its last event, for one that could
+                        // be sure of it.
+                        var letGoAt = 0L
+                        var letGoSize = 0f
                         // Past the point of no return and not let go of yet.
                         var armed = false
                         // Whether this gesture's scroll has come in fractions of a
@@ -1222,7 +1237,8 @@ fun SwipeActions(
                                         // Says nothing about direction, so decides nothing.
                                         if (delta == Offset.Zero) continue
                                         val now = changes.first().uptimeMillis
-                                        val quiet = now - lastScroll > SideScrollQuietMillis
+                                        val since = now - lastScroll
+                                        val quiet = since > SideScrollQuietMillis
                                         lastScroll = now
                                         if (coasting) {
                                             // Momentum of a gesture already let go of:
@@ -1230,6 +1246,10 @@ fun SwipeActions(
                                             if (!quiet) {
                                                 if (abs(delta.x) >= abs(delta.y)) changes.forEach { it.consume() }
                                                 back = (back - delta.x * letGoWay).coerceAtLeast(0f)
+                                                if (letGoSize > 0f && back == 0f && now - letGoAt >= SwipeSureMillis) {
+                                                    if (abs(delta.x) >= letGoSize * SwipeSureShare) sure()
+                                                    letGoSize = 0f
+                                                }
                                                 val undoesAt = when {
                                                     platformScrollDeltaInPixels -> SwipeUndoDistance.value
                                                     delta.x.hasFraction() && platformPreciseScrollDp > 0f ->
@@ -1285,29 +1305,38 @@ fun SwipeActions(
                                             settleWhenQuiet()
                                             continue
                                         }
-                                        move(
-                                            -if (precise) {
-                                                preciseScrollDistance(delta.x, stepPx, preciseUnitPx, SwipeActionsDefaults.TrackpadGain)
-                                            } else {
-                                                sideScrollDistance(
-                                                    delta.x, stepPx, dpPx, platformScrollDeltaInPixels,
-                                                    gain = SwipeActionsDefaults.TrackpadGain,
-                                                )
-                                            }
-                                        )
+                                        val by = if (precise) {
+                                            preciseScrollDistance(
+                                                delta.x, stepPx * SwipeFlickSteps, preciseUnitPx,
+                                                SwipeActionsDefaults.TrackpadGain,
+                                            )
+                                        } else {
+                                            sideScrollDistance(
+                                                delta.x, stepPx, dpPx, platformScrollDeltaInPixels,
+                                                gain = SwipeActionsDefaults.TrackpadGain,
+                                                most = if (since < SwipeStreamMillis) stepPx * SwipeFlickSteps else stepPx,
+                                            )
+                                        }
+                                        move(-by)
+                                        // Heard from the start, so that a flick is known for
+                                        // one as it passes the point.
+                                        val lifted = momentum.hear(delta.x)
                                         // Carried past the point of no return, it is let
                                         // go of as soon as it is only coasting, not once
                                         // the coasting has died away: the row sat past the
                                         // point until then. Not on the point itself, or
                                         // there is no changing one's mind.
                                         armed = committing
-                                        if (committing && momentum.hear(delta.x)) {
+                                        if (committing && lifted) {
                                             dealt.reset()
                                             armed = false
                                             coasting = true
                                             letGoWay = sign(delta.x)
                                             momentum.reset()
-                                            settle(0f, guessed = true)
+                                            val speed = abs(by) / dpPx / since.coerceAtLeast(1)
+                                            letGoAt = now
+                                            letGoSize = if (speed >= SwipeFastScroll) abs(delta.x) else 0f
+                                            settle(0f, undoable = SwipeCommitsAfter)
                                             continue
                                         }
                                         settleWhenQuiet()
@@ -2003,6 +2032,25 @@ private val SideScrolls = setOf(
 private val SwipeCommitsAfter: Duration = 300.milliseconds
 
 /**
+ * A scroll that seems to have been let go of can be taken back for [SwipeCommitsAfter],
+ * or until it is sure. Coasting goes on losing its speed gently, and fingers about to
+ * turn round stop within a few frames: so it is sure where it was going at
+ * [SwipeFastScroll], in dp a millisecond, and [SwipeSureMillis] later has still kept
+ * [SwipeSureShare] of its speed.
+ */
+private const val SwipeFastScroll: Float = 0.6f
+private const val SwipeSureMillis: Long = 120
+private const val SwipeSureShare: Float = 0.6f
+
+/**
+ * How many notches' worth of travel one event of a trackpad's can be, and how close
+ * together a browser's have to come to be a trackpad's: a wheel's clicks are further
+ * apart. One was the most until 2026-12-23, for 0.6.0, and a flick could go no faster.
+ */
+private const val SwipeFlickSteps: Float = 3f
+private const val SwipeStreamMillis: Long = 50
+
+/**
  * How far back a scroll goes, in the fingers' own dp, to undo what its coasting had
  * decided. Fingers slip a little as they lift.
  */
@@ -2037,6 +2085,9 @@ private const val SwipeContentFrom: Float = 0.6f
  * as the row arrives.
  */
 private const val SwipeConfirmDrawMillis: Int = 300
+
+/** And where the row was let go of a while before, and is nearly there. */
+private const val SwipeConfirmDrawLateMillis: Int = 200
 
 /**
  * How far the row gives past its last resting place, as a share of an action's
@@ -2130,13 +2181,13 @@ private class ConfirmDraw {
  *
  * A delta in notches — everywhere but the web — moves the row [stepPx] a notch.
  * A delta in CSS pixels — the web, see [platformScrollDeltaInPixels] — moves it
- * [gain] of a dp a pixel, and never more than [stepPx] in one event: a trackpad's
+ * [gain] of a dp a pixel, and never more than [most] in one event: a trackpad's
  * few pixels follow the fingers, and a mouse wheel's hundred-pixel click moves the
  * row as far as a notch does anywhere else. A swipe row's gain is
  * [SwipeActionsDefaults.TrackpadGain]; a top bar's is 1.
  */
-internal fun sideScrollDistance(delta: Float, stepPx: Float, density: Float, inPixels: Boolean, gain: Float = 1f): Float =
-    if (inPixels) (delta * density * gain).coerceIn(-stepPx, stepPx) else delta * stepPx
+internal fun sideScrollDistance(delta: Float, stepPx: Float, density: Float, inPixels: Boolean, gain: Float = 1f, most: Float = stepPx): Float =
+    if (inPixels) (delta * density * gain).coerceIn(-most, most) else delta * stepPx
 
 /**
  * How far one scroll event of a Mac's trackpad moves a swipe row, in pixels:

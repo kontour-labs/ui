@@ -93,6 +93,9 @@ most of them found in making the second library:
 - **`SwipeActions`**: once a full swipe shows its tick, it is taken, and nothing pulls the
   row back. Swiped back and forth over the point of no return, a row kept starting the
   tick and undoing it. Until the tick shows, it can still be taken back.
+- **`SwipeActions`**: a trackpad's flick in a browser or on a Mac moves the row up to
+  72dp an event, and not 24dp, so it goes as fast as it is flicked. A click of a wheel
+  moves it as far as before.
 - **`SwipeActions`**: a row taken on its way home from a full swipe and swiped again runs
   its action again. It stayed at the edge.
 - **`SwipeActions`**: a trackpad that pans, an iPad's or an Android tablet's, moves a row

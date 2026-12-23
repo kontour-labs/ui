@@ -61,7 +61,7 @@
 	} from './swipe-actions.ts';
 	import { innerSwipe, SwipeActionsState as State, type SwipeAnchors } from './swipe-actions-state.svelte.ts';
 	import SwipeActionButton from './SwipeActionButton.svelte';
-	import { commitsAfter, rowDrag, rowScroll } from './swipe-gestures.ts';
+	import { rowDrag, rowScroll } from './swipe-gestures.ts';
 
 	const context = enclosingTheme();
 	const tokens = $derived(context?.choices.tokens);
@@ -86,6 +86,8 @@
 	/** How long a tick takes to draw, and then stays before its action runs. */
 	const draw: Tween = { duration: 300, easing: [0.4, 0, 0.2, 1] };
 	const holdFor = 320;
+	/** And to draw where the row is most of the way there already. */
+	const drawLate: Tween = { ...draw, duration: 200 };
 
 	const id = $props.id();
 	const motion = useMotion();
@@ -167,8 +169,8 @@
 	let confirmation = $state(0);
 	const tick = new SpringValue(0, { onframe: () => (confirmation = tick.value) });
 	let drawing: Promise<boolean> | undefined;
-	async function drawTick(): Promise<boolean> {
-		if (!motion.reduceMotion) return tick.animateTo(1, draw);
+	async function drawTick(by = draw): Promise<boolean> {
+		if (!motion.reduceMotion) return tick.animateTo(1, by);
 		tick.snapTo(1);
 		return true;
 	}
@@ -185,6 +187,7 @@
 
 	onDestroy(() => {
 		gone = true;
+		clearTimeout(deciding);
 		tick.stop();
 		taking.stop();
 	});
@@ -199,10 +202,7 @@
 		fullSwipe = finishing = true;
 		if (action.fullSwipeConfirmation ?? fullSwipeConfirmation) {
 			await drawing;
-			if (!gone && confirmation < 1) {
-				await drawTick();
-				if (!gone && releasedToCommit) feedback.perform('confirm');
-			}
+			if (!gone && confirmation < 1) await drawTick();
 			if (!gone) await held();
 		} else if (releasedToCommit) {
 			feedback.perform('confirm');
@@ -260,8 +260,14 @@
 		pointOfNoReturn.at(0);
 		dealt.arm(swipe.offset);
 	};
+	/** Counts the times it has been let go of, so that one cut short undoes nothing of the next. */
+	let lets = 0;
+	let deciding: ReturnType<typeof setTimeout> | undefined;
+	let decide = () => {};
 	/** A full swipe that isn't one after all, its tick put away with it. */
 	const undo = () => {
+		clearTimeout(deciding);
+		decide = () => {};
 		drawing = undefined;
 		releasedToCommit = false;
 		if (tick.running || confirmation) tick.snapTo(0);
@@ -282,7 +288,8 @@
 		pointOfNoReturn.at(committing ? 1 : 0);
 		dealt.at(offset);
 	}
-	function letGo(velocity: number, guessed = false) {
+	/** `undoable` is for how long, in milliseconds, it can be taken back, where nothing said that it was let go of. */
+	function letGo(velocity: number, undoable = 0) {
 		if (band.stretched) void band.release(motion.spring('default'));
 		const target = swipeTarget({
 			offset: swipe.offset,
@@ -298,25 +305,31 @@
 		pointOfNoReturn.reset();
 		if (action) {
 			fullSwipe = true;
-			finishing = !guessed;
-			// Under way as the finger lifts, and not once the row has arrived, so that the two are one answer.
-			// On a guess it waits until the row is there, because until then it can be taken back.
-			if (!guessed && (action.fullSwipeConfirmation ?? fullSwipeConfirmation)) {
-				drawing = drawTick().then((whole) => {
-					if (whole) feedback.perform('confirm');
-					return whole;
-				});
-			} else {
-				releasedToCommit = true;
-			}
+			decide = () => {
+				clearTimeout(deciding);
+				decide = () => {};
+				finishing = true;
+				// Under way as the finger lifts, and not once the row has arrived, so that the two are one answer.
+				if (action.fullSwipeConfirmation ?? fullSwipeConfirmation) {
+					drawing = drawTick(undoable ? drawLate : draw).then((whole) => {
+						if (whole) feedback.perform('confirm');
+						return whole;
+					});
+				} else {
+					releasedToCommit = true;
+				}
+			};
+			if (undoable) deciding = setTimeout(() => decide(), undoable);
+			else decide();
 		}
 		// Taken on its way home from one full swipe and let go of in another, it never rested between them, and nothing says that it has arrived.
 		const again = action !== undefined && swipe.currentValue === target;
-		// On a guess it is a while in arriving, even at an edge that it has been pushed to, or there would be no taking it back.
-		void inner.settle(target, motion.spring(action ? 'snappy' : 'default'), velocity, action && guessed ? commitsAfter : 0).then((arrived) => {
+		const letting = ++lets;
+		// It is that long in arriving, too, even at an edge that it has been pushed to.
+		void inner.settle(target, motion.spring(action ? 'snappy' : 'default'), velocity, action ? undoable : 0).then((arrived) => {
 			if (arrived && again) void settled(target);
 			// The app sent the row somewhere else before it got there.
-			else if (!arrived && action && !guessed && !gone) undo();
+			else if (!arrived && action && letting === lets && !gone) undo();
 		});
 	}
 
@@ -346,7 +359,8 @@
 			moved(swipe.offset);
 			return committing;
 		},
-		settle: (guessed) => letGo(0, guessed),
+		settle: (undoable) => letGo(0, undoable),
+		sure: () => decide(),
 	});
 
 	// Putting an open row away.
