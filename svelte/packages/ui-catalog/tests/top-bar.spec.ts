@@ -79,9 +79,12 @@ test.describe('TopBar', () => {
 			await page.evaluate((it) => (document.documentElement.dir = it), dir!);
 			await page.evaluate(() => scrollTo(0, 200));
 			await expect.poll(() => drawn(page)).toBeLessThan(200);
-			const [large, small] = [await rect(page, '.large .foot'), await rect(page, '.small .foot')];
-			expect(Math.abs(large.left - small.left), `${dir}${long}`).toBeLessThan(1.5);
-			expect(Math.abs(large.bottom - small.bottom), `${dir}${long}`).toBeLessThan(1.5);
+			// The page has turned round and scrolled, and the bar follows a frame or two later.
+			await expect(async () => {
+				const [large, small] = [await rect(page, '.large .foot'), await rect(page, '.small .foot')];
+				expect(Math.abs(large.left - small.left), `${dir}${long}`).toBeLessThan(1.5);
+				expect(Math.abs(large.bottom - small.bottom), `${dir}${long}`).toBeLessThan(1.5);
+			}).toPass({ timeout: 3000 });
 			// And the second line is under both of them.
 			const [under, copy] = [await rect(page, '.block .under'), await rect(page, '.small .under')];
 			expect(Math.abs(under.top - copy.top)).toBeLessThan(1);
