@@ -33,6 +33,16 @@ const taken = new WeakSet<Event>();
 const itsOwn = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="slider"]';
 
 /**
+ * Says on an element how it is picked up, and nothing where it can't be. What is
+ * swiped inside one that is held lets a finger wander first.
+ */
+export function marksPickUp(element: HTMLElement, start: DragStart | undefined): void {
+	if (start) element.setAttribute('data-k-carries', start === 'immediate' ? 'immediate' : 'held');
+	else element.removeAttribute('data-k-carries');
+	element.toggleAttribute('data-k-picks-up', start !== undefined && start !== 'immediate');
+}
+
+/**
  * Hears an element being picked up and carried, by a mouse, a pen or a finger.
  *
  * With pointer events, and not HTML's own drag and drop, which has no touch, no
@@ -47,8 +57,6 @@ export function pickUps(element: HTMLElement, options: PickUpOptions): () => voi
 	let waiting: ReturnType<typeof setTimeout> | undefined;
 
 	const immediate = () => options.start() === 'immediate' || (options.start() === 'auto' && kind === 'mouse');
-	element.setAttribute('data-k-carries', options.start() === 'immediate' ? 'immediate' : 'held');
-
 	const pickUp = (held: boolean) => {
 		if (!options.takes()) return finish();
 		carrying = true;
@@ -86,8 +94,10 @@ export function pickUps(element: HTMLElement, options: PickUpOptions): () => voi
 		const at = { x: event.clientX, y: event.clientY };
 		if (!carrying) {
 			const [dx, dy] = [Math.abs(at.x - from.x), Math.abs(at.y - from.y)];
+			// Something in it that is dragged as well got there first, a row that is swiped.
+			if (element.querySelector('[data-k-dragging]')) return finish();
 			if (!immediate()) {
-				if (Math.hypot(dx, dy) > wander) finish();
+				if (Math.hypot(dx, dy) >= wander) finish();
 				return;
 			}
 			if (Math.hypot(dx, dy) < dragSlop) return;
@@ -141,7 +151,6 @@ export function pickUps(element: HTMLElement, options: PickUpOptions): () => voi
 		element.removeEventListener('touchmove', touchMoved);
 		element.removeEventListener('dragstart', dragged);
 		element.removeEventListener('contextmenu', menu);
-		element.removeAttribute('data-k-carries');
 		const carried = carrying;
 		finish();
 		if (carried) options.onEnd(false);

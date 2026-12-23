@@ -36,7 +36,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
-	import { pickUps } from '../../dragdrop/pick-up.ts';
+	import { marksPickUp, pickUps } from '../../dragdrop/pick-up.ts';
 	import { inGroup } from '../../foundation/group-context.ts';
 	import { groupPosition } from '../../foundation/group-position.ts';
 	import Icon from '../../foundation/Icon.svelte';
@@ -90,8 +90,10 @@
 			if (disabled) return;
 			let owned = false;
 			let last = 0;
-			return pickUps(at, {
-				start: () => (immediate ? 'immediate' : start),
+			const how = immediate ? 'immediate' : start;
+			marksPickUp(at, how);
+			const stop = pickUps(at, {
+				start: () => how,
 				takes: () => reorder.draggingIndex === null,
 				upAndDown: !immediate && start !== 'longPress',
 				onPickUp(from, waited) {
@@ -111,6 +113,10 @@
 					reorder.stop();
 				},
 			});
+			return () => {
+				stop();
+				marksPickUp(at, undefined);
+			};
 		};
 	const byGrip = drags(true);
 	const byRow = drags(false);

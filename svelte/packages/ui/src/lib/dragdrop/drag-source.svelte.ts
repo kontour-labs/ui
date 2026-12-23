@@ -6,7 +6,7 @@ import { radiusValue, type Shape } from '../theme/css.ts';
 import { Carried, pictureOf } from './carried.ts';
 import { enclosingDragHost, ignoreKeyUp, warnNoHost, type DragHost, type DragType, type Handle, type Spec } from './drag-host.svelte.ts';
 import DragMoves from './DragMoves.svelte';
-import { pickUps, type DragStart } from './pick-up.ts';
+import { marksPickUp, pickUps, type DragStart } from './pick-up.ts';
 
 /** The shape of the shadow under what is carried, where nothing else is given. */
 export const previewShape: Shape = 'medium';
@@ -42,6 +42,10 @@ export function takesHold(element: HTMLElement, { host, handle, disabled, start,
 			},
 		}),
 	);
+	// On its own, since a source is kept while the attachment that made it is not.
+	const stopMarks = $effect.root(() => {
+		$effect(() => marksPickUp(element, disabled() ? undefined : start()));
+	});
 	const key = (event: KeyboardEvent) => {
 		if (event.ctrlKey || event.metaKey || event.repeat || event.defaultPrevented || disabled() || host.session) return;
 		const presses = grip && event.target === element && !event.altKey && (event.key === ' ' || event.key === 'Enter');
@@ -56,6 +60,8 @@ export function takesHold(element: HTMLElement, { host, handle, disabled, start,
 	element.addEventListener('keydown', key);
 	return () => {
 		element.removeEventListener('keydown', key);
+		stopMarks();
+		marksPickUp(element, undefined);
 		stop();
 	};
 }
