@@ -84,7 +84,9 @@ try {
 	run('npm', ['install', '--no-audit', '--no-fund', '--loglevel=error']);
 	const copies = run('find', ['node_modules', '-path', '*@kontour-labs/ui/package.json']).trim().split('\n');
 	expect(`one copy of ui (${copies.length})`, copies.length === 1);
-	expect('the fonts come with their licences', existsSync(join(app, 'node_modules/@kontour-labs/ui/licenses/Outfit-OFL.txt')));
+	for (const text of ['NOTICE', 'licenses/Outfit-OFL.txt', 'licenses/JetBrainsMono-OFL.txt', 'licenses/Tabler-MIT.txt']) {
+		expect(`ui comes with ${text}`, existsSync(join(app, 'node_modules/@kontour-labs/ui', text)));
+	}
 	run('npx', ['svelte-kit', 'sync']);
 	run('npx', ['svelte-check', '--tsconfig', './tsconfig.json', '--fail-on-warnings']);
 	expect('the types check', true);
