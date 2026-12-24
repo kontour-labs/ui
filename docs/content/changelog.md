@@ -26,7 +26,11 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 ## Unreleased
 
-On `main`, and in the next release.
+On `main`, and in the next release. Nothing yet.
+
+---
+
+## 0.6.0 — 24 December 2026
 
 **A second library: Kontour UI for Svelte.** The same design system as real HTML
 elements, for SvelteKit, on npm as `@kontour-labs/ui`, `@kontour-labs/ui-kit`,

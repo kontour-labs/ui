@@ -48,10 +48,6 @@ Each library keeps its own idiom. The same thing is `onClick` in Compose and
 `onclick` in Svelte, and that is not a difference: [`parity.md`](docs/building/parity.md)
 has how each Compose shape is written in Svelte.
 
-**Until 0.6.0 is released**, both take fixes only. Everything in Compose is in the
-Svelte library, and what is left is the release. A fix goes into both, and Compose's
-can go out sooner as 0.5.x.
-
 ## Conventions both libraries keep
 
 - **British spelling in the API**: `colour`, `ButtonColours`, `--k-colour-surface`.

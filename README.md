@@ -42,7 +42,7 @@ as Markdown for agents at
 
 ## Installing in a SvelteKit app
 
-From 0.6.0:
+From npm:
 
 ```sh
 npm install @kontour-labs/ui @kontour-labs/ui-kit
@@ -72,7 +72,7 @@ dependencyResolutionManagement {
 ```toml
 # gradle/libs.versions.toml
 [versions]
-kontour = "0.5.19"
+kontour = "0.6.0"
 
 [libraries]
 kontour-ui = { module = "io.kontour:ui", version.ref = "kontour" }

@@ -8,18 +8,16 @@ one is a change to both.
 Written 2026-12-22 against 0.5.19. *Decided* means Aaron chose it that day;
 *proposed* means nobody has objected yet.
 
-**Where it is:** phases 0 to 7 are done, and everything in the Compose library is in
+**Where it got to:** phases 0 to 7 are done, and everything in the Compose library is in
 the Svelte one or has its reason in `design/parity/exemptions.json`: the layout, the
 parity rule and its check, the foundations, the everyday components, the overlays and
 sheets, navigation with `ui-kit`, the docs site, the collections and dates, and the
 large ones (the event calendar, the charts in a package of their own, the timelines,
-the carousel, the coachmarks and the command palette). Phase 8, the release, is what is
-under way: [`releasing.md`](releasing.md) has how both libraries go out on one tag, and
-what has to be done by hand on npm first. The docs site is
+the carousel, the coachmarks and the command palette). Phase 8 is the release itself,
+`v0.6.0`: [`releasing.md`](releasing.md) has how both libraries go out on one tag. The docs site is
 `packages/ui-docs`, with [`pages.md`](pages.md) on how a page says things about
 both libraries. The old site's gTurbo theme, and its settings for input modality
-and a pseudo-locale, are not in it. `status` is moved over on a branch of its own,
-which waits for the packages to be on npm.
+and a pseudo-locale, are not in it. `status` is moved over on a branch of its own.
 
 ## What was decided
 
