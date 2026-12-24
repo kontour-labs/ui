@@ -89,6 +89,10 @@ most of them found in making the second library:
   cell's padding. It was squashed into what room the title left.
 - **`ReorderableItem`**: a row held against a taller one changes places with it once.
   They traded places over and over for as long as it was held there.
+- **`ReorderableItem`**: a screen reader's Move up and Move down never go to a header's
+  or a footer's place, as a drag doesn't. The first row under a header was offered a way
+  up, and `onMove` was given a place that isn't in the collection, which could crash an
+  app. A row whose neighbour is off the screen scrolls it in first.
 - **Cursors**: `ColourPicker` has them, a crosshair over the area and a hand to grab
   its tracks with, and a `Switch`, a `SegmentedControl` and a `PageIndicator` show
   a closed hand while they are dragged.
