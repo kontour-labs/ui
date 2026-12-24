@@ -215,8 +215,7 @@ async function serve(root) {
       'content-length': body.length,
       ...(wantsGzip ? { 'content-encoding': 'gzip' } : {}),
       // What Cloudflare Pages sends: revalidate everything, except the two
-      // content-hashed binaries `docs/checks/lay-out-site.py` writes a year's cache
-      // for in `_headers`. Left in on purpose: the cache policy is one of the
+      // content-hashed binaries, which its `_headers` gives a year's cache. Left in on purpose: the cache policy is one of the
       // things being measured, so faking a better one here would hide it.
       'cache-control': /^[0-9a-f]{8,}\.wasm$/.test(basename(file))
         ? 'private, max-age=31536000, immutable'

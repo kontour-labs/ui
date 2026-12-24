@@ -26,7 +26,7 @@ dependencyResolutionManagement {
         mavenCentral()
         // The icons, `io.kontour:tabler-icons-*`: Kontour's own repository,
         // public, and the only place `io.kontour` is looked for — as an app on
-        // the library is told to set it up (`installing.md`).
+        // the library is told to set it up.
         exclusiveContent {
             forRepository { maven("https://maven.kontour.io") }
             filter { includeGroup("io.kontour") }
@@ -58,11 +58,6 @@ include(":ui-charts")
 // has, and the source of the screenshot goldens — so it is also where most of
 // the library's tests live.
 include(":ui-catalog")
-
-// The examples in `docs/content/`, as source. The docs hold copies; this is what
-// the compiler reads, so an example that no longer compiles fails the build
-// rather than being found by whoever pastes it into their app.
-include(":ui-samples")
 
 // Apps that exist to be weighed: what an app on the library ships, which the
 // gallery's own figure cannot say because it holds every component. Never

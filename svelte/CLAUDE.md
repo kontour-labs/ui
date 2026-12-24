@@ -33,12 +33,10 @@ Compose shape is written in Svelte.
 | | |
 |---|---|
 | `packages/ui/` | `@kontour-labs/ui`. `src/lib/index.ts` is the whole of the public API, through the `index.ts` of each folder |
-| `packages/haptics/` | `@kontour-labs/haptics`: effects, patterns and rumbles over the Vibration API. Plain TypeScript, and no Svelte in it. `ui` depends on it |
+| `packages/haptics/` | `@kontour-labs/haptics`: effects, patterns and rumbles over the Vibration API, and Safari's switch. Plain TypeScript, and no Svelte in it. `ui` depends on it |
 | `packages/ui-charts/` | `@kontour-labs/ui-charts`: `Chart`, `SectorChart`, `Sparkline` and `ChartDataTable`, drawn as SVG. A package of its own, so that an app without a chart carries none of it. Needs Svelte alone |
 | `packages/ui-kit/` | `@kontour-labs/ui-kit`: what ties `ui` to SvelteKit, as `ui-nav3` does to Navigation 3. The way back, moving pages, overlays in the history, forms, the reader's theme in a cookie. The small app under the catalog's `/app` is where it is tried and tested |
 | `packages/ui-catalog/` | A SvelteKit app: a page and knobs for each component, and the browser tests |
-| `packages/ui-samples/` | The documentation's Svelte examples, a file each. The pages have copies: `docs/checks/sync-samples.py` |
-| `packages/ui-docs/` | The documentation site, `docs.kontour.io/ui`, for both libraries. `content/` reads `docs/content` into pages at build time, and `src/` draws them. [`pages.md`](../docs/building/pages.md) is how a page is written |
 | `probes/` | Seven tiny apps that exist to be weighed, as `compose/probes` are |
 | `scripts/api-manifest.mjs` | Writes the public API to `design/parity/svelte.json` |
 | `scripts/sizes.mjs` | What each of the probes weighs, against a ceiling. The packages have to be built |
@@ -47,7 +45,6 @@ Compose shape is written in Svelte.
 ```sh
 npm ci                # once, in svelte/
 npm run dev           # the catalog
-npm run docs          # the documentation site, on 5182
 npm run check         # types, in every package
 npm run test:unit     # the parts that need no browser
 npm run test:browser  # the contract and the behaviour, in three browsers
@@ -61,7 +58,6 @@ draws text its own way, and Firefox may not start headless on a Mac. From
 ```sh
 scripts/browsers.sh                                            # everything, as CI does
 scripts/browsers.sh --project=screenshots --update-snapshots   # record, then look at every one that changed
-scripts/browsers.sh --docs                                     # the documentation site's: every page, in both libraries
 ```
 
 They have the names, words, size and density of Compose's own in
@@ -91,7 +87,7 @@ node scripts/beside-compose.mjs switch 'chip*'
   `EndStopLatch` or `DragTexture`, and a hold a `HoldFeedback`, from
   `interaction/detents.ts`. They already limit the rate and stay quiet for a hover,
   so call them from any handler. The haptics table in
-  [`theming.md`](../docs/content/theming.md#what-the-library-buzzes-for) says which
+  [`haptics-policy.md`](../docs/building/haptics-policy.md) says which
   control says what, and that a button, a row and a menu item say nothing.
 - **A tone's colours** are `--k-tone-solid`, `-container`, `-ink` and the rest, on
   any element with `data-k-tone`. They come with `theme/tone.ts`.
@@ -255,8 +251,8 @@ node scripts/beside-compose.mjs switch 'chip*'
 
 ## Porting a component
 
-The Compose source is the specification: its KDoc and its page in
-`docs/content/components/` say why it behaves as it does, and its tests say what
+The Compose source is the specification: its KDoc and its page on
+[docs.kontour.io](https://docs.kontour.io/ui/compose/components) say why it behaves as it does, and its tests say what
 was once broken. Read all three before writing. If something there looks wrong,
 raise it rather than quietly doing it differently here: a change to the design
 goes into both.

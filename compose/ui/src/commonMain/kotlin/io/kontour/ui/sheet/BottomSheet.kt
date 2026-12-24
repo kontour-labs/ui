@@ -393,7 +393,7 @@ object BottomSheetDefaults {
  * A `LazyColumn` inside works without ceremony — the drag hands off between
  * list and sheet at each end, which is why the sheet takes its content as a
  * slot rather than being a modifier. See
- * `docs/content/sheets.md`.
+ * [the bottom sheet page](https://docs.kontour.io/ui/compose/bottom-sheet).
  *
  * ### Content taller than the window
  *

@@ -30,7 +30,7 @@ html, body {
 /*
   Printing: a note, and nothing of the app, which prints as an empty canvas.
   On the root, not in the body: Compose replaces the body's children with its
-  own element as it starts. See installing.md, "Printing, and a lost canvas".
+  own element as it starts.
 */
 @media print {
     html, body { overflow: visible; background: #ffffff; }

@@ -20,7 +20,7 @@ those rather than finding them on a device.
 3. Check each **Changed** line against the screens that use it.
 
 The version an app is on is the `kontour` entry in its version catalog. See
-[Installing](installing.md).
+[Installing](https://docs.kontour.io/ui/installing).
 
 ---
 
@@ -72,7 +72,7 @@ elements, for SvelteKit, on npm as `@kontour-labs/ui`, `@kontour-labs/ui-kit`,
 `@kontour-labs/ui-charts` and `@kontour-labs/haptics`. It has the components, tokens and
 strings the Compose library has, under the same names, apart from what only one platform
 can do. From here on, nothing is added to one without the other. To start, see
-[Installing](installing.md) with the site's switch on Svelte.
+[Installing](https://docs.kontour.io/ui/installing) with the site's switch on Svelte.
 
 Compose still runs on the web and is still supported there. **For a web app, we
 recommend the Svelte library.** Its pages are HTML, so they are there before any script
@@ -184,7 +184,7 @@ It also has these fixes, most of them found in making the second library:
   scrolls the list once it is as far up as it goes. Up from the top of the list lowers
   it, but never closes it. The list used to scroll first, with the sheet opening only at
   its end, which `scrollExpands` turned off still does. See
-  [Sheets](components/sheets.md#nested-scrolling).
+  [Sheets](https://docs.kontour.io/ui/components/sheets).
 - **Haptics**: a long press isn't cut short by a tick straight after it.
 - **Accessibility**: a menu item and a command say their `shortcut`, and a `Combobox`
   says when nothing matches.
@@ -349,7 +349,7 @@ the first frame.
   each of a group's buttons its own placement, so beside the sheet they stand
   one under another. The sheet makes room for what comes into it, screen readers keep
   reading the controls first, and under reduced motion the moves are fades. See
-  [Bottom sheet](components/bottom-sheet.md#floating-controls-at-full-height).
+  [Bottom sheet](https://docs.kontour.io/ui/components/bottom-sheet).
 - **`Scrubber`: a timeline a person drags through.** A bar of coloured
   `ScrubberSegment`s with tick lines and a playhead, for scrubbing a recorded
   day, a track or a replay. It scrolls under a still playhead by default, a
@@ -366,7 +366,7 @@ the first frame.
   (`ScrubberSpeed`, `ScrubberSpeeds`), and pulled down, given
   `ScrubberDefaults.faster()`, it goes at twice and four times, the timeline
   zooming out. A mouse drags it as a finger does. See
-  [Scrubber](components/scrubber.md).
+  [Scrubber](https://docs.kontour.io/ui/components/scrubber).
 - **`Strings.nextSegment` and `previousSegment`**, the scrubber's actions, and
   **`halfSpeedScrubbing`, `quarterSpeedScrubbing`, `fineScrubbing`,
   `doubleSpeedScrubbing` and `quadrupleSpeedScrubbing`**, its speeds, labelled
@@ -450,36 +450,36 @@ gesture moves a sheet as a modal's does.
   `graphicsLayer` of its own kept them as they were: a sheet square at the top
   of the screen slid down square. `travel` says how far the whole gesture
   takes it, nearly all the way by default.
-  [BottomSheet](components/bottom-sheet.md#back--a-sheet-that-follows-the-gesture).
+  [BottomSheet](https://docs.kontour.io/ui/components/bottom-sheet).
 
 - **`Text(autoSize = …)` shrinks a line to fit its room.** Compose's own
   `TextAutoSize`, so `TextAutoSize.StepBased(minFontSize, maxFontSize,
   stepSize)` tries sizes from the largest down until the text fits; the rest
   of the style stays. For a figure in a fixed box, or a small window's title,
   without dropping to `BasicText` and losing the theme's colour and
-  redaction. [Text](components/text.md#autosize--a-line-that-shrinks-to-fit).
+  redaction. [Text](https://docs.kontour.io/ui/components/text).
 - **`pressable(showsPress = false)`: a tap with no pressed look.** No wash,
   no shrink and no hover wash, and everything else `pressable` gives: the
   focus ring, the pointer, the role and the labels, the target and the long
   press. For a picture that opens or a card that closes, which an app made
   with a bare `clickable` and the rest put back by hand.
-  [`Modifier.pressable`](components/modifier-pressable.md).
+  [`Modifier.pressable`](https://docs.kontour.io/ui/components/modifier-pressable).
 - **`LocalHapticsLevel`: the theme's haptics level, for an app's own
   haptics.** `KontourTheme`'s `hapticsLevel` filters the library's feedback, and
   a haptic the app plays itself never passed that filter or could read the
-  level, so an app kept a copy. [Theming](theming.md#physical-feedback).
+  level, so an app kept a copy. [Theming](https://docs.kontour.io/ui/theming).
 
 ### Fixed
 
 - **A scroll the content makes for itself never moves the sheet.** What a
-  list in a [`BottomSheet`](components/bottom-sheet.md) could not scroll of a
+  list in a [`BottomSheet`](https://docs.kontour.io/ui/components/bottom-sheet) could not scroll of a
   `bringIntoView` went on to the sheet as a drag's would, and could close it:
   clicking a plan in a paywall on the web focused it, focus brought it into
   view, and the paywall shut. Compose hands that scroll on as user input, so
   the sheet now moves for its content only while a finger is on it. A
   keyboard's scroll is the content's alone too.
 - **A sheet's content keeps its state when `dragHandleFloats` changes.**
-  [`BottomSheet`](components/bottom-sheet.md) and `ModalBottomSheet` composed
+  [`BottomSheet`](https://docs.kontour.io/ui/components/bottom-sheet) and `ModalBottomSheet` composed
   their content again from nothing whenever `dragHandleFloats` changed while
   the sheet was up, so everything it remembered was lost: saved values, scroll
   positions, a navigation's view models. An app that floats the handle only
@@ -749,7 +749,7 @@ as it moves. `:ui` drops a dependency it never used.
   sheet's bottom padding sat where the foot was when the sheet last rested, and
   jumped when it settled; this draws it where the foot is on every frame, in
   its layer, so nothing is laid out again. [Bottom
-  sheet](components/bottom-sheet.md#scrollexpands--a-list-that-scrolls-where-it-is)
+  sheet](https://docs.kontour.io/ui/components/bottom-sheet)
   has a floating action button example.
 
 ### Changed
@@ -818,37 +818,37 @@ has what to check.
   trackpad's pinch. A Mac's desktop app adds
   `--add-exports=java.desktop/com.apple.eawt.event=ALL-UNNAMED` to its
   `jvmArgs` for the trackpad. See
-  [`Modifier.transformGesture`](components/modifier-transform-gesture.md).
+  [`Modifier.transformGesture`](https://docs.kontour.io/ui/components/modifier-transform-gesture).
 - **A desktop app that starts in half the time**, with Compose 1.13's
-  ahead-of-time cache: [Installing](installing.md#per-platform) says how. The
+  ahead-of-time cache: [Installing](https://docs.kontour.io/ui/installing) says how. The
   gallery's window drew its first frame in a median of 446ms against 984ms
   without it.
 - **`pullsWithMouse` on `PullToRefresh`**, off: see **Changed**.
 - **A refresh action on `PullToRefresh`, for a screen reader.** TalkBack's
   actions menu and VoiceOver's actions rotor offer the refresh, labelled by the
   new `refreshLabel` parameter and `Theme.strings.refresh`; a screen reader
-  cannot pull. The pattern on [Patterns](patterns.md#pull-to-refresh-holds-the-lists-state)
+  cannot pull. The pattern on [Patterns](https://docs.kontour.io/ui/patterns)
   also puts a refresh button in the top bar, for a mouse and a keyboard.
 - **A context menu for a screen reader.** A `ContextMenuArea`'s menu is a
   *More options* action on the `ListItem` or pressable `Card` in it, or on the
   area round anything else: a secondary click, a hold and Shift+F10 reach no
-  screen reader. See [`ContextMenuArea`](components/context-menu-area.md#accessibility).
+  screen reader. See [`ContextMenuArea`](https://docs.kontour.io/ui/components/context-menu-area).
 - **A chart's range without a drag.** Each place on a chart with a
   `rangeSelection` has *Start range here* and *End range here* actions for a
   screen reader, and in `ChartRangeMode.Box` Shift with Up or Down moves the
   box's top edge, and with Alt its bottom. `ChartStrings` has the two new
   fields at its end, `startRangeHere` and `endRangeHere`. See
-  [Chart](components/chart.md#marking-a-range).
+  [Chart](https://docs.kontour.io/ui/components/chart).
 - **`Strings` has a new field**, `refresh`, at the end, so an app that builds
   its own with named arguments needs nothing; one that passes them by
   position, or overrides `Strings.from`'s keys, recompiles.
 - **How the components are laid out, written down in one place.**
-  [Patterns](patterns.md#space-what-a-component-gives-and-what-you-add) has a
+  [Patterns](https://docs.kontour.io/ui/patterns) has a
   table of what space each component gives and what the caller adds — rows
   in a list, sections, a page, fields, buttons, cards, dialogs, sheets and
   empty states — with what not to write beside it, and the `CLAUDE.md` an
-  app copies from [Agents](agents.md) names the rules. The spacing table in
-  [Tokens](tokens.md) no longer says `sm` is the gap between rows in a group:
+  app copies from [Agents](https://docs.kontour.io/ui/agents) names the rules. The spacing table in
+  [Tokens](https://docs.kontour.io/ui/tokens) no longer says `sm` is the gap between rows in a group:
   they sit `ListItemDefaults.Spacing` apart.
 
 ### Changed
@@ -865,7 +865,7 @@ has what to check.
   since 1.13 gives the accessibility tree their roles and states itself. The
   library still writes a radio's `aria-checked`, which Compose 1.13 gives as
   `aria-selected`, and a menu's checkbox and radio items' roles. See
-  [Accessibility](accessibility.md#in-the-browser).
+  [Accessibility](https://docs.kontour.io/ui/accessibility).
 - **A date picker's weeks scroll, up and down, as the event calendar's do.**
   `DatePicker`, `DateRangePicker` and `DateTimePicker` paged sideways a month
   at a time; now six weeks are in view, settling with a week at the top, the
@@ -878,7 +878,7 @@ has what to check.
   today's included, slides in a screen's height as the event calendar's does,
   rather than scrolling through every week between. The sideways swipe, the sideways scroll and the
   dwell on a month's edge are gone with the paging. See
-  [`DatePicker`](components/date-picker.md#the-weeks-scroll) and
+  [`DatePicker`](https://docs.kontour.io/ui/components/date-picker) and
   [Migrating](migrating.md#056-to-057).
 - **A mouse no longer pulls to refresh.** Dragging a list down at its top
   with a mouse refreshed it since 0.4; it felt like a phone's gesture worn by a
@@ -909,14 +909,14 @@ has what to check.
   at the paper's size, blank, and a lost drawing context was never restored.
   The site now keeps its size while printing and prints a note pointing to each
   page's text, and reloads where it was if the context is lost.
-  [Installing](installing.md#printing-and-a-lost-canvas) has the same script and
+  [Installing](https://docs.kontour.io/ui/installing) has the same script and
   stylesheet for an app's own page.
 - **A swipe back up a sheet's list dragged the sheet down.** What was left of
   a drag once the list reached its top went on to the sheet, so a long swipe
   to the top of a list pulled the sheet down, or shut it, in the same movement.
   A drag that scrolls the list now stops at its top, flicked or not, where a
   flick on past the top used to close the sheet as an iPhone's does; one that
-  starts there moves the sheet, as before. See [`BottomSheet`](components/bottom-sheet.md#a-list-in-a-sheet-and-the-sheet).
+  starts there moves the sheet, as before. See [`BottomSheet`](https://docs.kontour.io/ui/components/bottom-sheet).
 - **A sheet opened again while it was thrown away.** A modal sheet thrown down
   told its caller only once it had landed, so an open tapped during the slide
   set `visible` to true when it already was, and the landing then closed the
@@ -1072,7 +1072,7 @@ the size each in an iOS app. Nothing to change in an app;
 
 ### Added
 
-- **[In a Jetpack Compose app](installing.md#in-a-jetpack-compose-app).** An
+- **[In a Jetpack Compose app](https://docs.kontour.io/ui/installing).** An
   Android app that is not multiplatform takes the same artifacts with no
   multiplatform plugin: on Android the library runs on Jetpack Compose itself.
   Now said, and checked with a plain Android app on a phone.
@@ -1219,7 +1219,7 @@ entry: [Migrating](migrating.md) has what to change and what to check.
   nullptr` on every frame and text measured to nothing. A WebKit bug, avoided by
   calling Skia through a plain JavaScript function: the docs site's page now has
   the script that does it, and an app's page needs it too. **Add the script in
-  [The page's script](installing.md#the-pages-script) to your app's `index.html`.**
+  [The page's script](https://docs.kontour.io/ui/installing) to your app's `index.html`.**
 - **A shadow on the web is blurred onto the canvas, with no bitmap.** Compose's
   `dropShadow` made a bitmap the size of the element for every layer, again each
   time the element was composed, and Safari freed them long after Chrome would:
@@ -1254,7 +1254,7 @@ entry: [Migrating](migrating.md) has what to change and what to check.
   for each one: 15–21ms a step of a window being dragged in Chrome on a Mac, and
   Skia's heap from 18MB to 54MB over a hundred steps. The page's script now keeps
   one context for each canvas: 0–8ms a step, and 18MB throughout. **If your app's
-  page has the script from [The page's script](installing.md#the-pages-script),
+  page has the script from [The page's script](https://docs.kontour.io/ui/installing),
   replace it with the new one.**
 - **A drag across steps is felt once per step, however still the finger.** A
   finger resting on the boundary between two segments, two destinations, two
@@ -1286,7 +1286,7 @@ docs, in November 2026:
   dialog was a Tab away. Tab now comes round the top modal's own controls. One
   opened from the keyboard takes the focus at its first control, rather than
   leaving it nowhere. Where it goes on closing is the app's, and
-  [Overlays](overlays.md#where-the-keyboard-goes) shows how.
+  [Overlays](https://docs.kontour.io/ui/overlays) shows how.
 - **A carried item is under the finger right to left.** It was drawn at the
   mirror image of the pointer, across the screen from it, in every drop list
   and `DocumentTabs`.
@@ -1459,7 +1459,7 @@ out.
   An app had built it round the sheet with a drag of its own. `BottomSheet`
   only; a modal sheet covers what it would keep in view. The gallery's bottom
   sheet has a *List scrolls in place* knob, and
-  [the bottom sheet's page](components/bottom-sheet.md) has the rest.
+  [the bottom sheet's page](https://docs.kontour.io/ui/components/bottom-sheet) has the rest.
 - **Hold the toast stack to send it all away.** A finger resting still on the
   front toast for a long press gathers every toast that can be dismissed into one
   pill saying how many, which goes as one when dragged past the line and comes
@@ -1613,7 +1613,7 @@ calendar's today slides in from a year away rather than cutting there.
   says it is not a checkbox. The gallery's theme picker has the square theme
   as *Square*, and its apps follow the picker.
 - **A coach mark tour's Skip goes where the app says.** `rememberCoachmarkTour(skipTo = …)`
-  takes a [`CoachmarkSkip`](components/coachmark.md#where-skip-goes): `ToLast`,
+  takes a [`CoachmarkSkip`](https://docs.kontour.io/ui/components/coachmark): `ToLast`,
   the default and what Skip always did; `End`, which leaves the tour there and
   then, last step included; `to(step)`, on to a step of the app's choosing; or
   a rule of the app's own. Skip only goes forwards, and a bubble offers it only
@@ -1700,7 +1700,7 @@ calendar's today slides in from a year away rather than cutting there.
   `LocalOverscrollFactory` is provided again below the theme, wrapped so each
   effect keeps an account of how far it has taken its content past an end,
   which a scrollbar's thumb reads. The stretch and the bounce draw exactly as
-  they did. See [Theming](theming.md#overriding).
+  they did. See [Theming](https://docs.kontour.io/ui/theming).
 - **The icons are Tabler 3.50.0**, from 3.49.0.1: `io.kontour:tabler-icons-outline` and `-filled`, which the library's own icons are drawn from.
 
 ### Fixed
@@ -1902,7 +1902,7 @@ patterns they are told apart with are in `:ui` for any surface, and an event
 calendar's events take them. Every glyph the library draws on its own is the
 theme's, `Theme.icons`, for an app to replace.
 
-And alongside them: [`DocumentTabs`](components/document-tabs.md), a browser's
+And alongside them: [`DocumentTabs`](https://docs.kontour.io/ui/components/document-tabs), a browser's
 or an editor's tabs; a list row you type into; a tooltip drawn as a card; a
 step measured within itself, and steps of different lengths; pinned columns
 that narrow as a table scrolls across; and a modal sheet that leaves the page
@@ -1973,7 +1973,7 @@ window — see **Changed**.
 
 ### Changed
 
-- **An [event calendar](components/event-calendar.md)'s three days swipe a
+- **An [event calendar](https://docs.kontour.io/ui/components/event-calendar)'s three days swipe a
   day at a time, and a carry shows where it will land.** Asked for: *"snap to
   any starting day, not just days that land on a multiple of 3"*. Let go, the
   three days come to rest on the day nearest where the finger left them,
@@ -2029,7 +2029,7 @@ window — see **Changed**.
   side-scrolling somewhere else?"*. A finger's scroll starts with a press and
   always closed the row; a mouse's and a trackpad's left it open. Seen at the
   app's `OverlayHost`, as presses are. See [Swipe
-  actions](components/swipe-actions.md).
+  actions](https://docs.kontour.io/ui/components/swipe-actions).
 - **A pointer passing over something plays no haptic.** A mouse or trackpad
   moving over a chart, a pie or anything else with no button down is silent,
   where a Mac's trackpad ticked under each place. A click, and a drag with
@@ -2074,7 +2074,7 @@ window — see **Changed**.
 ### Added
 
 - **Charts**, in their own module, `io.kontour:ui-charts`. A
-  [`Chart`](components/chart.md) is made of marks, `line`, `area`, `bar`,
+  [`Chart`](https://docs.kontour.io/ui/components/chart) is made of marks, `line`, `area`, `bar`,
   `point`, `rectangle` and `rule`, as many and as mixed as it needs; a `bar`
   can run from `yStart` to `yEnd` for a range, `stem` draws dumbbells,
   lollipops and error bars, `box` box plots, from samples or from five
@@ -2089,7 +2089,7 @@ window — see **Changed**.
   `endYAxis` puts a second axis down the end edge, and what the content draws
   in `onEndAxis { }` is measured against it: two series in different units,
   each on its own scale, the end axis's labels on the start axis's gridlines.
-  See [Chart](components/chart.md#two-axes-up).
+  See [Chart](https://docs.kontour.io/ui/components/chart).
 
   **Told apart by more than colour.** Series take their colours from a palette
   chosen to stay apart under colour blindness, and with `showPatterns`, on at
@@ -2135,7 +2135,7 @@ window — see **Changed**.
   only a range leaves plain drags and the arrows to the page. A tap, on the
   chart or off it, or Escape lets go; a screen reader hears it with the place,
   in `ChartStrings.selectedRange` and `selectedBox`. Optional, and separate
-  from `selection`. See [Chart](components/chart.md#marking-a-range).
+  from `selection`. See [Chart](https://docs.kontour.io/ui/components/chart).
 
   **The tooltip is a card beside the selected place.** The place, quietly, over
   a row for each series with its value at the card's end, in figures of one
@@ -2194,7 +2194,7 @@ window — see **Changed**.
   staggered rows, and `FillPattern.custom` repeats a tile you draw.
   `FillPatternDefaults` has the spacing and weight a pattern is drawn with
   and the order a chart's series take them in.
-- **[`DocumentTabs`](components/document-tabs.md)**: open documents as a
+- **[`DocumentTabs`](https://docs.kontour.io/ui/components/document-tabs)**: open documents as a
   browser's or an editor's tabs. The selected one is raised and joined to its
   page by feet that curve into it; the others sit flat, each with a ×, and a
   "+" opens another. Tabs grow in as they open and shrink away as they close,
@@ -2215,7 +2215,7 @@ window — see **Changed**.
   right click, a finger held still, Shift+F10 or the menu key, or a screen
   reader's "More options"; a right click does not choose the tab, and a tab
   held and moved is carried as before, closing its menu.
-- **[`TextFieldListItem`](components/text-field-list-item.md)**: a list row
+- **[`TextFieldListItem`](https://docs.kontour.io/ui/components/text-field-list-item)**: a list row
   you type into, with a `ListItem`'s ground, corners and `position`. A label
   at the start and the value at the end, or with no label the field from the
   start and its placeholder. A leading icon, a supporting or error line, a
@@ -2228,20 +2228,20 @@ window — see **Changed**.
   1 as `LinearProgress`'s `progress` is: the steps before the current one
   full, and the current one filled as far as it has got, in place of
   `working`'s bars. It defaults to `null`, which draws a step reached full as
-  before. See [Progress](components/progress.md).
+  before. See [Progress](https://docs.kontour.io/ui/components/progress).
 - **A tooltip drawn as a card, and its slots from the modifier.**
   `Tooltip(style = TooltipStyle.Card)` is a small card on the raised surface
   a menu takes, edged and shadowed, standing off what it is about with no
   arrow, for a few lines with figures in them; it opens on the other side
   where it does not fit whole on its own. A chart's tooltip is one. See
-  [Tooltip](components/tooltip.md#a-card-to-read-off). And `Modifier.tooltip
+  [Tooltip](https://docs.kontour.io/ui/components/tooltip). And `Modifier.tooltip
   { … }` takes a tooltip's slots, an icon or a painter beside its words, as
   the component does.
 - **`ModalBottomSheet(recedes = false)`**, and `ModalSideSheet`'s: the page
   behind stays where it is, still dimmed, for a screen with a map, a video or
   another platform view behind the sheet, which Android and iOS move on every
   frame of the shrink. See
-  [`ModalBottomSheet`](components/modal-bottom-sheet.md#recedes--false-over-a-map-or-a-video).
+  [`ModalBottomSheet`](https://docs.kontour.io/ui/components/modal-bottom-sheet).
 - **`Table(narrowStickyColumns = true)`**: pinned columns narrow to about two
   thirds of their width over the first stretch of a scroll across, cut and
   faded at their ends, giving the scrolling columns the room, and widen again
@@ -2269,7 +2269,7 @@ window — see **Changed**.
   `PseudoLocalised` is drawing in, or `null` outside one, so that the
   module's words follow it as `Theme.strings` does and the gallery's sweeps
   catch an English word there too. The charts' `ChartStrings` use both.
-- **[Installing](installing.md#the-size-of-an-app) says what an app ships.**
+- **[Installing](https://docs.kontour.io/ui/installing) says what an app ships.**
   On the web, iOS and Android, a component or an icon the app never uses is
   not in it at all; on the desktop that needs ProGuard, and the section gives
   the one rule the library needs there.
@@ -2287,7 +2287,7 @@ window — see **Changed**.
   never closes the sheet or moves it down, a wheel or trackpad that stops
   never flings the sheet, even under a list with a fling of its own, and a
   scrollbar's thumb let go however fast leaves it where it is. A finger still
-  opens the sheet first. See [Sheets](components/sheets.md#nested-scrolling).
+  opens the sheet first. See [Sheets](https://docs.kontour.io/ui/components/sheets).
 
   A sheet's content is as tall as the window at every detent, so at half height
   a list's lower half was below the screen, and so was its scrollbar: the thumb
@@ -2322,8 +2322,8 @@ window — see **Changed**.
   a right-to-left layout came in at the start, across the content it was
   meant to sit beside, rounded on the wrong edge and sliding the wrong way:
   its edge was worked out for the direction and then flipped again by the
-  alignment and the slide. [`SideSheet`](components/side-sheet.md) and
-  [`ModalSideSheet`](components/modal-side-sheet.md) are placed by the
+  alignment and the slide. [`SideSheet`](https://docs.kontour.io/ui/components/side-sheet) and
+  [`ModalSideSheet`](https://docs.kontour.io/ui/components/modal-side-sheet) are placed by the
   physical edge now.
 - **An overlay shows content that changed as it opened.** A dialog, sheet,
   popover, menu or tooltip whose content changed in the frame it appeared
@@ -2345,13 +2345,13 @@ window — see **Changed**.
   tooltip's bubble scrolls, for text too long for its side at a large type
   size, and the scroller took every tap on the bubble whether it had anywhere
   to scroll or not, so a tap on whatever was under a
-  [`Tooltip`](components/tooltip.md) went nowhere; it scrolls, and takes the
+  [`Tooltip`](https://docs.kontour.io/ui/components/tooltip) went nowhere; it scrolls, and takes the
   pointer, only while its text overflows. And a tooltip's or a popover's
   arrow was kept one arrow's width from its panel's ends, while the panel's
   squircle corner curves away for further than that, so an arrow pushed to
   the end — a popover's beside a button at the window's edge — floated off
   its bubble. It is kept past the corner's whole curve now.
-- **A [toast](components/toast.md) waiting behind the front one is never
+- **A [toast](https://docs.kontour.io/ui/components/toast) waiting behind the front one is never
   bigger than it.** A card pushed back by a newer toast turned into a pill by
   animating its size, so for the length of it a three-line card stood out
   round a one-line "Saved" on every side; and a pill is 72dp wide whatever is
@@ -2366,7 +2366,7 @@ window — see **Changed**.
   while keyboard focus is on its action or its close, as it does under a
   finger or a pointer.
 - **A swiped row stays inside its row, and shows its focus ring.** A
-  [`SwipeActions`](components/swipe-actions.md) row slid open drew whatever
+  [`SwipeActions`](https://docs.kontour.io/ui/components/swipe-actions) row slid open drew whatever
   it carried past its own edge, cut off only by what stood round it: the
   screen on a phone, and nothing in a list pane, where a chat swiped open on
   Pin drew its avatar, name and time over the conversation beside the list.
@@ -2390,7 +2390,7 @@ window — see **Changed**.
   or two. The row moves with the finger, so its own long press saw a finger
   held still and came true half a second in, then took the carry from the
   grip. The row's hold now stands aside while the grip has the row.
-- **A [segmented control](components/segmented-control.md)'s thumb and its
+- **A [segmented control](https://docs.kontour.io/ui/components/segmented-control)'s thumb and its
   shadow are there on the first frame the control is.** Scrolled into a lazy
   list, the thumb was missing for five frames and then faded in with its
   shadow cut square, the shadow whole about twelve frames late. A selection
@@ -2398,7 +2398,7 @@ window — see **Changed**.
   is drawn with it now, whole; one that turns up later, or under reduced
   motion, fades in with its shadow, the fade laid on each thing it draws
   rather than on an offscreen copy that cut the shadow away.
-- **A large [top bar](components/top-bar.md#large-and-how-it-collapses) with
+- **A large [top bar](https://docs.kontour.io/ui/components/top-bar) with
   no controls keeps room above its title.** With no back button, navigation
   or actions, a `Large` bar leaves its first line out, and the status bar was
   all that stood above the title: in a desktop window, with none, the title
@@ -2411,7 +2411,7 @@ window — see **Changed**.
   the bar stayed open over a list dragged to its middle. A drag of the thumb
   now goes through the chain, as a swipe does, and the bar settles when it is
   let go.
-- **An [event calendar](components/event-calendar.md)'s events are hovered
+- **An [event calendar](https://docs.kontour.io/ui/components/event-calendar)'s events are hovered
   and pressed in their own shape.** The wash over an event was a capsule
   whatever the event was: on a block in the hours, cornered more squarely,
   the block's corners stood out past it, and on a bar or block that runs on
@@ -2436,7 +2436,7 @@ window — see **Changed**.
   sentence with `code` in it, a selection lit up the words either side and
   left the code looking unselected, though it was selected and copied. A
   span's background is now painted behind the selection rather than over it,
-  for [`richText`](components/text.md)'s `code` and `highlight` and for any
+  for [`richText`](https://docs.kontour.io/ui/components/text)'s `code` and `highlight` and for any
   background a caller gives a span.
 - **Numbers in other scripts animate.** `RelativeTimeText` looked for its
   number in the sentence as `toString()` writes it, which is not how it is
@@ -2537,7 +2537,7 @@ wherever its row fits, a pull to refresh knows where its list is, a dialog's
 blur is cheaper to draw, and Android's back gesture keeps the screen's own
 frame rate.
 
-And after that: a [`SplitListItem`](components/split-list-item.md), two rows
+And after that: a [`SplitListItem`](https://docs.kontour.io/ui/components/split-list-item), two rows
 side by side as one, with `split` in a `ListGroup`; wheels turned from the
 keyboard and by a screen reader; menus that take the arrows and typing; a swipe
 row's full-swipe action growing as the others give way; a dropped card landing
@@ -2552,7 +2552,7 @@ fling, and the patterns guide says what makes an app feel slow.
 **It is the first release on Kontour's own Maven repository,
 `https://maven.kontour.io`, which needs no token** — the library was on GitHub
 Packages, which needed one even to read — and the documentation is public, with
-a new [patterns](patterns.md) guide to the mistakes apps on the library tend to
+a new [patterns](https://docs.kontour.io/ui/patterns) guide to the mistakes apps on the library tend to
 make.
 
 The repository moves, `PullToRefresh` takes its list's scroll state,
@@ -2569,7 +2569,7 @@ not fling — see **Changed**.
   `gpr.user`/`gpr.key`, nothing to set up in CI. An app swaps the
   `maven.pkg.github.com` repository and its credentials for
   `maven("https://maven.kontour.io")`, as the only source of `io.kontour` —
-  [Installing](installing.md#the-repositories) and [Migrating](migrating.md#044-to-045)
+  [Installing](https://docs.kontour.io/ui/installing) and [Migrating](migrating.md#044-to-045)
   have the lines. Versions up to 0.4.4 stay on GitHub Packages only.
 - **`Select`, `MultiSelect`, `Combobox` and `ListSection` have new
   parameters** — `valueContent` and `optionContent` on the three selects,
@@ -2581,7 +2581,7 @@ not fling — see **Changed**.
   and `endDayOffset`, `endDaysLater` and `untilTime`, for an event that ends on
   a later day than it starts. A `Strings(…)` written with its arguments by
   position, rather than by name, has to name them.
-- **[`PullToRefresh`](components/pull-to-refresh.md) takes the content's
+- **[`PullToRefresh`](https://docs.kontour.io/ui/components/pull-to-refresh) takes the content's
   `scrollState`**, third, after `onRefresh`: the `LazyListState`,
   `LazyGridState` or `ScrollState` of the list it holds, which says whether the
   list is at its top. Required, and `null` for content that does not scroll or
@@ -2590,9 +2590,9 @@ not fling — see **Changed**.
   a key, `animateScrollToItem` or a restored position pulled to refresh —
   nothing Compose makes reachable says where a child is scrolled to.
 - **`NavBarMarkerDrag` is `NavMarkerDrag`**, now taken by
-  [`NavRail`](components/nav-rail.md), `ModalNavRail` and
-  [`TabBar`](components/tab-bar.md) as well as `NavBar`; and
-  [`NavigationSuiteScaffold`](components/navigation-suite-scaffold.md)'s
+  [`NavRail`](https://docs.kontour.io/ui/components/nav-rail), `ModalNavRail` and
+  [`TabBar`](https://docs.kontour.io/ui/components/tab-bar) as well as `NavBar`; and
+  [`NavigationSuiteScaffold`](https://docs.kontour.io/ui/components/navigation-suite-scaffold)'s
   `barMarkerDrag` is `markerDrag`, and reaches the rail and the modal rail too.
 
 ### Changed
@@ -2629,13 +2629,13 @@ not fling — see **Changed**.
     on a pixel boundary, which draws a 1dp line as two pale pixels; and at a
     density of 1.25 or 1.5 a 1dp line is a fraction of a pixel too. They are
     whole pixels now, on whole pixels.
-- **A [dropped](drag-and-drop.md) card lands as it settles into its place**, not
+- **A [dropped](https://docs.kontour.io/ui/drag-and-drop) card lands as it settles into its place**, not
   a fraction of a second after. The drop waited for the card's flight to finish
   on a spring that ran on to a hundredth of a pixel, and for its shadow to come
   down: on a short flight, `onDrop` ran about a sixth of a second after the eye
   had seen the card arrive. The flight now ends within half a pixel of its
   place and the drop happens there, the shadow finishing beside it.
-- **A [bottom sheet](components/bottom-sheet.md) let go and caught again on its
+- **A [bottom sheet](https://docs.kontour.io/ui/components/bottom-sheet) let go and caught again on its
   way back is held where the finger caught it**, and follows the finger from
   there. A full-height sheet pulled down, let go and pulled again before it was
   back went to the top anyway: a throw of the sheet's surface was not counted as
@@ -2645,7 +2645,7 @@ not fling — see **Changed**.
   the sheet's, not a list's inside it; a press that does not move is left to
   whatever it is on.
   `SheetState.isMoving` is true through a throw of the sheet itself too.
-- **A floating [bottom sheet](components/bottom-sheet.md) keeps the same margin
+- **A floating [bottom sheet](https://docs.kontour.io/ui/components/bottom-sheet) keeps the same margin
   at its foot as at its sides**, 12dp by default: from the window's edge under
   iOS's home indicator or Android's gesture handle, which are drawn over the
   app, and above Android's three buttons or the keyboard rather than on them. It
@@ -2654,14 +2654,14 @@ not fling — see **Changed**.
   the bar with no margin at all. Its content is handed the part of the bottom
   safe area it now stands in — 22dp on an iPhone, 12 over a gesture handle,
   none over three buttons or the keyboard — where it was handed none.
-- **A floating [bottom sheet](components/bottom-sheet.md) is cheaper to drag and
+- **A floating [bottom sheet](https://docs.kontour.io/ui/components/bottom-sheet) is cheaper to drag and
   to expand to the edges, on iOS most of all.** Its surface clipped its content
   to the squircle's path, and a sheet's height changes on every frame it is
   dragged, so the clip's mask was made again on every frame of a drag, over most
   of the window. It clips to a rounded rectangle with the same corners now, which
   Skia works out rather than masks; the ground and the edge are still the
   squircle, and the two differ by under half a dp at the corner.
-- **A large or hero [top bar](components/top-bar.md) no longer has its page
+- **A large or hero [top bar](https://docs.kontour.io/ui/components/top-bar) no longer has its page
   slide up under it on iOS.** On a page only just long enough to scroll, a push
   past its end went to iOS's rubber band, which moves the whole content: up
   under a bar that had not finished collapsing, or, for a hero following its
@@ -2673,7 +2673,7 @@ not fling — see **Changed**.
   list as before. A large bar over a page that cannot scroll at all opens again
   when the finger lifts, where it could be left collapsed over nothing. Android
   and the desktop are unchanged.
-- **An open [combobox](components/combobox.md)'s field is a text box like any
+- **An open [combobox](https://docs.kontour.io/ui/components/combobox)'s field is a text box like any
   other.** A click or a tap in what has been typed moves the caret, a
   double-click or a double-tap selects a word, and a drag selects a run, without
   closing the list. The first press used to land on the list's scrim, which
@@ -2682,7 +2682,7 @@ not fling — see **Changed**.
   there is in the field's selection colour, and a right-click offers Copy and
   Cut. Its hint sits over the empty input, where the caret is, rather than at
   the far end of the field against the chevron.
-- **A [list section](components/list-section.md)'s title and footer line up with
+- **A [list section](https://docs.kontour.io/ui/components/list-section)'s title and footer line up with
   what they sit beside.** Over rows they start 16dp in, where a row's content
   starts, as before. Over anything else — a paragraph, a field, a control, a
   card — they start at its edge. They were 16dp in whatever the section held, so
@@ -2702,7 +2702,7 @@ not fling — see **Changed**.
   `inactive`, is `#847C8D`, 3.42:1 on a raised ground where it was 3.06. A
   switch's off track is 3.58:1 from its on track, where it was 4.01. In light,
   `outlineStrong` and `inactive` are `#7C7C7C` and `contentSubtle` `#616161`.
-- **A [`DateTimePicker`](components/date-time-picker.md) shows the date and
+- **A [`DateTimePicker`](https://docs.kontour.io/ui/components/date-time-picker) shows the date and
   the time together at every width.** Side by side wherever a calendar of 40dp
   days, 8dp and the wheels as wide as they measure fit across — 390dp on a
   24-hour clock at the default type size, 453dp on a 12-hour one — and
@@ -2721,13 +2721,13 @@ not fling — see **Changed**.
   its arrows' touch targets, on `DatePicker`, `DateRangePicker` and
   `DateTimePicker` — 310dp on a phone, from 318. A `DateTimePicker`'s calendar
   and wheels are 8dp apart side by side, from 24.
-- **An [event calendar](components/event-calendar.md)'s month scrolls freely
+- **An [event calendar](https://docs.kontour.io/ui/components/event-calendar)'s month scrolls freely
   under a mouse's wheel or a trackpad, and stays where it stops**, as a
   desktop's calendars do. Each turn of the wheel was slid on to the nearest week
   150ms after it stopped, which for a turn under half a week was back where it
   had been, so a slowly turned wheel went nowhere and a quick one lurched. A
   finger's swipe or fling still settles with a week at the top.
-- **A [`Scaffold`](components/scaffold.md)'s padding is read in its layout, not
+- **A [`Scaffold`](https://docs.kontour.io/ui/components/scaffold)'s padding is read in its layout, not
   its composition**, so the keyboard sliding up, or a large top bar collapsing
   over the list, re-measures the content rather than recomposing the whole
   screen on every frame. The padding handed to `content` is one object for the
@@ -2739,24 +2739,24 @@ not fling — see **Changed**.
 - **`WindowSizeClass.widthDp` and `heightDp` are documented as what they always
   were**: the window's size when its class last changed, not as it is now.
 - **`dismissible` is read when the reader tries to dismiss, not when the overlay
-  opened**, on [`ModalBottomSheet`](components/modal-bottom-sheet.md),
-  [`Dialog`](components/dialog.md), [`ModalSideSheet`](components/modal-side-sheet.md)
-  and [`CommandPalette`](components/command-palette.md). A sheet given
+  opened**, on [`ModalBottomSheet`](https://docs.kontour.io/ui/components/modal-bottom-sheet),
+  [`Dialog`](https://docs.kontour.io/ui/components/dialog), [`ModalSideSheet`](https://docs.kontour.io/ui/components/modal-side-sheet)
+  and [`CommandPalette`](https://docs.kontour.io/ui/components/command-palette). A sheet given
   `dismissible = !form.dirty` could still be tapped or backed away after typing,
   and the typing went with it; the other way round, it never became dismissible.
-- **A sheet's [drag handle](components/sheets.md) offers only the actions that
+- **A sheet's [drag handle](https://docs.kontour.io/ui/components/sheets) offers only the actions that
   would do something**: expand where there is a taller detent, collapse where
   there is a shorter one, and dismiss where the user may put the sheet away. The
   default modal sheet offered two that did nothing, and no way to dismiss it.
 - **A timed event that runs into a later day reads as a flight or a shift
-  does.** A [schedule](components/event-calendar.md) shows it on each day it is
+  does.** A [schedule](https://docs.kontour.io/ui/components/event-calendar) shows it on each day it is
   on: "09:00 – 17:00⁺²" on its first, the end raised by the days it is on;
   "All day" between; and "Until 17:00" on its last. It said "All day" on every
   day, and an overnight event under a day long said its times on both. An end
   at the midnight that closes the first day is that day's: "18:00 – 00:00". A
   block in the hours shows "22:30 – 06:15⁺¹" too, and a screen reader hears
   "09:00 – 17:00, 2 days later", never "plus two".
-- **An [event calendar](components/event-calendar.md)'s year flashes today**
+- **An [event calendar](https://docs.kontour.io/ui/components/event-calendar)'s year flashes today**
   when the header's today, or `state.showToday()`, is pressed, as its other
   views do: today's month is brought in first, even from elsewhere in the same
   year, which it was not, and flashes once it is there.
@@ -2782,14 +2782,14 @@ not fling — see **Changed**.
   set off and back as the page came to rest; and a condensed page swiped in
   opens its list where the page beside it has scrolled to, so their lines are
   level, where it always opened at the top.
-- **A [rail](components/nav-rail.md)'s marker can be dragged while the rail has
-  nothing to scroll, and a [tab bar](components/tab-bar.md)'s while its tabs
+- **A [rail](https://docs.kontour.io/ui/components/nav-rail)'s marker can be dragged while the rail has
+  nothing to scroll, and a [tab bar](https://docs.kontour.io/ui/components/tab-bar)'s while its tabs
   fit** — always, for a fixed bar — as a nav bar's could. A row that overflows
   scrolls as before. Asked as each drag begins, so a window resized or a tab
   added changes it. `markerDrag = NavMarkerDrag.Off` turns it off; a modal rail
   closes once a drag has chosen.
-- **A [select](components/select.md), [multi-select](components/multi-select.md)
-  or [combobox](components/combobox.md) of more than thirty options composes the
+- **A [select](https://docs.kontour.io/ui/components/select), [multi-select](https://docs.kontour.io/ui/components/multi-select)
+  or [combobox](https://docs.kontour.io/ui/components/combobox) of more than thirty options composes the
   ones it shows.** A select of 300 composed and measured every row as it opened
   — about 125ms on the desktop, where ten take 20 — and now takes about 30. It
   is as wide as before, settled as it opens from its options' words and not
@@ -2797,20 +2797,20 @@ not fling — see **Changed**.
   a menu goes. A screen reader is told how many options there are and where each
   is. Thirty or fewer are drawn as they were.
 - **A wheel turns from the keyboard and from a screen reader.** A
-  [`WheelPicker`](components/wheel-picker.md), and each wheel of a
-  [`TimePicker`](components/time-picker.md) and a date-time picker, is a stop
+  [`WheelPicker`](https://docs.kontour.io/ui/components/wheel-picker), and each wheel of a
+  [`TimePicker`](https://docs.kontour.io/ui/components/time-picker) and a date-time picker, is a stop
   for Tab, where Tab went past every one: Up and Down turn it a row, round the
   ends of an endless one; Page Up and Page Down a face of rows; Home and End to
   its ends; and typing to the row that begins with what was typed — "17" on an
   hour wheel. A wheel clicked takes the keys, with a ring inside its band only
   when the focus came from the keyboard. A screen reader can turn it as an
   adjustable control, where it could only hear its value. A
-  [`WheelSelect`](components/wheel-select.md)'s field turns its value from the
+  [`WheelSelect`](https://docs.kontour.io/ui/components/wheel-select)'s field turns its value from the
   keys, open or closed, and Escape folds its wheel.
 - **Menus are walked from the keyboard.** In a
-  [dropdown menu](components/dropdown-menu.md), a context menu and the lists of
-  a [select](components/select.md), [multi-select](components/multi-select.md)
-  and [combobox](components/combobox.md), Up and Down move between the rows that
+  [dropdown menu](https://docs.kontour.io/ui/components/dropdown-menu), a context menu and the lists of
+  a [select](https://docs.kontour.io/ui/components/select), [multi-select](https://docs.kontour.io/ui/components/multi-select)
+  and [combobox](https://docs.kontour.io/ui/components/combobox), Up and Down move between the rows that
   can be chosen and go round at the ends; Home and End go to the first and
   last; Page Up and Page Down a list's height; and typing goes to the row whose
   words begin with what was typed — "ma" to *Madagascar*, the same letter again
@@ -2831,7 +2831,7 @@ not fling — see **Changed**.
   for the blur and scaled back up: the same picture to within a few levels in
   255, at under half the cost on a software rasteriser. Android, and
   `BackdropStyle.BlurAndScale`, blur as before.
-- **Carried past its actions, a [swipe row](components/swipe-actions.md)'s full
+- **Carried past its actions, a [swipe row](https://docs.kontour.io/ui/components/swipe-actions)'s full
   swipe action grows and pushes the others aside.** Between the reveal and the
   point of no return the outermost action — the one letting go there will run —
   takes all the width the finger adds, and the others shrink to nothing as it
@@ -2842,7 +2842,7 @@ not fling — see **Changed**.
 
 ### Added
 
-- **[Patterns](patterns.md): how the pieces go together, and the mistakes that
+- **[Patterns](https://docs.kontour.io/ui/patterns): how the pieces go together, and the mistakes that
   are easy to make.** A scroller padded instead of its content, which puts the
   scrollbar a page's margin in from the screen's edge; a theme or an overlay host
   per screen; rows grouped by hand, made pressable with `Modifier.clickable`, or
@@ -2855,14 +2855,14 @@ not fling — see **Changed**.
   `contentPadding` now.
 - **The documentation is public.** `docs.kontour.io/ui` and its Markdown for
   agents need no sign-in and no headers, and search engines may index them. The
-  [Agents](agents.md) guide and its `CLAUDE.md` snippet drop the service token.
-- **[Drag and drop](drag-and-drop.md) has a demo to press.** Two lanes whose
+  [Agents](https://docs.kontour.io/ui/agents) guide and its `CLAUDE.md` snippet drop the service token.
+- **[Drag and drop](https://docs.kontour.io/ui/drag-and-drop) has a demo to press.** Two lanes whose
   cards reorder within one and carry across to the other, and a bin that takes a
   card from either: on the guide's own page, and on the gallery's Collections
   page. Knobs turn the drag handles off, so a card is held anywhere on it, and
   cap the second lane at two, so a third is seen turned away. The guide drew
   nothing before, and the gallery showed drag and drop only inside the board app.
-- **[`SplitListItem`](components/split-list-item.md): two rows of a list side
+- **[`SplitListItem`](https://docs.kontour.io/ui/components/split-list-item): two rows of a list side
   by side, as one row.** Each half is a `ListItem` of its own — its own press,
   selection, focus and screen-reader stop — joined as a group's rows are, with
   the hairline between them and the facing corners cut square, and it takes its
@@ -2873,10 +2873,10 @@ not fling — see **Changed**.
   takes its own `containerColour` and `contentColour`, a row's by default. In a
   `ListGroup`, `split(ListItemSplit.Halves) { start { … }; end { … } }` adds one
   with its corners worked out like any other row's.
-- **A [select](components/select.md)'s options can be drawn rather than named.**
+- **A [select](https://docs.kontour.io/ui/components/select)'s options can be drawn rather than named.**
   `optionContent`, the trailing lambda of `Select`,
-  [`MultiSelect`](components/multi-select.md) and
-  [`Combobox`](components/combobox.md), draws each option in the menu, and a
+  [`MultiSelect`](https://docs.kontour.io/ui/components/multi-select) and
+  [`Combobox`](https://docs.kontour.io/ui/components/combobox), draws each option in the menu, and a
   select's value in its closed field, with `+"…"` and `+icon` and anything else:
   a face beside a name, a swatch beside a line. `valueContent` draws the closed
   field alone, for one that shows less than a row does; a `MultiSelect`'s is
@@ -2902,16 +2902,16 @@ not fling — see **Changed**.
   than three times; a large title is drawn offscreen only while its second line
   is being cut away; and a sheet works out how collapsed it is without making a
   list on every frame.
-- **[Pull to refresh](components/pull-to-refresh.md) comes down with the
+- **[Pull to refresh](https://docs.kontour.io/ui/components/pull-to-refresh) comes down with the
   finger.** The content chased the pull on a spring, restarted on every move,
   so it trailed a steady pull by 27px and caught up only when the finger
   stopped — and setting the spring's target recomposed the container on every
   pointer event. It follows the finger exactly now, and springs only on the way
   home.
 - **Lighter in places that are drawn every frame.** A
-  [wheel select](components/wheel-select.md)'s drum renders offscreen only while
+  [wheel select](https://docs.kontour.io/ui/components/wheel-select)'s drum renders offscreen only while
   it has a sliver to fade, as fading edges already did; a
-  [text field](components/text-field.md) no longer resolves seven font
+  [text field](https://docs.kontour.io/ui/components/text-field) no longer resolves seven font
   resources on every composition for an answer only the web uses; a
   `Modifier.concentric` clip goes through the same rounded-rectangle stand-in
   as every other clip; and a menu under an opening submenu works out whether
@@ -2919,19 +2919,19 @@ not fling — see **Changed**.
 
 **Sheets and overlays**
 
-- **Closing a [modal bottom sheet](components/modal-bottom-sheet.md) that may not
+- **Closing a [modal bottom sheet](https://docs.kontour.io/ui/components/modal-bottom-sheet) that may not
   be hidden no longer hangs the app.** A sheet with no hidden detent, or one
   refusing it through `confirmDetentChange` once open, turned down every `hide()`
   without moving, and the close went round again without yielding the main
   thread. It now leaves without a slide.
-- **A list in a floating [bottom sheet](components/bottom-sheet.md) is no longer
+- **A list in a floating [bottom sheet](https://docs.kontour.io/ui/components/bottom-sheet) is no longer
   measured again on every frame the sheet moves.** The padding the sheet hands
   its content was read from the sheet's position, so every frame of every drag,
   settle, open and close re-measured a `LazyColumn` given it as `contentPadding`,
   though it only changes across the morph to an edge sheet.
 - **A button in a moving sheet answers a tap.** Every open is a moving sheet, so
   a tap as one opened, or settled, did nothing.
-- **A [modal bottom sheet](components/modal-bottom-sheet.md) opened again comes
+- **A [modal bottom sheet](https://docs.kontour.io/ui/components/modal-bottom-sheet) opened again comes
   back as it came the first time.** Reopened under reduced motion during its
   fade out, it and its scrim stayed translucent; reopened after the window had
   grown while it was closed, it slid up from the middle of the screen.
@@ -2939,27 +2939,27 @@ not fling — see **Changed**.
   `expand()` on a sheet whose `Expanded` is its peek left it hidden while it
   reported itself open — for a modal, a scrim over nothing — and `snapTo` before
   the first layout slid there instead of snapping.
-- **A [dialog](components/dialog.md) reports a scrim tap or back to the
+- **A [dialog](https://docs.kontour.io/ui/components/dialog) reports a scrim tap or back to the
   `onDismissRequest` it has now**, where it reported to the one it opened with.
-- **Closed [tooltips](components/tooltip.md), [popovers](components/popover.md),
+- **Closed [tooltips](https://docs.kontour.io/ui/components/tooltip), [popovers](https://docs.kontour.io/ui/components/popover),
   dropdown menus and coach marks no longer recompose on every frame their page
   scrolls**; an open anchored overlay no longer recomposes as its anchor moves; a
-  pending [coach mark](components/coachmark.md) no longer recomposes its screen
+  pending [coach mark](https://docs.kontour.io/ui/components/coachmark) no longer recomposes its screen
   on every frame, which kept an app from ever going idle; and an open menu
   follows a field that changes width.
 - **The app's own `ToastHostState.dismiss(id)` no longer buys the other
-  [toasts](components/toast.md) time.** Only a toast the reader sends away tops
+  [toasts](https://docs.kontour.io/ui/components/toast) time.** Only a toast the reader sends away tops
   the rest up by `ToastDefaults.ClearedGrace`.
 - **A drag on an open menu's list no longer scrolls the page under it.** Where
   an `OverlayHost` sits in a page that scrolls — a card, a pane, a stage with a
-  host of its own — a drag on a [combobox](components/combobox.md)'s or a
-  [select](components/select.md)'s list handed the page whatever the list did
+  host of its own — a drag on a [combobox](https://docs.kontour.io/ui/components/combobox)'s or a
+  [select](https://docs.kontour.io/ui/components/select)'s list handed the page whatever the list did
   not use: all of it, for a list that fits, and the rest of a drag past its end.
   The drag is the list's now, with its stretch or bounce at the ends, and a
   wheel's turn stops at the list too. A drag on a combobox's field still scrolls
   the page, as on any field.
 - **An arrow meets its bubble along the bubble's own edge.** The
-  [index scroller](components/index-scroller.md)'s bubble, one letter in a
+  [index scroller](https://docs.kontour.io/ui/components/index-scroller)'s bubble, one letter in a
   squircle, is very nearly round, and its arrow's base sat on the bubble's
   bounding box: its corners stood out past the side, which had already curved
   away, as a small ledge either side. A tooltip's, a popover's or a coach
@@ -2974,13 +2974,13 @@ not fling — see **Changed**.
   `rememberSaveable` — a `rememberLazyListState`'s position, a search being typed
   — now survives its time away; what it keeps in plain `remember` still starts
   again.
-- **The screen inside a [`NavigationSuiteScaffold`](components/navigation-suite-scaffold.md)
+- **The screen inside a [`NavigationSuiteScaffold`](https://docs.kontour.io/ui/components/navigation-suite-scaffold)
   carries on when the bar becomes a rail.** A phone turned on its side, a
   foldable opened or a window dragged past 600dp started the whole content again,
   its saved state and scroll positions with it. Its bar's padding is also right
   from the first frame, where it was a 44–48dp guess for one frame — under a
   floating bar of about 96dp on an iPhone.
-- **A [`Scaffold`](components/scaffold.md)'s content no longer trails a moving
+- **A [`Scaffold`](https://docs.kontour.io/ui/components/scaffold)'s content no longer trails a moving
   bar by a frame on Android.** The padding written as a top bar collapsed or the
   keyboard rose was announced only after the frame, so a list not otherwise
   dirty was laid out against the previous frame's padding.
@@ -2990,7 +2990,7 @@ not fling — see **Changed**.
   window were 1000px wide, under a published range the drag did not use.
 - **`Transitions.sharedAxis` goes forward the way the line reads.** In right to
   left, a step forward along X came in from the right.
-- **A large or hero [top bar](components/top-bar.md)'s push on iOS is let go of
+- **A large or hero [top bar](https://docs.kontour.io/ui/components/top-bar)'s push on iOS is let go of
   however the gesture ends.** Content swapped away mid-push left the push held
   and the next press misread; a bar saved mid-push came back part-way; a list
   merely at its end under an open bar was taken for one that cannot scroll; and a
@@ -3019,7 +3019,7 @@ not fling — see **Changed**.
 - **A range slider's keys build on the range the app holds**, where the next key
   built on the range the last one reported and the other thumb jumped back; and a
   `minDistance` that is a whole number of steps is no longer rounded up by one.
-- **A right-to-left [`Rating`](components/rating.md) scores the star tapped**: a
+- **A right-to-left [`Rating`](https://docs.kontour.io/ui/components/rating) scores the star tapped**: a
   tap on the first star cleared the score, and the last scored one. **Only the
   scored star says it is selected**, as one radio button of a group; every
   filled star did. Given an `interactionSource`, it rings only the focused star.
@@ -3028,7 +3028,7 @@ not fling — see **Changed**.
   input filter, so pasting `12ab` into a `NumberField` does nothing, as typing it
   would; and a masked `PasswordField` or `SecretField` no longer offers Copy or
   Cut.
-- **A [combobox](components/combobox.md) works from the keyboard and a screen
+- **A [combobox](https://docs.kontour.io/ui/components/combobox) works from the keyboard and a screen
   reader**: opened from the keyboard, the focus stays in its field so typing
   narrows the list, and Down moves into it; a screen reader can close it from the
   field. Closed with `SelectState.collapse()` it forgets its search, and its rows
@@ -3045,33 +3045,33 @@ not fling — see **Changed**.
 
 **Lists and display**
 
-- **A [carousel](components/carousel.md) follows a page count taken from a
+- **A [carousel](https://docs.kontour.io/ui/components/carousel) follows a page count taken from a
   parameter**, where it kept the first lambda it was given — a list that grew
   showed only its first pages, and one that shrank threw. **A
-  [thumbnail strip](components/thumbnail-strip.md) follows its carousel's page
+  [thumbnail strip](https://docs.kontour.io/ui/components/thumbnail-strip) follows its carousel's page
   count too**, and no longer places each thumbnail as its neighbour for a frame
   when its width changes.
-- **A full [swipe](components/swipe-actions.md) whose row is tapped on its way
+- **A full [swipe](https://docs.kontour.io/ui/components/swipe-actions) whose row is tapped on its way
   home still lets the next one run.** The tick stayed drawn, and every full swipe
   after it went to the edge and ran nothing. A row composed open shows its
   actions' icons and labels at once, where they faded in.
-- **A [reorderable row](components/reorderable-item.md) carried over a header
+- **A [reorderable row](https://docs.kontour.io/ui/components/reorderable-item) carried over a header
   or footer stays where it was**, where the last row over a footer reported a
   move past the end and the documented `add(to, removeAt(from))` threw.
 - **A disabled reorderable row or swipe row offers a screen reader none of its
   moves or actions**, where it offered and ran them.
-- **An [expanding list item](components/expanding-list-item.md)'s rows follow a
+- **An [expanding list item](https://docs.kontour.io/ui/components/expanding-list-item)'s rows follow a
   state its builder reads** — `if (signedIn) item("Sign out")` — which this
   release's own change had frozen.
-- **A row added to an open [FAB menu](components/fab-menu.md) is shown**, where
+- **A row added to an open [FAB menu](https://docs.kontour.io/ui/components/fab-menu) is shown**, where
   the menu threw.
 - **A drop's `fromIndex` is where the carried item is when it lands**, found by
   its key: a list that changed during the carry had `removeAt(fromIndex)` take out
   the row beside it.
-- **A [list section](components/list-section.md) of a fixed height gives a
+- **A [list section](https://docs.kontour.io/ui/components/list-section) of a fixed height gives a
   `weight` what its header and footer leave**, where the footer was drawn below
   the section, and its intrinsic height counts a title at the rows' inset.
-- **A [scrollbar](components/scrollbar.md) on a long lazy list costs the same at
+- **A [scrollbar](https://docs.kontour.io/ui/components/scrollbar) on a long lazy list costs the same at
   the foot as at the top**, where it summed every row above on each look, several
   times a frame.
 - **A `Card` keeps its content when its padding changes between even and uneven,
@@ -3085,24 +3085,24 @@ not fling — see **Changed**.
 
 **Dates and the calendar**
 
-- **A [time picker](components/time-picker.md) given a time past its last
+- **A [time picker](https://docs.kontour.io/ui/components/time-picker) given a time past its last
   minute step keeps its hour.** At 9:58 by fives it opened on :00 and reported
   9:00 before anything was touched; it opens on 9:55.
-- **Now on a [date and time picker](components/date-time-picker.md) that cannot
+- **Now on a [date and time picker](https://docs.kontour.io/ui/components/date-time-picker) that cannot
   take tomorrow stops at the end of today**, where at 23:58 by fives it gave 00:00
   today, a day before now.
-- **[`RelativeTimeText`](components/relative-time-text.md) reads the time left
+- **[`RelativeTimeText`](https://docs.kontour.io/ui/components/relative-time-text) reads the time left
   off the clock.** It added up the delays it had slept, so an app back from the
   background showed a countdown that had counted none of that time, and above a
   minute it ticked every twenty seconds, so "in 2 min" stayed up with fewer than
   two left.
-- **A [date picker](components/date-picker.md) keeps the month it was paged to**
+- **A [date picker](https://docs.kontour.io/ui/components/date-picker) keeps the month it was paged to**
   through rotation, process death and being scrolled out of a list.
-- **A [date range picker](components/date-range-picker.md)'s days say where in
+- **A [date range picker](https://docs.kontour.io/ui/components/date-range-picker)'s days say where in
   the range they are**: "Range start", "In range", "Range end".
-- **An [activity calendar](components/activity-calendar.md) read right to left
+- **An [activity calendar](https://docs.kontour.io/ui/components/activity-calendar) read right to left
   keeps the keyboard's day in view**, where it scrolled to the oldest weeks.
-- **An [event calendar](components/event-calendar.md)'s line or bar picked up
+- **An [event calendar](https://docs.kontour.io/ui/components/event-calendar)'s line or bar picked up
   from the keyboard is carried by days, as a pointer carries it**, where up and
   down moved its time unseen; in a month they now move it a week. A move or a
   resize of an all-day or several-day event is read out with its days, where it
@@ -3159,7 +3159,7 @@ for the finger to go 24dp across.
   timeline's `item` and `Strings` have new parameters, so anything built against
   0.4.3 has to be recompiled.
 - **A date picker's days are decorated with one
-  [`DayDecoration`](components/calendar-month.md#daydecoration)**, by
+  [`DayDecoration`](https://docs.kontour.io/ui/components/calendar-month)**, by
   `decorationFor`, in place of `markerFor`, `containerColourFor` and
   `annotationFor` and its `DayAnnotation`, on `DatePicker`, `DateRangePicker`,
   `DateTimePicker` and `CalendarMonth` — see
@@ -3182,18 +3182,18 @@ for the finger to go 24dp across.
   reserved. The packages are public; GitHub Packages still asks for a token with
   `read:packages` to download them, now any GitHub account's. The fonts `:ui`
   bundles and the CLDR plural rules keep their own licences, listed in `NOTICE`.
-- **An [event calendar](components/event-calendar.md) offers six views**:
+- **An [event calendar](https://docs.kontour.io/ui/components/event-calendar) offers six views**:
   `EventCalendarDefaults.Views` gains three days and the schedule, so an
   existing calendar's switcher has them too, and a header too narrow for every
   view side by side offers them in a menu. Pass `views` to keep the four it had.
-- **An [event calendar](components/event-calendar.md)'s year scrolls up and down
+- **An [event calendar](https://docs.kontour.io/ui/components/event-calendar)'s year scrolls up and down
   through the years**, each year's months under its number, instead of paging
   sideways a year at a time; the year most on screen is the one the title and
   the state are about. Its months are drawn whole, so every month on screen is
   there at once — they came in one after another. A screen reader reaches each
   month as one stop, read with how many of its days are busy, and its days in
   the month it opens; before, each day was a stop.
-- **An [event calendar](components/event-calendar.md)'s month scrolls up and
+- **An [event calendar](https://docs.kontour.io/ui/components/event-calendar)'s month scrolls up and
   down by the week**, as Apple's calendar does, instead of paging sideways a
   month at a time. Every row is the same height — six weeks to the box — so the
   weeks sit under each other from one month into the next, and a scroll or a
@@ -3204,27 +3204,27 @@ for the finger to go 24dp across.
   under the finger, as the hours do, in place of the arrow at the side.
   `visibleDates` in the month also covers any weeks either side scrolled into
   view.
-- **An [event calendar](components/event-calendar.md)'s overlapping events are
+- **An [event calendar](https://docs.kontour.io/ui/components/event-calendar)'s overlapping events are
   laid over each other** in the day and week views when one starts below the
   other's title, as Google's calendar does: a little in from its start edge,
   ringed, and most of the day wide. Before, each took a lane of its own, and
   three in a week's narrow day were a letter wide apiece. Events that start
   together still go side by side.
-- **An [event calendar](components/event-calendar.md)'s titles show more of
+- **An [event calendar](https://docs.kontour.io/ui/components/event-calendar)'s titles show more of
   themselves.** A month's line is in a slightly smaller type, and in a narrow
   day gives up its time, then its dot, before its title. A title cut short fades
   out instead of ending in "…". In the hours a title wraps over every line its
   event is tall, not two. A busy day's "+N" is a row the size of its events, in
   line with them, rather than text under them; in the week's all-day strip too.
-- **An [event calendar](components/event-calendar.md)'s event that runs on past
+- **An [event calendar](https://docs.kontour.io/ui/components/event-calendar)'s event that runs on past
   what a view shows is square on that side, and runs through the line there**,
   so a bar across two weeks, or a block across midnight, reads as one event in
   two pieces. It is rounded, and stops short of the line, only where it really
   ends.
-- **An [event calendar](components/event-calendar.md)'s arrow at the side of the
+- **An [event calendar](https://docs.kontour.io/ui/components/event-calendar)'s arrow at the side of the
   days is level with a mouse's pointer** while an event is carried. It was 40dp
   above it, which is for a fingertip; under a finger it still is.
-- **A [bottom sheet](components/sheets.md) moves only on a flick that is
+- **A [bottom sheet](https://docs.kontour.io/ui/components/sheets) moves only on a flick that is
   meant.** A release goes to the detent nearest where its throw would carry the
   sheet, projected a fifth of a second, and past the next detent only at
   5000dp/s or more — so an ordinary flick down from the top stops at the middle,
@@ -3234,20 +3234,20 @@ for the finger to go 24dp across.
   from 125dp/s. Any flick over the floor used to move a whole detent, projected
   half a second, so a sheet went away on a finger moved by accident and an
   ordinary flick from the top went straight past the middle.
-- **A floating [bottom sheet](components/bottom-sheet.md)'s content widens with
+- **A floating [bottom sheet](https://docs.kontour.io/ui/components/bottom-sheet)'s content widens with
   it as it fills to the sides**, to the whole width of the edge sheet it becomes
   at the top. It was held at its floating width, so the surface grew past it and
   an expanded sheet kept a floating margin inside its sides.
-- **A [bottom sheet](components/bottom-sheet.md)'s content fades out a little
+- **A [bottom sheet](https://docs.kontour.io/ui/components/bottom-sheet)'s content fades out a little
   higher above a part pinned to its foot**, 24dp rather than 16dp, so the
   buttons read as standing over what scrolls behind them.
-- **A [toast](components/toast.md)'s clock stops while a mouse's pointer rests
+- **A [toast](https://docs.kontour.io/ui/components/toast)'s clock stops while a mouse's pointer rests
   on it**, as it already did while a finger held the stack, so one being read is
   not taken away.
 
 ### Added
 
-- **[`ThumbnailStrip`](components/thumbnail-strip.md)**: a carousel's pages as a
+- **[`ThumbnailStrip`](https://docs.kontour.io/ui/components/thumbnail-strip)**: a carousel's pages as a
   photo app's filmstrip, the current one wide in the middle — its photo's own
   shape, with `thumbnailAspectRatio`, between a thumbnail's width and a
   panorama's, and a photo narrower than a thumbnail shown whole between black
@@ -3255,31 +3255,31 @@ for the finger to go 24dp across.
   thumbnail pressed, an arrow key or a screen reader's action goes to its page.
   It shares the carousel's `CarouselState`, and composes only the thumbnails on
   screen.
-- **A [toast](components/toast.md) can show the time it has left**:
+- **A [toast](https://docs.kontour.io/ui/components/toast) can show the time it has left**:
   `ToastHost(countdown = ToastCountdown.Wipe)` washes its background and draws
   it back as the time runs out, and `ToastCountdown.Bar` draws a bar along its
   foot that shortens. Both stand still while the toast's clock does.
-- **An [event calendar](components/event-calendar.md) shows three days**,
+- **An [event calendar](https://docs.kontour.io/ui/components/event-calendar) shows three days**,
   `CalendarView.ThreeDays`: their hours side by side, from the day it was
   switched to, stepped and swiped three days at a time. The header's switcher
   offers it between the day and the week; `EventCalendarDefaults.Views` is the
   switcher's order. New strings: `threeDays`, `previousDays`, `nextDays`.
-- **An [event calendar](components/event-calendar.md) has a schedule**,
+- **An [event calendar](https://docs.kontour.io/ui/components/event-calendar) has a schedule**,
   `CalendarView.Schedule`: the days with something on, one under another with
   their events, under each month's name, scrolled through, today always among
   them and saying "Nothing planned" when it has nothing on. It is last in the
   switcher. New strings: `schedule`, `nothingPlanned`.
-- **An [event calendar](components/event-calendar.md)'s three-day and week views
+- **An [event calendar](https://docs.kontour.io/ui/components/event-calendar)'s three-day and week views
   can do without their hours**, `daysStyle = CalendarDaysStyle.Condensed`: each
   day's events stacked in a list down the days, a line at each day's edge.
   `CalendarDaysStyle.Hours`, the default, is as before, and the day view always
   has its hours.
-- **An [event calendar](components/event-calendar.md)'s week view shows several
+- **An [event calendar](https://docs.kontour.io/ui/components/event-calendar)'s week view shows several
   weeks at once**: `state.showWeeks(count)`, 1 to 6, or
   `rememberEventCalendarState(initialWeekCount = …)`, from the week the date is
   in. Steps and swipes go by as many weeks. `state.weekCount` says how many; it
   is kept with the state.
-- **An [event calendar](components/event-calendar.md)'s month zooms**: two
+- **An [event calendar](https://docs.kontour.io/ui/components/event-calendar)'s month zooms**: two
   fingers spread show fewer weeks, each taller, down to three to the box;
   pinched, more, up to six. The day between the fingers stays under them and the
   events grow and shrink with their weeks as the fingers move. Ctrl or Cmd with
@@ -3287,41 +3287,41 @@ for the finger to go 24dp across.
   in and Zoom out; under reduced motion it settles at once. Zoomed in, an event
   shows its time and where it is on lines of their own. The zoom is kept with
   the state. New strings: `zoomIn`, `zoomOut`.
-- **An [event calendar](components/event-calendar.md)'s events can have an
+- **An [event calendar](https://docs.kontour.io/ui/components/event-calendar)'s events can have an
   icon**: `CalendarEvent(icon = …)`, before the title in a block or a bar and in
   place of the dot in a line, given up before the title where a day is narrow.
-- **An [event calendar](components/event-calendar.md) can show only all-day and
+- **An [event calendar](https://docs.kontour.io/ui/components/event-calendar) can show only all-day and
   multi-day events**: `showTimedEvents = false`. Its days are stacked with no
   hours, the day view's too.
-- **An [event calendar](components/event-calendar.md) can leave views out**:
+- **An [event calendar](https://docs.kontour.io/ui/components/event-calendar) can leave views out**:
   `EventCalendar(views = …)`. The switcher offers only those, and a day opened
   without a day view opens the nearest view there is. **Its header can offer the
   views in a menu**: `EventCalendarDefaults.Header(state, switcher =
   CalendarSwitcher.Dropdown)`, which it does by itself where it is too narrow
   for them side by side. New string: `chooseView`.
 - **An event in a busy day's list, opened from an [event
-  calendar](components/event-calendar.md) month's "+N", can be carried out of
+  calendar](https://docs.kontour.io/ui/components/event-calendar) month's "+N", can be carried out of
   it** onto any day of the month, by a finger or a mouse. The list follows the
   carry and closes once the event is put down.
 - **A timeline can fold several stops into one row**:
-  [`TimelineNodeGroup(count)`](components/timeline.md), and `nodeGroup(count)`
-  in a [`TimelineList`](components/timeline-list.md) or a
-  [`BranchTimeline`](components/branch-timeline.md) — "Show 10 past stops", its
+  [`TimelineNodeGroup(count)`](https://docs.kontour.io/ui/components/timeline), and `nodeGroup(count)`
+  in a [`TimelineList`](https://docs.kontour.io/ui/components/timeline-list) or a
+  [`BranchTimeline`](https://docs.kontour.io/ui/components/branch-timeline) — "Show 10 past stops", its
   node up to three nodes bunched along the rail. It is one stop to the rail and
   to `progress`, whose halo goes round the whole stack.
 - **A timeline's node can hold an icon**: `icon = …` on a
-  [`TimelineItem`](components/timeline.md), and on a
-  [`TimelineList`](components/timeline-list.md) stop or a
-  [`BranchTimeline`](components/branch-timeline.md) commit. The node grows to
+  [`TimelineItem`](https://docs.kontour.io/ui/components/timeline), and on a
+  [`TimelineList`](https://docs.kontour.io/ui/components/timeline-list) stop or a
+  [`BranchTimeline`](https://docs.kontour.io/ui/components/branch-timeline) commit. The node grows to
   `TimelineDefaults.IconNodeSize` to hold it, and the icon reads on it — light
   or dark on a solid node, the ring's colour inside a hollow one.
-- **A [sheet header](components/sheet-header.md) can lead with a back button**:
+- **A [sheet header](https://docs.kontour.io/ui/components/sheet-header) can lead with a back button**:
   `SheetHeader(onBack = …)`, with `backLabel`, or `navigation` for something
-  else in its place, as a [top bar](components/top-bar.md) takes them.
+  else in its place, as a [top bar](https://docs.kontour.io/ui/components/top-bar) takes them.
 
 ### Fixed
 
-- **A floating [bottom sheet](components/bottom-sheet.md) no longer stutters as
+- **A floating [bottom sheet](https://docs.kontour.io/ui/components/bottom-sheet) no longer stutters as
   it is dragged**, through its morph into an edge sheet most of all. Its two
   blurred shadow layers were rasterised again on every frame its size or its
   corners changed — measured on an Android phone at 25% janky frames and a 150ms
@@ -3329,39 +3329,39 @@ for the finger to go 24dp across.
   tile, and drawn at any size from that, and looks the same; the surface no
   longer recomposes for each step of its corners; and a squircle works its
   corners out once per radius rather than at every size.
-- **A [modal bottom sheet](components/bottom-sheet.md) flicked or dragged away
+- **A [modal bottom sheet](https://docs.kontour.io/ui/components/bottom-sheet) flicked or dragged away
   is always reported as dismissed**, so it opens again next time. It was
   reported only when a settle completed, and a sheet caught by a touch as it
   opened or settled could be put away without one: the caller still had it open,
   and could not open it again. A sheet the caller closes while a finger is on it
   goes when the finger lifts, where it stayed up; and a finger on a sheet thrown
   away holds the page again.
-- **A [modal bottom sheet](components/bottom-sheet.md) with a part pinned to its
+- **A [modal bottom sheet](https://docs.kontour.io/ui/components/bottom-sheet) with a part pinned to its
   top is drawn.** It opened, with the scrim over the page, and showed nothing:
   its surface was measured once, before the sheet had settled its detents, at no
   height, and never again.
 - **A swipe across a carousel, a row of chips or a pager inside a [bottom
-  sheet](components/sheets.md) is theirs up to about sixty degrees from
+  sheet](https://docs.kontour.io/ui/components/sheets) is theirs up to about sixty degrees from
   across**, where the sheet took any swipe over thirty. The sheet's drag is its
   own now, not Compose's `anchoredDraggable`: a Compose draggable round a
   horizontal one takes every swipe over thirty degrees from it, however long its
   slop. It waits for 1.75 times the touch slop up or down, so a swipe mostly up
   or down still moves the sheet from over a carousel.
-- **A [bottom sheet](components/sheets.md) nudged a notch and then taken away by
+- **A [bottom sheet](https://docs.kontour.io/ui/components/sheets) nudged a notch and then taken away by
   the system — the notification shade pulled down over it, focus gone elsewhere
   — stays where it was.** The cancel was read as a release, at the speed of the
   nudge, and could close a sheet moved a millimetre. So could a finger held
   still a moment before lifting: the throw was read from the moves alone, not
   from when the finger let go.
-- **[Swipe actions](components/swipe-actions.md) in a
-  [reorderable](components/reorderable-item.md) row no longer stop it being held
+- **[Swipe actions](https://docs.kontour.io/ui/components/swipe-actions) in a
+  [reorderable](https://docs.kontour.io/ui/components/reorderable-item) row no longer stop it being held
   and carried.** A fingertip rolling a few pixels sideways as it held the row
   was taken for a swipe, and the row never lifted. Inside a reorderable row a
   swipe waits for the finger to go 24dp across, and a row once lifted is carried
   alone.
 - **Something picked up with a long press and let go where it was is not also
-  tapped.** A [reorderable](components/reorderable-item.md) row or a [drag
-  source](drag-and-drop.md) with its own click, held until it lifted and let go
+  tapped.** A [reorderable](https://docs.kontour.io/ui/components/reorderable-item) row or a [drag
+  source](https://docs.kontour.io/ui/drag-and-drop) with its own click, held until it lifted and let go
   without moving, also clicked; moved first, it did not, so it happened only
   sometimes.
 - **On iOS, a swipe out of the app from the home indicator no longer scrolls
@@ -3370,12 +3370,12 @@ for the finger to go 24dp across.
   app past touch slop, and a tap there still lands. A trackpad, mouse or pencil
   is left alone.
 - **A decoration on a day in the band of a [date
-  range](components/date-range-picker.md) keeps its colours.** It took the
+  range](https://docs.kontour.io/ui/components/date-range-picker) keeps its colours.** It took the
   band's ink, which read as grey.
 - **Today's ring stays a circle inside a [date
-  range](components/date-range-picker.md).** It was the outline of the band's
+  range](https://docs.kontour.io/ui/components/date-range-picker).** It was the outline of the band's
   square day, and drew a pill the width of it.
-- **The discs behind a hero [top bar](components/top-bar.md)'s actions follow
+- **The discs behind a hero [top bar](https://docs.kontour.io/ui/components/top-bar)'s actions follow
   the collapse after the screen is come back to.** A screen left part-way down
   its scroll and navigated back to kept the discs as faint as they were when it
   was left, or gone, however far back up it was scrolled.
@@ -3407,7 +3407,7 @@ button, a large top bar finishes the way the finger was going, and a
 
 ### Breaking
 
-- **A [bottom sheet](components/bottom-sheet.md#partpin----what-stays-put-while-the-sheet-moves)'s
+- **A [bottom sheet](https://docs.kontour.io/ui/components/bottom-sheet)'s
   `pinned { }` is a `part` with a `pin`.** Rethought around three uses: a
   search bar locked at the bottom of a sheet like a navigation bar, a search
   bar on top of the sheet that the content scrolls under, and a search bar at
@@ -3448,18 +3448,18 @@ button, a large top bar finishes the way the finger was going, and a
 ### Changed
 
 - **A badged button lines up with the buttons beside it.** A
-  [`BadgedBox`](components/badge.md) is now exactly the size of what it badges,
+  [`BadgedBox`](https://docs.kontour.io/ui/components/badge) is now exactly the size of what it badges,
   with its baselines, and the badge hangs over the corner outside it. It used to
   grow by half the badge on the top and trailing side, so a badged button in a
   top bar's actions sat half a badge lower than its neighbours, with uneven gaps
   either side. A parent that clips needs room for half a badge.
-- **A [time picker](components/time-picker.md) and a
-  [date-and-time picker](components/date-time-picker.md) have a Now button**
+- **A [time picker](https://docs.kontour.io/ui/components/time-picker) and a
+  [date-and-time picker](https://docs.kontour.io/ui/components/date-time-picker) have a Now button**
   under their wheels, so the time and date-time fields' pickers do too, and are
   taller by it. It scrolls the wheels through to the time now, rounded to
   `minuteStep`; the date-and-time picker's takes today's date with it, where the
   calendar allows that day. `now = null` hides it.
-- **A [coach mark tour](components/coachmark.md#coachmarktour) is not
+- **A [coach mark tour](https://docs.kontour.io/ui/components/coachmark) is not
   dismissed by a tap on the dim, Back or Escape** unless
   `rememberCoachmarkTour(dismissible = true)`. Its way out is its own buttons.
 - **A coach mark tour moves between steps as a morph by default**: the mark
@@ -3485,23 +3485,23 @@ button, a large top bar finishes the way the finger was going, and a
   eases to a new length as a lazy list's rows come into view. A thumb that
   started too small grew in one frame at the end of the list, and one on a page
   of uneven cards stepped back and forth as it was scrolled back up.
-- **A [scrollbar](components/scrollbar.md) keeps its length on a lazy list of
+- **A [scrollbar](https://docs.kontour.io/ui/components/scrollbar) keeps its length on a lazy list of
   uneven rows.** A lazy list's length was the average row on screen times the
   number of rows, so the thumb grew over short rows and shrank over tall ones.
   It is now from every row the list has measured, and is held still while the
   thumb is.
-- **A list with an [index](components/index-scroller.md) has no scrollbar.** The
+- **A list with an [index](https://docs.kontour.io/ui/components/index-scroller) has no scrollbar.** The
   index is its position control, so a scrollbar given the same list draws
   nothing while the index is there.
-- **An undismissable [modal sheet](components/modal-bottom-sheet.md) with one
+- **An undismissable [modal sheet](https://docs.kontour.io/ui/components/modal-bottom-sheet) with one
   size has no drag handle.** With `dismissible = false` and nothing to be dragged
   between, a drag only stretched it and sprang it back. A sheet with more than one
   size keeps its handle.
-- **A [page indicator](components/page-indicator.md)'s drag pill is `outline`
+- **A [page indicator](https://docs.kontour.io/ui/components/page-indicator)'s drag pill is `outline`
   in the light too**, as it was already in the dark: on a hero's light fade the
   well it was drawn in could hardly be seen. In a hero the dots are given room
   for the pill, which was cut off on an iPad.
-- **Collapsed to its parts, a [bottom sheet](components/bottom-sheet.md) shows
+- **Collapsed to its parts, a [bottom sheet](https://docs.kontour.io/ui/components/bottom-sheet) shows
   nothing of its content round them.** The content fades into the sheet's
   colour on the way down to `SheetDetent.parts()`, whatever the parts are
   pinned to. A list scrolled behind a bottom-pinned search bar showed through
@@ -3519,13 +3519,13 @@ button, a large top bar finishes the way the finger was going, and a
   `SheetHeader` there looks as it does in the content, and anything else is as
   wide as the sheet.
 - **A slider waits for the finger to come back.** Dragged off the end of a
-  [`Slider`](components/slider.md) or a `RangeSlider` and back, the thumb
+  [`Slider`](https://docs.kontour.io/ui/components/slider) or a `RangeSlider` and back, the thumb
   stays at the end until the finger or pointer is level with it again — for a
   range slider's thumb held off by `minDistance` too. It used to move as soon
   as the finger turned round, however far past the end it was, because only the
   stretch past the end was remembered and that stops growing.
 - **A dot under a day no longer moves its number**, in
-  [`CalendarMonth`](components/calendar-month.md) and the date and range
+  [`CalendarMonth`](https://docs.kontour.io/ui/components/calendar-month) and the date and range
   pickers. A day with a `markerFor` dot had its number nudged up out of line
   with the rest of its week; the number now sits where it would with nothing
   under it.
@@ -3543,16 +3543,16 @@ button, a large top bar finishes the way the finger was going, and a
   handles and toolbar stand aside for the field. Paste, Cut and drops from the
   browser's menu reach the field. A field whose text is drawn as something else
   — a phone number grouped as it is typed — keeps Compose's. See
-  [installing](installing.md#per-platform).
+  [installing](https://docs.kontour.io/ui/installing).
 - **In a browser, tabs, checkboxes, switches and radio buttons are named as
   themselves**, with their checked or selected state, where they were all
   buttons in the browser's accessibility tree. Compose 1.12's web layer names
   any clickable node a button and writes no state; the library's own controls
-  put theirs back. See [In the browser](accessibility.md#in-the-browser).
-- **A page sliding towards a [`NavRail`](components/nav-rail.md) goes under
+  put theirs back. See [In the browser](https://docs.kontour.io/ui/accessibility).
+- **A page sliding towards a [`NavRail`](https://docs.kontour.io/ui/components/nav-rail) goes under
   it.** It went over the rail briefly and was then cut off. The rail draws over
   what is beside it now, in a `NavigationSuiteScaffold` or anywhere else.
-- **A large or hero [`TopBar`](components/top-bar.md) follows the finger**,
+- **A large or hero [`TopBar`](https://docs.kontour.io/ui/components/top-bar) follows the finger**,
   where it could stop half collapsed or short of open. Pulled open at the top
   of a list, it opens over its own height, so the list comes down with the
   finger, where a bar with less height than its title's journey opened slower
@@ -3564,7 +3564,7 @@ button, a large top bar finishes the way the finger was going, and a
   spends none of a fling, so the spring that finishes the bar was handed all of
   it, carried the bar past open or past collapsed and brought it back, with the
   content under it going there and back too. The bar now stops at its end.
-- **[`StateSwitcher`](components/empty-state.md) lays each state out as a
+- **[`StateSwitcher`](https://docs.kontour.io/ui/components/empty-state) lays each state out as a
   column**, where a state with several sections drew them on top of each
   other. A state that wants a box writes one.
 - **The JVM artifacts are Java 11 bytecode.** `:ui` and `:ui-nav3` were the
@@ -3576,7 +3576,7 @@ button, a large top bar finishes the way the finger was going, and a
 
 ### Added
 
-- **An [`EventCalendar`](components/event-calendar.md)**: events in a day's or
+- **An [`EventCalendar`](https://docs.kontour.io/ui/components/event-calendar)**: events in a day's or
   a week's hours, a month of day boxes, or a year of small months — a calendar
   of events rather than a date picker — with `rememberEventCalendarState`,
   `EventCalendarState` and `EventCalendarDefaults`. `CalendarEvent` is
@@ -3619,7 +3619,7 @@ button, a large top bar finishes the way the finger was going, and a
   on to the events of the cursor's day. Space picks an event up and the arrows
   move it.
 - **Coach mark tours across the app, a step that points at nothing, a way
-  between steps, and any colour** — [coach marks](components/coachmark.md).
+  between steps, and any colour** — [coach marks](https://docs.kontour.io/ui/components/coachmark).
   `rememberCoachmarkTour` takes a `navigate`, told each step as the tour reaches
   it, to take the reader to the screen it is on; the dim stays up while the
   screen changes, and a step whose control never turns up is passed over.
@@ -3632,25 +3632,25 @@ button, a large top bar finishes the way the finger was going, and a
   or Escape end it; `showSkip = true` adds a Skip to every bubble but the last,
   and `tour.skip()` does the same. `tone` on `Modifier.coachmarkStep`,
   `CoachmarkStep` and `Modifier.coachmark` draws a mark in any `Tone`.
-- **[`FieldPicker`](components/date-field.md)**: where a date, time or
+- **[`FieldPicker`](https://docs.kontour.io/ui/components/date-field)**: where a date, time or
   date-and-time field opens its picker — a sheet on a phone, a dialog on
   anything wider — so all three open the same way.
   `FieldPicker(visible, onDismissRequest, title) { picker }`.
-- **`now` on a [`TimePicker`](components/time-picker.md) and a
+- **`now` on a [`TimePicker`](https://docs.kontour.io/ui/components/time-picker) and a
   `DateTimePicker`**, for the Now button: `TimePickerDefaults.currentTime` and
   `DateTimePickerDefaults.currentDateTime` read the system clock, and are the
   defaults.
 - **`rememberScrollbarListState()`**: a lazy list state whose list measures
   its rows ahead of showing them, up to 200, so a
-  [scrollbar](components/scrollbar.md) on it is the list's true length from the
+  [scrollbar](https://docs.kontour.io/ui/components/scrollbar) on it is the list's true length from the
   first few frames and reaches the end of its track exactly with the list. On a
   plain `rememberLazyListState()` the bar still estimates the rows it has not
   seen.
-- **A [scrollbar](components/scrollbar.md) keeps clear of bars over its
+- **A [scrollbar](https://docs.kontour.io/ui/components/scrollbar) keeps clear of bars over its
   scroller**: `contentPadding` on `Modifier.scrollbar` and `Scrollbar`, usually
   the padding the list's own content keeps clear of, so the track stops short
   of a top bar or a floating tab or nav bar.
-- **A [hero bar](components/top-bar.md#hero-a-large-bar-over-a-picture) that
+- **A [hero bar](https://docs.kontour.io/ui/components/top-bar) that
   follows its list.** `rememberTopBarCollapseState(list)` — or `(scrollState)`,
   each with an `initialOpenHeight` — makes a collapse read from the list's own
   scroll, for a bar drawn over the list, which pads its top by the state's new
@@ -3662,7 +3662,7 @@ button, a large top bar finishes the way the finger was going, and a
   drawn over the list, in the gap a pull opens, for a hero that follows its
   list. Transit's departures are wired this way.
 - **A day's own colour and a few characters under its number**, in a
-  [`DatePicker`](components/date-picker.md#what-the-app-has-to-say-about-a-day),
+  [`DatePicker`](https://docs.kontour.io/ui/components/date-picker),
   `DateRangePicker`, `DateTimePicker` and `CalendarMonth`.
   `containerColourFor` fills a day, under the selection and the range;
   `annotationFor` gives a `DayAnnotation`, its text, colour and what a screen
@@ -3671,12 +3671,12 @@ button, a large top bar finishes the way the finger was going, and a
 - **`SheetPartPin.Collapsed`**: a sheet's part at the head of its list that is
   all that is left as the sheet collapses to its parts, carried to the top as
   the rest fades. **`fadeUnder`** on `BottomSheet` and `ModalBottomSheet`.
-- **`otherPlaceholder` on a [`Select`](components/select.md) and a
+- **`otherPlaceholder` on a [`Select`](https://docs.kontour.io/ui/components/select) and a
   `MultiSelect`**, for the hint in the "Other" box. `otherLabel` already named
   the option in the app's own words; the example now shows it.
-- **`supporting` and `errorMessage` on a [`DateField`](components/date-field.md)**,
+- **`supporting` and `errorMessage` on a [`DateField`](https://docs.kontour.io/ui/components/date-field)**,
   `DateTimeField` and `TimeField`, as a text field has.
-- **A [swipe action](components/swipe-actions.md) can turn its own tick
+- **A [swipe action](https://docs.kontour.io/ui/components/swipe-actions) can turn its own tick
   off, or on**: `fullSwipeConfirmation` and `tapConfirmation` on a
   `SwipeAction`, which win over the row's, where only a whole row could. Null,
   the default, leaves it to the row.
@@ -3709,9 +3709,9 @@ on a round phone stop at 40dp.
 
 ### Breaking
 
-- **[`ListGroup`](components/list-item.md), [`KeyValueList`](components/key-value-list.md),
-  [`Stat`](components/stat.md) and the readouts of [`Gauge`](components/gauge.md),
-  [`Meter`](components/meter.md) and [`Knob`](components/knob.md) take
+- **[`ListGroup`](https://docs.kontour.io/ui/components/list-item), [`KeyValueList`](https://docs.kontour.io/ui/components/key-value-list),
+  [`Stat`](https://docs.kontour.io/ui/components/stat) and the readouts of [`Gauge`](https://docs.kontour.io/ui/components/gauge),
+  [`Meter`](https://docs.kontour.io/ui/components/meter) and [`Knob`](https://docs.kontour.io/ui/components/knob) take
   composable builders**, so `Theme.formats`, `Theme.strings` and a string
   resource are read where a row or a figure is written —
   `item("Departs", supporting = Theme.formats.time(departure))`,
@@ -3738,32 +3738,32 @@ on a round phone stop at 40dp.
 
 ### Changed
 
-- **A [bottom sheet](components/bottom-sheet.md)'s top corners stop at 40dp** on
+- **A [bottom sheet](https://docs.kontour.io/ui/components/bottom-sheet)'s top corners stop at 40dp** on
   a round display. They followed the display's corners all the way — an iPhone's
   55pt, a newer Pixel's 51dp — at any height, and at half height that curve sat
   close to the header's text. A
   display rounder than the theme's 34dp still rounds them, to 40dp at most; at
   full height the display's own corner covers them either way. A theme whose
   sheet corner is rounder than 40dp keeps it.
-- **A [`PageIndicator`](components/page-indicator.md#dragged-along-page-by-page)'s
+- **A [`PageIndicator`](https://docs.kontour.io/ui/components/page-indicator)'s
   scrub pill fades in as it grows** and is its colour from half its thickness
   on, and fades as it shrinks back. The line through the dots it starts as was
   drawn at full colour, a hard thin bar for a frame or two. The fade rides the
   same spring as the size.
-- **Under touch, a [scrollbar](components/scrollbar.md) shows while the content
+- **Under touch, a [scrollbar](https://docs.kontour.io/ui/components/scrollbar) shows while the content
   moves**, thinner, and fades 600ms after it stops, where it used to draw
   nothing at all. While it is drawn a finger on its thumb takes hold of it and
   drags the content, as a mouse does. Only the thumb: the
   rest of the strip at a list's edge is the list's, which it was not under an
   `alwaysVisible` bar. With a keyboard it is drawn at rest, as with a mouse and
   as the docs always said.
-- **Without a `WindowSizeClassProvider`, the [window size class](components/window-size-class.md)
+- **Without a `WindowSizeClassProvider`, the [window size class](https://docs.kontour.io/ui/components/window-size-class)
   is the window's**, read by `KontourTheme`, where it used to be a phone. Apps
   that leave the provider out — the root setup has none — now get a rail and two
   panes on a tablet or a desktop window rather than the bottom bar. A provider
   still measures a region, and wins inside it; a class provided outright is
   kept.
-- **A floating [`NavBar`](components/nav-bar.md#where-a-floating-bar-sits-and-what-is-under-it)
+- **A floating [`NavBar`](https://docs.kontour.io/ui/components/nav-bar)
   sits just clear of iOS's home indicator and Android's gesture handle**, about
   28dp up from the window's foot, rather than above the whole strip the system
   keeps for them: 14dp lower on an iPhone, 4dp lower over a gesture handle.
@@ -3777,35 +3777,35 @@ on a round phone stop at 40dp.
   (`barFadeUnder` on `NavigationSuiteScaffold`) leaves the page as it is and
   gives the capsule a rim, a hairline of its own ink, instead. The fade is the
   colour the bar sits on, `LocalContainerColour`.
-- **An [`AlertDialog`](components/alert-dialog.md)'s buttons stay on screen
+- **An [`AlertDialog`](https://docs.kontour.io/ui/components/alert-dialog)'s buttons stay on screen
   under a long message**, which scrolls, rather than scrolling away below it.
   A dialog's content fades at the edge it scrolls under while there is more
   past it.
-- **A [`DatePicker`](components/date-picker.md#the-header),
+- **A [`DatePicker`](https://docs.kontour.io/ui/components/date-picker),
   `DateRangePicker` and `DateTimePicker` have their paging arrows by default**:
   the library's chevrons, back and on in the reading direction. Given no icons
   they had no buttons either side of the month, and paged only by a swipe,
   which in a dialog left no visible way to change month. `previousIcon = null`
   and `nextIcon = null` leave them out.
-- **A [toast](components/toast.md) stands 8dp off its edge**, the window's top
+- **A [toast](https://docs.kontour.io/ui/components/toast) stands 8dp off its edge**, the window's top
   or foot inside its insets, and 8dp above a navigation bar, where it stood 16dp
   off the window and 28dp above the bar.
 
 ### Added
 
-- **Several pictures behind a `Hero` [`TopBar`](components/top-bar.md)**, from
+- **Several pictures behind a `Hero` [`TopBar`](https://docs.kontour.io/ui/components/top-bar)**, from
   the library's own carousel and page indicator. Give `image` a
   `HeroImages(state) { page -> … }` and the picture is a
-  [`Carousel`](components/carousel.md), one page at a time, swiped anywhere
-  that is not a button, with its [`PageIndicator`](components/page-indicator.md)
+  [`Carousel`](https://docs.kontour.io/ui/components/carousel), one page at a time, swiped anywhere
+  that is not a button, with its [`PageIndicator`](https://docs.kontour.io/ui/components/page-indicator)
   at the bottom end of the bar, over the fade, on the last line of the title
   block, which stops short of it.
   The dots go up with the title as the bar collapses and are gone a third of
   the way in. Decorative like a single hero picture, so hidden from screen
   readers, dots and all; outside a hero bar it is a carousel announced as
   `Theme.strings.images`, with its dots at the foot.
-- **"Other" on a [`Select`](components/select.md) and a
-  [`MultiSelect`](components/multi-select.md)**, for an answer none of the
+- **"Other" on a [`Select`](https://docs.kontour.io/ui/components/select) and a
+  [`MultiSelect`](https://docs.kontour.io/ui/components/multi-select)**, for an answer none of the
   options give. Pass
   `onOtherTextChange` and the menu ends with "Other"; picked, a filled text
   field opens inside the outline, under the value, inset for concentric
@@ -3813,7 +3813,7 @@ on a round phone stop at 40dp.
   typed, and picking an option instead clears it, so the answer is
   `otherText ?: value`. The words are `Theme.strings.selectOther` and
   `selectOtherHint`, or `otherLabel`. Nothing changes for a select not given it.
-- **[Drag and drop](drag-and-drop.md) across the app**, so a card moves
+- **[Drag and drop](https://docs.kontour.io/ui/drag-and-drop) across the app**, so a card moves
   between a board's columns, which `ReorderableItem` could not do.
   `Modifier.dragSource` carries a typed payload, `Modifier.dropTarget` with
   `rememberDropTargetState` takes it, and `rememberDropListState`,
@@ -3827,7 +3827,7 @@ on a round phone stop at 40dp.
   Enter and the arrows for a keyboard, and each step is said aloud through
   `Theme.strings`.
 
-- **[`FileField`](components/file-field.md)**, and **`rememberFilePicker`**
+- **[`FileField`](https://docs.kontour.io/ui/components/file-field)**, and **`rememberFilePicker`**
   under it, which opens each platform's own picker: Android's document picker, iOS's,
   a desktop file dialog and a browser's file input. Each file is a chip with its
   name and size, in one row that scrolls sideways so the field keeps its height;
@@ -3848,22 +3848,22 @@ on a round phone stop at 40dp.
   the drop's read permission is asked for through the activity, and lasts as
   long as the activity does.
 
-- **[`DropZone`](components/drop-zone.md)**, a drop target that shows where a
+- **[`DropZone`](https://docs.kontour.io/ui/components/drop-zone)**, a drop target that shows where a
   drag stands with it — a dashed place at rest, the accent while something it
   would take is carried, the accent's ground over it, the danger colour's when
   it would turn the thing away — laid out as an `EmptyState`, with room for a
   picker beside the drop. `rememberDropTargetState(label, external)` makes a
   target that takes only drags from outside the app, for an upload area.
 
-- **[`Button`](components/button.md), [`TextButton`](components/text-button.md)
-  and [`SplitButton`](components/split-button.md) take a `contentDescription`**,
+- **[`Button`](https://docs.kontour.io/ui/components/button), [`TextButton`](https://docs.kontour.io/ui/components/text-button)
+  and [`SplitButton`](https://docs.kontour.io/ui/components/split-button) take a `contentDescription`**,
   read in place of the label where the label alone does not say enough — "Save"
   on screen, "Save this trip to Perth" read aloud. It took a `semantics`
-  modifier of your own. An [`ExtendedFloatingActionButton`](components/fab.md)'s
+  modifier of your own. An [`ExtendedFloatingActionButton`](https://docs.kontour.io/ui/components/fab)'s
   description is now its name open as well as collapsed, as its documentation
   said; open, the label was.
 
-- **[`SecretField`](components/specialised-fields.md#a-key-is-not-a-password)**
+- **[`SecretField`](https://docs.kontour.io/ui/components/specialised-fields)**
   for an API key, a token or a recovery code: masked, revealed and showing the
   character just typed as `PasswordField` does, and not a password to the
   platform — no autofill hint, an ASCII keyboard, the mono face — so nothing
@@ -3871,66 +3871,66 @@ on a round phone stop at 40dp.
   it, as it does from any field that is not secure entry; the page says what
   each platform still does. Its toggle reads `Theme.strings.show` and `hide`.
 
-- **[`TextArea`](components/text-area.md#code) and
-  [`TextField`](components/text-field.md) take `code = true`** for a snippet, a
+- **[`TextArea`](https://docs.kontour.io/ui/components/text-area) and
+  [`TextField`](https://docs.kontour.io/ui/components/text-field) take `code = true`** for a snippet, a
   config file or an identifier: the text and placeholder in the theme's mono
   face, at the field's own size, and a keyboard asked for no autocorrect and no
   capitalisation. The fields take no text style, so there was no asking for one.
 
 - **`Theme.formats.currency(amount, code)`** writes an amount of money as the
   reader writes it — `€3.20`, `3,20 €`, `￥320` — with the currency's own places,
-  from the platform's CLDR. See [`LocaleFormats`](components/locale-formats.md#money).
+  from the platform's CLDR. See [`LocaleFormats`](https://docs.kontour.io/ui/components/locale-formats).
 
-- **[`LoadingState`](components/empty-state.md#loading-and-the-move-between-them)**,
+- **[`LoadingState`](https://docs.kontour.io/ui/components/empty-state)**,
   the third of the states beside `EmptyState` and `ErrorState`, drawn as they
   are with a spinner where their icon is.
-- **[`StateSwitcher`](components/empty-state.md#loading-and-the-move-between-them)**
+- **[`StateSwitcher`](https://docs.kontour.io/ui/components/empty-state)**
   puts loading, empty, failed and the content in one place and moves between
   them when its `target` changes: the state leaving fades through the one
   arriving, and the space they take changes size smoothly. Under reduced motion
   it cross-fades and takes the new size at once.
 
-- **`contentDescription` on [`Checkbox`](components/checkbox.md),
-  [`TriStateCheckbox`](components/tri-state-checkbox.md),
-  [`Switch`](components/switch.md) and [`RadioButton`](components/radio-button.md)**,
+- **`contentDescription` on [`Checkbox`](https://docs.kontour.io/ui/components/checkbox),
+  [`TriStateCheckbox`](https://docs.kontour.io/ui/components/tri-state-checkbox),
+  [`Switch`](https://docs.kontour.io/ui/components/switch) and [`RadioButton`](https://docs.kontour.io/ui/components/radio-button)**,
   for one that stands alone with no row to name it — a select-all box over a
   table. It came out as an unnamed control. In a `SelectionRow` the row's label
   is still the name; leave it `null` there.
 
-- **[`DateField`](components/date-field.md) and `DateTimeField`**, the tappable
+- **[`DateField`](https://docs.kontour.io/ui/components/date-field) and `DateTimeField`**, the tappable
   field a form shows for a `DatePicker` and a `DateTimePicker`, as `TimeField`
   is for a `TimePicker`. A `DateField` with no date yet shows its placeholder.
 
-- **[`SegmentedControl`](components/segmented-control.md) takes values**:
+- **[`SegmentedControl`](https://docs.kontour.io/ui/components/segmented-control) takes values**:
   `value`, `options`, `onValueChange` and `optionLabel`, as `Select` and
   `RadioGroup` do, so nothing maps an index back to an option. The overload
   taking strings and an index stays.
 
-- **[`Modifier.scrollbar(state)`](components/scrollbar.md)** puts a scrollbar
+- **[`Modifier.scrollbar(state)`](https://docs.kontour.io/ui/components/scrollbar)** puts a scrollbar
   on the scroller itself — a `Column` before its `verticalScroll`, a
   `LazyColumn`, a grid, a `LazyRow` with `Orientation.Horizontal` — with nothing
   to wrap it in and nothing to align. `Scrollbar` is the same bar as a component
   of its own.
 
-- **[`Dialog`](components/dialog.md) takes `actions`**, the row of buttons an
+- **[`Dialog`](https://docs.kontour.io/ui/components/dialog) takes `actions`**, the row of buttons an
   `AlertDialog` draws: `actions = { cancel(); confirm("Save", enabled = valid) { … } }`.
   The row sits under the content rather than in it, so a form taller than the
   window scrolls and its Save stays on screen. The builder is composable, so a
   label can come from `Theme.strings` or a string resource where it is written.
   It is also how to ask a question that needs more than an answer — type the
   account's email to delete it, give a reason — with a field above a confirm
-  that waits for it; [the alert dialog's page](components/alert-dialog.md#a-question-that-needs-more-than-an-answer)
+  that waits for it; [the alert dialog's page](https://docs.kontour.io/ui/components/alert-dialog)
   has the recipe. A destructive `confirm` warns once as the dialog arrives, as
   a destructive `AlertDialog` does, and anything else written in the row — a
   button of your own — is drawn too, leading it. An `AlertDialog` keeps its
   fixed shape.
 
-- **A [`NavBar`](components/nav-bar.md#dragging-the-marker)'s marker can be
+- **A [`NavBar`](https://docs.kontour.io/ui/components/nav-bar)'s marker can be
   dragged to a group.** Let go over one and its menu opens, and the group keeps
   the marker while it is open; closed without a pick, the marker goes back to
   where it was. A drag across a group to the destination beyond opens nothing.
 
-- **[`more { }`](components/nav-bar.md#more-than-a-bar-has-room-for)** on any
+- **[`more { }`](https://docs.kontour.io/ui/components/nav-bar)** on any
   `NavScope`: the destinations a bar has no room for, behind a circle of three
   dots at its end, named `Theme.strings.more`, that opens a menu of them. A
   group with no icon, name or key to choose. A rail has room, and draws them in
@@ -3938,7 +3938,7 @@ on a round phone stop at 40dp.
 
 ### Fixed
 
-- **[`SegmentedControl`](components/segmented-control.md#when-the-labels-do-not-fit)'s
+- **[`SegmentedControl`](https://docs.kontour.io/ui/components/segmented-control)'s
   labels keep apart at phone width.** A segment keeps
   `SegmentedControlDefaults.LabelPadding`, 4dp, either side of its label, and the
   control stacks its options rather than let two labels closer than 8dp. A label
@@ -3955,8 +3955,8 @@ on a round phone stop at 40dp.
   tap, and Compose focuses its own a frame later — later still for a combobox,
   the nav bar's search and a knob's typed value, which focus from an effect.
   `KontourTheme` installs a primer that holds the keyboard open for them. See
-  [installing](installing.md#per-platform); untested on a device here.
-- **An [`Avatar`](components/avatar.md) or a [`Badge`](components/badge.md)
+  [installing](https://docs.kontour.io/ui/installing); untested on a device here.
+- **An [`Avatar`](https://docs.kontour.io/ui/components/avatar) or a [`Badge`](https://docs.kontour.io/ui/components/badge)
   inside a row no longer names it.** A clickable `Card`, a `ListItem`, a
   `SelectionRow` and a button each merge into one node, and a description in it
   is read instead of the row's text — so a chat row was announced as its person,
@@ -3964,13 +3964,13 @@ on a round phone stop at 40dp.
   badge says itself as text, read with the rest of the row; an `AvatarGroup` is
   "3 people" rather than "3 people, Ada, Grace, Katherine". An avatar given a
   `contentDescription` still says it.
-- **An edge [bottom sheet](components/bottom-sheet.md#partpin----what-stays-put-while-the-sheet-moves)
+- **An edge [bottom sheet](https://docs.kontour.io/ui/components/bottom-sheet)
   collapsed to a part pinned to its top clears the safe area.** The pinned
   detent counted the safe area only under a part pinned to the bottom, so with
   the part at the top the sheet came to rest with its foot behind the home
   indicator. Not new in this release — the
   arithmetic is 0.3.0's.
-- **A [coachmark tour](components/coachmark.md#coachmarktour) dims the page
+- **A [coachmark tour](https://docs.kontour.io/ui/components/coachmark) dims the page
   once, from one step to the next.** Each step had a dim of its own, and the
   next arrived while the last was leaving, so the page went twice as dark
   between steps and came back. The dim stays, and the hole and the bubble
@@ -3978,23 +3978,23 @@ on a round phone stop at 40dp.
 - **A menu's dividers can be seen on the menu.** They were `outlineSubtle`, the
   faintest rule, chosen for a list on `surface`; on a menu's raised panel that
   was 1.15:1 in light and, in dark, 1.06:1 and darker than the panel. A
-  [`MenuDivider`](components/dropdown-menu.md), and every menu's `divider()`, is
+  [`MenuDivider`](https://docs.kontour.io/ui/components/dropdown-menu), and every menu's `divider()`, is
   the menu's text colour at 12% now — 1.28:1 and 1.39:1, what a list's divider
   stands off a list — and the tier's `outline` at high contrast, as before.
-- **A [`Table`](components/table.md)'s fitted column is measured against rows
+- **A [`Table`](https://docs.kontour.io/ui/components/table)'s fitted column is measured against rows
   spread through the data** — the first twenty, the last ten and twenty between —
   rather than the first fifty alone, and again, widening only, when `items` is a
   new list. A wider date past the first rows was cut off as it scrolled into
   view, and data loaded later never refitted the column.
-- **A [`SearchField`](components/search-field.md) is named by its placeholder**,
+- **A [`SearchField`](https://docs.kontour.io/ui/components/search-field) is named by its placeholder**,
   and "Search" without one, as are the fields in `NavSearch` and the command
   palette. It had no name at all — a screen reader announced an edit box — and
   nothing from outside could give it one.
-- **A [`Select`](components/select.md)'s and a
-  [`Combobox`](components/combobox.md)'s options are each a radio button, chosen
+- **A [`Select`](https://docs.kontour.io/ui/components/select)'s and a
+  [`Combobox`](https://docs.kontour.io/ui/components/combobox)'s options are each a radio button, chosen
   or not, in one group.** Only the chosen one was; the rest announced as
   buttons, so nothing said they were choices. A
-  [`MultiSelect`](components/multi-select.md)'s checkboxes now say whether they
+  [`MultiSelect`](https://docs.kontour.io/ui/components/multi-select)'s checkboxes now say whether they
   are ticked. A menu of actions is unchanged.
 - **A `Dialog`, `AlertDialog` or `CommandPalette` that leaves composition while
   it is up goes with it**, as a popover, a menu and a sheet already did. It
@@ -4012,7 +4012,7 @@ on a round phone stop at 40dp.
   `en-AU`, the library's own default, when none is. Compose's own
   `Locale.current` reads the same list through the same constructor if anything
   inside Compose asks for it; that half is Compose's.
-- **[`LoadMore`](components/load-more.md) asks for the next page when it is on
+- **[`LoadMore`](https://docs.kontour.io/ui/components/load-more) asks for the next page when it is on
   screen, not when it is composed.** At the foot of a plain scrolling `Column`,
   which composes everything at once, it chained through every page to the end
   before anyone scrolled. It now waits until some of it is in the window; a
@@ -4045,12 +4045,12 @@ wheel fix, put `Modifier.topBarCollapse(state)` where
 ### Added
 
 - **`Modifier.topBarCollapse(state)`** wires a
-  [collapsing top bar](components/top-bar.md#large-and-how-it-collapses) to the
+  [collapsing top bar](https://docs.kontour.io/ui/components/top-bar) to the
   content's scroll. It takes the place of
   `Modifier.nestedScroll(state.nestedScrollConnection)`, and answers a mouse
   wheel as well, below. The connection is still there for wiring the scroll
   yourself.
-- **A [`PageIndicator`](components/page-indicator.md#dragged-along-page-by-page)
+- **A [`PageIndicator`](https://docs.kontour.io/ui/components/page-indicator)
   can be dragged along.** With `onPageClick`, a press that moves along the dots
   goes to each page it passes, with a `Snap` for each. A pill in the theme's
   `pill` shape grows out of the dots while it is held, and back into them on
@@ -4095,7 +4095,7 @@ reaches it. See [Migrating](migrating.md#markerdraggable-is-now-markerdrag).
 
 ### Changed
 
-- **A [`WheelSelect`](components/wheel-select.md#when-to-use-it) keeps its value
+- **A [`WheelSelect`](https://docs.kontour.io/ui/components/wheel-select) keeps its value
   on the field near the top or foot of the window.** It opens about the field
   where there is room above and below, as before. Where there is not, it opens
   away from the edge: the rest of the wheel runs to the side with room, as a
@@ -4134,7 +4134,7 @@ reaches it. See [Migrating](migrating.md#markerdraggable-is-now-markerdrag).
   drawn in that grey rather than faded to 38%, which kept a coloured scale
   coloured. A disabled rating's empty marks are fainter than its filled ones. A
   stepper's value, and a field's placeholder, are in the disabled grey. See
-  [Accessibility](accessibility.md#disabled-is-quieter-everywhere-on-the-control).
+  [Accessibility](https://docs.kontour.io/ui/accessibility).
   `SliderDefaults.colours(thumbDisabled)` now defaults to `surface`.
 - **A checkbox, radio button or switch in a disabled `SelectionRow` or
   `ListItem` draws itself disabled.** Before, it looked as if it could still be
@@ -4186,8 +4186,8 @@ reaches it. See [Migrating](migrating.md#markerdraggable-is-now-markerdrag).
   the finger lifts and the marker goes there. A press that slides off lets it
   settle back. A dragged nav-bar marker now stretches as it leans toward the
   finger, as a segmented control's thumb does. None of it under reduced motion.
-  See [`NavBar`](components/nav-bar.md#the-marker-reaches-for-a-press).
-- [`CircularStepProgress`](components/progress.md): `StepProgress` round a
+  See [`NavBar`](https://docs.kontour.io/ui/components/nav-bar).
+- [`CircularStepProgress`](https://docs.kontour.io/ui/components/progress): `StepProgress` round a
   ring, one arc a step from twelve o'clock, through the same animation.
   `gap = 0.dp` makes it one continuous ring.
 
@@ -4197,7 +4197,7 @@ reaches it. See [Migrating](migrating.md#markerdraggable-is-now-markerdrag).
   gesture, because the stack holds the page leaving until the gesture ends. Set
   by `:ui-nav3`'s pages and panes and a one-pane `ListDetailPaneScaffold`'s
   detail; `LocalPageBack` and `rememberPageBack` for a host of your own. See
-  [Navigation 3](navigation3.md#a-back-button-from-the-page).
+  [Navigation 3](https://docs.kontour.io/ui/navigation3).
 
 - **Pages over the nav bar, with one back stack:** `:ui-nav3`'s
   `rememberNavigationSuiteSceneStrategy` puts a `NavigationSuiteScaffold`, or
@@ -4205,16 +4205,16 @@ reaches it. See [Migrating](migrating.md#markerdraggable-is-now-markerdrag).
   move, and an entry marked `coversNavigation()` slides in over the bar and the
   page under it. `navigationSuitePadding()` is the bar's height, for a page
   inside the scaffold that is not written in its `content`. See
-  [Navigation 3](navigation3.md#pages-inside-the-nav-bar-and-pages-over-it).
+  [Navigation 3](https://docs.kontour.io/ui/navigation3).
 
 - **A tag at the end of a chip:** `FilterChip { +"Buses"; tag { +"3" } }`. A
   count or a "New" inside the chip's pill, read with the chip as one, "Buses,
   3"; the chip's end comes in so the tag sits concentric with it. `Chip`,
   `FilterChip` and `InputChip` take their content as a `ChipScope`, which is a
   `RowContentScope` with `tag` added, so every existing chip compiles as it
-  was. See [`Chip`](components/chip.md#a-count-at-the-end).
+  was. See [`Chip`](https://docs.kontour.io/ui/components/chip).
 
-- [`TopBarStyle.Hero`](components/top-bar.md#hero-a-large-bar-over-a-picture):
+- [`TopBarStyle.Hero`](https://docs.kontour.io/ui/components/top-bar):
   `TopBar(style = TopBarStyle.Hero, image = { … })` is a `Large` bar over a
   picture that runs under the status bar, collapsing into a `Small` bar as
   `Large` does. The picture runs under the title and fades into the bar's
@@ -4225,24 +4225,24 @@ reaches it. See [Migrating](migrating.md#markerdraggable-is-now-markerdrag).
   from `ComponentDefaults.topBarHeroHeight`, unless you say. On `Large` it is
   the least the bar opens to.
 
-- [`TopBar(fadeUnder)`](components/top-bar.md#content-fading-under-the-bar):
+- [`TopBar(fadeUnder)`](https://docs.kontour.io/ui/components/top-bar):
   content passing under a bar fades out beneath it rather than stopping square
   at its foot, the bar's ground thinning out over its last 12dp and gone 4dp
   past it. Any style, off
   by default, and none at high contrast. The bar has to be over the content, as
   a `Scaffold` puts it.
 
-- [`Avatar(border)`](components/avatar.md#a-border): a ring round the avatar,
+- [`Avatar(border)`](https://docs.kontour.io/ui/components/avatar): a ring round the avatar,
   any `BorderStroke` — a colour, the accent, a gradient — over the picture's
   edge and under its decorations.
 
-- [`DateTimePicker`](components/date-time-picker.md): a `DatePicker` and a
+- [`DateTimePicker`](https://docs.kontour.io/ui/components/date-time-picker): a `DatePicker` and a
   `TimePicker` as one `LocalDateTime`, side by side from 560dp and one at a
   time under a segmented control narrower. A day tapped keeps the time and a
   wheel turned keeps the day; `onValueChangeFinished` comes once a day is
   tapped or a wheel has come to rest.
 
-- [`TextFieldVariant.Plain`](components/select.md): a field with no ground and
+- [`TextFieldVariant.Plain`](https://docs.kontour.io/ui/components/select): a field with no ground and
   no edge at rest, for a select at the end of a row or in a sentence — every
   select takes it, `Select`, `MultiSelect`, `Combobox` and `WheelSelect`, and
   stays outlined by default. Focus brings back the tint and the accent edge, an
@@ -4255,7 +4255,7 @@ reaches it. See [Migrating](migrating.md#markerdraggable-is-now-markerdrag).
   follows every row passed; a save, a request or a toast belongs in the new one.
   Not called when the caller sets the value.
 
-- [`listSection`](components/list-section.md#in-a-lazy-list-listsection): a
+- [`listSection`](https://docs.kontour.io/ui/components/list-section): a
   titled group of rows inside a `LazyColumn`, as `ListSection` is outside one.
   It draws the heading, each row's `position`, the hairline between rows, the
   footer and the space before the next section, which a lazy list's single
@@ -4263,7 +4263,7 @@ reaches it. See [Migrating](migrating.md#markerdraggable-is-now-markerdrag).
   (fading in place under reduced motion). A section per `indexedBy` group is
   where an `IndexScroller`'s letters land.
 
-- [`IndexScroller`](components/index-scroller.md): an A–Z rail beside a long
+- [`IndexScroller`](https://docs.kontour.io/ui/components/index-scroller): an A–Z rail beside a long
   list. Press a letter or run a finger down them and the list jumps to its
   section, with a tick a letter and the letter shown large beside the finger.
   Every letter stays on the rail, the empty ones dimmed and going to the next
@@ -4393,7 +4393,7 @@ differs:
 A `SettingRow` that held a switch should be
 `SelectionRow(selected, onSelectedChange, role = Role.Switch)`.
 `ListGroupScope.setting(…)` in a `ListSection` is unchanged.
-See [`SelectionRow`](components/selection-row.md#a-row-that-opens-a-choice).
+See [`SelectionRow`](https://docs.kontour.io/ui/components/selection-row).
 
 ### Changed
 
@@ -4460,11 +4460,11 @@ See [`SelectionRow`](components/selection-row.md#a-row-that-opens-a-choice).
 
 ### Added
 
-- [`WheelSelect`](components/wheel-select.md): a field that opens into a wheel
+- [`WheelSelect`](https://docs.kontour.io/ui/components/wheel-select): a field that opens into a wheel
   when tapped, and turns the wheel when dragged up or down while closed.
-- [`DisclosureListItem`](components/disclosure-list-item.md): a row that opens
+- [`DisclosureListItem`](https://docs.kontour.io/ui/components/disclosure-list-item): a row that opens
   onto more of itself, inside the same card.
-- [`Modifier.pressable`](components/modifier-pressable.md): makes a component of
+- [`Modifier.pressable`](https://docs.kontour.io/ui/components/modifier-pressable): makes a component of
   your own pressable the way the library's are. It brings the press, hover,
   focus ring, cursor and 48dp target, and takes a long press, felt once, and a
   double click.
@@ -4474,10 +4474,10 @@ See [`SelectionRow`](components/selection-row.md#a-row-that-opens-a-choice).
   `containerColour = Color.Transparent` the content goes under it and shows
   round it. `SheetDetent.pinned()` is the size that shows the pinned parts and
   nothing else: a sheet that collapses to its search field. See
-  [`BottomSheet`](components/bottom-sheet.md#partpin----what-stays-put-while-the-sheet-moves).
+  [`BottomSheet`](https://docs.kontour.io/ui/components/bottom-sheet).
 - `SelectionRow(onClick)`, and `position` on both `SelectionRow` overloads, so
   a group can mix toggles, rows that open a choice, and plain rows.
-- [`NavBar`](components/nav-bar.md): `shape`; `itemWidth`
+- [`NavBar`](https://docs.kontour.io/ui/components/nav-bar): `shape`; `itemWidth`
   (`NavBarItemWidth.Natural` or `Equal`); `marker`
   (`NavBarDefaults.glyphMarker()` or `destinationMarker()`); `markerDraggable`;
   and `action`.
@@ -4519,7 +4519,7 @@ See [`SelectionRow`](components/selection-row.md#a-row-that-opens-a-choice).
   host took the backdrop and the dim from the topmost dimmed overlay alone. Every
   open overlay now keeps doing what it asked to, so the page stays where it was.
   The overlay underneath dims, and blurs under a dialog, with the one above it.
-  See [several overlays at once](overlays.md#several-overlays-at-once).
+  See [several overlays at once](https://docs.kontour.io/ui/overlays).
 
 ---
 
@@ -4551,7 +4551,7 @@ contains everything in both, so install 0.2.2 rather than either of them.
 
 - New `richText` verbs: `underline`, `style(typography.titleLarge, …)` for a
   role from the type scale, `highlight`, `colour` and `gradient`. See
-  [Text](components/text.md).
+  [Text](https://docs.kontour.io/ui/components/text).
 
 ---
 
@@ -4572,19 +4572,19 @@ What 0.2.0 is, in outline:
   `:haptics`, one haptics player for Android, iOS, the web and macOS.
 - **Components,** across actions, selection, text editing, date and time,
   display, collections, overlays, sheets, navigation and adaptive layout. See the
-  [map](components.md).
+  [map](https://docs.kontour.io/ui/components).
 - **Back handled for you:** Android's predictive back and iOS's swipe back, in
   pages, panes, sheets and dialogs. A modal that may not be dismissed keeps back
-  to itself. See [Overlays](overlays.md) and [Navigation 3](navigation3.md).
+  to itself. See [Overlays](https://docs.kontour.io/ui/overlays) and [Navigation 3](https://docs.kontour.io/ui/navigation3).
 - **High contrast and reduced motion,** answered by every component. Each
   component's page has an Accessibility section that says how. See
-  [Accessibility](accessibility.md).
+  [Accessibility](https://docs.kontour.io/ui/accessibility).
 - **Localisation,** with no bundled translations: a locale, with number, date
   and plural formats; `Strings` built for word order and plurals; pseudo-locales
   for testing; and right-to-left layout throughout. See
-  [Localisation](localisation.md).
+  [Localisation](https://docs.kontour.io/ui/localisation).
 - **Haptics** by intent rather than by vibration, with a policy for what buzzes
-  and what doesn't. See [Haptics](haptics.md) and [Theming](theming.md).
+  and what doesn't. See [Haptics](https://docs.kontour.io/ui/haptics) and [Theming](https://docs.kontour.io/ui/theming).
 - **Text:** `richText` and inline Markdown, and `SelectableText` for a region
   whose text can be copied.
 - **The Kontour Labs violet** as the default accent.

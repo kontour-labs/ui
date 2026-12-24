@@ -1,13 +1,10 @@
 #!/usr/bin/env python3
 """Keep the icons on the newest release of `io.kontour:tabler-icons-*`.
 
-Asked for as *"whenever the library rebuilds/updates, it automatically checks
-for a newer version of kontour's tabler icon library and updates to it"*. The
-workflow `.github/workflows/icons.yml` runs this on every push to `main`, once a
-day and by hand; when there is a newer release it puts the bump on a branch of
-its own, opens a pull request, and runs CI on that branch, so a redrawn icon
-shows as a golden diff and a removed one as a failed compile — on the pull
-request, never on `main`.
+Run by hand, when there is a reason to. The library draws some twenty icons, and an
+app that uses more brings the version it wants, so a newer release is rarely one. After
+it, compile and compare the goldens: a redrawn icon is a golden diff, and a removed one
+doesn't compile.
 
     python3 docs/checks/bump-tabler-icons.py --current
     python3 docs/checks/bump-tabler-icons.py --latest [--metadata outline.xml filled.xml]
@@ -21,9 +18,9 @@ stable version both styles have.
 `--write` moves the three places a version lives:
 
 * `compose/gradle/libs.versions.toml`, `tabler-icons`;
-* `docs/checks/icondata.py`'s `INTEGRITY`, the docs' icon browser's pin on the
+* `docs/checks/icondata.py`'s `INTEGRITY`, `design-tokens.py`'s pin on the
   `@tabler/icons` tarball of that version — from npm's own `dist.integrity`
-  unless given, and named in the pull request so a person looks at it. A
+  unless given. A
   re-release of the same icons, `3.49.0.1`, is pinned as npm's `3.49.0`;
 * the changelog, a line under `## Unreleased` → `### Changed`.
 """

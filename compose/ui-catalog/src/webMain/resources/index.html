@@ -10,8 +10,8 @@
     <link type="text/css" rel="stylesheet" href="styles.css">
     <!--
       Two things the page does for Skia, which Compose draws with, before the
-      app is instantiated. installing.md, "The page's script", has the same
-      script for an app's own page.
+      app is instantiated. An app's own page
+      wants the same script: https://docs.kontour.io/ui/compose/platforms
 
       Skia's functions reach the app through a plain JavaScript call, not
       straight from one WebAssembly module into the other. Safari on iOS 27.2
@@ -79,8 +79,8 @@
     </script>
 
     <!--
-      Printing, and a canvas that loses its drawing context. installing.md,
-      "Printing, and a lost canvas", has the same for an app's own page.
+      Printing, and a canvas that loses its drawing context. An app's
+      own page wants the same: https://docs.kontour.io/ui/compose/platforms
 
       Cmd+P took the site down for good. A print lays the page out again at the
       paper's size, Compose follows its container there and redraws its canvas
@@ -123,12 +123,6 @@
         })();
     </script>
 
-    <!--
-      The preloads are not here. `docs/checks/lay-out-site.py` writes them for
-      the documentation site, from the files the build produced: a preload that
-      names a file that isn't there, or asks for it in the wrong mode, fails
-      without a word.
-    -->
 </head>
 <body>
     <!--

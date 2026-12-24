@@ -18,7 +18,7 @@ import androidx.compose.ui.graphics.Color
  *
  * It is one hue, 303° in OKLCH, and every value in the ramp below sits on it.
  * An app that wants its own colour replaces `accent`, `brand` and `focusRing`
- * and nothing else; see `docs/content/theming.md`.
+ * and nothing else; see [Theming](https://docs.kontour.io/ui/compose/theming).
  *
  * What remains comes from two places:
  *

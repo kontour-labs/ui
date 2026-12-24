@@ -626,7 +626,7 @@ under **Check**.
   when a finger catches the sheet on its way or another move replaces it.
   Called inside a `collect`, that ends the collect. A watcher meant to send a
   sheet away whenever it comes to rest has to catch it and go on:
-  [When a finger catches a sheet you moved](components/sheets.md#when-a-finger-catches-a-sheet-you-moved).
+  [When a finger catches a sheet you moved](https://docs.kontour.io/ui/components/sheets).
 
 ---
 
@@ -643,7 +643,7 @@ The rest compiles as it is and behaves differently, under **Check**.
 
 ### Replace the page's script
 
-[The page's script](installing.md#the-pages-script) does two things now. It
+[The page's script](https://docs.kontour.io/ui/installing) does two things now. It
 calls Skia through JavaScript, which Safari on iOS 27.2 needs to draw at all.
 It also keeps one Skia context for each canvas, which makes every browser resize
 faster. If an app copied the 0.5.3 script into its `index.html`, or has none,
@@ -699,7 +699,7 @@ it is.
   keyboard takes the focus at its first control, and Tab stays in it. A test
   that tabbed out of a dialog into the page, or expected nothing focused after
   opening one, has to change. Give the opener its focus back from
-  `onDismissRequest`: [Overlays](overlays.md#where-the-keyboard-goes).
+  `onDismissRequest`: [Overlays](https://docs.kontour.io/ui/overlays).
 - **Tab order.** There are new stops: a pressable `PageIndicator`, a sheet's
   `DragHandle` when the sheet has more than one size to open to, and a resizable
   pane scaffold's seam. A `CommandPalette`'s panel is no longer one. A tooltip
@@ -1271,7 +1271,7 @@ week, and the schedule last. To keep the calendar as it was, give it the views:
 `markerFor`, `containerColourFor`, `annotationFor` and `DayAnnotation` are
 gone from `DatePicker`, `DateRangePicker`, `DateTimePicker` and `CalendarMonth`.
 One `decorationFor` takes their place. It gives a day a
-[`DayDecoration`](components/calendar-month.md#daydecoration) with all three in it.
+[`DayDecoration`](https://docs.kontour.io/ui/components/calendar-month) with all three in it.
 A `DayDecoration` can also have more than one dot, an icon, and the choice to keep its
 colours on a chosen day:
 
@@ -1428,7 +1428,7 @@ Until you name the argument, each fails to compile. None compiles to something e
 
 ### Check: badges
 
-A [`BadgedBox`](components/badge.md) is exactly the size of what it badges, and
+A [`BadgedBox`](https://docs.kontour.io/ui/components/badge) is exactly the size of what it badges, and
 the badge hangs outside it. Layouts round a badged thing move by up to half a
 badge, and screenshots change. A parent that clips, such as a `Surface` or an avatar
 clipped to a circle, needs room for half a badge, or cuts it.
@@ -1449,7 +1449,7 @@ closed.
 
 ### Check: a scrollbar beside an index
 
-A list with an [`IndexScroller`](components/index-scroller.md) draws no
+A list with an [`IndexScroller`](https://docs.kontour.io/ui/components/index-scroller) draws no
 scrollbar while the index is there. A test that found the scrollbar there finds
 nothing.
 
@@ -1592,7 +1592,7 @@ and a few things look or behave differently enough to check.
 
 - **Move all three modules at once.** `ui`, `ui-nav3` and `haptics` are one
   version: in a version catalog, `kontour = "0.4.0"`. See
-  [Installing](installing.md).
+  [Installing](https://docs.kontour.io/ui/installing).
 - **Rebuild anything compiled against 0.3.** Functions that took a new parameter
   changed their signature. A chip's content is a `ChipScope` now, `TopBar`
   takes an `image` and an `expandedHeight` for its `Hero` style, and `Strings`
@@ -1682,7 +1682,7 @@ been built around.
 
 - **Move all three modules at once.** `ui`, `ui-nav3` and `haptics` are one
   version: in a version catalog, `kontour = "0.3.0"`. See
-  [Installing](installing.md).
+  [Installing](https://docs.kontour.io/ui/installing).
 - **Rebuild anything compiled against 0.2.** Eight functions changed signature,
   listed below. A library of your own that calls one of them and was built
   against 0.2 fails when it runs, on every platform, until it is rebuilt against
@@ -1723,7 +1723,7 @@ which is a bare row. Pass `GroupPosition.Only` to keep the card, as above.
 | A `SettingRow` with a `Switch` in it | `SelectionRow(selected, onSelectedChange, role = Role.Switch) { … }` |
 | `setting(…)` in a `ListSection` | Unchanged |
 
-See [`SelectionRow`](components/selection-row.md#a-row-that-opens-a-choice).
+See [`SelectionRow`](https://docs.kontour.io/ui/components/selection-row).
 
 ### Parameters added partway through a list
 
@@ -1774,7 +1774,7 @@ Column(Modifier.nestedScroll(collapse.nestedScrollConnection)) {
 The bar takes the scroll until it has collapsed, and the list takes the rest. A
 bar drawn over its list, and not above it, does not change the list's
 room, and keeps `collapseProgress(listState)`. See
-[`TopBar`](components/top-bar.md#large-and-how-it-collapses).
+[`TopBar`](https://docs.kontour.io/ui/components/top-bar).
 
 ### Check: the space round a sheet's content
 
@@ -1809,7 +1809,7 @@ ModalBottomSheet(visible = open, onDismissRequest = { open = false }) {
 }
 ```
 
-See [`SheetHeader`](components/sheet-header.md).
+See [`SheetHeader`](https://docs.kontour.io/ui/components/sheet-header).
 
 ### Check: a sheet's width on a wide window
 

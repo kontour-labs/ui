@@ -28,7 +28,7 @@ import kotlin.test.assertTrue
 /**
  * Every button answers a press by moving.
  *
- * `tokens.md` has said so for a long time — *"`KontourIndication` already
+ * The documentation has said so for a long time — *"`KontourIndication` already
  * applies it, so every pressable component in the system gets the bounce without
  * asking for it"* — and the mechanism was never the problem. `KontourIndication`
  * does exactly what it claims: snappy on the way down, `springBouncy` on the way

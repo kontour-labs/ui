@@ -55,8 +55,7 @@ source.
 `docs/checks/device-corners.json` is the checked-in intermediate and the only thing that
 touches the network. The Kotlin is generated from it, and the default mode
 compares the two — so CI gates the consistency with no token, no rate limit and
-no flake, and a contributor with no network can still regenerate. It is the same
-split `sync-samples.py` uses and for the same reason: a step that regenerates its
+no flake, and a contributor with no network can still regenerate. A step that regenerates its
 own expectations every run checks nothing.
 """
 

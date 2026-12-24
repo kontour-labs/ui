@@ -346,8 +346,8 @@ internal val LocalSelectionIndicator = staticCompositionLocalOf<SelectionIndicat
  * }
  * ```
  *
- * Why one travelling marker rather than each item drawing its own is on the
- * navigation page: `docs/content/components/navigation.md`.
+ * Why one travelling marker rather than each item drawing its own is with the
+ * [navigation components](https://docs.kontour.io/ui/compose/components#navigation).
  *
  * ### Put it inside the scroll container, not around it
  *

@@ -12,7 +12,7 @@ and dates from `Theme.formats`, so a chart reads as the rest of the library
 does and says what it shows to a screen reader.
 
 **This is the reference, not the documentation.** How to choose a chart, and
-why it is built the way it is, is in `docs/content/components/chart.md`.
+why it is built the way it is, is in [the chart page](https://docs.kontour.io/ui/compose/chart).
 
 # Package io.kontour.ui.charts
 

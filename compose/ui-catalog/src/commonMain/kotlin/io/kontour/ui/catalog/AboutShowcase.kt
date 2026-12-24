@@ -145,35 +145,16 @@ private fun Theming() {
 @Composable
 private fun Reading() {
     Panel("Reading about it") {
-        // Paths rather than links: this app has no browser to hand off to on
+        // Addresses rather than links: this app has no browser to hand off to on
         // three of its five targets, and a link that does nothing on iOS is
-        // worse than a path someone can find in the repository.
+        // worse than an address someone can type.
         KeyValueList {
             item("The site", "docs.kontour.io/ui")
-            item("Installing", "docs/content/installing.md")
-            item("Components", "docs/content/components.md")
-            item("Tokens", "docs/content/tokens.md")
-            item("Theming", "docs/content/theming.md")
-            item("Accessibility", "docs/content/accessibility.md")
-            item("Slots and +", "docs/content/dsls.md")
-            item("Adding one", "docs/building/contributing.md")
+            item("Adding a component", "docs/building/contributing.md")
         }
         Text(
-            "The site is the same content with the components running in it, " +
-                "which is the half a path in a repository cannot give you.",
-            style = Theme.typography.bodyMedium,
-            colour = Theme.colours.contentMuted,
-        )
-        Text(
-            "Every example on those pages is compiled — they live in ui-samples " +
-                "and the pages hold checked copies, so an example that no longer " +
-                "works fails the build rather than being found by whoever pastes it.",
-            style = Theme.typography.bodyMedium,
-            colour = Theme.colours.contentMuted,
-        )
-        Text(
-            "The generated API reference lists every public symbol, which the " +
-                "pages above do not attempt: ./gradlew :ui:dokkaGenerateHtml.",
+            "The site has every component running, in Compose and in Svelte, with " +
+                "compiled examples and a table of its parameters.",
             style = Theme.typography.bodyMedium,
             colour = Theme.colours.contentMuted,
         )

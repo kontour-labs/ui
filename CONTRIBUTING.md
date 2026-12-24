@@ -18,7 +18,7 @@ Every command here runs from the top of the repository. In an IDE, open
 | [`docs/building/contributing.md`](docs/building/contributing.md) | The conventions every component follows: parameter order, names, tokens, state, accessibility, and what a pull request needs |
 | [`docs/building/testing.md`](docs/building/testing.md) | Every check, what it asks and what it has caught; what CI runs and when |
 | [`docs/building/releasing.md`](docs/building/releasing.md) | Tagging a release, `maven.kontour.io`, and the secrets it needs |
-| [`docs/building/hosting.md`](docs/building/hosting.md) | The documentation site on Cloudflare Pages |
+| [`kontour-labs/docs`](https://github.com/kontour-labs/docs) | The documentation site, and its pages and examples |
 | [`docs/README.md`](docs/README.md) | The library's layers and the rules that follow from them |
 | [`CLAUDE.md`](CLAUDE.md) | The working summary for a coding agent. `compose/` and `svelte/` each have one of their own |
 
@@ -48,15 +48,13 @@ compose/gradlew -p compose :ui-catalog:linkReleaseFrameworkIosSimulatorArm64
 ```
 
 The gallery is also where most of the tests live: the contract suite, the
-screenshot goldens, and the specimen registry that drives the per-component
-images in the docs.
+screenshot goldens, and the registry of specimens they are drawn from.
 
 ## Checking
 
 ```sh
 compose/gradlew -p compose :ui:jvmTest :ui:checkNoMaterial :ui:checkApiConventions \
           :ui:checkKdocSamples :ui-catalog:jvmTest \
-          :ui-samples:compileKotlinJvm :ui-samples:checkDocSamples \
           :ui-nav3:jvmTest :ui-nav3:checkNoMaterial \
           :haptics:jvmTest :haptics:checkNoCompose \
           :ui:compileIosMainKotlinMetadata \
@@ -89,6 +87,6 @@ git tag v0.4.5 && git push origin v0.4.5
 ```
 
 CI runs what has not passed for that tree, publishes all four modules to
-`maven.kontour.io`, and deploys the documentation labelled with the version.
+`maven.kontour.io`, and hands the Svelte packages to npm.
 [`releasing.md`](docs/building/releasing.md) has the rest: the version rule,
 what to do when a release fails, and setting up the repository.

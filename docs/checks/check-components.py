@@ -1,77 +1,35 @@
 #!/usr/bin/env python3
-"""Every component has a page of its own, and no page claims another's subject.
+"""What the Compose library's own source has to be, and no compiler says.
 
-The category pages used to carry everything: `actions.md` held ten components
-and 441 lines, and a reader after `SplitButton` got the whole of Button,
-IconButton and the FAB on the way. They are indexes now, and each component has
-a file — which is also what lets the documentation site have a route per
-component rather than a route per category with an anchor.
+Every rule here was once broken by code that worked, one reasonable call site at a
+time, so what catches it is a count over the whole library. The documentation's
+pages used to be checked here too. They are in `kontour-labs/docs` now, with their
+own checks, and the rules left have kept their numbers, because the code cites them.
 
-That split is mechanical, and mechanical is exactly when things go quietly
-missing: a section that lands in two files, a component whose page was never
-made, a page nothing links to. So the arrangement is checked rather than
-trusted.
-
-Twenty-two rules:
-
-  1. Every component in `componentRegistry` has a page whose title names it.
-     The registry is the library's own list, so this cannot drift from what
-     exists — a new component fails here before anyone notices the gap.
-  2. No symbol is the title of two pages. Two pages about one component is one
-     page that will not be updated.
-  3. Every component page is linked from its category index. A page nothing
-     points at is a page nobody reads, and the split is the moment to create
-     one by accident.
-  4. Every page has an interactive demo, every demo has a page, and every
-     demo is in a family the gallery renders.
-  5. Every public `@Composable` in `:ui` is claimed by some page — the one rule
-     anchored to the library rather than to a list, and so the only one that
-     could have caught a component nobody remembered to register. A composable
-     modifier too, or else it is named with the guide that explains it.
-  6. Every page shows an example that compiles.
-  7. Every page says what is particular about its accessibility.
-  8. Every page title names a declaration that exists in `:ui`.
+  4. Every demo is in a family the gallery renders.
   9. The README's component count is the tree's component count.
- 10. Every name an accessibility section mentions exists in `:ui`.
- 11. The radius scale is written down three times and executes once.
- 12. Every component in the shape-families table really asks for that family.
- 13. Every page agrees about which family it is in — the map and the index that
-     links it. Two copies is two chances for one to be a version behind. There
-     was a third, the page's own "← Family" footer, and it went with the rest
-     of the writing-for-GitHub in round 22.
+ 11. The radius scale in `Shapes.kt`'s own table is the one it builds.
  14. Every enum a component takes as a parameter is on some demo's knob.
  15. Every click target sets a mouse cursor.
  16. Every boolean a component takes as a parameter is on some demo's knob.
- 17. Every component page explains at least one of its parameters.
- 18. No page talks to a maintainer instead of to a reader.
- 19. The library performs no more haptic intents than the policy allows. Added
-     in round 25, when fifty-seven call sites came down to eleven: no single
-     test could have caught that drift, because every one of the fifty-seven
-     was working. What catches it is the count.
- 20. The shape scale is used rather than reimplemented — a ceiling on true
+ 19. The library performs no more haptic intents than the policy allows. Fifty-seven
+     call sites once came down to eleven, and no single test could have caught that
+     drift, because every one of the fifty-seven was working.
+ 20. The shape scale is used rather than reimplemented: a ceiling on true
      circles, and a ban on hand-rolled `RoundedCornerShape`.
  21. Every `OverlayEntry` says whether it traps focus. The default is `true`
      and it was right six times out of seven; the seventh was a component that
      could not be used at all.
- 22. The haptics policy and the library name the same components. Rule 19 caps
-     how many sites there are; this keeps the document explaining them true,
-     and it had already drifted — the table went on listing a component whose
-     sites the audit itself had removed.
- 23. Nothing in `:ui` reaches a platform's haptics API itself. The `:haptics`
-     module plays them, and the one seam that makes its player is
-     `rememberPlatformHaptics`; a component calling a vibrator, a feedback
-     generator or Compose's own `HapticFeedback` would be a haptic no level,
-     rate floor or recording test could see.
+ 22. The haptics policy, `docs/building/haptics-policy.md`, and the library name
+     the same components. And the numbers in `*Defaults` objects only go down.
+ 23. Nothing in `:ui` reaches a platform's haptics API itself, where no level, rate
+     floor or recording test could see it. And every `ComponentDefaults` field is
+     read by something.
+ 25. A drag handler is a lambda, never a reference to a local function.
+ 26. A library scroller flings the library's way.
 
-Rules 4, 6, 7, 14, 16 and 17 are **ratchets**: a ceiling that only goes down, rather
-than a list of exempted names. You cannot exempt *your* page, only make the total
-worse, and that is the difference that matters — a list of names in a test is
-how a defect becomes a permanent exemption.
-
-Rule 15 is a ratchet whose ceiling has already reached zero, which is what a
-ratchet is for. It stays written as one rather than as a flat `if any` so that
-the number in the message is the honest cost of a regression, the same way rule
-6's is.
+Rules 14, 16, 19, 20 and 22 are **ratchets**: a ceiling that only goes down, rather
+than a list of exempted names, which is how a defect becomes a permanent exemption.
 
 Run:  python3 docs/checks/check-components.py
 """
@@ -82,8 +40,7 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent))
-from doctree import COMPONENTS, CONTENT, FAMILY, INDEXES, family_of  # noqa: E402
+HAPTICS_POLICY = Path("docs/building/haptics-policy.md")
 
 
 # The library's own Kotlin: `:ui`'s, and the charts', which are published apart
@@ -97,36 +54,6 @@ def library_files() -> list[Path]:
     """Every Kotlin file of the library, in a stable order."""
     return sorted(path for root in LIBRARY_SOURCES for path in root.rglob("*.kt"))
 
-# Found rather than named. The registry has already moved source set once — out
-# of `commonTest` and into `commonMain`, so the documentation site could read
-# the same list the contract suite does — and a hardcoded path turned this guard
-# into a stack trace rather than a finding. Where the file *is* is not the
-# subject of this check.
-REGISTRY_NAME = "ComponentRegistry.kt"
-
-# `ComponentSpec("Button ($variant)", Role.Button)` and `name = "FabMenu",`.
-SPEC_POSITIONAL = re.compile(r'ComponentSpec\(\s*"([^"]+)"')
-SPEC_NAMED = re.compile(r'name\s*=\s*"([^"]+)"')
-
-# A page's subject, from its `# ` title. Several are allowed: a page titled
-# "`Avatar` / `AvatarGroup`" is the page for both, because they are one idea and
-# splitting them would leave two half-pages that each say "see the other".
-TITLE = re.compile(r"^#\s+(.+)$", re.MULTILINE)
-SYMBOL = re.compile(r"`([^`]+)`")
-
-# A family page can name the rest of its subjects on one line under the title:
-#
-#     *Also on this page: `NavBarScope`, `NavBarStyle`, …*
-#
-# `nav-bar.md` is the case: the scope, the style and the defaults are real
-# types, and the page that explains them is the bar's. Putting every symbol in the
-# title makes a title nobody can read, so the page says so in a line a reader
-# sees and this can parse.
-#
-# Deliberately *not* "any heading on the page": `button-group.md` has a section
-# called "Not a `SegmentedControl`", and a page is not the owner of everything
-# it mentions.
-ALSO = re.compile(r"^\*Also on this page:\s*(.+?)\*$", re.MULTILINE)
 
 # The declaration line of a `@Composable`, with its annotations skipped: groups
 # are visibility, receiver and name. Shared by `public_composables` — which is
@@ -148,63 +75,6 @@ COMPOSABLE_HEADER = re.compile(
 # would make this stop at the wrong paren rather than fail loudly.
 DEMO_DECLARATION = re.compile(r"\bval (\w+)\s*=\s*ComponentDemo\(")
 FAMILY_LIST = re.compile(r"\bval (\w+Demos)\s*=\s*listOf\(([^)]*)\)", re.S)
-
-
-
-def registry_path() -> Path:
-    found = [
-        p for p in Path("compose/ui-catalog/src").rglob(REGISTRY_NAME)
-        if "build" not in p.parts
-    ]
-    if len(found) != 1:
-        raise SystemExit(
-            f"expected exactly one {REGISTRY_NAME} under compose/ui-catalog/src, found "
-            f"{[p.as_posix() for p in found]}"
-        )
-    return found[0]
-
-
-def registry_components() -> list[str]:
-    """Every spec name, reduced to the symbol it is a specimen of."""
-    text = registry_path().read_text()
-    names = set(SPEC_POSITIONAL.findall(text)) | set(SPEC_NAMED.findall(text))
-    reduced = set()
-    for name in names:
-        # "Button ($variant)" and "Button (Primary)" are both Button.
-        reduced.add(re.sub(r"\s*\(.*\)\s*$", "", name).strip())
-    return sorted(reduced)
-
-
-def page_symbols(path: Path) -> list[str]:
-    """What this page is about, from its title."""
-    text = path.read_text()
-    title = TITLE.search(text)
-    if not title:
-        return []
-    symbols = [s.strip() for s in SYMBOL.findall(title.group(1))]
-    also = ALSO.search(text)
-    if also:
-        symbols += [s.strip() for s in SYMBOL.findall(also.group(1))]
-    return symbols
-
-
-# Only goes down. See rule 4.
-#
-# One, and it is `locale-formats` — `LocaleFormats` is an interface for writing
-# numbers and dates, so there is nothing to press. That exemption wants deriving
-# rather than counting, from "this page's symbols include no public @Composable",
-# and it will be once the signature parser moves somewhere both this and the
-# build can read it. Until then a ceiling of one is honest and a list of one name
-# would be the start of a list.
-MAX_WITHOUT_DEMO = 1  # unchanged: the overlay and sheet pages arrived with theirs
-
-# Guides that are about something a reader can press, so they carry a demo as a
-# component page does, and the gallery page it is filed under. Named, not
-# inferred: a guide is prose by default, and drag and drop is the one that is
-# a mechanism with nothing else to show it — its guide drew nothing, and the
-# gallery had it only inside the board app. The family is held to the gallery
-# here, since no index claims a guide and `misfiled_demos` cannot see one.
-GUIDE_DEMOS = {"drag-and-drop": "Collections"}
 
 
 def demo_files() -> list[Path]:
@@ -278,89 +148,6 @@ def unlisted_demos() -> list[str]:
     ]
 
 
-# `DemoFamily("Adaptive", Tabler.Outline.LayoutSidebar, adaptiveDemos)`, and the
-# declaration that gives a demo its slug. The middle argument is an icon and is
-# skipped rather than matched, because it is the one part of the line nothing
-# here has an opinion about.
-DEMO_FAMILY = re.compile(r'DemoFamily\(\s*"([^"]+)"\s*,[^,]+,\s*(\w+)\s*\)')
-DEMO_SLUG = re.compile(r'\bval (\w+)\s*=\s*ComponentDemo\(\s*(?:slug\s*=\s*)?"([^"]+)"')
-
-
-def misfiled_demos() -> list[str]:
-    """Demos filed under a family their own page does not belong to.
-
-    The gallery and the documentation site each have a notion of which family a
-    component is in, and until this rule they were allowed to disagree. The
-    catalog's is `demoFamilies` — a demo is in whichever `*Demos` list names it,
-    and that list is in whichever `DemoFamily(...)` row holds it. The site's is
-    `family_of()` — a page is in whichever index links to it.
-
-    They disagreed about five components for a whole round. The docs said
-    `Scaffold`, `ListDetailPaneScaffold`, `WindowSizeClass`, `GlassSurface` and
-    `AspectRatioBox` were Adaptive, which they plainly are; the gallery had them
-    all under Foundation, and had exactly one card on its Adaptive page — a page
-    transition, which is motion. Nothing caught it, because every other rule about
-    demos is about a page *existing*. Both halves were green while the
-    two halves of the same documentation pointed at different pages.
-
-    No ceiling. This is a bijection between two lists that are both hand-written
-    and both already parsed here, so a single exemption would only ever mean one
-    of them is wrong.
-    """
-    slugs: dict[str, str] = {}
-    listed: dict[str, str] = {}
-    families: dict[str, str] = {}
-
-    for path in demo_files():
-        text = path.read_text()
-        for name, slug in DEMO_SLUG.findall(text):
-            slugs[name] = slug
-        for family, members in FAMILY_LIST.findall(text):
-            for member in re.findall(r"\w+", members):
-                listed[member] = family
-        for display, family in DEMO_FAMILY.findall(text):
-            families[family] = display
-
-    pages = family_of()
-    problems = []
-    for name, slug in sorted(slugs.items()):
-        gallery = families.get(listed.get(name, ""))
-        if slug in GUIDE_DEMOS:
-            if gallery is not None and gallery != GUIDE_DEMOS[slug]:
-                problems.append(
-                    f"`{name}` is on the gallery's {gallery} page and `GUIDE_DEMOS` "
-                    f"files the `{slug}.md` guide under {GUIDE_DEMOS[slug]}"
-                )
-            continue
-        page = pages.get(slug)
-        if gallery is None or page is None:
-            # Filed under no family at all, or a slug with no page. Both are
-            # already somebody else's rule, and reporting them twice would only
-            # make the real answer harder to find.
-            continue
-        # `family_of` answers in index stems and the gallery names its pages for
-        # a reader, so one of the two has to be translated. `FAMILY` is the map
-        # the site itself renders with, which makes it the right direction.
-        expected = FAMILY.get(page[0], page[0])
-        if gallery != expected:
-            problems.append(
-                f"`{name}` is on the gallery's {gallery} page and its own "
-                f"`{slug}.md` is in the site's {expected} family"
-            )
-
-    # And the families themselves: the same ones, in the same order. Both orders
-    # are chosen rather than sorted, and a reader who met Actions, Selection, Text
-    # editing in one and Text editing, Actions, Selection in the other has met two
-    # orderings of one thing.
-    shown = list(families.values())
-    if shown != list(FAMILY.values()):
-        problems.append(
-            f"the gallery's families are {', '.join(shown)}, and `tree.json`'s are "
-            f"{', '.join(FAMILY.values())}"
-        )
-    return problems
-
-
 def public_composables() -> dict[str, Path]:
     """Every public `@Composable` in `:ui`, by name.
 
@@ -375,183 +162,6 @@ def public_composables() -> dict[str, Path]:
             if visibility in ("internal", "private") or not name[0].isupper():
                 continue
             found[f"{receiver}.{name}" if receiver else name] = path
-    return found
-
-
-def public_modifiers() -> dict[str, Path]:
-    """Every public `@Composable fun Modifier.x` in `:ui`, as `Modifier.x`.
-
-    The lowercase half of what `public_composables` leaves out. `remember*`
-    factories stay out: they are documented beside what they remember.
-    """
-    found: dict[str, Path] = {}
-    for path in library_files():
-        for match in COMPOSABLE_HEADER.finditer(path.read_text()):
-            visibility, receiver, name = match.group(1).strip(), match.group(2), match.group(3)
-            if visibility in ("internal", "private") or receiver != "Modifier":
-                continue
-            found[f"Modifier.{name}"] = path
-    return found
-
-
-# Modifiers explained in a guide rather than on a page of their own, and where.
-#
-# Motion and infrastructure: nothing a reader would look for in the component
-# list, and each belongs with the idea it is part of. Rule 5 reads the named page
-# to check that it still says so. A modifier that *draws something a user sees*
-# — a coach mark, a tooltip, a glow behind a hero, content that fades in as it is
-# scrolled to — is a component and gets a page and a demo: `atmosphere`,
-# `revealOnScroll`, `parallax` and `edgeVignette` were filed here once, as a row
-# each in the adaptive index, and nobody could see one without writing it.
-MODIFIERS_IN_GUIDES = {
-    "Modifier.concentric": "tokens.md",
-    "Modifier.dragSource": "drag-and-drop.md",
-    "Modifier.contentSwipeBack": "navigation3.md",
-    "Modifier.fillPattern": "accessibility.md",
-    "Modifier.focusRing": "accessibility.md",
-    "Modifier.onPressOutside": "overlays.md",
-    "Modifier.pageEffects": "navigation3.md",
-    "Modifier.sharedBounds": "components/page-transition.md",
-    "Modifier.sharedElement": "components/page-transition.md",
-    "Modifier.sheetPeekAnchor": "components/bottom-sheet.md",
-    "Modifier.tabSwipe": "components/tab-bar.md",
-}
-
-
-KDOC_PARAM = re.compile(r"^\s*\*\s*@(?:param|property)\s+\w+", re.MULTILINE)
-
-# `fun`, `class` or a primary constructor, with its indent and any receiver.
-DOCUMENTED_HEADER = re.compile(
-    r"^([ \t]*)(?:(?:public|internal|private|abstract|open|sealed|data|value|inner|expect|actual|inline)\s+)*"
-    r"(?:fun|class)\s+(?:<[^>]*>\s*)?(?:([A-Za-z_][\w.]*)\.)?([A-Za-z_]\w*)"
-)
-
-TOP_LEVEL_TYPE = re.compile(
-    r"^(?:public\s+)?(?:(?:abstract|open|sealed|data|value|expect|actual|enum|annotation)\s+)*"
-    r"(?:class|interface|object)\s+([A-Za-z_]\w*)"
-)
-
-
-# Only goes down, and it is already at zero. See rule 18.
-#
-# Three things a reader cannot use, and each was on a real page:
-#
-#   * a **round number**. "It did not have one until Round 16 — writing this
-#     page is what found it" is a fact about this repository's history, and
-#     there is no round 16 anywhere a reader can look.
-#   * an **internal test class**. "Enforced by `ColourSchemeContrastTest`" is
-#     the right *claim* — this is checked, not hoped for — attached to an
-#     identifier that means nothing to somebody who cannot run it. "Checked on
-#     every build" says the same thing and says it to them.
-#   * a **product they have not heard of**. `Breadcrumbs` opened with "No
-#     caller in Anyways today — it is here for the admin panel", which tells a
-#     reader nothing about when to reach for it.
-#
-# Twenty-two passages across fifteen pages, all rewritten in the round this
-# rule arrived in. Zero is therefore a fact rather than an aspiration, and the
-# rule exists so the next one is caught while it is being written.
-MAX_INTERNAL_FACING = 0
-
-# A development round, an internal test class, or the product this library was
-# extracted from. Deliberately narrow: "used to" and "this page" are ordinary
-# English and appear on plenty of pages that read perfectly well.
-INTERNAL_FACING = re.compile(r"\bRound \d+\b|`[A-Z]\w*Test`|\bAnyways\b|\badmin panel\b")
-
-
-def internal_facing() -> list[str]:
-    """Every `page:line` that addresses a maintainer rather than a reader."""
-    found: list[str] = []
-    for path in sorted(CONTENT.rglob("*.md")):
-        for number, line in enumerate(path.read_text().split("\n"), start=1):
-            if INTERNAL_FACING.search(line):
-                found.append(f"{path.relative_to(CONTENT)}:{number}")
-    return found
-
-
-def symbols_explaining_a_parameter() -> set[str]:
-    """Every symbol whose KDoc says what at least one of its parameters is for.
-
-    Attributed the way `:ui:writeApiReference` attributes a declaration to
-    a page — a member of `ListItemScope` belongs to `ListItem` — so that this
-    counts the same thing the reader sees in the table rather than something
-    adjacent to it.
-    """
-    found: set[str] = set()
-    for path in library_files():
-        lines = path.read_text().split("\n")
-        enclosing: str | None = None
-        for index, line in enumerate(lines):
-            top = TOP_LEVEL_TYPE.match(line)
-            if top:
-                enclosing = top.group(1)
-                continue
-            if not line.lstrip().startswith("*/"):
-                continue
-            # Walk back to the `/**` this closes, and only count a KDoc that
-            # actually documents a parameter.
-            start = index
-            while start >= 0 and not lines[start].lstrip().startswith("/**"):
-                start -= 1
-            if start < 0 or not KDOC_PARAM.search("\n".join(lines[start:index])):
-                continue
-            # Then forward over the annotations to the declaration itself.
-            after = index + 1
-            while after < len(lines) and (
-                not lines[after].strip() or lines[after].lstrip().startswith("@")
-            ):
-                after += 1
-            if after >= len(lines):
-                continue
-            header = DOCUMENTED_HEADER.match(lines[after])
-            if not header:
-                continue
-            indent, receiver, name = len(header.group(1)), header.group(2), header.group(3)
-            owner = receiver or (enclosing if indent > 0 else None)
-            if owner is None:
-                found.add(name)
-            elif owner.endswith("Scope"):
-                found.add(owner[: -len("Scope")])
-            else:
-                found.add(f"{owner}.{name}")
-                found.add(name)
-    return found
-
-
-# Only goes down. See rule 17.
-#
-# Thirty-two of 103, and the two thirds already on the right side of it are
-# why this is a ratchet and not a sweep. `@param` in this library is selective
-# on purpose: `Button` explains three of its twelve because the other nine are
-# `modifier`, `enabled`, `onClick` and their like, and a sentence restating a
-# parameter's name teaches nobody anything. Demanding all 1,101 would produce
-# 966 of those sentences.
-#
-# What a page owes is *one* — the parameter a reader would otherwise have to
-# guess at, which every component has. Below the line the table is three columns
-# of names, types and defaults with nothing saying what any of it is for.
-#
-# The count is here rather than on the page deliberately. A coverage figure is a
-# fact about this library's maintenance; a reader looking at `Chip` is owed the
-# sentences, not the percentage of them that exist.
-MAX_PAGES_WITHOUT_PARAMETER_HELP = 32
-
-
-def claimed_symbols() -> set[str]:
-    """Every symbol any documentation page says it is about.
-
-    Across all of `docs/content`, not only `components/`, because a handful of
-    things are genuinely explained by a guide rather than by a component page —
-    `KontourTheme` is a theme, not a component, and `theming.md` is where anyone
-    looking for it would look.
-    """
-    found: set[str] = set()
-    for path in CONTENT.rglob("*.md"):
-        text = path.read_text()
-        title = TITLE.search(text)
-        if title:
-            found |= set(SYMBOL.findall(title.group(1)))
-        for also in ALSO.findall(text):
-            found |= set(SYMBOL.findall(also))
     return found
 
 
@@ -790,8 +400,8 @@ def haptic_sites() -> list[str]:
     No single test could have caught that, because every one of them was
     *working*. What catches it is the count, which is why this is a count.
 
-    The policy the survivors have to meet is written out under "Physical
-    feedback" in `docs/content/theming.md`, and `DetentHapticsTest` holds the
+    The policy the survivors have to meet is written out in
+    `docs/building/haptics-policy.md`, and `DetentHapticsTest` holds the
     individual components to it. Raising this number means arguing with that
     section first.
     """
@@ -806,7 +416,7 @@ def haptic_sites() -> list[str]:
 
 MAX_POLICY_DRIFT = 0
 
-# The `Where` column of the haptics table in `theming.md`: the components the
+# The `Where` column of the haptics policy: the components the
 # policy says fire, as backticked names on a row that starts with a pipe.
 HAPTIC_POLICY_ROW = re.compile(r"^\|\s*A \*\*[^|]+\|([^|]*)\|", re.M)
 
@@ -878,7 +488,7 @@ def platform_haptics() -> list[str]:
 def policy_named() -> set[str]:
     """The components the haptics table names. For the summary line."""
     named = set()
-    for row in HAPTIC_POLICY_ROW.findall(Path("docs/content/theming.md").read_text()):
+    for row in HAPTIC_POLICY_ROW.findall(HAPTICS_POLICY.read_text()):
         for name in re.findall(r"`(Modifier\.\w+|[A-Z]\w+)", row):
             named.add(name)
     return named
@@ -902,7 +512,7 @@ def haptics_policy_drift() -> list[str]:
     call site is not a failure; only appearing in one list and not the other is.
     """
     policy = set()
-    for row in HAPTIC_POLICY_ROW.findall(Path("docs/content/theming.md").read_text()):
+    for row in HAPTIC_POLICY_ROW.findall(HAPTICS_POLICY.read_text()):
         for name in re.findall(r"`(Modifier\.\w+|[A-Z]\w+)", row):
             policy.add(name)
 
@@ -1059,8 +669,7 @@ def circles() -> list[str]:
     are on something 3-8dp in its short dimension, where the smoothing works out
     under half a pixel; the two that are not — the slider thumb and the switch
     thumb — change size on every frame of a gesture, so a generic path there is a
-    path rebuilt sixty times a second. Both are written up under "Two kinds of
-    corner" in `docs/content/tokens.md`.
+    path rebuilt sixty times a second.
     """
     problems: list[str] = []
     for path in library_files():
@@ -1390,57 +999,6 @@ def unswept_enums() -> list[str]:
     return sorted(takes - swept)
 
 
-MAX_WITHOUT_SAMPLE = 0
-
-# Only goes down. See rule 7.
-#
-# **Zero.** It arrived at 102 of 103 in the same round it was paid off: the debt
-# was written down as a ceiling first, and then the 102 sections were written
-# from what the source actually does, which is the only way to write them. Two
-# real defects turned up while reading — `TimeField`'s label was not its
-# accessible name, and `MultiSelect` announced its options as radio buttons when
-# any number of them can be on.
-#
-# Not every page owes the same thing. `accessibility.md` carries the rules that
-# apply to all of them; what belongs on a page is what is specific to it — which
-# role the component takes, what it announces, what its live region does.
-MAX_WITHOUT_ACCESSIBILITY = 0
-
-ACCESSIBILITY = re.compile(r"^#+\s*Accessibility", re.MULTILINE | re.IGNORECASE)
-SAMPLE = re.compile(r"^<!--\s*sample:\s*\w+\s*-->$", re.MULTILINE)
-
-
-def public_declarations() -> set[str]:
-    """Every public top-level name in `:ui`, bare and qualified.
-
-    Coarser than `public_composables` on purpose: rule 8 asks whether a page's
-    title names *something real*, and `WindowSizeClass` is a class,
-    `Modifier.marquee` a modifier and `LocaleFormats` an interface. All three
-    are legitimate page subjects and none is a composable.
-    """
-    found: set[str] = set()
-    patterns = [
-        re.compile(r"^[ \t]*(?:(?:public|internal|private)\s+)?"
-                   r"(?:(?:override|suspend|inline|operator|infix|expect|actual|tailrec)\s+)*"
-                   r"fun\s+(?:<[^>]*>\s*)?(?:([A-Za-z_][\w.]*)\.)?(\w+)\s*\(", re.MULTILINE),
-        # `fun` for a `fun interface`, which this missed until `CoachmarkSkip`
-        # was the first to be named on a page (0.5.2).
-        re.compile(r"^[ \t]*(?:(?:public|internal|private|abstract|open|sealed|data|value|inner"
-                   r"|expect|actual|enum|annotation|fun)\s+)*"
-                   r"(?:class|interface|object)\s+()(\w+)", re.MULTILINE),
-        re.compile(r"^[ \t]*(?:(?:public|internal|private)\s+)?"
-                   r"va[lr]\s+(?:<[^>]*>\s*)?(?:([A-Za-z_][\w.]*)\.)?(\w+)", re.MULTILINE),
-    ]
-    for path in library_files():
-        text = path.read_text()
-        for pattern in patterns:
-            for receiver, name in pattern.findall(text):
-                found.add(name)
-                if receiver:
-                    found.add(f"{receiver}.{name}")
-    return found
-
-
 # The README's claim about how big the library is, between markers so this can
 # read it without a regex over prose.
 #
@@ -1453,86 +1011,13 @@ README = Path("README.md")
 COUNTS = re.compile(r"<!--counts-->(.*?)<!--/counts-->", re.DOTALL)
 
 
-ACCESSIBILITY_BODY = re.compile(
-    r"^#+\s*Accessibility\s*\n(.*?)(?=\n---\n|\Z)", re.MULTILINE | re.DOTALL | re.IGNORECASE
-)
-MARKDOWN_LINK = re.compile(r"\[[^\]]*\]\([^)]*\)")
-BACKTICKED = re.compile(r"`([A-Za-z_][\w.]*)`")
-
-# Words that read as identifiers and are not ones — callback names used
-# generically, and Compose's own vocabulary.
-PROSE = {"onCheckedChange", "onClick", "onValueChange", "onDismissRequest",
-         "onSelectedChange", "null", "true", "false", "labelledBy"}
-
-
 def main() -> int:
-    if not COMPONENTS.is_dir():
-        print(f"{COMPONENTS} is not a directory", file=sys.stderr)
-        return 1
-
-    pages = sorted(COMPONENTS.glob("*.md"))
-    component_pages = [p for p in pages if p.stem not in INDEXES]
-    index_pages = [p for p in pages if p.stem in INDEXES]
-
     problems: list[str] = []
 
-    # Rule 2 — one page per symbol.
-    owner: dict[str, Path] = {}
-    for page in component_pages:
-        for symbol in page_symbols(page):
-            if symbol in owner:
-                problems.append(
-                    f"`{symbol}` is the subject of both {owner[symbol].name} and "
-                    f"{page.name} — two pages about one component is one page "
-                    f"that will not be kept current"
-                )
-            owner[symbol] = page
-
-    # Rule 1 — every registered component has one.
+    # A demo is in a family, and a family is in the gallery.
     #
-    # Matched on the bare symbol and on `Modifier.x`, since a handful of these
-    # are modifiers and their pages are titled as such.
-    documented = set(owner)
-    documented |= {s.split(".", 1)[1] for s in owner if "." in s}
-    for component in registry_components():
-        if component not in documented:
-            problems.append(
-                f"`{component}` is in componentRegistry and has no page of its "
-                f"own — it is a component the library builds, draws and tests, "
-                f"and does not explain"
-            )
-
-    # Rule 4 — a page has an interactive demo, a demo has a page, and a demo is
-    # in a family.
-    #
-    # The demos are what a reader presses. They live beside `componentRegistry`
-    # in `:ui-catalog` and are hand-written, one per page, because the registry's
-    # specimens are stateless by design and cannot respond to anything.
-    #
-    # The page half is a **ratchet** rather than a list of exemptions. Not every
-    # page has one yet — writing eighty demos is the round this rule arrived in —
-    # and a list of names would freeze whichever ones happened to be unfinished
-    # on the day. The number below only goes down. You cannot exempt *your* page,
-    # only make the total worse, which is the difference that matters.
-    demos = demo_slugs()
-    for slug in sorted(demos):
-        if slug not in {page.stem for page in component_pages} and slug not in GUIDE_DEMOS:
-            problems.append(
-                f"there is a demo for `{slug}` and no page of that name — a demo "
-                f"nobody can reach is a demo nobody maintains"
-            )
-    without = sorted(page.stem for page in component_pages if page.stem not in demos)
-    if len(without) > MAX_WITHOUT_DEMO:
-        problems.append(
-            f"{len(without)} pages have no demo, and the ceiling is "
-            f"{MAX_WITHOUT_DEMO}. Lower the ceiling when you add one; raising it "
-            f"is going backwards. Without: {', '.join(without)}"
-        )
-
-    # The third half, and the one the other two cannot see: both of them find a
-    # demo by regexing its declaration, so a demo nothing lists passes them
-    # while rendering nowhere. No ceiling — the count is zero today and a
-    # ratchet at zero for something with no legacy is a constant nobody needs.
+    # `demo_slugs` finds a demo by its declaration, so one that nothing lists would be
+    # counted while rendering nowhere.
     for offender in unlisted_demos():
         problems.append(
             f"{offender}, so it renders nowhere in the app while satisfying "
@@ -1540,179 +1025,22 @@ def main() -> int:
             f"`listOf(...)` at the end of its file"
         )
 
-    # And the fourth: the family it is filed under is the family its page is in.
-    # See `misfiled_demos` for the round these two spent disagreeing.
-    for offender in misfiled_demos():
-        problems.append(
-            f"{offender} — a reader following the site to a component and a "
-            f"reader browsing the gallery for it end up on different pages"
-        )
-
-    # Rule 5 — every public component in the library is documented somewhere.
-    #
-    # This is the one that would have caught the whole of Round 16. Rules 1-4
-    # chain `registry → pages → indexes → demos`, and every link in that chain
-    # is a *list* — so a component nobody put in the registry was invisible to
-    # all of them. Nineteen overlays and sheets, five foundation primitives and
-    # six adaptive components had no page, and every gate in the repository was
-    # green.
-    #
-    # Anchored to the compiled surface instead: the public composables in `:ui`
-    # are the source, and the pages have to cover them. Adding a component and
-    # not documenting it now fails the build, which is the only version of this
-    # rule that does anything.
-    documented_symbols = claimed_symbols()
-    bare_symbols = {symbol.split(".")[-1] for symbol in documented_symbols}
-    for symbol, path in sorted(public_composables().items()):
-        if symbol in documented_symbols or symbol.split(".")[-1] in bare_symbols:
-            continue
-        problems.append(
-            f"`{symbol}` is public in {path.name} and no page claims it — either "
-            f"give it a page, name it in an *Also on this page* line, or make it "
-            f"internal if callers were never meant to reach it"
-        )
-
-    # Rule 5, for modifiers — which the loop above cannot see.
-    #
-    # It takes TitleCase names only, on the reasoning that a modifier is
-    # documented on the page of whatever it attaches to. A coach mark attaches
-    # to anything, so it had no such page: `Modifier.coachmark` and the whole of
-    # `CoachmarkTour` shipped with a paragraph in a guide and no page, no demo
-    # and no example, and this rule was green. `Modifier.pageEffects` was not
-    # mentioned anywhere at all.
-    #
-    # So a public composable modifier is either the subject of a page, or named
-    # in `MODIFIERS_IN_GUIDES` with the page that explains it — and that page is
-    # read to check it really does.
-    for symbol, path in sorted(public_modifiers().items()):
-        if symbol in documented_symbols:
-            continue
-        guide = MODIFIERS_IN_GUIDES.get(symbol)
-        if guide is None:
-            problems.append(
-                f"`{symbol}` is public in {path.name} and no page claims it — give "
-                f"it a page, or an *Also on this page* line on the page of what it "
-                f"attaches to; if a guide explains it, name that guide in "
-                f"MODIFIERS_IN_GUIDES"
-            )
-        elif symbol.split(".", 1)[1] not in (CONTENT / guide).read_text():
-            problems.append(
-                f"`{symbol}` is filed under {guide} in MODIFIERS_IN_GUIDES, and "
-                f"{guide} never mentions it"
-            )
-    for symbol in sorted(set(MODIFIERS_IN_GUIDES) - set(public_modifiers())):
-        problems.append(f"MODIFIERS_IN_GUIDES names `{symbol}`, which is not a public modifier any more")
-
-    # Rule 6 — every page shows an example that compiles.
-    #
-    # A page that describes a component without showing one being called is a
-    # page a reader leaves to go and guess. The example is not written in the
-    # page: it lives in `:ui-samples`, where the compiler reads it against the
-    # real public API, and `sync-samples.py` keeps the copy identical. An
-    # example that does not compile is worse than none, because it reads as a
-    # confident answer and is wrong.
-    without_sample = sorted(page.stem for page in component_pages if not SAMPLE.search(page.read_text()))
-    if len(without_sample) > MAX_WITHOUT_SAMPLE:
-        problems.append(
-            f"{len(without_sample)} pages show no compiled example, and the "
-            f"ceiling is {MAX_WITHOUT_SAMPLE}. Add one to `ui-samples/`, mark it "
-            f"with `<!--sample:Name-->` and run `python3 docs/checks/sync-samples.py "
-            f"--write`. Without: {', '.join(without_sample)}"
-        )
-
-    # Rule 7 — a page says what is specific about using it without sight,
-    # without a mouse, or with the type at 200%.
-    without_a11y = sorted(
-        page.stem for page in component_pages if not ACCESSIBILITY.search(page.read_text())
-    )
-    if len(without_a11y) > MAX_WITHOUT_ACCESSIBILITY:
-        problems.append(
-            f"{len(without_a11y)} pages have no Accessibility section, and the "
-            f"ceiling is {MAX_WITHOUT_ACCESSIBILITY}. The general rules live in "
-            f"`using/accessibility.md`; what goes on a component page is what is "
-            f"particular to it. Without: {', '.join(without_a11y)}"
-        )
-
-    # Rule 8 — a page's title names something that exists.
-    #
-    # The cheapest of the eight and the only one pointing this direction. Rules
-    # 1-4 ask "does everything in the library have a page"; this asks whether the
-    # page is about anything, which catches a component renamed in `:ui` whose
-    # page kept the old spelling. Nothing here could detect that before: the
-    # chain ran registry → page and never page → library.
-    declared = public_declarations()
-    for page in component_pages:
-        for symbol in page_symbols(page):
-            if symbol in declared or symbol.split(".")[-1] in declared:
-                continue
-            problems.append(
-                f"{page.name} is titled `{symbol}` and nothing in :ui is called "
-                f"that — either the page is about a component that has been "
-                f"renamed, or the title has a typo"
-            )
 
     # Rule 9 — the README says how big the library is, and is right.
     claimed = COUNTS.search(README.read_text()) if README.exists() else None
     if claimed:
-        expected = (
-            f"{len(public_composables())} public components across "
-            f"{len(component_pages)} pages"
-        )
+        expected = f"{len(public_composables())} public components"
         if claimed.group(1).strip() != expected:
             problems.append(
                 f"README.md claims “{claimed.group(1).strip()}” and the tree has "
                 f"“{expected}” — update the text between the <!--counts--> markers"
             )
 
-    # Rule 10 — an accessibility section names things that exist.
+    # Rule 11 — the radius scale is written down twice in `Shapes.kt` and executes once.
     #
-    # Deliberately a whole-library check rather than a per-page one. Per page it
-    # would be sharper and it would also be wrong three times in a hundred:
-    # `date-picker.md` is right to say each day reports `Role.Button` even though
-    # that line lives in `CalendarMonth.kt`, and `segmented-control.md` is right
-    # to mention `Role.Tab` while explaining what it is not.
-    #
-    # What this catches is the drift that actually happens — a parameter renamed
-    # in `:ui` while the prose describing it stays as it was. These sections are
-    # dense with parameter names by design, which is what makes them worth
-    # checking and what would otherwise make them rot fastest.
-    library = "".join(
-        path.read_text() for path in library_files()
-    )
-    for page in component_pages:
-        section = ACCESSIBILITY_BODY.search(page.read_text())
-        if not section:
-            continue
-        # Svelte's part is about Svelte's names, and HTML's.
-        body = MARKDOWN_LINK.sub("", re.sub(r"<!--svelte-->.*?<!--/svelte-->", "", section.group(1), flags=re.S))
-        for token in BACKTICKED.findall(body):
-            name = token.split(".")[-1]
-            if name in PROSE or len(name) < 4:
-                continue
-            if not re.search(rf"\b{re.escape(name)}\b", library):
-                problems.append(
-                    f"{page.name}'s accessibility section names `{token}` and "
-                    f"nothing in :ui is called that — it has been renamed, or the "
-                    f"prose describing it was written from memory"
-                )
-
-    # Rule 3 — every page is reachable from its index.
-    linked = {f"{stem}.md" for stem in family_of()}
-    for page in component_pages:
-        if page.name not in linked:
-            problems.append(
-                f"{page.name} is linked from no category index — a page nothing "
-                f"points at is a page nobody reads"
-            )
-
-    # Rule 11 — the radius scale is written down three times and executes once.
-    #
-    # `Shapes.kt`'s defaults are the only copy the build runs. Its own KDoc table
-    # and the one in `tokens.md` are prose, and prose drifts: for most of this
-    # library's life both of them said `extraLarge` was what bottom sheets used,
-    # which was never true — sheets have always had their own token. Checking the
-    # two tables against the code is cheap and it is the only thing that would
-    # have caught that.
+    # The defaults are what the build runs. The KDoc's table is prose, and prose
+    # drifts: for most of this library's life it said `extraLarge` was what bottom
+    # sheets used, which was never true.
     shapes_source = Path("compose/ui/src/commonMain/kotlin/io/kontour/ui/theme/Shapes.kt")
     if shapes_source.exists():
         source = shapes_source.read_text()
@@ -1730,129 +1058,16 @@ def main() -> int:
                 source,
             )
         )
-        tables = {
-            "Shapes.kt": (source, re.compile(r"\|\s*\[(\w+)\]\s*\|\s*(\d+)dp\s*\|")),
-            "tokens.md": (
-                (CONTENT / "tokens.md").read_text(),
-                re.compile(r"\|\s*`(\w+)`\s*\|\s*(\d+)dp\s*\|"),
-            ),
-        }
-        for where, (text, pattern) in tables.items():
-            documented = dict(pattern.findall(text))
-            for name, radius in actual.items():
-                if name not in documented:
-                    problems.append(f"{where} has no row for the `{name}` radius token")
-                elif documented[name] != radius:
-                    problems.append(
-                        f"{where} says `{name}` is {documented[name]}dp, but "
-                        f"Shapes.kt builds it at {radius}dp"
-                    )
-
-    # Rule 12 — every component in the shape-families table really asks for
-    # that family.
-    #
-    # The families are the answer to "why do these two things have different
-    # corners": components name what they *are* — a control, a field, a
-    # container, a panel — and the theme decides the radius once. That only holds
-    # while the table and the source agree, and a table of component names is
-    # precisely the kind of prose that rots the first time somebody adds a
-    # component and forgets the row.
-    #
-    # Not the other way round. A component may legitimately be absent from the
-    # table — an avatar is a circle because it is an avatar, not because it
-    # belongs to a family — so this checks the claims made, not the omissions.
-    families = re.compile(r"\|\s*`(control|field|container|panel)`\s*\|[^|]*\|([^|]*)\|")
-    composables = public_composables()
-    for family, members in families.findall((CONTENT / "tokens.md").read_text()):
-        for name in BACKTICKED.findall(members):
-            path = composables.get(name)
-            if path is None:
+        documented = dict(re.findall(r"\|\s*\[(\w+)\]\s*\|\s*(\d+)dp\s*\|", source))
+        for name, radius in actual.items():
+            if name not in documented:
+                problems.append(f"Shapes.kt's table has no row for the `{name}` radius token")
+            elif documented[name] != radius:
                 problems.append(
-                    f"tokens.md lists `{name}` under the `{family}` shape family, "
-                    f"but there is no such public composable in :ui"
-                )
-            elif f"Theme.shapes.{family}" not in path.read_text():
-                problems.append(
-                    f"tokens.md says `{name}` uses the `{family}` shape, but "
-                    f"{path.name} never asks for `Theme.shapes.{family}`"
+                    f"Shapes.kt's table says `{name}` is {documented[name]}dp, and the "
+                    f"code builds it at {radius}dp"
                 )
 
-    # Rule 13 — the map agrees with the indexes it summarises.
-    #
-    # `components.md` is the one page claiming to show the whole shape of the
-    # library, and it is a hand-written summary of eleven hand-written indexes:
-    # two chances to forget the same row, and nothing comparing them. It had
-    # drifted in both directions at once. Fifteen components — among them
-    # `ExtendedFloatingActionButton`, `TriStateCheckbox`, `PageIndicator` and
-    # `OverlayHost` — had a page and an index and no line on the map. `Divider`
-    # was *on* the map under a name nothing has been called since it split into
-    # `HorizontalDivider` and `VerticalDivider`. And `DragHandle` sat on the
-    # Sheets row while the Collections index owned the page, so the map and the
-    # sidebar disagreed about where it lived.
-    #
-    # This used to compare a third copy, the "← Family" footer at the bottom of
-    # every page. That footer only ever reached a GitHub reader — the site cuts
-    # it and draws its own navigation — and round 22 removed it along with the
-    # screenshots, for the same reason. Two independent copies is still two.
-    #
-    # Asymmetric on purpose. A summary row is a summary — it should not have to
-    # name `SkeletonText` and `BadgedBox` — so the second half asks only that
-    # every page get *a* mention. The first half is strict, because a name on
-    # the map that leads nowhere is the failure a reader actually hits.
-    #
-    # `Motion.*` and its like need no exemption: `BACKTICKED` will not match a
-    # name containing a `*`, so a wildcard on the map is not a claim about a page.
-    # From `doctree` rather than re-derived, so this checks what the site does
-    # rather than something that resembles it.
-    owner_family = {stem: claim[0] for stem, claim in family_of().items()}
-
-    symbol_page: dict[str, Path] = {}
-    for page in component_pages:
-        for symbol in page_symbols(page):
-            symbol_page.setdefault(symbol, page)
-
-    family_row = re.compile(
-        r"^\|\s*\[\*\*.+?\*\*\]\(components/([a-z0-9-]+)\.md\)\s*\|[^|]*\|(.+?)\|\s*$",
-        re.M,
-    )
-    for stem, members in family_row.findall((CONTENT / "components.md").read_text()):
-        mentioned: set[str] = set()
-        for symbol in BACKTICKED.findall(members):
-            page = symbol_page.get(symbol)
-            if page is None:
-                problems.append(
-                    f"components.md lists `{symbol}` under {stem} and no component "
-                    f"page is titled that — it has been renamed, or its page was "
-                    f"never written"
-                )
-            elif owner_family.get(page.stem) != stem:
-                problems.append(
-                    f"components.md lists `{symbol}` under {stem}, but "
-                    f"{page.name} is indexed by "
-                    f"{owner_family.get(page.stem, 'no index')} — the map and the "
-                    f"sidebar disagree about where it lives"
-                )
-            else:
-                mentioned.add(page.stem)
-        for page_stem, family in sorted(owner_family.items()):
-            if family == stem and page_stem not in mentioned:
-                problems.append(
-                    f"components.md's {stem} row names nothing on {page_stem}.md "
-                    f"— a component the map never mentions is one nobody finds "
-                    f"from the map"
-                )
-
-    # Rule 14 — a component's choices are things a reader can press.
-    #
-    # Rule 4 counts demos per page; nothing looked inside one. So Round 20 could
-    # add `NavBarStyle` with three variants and `SheetHeaderStyle` with three,
-    # ship both, and have the site render one of each with every gate green — the
-    # generated parameter table told a reader the choice existed and the live
-    # demo showed a single value of it.
-    #
-    # A ratchet, like rules 4, 6 and 7, and named rather than only counted: the
-    # point of a ceiling is that lowering it is the fix, and nobody can lower it
-    # without knowing what is inside.
     # Rule 15 — a click target sets a mouse cursor.
     #
     # An arrow over a button is the oldest tell that something is not really a
@@ -1889,49 +1104,6 @@ def main() -> int:
             f"puts one in front of a reader and under `DemoRenderTest`"
         )
 
-    # Rule 17 — a page explains at least one of the parameters it lists.
-    #
-    # The table under every component page is generated from `:ui`'s own
-    # signatures, so it cannot drift — but for a round it was three columns of
-    # names, types and defaults with nothing anywhere saying what any of them
-    # was *for*. The KDoc has that sentence for 138 of the library's 1,214
-    # parameters, and the site now shows it; this counts the pages where there
-    # is not one to show.
-    explained = symbols_explaining_a_parameter()
-    unexplained = sorted(
-        page.stem
-        for page in component_pages
-        if not any(
-            symbol in explained or symbol.split(".")[-1] in explained
-            for symbol in page_symbols(page)
-        )
-    )
-    if len(unexplained) > MAX_PAGES_WITHOUT_PARAMETER_HELP:
-        problems.append(
-            f"{len(unexplained)} component pages explain none of their "
-            f"parameters, and the ceiling is "
-            f"{MAX_PAGES_WITHOUT_PARAMETER_HELP}. One `@param` sentence on the "
-            f"parameter a reader would otherwise guess at is what clears a page; "
-            f"the table picks it up on the next build. Without: "
-            f"{', '.join(unexplained)}"
-        )
-
-    # Rule 18 — the pages are written for the person reading them.
-    #
-    # The documentation grew alongside the library, so a good deal of it was
-    # written by somebody holding both in their head at once. That shows up as
-    # prose which is true, useful to a maintainer, and unusable by anybody
-    # else — see the note above `MAX_INTERNAL_FACING`.
-    internal = internal_facing()
-    if len(internal) > MAX_INTERNAL_FACING:
-        problems.append(
-            f"{len(internal)} passage(s) address a maintainer rather than a "
-            f"reader, and the ceiling is {MAX_INTERNAL_FACING}. Keep the claim "
-            f"and drop the identifier — \"checked on every build\" says what a "
-            f"test class name says, to somebody who cannot run it. At: "
-            f"{', '.join(internal)}"
-        )
-
     # Rule 19 — the library buzzes for ten things, and no more.
     #
     # See `haptic_sites`. A ratchet on a total nobody was in a position to see
@@ -1943,8 +1115,8 @@ def main() -> int:
             f"{felt} haptic call sites in :ui, over the ceiling of "
             f"{MAX_HAPTIC_SITES}: {', '.join(haptics)} — a haptic reports "
             f"something the user could not otherwise tell, and the four cases "
-            f"that qualify are listed under \"Physical feedback\" in "
-            f"docs/content/theming.md. A press they are watching is not one "
+            f"that qualify are listed in "
+            f"docs/building/haptics-policy.md. A press they are watching is not one "
             f"of them"
         )
 
@@ -2005,12 +1177,16 @@ def main() -> int:
     drift = haptics_policy_drift()
     if len(drift) > MAX_POLICY_DRIFT:
         problems.append(
-            f"the haptics policy in `theming.md` and the library disagree: "
+            f"the haptics policy in `docs/building/haptics-policy.md` and the library disagree: "
             f"{'; '.join(drift)} — rule 19 caps how many sites there are and "
             f"this is what keeps the document explaining them true, which is "
             f"the thing anyone raising that cap has to argue with first"
         )
 
+    # Rule 14 — a component's choices are things a reader can press.
+    #
+    # `NavBarStyle` and `SheetHeaderStyle` shipped with three variants each, and the
+    # gallery showed one of them for six months with every gate green.
     unswept = unswept_enums()
     if len(unswept) > MAX_UNSWEPT_ENUMS:
         problems.append(
@@ -2084,14 +1260,8 @@ def main() -> int:
 
     print(
         f"{len(public_composables())} public composables, "
-        f"{len(component_pages)} component pages, "
-        f"{len(registry_components())} registered components, "
-        f"{len(demos)} demos ({len(without)} pages still without one), "
-        f"{len(component_pages) - len(without_sample)} compiled examples, "
-        f"{len(component_pages) - len(without_a11y)} accessibility sections, "
+        f"{len(demo_slugs())} demos, "
         f"{len(unswept)} parameter enums and {len(undemoed)} booleans on no knob, "
-        f"{len(component_pages) - len(unexplained)} pages explaining a parameter, "
-        f"{len(internal)} written for a maintainer, "
         f"{felt} haptic call sites, "
         f"{circular} deliberate circles, "
         f"{len(policy_named())} components named by the haptics policy, "

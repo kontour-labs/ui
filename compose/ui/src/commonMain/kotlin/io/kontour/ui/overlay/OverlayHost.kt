@@ -1107,7 +1107,7 @@ val LocalOverlayHost = staticCompositionLocalOf<OverlayHostState> {
  * intrinsically, the host is as big as [content] alone, whatever is open over
  * it. Why the stack renders in-composition rather than in platform windows,
  * and how focus and reading order are handled, are in
- * `docs/content/overlays.md`.
+ * [Dialogs and sheets](https://docs.kontour.io/ui/compose/dialogs-and-sheets).
  */
 @Composable
 fun OverlayHost(

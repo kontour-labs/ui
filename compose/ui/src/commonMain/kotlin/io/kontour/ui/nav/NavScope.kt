@@ -64,7 +64,7 @@ import io.kontour.ui.theme.Theme
  * **Every destination has a label**, written `+"Stops"`, and one is required: it
  * is what a screen reader announces wherever the surface draws only the icon.
  * It is a `String` rather than content for that reason — see
- * `docs/content/dsls.md`, on announcements.
+ * [Text and icons](https://docs.kontour.io/ui/compose/text-and-icons), on announcements.
  *
  * **A call draws where it is written, whichever scope it is made on.** A
  * helper written in the outer block — `fun stop(id: String) = item(…)` — closes

@@ -7,7 +7,7 @@ There are two libraries, with the same components under the same names:
   app that uses Jetpack Compose.
 - Svelte, for SvelteKit. The components are HTML elements that render on the server.
 
-<!--counts-->180 public components across 138 pages<!--/counts-->, each with a live demo:
+<!--counts-->180 public components<!--/counts-->, each with a live demo:
 [docs.kontour.io/ui](https://docs.kontour.io/ui/).
 
 A list row in Compose:

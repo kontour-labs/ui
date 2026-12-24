@@ -56,4 +56,4 @@ that is what `theme` measures.
 
 The JVM is the exception. A desktop app ships every class of every dependency
 unless it is shrunk, which Compose Desktop does with ProGuard; see
-[Installing](../../docs/content/installing.md#the-size-of-an-app).
+[Platforms](https://docs.kontour.io/ui/compose/platforms).
