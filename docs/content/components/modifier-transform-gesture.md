@@ -10,6 +10,7 @@ totals since the gesture began and the change since the last report.
 ```kotlin
 var scale by remember { mutableFloatStateOf(1f) }
 var angle by remember { mutableFloatStateOf(0f) }
+var moved by remember { mutableStateOf(Offset.Zero) }
 Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
     Box(
         Modifier
@@ -21,6 +22,7 @@ Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
             .transformGesture { change ->
                 scale = (scale * change.magnificationChange).coerceIn(1f, 8f)
                 angle += change.rotationChange
+                moved += change.translationChange
             },
     ) {
         Box(
@@ -30,6 +32,8 @@ Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
                     scaleX = scale
                     scaleY = scale
                     rotationZ = angle
+                    translationX = moved.x
+                    translationY = moved.y
                 },
         ) { RouteMap() }
     }
@@ -48,7 +52,7 @@ Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
             onClick = { scale = (scale * 1.5f).coerceAtMost(8f) },
             enabled = scale < 8f,
         )
-        Button(onClick = { scale = 1f; angle = 0f }, variant = ButtonVariant.Secondary) { +"Reset the map" }
+        Button(onClick = { scale = 1f; angle = 0f; moved = Offset.Zero }, variant = ButtonVariant.Secondary) { +"Reset the map" }
     }
 }
 ```
@@ -62,6 +66,7 @@ Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
 	const theme = useTheme();
 	let scale = $state(1);
 	let angle = $state(0);
+	let moved = $state({ x: 0, y: 0 });
 	const zoomTo = (to: number) => (scale = Math.min(8, Math.max(1, to)));
 </script>
 
@@ -73,16 +78,18 @@ Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
 		onChanged: (change) => {
 			zoomTo(scale * change.magnificationChange);
 			angle += change.rotationChange;
+			moved.x += change.translationChange.x;
+			moved.y += change.translationChange.y;
 		},
 	})}
 >
-	<div style:transform="scale({scale}) rotate({angle}deg)"><RouteMap /></div>
+	<div style:transform="translate({moved.x}px, {moved.y}px) scale({scale}) rotate({angle}deg)"><RouteMap /></div>
 </div>
 <!-- A pinch is not something everyone can make, and a screen reader takes two
 	fingers for its own: the same zoom, and a way back, from buttons. -->
 <IconButton icon={IconZoomOut} aria-label={theme.strings.zoomOut} disabled={scale <= 1} onclick={() => zoomTo(scale / 1.5)} />
 <IconButton icon={IconZoomIn} aria-label={theme.strings.zoomIn} disabled={scale >= 8} onclick={() => zoomTo(scale * 1.5)} />
-<Button variant="secondary" onclick={() => ((scale = 1), (angle = 0))}>Reset the map</Button>
+<Button variant="secondary" onclick={() => ((scale = 1), (angle = 0), (moved = { x: 0, y: 0 }))}>Reset the map</Button>
 
 <style>
 	.frame {

@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.RectangleShape
@@ -386,6 +387,7 @@ fun ScrollEffectsBasics() {
 fun TransformGestureBasics() {
     var scale by remember { mutableFloatStateOf(1f) }
     var angle by remember { mutableFloatStateOf(0f) }
+    var moved by remember { mutableStateOf(Offset.Zero) }
     Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
         Box(
             Modifier
@@ -397,6 +399,7 @@ fun TransformGestureBasics() {
                 .transformGesture { change ->
                     scale = (scale * change.magnificationChange).coerceIn(1f, 8f)
                     angle += change.rotationChange
+                    moved += change.translationChange
                 },
         ) {
             Box(
@@ -406,6 +409,8 @@ fun TransformGestureBasics() {
                         scaleX = scale
                         scaleY = scale
                         rotationZ = angle
+                        translationX = moved.x
+                        translationY = moved.y
                     },
             ) { RouteMap() }
         }
@@ -424,7 +429,7 @@ fun TransformGestureBasics() {
                 onClick = { scale = (scale * 1.5f).coerceAtMost(8f) },
                 enabled = scale < 8f,
             )
-            Button(onClick = { scale = 1f; angle = 0f }, variant = ButtonVariant.Secondary) { +"Reset the map" }
+            Button(onClick = { scale = 1f; angle = 0f; moved = Offset.Zero }, variant = ButtonVariant.Secondary) { +"Reset the map" }
         }
     }
 }

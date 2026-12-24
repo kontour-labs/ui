@@ -5,15 +5,15 @@ import { open } from './pages.ts';
 const heard = async (page: Page, which: 'outer' | 'inner') => JSON.parse((await page.locator(`[data-${which}]`).textContent())!) as TransformGestureValue[];
 const last = async (page: Page, which: 'outer' | 'inner') => (await heard(page, which)).at(-1);
 
-const middle = async (page: Page) => {
-	const box = (await page.locator('.inner').boundingBox())!;
+const middle = async (page: Page, on = '.inner') => {
+	const box = (await page.locator(on).boundingBox())!;
 	return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 };
 
 /** Two fingers, each step of them where `where` says from the middle of the boxes. */
-async function fingers(page: Page, where: (t: number) => [number, number][], steps = 12) {
+async function fingers(page: Page, where: (t: number) => [number, number][], on = '.inner', steps = 12) {
 	const cdp = await page.context().newCDPSession(page);
-	const { x, y } = await middle(page);
+	const { x, y } = await middle(page, on);
 	const send = (type: string, points: [number, number][]) =>
 		cdp.send('Input.dispatchTouchEvent', { type: type as 'touchMove', touchPoints: points.map(([dx, dy], id) => ({ x: x + dx, y: y + dy, id })) });
 	await send('touchStart', where(0));
@@ -64,6 +64,22 @@ test.describe('Fingers', () => {
 		await fingers(page, (t) => [[0, 90 - 180 * t]]);
 		await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(50);
 		expect(await heard(page, 'outer')).toEqual([]);
+	});
+
+	test('the demo turns with a twist, and goes along with two fingers', async ({ page }) => {
+		await open(page, '/components/transform-gesture');
+		const now = () =>
+			page.locator('.frame .card').evaluate((it) => {
+				const { a, b, e, f } = new DOMMatrix(getComputedStyle(it).transform);
+				return { turned: (Math.atan2(b, a) * 180) / Math.PI, x: e, y: f };
+			});
+		await page.locator('.frame').scrollIntoViewIfNeeded();
+		await fingers(page, (t) => [[-60 * Math.cos(t), -60 * Math.sin(t)], [60 * Math.cos(t), 60 * Math.sin(t)]], '.frame');
+		expect((await now()).turned).toBeGreaterThan(30);
+		await fingers(page, (t) => [[-30 + 80 * t, 0], [30 + 80 * t, 0]], '.frame');
+		expect((await now()).x).toBeGreaterThan(50);
+		await page.getByRole('button', { name: 'Put it back' }).click();
+		expect(await now()).toEqual({ turned: 0, x: 0, y: 0 });
 	});
 
 	test('disabled, it hears nothing, and says it has ended', async ({ page }) => {
