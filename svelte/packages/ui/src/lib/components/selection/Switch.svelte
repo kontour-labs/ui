@@ -318,15 +318,15 @@ switch draws it:
 		corner-shape: var(--k-corner-shape-capsule);
 		background-color: var(--_thumb);
 	}
-	/* Pushed against an end, that end stays round and the free one flattens. */
+	/* Pushed against an end, that end stays round and the free one flattens. A theme with a squarer pill keeps its own corners. */
 	.track:global(:is([data-wall='start'], [data-wall='end'])) .thumb {
 		--_wall: min(12px, var(--_width) * 2 / 3);
 		--_free: calc(var(--_width) - var(--_wall));
-		corner-shape: round;
-		border-start-start-radius: var(--_at-start) 50%;
-		border-end-start-radius: var(--_at-start) 50%;
-		border-start-end-radius: var(--_at-end) 50%;
-		border-end-end-radius: var(--_at-end) 50%;
+		--_half: min(var(--k-shape-pill), 12px);
+		border-start-start-radius: min(var(--k-shape-pill), var(--_at-start)) var(--_half);
+		border-end-start-radius: min(var(--k-shape-pill), var(--_at-start)) var(--_half);
+		border-start-end-radius: min(var(--k-shape-pill), var(--_at-end)) var(--_half);
+		border-end-end-radius: min(var(--k-shape-pill), var(--_at-end)) var(--_half);
 		--_at-start: var(--_free);
 		--_at-end: var(--_wall);
 	}

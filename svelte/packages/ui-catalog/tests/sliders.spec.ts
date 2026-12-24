@@ -89,6 +89,33 @@ test.describe('Slider', () => {
 		await page.mouse.up();
 	});
 
+	test('in a square theme its thumb is square as it comes back from the end', async ({ page }) => {
+		await page.clock.install();
+		await open(page, demo);
+		await page.locator('.k-slider').evaluate((it: HTMLElement) => it.style.setProperty('--k-shape-pill', '0px'));
+		await page.clock.runFor(1000);
+		await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+		const [x, y] = await along(slider(page), 0.9);
+		const end = (await along(slider(page), 1))[0];
+		await page.mouse.move(x, y);
+		await page.mouse.down();
+		await page.mouse.move(end + 120, y, { steps: 6 });
+		await page.clock.runFor(500);
+		await page.mouse.up();
+		let narrowest = Infinity;
+		for (let frame = 0; frame < 25; frame++) {
+			await page.clock.runFor(16);
+			const { shape, corners } = await page.locator('.k-slider-thumb').evaluate((it: HTMLElement) => {
+				const look = getComputedStyle(it);
+				return { shape: parseFloat(look.width) / parseFloat(look.height), corners: [look.borderTopLeftRadius, look.borderTopRightRadius].map(parseFloat) };
+			});
+			narrowest = Math.min(narrowest, shape);
+			expect(corners, `frame ${frame} after it is let go`).toEqual([0, 0]);
+		}
+		// Which is only worth asking of a thumb narrower than it is tall.
+		expect(narrowest).toBeLessThan(0.99);
+	});
+
 	test('its keys are Compose’s, and each is a change of its own', async ({ page }) => {
 		await open(page, demo);
 		const it = slider(page);

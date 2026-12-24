@@ -26,7 +26,7 @@ export interface SwitchThumb {
 	/** From the start of the track. */
 	left: number;
 	width: number;
-	/** Which end it is squashed against, if it is: -1 the start, 1 the end. */
+	/** Which end it is squashed against, once that has made it narrower than it is tall: -1 the start, 1 the end. */
 	wall: number;
 }
 
@@ -45,5 +45,5 @@ export function thumbAt(position: number, { press = 1, speed = 0, band = 0 }: { 
 	const against = stretched + (thumbSize - stretched) * clamp(pull * pressGivesWay);
 	const width = against + (thumbSize * (1 - thumbSquash) - against) * pull;
 	const left = reached + (band > 0 ? stretched - width : 0);
-	return { left: clamp(left, 0, trackWidth - width), width, wall: Math.sign(band) };
+	return { left: clamp(left, 0, trackWidth - width), width, wall: width < thumbSize - 0.01 ? Math.sign(band) : 0 };
 }
