@@ -16,7 +16,7 @@ change what is in it.
 	const collapse = new TopBarCollapseState();
 </script>
 
-<svelte:head><title>Perth Underground · Kontour UI for Svelte</title></svelte:head>
+<svelte:head><title>Perth Underground · kui for Svelte</title></svelte:head>
 
 <ToastHost state={toasts} position="bottom" />
 {#snippet foot()}<div class="foot"><Button style="flex: 1" onclick={() => toasts.show('Trip planned', { duration: Infinity })}>Plan a trip</Button></div>{/snippet}

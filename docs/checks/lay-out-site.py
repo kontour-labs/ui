@@ -333,14 +333,14 @@ def reading_order() -> list[tuple[str, list[pathlib.Path]]]:
 
 def mirror_header(path: str, base_url: str) -> str:
     return (
-        f"<!-- Kontour UI documentation, {path}. On the site: {base_url}{path}\n"
+        f"<!-- kui documentation, {path}. On the site: {base_url}{path}\n"
         f"     Source: {CONTENT.as_posix()}/{path}.md -->\n\n"
     )
 
 
 def llms_index(sections, base_url: str) -> str:
     lines = [
-        "# Kontour UI",
+        "# kui",
         "",
         "> A design system in two libraries: Compose Multiplatform, for Android, iOS, desktop",
         "> and the web, and SvelteKit. Every page of its documentation, as Markdown.",
@@ -481,7 +481,7 @@ def write_deploy(site: pathlib.Path, deploy: pathlib.Path, prefix: str, base_url
         "# Kontour documentation\n\n"
         "> The documentation for Kontour's libraries. Each has its own index.\n\n"
         "## Libraries\n\n"
-        f"- [Kontour UI]({base_url}llms.txt): the design system, for Compose Multiplatform and SvelteKit.\n"
+        f"- [kui]({base_url}llms.txt): the design system, for Compose Multiplatform and SvelteKit.\n"
     )
     # Search engines look for these two at the root of a host and nowhere else.
     (deploy / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {base_url}sitemap.xml\n")
@@ -491,7 +491,7 @@ def write_deploy(site: pathlib.Path, deploy: pathlib.Path, prefix: str, base_url
     (deploy / "404.html").write_text(
         '<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n<title>Not found</title>\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        f'<h1>Not found</h1>\n<p>There is nothing at this address. <a href="/{prefix}/">Kontour UI\u2019s documentation</a> is here.</p>\n'
+        f'<h1>Not found</h1>\n<p>There is nothing at this address. <a href="/{prefix}/">kui\u2019s documentation</a> is here.</p>\n'
     )
 
 

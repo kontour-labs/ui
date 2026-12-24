@@ -26,7 +26,7 @@ them round. What was last dropped is said underneath.
 	}
 </script>
 
-<svelte:head><title>Two strips · Kontour UI for Svelte</title></svelte:head>
+<svelte:head><title>Two strips · kui for Svelte</title></svelte:head>
 
 <main dir={asked.get('dir') === 'rtl' ? 'rtl' : undefined}>
 	{#each Object.keys(strips) as strip}

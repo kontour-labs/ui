@@ -835,5 +835,5 @@ let warned = false;
 export function warnNoHost(): void {
 	if (warned) return;
 	warned = true;
-	console.warn('Kontour UI: something that can be dragged has no OverlayHost round it, which looks after what is being carried, so it stays where it is. Put your app inside an <OverlayHost>.');
+	console.warn('kui: something that can be dragged has no OverlayHost round it, which looks after what is being carried, so it stays where it is. Put your app inside an <OverlayHost>.');
 }

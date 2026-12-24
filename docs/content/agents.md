@@ -70,7 +70,7 @@ Paste this into the app's `CLAUDE.md`:
 
 <!--compose-->
 
-> **Kontour UI.** This app's components come from `io.kontour:ui`. Its
+> **kui.** This app's components come from `io.kontour:ui`. Its
 > documentation is at `https://docs.kontour.io/ui/`: read the Markdown it is
 > built from, where a `svelte` example or a part between `<!--svelte-->` comments
 > is for the other library.
@@ -98,7 +98,7 @@ Paste this into the app's `CLAUDE.md`:
 
 <!--svelte-->
 
-> **Kontour UI.** This app's components come from `@kontour-labs/ui`, and what ties
+> **kui.** This app's components come from `@kontour-labs/ui`, and what ties
 > them to SvelteKit from `@kontour-labs/ui-kit`. Its documentation is at
 > `https://docs.kontour.io/ui/`: read the Markdown it is built from, where a `kotlin`
 > example or a part between `<!--compose-->` comments is for the other library.

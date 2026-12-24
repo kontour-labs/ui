@@ -164,7 +164,7 @@
 	$effect(() => {
 		if (!movesBetweenStrips) return;
 		if (!enclosing) warnNoHost();
-		else if (!type) console.warn('Kontour UI: a DocumentTabs with `movesBetweenStrips` has no `type`, so its tabs stay on it. Give the strips that share their tabs the same `DragType`.');
+		else if (!type) console.warn('kui: a DocumentTabs with `movesBetweenStrips` has no `type`, so its tabs stay on it. Give the strips that share their tabs the same `DragType`.');
 	});
 
 	/** What another strip's tab was let go as, which it goes on from here. */

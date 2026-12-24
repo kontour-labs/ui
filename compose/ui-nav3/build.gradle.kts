@@ -19,8 +19,8 @@ plugins {
 // `checkNoMaterial` below is what keeps it out — which is the whole reason this
 // module exists.
 kontourPublishing(
-    displayName = "Kontour UI for Navigation 3",
-    summary = "Navigation 3 scene strategies built on Kontour UI's pane scaffolds.",
+    displayName = "kui for Navigation 3",
+    summary = "Navigation 3 scene strategies built on kui's pane scaffolds.",
 )
 
 dokka {

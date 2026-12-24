@@ -11,7 +11,7 @@
 	});
 </script>
 
-<svelte:head><title>{demo.name} · Kontour UI for Svelte</title></svelte:head>
+<svelte:head><title>{demo.name} · kui for Svelte</title></svelte:head>
 
 <main>
 	<Text as="h1" textStyle="headlineMedium">{demo.name}</Text>

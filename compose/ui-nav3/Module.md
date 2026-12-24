@@ -1,6 +1,6 @@
 # Module kontour-ui-nav3
 
-Navigation 3 scene strategies that lay a back stack out with Kontour UI's pane
+Navigation 3 scene strategies that lay a back stack out with kui's pane
 scaffolds: a list beside its detail, and a main pane with a supporting one that
 becomes a sheet on a narrow window.
 

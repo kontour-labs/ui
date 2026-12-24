@@ -1,6 +1,6 @@
 # Working on the Svelte library
 
-The SvelteKit half of Kontour UI: native web components, with no canvas and no
+The SvelteKit half of kui: native web components, with no canvas and no
 runtime UI dependency. It was ported from the Compose library for 0.6.0:
 [`svelte-port.md`](../docs/building/svelte-port.md) has what was decided and why. `Button`, `ListItem` and `TextField` are the pattern: read one
 before writing another.

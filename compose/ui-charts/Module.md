@@ -1,6 +1,6 @@
 # Module kontour-ui-charts
 
-Charts drawn from Kontour UI's theme: one cartesian `Chart` whose content is
+Charts drawn from kui's theme: one cartesian `Chart` whose content is
 marks — lines, areas, bars, points, rectangles and rules, mixed as a chart
 needs them — a `SectorChart` for the parts of a whole, and a `Sparkline` for a
 trend in a line of text.

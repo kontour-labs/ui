@@ -10,7 +10,7 @@ header that stays, and something of each kind to open over it.
 	let more = $state(false);
 </script>
 
-<svelte:head><title>Scrolled · Kontour UI for Svelte</title></svelte:head>
+<svelte:head><title>Scrolled · kui for Svelte</title></svelte:head>
 
 <header>
 	<Button onclick={() => (dialog = true)}>Dialog</Button>

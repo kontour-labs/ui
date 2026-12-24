@@ -1,6 +1,6 @@
 # @kontour-labs/ui-kit
 
-Connects [Kontour UI](https://www.npmjs.com/package/@kontour-labs/ui) to SvelteKit. It animates the change from one
+Connects [kui](https://www.npmjs.com/package/@kontour-labs/ui) to SvelteKit. It animates the change from one
 page to the next, marks the current page in your navigation, closes a dialog or sheet with the browser's back button,
 works with SvelteKit's forms, and remembers whether a visitor chose light or dark.
 

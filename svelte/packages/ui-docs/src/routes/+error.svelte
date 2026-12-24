@@ -7,7 +7,7 @@
 	const missing = $derived(page.status === 404);
 </script>
 
-<svelte:head><title>{missing ? 'No such page' : 'Something went wrong'} · Kontour UI</title></svelte:head>
+<svelte:head><title>{missing ? 'No such page' : 'Something went wrong'} · kui</title></svelte:head>
 
 <div class="lost">
 	<EmptyState

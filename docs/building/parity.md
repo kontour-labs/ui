@@ -1,6 +1,6 @@
 # Keeping the two libraries the same
 
-Kontour UI is one design system in two libraries: Compose Multiplatform in
+kui is one design system in two libraries: Compose Multiplatform in
 [`compose/`](../../compose/CLAUDE.md), and SvelteKit in
 [`svelte/`](../../svelte/CLAUDE.md). An app on one and a website on the other
 should look and behave like the same product, and someone who knows one library

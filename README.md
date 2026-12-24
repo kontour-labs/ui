@@ -1,7 +1,7 @@
-# Kontour UI
+# kui
 
-Components, a theme and design tokens for Compose apps and SvelteKit sites. There are two libraries, with the
-same components under the same names:
+kui is Kontour Labs' design system: components, a theme and design tokens for Compose apps and SvelteKit sites.
+There are two libraries, with the same components under the same names:
 
 - Compose, for Android, iOS, desktop and the web. It works in a Compose Multiplatform project and in an Android
   app that uses Jetpack Compose.
@@ -123,5 +123,5 @@ libraries, with the exceptions in [`parity.md`](docs/building/parity.md).
 
 ## Licence
 
-Kontour UI is under the [Apache License 2.0](LICENSE). It includes the Outfit and JetBrains Mono fonts, icons from
+kui is under the [Apache License 2.0](LICENSE). It includes the Outfit and JetBrains Mono fonts, icons from
 Tabler and data from Unicode CLDR, which have their own licences. [`NOTICE`](NOTICE) lists them.

@@ -54,11 +54,10 @@ fun AboutShowcase(modifier: Modifier = Modifier) {
 @Composable
 private fun Masthead() {
     Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
-        Text("Kontour UI", style = Theme.typography.displaySmall)
+        Text("kui", style = Theme.typography.displaySmall)
         Text(
-            "A Compose Multiplatform design system built directly on Foundation, " +
-                "with no Material dependency. Android, iOS, desktop, JS and Wasm " +
-                "from one source.",
+            "A design system built directly on Compose Foundation. Android, iOS, " +
+                "desktop, JS and Wasm from one source.",
             style = Theme.typography.bodyLarge,
             colour = Theme.colours.contentMuted,
         )
@@ -84,9 +83,9 @@ private fun Numbers() {
             supporting("One source")
         }
         Stat(modifier = Modifier.weight(1f)) {
-            value("0")
-            +"Material"
-            supporting("Gated by a build task")
+            value("2")
+            +"Libraries"
+            supporting("Compose and Svelte")
         }
         Stat(modifier = Modifier.weight(1f)) {
             value("AA")

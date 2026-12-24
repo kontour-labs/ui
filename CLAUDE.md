@@ -1,4 +1,4 @@
-# Working on Kontour UI
+# Working on kui
 
 One design system in two libraries: Compose Multiplatform, in `compose/`, and
 SvelteKit, in `svelte/`. This file is what they share. Each has a `CLAUDE.md` of

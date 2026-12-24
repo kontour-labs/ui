@@ -60,7 +60,7 @@ compose.desktop {
 
         nativeDistributions {
             targetFormats(TargetFormat.Deb)
-            packageName = "Kontour UI Catalog"
+            packageName = "kui Catalog"
             packageVersion = "1.0.0"
         }
     }

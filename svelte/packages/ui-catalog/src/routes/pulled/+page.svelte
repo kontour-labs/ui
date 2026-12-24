@@ -31,7 +31,7 @@ instead. `?dir=rtl` turns it round, `?actions=` is how many each row has, and
 		].slice(0, Number(asked.get('actions') ?? 2));
 </script>
 
-<svelte:head><title>Departures · Kontour UI for Svelte</title></svelte:head>
+<svelte:head><title>Departures · kui for Svelte</title></svelte:head>
 
 {#snippet list()}
 	<PullToRefresh {refreshing} onRefresh={refresh}>

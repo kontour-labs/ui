@@ -1,4 +1,4 @@
-# Kontour UI
+# kui
 
 One design system in two libraries that are kept the same: Compose Multiplatform
 in [`compose/`](../compose), and SvelteKit in [`svelte/`](../svelte), new in
