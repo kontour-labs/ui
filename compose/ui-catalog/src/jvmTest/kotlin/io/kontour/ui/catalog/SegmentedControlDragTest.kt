@@ -131,6 +131,50 @@ class SegmentedControlDragTest {
         assertEquals(listOf(1, 2, 1, 0), seen, "the selection did not track the finger both ways")
     }
 
+    /**
+     * Reported as: past the end and back, *"it doesn't wait for my mouse to be
+     * in line with the handle before moving it, it just takes the delta"*. The
+     * same rule `SliderOverdragTest` holds a slider to.
+     */
+    @Test
+    fun pastTheEndTheThumbWaitsForTheFingerToComeBack() {
+        var selected by mutableIntStateOf(0)
+        var bounds = Rect.Zero
+
+        Scene(width = 1000, height = 200) {
+            // Room past the end to drag into.
+            Box(Modifier.fillMaxSize()) {
+                SegmentedControl(
+                    options = listOf("Day", "Week", "Month"),
+                    selectedIndex = selected,
+                    onSelectedIndexChange = { selected = it },
+                    modifier = Modifier.width(240.dp).reportBounds { bounds = it },
+                )
+            }
+        }.use { scene ->
+            scene.frames(3)
+            val farPast = Offset(bounds.right + bounds.width, bounds.center.y)
+            assertTrue(farPast.x < 1000f, "the fixture has no room past the end")
+            scene.drag(from = bounds.alongX(0.15f), to = farPast, release = false)
+            assertEquals(2, selected, "dragged past the end, the last segment is not chosen")
+            // Back by more than a segment, and still off the end.
+            val stillPast = Offset(bounds.right + bounds.width * 0.1f, farPast.y)
+            for (step in 1..10) {
+                scene.move(farPast + (stillPast - farPast) * (step / 10f))
+                scene.frame()
+            }
+            assertEquals(2, selected, "coming back but still past the end, the thumb moved")
+            for (step in 1..10) {
+                scene.move(stillPast + (bounds.alongX(0.5f) - stillPast) * (step / 10f))
+                scene.frame()
+            }
+            assertEquals(1, selected, "back over the middle segment, it is not the one chosen")
+            scene.release(bounds.alongX(0.5f))
+            scene.frames(2)
+        }
+        assertEquals(1, selected)
+    }
+
     @Test
     fun aTapStillSelectsTheSegmentUnderIt() {
         // The gesture the drag must not have stolen. `detectHorizontalDragGestures`

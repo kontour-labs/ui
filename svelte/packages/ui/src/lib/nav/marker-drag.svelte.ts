@@ -121,7 +121,9 @@ export class MarkerDrag {
 	row: Attachment<HTMLElement> = (row) => {
 		const { vertical = false, mode, indicator, scroller, afterChoice } = this.#options;
 		const parts = indicatorParts(indicator);
+		/** Where the finger is along the row, which its ends stop, and how far past them the rest is. */
 		let at = 0;
+		let owed = 0;
 		/** The one last chosen in this drag, its own record because the attribute changes a moment later. */
 		let chosen: string | undefined;
 		let startedOn: string | undefined;
@@ -185,6 +187,7 @@ export class MarkerDrag {
 			start: (event) => {
 				const box = row.getBoundingClientRect();
 				at = vertical ? clamp(event.clientY - box.top, 0, box.height) : clamp(event.clientX - box.left, 0, box.width);
+				owed = 0;
 				const all = ordered(0);
 				const from = all.findIndex(({ element }) => 'kMarkerChosen' in element.dataset);
 				chosen = startedOn = keyOf(all[from]?.element);
@@ -197,7 +200,10 @@ export class MarkerDrag {
 				place();
 			},
 			move: (dx, dy) => {
-				at = clamp(at + (vertical ? dy : dx), 0, vertical ? row.clientHeight : row.clientWidth);
+				// What went past the end is owed: the marker waits until the finger is level with it again.
+				const raw = at + owed + (vertical ? dy : dx);
+				at = clamp(raw, 0, vertical ? row.clientHeight : row.clientWidth);
+				owed = raw - at;
 				place();
 			},
 			end: (lifted) => {

@@ -174,7 +174,8 @@ is as far as the thumb can go. The rest of the push goes into a rubber band: the
 thumb shortens from its trailing edge while the leading one stays on the wall.
 The squash starts as soon as the thumb reaches the end stop. The two never
 happen together. At a wall the lean is zero, and anywhere else the band is at
-rest.
+rest. Coming back, the thumb waits at the end until your finger is level with
+it again.
 
 Once a drag is the control's, the control takes the whole gesture, however far
 off the track the finger wanders, and a scrolling page above it cannot take it

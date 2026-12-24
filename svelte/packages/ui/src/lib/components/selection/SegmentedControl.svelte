@@ -29,7 +29,7 @@
 	import { indicatorParts, selectionIndicatorItem, SelectionIndicatorState } from '../../foundation/selection-indicator.ts';
 	import { clamp } from '../../interaction/clamp.ts';
 	import { boundaryHysteresis, DetentTicker, stickyStretch } from '../../interaction/detents.ts';
-	import { RubberBand } from '../../interaction/rubber-band.svelte.ts';
+	import { followBand, RubberBand } from '../../interaction/rubber-band.svelte.ts';
 	import { useFeedback } from '../../interaction/use-feedback.ts';
 	import { useMotion } from '../../theme/theme-motion.ts';
 	import { drags, dragSlop } from './drag.ts';
@@ -115,9 +115,12 @@
 	const slides: Attachment<HTMLElement> = (control) => {
 		const segments = control.querySelector<HTMLElement>('[data-segments]')!;
 		const parts = indicatorParts(marker);
-		/** Where the finger is along the control, which its ends stop. */
+		/** Where the finger is along the control, which its ends stop, and how far past them the rest is. */
 		let at = 0;
+		let over = 0;
 		let length = 0;
+		/** Where the thumb's middle stops at each end, or the finger where it was nearer the end than that. */
+		let [near, far] = [0, 0];
 		const rtl = () => !stacked && getComputedStyle(control).direction === 'rtl';
 
 		const place = () => {
@@ -144,20 +147,27 @@
 				const box = segments.getBoundingClientRect();
 				length = stacked ? box.height : box.width;
 				at = clamp(stacked ? event.clientY - box.top : event.clientX - box.left, 0, length);
+				over = 0;
+				const half = length / options.length / 2;
+				[near, far] = [Math.min(half, at), Math.max(length - half, at)];
 				ticker.reset();
 				ticker.at(chosen);
 				place();
 			},
 			move: (dx, dy) => {
-				let by = stacked ? dy : dx;
-				by -= band.payBack(by);
-				const [before, half] = [at, length / options.length / 2];
-				at = clamp(at + by, 0, length);
+				// What went past the end is owed: the thumb waits until the finger is level with it again.
+				const before = at + over;
+				const raw = before + (stacked ? dy : dx);
+				at = clamp(raw, 0, length);
+				over = raw - at;
 				place();
 				if (motion.reduceMotion) return;
 				// The thumb stops with its middle half a segment in, and the finger goes on.
-				const past = (from: number) => from - clamp(from, half, length - half);
-				band.pull(past(at) - past(before), endStopTravel);
+				const past = (from: number) => from - clamp(from, near, far);
+				followBand(band, past(before), past(raw), endStopTravel);
+				// One that started nearer the end than that has pushed nothing until it has come in and gone back.
+				const half = length / options.length / 2;
+				[near, far] = [clamp(raw, near, half), clamp(raw, length - half, far)];
 			},
 			end: () => {
 				ticker.reset();

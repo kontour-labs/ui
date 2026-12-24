@@ -89,7 +89,7 @@
 
 	/** Two thumbs this near are as good as touching. */
 	const contact = 1e-4;
-	/** A press this evenly between the two thumbs is for whichever way it then goes. */
+	/** A press on both thumbs, and this evenly between them, is for whichever way it then goes. */
 	const between = 0.01;
 	/** Between two labels that would otherwise overlap. */
 	const labelsApart = 8;
@@ -272,6 +272,12 @@
 		focusFromPress(thumb.input.element);
 	}
 
+	/** Takes up `thumb` and brings it to where the finger landed. */
+	function take(finger: Finger, thumb: RangeThumb) {
+		grab(finger, thumb, finger.press);
+		put(thumb, snapFraction(valueRange, steps, finger.press));
+	}
+
 	function release(thumb: RangeThumb) {
 		thumb.held = false;
 		thumb.carrying = false;
@@ -283,25 +289,32 @@
 	const drag = trackDrag({
 		inset: trackInset,
 		disabled: () => disabled,
-		start(id, at) {
+		start(id, at, length) {
 			if (fingers.size >= 2) return false;
 			const finger: Finger = { press: clamp(at), moved: false };
 			const [first] = fingers.values();
 			fingers.set(id, finger);
 			if (!first) {
-				// The nearer thumb, which stays where it is until the finger moves or lifts.
-				const [toStart, toEnd] = [Math.abs(finger.press - start.fraction), Math.abs(finger.press - end.fraction)];
-				if (Math.abs(toStart - toEnd) >= between) grab(finger, toStart < toEnd ? start : end, finger.press);
 				emitted = undefined;
-				bump.arm(end.fraction - start.fraction - gapFraction <= contact ? 1 : 0);
+				// The nearer thumb comes to the finger at once, as a slider's one thumb does.
+				const [toStart, toEnd] = [Math.abs(finger.press - start.fraction), Math.abs(finger.press - end.fraction)];
+				// Under a finger that is on both, neither has anywhere to come from.
+				const either = Math.abs(toStart - toEnd) < between && Math.max(toStart, toEnd) * length <= trackInset;
+				if (!either) take(finger, toEnd < toStart || finger.press > end.fraction ? end : start);
+				const now = emitted ?? value;
+				bump.arm(fractionOf(now[1], valueRange) - fractionOf(now[0], valueRange) - gapFraction <= contact ? 1 : 0);
 			} else if (first.thumb && first.moved) {
-				grab(finger, otherOf(first.thumb), finger.press);
+				take(finger, otherOf(first.thumb));
 			} else {
 				// Two fingers down before either has moved: the one nearer the start has the start.
 				if (first.thumb) release(first.thumb);
 				const [low, high] = finger.press < first.press ? [finger, first] : [first, finger];
 				grab(low, start, low.press);
 				grab(high, end, high.press);
+				// Neither pushes the other, so the one that makes room goes first.
+				const both = [start, end].map((thumb, i) => () => put(thumb, snapFraction(valueRange, steps, [low, high][i]!.press)));
+				if (high.press > fractionOf((emitted ?? value)[1], valueRange)) both.reverse();
+				for (const each of both) each();
 			}
 			return;
 		},
@@ -341,9 +354,9 @@
 			const finger = fingers.get(id);
 			if (!finger) return;
 			fingers.delete(id);
-			// A press that went nowhere moves the nearer thumb to it, and the start where neither is.
+			// A press on both that went nowhere is the start's.
 			const thumb = finger.thumb ?? start;
-			if (!finger.moved) put(thumb, snapFraction(valueRange, steps, finger.press));
+			if (!finger.thumb) put(thumb, snapFraction(valueRange, steps, finger.press));
 			thumb.ticker.reset();
 			if (finger.thumb) {
 				thumb.band.release(motion.spring('gentle'));

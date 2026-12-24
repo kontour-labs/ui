@@ -25,7 +25,8 @@ import kotlin.test.assertTrue
  * somewhere else" — and they turned out to be three separate defects, none of
  * which any existing test could see. `RangeSliderPushTest` asserts the *push*,
  * which was correct throughout; what was wrong was everything about coming
- * back, and everything about a press that had not become a drag yet.
+ * back. The third, a press that had not become a drag yet, was made to move
+ * nothing, and has since been asked for the other way: `RangeSliderPressTest`.
  *
  * Each case here was a measurement before it was a test: the numbers in the
  * messages are what the old code actually did.
@@ -155,61 +156,6 @@ class RangeSliderSeparationTest {
                 "cannot be reached, and the accumulator was climbing into them anyway — so " +
                 "the finger had to buy the same distance twice. Measured at 56px of dead " +
                 "travel at `minDistance = 1f` and past 80px at 2f.",
-        )
-    }
-
-    /**
-     * A press picks a thumb; it does not move one. A tap still does.
-     *
-     * `Slider` brings its thumb to the finger on press, which is right with one
-     * thumb and one answer. With two, a press between them dragged whichever was
-     * nearer inwards — and a pixel either side of the midpoint picks a different
-     * one, so a press that was about to become a drag sent the thumb you were
-     * *not* aiming at off to meet your finger.
-     */
-    @Test
-    fun aPressAloneMovesNothingAndATapStillMoves() {
-        var pressed = 0f..0f
-        var tapped = 0f..0f
-
-        for (tap in listOf(false, true)) {
-            var range by mutableStateOf(3f..5f)
-            var bounds = Rect.Zero
-            Scene(width = 700, height = 240) {
-                Box(Modifier.fillMaxSize().background(Color.White).padding(20.dp)) {
-                    RangeSlider(
-                        value = range,
-                        onValueChange = { range = it },
-                        valueRange = Range,
-                        modifier = Modifier.reportBounds { bounds = it },
-                    )
-                }
-            }.use { scene ->
-                scene.frames(3)
-                val at = bounds.alongX(0.65f)
-                scene.press(at)
-                scene.frames(2)
-                if (!tap) {
-                    pressed = range
-                } else {
-                    scene.release(at)
-                    scene.frames(4)
-                    tapped = range
-                }
-            }
-        }
-
-        assertTrue(
-            pressed.start == 3f && pressed.endInclusive == 5f,
-            "a press that has not moved changed the range to $pressed. Until the finger " +
-                "travels there is no way to tell a tap from the start of a drag, and " +
-                "answering early is what sent a thumb the user was not aiming at across " +
-                "the track — measured at 5.00 becoming 6.69 from a press alone.",
-        )
-        assertTrue(
-            tapped.endInclusive > 5f + Slack,
-            "a tap left the range at $tapped — the nearer thumb should still come to the " +
-                "finger when the gesture turns out to have been a tap",
         )
     }
 

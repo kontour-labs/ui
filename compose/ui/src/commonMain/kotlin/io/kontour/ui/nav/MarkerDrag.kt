@@ -349,12 +349,21 @@ internal class MarkerDragState(val vertical: Boolean) {
      */
     private var claimed = false
 
+    /**
+     * How far past an end of the row the finger has gone, which [fingerAt] stops
+     * at. Owed on the way back, so the marker waits until the finger is level
+     * with it again, as a slider's thumb does, rather than setting off the
+     * moment the finger turns round.
+     */
+    private var owed = 0f
+
     fun begin(at: Float, ticker: DetentTicker) {
         released = false
         claimed = true
         chosen = targets.entries.firstOrNull { it.value.selected }?.key
         startedOn = chosen
         fingerAt = at.coerceIn(0f, length)
+        owed = 0f
         dragging = true
         reachFinger()
         val all = ordered()
@@ -375,7 +384,9 @@ internal class MarkerDragState(val vertical: Boolean) {
             claimed = false
             return
         }
-        fingerAt = (fingerAt + delta).coerceIn(0f, length)
+        val raw = fingerAt + owed + delta
+        fingerAt = raw.coerceIn(0f, length)
+        owed = raw - fingerAt
         reachFinger()
         pick(ticker)
     }
