@@ -20,7 +20,7 @@ package=ui-catalog
 if [ "${1:-}" = --docs ]; then package=ui-docs; shift; fi
 # The site is made from the pages and the tokens, which are above this folder. With
 # Compose's own list of its API it has the explanations of its parameters too.
-exec docker run --rm --init --ipc=host --memory=3g -e CI=true -e HOME=/root \
+exec docker run --rm --init --ipc=host --memory=4g -e CI=true -e HOME=/root \
 	-v "$PWD:/repo/svelte" -v "$PWD/../docs:/repo/docs:ro" -v "$PWD/../design:/repo/design:ro" \
 	$([ -d ../compose/ui/build/api-reference ] && echo "-v $PWD/../compose/ui/build/api-reference:/repo/compose/ui/build/api-reference:ro") \
 	-v $set_-root:/repo/svelte/node_modules \

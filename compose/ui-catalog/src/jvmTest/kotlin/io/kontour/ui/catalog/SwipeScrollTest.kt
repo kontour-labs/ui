@@ -293,6 +293,35 @@ class SwipeScrollTest {
     }
 
     /**
+     * Brought back from the edge, slowing down while it is still past the point, the
+     * row stays with the fingers. The slowing was taken for a trackpad's coasting, and
+     * so for let go of: *"it goes back a bit but then just ignores your finger movement
+     * and goes back to the end"*.
+     */
+    @Test
+    fun aScrollBroughtBackSlowlyFromTheEdgeIsFollowedAllTheWay() {
+        var ran = 0
+        val places = mutableListOf<Float>()
+        val (_, settled) = row(onArchive = { ran++ }, settleFrames = 120) { scene, at, state ->
+            repeat(20) {
+                scene.scroll(at, Offset(1f, 0f))
+                scene.frame()
+            }
+            for (each in List(14) { -0.5f * 0.95f.pow(it) } + List(40) { -0.4f }) {
+                scene.scroll(at, Offset(each, 0f))
+                scene.frame()
+                places += abs(state.offset)
+            }
+        }
+        assertTrue(places[13] > 448f, "it slowed down at ${places[13]}, and not past the point of no return")
+        for ((before, after) in places.zipWithNext()) {
+            assertTrue(after <= before, "on its way back the row went from $before out to $after")
+        }
+        assertEquals(0, ran, "a swipe brought back ran the action")
+        assertTrue(settled != SwipeValue.EndCommitted, "it was left at the edge")
+    }
+
+    /**
      * Rocked over the point and slowing to each turn, the row runs nothing, and shows
      * no tick for a swipe that is then taken back. Reported as *"it just keeps showing
      * the tick, and then letting you swipe it back"*. The tick is at least 0.3s before

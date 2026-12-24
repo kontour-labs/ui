@@ -235,6 +235,9 @@ with `onPageClick`, or a `ThumbnailStrip`.
 	.scroller:global([data-free]) {
 		scroll-snap-type: none;
 	}
+	.scroller:global([data-stopped]) {
+		overflow: hidden;
+	}
 	.scroller[data-disabled] {
 		overflow: hidden;
 		user-select: auto;
@@ -269,6 +272,10 @@ with `onPageClick`, or a `ThumbnailStrip`.
 		scroll-snap-align: start;
 		/* One flick is one page. */
 		scroll-snap-stop: always;
+	}
+	/* Further than a flick may go: `carousel-motion.ts` says when. */
+	.strip > :global([data-far][data-far]) {
+		scroll-snap-align: none;
 	}
 
 	/*

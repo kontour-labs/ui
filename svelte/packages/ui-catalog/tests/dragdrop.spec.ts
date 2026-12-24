@@ -88,6 +88,8 @@ test.describe('Drag and drop', () => {
 		await page.mouse.up();
 		await expect(lifted(page)).toHaveCount(0);
 		await expect.poll(() => cards(lane(page, 'To do'))).toEqual(['Stops', 'Signage', 'Fares']);
+		// Seen at least once where it ends, or there is nothing to look back on.
+		await page.evaluate(() => new Promise((next) => requestAnimationFrame(() => requestAnimationFrame(next))));
 		// It is put back in the page with nothing left to do.
 		const [final, seen] = await page.evaluate(() => {
 			const it = [...document.querySelectorAll('[data-lane] .label')].find((each) => each.textContent === 'Fares')!;
@@ -284,9 +286,11 @@ test.describe('Lists that scroll', () => {
 
 		await expect.poll(async () => (await scrolled()) === (await page.waitForTimeout(100), await scrolled())).toBe(true);
 		const before = await scrolled();
-		await touch('touchStart', x, y);
+		// Wherever it has stopped, and not between two of them.
+		const under = await list.locator('.slot').evaluateAll((all, y) => all.map((it) => it.getBoundingClientRect()).map(({ top, height }) => top + height / 2).reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a)), y);
+		await touch('touchStart', x, under);
 		await expect(lifted(page)).toHaveCount(1);
-		for (let step = 1; step <= 5; step++) await touch('touchMove', x, y - step * 8);
+		for (let step = 1; step <= 5; step++) await touch('touchMove', x, under - step * 8);
 		expect(await scrolled()).toBe(before);
 		await touch('touchEnd');
 		await expect(lifted(page)).toHaveCount(0);
@@ -549,11 +553,16 @@ test.describe('ReorderableItem', () => {
 		await expect.poll(async () => (await order(page)).at(-1), { timeout: 10_000 }).toBe(first);
 		await expect.poll(() => list.evaluate((it) => it.scrollTop)).toBeGreaterThan(150);
 		// What is held hangs over the end, which once made the list longer, and it scrolled for ever.
-		await page.waitForTimeout(500);
+		await list.evaluate(async (it) => {
+			for (let [still, before] = [0, -1]; still < 20; before = it.scrollTop) {
+				await new Promise(requestAnimationFrame);
+				still = it.scrollTop === before ? still + 1 : 0;
+			}
+		});
 		await page.mouse.up();
 		await expect(held(page)).toHaveCount(0);
-		// The row springs a pixel past its place as it lands, and Firefox's list is that much shorter for as long.
-		await expect.poll(() => list.evaluate((it) => Math.ceil(it.scrollTop + it.clientHeight) - it.scrollHeight)).toBeGreaterThanOrEqual(-2);
+		// Firefox scrolled it back a few pixels as the row was let go of.
+		await expect.poll(() => list.evaluate((it) => Math.ceil(it.scrollTop + it.clientHeight) - it.scrollHeight)).toBeGreaterThanOrEqual(0);
 		expect(await list.evaluate((it) => it.scrollTop)).toBeLessThan(250);
 		expect((await order(page)).at(-1)).toBe(first);
 	});

@@ -291,6 +291,7 @@ test.describe('LoadingOverlay', () => {
 	const opener = (page: Page) => page.getByRole('button', { name: /^Block the screen/ });
 
 	test('says what is happening, can’t be dismissed, and gives the page back', async ({ page }) => {
+		await page.clock.install();
 		await open(page, at);
 		await opener(page).click();
 		const alert = page.getByRole('alert', { name: 'Planning your trip' });
@@ -298,6 +299,7 @@ test.describe('LoadingOverlay', () => {
 		await page.keyboard.press('Escape');
 		await page.mouse.click(8, 8);
 		await expect(alert).toBeVisible();
+		await page.clock.runFor(3000);
 		await expect(alert).toHaveCount(0);
 		await expect(opener(page)).toBeFocused();
 	});

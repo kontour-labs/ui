@@ -185,6 +185,8 @@ Give the `{#each}` a key, or it is the words that change places and not the rows
 		position: relative;
 		box-sizing: border-box;
 		width: 100%;
+		/* Firefox would scroll the list to follow a row that has been let go of, and leave it short of its end. */
+		overflow-anchor: none;
 		/* The rest of the way down it is still over what it is passing. */
 		transition: z-index 0s 0.2s;
 	}

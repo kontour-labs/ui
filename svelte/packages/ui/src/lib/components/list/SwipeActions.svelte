@@ -357,7 +357,7 @@
 			take();
 			inner.drag(by * direction());
 			moved(swipe.offset);
-			return committing;
+			return committing ? Math.sign(swipe.offset) * direction() : 0;
 		},
 		settle: (undoable) => letGo(0, undoable),
 		sure: () => decide(),

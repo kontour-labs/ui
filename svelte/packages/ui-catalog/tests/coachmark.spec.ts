@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { arrived, choose, open } from './pages.ts';
+import { arrived, choose, frameByFrame, open, stopClock } from './pages.ts';
 
 const start = (page: Page) => page.getByRole('button', { name: 'Show me around' });
 /** The mark that is there to be read: one on its way out isn't. */
@@ -29,34 +29,37 @@ async function lit(page: Page, name: string) {
 		.toBeLessThan(1);
 }
 
-/** What is there on each frame from a press of a mark's own button until it has come to rest. */
-const film = (page: Page, presses = 1, wait = 0) =>
-	page.evaluate(
-		async ([presses, wait]) => {
-			const seen: { dim: number; ball?: { x: number; y: number; size: number }; marks: { title: string; gone: boolean; opacity: number }[] }[] = [];
-			const next = () => document.querySelector<HTMLElement>('.mark:not([inert]) [data-k-onward]')?.click();
-			next();
-			for (let [still, before, pressed, from] = [0, '', 1, performance.now()]; still < 20; ) {
-				await new Promise(requestAnimationFrame);
-				if (pressed < presses! && performance.now() - from > wait!) {
-					pressed++;
-					next();
-				}
-				const ball = document.querySelector('.ball')?.getBoundingClientRect();
-				const now = {
-					dim: [...document.querySelectorAll('svg.dim')].reduce((sum, it) => sum + Number(getComputedStyle(it).opacity), 0),
-					ball: ball && { x: ball.left + ball.width / 2, y: ball.top + ball.height / 2, size: Math.max(ball.width, ball.height) },
-					marks: [...document.querySelectorAll<HTMLElement>('.mark')].map((it) => ({ title: it.querySelector('.title')!.textContent!.trim(), gone: it.inert, opacity: Number(getComputedStyle(it).opacity) })),
-				};
-				seen.push(now);
-				const said = JSON.stringify(now);
-				still = said === before && pressed === presses && now.marks.length === 1 ? still + 1 : 0;
-				before = said;
-			}
-			return seen;
-		},
-		[presses, wait] as const,
-	);
+/** What is there on each frame from a press of a mark's own button until the next has come to rest. A second press is of that one, as soon as it can be pressed. */
+const film = (page: Page, presses = 1) =>
+	page.evaluate(async (presses) => {
+		const seen: { dim: number; ball?: { x: number; y: number; size: number }; marks: { title: string; gone: boolean; opacity: number }[] }[] = [];
+		const titleOf = (it: Element) => it.querySelector('.title')!.textContent!.trim();
+		let [from, pressed] = ['', 0];
+		const next = () => {
+			const mark = document.querySelector<HTMLElement>('.mark:not([inert])');
+			if (!mark || titleOf(mark) === from) return;
+			from = titleOf(mark);
+			pressed++;
+			mark.querySelector<HTMLElement>('[data-k-onward]')!.click();
+		};
+		next();
+		for (let [still, before] = [0, '']; still < 20; ) {
+			await new Promise(requestAnimationFrame);
+			if (pressed < presses) next();
+			const ball = document.querySelector('.ball')?.getBoundingClientRect();
+			const now = {
+				dim: [...document.querySelectorAll('svg.dim')].reduce((sum, it) => sum + Number(getComputedStyle(it).opacity), 0),
+				ball: ball && { x: ball.left + ball.width / 2, y: ball.top + ball.height / 2, size: Math.max(ball.width, ball.height) },
+				marks: [...document.querySelectorAll<HTMLElement>('.mark')].map((it) => ({ title: titleOf(it), gone: it.inert, opacity: Number(getComputedStyle(it).opacity) })),
+			};
+			seen.push(now);
+			const said = JSON.stringify(now);
+			const there = pressed === presses && !now.ball && now.marks.length === 1 && now.marks[0]!.title !== from;
+			still = there && said === before ? still + 1 : 0;
+			before = said;
+		}
+		return seen;
+	}, presses);
 
 test.describe('by its buttons', () => {
 	const at = '/components/coachmark?motion=reduced';
@@ -213,11 +216,13 @@ test('a step that never comes is passed over, the way the reader was going', asy
 });
 
 test('a morph goes by a ball, from the one mark to the other', async ({ page }) => {
+	await page.clock.install();
 	await open(page, '/components/coachmark');
 	await start(page).click();
 	await arrived(page);
-	await film(page);
-	const seen = await film(page);
+	await stopClock(page);
+	await frameByFrame(page, film(page));
+	const seen = await frameByFrame(page, film(page));
 	const balls = seen.filter((each) => each.ball && each.ball.size < 24.5).map((each) => each.ball!);
 	expect(balls.length).toBeGreaterThan(3);
 	// Never at the next before it has gone there, and never back.
@@ -230,10 +235,12 @@ test('a morph goes by a ball, from the one mark to the other', async ({ page }) 
 });
 
 test('a fade crosses the two marks, and only the one coming can be read or pressed', async ({ page }) => {
+	await page.clock.install();
 	await open(page, '/tour?steps=welcome,top&fade');
 	await start(page).click();
 	await arrived(page);
-	const seen = await film(page);
+	await stopClock(page);
+	const seen = await frameByFrame(page, film(page));
 	expect(seen.some((each) => each.ball)).toBe(false);
 	const both = seen.filter((each) => each.marks.length === 2);
 	expect(both.length).toBeGreaterThan(3);
@@ -244,12 +251,15 @@ test('a fade crosses the two marks, and only the one coming can be read or press
 });
 
 test('Next twice in the middle of a morph lands on the second', async ({ page }) => {
+	await page.clock.install();
 	await open(page, '/components/coachmark');
 	await start(page).click();
 	await arrived(page);
-	const seen = await film(page, 2, 260);
+	await stopClock(page);
+	const seen = await frameByFrame(page, film(page, 2));
 	expect(seen.at(-1)!.marks).toEqual([{ title: 'Saved trips', gone: false, opacity: 1 }]);
 	const balls = seen.filter((each) => each.ball).map((each) => each.ball!);
+	expect(balls.length).toBeGreaterThan(3);
 	// It turns round from where it was, without a jump.
 	const jumps = balls.slice(1).map(({ x, y }, at) => Math.hypot(x - balls[at]!.x, y - balls[at]!.y));
 	expect(Math.max(...jumps)).toBeLessThan(60);

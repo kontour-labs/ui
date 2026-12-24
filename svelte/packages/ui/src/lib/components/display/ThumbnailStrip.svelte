@@ -108,9 +108,9 @@
 				ticker.at(ticked);
 				innerCarousel(pages).hold(at);
 			},
-			end: () => {
+			end: (_, event) => {
 				ticker.reset();
-				go(pageWithin(Math.round(at + velocity.at(performance.now()) * carry), count));
+				go(pageWithin(Math.round(at + velocity.at(event.timeStamp) * carry), count));
 			},
 		});
 		const sizes = new ResizeObserver(() => {

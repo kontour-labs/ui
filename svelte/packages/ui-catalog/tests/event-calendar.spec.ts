@@ -315,7 +315,11 @@ test.describe('The hours', () => {
 		await drag(page, [box.x + 20, box.y + 15], [all.x + all.width - 6, box.y + 15], false);
 		await expect(hours(page)).toHaveAttribute('data-from', String(Date.UTC(2026, 9, 19) / 86400000));
 		await page.mouse.move(all.x + all.width / 2, box.y + 15, { steps: 4 });
-		await page.waitForTimeout(500);
+		// Once the week has stopped, and a frame later the event has found its day in it.
+		await expect(calendar(page).locator('[data-days="hours"]')).toHaveCount(1);
+		await page.evaluate(async () => {
+			for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+		});
 		await page.mouse.up();
 		await expect(said(page)).toHaveText(/^Moved Dentist to 22\/10 15:30$/);
 	});

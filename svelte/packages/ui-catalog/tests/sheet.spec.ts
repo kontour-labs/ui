@@ -34,21 +34,24 @@ async function drag(page: Page, by: number, { lift = true } = {}) {
 /** A finger, which only Chromium lets a test have. */
 async function finger(page: Page) {
 	const cdp = await page.context().newCDPSession(page);
-	const send = (type: string, x = 0, y = 0) => cdp.send('Input.dispatchTouchEvent', { type: type as 'touchMove', touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
+	const send = (type: string, x = 0, y = 0, timestamp?: number) => cdp.send('Input.dispatchTouchEvent', { type: type as 'touchMove', touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }], timestamp });
 	return {
 		send,
 		async swipe(from: [number, number], to: [number, number], { steps = 10, rest = 0 } = {}) {
-			// Not waited for one by one, which on a busy machine makes a flick a crawl.
-			const sent = [send('touchStart', ...from)];
+			// Each says when it was made, 8ms after the last, and none is waited for, or on a
+			// busy machine a flick would be a crawl.
+			const began = Date.now() / 1000;
+			const after = (ms: number) => began + ms / 1000;
+			const sent = [send('touchStart', ...from, began)];
 			for (let i = 1; i <= steps; i++) {
 				await page.waitForTimeout(8);
-				sent.push(send('touchMove', from[0] + ((to[0] - from[0]) * i) / steps, from[1] + ((to[1] - from[1]) * i) / steps));
+				sent.push(send('touchMove', from[0] + ((to[0] - from[0]) * i) / steps, from[1] + ((to[1] - from[1]) * i) / steps, after(8 * i)));
 			}
 			if (rest) {
 				await Promise.all(sent);
 				await page.waitForTimeout(rest);
 			}
-			await Promise.all([...sent, send('touchEnd')]);
+			await Promise.all([...sent, send('touchEnd', 0, 0, after(8 * steps + 1 + rest))]);
 		},
 	};
 }
@@ -247,7 +250,15 @@ test('a scroll across, a zoom, and what has a wheel of its own are left alone', 
 test('a wheel never closes one over the page', async ({ page }) => {
 	await open(page, modal);
 	await expect(sheet(page)).toBeVisible();
-	await page.waitForTimeout(600);
+	// Once it has come to rest, however long that takes.
+	await sheet(page).evaluate(async (it) => {
+		for (let [still, before] = [0, NaN]; still < 20; ) {
+			await new Promise(requestAnimationFrame);
+			const { top } = it.getBoundingClientRect();
+			still = top === before ? still + 1 : 0;
+			before = top;
+		}
+	});
 	const before = await top(page);
 	await page.mouse.move(...(await middle(page)));
 	for (let i = 0; i < 4; i++) await notch(page, -100);

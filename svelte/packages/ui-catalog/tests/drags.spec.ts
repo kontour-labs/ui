@@ -61,7 +61,14 @@ test.describe('Dragged with a mouse', () => {
 			expect(await rings(page)).toEqual([]);
 			await page.mouse.up();
 			await expect.poll(() => rings(page)).toEqual([]);
-			await expect.poll(() => cursorAt(page, x + 14, y)).toBe(rest);
+			// Over the thing itself, which may have come to rest a little way from the pointer.
+			await expect(page.locator('.k-carried')).toHaveCount(0);
+			await expect
+				.poll(async () => {
+					const now = (await it.boundingBox())!;
+					return cursorAt(page, now.x + now.width * ('from' in where ? where.from : 0.4), now.y + now.height / 2);
+				})
+				.toBe(rest);
 
 			// A drag that began on a control that has the focus already.
 			await page.mouse.move(x, y);

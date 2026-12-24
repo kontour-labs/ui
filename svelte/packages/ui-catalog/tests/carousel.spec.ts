@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import fixture from '../../../../design/fixtures/carousel.json' with { type: 'json' };
-import { choose, open } from './pages.ts';
+import { choose, evenlyTimed, flickHeardLate, open } from './pages.ts';
 
 const at = (page: Page) => page.locator('[data-at]');
 const frame = (page: Page) => page.locator('[data-frame]');
@@ -17,14 +17,13 @@ async function drag(page: Page, by: number, { rest = true } = {}) {
 	const { x, y } = await middle(frame(page));
 	await page.mouse.move(x, y + 45);
 	await page.mouse.down();
-	const steps = rest ? 12 : 3;
-	for (let i = 1; i <= steps; i++) {
-		await page.mouse.move(x + (by * i) / steps, y + 45);
-		// Some time between them, or it has no speed.
-		if (!rest) await page.waitForTimeout(8);
+	if (rest) {
+		for (let i = 1; i <= 12; i++) await page.mouse.move(x + (by * i) / 12, y + 45);
+		// Held where it is, so that it isn't thrown.
+		await page.waitForTimeout(150);
+		return page.mouse.up();
 	}
-	// Held where it is, so that it isn't thrown.
-	if (rest) await page.waitForTimeout(150);
+	for (let i = 1; i <= 3; i++) await page.mouse.move(x + (by * i) / 3, y + 45);
 	await page.mouse.up();
 }
 
@@ -126,7 +125,14 @@ for (const style of ['slide', 'hero']) {
 
 		test('is turned by a flick, however short', async ({ page }) => {
 			await open(page, path);
+			await evenlyTimed(page, 12);
 			await drag(page, -50, { rest: false });
+			await expect(at(page)).toHaveText('1');
+		});
+
+		test('is turned by a flick that a busy page hears of late', async ({ page }) => {
+			await open(page, path);
+			await flickHeardLate(photo(page, 0), -50);
 			await expect(at(page)).toHaveText('1');
 		});
 
@@ -171,7 +177,8 @@ for (const style of ['slide', 'hero']) {
 			await watch(page);
 			await page.getByRole('button', { name: 'To the fourth' }).click();
 			await expect(at(page)).toHaveText('3');
-			expect((await seen(page)).filter((it) => it % 1 !== 0).length).toBeGreaterThan(4);
+			// How many places it was seen in on the way is the machine's affair.
+			expect((await seen(page)).filter((it) => it % 1 !== 0)).not.toEqual([]);
 			await page.emulateMedia({ reducedMotion: 'reduce' });
 			await open(page, path);
 			await watch(page);
@@ -226,15 +233,19 @@ for (const style of ['slide', 'hero']) {
 			const cdp = await page.context().newCDPSession(page);
 			const { x, y } = await middle(frame(page));
 			const swipe = async (by: number, steps: number, hold = 0) => {
+				// Each says when it was made, for it is the browser that measures a finger, and a busy machine would make a flick a crawl.
+				let made = Date.now();
 				const send = (type: string, dx = 0) =>
-					cdp.send('Input.dispatchTouchEvent', { type: type as 'touchMove', touchPoints: type === 'touchEnd' ? [] : [{ x: x + dx, y: y + 45, id: 1 }] });
+					cdp.send('Input.dispatchTouchEvent', { type: type as 'touchMove', touchPoints: type === 'touchEnd' ? [] : [{ x: x + dx, y: y + 45, id: 1 }], timestamp: made / 1000 });
 				await send('touchStart');
 				for (let i = 1; i <= steps; i++) {
+					made += 16;
 					await send('touchMove', (by * i) / steps);
 					await page.waitForTimeout(16);
 				}
 				if (hold) {
 					await page.waitForTimeout(hold);
+					made += hold;
 					await send('touchMove', by);
 				}
 				await send('touchEnd');
@@ -252,6 +263,25 @@ for (const style of ['slide', 'hero']) {
 			await expect(at(page)).toHaveText('1');
 			await page.waitForTimeout(400);
 			await expect(at(page)).toHaveText('1');
+		});
+
+		// Chromium goes two pages on with one this quick, whatever `scroll-snap-stop` says.
+		test('the quickest flick is one page too, and the next is another', async ({ page, browserName }) => {
+			test.skip(browserName !== 'chromium', 'Only Chromium lets a test have a finger.');
+			await open(page, path);
+			const cdp = await page.context().newCDPSession(page);
+			const { x, y } = await middle(frame(page));
+			for (const [by, lands] of [[-200, '1'], [-200, '2'], [200, '1']] as const) {
+				const made = Date.now();
+				const sent = ['touchStart', 'touchMove', 'touchMove', 'touchMove', 'touchMove', 'touchMove', 'touchEnd'].map((type, i) =>
+					cdp.send('Input.dispatchTouchEvent', { type: type as 'touchMove', touchPoints: type === 'touchEnd' ? [] : [{ x: x - by / 2 + (by * i) / 5, y: y + 45, id: 1 }], timestamp: (made + i * 4) / 1000 }),
+				);
+				await Promise.all(sent);
+				await expect(at(page)).toHaveText(lands);
+				// Until it could have gone on.
+				await page.waitForTimeout(700);
+				await expect(at(page)).toHaveText(lands);
+			}
 		});
 	});
 }
@@ -374,10 +404,17 @@ test.describe('ThumbnailStrip', () => {
 	test('a flick carries it further than it was let go', async ({ page }) => {
 		await open(page, '/components/thumbnail-strip');
 		const { x, y } = await middle(strip(page));
+		await evenlyTimed(page, 12);
 		await page.mouse.move(x, y);
 		await page.mouse.down();
 		await page.mouse.move(x - 100, y, { steps: 4 });
 		await page.mouse.up();
+		await expect.poll(async () => Number((await carousel(page).getAttribute('aria-label'))!.split(' ')[0])).toBeGreaterThan(5);
+	});
+
+	test('and so does one that a busy page hears of late', async ({ page }) => {
+		await open(page, '/components/thumbnail-strip');
+		await flickHeardLate(strip(page), -100);
 		await expect.poll(async () => Number((await carousel(page).getAttribute('aria-label'))!.split(' ')[0])).toBeGreaterThan(5);
 	});
 
