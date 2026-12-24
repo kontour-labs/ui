@@ -248,6 +248,29 @@ test.describe('Switch', () => {
 		await expect(output(page)).toHaveText('On');
 	});
 
+	test('a square theme’s thumb is square while it is squashed, and as it comes back', async ({ page }) => {
+		await page.clock.install();
+		await open(page, at);
+		await track(page).evaluate((it) => it.style.setProperty('--k-shape-pill', '0px'));
+		await page.clock.runFor(1000);
+		await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+		const corners = () =>
+			track(page).evaluate((it) => {
+				const look = getComputedStyle(it.firstElementChild!);
+				return [look.borderTopLeftRadius, look.borderTopRightRadius, look.borderBottomRightRadius, look.borderBottomLeftRadius].map(parseFloat).every((it) => it === 0);
+			});
+		const from = await middle(track(page));
+		await drag(page, from, { x: 120 }, { hold: true });
+		await page.clock.runFor(500);
+		expect(parseFloat(await track(page).evaluate((it) => it.style.getPropertyValue('--_width')))).toBeLessThan(21);
+		expect(await corners()).toBe(true);
+		await page.mouse.up();
+		for (let frame = 0; frame < 25; frame++) {
+			await page.clock.runFor(16);
+			expect(await corners(), `frame ${frame} after it is let go`).toBe(true);
+		}
+	});
+
 	test('is dragged the other way in a page read right to left', async ({ page }) => {
 		await open(page, at);
 		await page.evaluate(() => (document.documentElement.dir = 'rtl'));

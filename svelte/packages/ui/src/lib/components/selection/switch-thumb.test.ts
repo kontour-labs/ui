@@ -23,6 +23,8 @@ describe('thumbAt', () => {
 		expect(end.width).toBeCloseTo(19.2);
 		expect(end.left + end.width).toBeCloseTo(46);
 		expect(end.wall).toBe(1);
+		// Barely pushed it is still wider than it is tall, and a pill.
+		expect(thumbAt(1, { press: 1.25, band: 2 }).wall).toBe(0);
 		const start = thumbAt(0, { band: -endStopTravel });
 		expect(start.left).toBe(2);
 		expect(start.width).toBeCloseTo(19.2);

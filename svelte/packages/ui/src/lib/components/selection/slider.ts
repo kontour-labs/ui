@@ -121,7 +121,7 @@ export interface ThumbBox {
 	start: number;
 	width: number;
 	height: number;
-	/** Set only when it is narrower than it is tall: an egg, blunt towards the wall. */
+	/** Set only when it is narrower than it is tall: an egg, blunt towards the wall, or the theme's own corners where they are squarer. */
 	egg?: string;
 }
 
@@ -145,7 +145,8 @@ export function thumbBox({ scale, aspect, reach = 0, squash = 0 }: Thumb): Thumb
 	if (width >= height - 0.01) return { start, width, height };
 	const wall = Math.min(radius, (width * 2) / 3);
 	const [left, right] = squash > 0 ? [width - wall, wall] : [wall, width - wall];
-	return { start, width, height, egg: `${left}px ${right}px ${right}px ${left}px / 50%` };
+	const corner = (radius: number) => `min(var(--k-shape-pill), ${radius}px)`;
+	return { start, width, height, egg: `${corner(left)} ${corner(right)} ${corner(right)} ${corner(left)} / ${corner(height / 2)}` };
 }
 
 export interface Tick {

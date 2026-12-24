@@ -66,7 +66,7 @@ it('flattens the thumb against the end it is pushed into, whose edge doesn’t m
 	expect(start.start).toBeCloseTo(rest.start);
 	// Narrower than tall is an egg, with its blunt end on the wall.
 	expect(end.egg).toBeUndefined();
-	expect(thumbBox({ scale: 1, aspect: 1, squash: 26 }).egg).toMatch(/^6\.4\d*px 12\.\d*px|^7\.\d*px 12px/);
+	expect(thumbBox({ scale: 1, aspect: 1, squash: 26 }).egg).toMatch(/^min\(var\(--k-shape-pill\), (6\.4|7\.)\d*px\) min\(var\(--k-shape-pill\), 12(\.\d*)?px\)/);
 });
 
 it('keeps a least distance that its steps can keep', () => {

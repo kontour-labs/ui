@@ -131,10 +131,6 @@
 	corner-shape: inherit;
 	background-color: var(--_thumb-now);
 }
-:where(.k-slider-thumb.egg) {
-	corner-shape: round;
-}
-
 :where(.k-slider-thumb.raised) {
 	z-index: 1;
 }
