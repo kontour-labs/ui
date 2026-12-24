@@ -25,6 +25,8 @@ const snapsBack = 500;
 const coasts = 100;
 /** How long after a wheel has turned a scroll the same way is still that wheel's. */
 const wheelLasts = 100;
+/** And the first of them, which a busy page hears of late. */
+const wheelBegins = 1000;
 
 /**
  * Turns the pages. They are in a scroller and the browser's own: a finger, a
@@ -59,7 +61,7 @@ export class CarouselMotion implements CarouselMover {
 	#forward = true;
 	/** Whether a hand has moved it since it last came to rest, so that the browser going back is worth a look. */
 	#handled = false;
-	#wheel = { way: 0, at: -Infinity };
+	#wheel = { way: 0, at: -Infinity, lasts: wheelLasts };
 	#velocity = new Velocity();
 	#spring: SpringValue | undefined;
 	#arrived: (() => void) | undefined;
@@ -273,7 +275,8 @@ export class CarouselMotion implements CarouselMover {
 			this.#seen = along;
 			this.#at(along);
 			const forward = by > 0;
-			const wheeled = performance.now() - this.#wheel.at < wheelLasts && this.#wheel.way === Math.sign(by);
+			const wheeled = performance.now() - this.#wheel.at < this.#wheel.lasts && this.#wheel.way === Math.sign(by);
+			if (wheeled && this.#wheel.lasts !== wheelLasts) this.#wheel = { ...this.#wheel, at: performance.now(), lasts: wheelLasts };
 			if (this.#touching || wheeled) {
 				this.#forward = forward;
 				this.#handled = true;
@@ -345,7 +348,7 @@ export class CarouselMotion implements CarouselMover {
 				if (event.cancelable) event.preventDefault();
 				return;
 			}
-			this.#wheel = { way: Math.sign(across) * this.#way, at: performance.now() };
+			this.#wheel = { way: Math.sign(across) * this.#way, at: performance.now(), lasts: wheelBegins };
 		};
 
 		// The page's own pictures and links can be dragged about, and here it is the page that is.

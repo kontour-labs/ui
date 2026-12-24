@@ -250,7 +250,15 @@ test('a scroll across, a zoom, and what has a wheel of its own are left alone', 
 test('a wheel never closes one over the page', async ({ page }) => {
 	await open(page, modal);
 	await expect(sheet(page)).toBeVisible();
-	await page.waitForTimeout(600);
+	// Once it has come to rest, however long that takes.
+	await sheet(page).evaluate(async (it) => {
+		for (let [still, before] = [0, NaN]; still < 20; ) {
+			await new Promise(requestAnimationFrame);
+			const { top } = it.getBoundingClientRect();
+			still = top === before ? still + 1 : 0;
+			before = top;
+		}
+	});
 	const before = await top(page);
 	await page.mouse.move(...(await middle(page)));
 	for (let i = 0; i < 4; i++) await notch(page, -100);
