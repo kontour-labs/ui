@@ -7,19 +7,13 @@ that links them, and [`building/svelte-port.md`](building/svelte-port.md) is how
 second came to be.
 
 This page is about the Compose library, in [`compose/ui/`](../compose/ui): a custom
-component library built directly on Compose Foundation, with no Material
-dependency.
+component library built directly on Compose Foundation.
 
 ## Why it exists
 
-Material is a complete, opinionated design language. Adopting it means adopting
-its colour roles, its type scale, its motion, its component shapes — and then
-fighting all of them to look like Kontour. Commit `34862a9` decided not to.
-
-What replaces it has to earn that decision: a component library good enough that
-nobody misses `androidx.compose.material3`, themed so it can express what
-`kontour.io` looks like today, and disciplined enough that the next person to add
-a component does not have to invent the conventions themselves.
+Kontour's apps share one look, with its own colours, type, motion and shapes. The
+library keeps those in one place. An app can change the theme, and the conventions
+are written down for whoever adds the next component.
 
 ## The mental model
 

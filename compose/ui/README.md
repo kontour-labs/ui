@@ -1,53 +1,21 @@
-# :ui — Kontour UI
+# `:ui`
 
-The design system. A component library built directly on Compose Foundation,
-with no Material dependency.
+The Compose components, theme and tokens, published as `io.kontour:ui`. To use the library, start with
+[the documentation](https://docs.kontour.io/ui/). To work on it, start with
+[`CONTRIBUTING.md`](../../CONTRIBUTING.md), which has the checks, and
+[`contributing.md`](../../docs/building/contributing.md), which has the conventions.
 
-**Documentation lives in
-[`docs/`](../../docs/README.md).** Start
-there — this file is only a pointer.
+| Package | Contents |
+|---|---|
+| `theme` | The tokens and `KontourTheme` |
+| `foundation` | `Text`, `Icon`, `Surface` and dividers |
+| `interaction` | Press feedback and haptics |
+| `input` | Whether someone is using touch, a mouse or a keyboard, and focus rings |
+| `a11y` | Contrast, touch targets and semantics |
+| `components` | The components |
+| `nav`, `overlay`, `sheet`, `layout`, `motion` | Navigation, overlays, sheets, layout and animation |
 
-- [Tokens](../../docs/content/tokens.md) — colour, type, spacing, shape, elevation, motion, sizing
-- [Theming](../../docs/content/theming.md) — building a theme
-- [Accessibility](../../docs/content/accessibility.md) — the contract, and how it is enforced
-- [Contributing](../../docs/building/contributing.md) — adding a component
+## Licence
 
-## Quick start
-
-```kotlin
-import io.kontour.ui.theme.KontourTheme
-import io.kontour.ui.theme.Theme
-import io.kontour.ui.foundation.Text
-
-KontourTheme {
-    Text("Departures", style = Theme.typography.titleMedium)
-}
-```
-
-## Checks
-
-```sh
-compose/gradlew -p compose :ui:jvmTest             # contract, behaviour and contrast tests
-compose/gradlew -p compose :ui:checkNoMaterial     # fails if Material reaches the classpath
-compose/gradlew -p compose :ui:checkApiConventions # the eighteen API-shape rules
-compose/gradlew -p compose :ui:checkKotlinAbi      # the public API against api/
-compose/gradlew -p compose :ui-catalog:jvmTest     # the goldens and behaviour; -Pkontour.tests.full=true adds the sweeps
-compose/gradlew -p compose :ui-samples:compileKotlinJvm  # the documentation's examples
-compose/gradlew -p compose :ui:dokkaGenerateHtml   # the API reference, into build/dokka/html
-```
-
-## Layout
-
-```
-theme/        tokens and KontourTheme
-foundation/   Text, Icon, Surface, Divider
-interaction/  indication, haptics
-input/        input modality, focus rings
-a11y/         contrast, touch targets, semantics helpers
-components/   the component library
-nav/ overlay/ sheet/ layout/ motion/
-```
-
-Third-party fonts: Outfit and JetBrains Mono, under the SIL OFL, and the plural
-rules from Unicode CLDR, under the Unicode License — see [`licenses/`](licenses/)
-and [`NOTICE`](../../NOTICE).
+Apache License 2.0. The library includes the Outfit and JetBrains Mono fonts, and plural rules from Unicode CLDR. Their
+licences are in [`licenses`](licenses), and [`NOTICE`](../../NOTICE) lists them.

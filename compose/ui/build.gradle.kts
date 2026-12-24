@@ -22,9 +22,9 @@ plugins {
 // code: `buildSrc/src/main/kotlin/KontourPublishing.kt`.
 kontourPublishing(
     displayName = "Kontour UI",
-    summary = "A Compose Multiplatform design system built on Foundation, without Material.",
-    licenceNote = "Bundles the Outfit and JetBrains Mono fonts, under the SIL Open Font License 1.1; " +
-        "see ui/licenses/ and NOTICE.",
+    summary = "A design system for Compose Multiplatform and Jetpack Compose: components, theme and tokens.",
+    licenceNote = "Bundles the Outfit and JetBrains Mono fonts, under the SIL Open Font License 1.1, " +
+        "and plural rules from Unicode CLDR, under the Unicode License V3. The texts are in the archive.",
 )
 
 // ---------------------------------------------------------------------------

@@ -1,0 +1,17 @@
+Kontour UI for Svelte
+Copyright 2026 Kontour Labs
+
+This package is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It includes the following third-party material, each under its own licence:
+
+- Outfit. Copyright 2021 The Outfit Project Authors
+  (https://github.com/Outfitio/Outfit-Fonts). Under the SIL Open Font License
+  1.1. See licenses/Outfit-OFL.txt.
+
+- JetBrains Mono. Copyright 2020 The JetBrains Mono Project Authors
+  (https://github.com/JetBrains/JetBrainsMono). Under the SIL Open Font License
+  1.1. See licenses/JetBrainsMono-OFL.txt.
+
+- Icons from Tabler Icons 3.57.0. Copyright 2020-2026 Paweł Kuna
+  (https://tabler.io/icons). Under the MIT License. See licenses/Tabler-MIT.txt.

@@ -1,7 +1,7 @@
 # Module kontour-ui
 
-A Compose Multiplatform design system built directly on Foundation, with no
-Material dependency. Android, iOS, desktop, JS and Wasm.
+A Compose Multiplatform design system built directly on Foundation, for Android,
+iOS, desktop, JS and Wasm.
 
 **This is the reference, not the documentation.** It lists every public symbol
 and its signature, which is the half a generator can do well. What it cannot

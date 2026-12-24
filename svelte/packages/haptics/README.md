@@ -1,13 +1,16 @@
 # @kontour-labs/haptics
 
-Kontour's haptics for the web: effects, patterns and rumbles over the Vibration API, and
-silence where there is none. Plain TypeScript, with no framework in it.
+Haptic effects, patterns and rumbles for the web, in TypeScript. It uses the Vibration API, and does nothing in a
+browser that doesn't have it.
 
 ```sh
 npm install @kontour-labs/haptics
 ```
 
-`@kontour-labs/ui` brings it, so an app with the design system doesn't install it.
-[Haptics](https://docs.kontour.io/ui/haptics) has every effect.
+If you use `@kontour-labs/ui`, you already have it.
+
+[Haptics](https://docs.kontour.io/ui/haptics?library=svelte) lists the effects.
+
+## Licence
 
 Apache License 2.0.
