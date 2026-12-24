@@ -1,6 +1,7 @@
 import org.gradle.api.Project
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.MavenPublication
+import org.gradle.api.tasks.bundling.AbstractArchiveTask
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.withType
 
@@ -57,11 +58,19 @@ import org.gradle.kotlin.dsl.withType
  * of the klib manifest. What still needs Xcode is *linking a framework*, and
  * that happens in the consuming app, not here.
  *
+ * ### The licences
+ *
+ * Every archive carries this library's licence, and a module that bundles other
+ * people's work carries theirs and `NOTICE` as well. Until 0.6.0 none did: the
+ * texts were in the repository, and the fonts were in the jar without them. They go
+ * in a folder named after the module, because an app that merges its jars into one
+ * stops at two files with the same path.
+ *
  * @param displayName The POM's `name`.
  * @param summary The POM's `description`.
  * @param licenceNote The licence's `comments`, for what an artifact bundles under
  *   a licence of its own: `:ui`'s fonts. Null for a module that bundles nothing.
- *   The licences themselves are in `ui/licenses/`, and `NOTICE` lists them.
+ *   The licences themselves are in the module's `licenses/`, and `NOTICE` lists them.
  */
 fun Project.kontourPublishing(
     displayName: String,
@@ -104,6 +113,17 @@ fun Project.kontourPublishing(
         // Captured above, at configuration time: a `doLast` that read `project`
         // would hold the project reference and break the configuration cache.
         doLast { println(coordinate) }
+    }
+
+    val legal = "META-INF/$group.$name"
+    val top = rootProject.layout.projectDirectory.dir("..")
+    val licences = layout.projectDirectory.dir("licenses")
+    tasks.withType<AbstractArchiveTask>().configureEach {
+        from(top.file("LICENSE")) { into(legal) }
+        if (licenceNote != null) {
+            from(top.file("NOTICE")) { into(legal) }
+            from(licences) { into("$legal/licenses") }
+        }
     }
 
     extensions.configure<PublishingExtension> {

@@ -10,6 +10,7 @@ totals since the gesture began and the change since the last report.
 ```kotlin
 var scale by remember { mutableFloatStateOf(1f) }
 var angle by remember { mutableFloatStateOf(0f) }
+var moved by remember { mutableStateOf(Offset.Zero) }
 Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
     Box(
         Modifier
@@ -21,6 +22,7 @@ Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
             .transformGesture { change ->
                 scale = (scale * change.magnificationChange).coerceIn(1f, 8f)
                 angle += change.rotationChange
+                moved += change.translationChange
             },
     ) {
         Box(
@@ -30,6 +32,8 @@ Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
                     scaleX = scale
                     scaleY = scale
                     rotationZ = angle
+                    translationX = moved.x
+                    translationY = moved.y
                 },
         ) { RouteMap() }
     }
@@ -48,7 +52,7 @@ Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
             onClick = { scale = (scale * 1.5f).coerceAtMost(8f) },
             enabled = scale < 8f,
         )
-        Button(onClick = { scale = 1f; angle = 0f }, variant = ButtonVariant.Secondary) { +"Reset the map" }
+        Button(onClick = { scale = 1f; angle = 0f; moved = Offset.Zero }, variant = ButtonVariant.Secondary) { +"Reset the map" }
     }
 }
 ```
@@ -62,6 +66,7 @@ Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
 	const theme = useTheme();
 	let scale = $state(1);
 	let angle = $state(0);
+	let moved = $state({ x: 0, y: 0 });
 	const zoomTo = (to: number) => (scale = Math.min(8, Math.max(1, to)));
 </script>
 
@@ -73,16 +78,18 @@ Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
 		onChanged: (change) => {
 			zoomTo(scale * change.magnificationChange);
 			angle += change.rotationChange;
+			moved.x += change.translationChange.x;
+			moved.y += change.translationChange.y;
 		},
 	})}
 >
-	<div style:transform="scale({scale}) rotate({angle}deg)"><RouteMap /></div>
+	<div style:transform="translate({moved.x}px, {moved.y}px) scale({scale}) rotate({angle}deg)"><RouteMap /></div>
 </div>
 <!-- A pinch is not something everyone can make, and a screen reader takes two
 	fingers for its own: the same zoom, and a way back, from buttons. -->
 <IconButton icon={IconZoomOut} aria-label={theme.strings.zoomOut} disabled={scale <= 1} onclick={() => zoomTo(scale / 1.5)} />
 <IconButton icon={IconZoomIn} aria-label={theme.strings.zoomIn} disabled={scale >= 8} onclick={() => zoomTo(scale * 1.5)} />
-<Button variant="secondary" onclick={() => ((scale = 1), (angle = 0))}>Reset the map</Button>
+<Button variant="secondary" onclick={() => ((scale = 1), (angle = 0), (moved = { x: 0, y: 0 }))}>Reset the map</Button>
 
 <style>
 	.frame {
@@ -117,12 +124,19 @@ page meanwhile. One finger still scrolls it.
 | An Android touchpad, Android 14 and up | ✓ | | scrolls |
 | A mouse's wheel with Ctrl held | ✓ | | |
 
-A trackpad's two-finger pan stays a scroll, as it is everywhere else. One finger is left to
+A trackpad's two-finger pan stays a scroll, as it is everywhere else. **`scrollPans` has it
+move the content instead**, as a drawing app's canvas does. It is off unless you ask,
+because a reader scrolling down a page would be stopped by a map that took their scroll.
+Turn it on for a map or a canvas that has the window to itself. No platform tells a
+trackpad's scroll from a mouse's wheel, so a wheel moves the content too. With Ctrl held it
+still zooms, and a list inside the frame still scrolls, until it is at its end.
+
+One finger is left to
 whatever is under it: a tap, a drag, a list. Where a platform has no twist, as Windows
 and Chrome do not, there is none to report.
 
 **What it reports.** `onChanged` is called from the first change, whose `phase` is the
-gesture's beginning, then for each one after it. `onEnded` is called once the fingers lift, or once a scroll with Ctrl held
+gesture's beginning, then for each one after it. `onEnded` is called once the fingers lift, or once a scroll
 has stopped for a quarter of a second. Each value has:
 
 | | |
@@ -130,13 +144,13 @@ has stopped for a quarter of a second. Each value has:
 | `magnification`, `rotation`, `translation` | The totals since the gesture began: set a view from them |
 | `magnificationChange`, `rotationChange`, `translationChange` | Since the last report: move a view by them |
 | `anchor` | Where it is centred, in the element's own pixels: the fingers' middle, or the pointer |
-| `device` | What made it: a touch, a trackpad or a wheel |
+| `device` | What made it: a touch, a trackpad or a wheel, which any scroll is |
 
 Rotation is in degrees, clockwise. **Put it on the frame, not on what it moves.** The anchor
 and the pan are in its own pixels, so on the thing being scaled they move with it.
 
 **One at a time.** `magnifyGesture` is a pinch alone and `rotateGesture` a twist alone, as
-SwiftUI's are. `magnifies`, `rotates` and `pans` switch the parts of `transformGesture`. A
+SwiftUI's are. `magnifies`, `rotates` and `pans` switch the parts of `transformGesture`, and `scrollPans` does nothing with `pans` off. A
 gesture made only of what is switched off is left to what is under it, so a pinch-only
 map inside a twistable card hands the twist on. Where one is inside another, the innermost under
 the fingers or the pointer takes it.

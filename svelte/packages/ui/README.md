@@ -1,11 +1,12 @@
 # @kontour-labs/ui
 
-Kontour UI for Svelte: a design system of real HTML elements, drawn on the server,
-with its own gestures, springs and accessibility. No runtime UI dependency.
+Components, a theme and design tokens for Svelte. The components are HTML elements that render on the server.
 
 ```sh
 npm install @kontour-labs/ui @kontour-labs/ui-kit
 ```
+
+You need Svelte 5.57.1 or newer.
 
 ```svelte
 <script lang="ts">
@@ -14,18 +15,21 @@ npm install @kontour-labs/ui @kontour-labs/ui-kit
 </script>
 
 <KontourTheme>
+	<!-- Dialogs, sheets, menus and toasts are drawn here. -->
 	<OverlayHost>
 		<Button onclick={() => plan()}>Plan a trip</Button>
 	</OverlayHost>
 </KontourTheme>
 ```
 
-It needs Svelte 5.57.1 or newer. [Installing](https://docs.kontour.io/ui/installing)
-has the root layout in full, and [docs.kontour.io/ui](https://docs.kontour.io/ui) has
-every component running, with its properties.
+In an app, the theme goes in the root layout. [Installing](https://docs.kontour.io/ui/installing?library=svelte)
+has the whole file, and [the documentation](https://docs.kontour.io/ui/?library=svelte) has a live demo of every
+component.
 
-The same design system is a Compose Multiplatform library, `io.kontour:ui`, with the
-same components under the same names.
+There's a Compose Multiplatform library with the same components,
+[`io.kontour:ui`](https://github.com/kontour-labs/ui).
 
-Apache License 2.0. The fonts in it, Outfit and JetBrains Mono, are under the SIL Open
-Font License: see `licenses/`.
+## Licence
+
+Apache License 2.0. The package includes the Outfit and JetBrains Mono fonts, under the SIL Open Font License 1.1,
+and icons from Tabler, under the MIT License. The texts are in `licenses`, and `NOTICE` lists them.

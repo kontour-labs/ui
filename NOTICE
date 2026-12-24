@@ -26,4 +26,5 @@ It includes the following third-party material, each under its own licence:
 
 - Icons from Tabler Icons 3.57.0. Copyright 2020-2026 Paweł Kuna
   (https://tabler.io/icons). Under the MIT License; the paths of the ones the
-  library draws on its own are bundled in @kontour-labs/ui.
+  library draws on its own are bundled in @kontour-labs/ui. See
+  svelte/packages/ui/licenses/Tabler-MIT.txt.

@@ -6,6 +6,7 @@
 	const theme = useTheme();
 	let scale = $state(1);
 	let angle = $state(0);
+	let moved = $state({ x: 0, y: 0 });
 	const zoomTo = (to: number) => (scale = Math.min(8, Math.max(1, to)));
 </script>
 
@@ -17,16 +18,18 @@
 		onChanged: (change) => {
 			zoomTo(scale * change.magnificationChange);
 			angle += change.rotationChange;
+			moved.x += change.translationChange.x;
+			moved.y += change.translationChange.y;
 		},
 	})}
 >
-	<div style:transform="scale({scale}) rotate({angle}deg)"><RouteMap /></div>
+	<div style:transform="translate({moved.x}px, {moved.y}px) scale({scale}) rotate({angle}deg)"><RouteMap /></div>
 </div>
 <!-- A pinch is not something everyone can make, and a screen reader takes two
 	fingers for its own: the same zoom, and a way back, from buttons. -->
 <IconButton icon={IconZoomOut} aria-label={theme.strings.zoomOut} disabled={scale <= 1} onclick={() => zoomTo(scale / 1.5)} />
 <IconButton icon={IconZoomIn} aria-label={theme.strings.zoomIn} disabled={scale >= 8} onclick={() => zoomTo(scale * 1.5)} />
-<Button variant="secondary" onclick={() => ((scale = 1), (angle = 0))}>Reset the map</Button>
+<Button variant="secondary" onclick={() => ((scale = 1), (angle = 0), (moved = { x: 0, y: 0 }))}>Reset the map</Button>
 
 <style>
 	.frame {

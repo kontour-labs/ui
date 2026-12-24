@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	import { flag } from '../../knobs.ts';
 
-	export const knobs = [flag('Pinch', true), flag('Twist', true)];
+	export const knobs = [flag('Pinch', true), flag('Twist', true), flag('Pan', true), flag('Scroll pans')];
 	export const also = ['magnifyGesture', 'rotateGesture'];
 </script>
 
@@ -15,6 +15,7 @@
 	const theme = useTheme();
 	let scale = $state(1);
 	let angle = $state(0);
+	let moved = $state({ x: 0, y: 0 });
 	const zoomTo = (to: number) => (scale = Math.min(4, Math.max(0.5, to)));
 </script>
 
@@ -24,19 +25,23 @@
 		{@attach transformGesture({
 			magnifies: values['Pinch'] === true,
 			rotates: values['Twist'] === true,
+			pans: values['Pan'] === true,
+			scrollPans: values['Scroll pans'] === true,
 			onChanged: (change) => {
 				zoomTo(scale * change.magnificationChange);
 				angle += change.rotationChange;
+				moved.x += change.translationChange.x;
+				moved.y += change.translationChange.y;
 			},
 		})}
 	>
-		<div class="card" style:transform="scale({scale}) rotate({angle}deg)"><Text textStyle="titleSmall">Perth Underground</Text></div>
+		<div class="card" style:transform="translate({moved.x}px, {moved.y}px) scale({scale}) rotate({angle}deg)"><Text textStyle="titleSmall">Perth Underground</Text></div>
 	</div>
 	<!-- The same zoom from buttons, for whoever can't pinch: a screen reader takes two fingers for its own commands. -->
 	<div class="buttons">
 		<IconButton icon={IconZoomOut} aria-label={theme.strings.zoomOut} disabled={scale <= 0.5} onclick={() => zoomTo(scale / 1.5)} />
 		<IconButton icon={IconZoomIn} aria-label={theme.strings.zoomIn} disabled={scale >= 4} onclick={() => zoomTo(scale * 1.5)} />
-		<Button variant="secondary" onclick={() => ((scale = 1), (angle = 0))}>Put it back</Button>
+		<Button variant="secondary" onclick={() => ((scale = 1), (angle = 0), (moved = { x: 0, y: 0 }))}>Put it back</Button>
 	</div>
 </div>
 

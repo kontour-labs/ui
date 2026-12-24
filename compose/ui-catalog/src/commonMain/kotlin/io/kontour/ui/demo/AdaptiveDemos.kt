@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import io.kontour.ui.input.transformGesture
@@ -611,21 +612,26 @@ internal val PointerCursorDemo = ComponentDemo(
 
 private val transformMagnifies = Knob.Flag("Pinch", initial = true)
 private val transformRotates = Knob.Flag("Twist", initial = true)
+private val transformPans = Knob.Flag("Pan", initial = true)
+private val transformScrollPans = Knob.Flag("Scroll pans")
 
 /**
- * A card to pinch and twist, with buttons to zoom it and to put it back.
+ * A card to pinch, twist and move with two fingers, with buttons to zoom it and to put it back.
  *
  * The buttons are the point as much as the gesture: a pinch is not something
  * everyone can make, so a zoom that matters can be made, and undone, without one.
  */
 internal val TransformGestureDemo = ComponentDemo(
     slug = "modifier-transform-gesture",
-    knobs = listOf(transformMagnifies, transformRotates),
+    knobs = listOf(transformMagnifies, transformRotates, transformPans, transformScrollPans),
 ) {
     val magnifies = this[transformMagnifies]
     val rotates = this[transformRotates]
+    val pans = this[transformPans]
+    val scrollPans = this[transformScrollPans]
     var scale by remember { mutableFloatStateOf(1f) }
     var angle by remember { mutableFloatStateOf(0f) }
+    var moved by remember { mutableStateOf(Offset.Zero) }
     Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
         Box(
             Modifier
@@ -633,9 +639,10 @@ internal val TransformGestureDemo = ComponentDemo(
                 .height(220.dp)
                 .clip(Theme.shapes.container)
                 .background(Theme.colours.surfaceSunken)
-                .transformGesture(magnifies = magnifies, rotates = rotates) { change ->
+                .transformGesture(magnifies = magnifies, rotates = rotates, pans = pans, scrollPans = scrollPans) { change ->
                     scale = (scale * change.magnificationChange).coerceIn(0.5f, 4f)
                     angle += change.rotationChange
+                    moved += change.translationChange
                 },
             contentAlignment = Alignment.Center,
         ) {
@@ -645,6 +652,8 @@ internal val TransformGestureDemo = ComponentDemo(
                         scaleX = scale
                         scaleY = scale
                         rotationZ = angle
+                        translationX = moved.x
+                        translationY = moved.y
                     }
                     .clip(Theme.shapes.medium)
                     .background(Theme.colours.primary)
@@ -678,6 +687,7 @@ internal val TransformGestureDemo = ComponentDemo(
                 onClick = {
                     scale = 1f
                     angle = 0f
+                    moved = Offset.Zero
                     echo("Put back")
                 },
                 variant = ButtonVariant.Secondary,

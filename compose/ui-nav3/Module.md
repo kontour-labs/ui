@@ -5,10 +5,7 @@ scaffolds: a list beside its detail, and a main pane with a supporting one that
 becomes a sheet on a narrow window.
 
 A module of its own so that the library takes no navigation dependency: the
-scaffolds work for anyone, and this is the part that reads a back stack. The
-ready-made adaptive strategy for Navigation 3 is Material's; this one is built on
-Foundation and the library alone, and its build fails if Material ever reaches
-its classpath.
+scaffolds work for anyone, and this is the part that reads a back stack.
 
 **This is the reference, not the documentation.** How to set it up, and why the
 scenes are keyed the way they are, is in the Navigation 3 guide in

@@ -19,11 +19,14 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.unit.dp
 import io.kontour.ui.platform.InstallPlatformGestures
+import io.kontour.ui.platform.platformPreciseScrollDp
 import io.kontour.ui.platform.platformScrollDeltaInPixels
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.exp
+import kotlin.math.round
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** Where a gesture is in its life. */
@@ -47,8 +50,9 @@ enum class GestureDevice {
     Trackpad,
 
     /**
-     * A scroll with Ctrl held: a mouse's wheel, or the pinch of a trackpad that
-     * the browser or Windows sends as one. It has no end of its own, so it ends
+     * A scroll: with Ctrl held, a mouse's wheel, or the pinch of a trackpad that
+     * the browser or Windows sends as one, and without it one that pans, where
+     * `scrollPans` asks for that. It has no end of its own, so it ends
      * once a short while passes without another.
      */
     Wheel,
@@ -73,7 +77,7 @@ class TransformGestureValue internal constructor(
     val magnification: Float,
     /** The turn since it began, in degrees, clockwise positive. */
     val rotation: Float,
-    /** How far it has moved since it began, in pixels: a touch's two fingers moving together. */
+    /** How far it has moved since it began, in pixels: a touch's two fingers moving together, or a scroll with `scrollPans`. */
     val translation: Offset,
     /** Where it is centred, in the node's own pixels: the fingers' middle, or the pointer. */
     val anchor: Offset,
@@ -124,7 +128,7 @@ class TransformGestureValue internal constructor(
  * | A mouse's wheel with Ctrl held | ✓ | | |
  *
  * A two-finger pan on a trackpad stays a scroll, as it is everywhere else,
- * and one finger is left to whatever is under it: a tap, a drag, a list.
+ * unless [scrollPans] has it move what is here, and one finger is left to whatever is under it: a tap, a drag, a list.
  *
  * **On a Mac's desktop, the app must let it in.** The trackpad's pinch reaches
  * Java only through `com.apple.eawt.event`, which the JDK does not export, so
@@ -141,6 +145,11 @@ class TransformGestureValue internal constructor(
  *   switched off is left to what is under the node.
  * @param rotates Whether a twist turns.
  * @param pans Whether two fingers on a touchscreen moving together move.
+ * @param scrollPans Whether a scroll with no Ctrl held moves too, where [pans]
+ *   does: a trackpad's two fingers, which no platform tells from a scroll, and so
+ *   a mouse's wheel as well. For a map or a canvas that has the whole window. A
+ *   page that scrolls past this would stop here instead. A list inside it still
+ *   scrolls first.
  * @param onEnded The gesture is over, with its totals.
  * @param onChanged Each change, from the first: [GesturePhase.Began], then
  *   [GesturePhase.Changed].
@@ -151,6 +160,7 @@ fun Modifier.transformGesture(
     magnifies: Boolean = true,
     rotates: Boolean = true,
     pans: Boolean = true,
+    scrollPans: Boolean = false,
     onEnded: (TransformGestureValue) -> Unit = {},
     onChanged: (TransformGestureValue) -> Unit,
 ): Modifier {
@@ -159,6 +169,7 @@ fun Modifier.transformGesture(
     tracker.magnifies = magnifies
     tracker.rotates = rotates
     tracker.pans = pans
+    tracker.scrollPans = scrollPans
     tracker.onChanged = onChanged
     tracker.onEnded = onEnded
     // Here and not in the theme, so an app that never asks for a gesture
@@ -206,6 +217,7 @@ internal class TransformTracker {
     var magnifies = true
     var rotates = true
     var pans = true
+    var scrollPans = false
     var onChanged: (TransformGestureValue) -> Unit = {}
     var onEnded: (TransformGestureValue) -> Unit = {}
     var coordinates: LayoutCoordinates? = null
@@ -267,8 +279,12 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.detectTr
     val slop = viewConfiguration.touchSlop
     awaitPointerEventScope {
         var touchMoved = Wandered()
+        // Whether a trackpad's fractions of a notch have been heard in this
+        // scroll, so that a whole number in it is no notch.
+        var precise = false
         while (true) {
             val wheeling = tracker.device == GestureDevice.Wheel
+            if (!wheeling) precise = false
             val event = if (wheeling) {
                 withTimeoutOrNull(WheelEndMillis) { awaitPointerEvent(PointerEventPass.Initial) }
             } else {
@@ -290,6 +306,31 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.detectTr
                     tracker.coordinates?.takeIf { it.isAttached }?.let { PlatformGestures.over(tracker, it.localToWindow(first.position)) }
                 }
             }
+            val scrolls = event.type == PointerEventType.PanMove ||
+                (event.type == PointerEventType.Scroll && !event.keyboardModifiers.isCtrlPressed)
+            if (scrolls && tracker.scrollPans && tracker.takes(zoom = false, turn = false, pan = true)) {
+                if ((tracker.device != null && !wheeling) || PlatformGestures.busy) continue
+                // The same event, once what is inside this has had it: a list
+                // under the pointer, or another of these.
+                val after = awaitPointerEvent(PointerEventPass.Main)
+                if (after.changes.any { it.isConsumed }) {
+                    if (wheeling) tracker.end()
+                    continue
+                }
+                val delta = if (event.type == PointerEventType.Scroll) first.scrollDelta else first.panOffset
+                if (delta == Offset.Zero) continue
+                if (platformPreciseScrollDp > 0f && (delta.x != round(delta.x) || delta.y != round(delta.y))) precise = true
+                // Scrolled down, what is here goes up, as a page does.
+                val unit = when {
+                    event.type != PointerEventType.Scroll -> 1f
+                    platformScrollDeltaInPixels -> 1.dp.toPx()
+                    precise -> platformPreciseScrollDp.dp.toPx()
+                    else -> NotchPan.toPx()
+                }
+                tracker.move(GestureDevice.Wheel, first.position, 1f, 0f, -delta * unit)
+                after.changes.forEach { it.consume() }
+                continue
+            }
             when (event.type) {
                 PointerEventType.Scroll -> {
                     val zooms = event.keyboardModifiers.isCtrlPressed && first.type == PointerType.Mouse
@@ -303,7 +344,11 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.detectTr
                     // The innermost, as for a pinch below. This pass is the
                     // outermost's first, so a map in a page that zooms went
                     // without. Found porting it to the web, 2026-12-23.
-                    if (!wheeling && !innermostAt(tracker, first.position, zoom = true)) continue
+                    // Asked of one already at it too, which may have been panning.
+                    if (!innermostAt(tracker, first.position, zoom = true)) {
+                        if (wheeling) tracker.end()
+                        continue
+                    }
                     // Down, or toward the user, is out, as every browser and map has it.
                     val zoom = wheelZoom(delta, platformScrollDeltaInPixels)
                     tracker.move(GestureDevice.Wheel, first.position, zoom, 0f, Offset.Zero)
@@ -523,6 +568,9 @@ private val Offset.isSpecified: Boolean get() = this != Offset.Unspecified
 
 /** How long after a Ctrl and scroll the next must come to be the same gesture. */
 private const val WheelEndMillis = 250L
+
+/** How far a notch of a wheel pans, about what it scrolls a list. */
+private val NotchPan = 64.dp
 
 /** How much a pixel of a browser's Ctrl and scroll scales: a hundred pixels is e times. */
 private const val PixelZoom = 0.01f

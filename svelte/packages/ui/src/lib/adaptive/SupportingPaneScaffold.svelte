@@ -32,6 +32,7 @@
 	import PaneSeam from './PaneSeam.svelte';
 	import { hasRoomForTwoPanes } from './window-size-class.ts';
 	import { useWindowSizeClass } from './window-size.svelte.ts';
+	import { scrollbar } from '../components/list/scrollbar.ts';
 
 	let {
 		main,
@@ -117,7 +118,7 @@ by itself. For a list and what is chosen in it, `ListDetailPaneScaffold`.
 	style={styles({ '--_share': 1 - weight * fraction }, style)}
 	bind:clientWidth={total}
 >
-	<div bind:this={mainPane} id="{id}-main" class="k-pane main">{@render main()}</div>
+	<div bind:this={mainPane} id="{id}-main" class="k-pane main" {@attach scrollbar()}>{@render main()}</div>
 	{#if !one && fraction > 0}
 		<PaneSeam
 			share={1 - weight}
@@ -130,7 +131,7 @@ by itself. For a list and what is chosen in it, `ListDetailPaneScaffold`.
 		/>
 		<div class="supporting" inert={!supportingVisible}>
 			<!-- As wide as it will be, and cut off, so that it slides in and isn't squeezed. -->
-			<div bind:this={supportingPane} class="k-pane content" style:width={fraction < 1 && total > 0 ? `${total * weight}px` : undefined}>
+			<div bind:this={supportingPane} class="k-pane content" style:width={fraction < 1 && total > 0 ? `${total * weight}px` : undefined} {@attach scrollbar()}>
 				{@render supporting()}
 			</div>
 		</div>
@@ -147,6 +148,7 @@ by itself. For a list and what is chosen in it, `ListDetailPaneScaffold`.
 		flex: var(--_first) 1 0;
 	}
 	.supporting {
+		position: relative;
 		display: var(--_beside);
 		flex: var(--_second) 1 0;
 		min-width: 0;

@@ -5,15 +5,15 @@ import { open } from './pages.ts';
 const heard = async (page: Page, which: 'outer' | 'inner') => JSON.parse((await page.locator(`[data-${which}]`).textContent())!) as TransformGestureValue[];
 const last = async (page: Page, which: 'outer' | 'inner') => (await heard(page, which)).at(-1);
 
-const middle = async (page: Page) => {
-	const box = (await page.locator('.inner').boundingBox())!;
+const middle = async (page: Page, on = '.inner') => {
+	const box = (await page.locator(on).boundingBox())!;
 	return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 };
 
 /** Two fingers, each step of them where `where` says from the middle of the boxes. */
-async function fingers(page: Page, where: (t: number) => [number, number][], steps = 12) {
+async function fingers(page: Page, where: (t: number) => [number, number][], on = '.inner', steps = 12) {
 	const cdp = await page.context().newCDPSession(page);
-	const { x, y } = await middle(page);
+	const { x, y } = await middle(page, on);
 	const send = (type: string, points: [number, number][]) =>
 		cdp.send('Input.dispatchTouchEvent', { type: type as 'touchMove', touchPoints: points.map(([dx, dy], id) => ({ x: x + dx, y: y + dy, id })) });
 	await send('touchStart', where(0));
@@ -66,6 +66,22 @@ test.describe('Fingers', () => {
 		expect(await heard(page, 'outer')).toEqual([]);
 	});
 
+	test('the demo turns with a twist, and goes along with two fingers', async ({ page }) => {
+		await open(page, '/components/transform-gesture');
+		const now = () =>
+			page.locator('.frame .card').evaluate((it) => {
+				const { a, b, e, f } = new DOMMatrix(getComputedStyle(it).transform);
+				return { turned: (Math.atan2(b, a) * 180) / Math.PI, x: e, y: f };
+			});
+		await page.locator('.frame').scrollIntoViewIfNeeded();
+		await fingers(page, (t) => [[-60 * Math.cos(t), -60 * Math.sin(t)], [60 * Math.cos(t), 60 * Math.sin(t)]], '.frame');
+		expect((await now()).turned).toBeGreaterThan(30);
+		await fingers(page, (t) => [[-30 + 80 * t, 0], [30 + 80 * t, 0]], '.frame');
+		expect((await now()).x).toBeGreaterThan(50);
+		await page.getByRole('button', { name: 'Put it back' }).click();
+		expect(await now()).toEqual({ turned: 0, x: 0, y: 0 });
+	});
+
 	test('disabled, it hears nothing, and says it has ended', async ({ page }) => {
 		await open(page, '/gestures');
 		await page.getByRole('button', { name: 'Disable' }).click();
@@ -92,6 +108,37 @@ test('a wheel with Ctrl held zooms by a fifth a notch, and ends when it is quiet
 	await page.mouse.wheel(0, 200);
 	await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
 	expect(await heard(page, 'inner')).toHaveLength(2);
+});
+
+test('a scroll pans where it is asked to, but not a list’s, and Ctrl still zooms', async ({ page }) => {
+	await open(page, '/gestures?scroll');
+	const { x, y } = await middle(page);
+	await page.mouse.move(x + 60, y + 60);
+	await page.mouse.wheel(30, 100);
+	await expect.poll(async () => (await last(page, 'outer'))?.phase).toBe('ended');
+	const all = await heard(page, 'outer');
+	expect(all.map((it) => it.phase)).toEqual(['began', 'ended']);
+	expect(all[0]).toMatchObject({ device: 'wheel', magnification: 1, translation: { x: -30, y: -100 }, translationChange: { x: -30, y: -100 } });
+	// The pinch-only one inside it has no use for it.
+	expect(await heard(page, 'inner')).toEqual([]);
+	expect(await page.evaluate(() => scrollY)).toBe(0);
+
+	await page.keyboard.down('Control');
+	await page.mouse.wheel(0, -50);
+	await page.keyboard.up('Control');
+	await expect.poll(async () => (await last(page, 'inner'))?.phase).toBe('ended');
+	expect(await heard(page, 'outer')).toHaveLength(2);
+
+	const list = page.locator('.list');
+	const box = (await list.boundingBox())!;
+	await page.mouse.move(box.x + 40, box.y + 40);
+	await page.mouse.wheel(0, 40);
+	await expect.poll(() => list.evaluate((it) => it.scrollTop)).toBe(40);
+	expect(await heard(page, 'outer')).toHaveLength(2);
+	await list.evaluate((it) => (it.scrollTop = it.scrollHeight));
+	await page.mouse.wheel(0, 40);
+	await expect.poll(async () => (await heard(page, 'outer')).length).toBeGreaterThan(2);
+	expect(await page.evaluate(() => scrollY)).toBe(0);
 });
 
 test('Safari’s own pinch and twist are changes, and the page is kept from zooming', async ({ page, browserName }) => {

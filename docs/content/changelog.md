@@ -44,8 +44,14 @@ recommend the Svelte library.** Its pages are HTML, so they are there before any
 runs, and a browser's own search, zoom, translation and screen reader work on them. It
 is also far smaller.
 
-For Compose there is nothing new in the API and nothing to change. It has these fixes,
-most of them found in making the second library:
+For Compose there is one thing new in the API, and nothing to change:
+
+- **`Modifier.transformGesture`** has `scrollPans`, off by default, which has a trackpad's
+  two-finger scroll, or a mouse's wheel, move the content as two fingers on a screen do.
+  It is for a map or a canvas that has the window to itself. The Svelte library's
+  `transformGesture` has it too.
+
+It also has these fixes, most of them found in making the second library:
 
 - **`Chart` and `Sparkline`**: a line's value with a gap on either side of it, or the
   only one it has, is drawn as a dot. It wasn't drawn at all.
