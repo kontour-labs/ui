@@ -28,6 +28,9 @@
 :root[data-k-page-motion] [data-k-still='rail']:not([data-k-page] *) {
 	view-transition-name: k-rail;
 }
+:root[data-k-page-motion] [data-k-still='scrollbar']:not([data-k-page] *) {
+	view-transition-name: k-scrollbar;
+}
 :root[data-k-page-motion] [data-k-still='overlays']:not([data-k-page] *) {
 	view-transition-name: k-overlays;
 }

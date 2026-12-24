@@ -3,8 +3,8 @@
 	import type { ScrollbarOptions } from './scrollbar.ts';
 
 	export interface ScrollbarProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'>, ScrollbarOptions {
-		/** What it scrolls: `bind:this` of the element that does. */
-		scroller: HTMLElement | undefined;
+		/** What it scrolls: `bind:this` of the element that does, or `'page'` for the page itself. */
+		scroller: HTMLElement | 'page' | undefined;
 	}
 </script>
 
@@ -29,7 +29,8 @@
 
 	let bar: HTMLElement;
 	$effect(() => {
-		if (scroller) return runScrollbar(bar, scroller, { orientation, minThumbLength });
+		const scrolls = scroller === 'page' ? document.documentElement : scroller;
+		if (scrolls) return runScrollbar(bar, scrolls, { orientation, minThumbLength });
 	});
 </script>
 
@@ -46,6 +47,10 @@ needs nothing round it.
 </div>
 ```
 
+For the page itself, give it `scroller="page"`, once, in the app's layout and inside
+its `OverlayHost`. It is over the page and takes no room from it, so the page doesn't
+lose a strip and get it back as a dialog opens and closes.
+
 It is at the end of whatever it is in, which has to be `position: relative`. A screen
 reader isn't told of it, since the list says all that it does.
 -->
@@ -56,6 +61,8 @@ reader isn't told of it, since the list says all that it does.
 	aria-hidden="true"
 	hidden
 	data-axis={orientation}
+	data-page={scroller === 'page' ? '' : undefined}
+	data-k-still={scroller === 'page' ? 'scrollbar' : undefined}
 	data-always={alwaysVisible ? '' : undefined}
 	style={styles(scrollbarStyles({ colour, thickness, hoveredThickness, cornerInset, contentPadding }), style)}
 >

@@ -2492,7 +2492,7 @@
         "cornerInset?: Shape",
         "alwaysVisible?: boolean = false",
         "contentPadding?: Length | { top?: Length; bottom?: Length; start?: Length; end?: Length }",
-        "scroller: HTMLElement | undefined"
+        "scroller: HTMLElement | 'page' | undefined"
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
       "ScrollbarOptions": { "kind": "interface", "in": "components/list", "properties": [
         "orientation?: 'vertical' | 'horizontal'",
