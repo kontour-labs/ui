@@ -193,7 +193,7 @@ class SemanticsActionSweepTest {
 
         node.config.getOrNull(SemanticsActions.CustomActions)?.forEachIndexed { index, custom ->
             found += Reachable(node.id, "custom action \"${custom.label}\" on $where") { live ->
-                live.config.getOrNull(SemanticsActions.CustomActions)
+                val _ = live.config.getOrNull(SemanticsActions.CustomActions)
                     ?.getOrNull(index)?.action?.invoke()
             }
         }
@@ -208,7 +208,7 @@ class SemanticsActionSweepTest {
             val middle = range.start + (range.endInclusive - range.start) / 2f
             for (value in listOf(range.start, middle, range.endInclusive)) {
                 found += Reachable(node.id, "setProgress($value) on $where") { live ->
-                    live.config.getOrNull(SemanticsActions.SetProgress)?.action?.invoke(value)
+                    val _ = live.config.getOrNull(SemanticsActions.SetProgress)?.action?.invoke(value)
                 }
             }
         }
@@ -225,7 +225,7 @@ class SemanticsActionSweepTest {
             val (name, key) = paging
             if (node.config.contains(key)) {
                 found += Reachable(node.id, "$name on $where") { live ->
-                    live.config.getOrNull(key)?.action?.invoke()
+                    val _ = live.config.getOrNull(key)?.action?.invoke()
                 }
             }
         }

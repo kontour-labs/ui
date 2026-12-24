@@ -265,13 +265,13 @@ class ScrubberTest {
         val said = node.fetchSemanticsNode().config[SemanticsProperties.StateDescription]
         assertEquals("20 min. Run 1", said, "the playhead in a run says the value and the run")
         val actions = node.fetchSemanticsNode().config[SemanticsActions.CustomActions]
-        actions.first { it.label == "Next segment" }.action()
+        val _ = actions.first { it.label == "Next segment" }.action()
         waitForIdle()
         assertEquals(32f, value, "next segment from inside Run 1 goes to the Lift's start")
-        actions.first { it.label == "Previous segment" }.action()
+        val _ = actions.first { it.label == "Previous segment" }.action()
         waitForIdle()
         assertEquals(10f, value, "previous segment from the Lift's start goes to Run 1's")
-        node.performSemanticsAction(SemanticsActions.SetProgress) { it(150f) }
+        node.performSemanticsAction(SemanticsActions.SetProgress) { val _ = it(150f) }
         waitForIdle()
         assertEquals(100f, value, "setProgress past the end is held at the end")
     }
@@ -305,7 +305,7 @@ class ScrubberTest {
             mainClock.advanceTimeBy(48)
             // A tap on a fitted one has finished already, as the finger lifted.
             val before = finished
-            node.performSemanticsAction(SemanticsActions.SetProgress) { it(20f) }
+            node.performSemanticsAction(SemanticsActions.SetProgress) { val _ = it(20f) }
             mainClock.autoAdvance = true
             waitForIdle()
             assertEquals(20f, value, "showing $span at once")

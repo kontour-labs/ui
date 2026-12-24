@@ -93,7 +93,7 @@ class AdaptiveFrameTest {
 
         // Past 600dp by the accessible route, which a screen reader uses.
         onNodeWithContentDescription("Frame width").performSemanticsAction(SemanticsActions.SetProgress) {
-            it(700f)
+            val _ = it(700f)
         }
         waitForIdle()
         onNodeWithText("Medium · 700dp").assertExists()

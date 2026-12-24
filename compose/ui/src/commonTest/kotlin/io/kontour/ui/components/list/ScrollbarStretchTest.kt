@@ -53,11 +53,11 @@ class ScrollbarStretchTest {
         override fun createOverscrollEffect(): OverscrollEffect = object : OverscrollEffect {
             override val isInProgress: Boolean get() = false
             override fun applyToScroll(delta: Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource, performScroll: (Offset) -> Offset): Offset {
-                performScroll(delta)
+                val _ = performScroll(delta)
                 return delta
             }
             override suspend fun applyToFling(velocity: Velocity, performFling: suspend (Velocity) -> Velocity) {
-                performFling(velocity)
+                val _ = performFling(velocity)
             }
             override val node: DelegatableNode get() = object : Modifier.Node() {}
         }
@@ -87,7 +87,7 @@ class ScrollbarStretchTest {
             }
             override suspend fun applyToFling(velocity: Velocity, performFling: suspend (Velocity) -> Velocity) {
                 offset = 0f
-                performFling(velocity)
+                val _ = performFling(velocity)
             }
             override val node: DelegatableNode get() = object : Modifier.Node() {}
         }
@@ -122,7 +122,7 @@ class ScrollbarStretchTest {
             }
             override suspend fun applyToFling(velocity: Velocity, performFling: suspend (Velocity) -> Velocity) {
                 stretch = 0f
-                performFling(velocity)
+                val _ = performFling(velocity)
             }
             override val node: DelegatableNode get() = object : Modifier.Node() {}
         }

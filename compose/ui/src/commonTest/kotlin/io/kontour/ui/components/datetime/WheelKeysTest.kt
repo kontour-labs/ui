@@ -133,7 +133,7 @@ class WheelKeysTest {
     @Test
     fun aScreenReaderCanTurnTheDrum() = runComposeUiTest {
         val wheel = wheel()
-        drum().performSemanticsAction(SemanticsActions.SetProgress) { it(12f) }
+        drum().performSemanticsAction(SemanticsActions.SetProgress) { val _ = it(12f) }
         waitForIdle()
         assertEquals(12, wheel.index, "a screen reader's setProgress(12) turned the drum to ${wheel.index}")
         val range = drum().fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo]

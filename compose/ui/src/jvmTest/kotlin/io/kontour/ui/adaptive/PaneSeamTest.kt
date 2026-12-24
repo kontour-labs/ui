@@ -136,7 +136,7 @@ class PaneSeamTest {
         }
         waitForIdle()
 
-        onNodeWithContentDescription("Resize panes").performSemanticsAction(SemanticsActions.SetProgress) { it(0.6f) }
+        onNodeWithContentDescription("Resize panes").performSemanticsAction(SemanticsActions.SetProgress) { val _ = it(0.6f) }
         waitForIdle()
         val panes = 2000f - PaneScaffoldDefaults.HandleWidth.value
         assertEquals(0.6f * panes, listWidth, 2f, "setProgress(0.6) on a 2000px window")
@@ -148,7 +148,7 @@ class PaneSeamTest {
         assertEquals(1f - 280f / 2000f, range.range.endInclusive, 0.001f, "and ends where the other does")
 
         // Past the end is the end, as a drag there is.
-        onNodeWithContentDescription("Resize panes").performSemanticsAction(SemanticsActions.SetProgress) { it(0.95f) }
+        onNodeWithContentDescription("Resize panes").performSemanticsAction(SemanticsActions.SetProgress) { val _ = it(0.95f) }
         waitForIdle()
         assertEquals((1f - 280f / 2000f) * panes, listWidth, 2f, "setProgress(0.95) is held at the detail's minimum")
     }

@@ -15,6 +15,34 @@ from the version the app is on.
 
 ---
 
+## 0.6.0 to 0.6.1
+
+**Kotlin 2.5.0, for a Compose app on iOS or the web.** 0.6.1 is built with it, and an
+older Kotlin stops at `Incompatible ABI version 2.5.0`. The Compose plugin has the same
+version as Kotlin, so both move:
+
+```toml
+# Before
+kotlin = "2.4.21"
+
+# After
+kotlin = "2.5.0"
+```
+
+Move every place that names the version, `buildSrc` and `build-logic` included. An app
+for Android or the desktop alone can stay on Kotlin 2.4.20 or newer. Compose
+Multiplatform stays at 1.13.0. The Svelte library has nothing to change.
+
+**Check**
+
+- **Warnings about unused results.** Kotlin 2.5.0 warns where the result of a call such as
+  `runCatching` is dropped, which stops a build that treats warnings as errors. Where
+  dropping it is what you mean, write `val _ = runCatching { … }`.
+- **A compiler that runs out of memory.** 2.5.0 holds on to more during a build. Raise
+  `kotlin.daemon.jvmargs` in `gradle.properties`: kui's own went from 3 GB to 4.
+
+---
+
 ## 0.5.19 to 0.6.0
 
 **Nothing to change.** 0.6.0 adds a library for Svelte. The Compose API is the same,

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -63,6 +64,10 @@ class ScaffoldPaddingPassTest {
 
     @Test
     fun theContentMovesWithTheBarInOnePass() {
+        // A scene made by hand doesn't set Skia up, as the ones the other tests use do.
+        // Without this the test only passes when one of those has run before it.
+        ImageComposeScene(1, 1).close()
+
         val posted = Posted()
         val recomposer = FrameRecomposer(posted)
         val scene = CanvasLayersComposeScene(

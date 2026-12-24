@@ -1,10 +1,11 @@
 [versions]
 # Core build and tooling
 agp = "9.3.1"
-# 2.4.20 at least, which Compose Multiplatform 1.13 asks of a web build; the
-# newest patch of that line, as Kotlin's compatibility table pairs it with this
-# AGP and Gradle. Raised 2026-12-04 for 0.5.7.
-kotlin = "2.4.21"
+# What an iOS or web app needs at least, too: Kotlin 2.4 can't read a library built
+# with 2.5 there. Android and the desktop can, one version ahead. So moving to the next
+# 2.x is a break for those apps, and goes in the changelog as one. Raised 2026-12-24 for
+# 0.6.1.
+kotlin = "2.5.0"
 # 1.12 at least: `ImageComposeScene.calculateContentSize()`, which the screenshot
 # harness this library's tests are built on uses, lands there. See the README for
 # what that means for a consumer.

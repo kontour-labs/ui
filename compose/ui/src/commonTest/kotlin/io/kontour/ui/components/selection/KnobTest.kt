@@ -55,7 +55,7 @@ class KnobTest {
                 Knob(value = value, onValueChange = { value = it }, enabled = enabled, contentDescription = "Volume")
             }
         }
-        onNodeWithContentDescription("Volume").performSemanticsAction(SemanticsActions.SetProgress) { it(0.7f) }
+        onNodeWithContentDescription("Volume").performSemanticsAction(SemanticsActions.SetProgress) { val _ = it(0.7f) }
         assertEquals(0.7f, value)
         enabled = false
         waitForIdle()

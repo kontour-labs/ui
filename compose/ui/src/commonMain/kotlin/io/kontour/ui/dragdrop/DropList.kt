@@ -806,7 +806,7 @@ private fun <T : Any> LazyItemScope.DragItem(
     LaunchedEffect(host?.refocus) {
         if (host != null && host.refocus == item) {
             host.refocus = null
-            runCatching { focus.requestFocus() }
+            val _ = runCatching { focus.requestFocus() }
         }
     }
     val vertical = state.orientation == Orientation.Vertical

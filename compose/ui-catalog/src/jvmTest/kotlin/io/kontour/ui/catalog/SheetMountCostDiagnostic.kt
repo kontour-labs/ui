@@ -134,7 +134,7 @@ class SheetMountCostDiagnostic {
         // for JIT that every rung after it inherits, and the deltas tilt
         // downhill. Measured: rung 7 and a *second, identical* run of the same
         // configuration at the end of the file read 14.5ms and 8.9ms.
-        repeat(2) { steps.forEach { it.run() } }
+        repeat(2) { steps.forEach { val _ = it.run() } }
 
         val rungs = steps.map { Rung(it.name, it.isolates, it.measure()) }.toMutableList()
 

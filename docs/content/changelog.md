@@ -26,7 +26,20 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 ## Unreleased
 
-On `main`, and in the next release. Nothing yet.
+On `main`, and in the next release.
+
+### Breaking
+
+- **An iOS or web app built with Compose needs Kotlin 2.5.0.** The Compose library is
+  built with Kotlin 2.5.0 now, from 2.4.21, and an older Kotlin can't read it on those
+  two. An Android or desktop app can stay on 2.4.20 or newer. Nothing in the API has
+  changed. [Migrating](migrating.md) says what to move.
+
+### Changed
+
+- **A full Compose web app is a little smaller, and a tiny one is bigger.** Kotlin 2.5.0
+  does both. The gallery's download is 38 KB less, compressed. An app with only a button
+  in it is 30 KB more.
 
 ---
 

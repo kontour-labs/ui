@@ -803,7 +803,7 @@ private class BarFrame(private val chart: ResolvedChart, private val m: Mapper, 
 /** Each of [layer]'s places' index, its first where one repeats: up for lying bars, across for any other. */
 private fun placeIndexOf(layer: Layer, lying: Boolean): Map<Double, Int> {
     val places = if (lying) layer.up else layer.across
-    return HashMap<Double, Int>(places.size * 2).apply { places.forEachIndexed { j, place -> getOrPut(place) { j } } }
+    return HashMap<Double, Int>(places.size * 2).apply { places.forEachIndexed { j, place -> val _ = getOrPut(place) { j } } }
 }
 
 private fun DrawScope.drawBars(

@@ -267,7 +267,7 @@ class SelectListDragTest {
         }
 
         override suspend fun applyToFling(velocity: Velocity, performFling: suspend (Velocity) -> Velocity) {
-            performFling(velocity)
+            val _ = performFling(velocity)
             record.flings++
             record.stretch = 0f
         }

@@ -39,8 +39,9 @@ Each is published for **Android** (minSdk 29), **iOS** (`iosArm64` and
   incompatibility. (The floor was 1.12 at first, because the test suite's
   screenshot harness needs `ImageComposeScene.calculateContentSize()`. 0.5.7
   moved it to 1.13.)
-- **Kotlin 2.4.20** or newer. The libraries are built with 2.4.21, and Compose
-  1.13 needs 2.4.20 for a web build.
+- **Kotlin 2.5.0** or newer for iOS and the web, because the libraries are built with
+  it and an older Kotlin can't read them there. For Android and the desktop, **2.4.20**
+  or newer.
 - **Android minSdk 29, and compileSdk 37.1**, which Compose 1.13's Android
   artifacts ask for: `compileSdk { version = release(37) { minorApiLevel = 1 } }`.
 

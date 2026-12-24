@@ -255,7 +255,7 @@ private fun busyDays(scope: CalendarScope, year: Int): Map<LocalDate, Tone> {
         var day = maxOf(event.start.date, first)
         val end = lastDayOf(event.start, event.end)
         while (day <= end && day <= last) {
-            marks.getOrPut(day) { event.tone }
+            val _ = marks.getOrPut(day) { event.tone }
             day = day.plus(1, DateTimeUnit.DAY)
         }
     }

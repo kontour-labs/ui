@@ -96,7 +96,7 @@ class ImeChain internal constructor(
                     // leaves focus where it is, which is the same as the action
                     // key doing nothing; crashing on a form the user merely
                     // scrolled is worse.
-                    runCatching { next.requestFocus() }
+                    val _ = runCatching { next.requestFocus() }
                 } else {
                     onSubmit()
                 }
@@ -106,6 +106,6 @@ class ImeChain internal constructor(
 
     /** Focuses the first field. For a form the user arrived at in order to fill in. */
     fun focusFirst() {
-        ids.firstOrNull()?.let { runCatching { requesters.getValue(it).requestFocus() } }
+        ids.firstOrNull()?.let { val _ = runCatching { requesters.getValue(it).requestFocus() } }
     }
 }

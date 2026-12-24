@@ -395,12 +395,19 @@ MAX_FILES = 14
 # six `Regex` calls became loops, and `theme` fell from 728,602 to 710,069,
 # 18,533 less, with `button`, `icon` and `icons` down with it. `kotlin.text.regex`
 # is still 55,268 before Binaryen, so something outside `:ui` reaches it too.
+#
+# Raised 2026-12-24 for 0.6.1, `--update` over a build on a Mac, by Kotlin 2.5.0 alone:
+# `empty`, with nothing of ours in it, is 589,408 from 567,795, `theme` 734,988 from
+# 707,061, `button` 813,469 from 783,493, and `icon` 791,533 from 743,226. The standard
+# library brings a larger `kotlin.text.regex` and new code to write and read decimals,
+# `kotlin.internal.dtoa`. An app that uses more gets it back: `app` above went from
+# 3,294,434 to 3,256,492.
 PROBE_CEILINGS: dict[str, int] = {
-    "empty": 588_000,
-    "theme": 751_000,
-    "button": 829_000,
-    "icon": 753_000,
-    "icons": 761_000,
+    "empty": 608_000,
+    "theme": 758_000,
+    "button": 838_000,
+    "icon": 816_000,
+    "icons": 820_000,
 }
 
 PROBE_BASELINES = {

@@ -107,7 +107,7 @@ class ActivityCalendarTest {
         assertTrue("4 activities on Friday, 5 June 2026" in said, "and says what happened: $said")
         val actions = week.config.getOrNull(SemanticsActions.CustomActions).orEmpty()
         assertEquals(5, actions.size, "a day to pick for each day of the week so far")
-        actions.last().action()
+        val _ = actions.last().action()
         assertEquals(listOf(end), picked)
     }
 

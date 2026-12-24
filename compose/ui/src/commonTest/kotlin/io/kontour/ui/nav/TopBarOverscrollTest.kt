@@ -473,7 +473,7 @@ private class SlidingOverscroll : OverscrollEffect {
     }
 
     override suspend fun applyToFling(velocity: Velocity, performFling: suspend (Velocity) -> Velocity) {
-        performFling(velocity)
+        val _ = performFling(velocity)
         slid = 0f
     }
 }

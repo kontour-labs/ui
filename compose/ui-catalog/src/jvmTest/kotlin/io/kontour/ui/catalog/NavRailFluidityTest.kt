@@ -183,7 +183,7 @@ class NavRailFluidityTest {
             val nodes = onAllNodesWithText(label, useUnmergedTree = true).fetchSemanticsNodes()
             val node = nodes.firstOrNull() ?: return@repeat
             val results = mutableListOf<TextLayoutResult>()
-            node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+            val _ = node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
             val layout = results.singleOrNull() ?: return@repeat
             measured++
             if (layout.didOverflowWidth || layout.hasVisualOverflow) squeezed++

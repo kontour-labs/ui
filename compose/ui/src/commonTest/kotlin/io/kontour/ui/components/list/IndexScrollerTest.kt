@@ -297,18 +297,18 @@ class IndexScrollerTest {
         val actions = node()[SemanticsActions.CustomActions].map { it.label }
         assertEquals(listOf("Next section"), actions, "at the first section")
 
-        onNodeWithTag("index").performSemanticsAction(SemanticsActions.SetProgress) { it(5f) }
+        onNodeWithTag("index").performSemanticsAction(SemanticsActions.SetProgress) { val _ = it(5f) }
         waitForIdle()
         assertEquals(indexed.sections[5].itemIndex, list.firstVisibleItemIndex)
         assertEquals(indexed.sections[5].label, node()[SemanticsProperties.StateDescription])
         assertEquals(5f, node()[SemanticsProperties.ProgressBarRangeInfo].current)
 
-        node()[SemanticsActions.CustomActions].first { it.label == "Next section" }.action()
+        val _ = node()[SemanticsActions.CustomActions].first { it.label == "Next section" }.action()
         waitForIdle()
         assertEquals(indexed.sections[6].itemIndex, list.firstVisibleItemIndex)
 
         // `#` is said as a word.
-        onNodeWithTag("index").performSemanticsAction(SemanticsActions.SetProgress) { it(indexed.sections.lastIndex.toFloat()) }
+        onNodeWithTag("index").performSemanticsAction(SemanticsActions.SetProgress) { val _ = it(indexed.sections.lastIndex.toFloat()) }
         waitForIdle()
         assertEquals("Other", node()[SemanticsProperties.StateDescription])
     }

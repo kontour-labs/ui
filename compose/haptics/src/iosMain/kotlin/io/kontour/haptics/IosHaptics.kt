@@ -474,7 +474,7 @@ private class IosRumble(timeout: Duration, private val onStopped: (IosRumble) ->
         AppleHaptics.playing -= this
         onStopped(this)
         onMain {
-            runCatching { player?.stopAtTime(CHHapticTimeImmediate, null) }
+            val _ = runCatching { player?.stopAtTime(CHHapticTimeImmediate, null) }
             player = null
         }
     }

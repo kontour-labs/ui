@@ -114,7 +114,7 @@ class PseudoLocaleSweepTest {
             waitForIdle()
             overflowed = onAllNodes(hasTextLayout, useUnmergedTree = true).fetchSemanticsNodes().any { node ->
                 val layouts = mutableListOf<TextLayoutResult>()
-                node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
+                val _ = node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
                 // Cut at the top or bottom, not truncated to its lines: a
                 // single-line label ending in an ellipsis is a choice.
                 layouts.any { it.didOverflowHeight && !it.multiParagraph.didExceedMaxLines }

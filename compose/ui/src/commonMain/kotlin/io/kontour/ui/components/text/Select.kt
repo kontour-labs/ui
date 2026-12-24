@@ -860,7 +860,7 @@ private fun SelectFrame(
 
     if (editor != null) {
         LaunchedEffect(expanded) {
-            if (expanded) runCatching { editorFocus.requestFocus() }
+            if (expanded) { val _ = runCatching { editorFocus.requestFocus() } }
         }
     }
 
@@ -953,7 +953,7 @@ private fun SelectFrame(
                     // padding does. It closed the list, and threw away what had
                     // been typed, for a press a few pixels off the words.
                     if (editor != null && expanded) {
-                        runCatching { editorFocus.requestFocus() }
+                        val _ = runCatching { editorFocus.requestFocus() }
                     } else {
                         setExpanded(!expanded)
                     }
@@ -1037,7 +1037,7 @@ private fun SelectFrame(
             entrance = entrance,
             typeInto = typeInList?.let { type ->
                 { typed: String ->
-                    runCatching { editorFocus.requestFocus() }
+                    val _ = runCatching { editorFocus.requestFocus() }
                     type(typed)
                 }
             },

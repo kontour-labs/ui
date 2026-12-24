@@ -223,7 +223,7 @@ internal fun DragHost?.movesFor(
     // target that attaches later — a column a `LazyRow` lays out after this
     // card's — or one that leaves offers the moves again. Read in composition
     // it did nothing, since the block it fed was the same block every time.
-    host.attached.size
+    val _ = host.attached.size
     // A list that keeps its own offers its items no move out, and is offered none in.
     if (list?.ownOnly == true) return@buildList
     val probe = DragSession.probe(spec)

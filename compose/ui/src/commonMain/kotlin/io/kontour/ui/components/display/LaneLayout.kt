@@ -66,7 +66,7 @@ internal class LaneGraph(val rows: List<LaneRow>, val width: Int)
 internal fun layOutLanes(ids: List<Any>, parents: List<List<Any>>): LaneGraph {
     class Lane(val expects: Any, val ink: Int, val owners: List<Int>, val parent: Int)
 
-    val rowOf = HashMap<Any, Int>(ids.size).apply { ids.forEachIndexed { row, id -> getOrPut(id) { row } } }
+    val rowOf = HashMap<Any, Int>(ids.size).apply { ids.forEachIndexed { row, id -> val _ = getOrPut(id) { row } } }
     val lanes = ArrayList<Lane?>()
     var turns = 0
     fun freeSlot(from: Int = 0): Int {
@@ -133,7 +133,7 @@ internal fun layOutLanes(ids: List<Any>, parents: List<List<Any>>): LaneGraph {
  * `BranchProgress` has got to — or null when [reached] is not in the list.
  */
 internal fun reachedRows(ids: List<Any>, parents: List<List<Any>>, reached: Any): BooleanArray? {
-    val rowOf = HashMap<Any, Int>(ids.size).apply { ids.forEachIndexed { row, id -> getOrPut(id) { row } } }
+    val rowOf = HashMap<Any, Int>(ids.size).apply { ids.forEachIndexed { row, id -> val _ = getOrPut(id) { row } } }
     val start = rowOf[reached] ?: return null
     val seen = BooleanArray(ids.size)
     val queue = ArrayDeque<Int>().apply { add(start) }
