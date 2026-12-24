@@ -315,6 +315,28 @@ test('its controls go into the top of it and to its foot, and come back', async 
 	await expect.poll(async () => Math.round((await sheet(page).boundingBox())!.y - (await status.boundingBox())!.y - riding.height)).toBe(Math.round(over.y - riding.y - riding.height));
 });
 
+test('a control that stays put at the top cuts nothing off what is in the sheet before it is there', async ({ page }) => {
+	await open(page, plain);
+	await choose(page, 'At full height', 'Top');
+	await page.getByRole('form', { name: 'Knobs' }).getByRole('switch', { name: 'Top stays put' }).click();
+	const heading = page.getByRole('heading', { name: 'Perth Underground' }).last();
+	// What is clipped can't be pressed, though it still has a box.
+	const shown = () =>
+		heading.evaluate((it) => {
+			it.scrollIntoView({ block: 'center' });
+			const box = it.getBoundingClientRect();
+			return [0.15, 0.5, 0.85].every((down) => it.contains(document.elementFromPoint(box.x + 8, box.y + box.height * down)));
+		});
+	await expect.poll(shown).toBe(true);
+	await drag(page, -150);
+	await expect.poll(shown).toBe(true);
+	await drag(page, -400);
+	await rests(page, 0);
+	await expect.poll(shown).toBe(true);
+	const status = page.getByRole('button', { name: 'Live · 2 min' });
+	expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual((await status.boundingBox())!.y + (await status.boundingBox())!.height);
+});
+
 test('its controls stand beside one that has room beside it, the furthest from the side on top', async ({ page }) => {
 	await page.setViewportSize({ width: 900, height: 900 });
 	await open(page, plain);
