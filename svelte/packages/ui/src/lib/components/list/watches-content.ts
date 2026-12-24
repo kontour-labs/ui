@@ -1,6 +1,11 @@
 /** Where a scroller's `scroll` is heard: the page's own is the document's, and never its element's. */
 export const saysItScrolled = (scroller: HTMLElement): HTMLElement | Document => (scroller === scroller.ownerDocument.documentElement ? scroller.ownerDocument : scroller);
 
+const changed = 'k-content';
+
+/** Says that how much is in a scroller has changed where nothing can be seen to: what is typed in a `<textarea>` is no child of it. */
+export const saysItChanged = (scroller: HTMLElement): boolean => scroller.dispatchEvent(new CustomEvent(changed));
+
 /** Calls `read` now, and whenever how much there is to scroll, or how far it has been, may have changed. Answers how to stop. */
 export function watchesContent(scroller: HTMLElement, read: () => void): () => void {
 	const sizes = new ResizeObserver(read);
@@ -17,9 +22,11 @@ export function watchesContent(scroller: HTMLElement, read: () => void): () => v
 	children.observe(scroller, { childList: true });
 	const says = saysItScrolled(scroller);
 	says.addEventListener('scroll', read, { passive: true });
+	scroller.addEventListener(changed, read);
 	return () => {
 		sizes.disconnect();
 		children.disconnect();
 		says.removeEventListener('scroll', read);
+		scroller.removeEventListener(changed, read);
 	};
 }

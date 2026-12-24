@@ -37,6 +37,7 @@ attachment, and for a component that decides for itself when its own shows.
 	import OverlaySurface from './OverlaySurface.svelte';
 	import { describe, isOver, touchDuration } from './tooltip-parts.ts';
 	import { boundsOf } from './written-in.ts';
+	import { scrollbar } from '../components/list/scrollbar.ts';
 
 	let { visible, content, anchor, describes, side, alignment, tooltipStyle = 'plain', onDismiss, onBubble, style, ...rest }: TooltipOverlayProps = $props();
 
@@ -140,7 +141,7 @@ attachment, and for a component that decides for itself when its own shows.
 			)}
 			{@attach held}
 		>
-			<div class="scroller" data-card={card ? '' : undefined} {@attach measured}>
+			<div class="scroller" data-card={card ? '' : undefined} {@attach measured} {@attach scrollbar({ cornerInset: 'container', colour: card ? undefined : 'onSurfaceInverse' })}>
 				<div class="words k-type-label-medium"><SlotContent {content} /></div>
 			</div>
 		</OverlaySurface>

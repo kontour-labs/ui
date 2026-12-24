@@ -40,6 +40,7 @@
 	import PaneSeam from './PaneSeam.svelte';
 	import { hasRoomForTwoPanes } from './window-size-class.ts';
 	import { useWindowSizeClass } from './window-size.svelte.ts';
+	import { scrollbar } from '../components/list/scrollbar.ts';
 
 	let {
 		focus,
@@ -206,6 +207,7 @@ by itself. Neither is ever taken off the page, so the list is where it was left.
 		inert={one && focus !== 'list'}
 		data-moving={moving || held ? '' : undefined}
 		style={pose('list')}
+		{@attach scrollbar()}
 	>
 		{@render list()}
 	</div>
@@ -219,6 +221,7 @@ by itself. Neither is ever taken off the page, so the list is where it was left.
 		style={pose('detail')}
 		ontouchstartcapture={() => (sign = along(detailPane))}
 		{@attach swipe.follow(() => along(detailPane) > 0)}
+		{@attach scrollbar()}
 	>
 		<DetailPane back={() => (two ? outer.current : toList)} children={detail} />
 	</div>
@@ -236,6 +239,13 @@ by itself. Neither is ever taken off the page, so the list is where it was left.
 		position: var(--_away-position);
 		inset: 0;
 		visibility: var(--_away-visibility);
+	}
+	/* The bar is beside its pane, and would stay where it was. */
+	.away + :global(.k-scrollbar) {
+		visibility: var(--_away-visibility);
+	}
+	.k-pane[data-moving] + :global(.k-scrollbar) {
+		visibility: hidden;
 	}
 	/* A page while it moves, which hides the one it is over. */
 	.k-pane[data-moving] {

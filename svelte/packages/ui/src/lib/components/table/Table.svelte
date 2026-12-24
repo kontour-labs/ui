@@ -64,6 +64,7 @@
 	import Checkbox from '../selection/Checkbox.svelte';
 	import TriStateCheckbox from '../selection/TriStateCheckbox.svelte';
 	import { columnKey, fitOf, givenEnds, pinning, sortedBy, tableTracks } from './table.ts';
+	import { scrollbar } from '../list/scrollbar.ts';
 
 	const uid = $props.id();
 
@@ -293,15 +294,8 @@ the table is on, or `colours.container` if you gave one. On a picture, give one.
 	{/if}
 {/snippet}
 
-<!-- svelte-ignore a11y_no_noninteractive_tabindex (one that scrolls and has nothing in it to focus could not be scrolled from the keyboard) -->
 <div
-	{...rest}
-	bind:this={scroller}
-	class={['table', className]}
-	data-outlined={outlined ? '' : undefined}
-	role={scrolls && label ? 'group' : undefined}
-	aria-label={scrolls ? label : undefined}
-	tabindex={scrolls && !opens && !leading && !cells.some((cell) => cell.sorts) ? 0 : undefined}
+	class={['frame', className]}
 	style={styles(
 		{
 			'--_container': colourValue(colours?.container),
@@ -320,162 +314,186 @@ the table is on, or `colours.container` if you gave one. On a picture, give one.
 		},
 		style,
 	)}
-	{@attach measures}
 >
-	<!-- The roles are what these have already, and what some browsers take from a table that is laid out as a grid. -->
-	<!-- svelte-ignore a11y_no_redundant_roles -->
-	<table
-		role="table"
-		aria-label={label}
-		data-lines={lines}
-		data-disabled={disabled ? '' : undefined}
-		data-shifted={shift > 0 ? '' : undefined}
-		data-narrowed={narrowed > 0 ? '' : undefined}
-		style={styles({
-			'--_tracks': tracks.template,
-			...Object.fromEntries(
-				places.flatMap(({ at, end, back, cut }, index) => [
-					[`--_at-${index}`, at],
-					[`--_end-${index}`, end],
-					[`--_back-${index}`, `${back}px`],
-					[`--_cut-${index}`, `${cut}px`],
-				]),
-			),
-			'--_narrowed': narrowed || undefined,
-		})}
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex (one that scrolls and has nothing in it to focus could not be scrolled from the keyboard) -->
+	<div
+		{...rest}
+		bind:this={scroller}
+		class="table"
+		data-outlined={outlined ? '' : undefined}
+		role={scrolls && label ? 'group' : undefined}
+		aria-label={scrolls ? label : undefined}
+		tabindex={scrolls && !opens && !leading && !cells.some((cell) => cell.sorts) ? 0 : undefined}
+		{@attach measures}
+		{@attach scrollbar({ cornerInset: outlined ? 'container' : undefined, contentPadding: { top: 'var(--_head, 0px)', bottom: 'var(--_foot, 0px)' } })}
+		{@attach scrollbar({ orientation: 'horizontal', cornerInset: outlined ? 'container' : undefined, contentPadding: { bottom: 'var(--_foot, 0px)', start: 'var(--_pinned, 0px)' } })}
 	>
+		<!-- The roles are what these have already, and what some browsers take from a table that is laid out as a grid. -->
 		<!-- svelte-ignore a11y_no_redundant_roles -->
-		<thead role="rowgroup">
+		<table
+			role="table"
+			aria-label={label}
+			data-lines={lines}
+			data-disabled={disabled ? '' : undefined}
+			data-shifted={shift > 0 ? '' : undefined}
+			data-narrowed={narrowed > 0 ? '' : undefined}
+			style={styles({
+				'--_tracks': tracks.template,
+				...Object.fromEntries(
+					places.flatMap(({ at, end, back, cut }, index) => [
+						[`--_at-${index}`, at],
+						[`--_end-${index}`, end],
+						[`--_back-${index}`, `${back}px`],
+						[`--_cut-${index}`, `${cut}px`],
+					]),
+				),
+				'--_narrowed': narrowed || undefined,
+			})}
+		>
 			<!-- svelte-ignore a11y_no_redundant_roles -->
-			<tr role="row">
-				{#if leading}
-					<!-- svelte-ignore a11y_no_redundant_roles -->
-					<td role="cell" class="pick" data-pin="" data-edge={lead.edge} style={lead.style}>
-						<TriStateCheckbox state={every} disabled={disabled || items.length === 0} aria-label={theme.strings.selectAllRows} onclick={chooseEvery} />
-					</td>
-				{/if}
-				{#each cells as cell (cell.key)}
-					{const sorted = $derived(sort?.column === cell.key ? (sort.direction ?? 'ascending') : undefined)}
-					<!-- svelte-ignore a11y_no_redundant_roles -->
-					<th
-						role="columnheader"
-						scope="col"
-						aria-sort={sorted ?? (cell.sorts ? 'none' : undefined)}
-						data-title={cell.fit === 'share' ? cell.column.title : undefined}
-						data-pin={cell.pin}
-						data-edge={cell.edge}
-						data-align={cell.align}
-						data-fit={cell.fit}
-						data-sorts={cell.sorts ? '' : undefined}
-						data-sorted={sorted}
-						style={cell.style}
-					>
-						{#snippet arrow()}
-							<span class="arrow">
-								{#if sorted}
-									<Icon icon={sorted === 'ascending' ? (sortAscendingIcon ?? theme.icons.sortAscending) : (sortDescendingIcon ?? theme.icons.sortDescending)} size="var(--k-sizing-icon-small)" />
-								{/if}
-							</span>
-						{/snippet}
-						{#snippet title()}
-							<!-- Before the title in a column set against its end, so that the title ends where the figures do. -->
-							<span class="title">
-								{#if cell.sorts && cell.align === 'end'}{@render arrow()}{/if}
-								<Text textStyle="labelMedium" maxLines={2} overflow="ellipsis">{cell.column.title}</Text>
-								{#if cell.sorts && cell.align !== 'end'}{@render arrow()}{/if}
-							</span>
-						{/snippet}
-						{#if cell.sorts}
-							<button type="button" class="inner sort k-press" {disabled} onclick={() => onSortChange?.(sortedBy(sort, cell.key))} {@attach press}>{@render title()}</button>
-						{:else}
-							<div class="inner">{@render title()}</div>
-						{/if}
-					</th>
-				{/each}
-			</tr>
-		</thead>
-		<!-- svelte-ignore a11y_no_redundant_roles -->
-		<tbody role="rowgroup" class="k-type-body-medium">
-			{#each items as item, index (keyOf(item))}
-				{const at = $derived(keyOf(item))}
-				{const on = $derived(selection !== 'none' && selected.has(at))}
-				{const announcement = $derived(rowAnnouncement?.(item))}
-				<!-- svelte-ignore a11y_no_redundant_roles, a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions (the row's checkbox or button has the keyboard, and this only makes it larger) -->
-				<tr
-					role="row"
-					id="{uid}-{index}"
-					aria-label={announcement}
-					data-striped={striped && index % 2 === 1 ? '' : undefined}
-					data-selected={on ? '' : undefined}
-					data-acts={(opens || ticks) && !disabled ? '' : undefined}
-					data-k-selection-row={ticks ? '' : undefined}
-					onclick={opens || ticks ? onrowclick : undefined}
-					{@attach ticks && !disabled && press}
-				>
-					{#if leading}
-						<!-- svelte-ignore a11y_no_redundant_roles -->
-						<td role="cell" class="pick" data-pin="" data-edge={lead.edge} style={lead.style}>
-							<Checkbox
-								checked={on}
-								{disabled}
-								onCheckedChange={(now) => toggle(at, now)}
-								aria-label={announcement ?? (opens ? theme.strings.selectRow : undefined)}
-								aria-labelledby={ticks && announcement === undefined ? `${uid}-${index}` : undefined}
-							/>
-						</td>
-					{/if}
-					{#each cells as cell, column (cell.key)}
-						<!-- The first column is what a row is known by, and a screen reader says it on the way down any other. -->
-						<svelte:element
-							this={column === 0 ? 'th' : 'td'}
-							role={column === 0 ? 'rowheader' : 'cell'}
-							scope={column === 0 ? 'row' : undefined}
-							data-pin={cell.pin}
-							data-edge={cell.edge}
-							data-align={cell.align}
-							data-numeric={cell.numeric ? '' : undefined}
-							data-fit={cell.fit}
-							style={cell.style}
-						>
-							<div class="inner">
-								{#if cell.column.cell}{@render cell.column.cell(item)}{:else}{@render words(String(cell.column.text?.(item) ?? ''), cell.column.maxLines ?? 1)}{/if}
-							</div>
-							{#if opens && column === opener}
-								{const named = $derived({ 'aria-label': announcement, 'aria-labelledby': announcement === undefined ? `${uid}-${index}` : undefined })}
-								{#if rowHref}
-									<a class="open" href={disabled ? undefined : rowHref(item)} aria-disabled={disabled ? 'true' : undefined} role={disabled ? 'link' : undefined} {...named} onclick={() => open(item)} {@attach press}></a>
-								{:else}
-									<button type="button" class="open" {disabled} aria-pressed={selection === 'single' ? on : undefined} {...named} onclick={() => open(item)} {@attach press}></button>
-								{/if}
-							{/if}
-						</svelte:element>
-					{/each}
-				</tr>
-			{/each}
-		</tbody>
-		{#if footed}
-			<!-- svelte-ignore a11y_no_redundant_roles -->
-			<tfoot role="rowgroup" class="k-type-body-medium">
+			<thead role="rowgroup">
 				<!-- svelte-ignore a11y_no_redundant_roles -->
 				<tr role="row">
 					{#if leading}
 						<!-- svelte-ignore a11y_no_redundant_roles -->
-						<td role="cell" class="pick" data-pin="" data-edge={lead.edge} style={lead.style}></td>
+						<td role="cell" class="pick" data-pin="" data-edge={lead.edge} style={lead.style}>
+							<TriStateCheckbox state={every} disabled={disabled || items.length === 0} aria-label={theme.strings.selectAllRows} onclick={chooseEvery} />
+						</td>
 					{/if}
 					{#each cells as cell (cell.key)}
+						{const sorted = $derived(sort?.column === cell.key ? (sort.direction ?? 'ascending') : undefined)}
 						<!-- svelte-ignore a11y_no_redundant_roles -->
-						<td role="cell" data-pin={cell.pin} data-edge={cell.edge} data-align={cell.align} data-numeric={cell.numeric ? '' : undefined} data-fit={cell.fit} style={cell.style}>
-							<div class="inner">{#if cell.column.footer !== undefined}{@render words(cell.column.footer, 1)}{/if}</div>
-						</td>
+						<th
+							role="columnheader"
+							scope="col"
+							aria-sort={sorted ?? (cell.sorts ? 'none' : undefined)}
+							data-title={cell.fit === 'share' ? cell.column.title : undefined}
+							data-pin={cell.pin}
+							data-edge={cell.edge}
+							data-align={cell.align}
+							data-fit={cell.fit}
+							data-sorts={cell.sorts ? '' : undefined}
+							data-sorted={sorted}
+							style={cell.style}
+						>
+							{#snippet arrow()}
+								<span class="arrow">
+									{#if sorted}
+										<Icon icon={sorted === 'ascending' ? (sortAscendingIcon ?? theme.icons.sortAscending) : (sortDescendingIcon ?? theme.icons.sortDescending)} size="var(--k-sizing-icon-small)" />
+									{/if}
+								</span>
+							{/snippet}
+							{#snippet title()}
+								<!-- Before the title in a column set against its end, so that the title ends where the figures do. -->
+								<span class="title">
+									{#if cell.sorts && cell.align === 'end'}{@render arrow()}{/if}
+									<Text textStyle="labelMedium" maxLines={2} overflow="ellipsis">{cell.column.title}</Text>
+									{#if cell.sorts && cell.align !== 'end'}{@render arrow()}{/if}
+								</span>
+							{/snippet}
+							{#if cell.sorts}
+								<button type="button" class="inner sort k-press" {disabled} onclick={() => onSortChange?.(sortedBy(sort, cell.key))} {@attach press}>{@render title()}</button>
+							{:else}
+								<div class="inner">{@render title()}</div>
+							{/if}
+						</th>
 					{/each}
 				</tr>
-			</tfoot>
-		{/if}
-	</table>
+			</thead>
+			<!-- svelte-ignore a11y_no_redundant_roles -->
+			<tbody role="rowgroup" class="k-type-body-medium">
+				{#each items as item, index (keyOf(item))}
+					{const at = $derived(keyOf(item))}
+					{const on = $derived(selection !== 'none' && selected.has(at))}
+					{const announcement = $derived(rowAnnouncement?.(item))}
+					<!-- svelte-ignore a11y_no_redundant_roles, a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions (the row's checkbox or button has the keyboard, and this only makes it larger) -->
+					<tr
+						role="row"
+						id="{uid}-{index}"
+						aria-label={announcement}
+						data-striped={striped && index % 2 === 1 ? '' : undefined}
+						data-selected={on ? '' : undefined}
+						data-acts={(opens || ticks) && !disabled ? '' : undefined}
+						data-k-selection-row={ticks ? '' : undefined}
+						onclick={opens || ticks ? onrowclick : undefined}
+						{@attach ticks && !disabled && press}
+					>
+						{#if leading}
+							<!-- svelte-ignore a11y_no_redundant_roles -->
+							<td role="cell" class="pick" data-pin="" data-edge={lead.edge} style={lead.style}>
+								<Checkbox
+									checked={on}
+									{disabled}
+									onCheckedChange={(now) => toggle(at, now)}
+									aria-label={announcement ?? (opens ? theme.strings.selectRow : undefined)}
+									aria-labelledby={ticks && announcement === undefined ? `${uid}-${index}` : undefined}
+								/>
+							</td>
+						{/if}
+						{#each cells as cell, column (cell.key)}
+							<!-- The first column is what a row is known by, and a screen reader says it on the way down any other. -->
+							<svelte:element
+								this={column === 0 ? 'th' : 'td'}
+								role={column === 0 ? 'rowheader' : 'cell'}
+								scope={column === 0 ? 'row' : undefined}
+								data-pin={cell.pin}
+								data-edge={cell.edge}
+								data-align={cell.align}
+								data-numeric={cell.numeric ? '' : undefined}
+								data-fit={cell.fit}
+								style={cell.style}
+							>
+								<div class="inner">
+									{#if cell.column.cell}{@render cell.column.cell(item)}{:else}{@render words(String(cell.column.text?.(item) ?? ''), cell.column.maxLines ?? 1)}{/if}
+								</div>
+								{#if opens && column === opener}
+									{const named = $derived({ 'aria-label': announcement, 'aria-labelledby': announcement === undefined ? `${uid}-${index}` : undefined })}
+									{#if rowHref}
+										<a class="open" href={disabled ? undefined : rowHref(item)} aria-disabled={disabled ? 'true' : undefined} role={disabled ? 'link' : undefined} {...named} onclick={() => open(item)} {@attach press}></a>
+									{:else}
+										<button type="button" class="open" {disabled} aria-pressed={selection === 'single' ? on : undefined} {...named} onclick={() => open(item)} {@attach press}></button>
+									{/if}
+								{/if}
+							</svelte:element>
+						{/each}
+					</tr>
+				{/each}
+			</tbody>
+			{#if footed}
+				<!-- svelte-ignore a11y_no_redundant_roles -->
+				<tfoot role="rowgroup" class="k-type-body-medium">
+					<!-- svelte-ignore a11y_no_redundant_roles -->
+					<tr role="row">
+						{#if leading}
+							<!-- svelte-ignore a11y_no_redundant_roles -->
+							<td role="cell" class="pick" data-pin="" data-edge={lead.edge} style={lead.style}></td>
+						{/if}
+						{#each cells as cell (cell.key)}
+							<!-- svelte-ignore a11y_no_redundant_roles -->
+							<td role="cell" data-pin={cell.pin} data-edge={cell.edge} data-align={cell.align} data-numeric={cell.numeric ? '' : undefined} data-fit={cell.fit} style={cell.style}>
+								<div class="inner">{#if cell.column.footer !== undefined}{@render words(cell.column.footer, 1)}{/if}</div>
+							</td>
+						{/each}
+					</tr>
+				</tfoot>
+			{/if}
+		</table>
+	</div>
 </div>
 
 <style>
+	/* What the bars are laid out in, which stay where they are as the rows go by. */
+	:where(.frame) {
+		position: relative;
+		isolation: isolate;
+		display: flex;
+		flex-direction: column;
+		box-sizing: border-box;
+		width: 100%;
+		min-width: 0;
+	}
 	:where(.table) {
+		flex: 1 1 auto;
 		--_rule: var(--k-sizing-divider-thickness);
 		--_line: var(--_lines, var(--k-colour-outline-subtle));
 		/* What the rows pass under has to cover them. */
@@ -490,8 +508,6 @@ the table is on, or `colours.container` if you gave one. On a picture, give one.
 		background-color: var(--_container, transparent);
 		scroll-padding-block: var(--_head, var(--k-sizing-control-height-medium)) var(--_foot, 0px);
 		scroll-padding-inline-start: var(--_pinned, 0px);
-		scrollbar-width: thin;
-		scrollbar-color: var(--k-colour-outline-strong) transparent;
 	}
 	/*
 	 * What is in a part that stays put is in view already, and would be scrolled to
