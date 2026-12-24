@@ -169,8 +169,13 @@ A dialog's panel, in the middle of what the window has left. It goes in an
 		gap: var(--k-spacing-sm);
 		padding: var(--k-spacing-lg);
 	}
+	/*
+	 * Half of the room above the buttons, and theirs the other half. A line of text is
+	 * trimmed to its letters, and a browser counts what was trimmed off the last one as
+	 * something to scroll to where there is no room for it in here.
+	 */
 	.content[data-over-buttons] {
-		padding-bottom: 0;
+		padding-bottom: var(--k-spacing-sm);
 	}
 	.content > :global(*) {
 		flex: none;
@@ -186,7 +191,7 @@ A dialog's panel, in the middle of what the window has left. It goes in an
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--k-spacing-xs);
-		padding: calc(var(--k-spacing-sm) * 2) var(--k-spacing-lg) var(--k-spacing-lg);
+		padding: var(--k-spacing-sm) var(--k-spacing-lg) var(--k-spacing-lg);
 	}
 	.actions > :global(*) {
 		flex: 1 1 0;

@@ -166,6 +166,18 @@ test.describe('AlertDialog', () => {
 		await expect(dialog(page)).toHaveAccessibleDescription('Perth Underground will be taken off your home screen.');
 	});
 
+	test('with room for its message, it has nothing to scroll', async ({ page }) => {
+		for (const size of ['100%', '200%']) {
+			await open(page, at);
+			await page.addStyleTag({ content: `html { font-size: ${size} }` });
+			await show(page);
+			await expect(dialog(page)).toBeVisible();
+			await arrived(page);
+			const over = await dialog(page).locator('.body').evaluate((it) => it.scrollHeight - it.clientHeight);
+			expect(over, size).toBe(0);
+		}
+	});
+
 	test('three answers: two in a row, and the way out under them', async ({ page }) => {
 		await open(page, at);
 		await show(page);
