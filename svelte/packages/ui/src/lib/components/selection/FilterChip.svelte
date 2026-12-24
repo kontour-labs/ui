@@ -17,6 +17,7 @@
 </script>
 
 <script lang="ts">
+	import { hapticPress } from '@kontour-labs/haptics';
 	import { onMount, tick, untrack } from 'svelte';
 	import Icon from '../../foundation/Icon.svelte';
 	import { press } from '../../interaction/press.ts';
@@ -85,6 +86,7 @@ A chip that is chosen or not, usually one of several that narrow a list.
 			onchange?.(event);
 		}}
 		{@attach press}
+		{@attach hapticPress}
 		{@attach onFormReset(() => input && void change(input.checked))}
 	/>
 	<!-- The mark's gap is the mark's own, so that a chip without one has none. -->

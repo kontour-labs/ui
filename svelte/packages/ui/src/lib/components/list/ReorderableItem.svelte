@@ -34,6 +34,7 @@
 </script>
 
 <script lang="ts">
+	import { hapticSurface } from '@kontour-labs/haptics';
 	import { untrack } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import { marksPickUp, pickUps } from '../../dragdrop/pick-up.ts';
@@ -152,7 +153,7 @@ Give the `{#each}` a key, or it is the words that change places and not the rows
 	{const shown = $derived(handleIcon !== undefined && handleSide === side)}
 	<!-- Not a control: it only starts a drag sooner, and a screen reader has the buttons. -->
 	<div class="grip" data-shown={shown ? '' : undefined} data-still={theme.reduceMotion ? '' : undefined} aria-hidden="true" inert={!shown}>
-		<div class="reach" data-k-grip={disabled ? undefined : ''} {@attach byGrip}>
+		<div class="reach" data-k-grip={disabled ? undefined : ''} {@attach byGrip} {@attach hapticSurface}>
 			{#if handleIcon ?? lastIcon}<Icon icon={(handleIcon ?? lastIcon)!} tint={disabled ? 'contentDisabled' : 'contentMuted'} size="var(--k-sizing-icon-medium)" />{/if}
 		</div>
 	</div>

@@ -42,6 +42,7 @@
 </script>
 
 <script lang="ts">
+	import { hapticSurface } from '@kontour-labs/haptics';
 	import './slider.css';
 	import { onMount, untrack } from 'svelte';
 	import { boundaryHysteresis, DetentTicker, DragTexture, EndStopLatch, stickyStep } from '../../interaction/detents.ts';
@@ -415,7 +416,7 @@ Chooses a stretch of a track, by both of its ends.
 	data-disabled={disabled ? '' : undefined}
 	style={styles(sliderColours(colours), style)}
 	bind:clientWidth={width}
-	{@attach drag}
+	{@attach drag}{@attach hapticSurface}
 >
 	<span class="k-slider-rail">
 		<span class="k-slider-track"></span>

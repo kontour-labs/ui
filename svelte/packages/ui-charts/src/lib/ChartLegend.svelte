@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Text, useFeedback } from '@kontour-labs/ui';
+	import { hapticPress } from '@kontour-labs/ui/internal';
 	import type { ChartColours } from './looks.ts';
 	import type { ChartModel } from './model.ts';
 	import type { CellScale } from './resolve.ts';
@@ -34,6 +35,7 @@
 			<label class={['entry k-type-label-medium', { off: !shown, disabled }]}>
 				<input
 					type="checkbox"
+					{@attach hapticPress}
 					checked={shown}
 					{disabled}
 					onchange={(event) => {

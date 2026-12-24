@@ -1,5 +1,6 @@
 <!-- An option's row. -->
 <script lang="ts" generics="T">
+	import { hapticPress } from '@kontour-labs/haptics';
 	import type { Snippet } from 'svelte';
 	import type { IconSource } from '../../icons/icon-data.ts';
 	import MenuItem from '../../overlay/MenuItem.svelte';
@@ -28,6 +29,7 @@
 	{disabled}
 	closeOnClick={!multiple}
 	{onclick}
+	{@attach multiple ? hapticPress : undefined}
 />
 
 <style>

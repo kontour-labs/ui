@@ -27,6 +27,7 @@
 </script>
 
 <script lang="ts">
+	import { hapticSurface } from '@kontour-labs/haptics';
 	import Text from '../../foundation/Text.svelte';
 	import { boundaryHysteresis, DetentTicker, stickyPick } from '../../interaction/detents.ts';
 	import { focusFromPress } from '../../interaction/press-focus.ts';
@@ -250,6 +251,7 @@ while it is there, so the list draws no scrollbar.
 	aria-valuetext={spoken}
 	{@attach spokenName}
 	{@attach turnedByTalkBack}
+	{@attach hapticSurface}
 	style={styles(
 		{
 			'--_count': String(labels.length),

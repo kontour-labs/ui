@@ -24,6 +24,12 @@
   },
   "exemptions": [
     {
+      "side": "svelte",
+      "name": ["hapticPress", "hapticSurface"],
+      "kind": "platform",
+      "reason": "Safari on an iPhone only ticks under a finger that is on a switch. A Compose app is one canvas, and has one laid over it by itself. A page is many elements, and each that is to be felt has its own."
+    },
+    {
       "side": "compose",
       "name": "ColourScheme.isDark",
       "kind": "idiom",

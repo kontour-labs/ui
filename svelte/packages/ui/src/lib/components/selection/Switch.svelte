@@ -11,6 +11,7 @@
 </script>
 
 <script lang="ts">
+	import { hapticPress } from '@kontour-labs/haptics';
 	import { onMount, tick, untrack } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import { clamp } from '../../interaction/clamp.ts';
@@ -233,6 +234,7 @@ switch draws it:
 				onchange?.(event);
 			}}
 			{@attach press}
+			{@attach hapticPress}
 			{@attach onFormReset(() => input && void change(input.checked))}
 		/>
 	{/if}

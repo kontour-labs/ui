@@ -25,6 +25,7 @@ gives it one or the card round it.
 </script>
 
 <script lang="ts">
+	import { hapticPress } from '@kontour-labs/haptics';
 	import Icon from '../../foundation/Icon.svelte';
 	import { press } from '../../interaction/press.ts';
 	import { useFeedback } from '../../interaction/use-feedback.ts';
@@ -55,6 +56,7 @@ gives it one or the card round it.
 	tabindex={disabled ? -1 : undefined}
 	onclick={click}
 	{@attach press}
+	{@attach hapticPress}
 >
 	<ListItem
 		{label}

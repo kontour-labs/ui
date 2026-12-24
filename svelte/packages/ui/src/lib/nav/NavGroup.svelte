@@ -21,6 +21,7 @@
 </script>
 
 <script lang="ts">
+	import { hapticPress } from '@kontour-labs/haptics';
 	import Icon from '../foundation/Icon.svelte';
 	import { selectionIndicatorItem } from '../foundation/selection-indicator.ts';
 	import { useFeedback } from '../interaction/use-feedback.ts';
@@ -190,6 +191,7 @@ the marker, so that a bar always says where the app is.
 				{@attach (cell) => {
 					row = cell;
 				}}
+				{@attach discloses ? hapticPress : undefined}
 			/>
 			<div
 				class="fold"

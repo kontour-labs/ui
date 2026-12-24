@@ -67,7 +67,7 @@ Size is by those lines, and says where the work is rather than how long it takes
 | Navigation and adaptive | 5,800 | Bars, rails, tabs, document tabs, search, top bar, pane scaffolds, size classes | Links and landmarks. Container queries do much of the adapting |
 | Drag and drop, files | 1,900 | Lists that exchange items, drops from outside, file picking | Pointer events inside the app, native events for files |
 | Charts | 5,700 | `Chart`, `SectorChart`, `Sparkline`, `ChartDataTable` | SVG. The scales, ticks and interpolation port directly |
-| Haptics | 700 | Effects, patterns, rumbles | The Vibration API. Safari and current Firefox have none, as Compose's web build finds today |
+| Haptics | 700 | Effects, patterns, rumbles | The Vibration API. Firefox has none, and neither has Safari, where a hidden switch ticks instead since 0.6.1 |
 | Navigation 3 | 500 | Scene strategies | Becomes `ui-kit` |
 
 Beside the code there are 138 component pages and 15 guides, 17 files of

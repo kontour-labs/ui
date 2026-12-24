@@ -14,6 +14,7 @@
 </script>
 
 <script lang="ts">
+	import { hapticPress } from '@kontour-labs/haptics';
 	import { onMount, tick } from 'svelte';
 	import { useFeedback } from '../../interaction/use-feedback.ts';
 	import FieldButton from './FieldButton.svelte';
@@ -101,6 +102,7 @@
 			{disabled}
 			keepsFocus
 			onclick={toggle}
+			{@attach hapticPress}
 		/>
 	{/if}
 {/snippet}

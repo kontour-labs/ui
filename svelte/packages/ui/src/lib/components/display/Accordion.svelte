@@ -24,6 +24,7 @@
 </script>
 
 <script lang="ts">
+	import { hapticPress } from '@kontour-labs/haptics';
 	import Icon from '../../foundation/Icon.svelte';
 	import SlotContent from '../../foundation/SlotContent.svelte';
 	import { press } from '../../interaction/press.ts';
@@ -88,6 +89,7 @@ and a word inside it is found by the browser's search while it is shut.
 		tabindex={disabled ? -1 : undefined}
 		onclick={click}
 		{@attach press}
+		{@attach hapticPress}
 	>
 		{#if leading}<span class="leading"><SlotContent content={leading} /></span>{/if}
 		<span class="words">

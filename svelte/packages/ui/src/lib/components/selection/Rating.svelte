@@ -37,6 +37,7 @@
 </script>
 
 <script lang="ts">
+	import { hapticSurface } from '@kontour-labs/haptics';
 	import { onMount, untrack } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import Icon from '../../foundation/Icon.svelte';
@@ -255,6 +256,7 @@ Pressing the score again takes it away, unless `allowZero` is off.
 		aria-disabled={disabled || undefined}
 		data-asks
 		{@attach scores}
+		{@attach hapticSurface}
 		{@attach onFormReset(() => change(initial))}
 	>
 		<span id={`${uid}-said`} hidden>{spoken}</span>

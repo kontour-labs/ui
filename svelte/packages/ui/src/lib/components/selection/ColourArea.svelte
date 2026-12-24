@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { hapticSurface } from '@kontour-labs/haptics';
 	import type { Attachment } from 'svelte/attachments';
 	import { hsvToColour, type Hsv } from '../../foundation/colour-spaces.ts';
 	import { clamp } from '../../interaction/clamp.ts';
@@ -151,6 +152,7 @@
 	style:--_pure={hsvToColour({ hue: hsv.hue, saturation: 1, value: 1 })}
 	onkeydown={key}
 	{@attach drags}
+	{@attach hapticSurface}
 >
 	{#if palette}
 		{#each rows as row (row)}

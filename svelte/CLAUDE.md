@@ -129,6 +129,11 @@ node scripts/beside-compose.mjs switch 'chip*'
   type check. Another package needs its alias in `ui-catalog/vite.config.ts` and
   `ui/vite.config.ts`, its path in `ui/tsconfig.json`, a volume in
   `scripts/browsers.sh`, and its place in the root scripts.
+- **Safari on an iPhone ticks only under a real finger that is on a switch**, and
+  `haptics/src/lib/switch.ts` says how. A control that says something when it is pressed
+  has `{@attach hapticPress}`, and one that is dragged and has `touch-action: none`
+  `{@attach hapticSurface}`. Neither goes on what a page is scrolled from.
+- **WebKit loses quick taps on labels**, one after another, unless each is in a button.
 - **A haptic can only be tested with a motor of the test's own**: stub
   `navigator.vibrate`, as `tests/interaction.spec.ts` does, or give the theme a
   `RecordingHaptics`. Two within 80ms are one, so a test waits between them.

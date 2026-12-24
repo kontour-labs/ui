@@ -26,6 +26,7 @@
 </script>
 
 <script lang="ts" generics="T">
+	import { hapticPress } from '@kontour-labs/haptics';
 	import { onMount, untrack } from 'svelte';
 	import { contentColourFor } from '../../a11y/contrast.ts';
 	import Icon from '../../foundation/Icon.svelte';
@@ -133,6 +134,7 @@ One of a few colours, as swatches with a tick on the chosen one.
 				checked={index === chosen}
 				defaultChecked={index === initial}
 				{@attach press}
+				{@attach hapticPress}
 				onchange={() => {
 					feedback.tap();
 					choose(index);

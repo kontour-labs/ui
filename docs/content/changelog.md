@@ -35,6 +35,20 @@ On `main`, and in the next release.
   two. An Android or desktop app can stay on 2.4.20 or newer. Nothing in the API has
   changed. [Migrating](migrating.md) says what to move.
 
+### Added
+
+- **Haptics in Safari on an iPhone, in both libraries.** Safari has no Vibration API, but
+  its own switch ticks under a finger, so kui puts a hidden one there. Pressing a control
+  that has something to say gives one light tick, and so does each step of a drag.
+  Every effect feels the same, a rumble plays nothing, and so does anything that
+  happens with no finger down. No other browser changes.
+  - In Compose the whole app is covered, from the second touch on, as long as the page
+    round it doesn't scroll.
+  - In Svelte the library's controls have it. For an element of your own there are
+    `hapticPress` and `hapticSurface`, in `@kontour-labs/haptics`. Swipe actions, pull to
+    refresh, carousels, wheels and a calendar's drags are still silent there, because
+    a page can't be scrolled from a switch.
+
 ### Changed
 
 - **A full Compose web app is a little smaller, and a tiny one is bigger.** Kotlin 2.5.0

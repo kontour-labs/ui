@@ -17,6 +17,7 @@
 </script>
 
 <script lang="ts" generics="T">
+	import { hapticPress } from '@kontour-labs/haptics';
 	import { flushSync, onMount, untrack } from 'svelte';
 	import { useFeedback } from '../../interaction/use-feedback.ts';
 	import MenuItem from '../../overlay/MenuItem.svelte';
@@ -155,7 +156,7 @@ them are easier to see as `FilterChip`s, or a row of `Checkbox`es.
 			onclick={() => toggle(option)}
 		/>
 	{/each}
-	{#if offersOther}<MenuItem label={otherName} selected={other} multiple closeOnClick={false} onclick={toggleOther} />{/if}
+	{#if offersOther}<MenuItem label={otherName} selected={other} multiple closeOnClick={false} onclick={toggleOther} {@attach hapticPress} />{/if}
 {/snippet}
 
 <SelectFrame

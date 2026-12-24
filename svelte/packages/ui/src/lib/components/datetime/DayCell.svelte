@@ -4,6 +4,7 @@ Not exported. It is a button that is a cell of a grid, and whoever has the grid
 hears its presses, by its `data-date`.
 -->
 <script lang="ts">
+	import { hapticPress } from '@kontour-labs/haptics';
 	import { contentColour } from '../../foundation/surface-colours.ts';
 	import Icon from '../../foundation/Icon.svelte';
 	import { isoDate } from '../../locale/date-maths.ts';
@@ -88,6 +89,7 @@ hears its presses, by its `data-date`.
 	aria-selected={filled}
 	aria-current={today ? 'date' : undefined}
 	tabindex={stop ? 0 : -1}
+	{@attach hapticPress}
 >
 	<span class="fill"></span>
 	{#if kept}<span class="kept"></span>{/if}

@@ -41,6 +41,7 @@
 </script>
 
 <script lang="ts">
+	import { hapticSurface } from '@kontour-labs/haptics';
 	import { flushSync, onMount, untrack } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import { clamp } from '../../interaction/clamp.ts';
@@ -354,6 +355,7 @@ finger, and thrown. Where it shows a figure, a tap opens it to be typed.
 	data-disabled={disabled ? '' : undefined}
 	style={styles({ '--_size': `${size}px`, ...dialColours(disabled ? { tick: colours?.tick, thumbRing: colours?.thumbRing } : colours) }, style)}
 	bind:clientWidth={measured}
+	{@attach editing ? undefined : hapticSurface}
 >
 	<svg class="dial" viewBox="0 0 {side} {side}" aria-hidden="true">
 		<DialArcs {geometry} {thickness} {stops} at={drawn} />
