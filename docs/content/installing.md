@@ -354,8 +354,8 @@ haptics.play(HapticEffect.Selection(fine = true))
 - **The desktop.** Works on a Mac's Force Touch trackpad, on Java 22 or later. Run
   with `--enable-native-access=ALL-UNNAMED` to keep Java from warning about the
   native call. The jar ships the ProGuard rule a minified build needs.
-- **The web.** Uses the Vibration API, where a browser has one: Chrome and Firefox
-  on Android.
+- **The web.** Uses the Vibration API, where a browser has one: Chrome on
+  Android. Firefox and Safari have none.
 
 [Haptics](haptics.md) has the effects, and what each platform can play.
 

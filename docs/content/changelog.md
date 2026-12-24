@@ -41,6 +41,11 @@ On `main`, and in the next release.
   does both. The gallery's download is 38 KB less, compressed. An app with only a button
   in it is 30 KB more.
 
+### Fixed
+
+- **The documentation no longer says that Firefox on Android has haptics.** It has had
+  none for years. On the web that leaves Chrome on Android, in both libraries.
+
 ---
 
 ## 0.6.0 — 24 December 2026

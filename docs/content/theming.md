@@ -462,7 +462,7 @@ KontourTheme(feedback = FeedbackDispatcher { intent -> myEngine.play(intent) }) 
 In Svelte an intent and a level are strings in camel case: this page's `DragThreshold` is
 `'dragThreshold'`, and `Standard` is `'standard'`.
 
-**Only Chrome on Android vibrates**, and Safari plays nothing on any device. So
+**Only Chrome on Android vibrates.** Firefox and Safari play nothing on any device. So
 feedback is an extra there, and never the only sign of anything.
 
 <!--/svelte-->
@@ -619,8 +619,8 @@ constants instead, which need none.
 
 **There are no haptics at all** on these, and that is not a bug:
 
-- **Safari**, on any device, has no Vibration API. An iPhone plays nothing on
-  the mobile web. Native iOS is unaffected.
+- **Safari and Firefox**, on any device, have no Vibration API. An iPhone plays
+  nothing on the mobile web. Native iOS is unaffected.
 - **An iPad** has no Taptic Engine.
 - **Windows and Linux desktops.** A Mac answers through a Force Touch trackpad,
   on Java 22 or later, and only while a finger is on it.

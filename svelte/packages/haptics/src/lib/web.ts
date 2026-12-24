@@ -11,8 +11,8 @@ const longestRumble = (mostEntries / 2) * rumblePeriod;
 /**
  * The haptics of this browser: the Vibration API, where there is one.
  *
- * Chrome has it on Android. Safari has it on no device, and nothing plays there,
- * nor on the server. A desktop browser may have it and no motor to run. A
+ * Chrome has it on Android. Safari never has, on any device, and Firefox took it out in
+ * 129, so nothing plays in either, nor on the server. A desktop browser may have it and no motor to run. A
  * browser also ignores it until the reader has touched the page once.
  */
 export class WebHaptics implements Haptics {
@@ -27,7 +27,7 @@ export class WebHaptics implements Haptics {
 					rumble: 'pulsed',
 					details: ['Vibration API: yes', 'Strength becomes length; a rumble is a run of short pulses'],
 				}
-			: { richness: 'none', honoursStrength: false, rumble: 'none', details: ['Vibration API: none (Safari has none on any device)'] };
+			: { richness: 'none', honoursStrength: false, rumble: 'none', details: ['Vibration API: none (Safari and Firefox have none on any device)'] };
 	}
 
 	play(what: HapticEffect | HapticPattern): void {

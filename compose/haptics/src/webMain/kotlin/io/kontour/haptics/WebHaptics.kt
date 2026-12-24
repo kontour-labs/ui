@@ -6,8 +6,8 @@ import kotlin.time.Duration
 /**
  * The haptics of this browser: the Vibration API, where there is one.
  *
- * Chrome and Firefox on Android have it; Safari has not, on any device, and
- * nothing plays there. A desktop browser may report it and have no motor to
+ * Chrome on Android has it. Safari never has, on any device, and Firefox took it out
+ * in 129, so nothing plays in either. A desktop browser may report it and have no motor to
  * run. It has no strength — only how long — so a softer effect here is a
  * shorter one, and a rumble is a run of short vibrations. A browser also ignores
  * it until the person has touched the page once.
@@ -28,7 +28,7 @@ private class WebHaptics : Haptics {
                 details = listOf("Vibration API: yes", "Strength becomes length; a rumble is a run of short pulses"),
             )
         } else {
-            HapticCapability.None.copy(details = listOf("Vibration API: none (Safari has none on any device)"))
+            HapticCapability.None.copy(details = listOf("Vibration API: none (Safari and Firefox have none on any device)"))
         }
 
     override fun play(effect: HapticEffect) {

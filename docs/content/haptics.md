@@ -238,7 +238,7 @@ one.
 
 <!--/compose-->
 
-**The web** has the Vibration API in Chrome and Firefox on Android. Safari has
+**The web** has the Vibration API in Chrome on Android. Firefox and Safari have
 none on any device. The API has no strength, only length, so a softer effect is
 a shorter one. A browser ignores it until the reader has touched the page, and a
 desktop browser may report it and have no motor.
