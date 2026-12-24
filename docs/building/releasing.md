@@ -6,7 +6,8 @@ tests what has not been tested for that tree, then:
 1. publishes `io.kontour:ui`, `io.kontour:ui-nav3`, `io.kontour:ui-charts` and
    `io.kontour:haptics` at `0.6.0` to Kontour's Maven repository,
    **`https://maven.kontour.io`**;
-2. publishes `@kontour-labs/haptics`, `ui`, `ui-charts` and `ui-kit` at `0.6.0` to npm;
+2. hands `@kontour-labs/haptics`, `ui`, `ui-charts` and `ui-kit` at `0.6.0` to npm, where
+   they **wait for you to [approve them](#approving-it-on-npm)**;
 3. deploys the documentation labelled with it.
 
 ```sh
@@ -65,22 +66,40 @@ each asks for exactly its own version, as a peer: the app has one `ui`, and npm 
 mixture. Two copies would be two themes, and neither would find the other's.
 
 **A run that failed part of the way** is run again: *Re-run failed jobs*. A package that
-got there is left as it is, and the rest go. npm never replaces a version, nor lets one
-be used again, so a release that went out wrong is fixed forward.
+is out is left as it is, and the rest go. One still waiting to be approved is refused,
+because CI can't ask npm what is waiting: the job fails and names it, having sent the
+others. npm never replaces a version, nor lets one be used again, so a release that went
+out wrong is fixed forward.
+
+### Approving it on npm
+
+CI can only stage a release. Nobody can install it until an owner of `kontour-labs`
+approves it with two-factor authentication, so somebody who got into the workflow or one
+of its actions still couldn't publish.
+
+On npmjs.com, *Staged Packages* has all four. Approve them together if it offers to, and
+otherwise in the order they need each other: `haptics`, `ui`, `ui-charts`, `ui-kit`. In a
+terminal it is `npm stage list`, then `npm stage approve <id>` for each. `npm stage reject`
+turns one down.
+
+They take a minute or two to appear after that. Until all four have, an app that asks for
+the new `ui-kit` may be told there is no such `ui`.
 
 ### Setting npm up
 
 CI has no npm token. npm trusts the workflow itself, which it calls a trusted publisher.
 **That can only be set on a package that exists**, so the first version of each goes up
-by hand, once, from the account that owns `kontour-labs`:
+by hand, once, from the account that owns `kontour-labs`. The four here went up as
+`0.6.0-alpha.1` on 24 December 2026, so this is for a fifth:
 
 1. `npm login`, with two-factor authentication on the account.
-2. Build, stage and try an alpha as above, then `node scripts/release.mjs publish 0.6.0-alpha.1`.
-   npm asks for a code for each package.
-3. For each of the four, on npmjs.com: the package → Settings → Trusted publishing →
-   GitHub Actions. The organisation is `kontour-labs`, the repository `ui`, and the
-   workflow `ci.yml`. Leave the environment empty. npm doesn't check any of it until a
-   publish, which then fails with `ENEEDAUTH`.
+2. Build, stage and try an alpha as above, then `node scripts/release.mjs publish 0.6.0-alpha.1`,
+   and approve it. npm shows a `0.0.0-stage` of its own making until then.
+3. On npmjs.com: the package → Settings → Trusted publishing → GitHub Actions. The
+   organisation is `kontour-labs`, the repository `ui`, and the workflow `ci.yml`. Leave
+   the environment empty, and both of the *Allowed actions* unticked: staging is always
+   allowed. npm doesn't check any of it until a release, which then fails with `ENEEDAUTH`.
+   **A new one has to be used within two days or it expires**, so do this just before a tag.
 4. On the same page, set *Publishing access* to require two-factor authentication and
    disallow tokens. The trusted publisher isn't affected.
 5. The next alpha's tag is the test of it.
