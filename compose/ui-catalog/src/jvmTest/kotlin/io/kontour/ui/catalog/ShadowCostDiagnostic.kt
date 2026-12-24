@@ -122,9 +122,22 @@ class ShadowCostDiagnostic {
         val ratios = mutableListOf<Double>()
 
         for (cards in CardCounts) {
-            val none = millisPerFrame(cards, layers = 0)
-            val one = millisPerFrame(cards, layers = 1)
-            val two = millisPerFrame(cards, layers = 2)
+            var none = millisPerFrame(cards, layers = 0)
+            var one = millisPerFrame(cards, layers = 1)
+            var two = millisPerFrame(cards, layers = 2)
+
+            // The three are measured one after the other, so a machine that is busy
+            // for only one of them moves the ratio: CI read 6.82 on a commit that
+            // touched no shadow. Noise only adds, so a row over the ceiling is
+            // measured again and each scene keeps its smallest. A second layer that
+            // really costs that much still does, however often it is measured.
+            repeat(Retries) {
+                if (one - none >= MinimumMeasurableMillis && (two - one) / (one - none) >= Ceiling) {
+                    none = minOf(none, millisPerFrame(cards, layers = 0))
+                    one = minOf(one, millisPerFrame(cards, layers = 1))
+                    two = minOf(two, millisPerFrame(cards, layers = 2))
+                }
+            }
 
             val first = one - none
             val second = two - one
@@ -177,7 +190,7 @@ class ShadowCostDiagnostic {
         // and that is a different finding with a different fix.
         val worst = ratios.max()
         assertTrue(
-            worst < 4.0,
+            worst < Ceiling,
             ("the second shadow layer cost %.2f times what the first one did. Both blur " +
                 "the same shape over the same bounds, so anything like this means the " +
                 "second `dropShadow` is paying for something the first did not — look at " +
@@ -228,6 +241,12 @@ class ShadowCostDiagnostic {
 
         const val WarmUpFrames = 10
         const val Samples = 30
+
+        /** How many times the first layer's cost the second may be. */
+        const val Ceiling = 4.0
+
+        /** How often a row over [Ceiling] is measured again before it is believed. */
+        const val Retries = 4
 
         /**
          * How much the first shadow layer has to cost before its cost can be a
