@@ -20,7 +20,7 @@ plugins {
 // module exists.
 kontourPublishing(
     displayName = "Kontour UI for Navigation 3",
-    summary = "Navigation 3 scene strategies built on Kontour UI's pane scaffolds, without Material.",
+    summary = "Navigation 3 scene strategies built on Kontour UI's pane scaffolds.",
 )
 
 dokka {
