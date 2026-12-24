@@ -34,6 +34,26 @@ test("a link that says a library is for that visit, and doesn't change what was 
 	await expect(page.locator('html')).not.toHaveAttribute('data-library', 'svelte');
 });
 
+test('a page is fetched while the pointer is on its link, and marked as soon as it is pressed', async ({ page }) => {
+	await page.goto('/ui/components/button');
+	await expect(page.locator('html')).toHaveAttribute('data-hydrated', '');
+	let answer = () => {};
+	const answered = new Promise<void>((done) => (answer = done));
+	await page.route('**/icon-button/__data.json*', async (route) => {
+		await answered;
+		await route.continue();
+	});
+	const link = page.locator('.index').getByRole('link', { name: 'IconButton', exact: true });
+	const fetched = page.waitForRequest('**/icon-button/__data.json*');
+	await link.hover();
+	await fetched;
+	await link.click();
+	await expect(link).toHaveAttribute('aria-current', 'page');
+	await expect(page.getByRole('heading', { level: 1 })).not.toContainText('IconButton');
+	answer();
+	await expect(page.getByRole('heading', { level: 1 })).toContainText('IconButton');
+});
+
 test('a page is there before its scripts are', async ({ browser }) => {
 	const context = await browser.newContext({ javaScriptEnabled: false });
 	const page = await context.newPage();
