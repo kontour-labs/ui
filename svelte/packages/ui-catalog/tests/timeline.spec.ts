@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { choose, open } from './pages.ts';
+import { choose, frameByFrame, open, stopClock } from './pages.ts';
 
 const flip = (page: Page, knob: string) => page.getByRole('form', { name: 'Knobs' }).getByRole('switch', { name: knob, exact: true }).click();
 
@@ -404,9 +404,17 @@ test.describe('a journey', () => {
 	});
 
 	test('turned round, its arrows turn where they are and go back', async ({ page }) => {
+		await page.clock.install();
 		await open(page, '/components/timeline-list');
 		await choose(page, 'Progress', 'Walking');
 		await choose(page, 'Motion', 'arrows');
+		// The turn begins by the browser's own clock, to go on from CSS, so that has to be the test's too.
+		// On its prototype, for WebKit may throw the timeline away and make another.
+		await page.evaluate(() => {
+			for (let it: object | null = document.timeline; it; it = Object.getPrototypeOf(it) as object | null)
+				if (it !== document.timeline && Object.hasOwn(it, 'currentTime')) Object.defineProperty(it, 'currentTime', { configurable: true, get: () => performance.now() });
+		});
+		await stopClock(page);
 		const heading = () => listIn(page).evaluate((it) => parseFloat(getComputedStyle(it).getPropertyValue('--k-rail-heading')));
 		expect(await heading()).toBe(0);
 		await listIn(page).evaluate((it) => {
@@ -420,21 +428,15 @@ test.describe('a journey', () => {
 		});
 		await flip(page, 'Reversed');
 		await expect(stage(page).locator('[data-k-turning]')).toHaveCount(1);
+		await frameByFrame(page, listIn(page).evaluate(async () => {
+			for (let i = 0; i < 180; i++) await new Promise(requestAnimationFrame);
+		}));
+		await page.clock.resume();
 		await expect.poll(heading).toBe(180);
-		// Every way between, and past it, since the spring bounces. A busy machine may draw
-		// neither, and the turn goes by the browser's own clock, which a test can't step: so
-		// it is turned there and back until both have been seen.
-		await expect(async () => {
-			const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
-			const both = seen.some((it) => it > 30 && it < 150) && Math.max(...seen) > 182;
-			if (!both) {
-				await flip(page, 'Reversed');
-				await expect.poll(heading).toBe(0);
-				await flip(page, 'Reversed');
-				await expect.poll(heading).toBe(180);
-			}
-			expect(both).toBe(true);
-		}).toPass({ timeout: 20_000 });
+		// Every way between, and past it, since the spring bounces.
+		const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
+		expect(seen.some((it) => it > 30 && it < 150)).toBe(true);
+		expect(Math.max(...seen)).toBeGreaterThan(182);
 		// Then it is CSS's again, and the two rows are still in step.
 		await expect(stage(page).locator('[data-k-turning]')).toHaveCount(0, { timeout: 6000 });
 		const [one, other] = await phases(page);

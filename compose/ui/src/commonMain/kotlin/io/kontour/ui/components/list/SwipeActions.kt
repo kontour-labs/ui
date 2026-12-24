@@ -1326,8 +1326,14 @@ fun SwipeActions(
                                         // the coasting has died away: the row sat past the
                                         // point until then. Not on the point itself, or
                                         // there is no changing one's mind.
+                                        //
+                                        // Nor on its way back, where it is only slowing
+                                        // down: it went to the edge after all, and the
+                                        // fingers still bringing it back moved nothing.
                                         armed = committing
-                                        if (committing && lifted) {
+                                        val offset = state.anchoredState.offset
+                                        val outward = sign(-by) == sign(if (isRtl) -offset else offset)
+                                        if (committing && lifted && outward) {
                                             dealt.reset()
                                             armed = false
                                             coasting = true

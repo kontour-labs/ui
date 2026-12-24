@@ -36,33 +36,18 @@ export async function choose(page: Page, knob: string, option: string): Promise<
 }
 
 /**
- * Makes a gesture that has to be quick, and looks at what came of it. A busy machine can
- * take long enough over a flick for it to be none, so where it took more than `within`,
- * in milliseconds between what the page heard of it first and last, and nothing came of
- * it, it is made once more. `again` puts things back for that. One that was quick
- * enough and did nothing is a failure.
+ * From here on the page hears of a pointer as if it moved once every so many milliseconds,
+ * however long it really took. A busy machine can take long enough over a flick for it to
+ * be none, and this is what a component goes by for its speed.
  */
-export async function quickly(page: Page, gesture: () => Promise<void>, { within, then, again }: { within: number; then: () => Promise<void>; again: () => Promise<void> }): Promise<void> {
-	for (let go = 1; ; go++) {
-		await page.evaluate(() => {
-			const times: number[] = [];
-			Object.assign(window, { heardAt: times });
-			for (const type of ['pointermove', 'pointerup', 'touchmove', 'touchend'])
-				addEventListener(type, (event) => times.push(event.timeStamp), { capture: true, passive: true });
-		});
-		await gesture();
-		const took = await page.evaluate(() => {
-			const times = (window as unknown as { heardAt: number[] }).heardAt;
-			return times.at(-1)! - times[0]!;
-		});
-		try {
-			return await then();
-		} catch (error) {
-			if (took <= within || go === 8) throw error;
-			await again();
+export const evenlyTimed = (page: Page, every: number): Promise<void> =>
+	page.evaluate((every) => {
+		for (const kinds of [['pointerdown', 'pointermove', 'pointerup'], ['touchstart', 'touchmove', 'touchend']]) {
+			let last = performance.now();
+			for (const kind of kinds)
+				addEventListener(kind, (event) => Object.defineProperty(event, 'timeStamp', { value: (last += every) }), { capture: true, passive: true });
 		}
-	}
-}
+	}, every);
 
 /** Has the page's clock wait to be told to go on. It has to have been installed before the page was opened. */
 export async function stopClock(page: Page): Promise<void> {

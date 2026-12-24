@@ -21,6 +21,8 @@ export interface CarouselOwner {
 const quiet = 150;
 /** How long a browser may go on taking back a page that script has taken from it. */
 const snapsBack = 500;
+/** How long after a finger is lifted a browser may begin to coast. */
+const coasts = 100;
 /** How long after a wheel has turned a scroll the same way is still that wheel's. */
 const wheelLasts = 100;
 
@@ -65,6 +67,7 @@ export class CarouselMotion implements CarouselMover {
 	/** Whether script has it from a finger that was lifted, and when it may snap again after that. */
 	#lifted = false;
 	#snaps: ReturnType<typeof setTimeout> | undefined;
+	#stopped: ReturnType<typeof setTimeout> | undefined;
 
 	constructor(owner: CarouselOwner, motion: ThemeMotion, ticker: DetentTicker) {
 		this.#owner = owner;
@@ -111,6 +114,14 @@ export class CarouselMotion implements CarouselMover {
 	#free(free: boolean) {
 		clearTimeout(this.#snaps);
 		this.#element?.toggleAttribute('data-free', free);
+	}
+	/**
+	 * Leaves it nowhere to stop but the page a finger has and those beside it, or anywhere
+	 * again. Chromium sends a quick flick two pages on, whatever `scroll-snap-stop` says,
+	 * and goes on with that over anything script does once it has begun.
+	 */
+	#within(page?: number) {
+		this.#element?.querySelectorAll(':scope > * > [data-stop]').forEach((stop, at) => stop.toggleAttribute('data-far', page !== undefined && Math.abs(at - page) > 1));
 	}
 	#put(along: number) {
 		if (!this.#element) return;
@@ -184,10 +195,11 @@ export class CarouselMotion implements CarouselMover {
 		this.#put(home);
 		this.#mover = undefined;
 		this.#felt = this.#handled = false;
+		this.#within();
 		this.#ticker.reset();
 		if (!this.#lifted) this.#free(false);
 		// Until Chromium's own way back from there is over, or it goes on with that as soon as
-		// it may snap again. A hand on it meanwhile has it settled by script.
+		// it may snap again. A hand on it meanwhile ends that.
 		else if (this.#element.hasAttribute('data-free')) this.#snaps = setTimeout(() => this.#free(false), snapsBack);
 		this.#lifted = false;
 	}
@@ -288,8 +300,10 @@ export class CarouselMotion implements CarouselMover {
 		};
 		const touched = (event: TouchEvent) => {
 			this.#touching = true;
-			// Not in the middle of this.
-			clearTimeout(this.#snaps);
+			if (this.#pitch) this.#within(Math.round(this.#along / this.#pitch));
+			// Not in the middle of this. One at rest is the browser's again, whose way back a finger ends.
+			if (this.#mover) clearTimeout(this.#snaps);
+			else this.#free(false);
 			this.#velocity.reset();
 			moved(event);
 			this.#feel();
@@ -314,6 +328,11 @@ export class CarouselMotion implements CarouselMover {
 			const at = this.#along / this.#pitch;
 			if (caught || (slow && this.#landing(0) !== Math.round(at))) {
 				this.#settle(speed, true);
+				// Or Chromium would go on with the flick as well, over what script does. It begins
+				// that after this, and a finger may be back to catch it before long.
+				element.toggleAttribute('data-stopped', true);
+				clearTimeout(this.#stopped);
+				this.#stopped = setTimeout(() => element.removeAttribute('data-stopped'), coasts);
 				this.#lifted = true;
 			} else this.#rest('onscrollend' in window ? 1000 : quiet);
 		};

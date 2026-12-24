@@ -553,11 +553,16 @@ test.describe('ReorderableItem', () => {
 		await expect.poll(async () => (await order(page)).at(-1), { timeout: 10_000 }).toBe(first);
 		await expect.poll(() => list.evaluate((it) => it.scrollTop)).toBeGreaterThan(150);
 		// What is held hangs over the end, which once made the list longer, and it scrolled for ever.
-		await page.waitForTimeout(500);
+		await list.evaluate(async (it) => {
+			for (let [still, before] = [0, -1]; still < 20; before = it.scrollTop) {
+				await new Promise(requestAnimationFrame);
+				still = it.scrollTop === before ? still + 1 : 0;
+			}
+		});
 		await page.mouse.up();
 		await expect(held(page)).toHaveCount(0);
-		// The row springs a pixel past its place as it lands, and Firefox's list is that much shorter for as long.
-		await expect.poll(() => list.evaluate((it) => Math.ceil(it.scrollTop + it.clientHeight) - it.scrollHeight)).toBeGreaterThanOrEqual(-2);
+		// Firefox scrolled it back a few pixels as the row was let go of.
+		await expect.poll(() => list.evaluate((it) => Math.ceil(it.scrollTop + it.clientHeight) - it.scrollHeight)).toBeGreaterThanOrEqual(0);
 		expect(await list.evaluate((it) => it.scrollTop)).toBeLessThan(250);
 		expect((await order(page)).at(-1)).toBe(first);
 	});

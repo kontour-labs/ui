@@ -155,10 +155,11 @@ test.describe('SwipeActions', () => {
 		await page.mouse.wheel(12, 60);
 		await page.waitForTimeout(400);
 		expect(await place(row)).toBe(0);
-		for (let i = 0; i < 5; i++) await page.mouse.wheel(30, 2);
+		// Not waited for one by one, or on a busy machine they are five pushes.
+		await Promise.all(Array.from({ length: 5 }, () => page.mouse.wheel(30, 2)));
 		await rests(row, -88);
 		await page.waitForTimeout(400);
-		for (let i = 0; i < 5; i++) await page.mouse.wheel(-30, 0);
+		await Promise.all(Array.from({ length: 5 }, () => page.mouse.wheel(-30, 0)));
 		await rests(row, 0);
 	});
 
@@ -190,35 +191,58 @@ test.describe('SwipeActions', () => {
 	});
 
 	test('past it, a trackpad that turns round takes the swipe back', async ({ page }) => {
+		await page.clock.install();
 		await open(page, demo);
+		await stopClock(page);
 		const row = rowOf(page, 'Perth Busport');
+		const pushed = (deltas: number[]) => frameByFrame(page, push(row, deltas));
+		const home = async () => {
+			await page.clock.runFor(1500);
+			expect(await place(row)).toBeCloseTo(0, 0);
+		};
 		// Straight round, slowing down to it, and after stopping to think.
-		await push(row, [...steady(24, 24), ...steady(-24, 24)]);
-		await rests(row, 0);
-		await page.waitForTimeout(400);
-		await push(row, [...steady(24, 20), 20, 15, 9, 4, 1, ...steady(-24, 22)]);
+		await pushed([...steady(24, 24), ...steady(-24, 24)]);
+		await home();
+		await pushed([...steady(24, 20), 20, 15, 9, 4, 1, ...steady(-24, 22)]);
 		// Wherever it had got to, it is let go of short of that.
-		await expect.poll(async () => Math.abs(await place(row))).toBeLessThanOrEqual(88);
-		await page.waitForTimeout(400);
+		await page.clock.runFor(1000);
+		expect(Math.abs(await place(row))).toBeLessThanOrEqual(88);
 		await page.mouse.click(5, 5);
-		await rests(row, 0);
+		await home();
 		// And pushed as far as the edge first, with nowhere left to go when it is taken for let go of.
-		await push(row, [...steady(24, 36), ...coasts(24, 9), ...steady(-24, 28)]);
-		await rests(row, 0);
-		await page.waitForTimeout(400);
-		await push(row, steady(24, 24));
-		await page.waitForTimeout(150);
-		await push(row, steady(-24, 24));
-		await rests(row, 0);
+		await pushed([...steady(24, 36), ...coasts(24, 9), ...steady(-24, 28)]);
+		await home();
+		await pushed(steady(24, 24));
+		await page.clock.runFor(150);
+		await pushed(steady(-24, 24));
+		await home();
+		await expect(said(page)).toHaveText('');
+	});
+
+
+	test('brought back slowly from the edge, it follows the fingers all the way', async ({ page }) => {
+		await page.clock.install();
+		await open(page, demo);
+		await stopClock(page);
+		const row = rowOf(page, 'Perth Busport');
+		await frameByFrame(page, push(row, steady(24, 36)));
+		// Slowing down as it goes, while it is still past the point of no return.
+		const places = await frameByFrame(page, push(row, [...coasts(-20, 14), ...steady(-8, 60)]));
+		for (let i = 1; i < places.length; i++) expect(places[i]!).toBeGreaterThanOrEqual(places[i - 1]!);
+		expect(places.at(-1)!).toBeGreaterThan(-100);
+		await page.clock.resume();
 		await page.waitForTimeout(800);
 		await expect(said(page)).toHaveText('');
 	});
 
 	test('a flick goes as fast as it is made, and is taken without a wait at the edge', async ({ page }) => {
+		await page.clock.install();
 		await open(page, demo);
+		await stopClock(page);
 		const row = rowOf(page, 'Perth Busport');
 		const flick = [15, 50, 100, 120, ...coasts(115, 60)];
-		const places = await push(row, flick);
+		const places = await frameByFrame(page, push(row, flick));
+		await page.clock.resume();
 		// All the way across in a tenth of a second or so. At 24px an event it was a quarter.
 		const width = (await row.boundingBox())!.width;
 		expect(places.findIndex((at) => at < -width + 4)).toBeLessThan(12);
@@ -285,15 +309,19 @@ test.describe('SwipeActions', () => {
 	});
 
 	test('taken on its way home from a full swipe, it can be swiped again', async ({ page }) => {
+		await page.clock.install();
 		await open(page, demo);
+		await stopClock(page);
 		const row = rowOf(page, 'Perth Busport');
 		// In one go, or it would be home before the second.
-		const places = await row.evaluate(async (element) => {
+		const again = row.evaluate(async (element) => {
 			const content = element.querySelector<HTMLElement>('.content')!;
 			const place = () => Math.round(content.getBoundingClientRect().left - element.getBoundingClientRect().left);
 			const push = async (times: number) => {
 				for (let i = 0; i < times; i++) {
-					content.dispatchEvent(new WheelEvent('wheel', { deltaX: 24, bubbles: true, cancelable: true }));
+					const wheel = new WheelEvent('wheel', { deltaX: 24, bubbles: true, cancelable: true });
+					Object.defineProperty(wheel, 'timeStamp', { value: performance.now() });
+					content.dispatchEvent(wheel);
 					await new Promise(requestAnimationFrame);
 				}
 			};
@@ -305,6 +333,8 @@ test.describe('SwipeActions', () => {
 			await new Promise((done) => setTimeout(done, 600));
 			return [taken, place()];
 		});
+		const places = await frameByFrame(page, again);
+		await page.clock.resume();
 		expect(places[0]).toBeLessThan(-250);
 		expect(places[1]).toBe(-400);
 		await rests(row, 0);

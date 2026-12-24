@@ -92,8 +92,8 @@ export interface RowScroll {
 	decided: () => boolean;
 	/** A gesture begins, whosever it turns out to be. */
 	begin(): void;
-	/** Pixels to the right, and answers whether letting go now would run the action. */
-	move(by: number): boolean;
+	/** Pixels to the right, and answers which way the action is that letting go now would run: 1 for the right, -1 for the left, 0 for none. */
+	move(by: number): number;
 	/** Let go of, or guessed to have been, and then it can be taken back for this many milliseconds. */
 	settle(undoable?: number): void;
 	/** It was let go of, as it turns out, and there is no more to wait for. */
@@ -217,10 +217,13 @@ export const rowScroll =
 			event.preventDefault();
 			const by = notches ? across * scrollStep : across * trackpadGain;
 			const most = !notches && since < streams ? flickStep : scrollStep;
-			const runs = across !== 0 && on.move(-clamp(by, -most, most));
+			const way = across && on.move(-clamp(by, -most, most));
+			const runs = way !== 0;
 			// Heard from the start, so that a flick is known for one as it passes the point.
 			const lifted = across !== 0 && momentum.hear(across);
-			if (runs && lifted) {
+			// On its way back it is only slowing down. Taken for let go of there, it went to the
+			// edge after all, and the fingers still bringing it back moved nothing.
+			if (runs && lifted && Math.sign(-across) === way) {
 				clearTimeout(waiting);
 				waiting = undefined;
 				coasting = Math.sign(across);
