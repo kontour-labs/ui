@@ -331,6 +331,12 @@ import sys
 # which is SvelteKit's. `app` is 3,279,857 against 4,076,928 in 0.5.7: the pages'
 # prose, the parameter tables, the icon browser and the site's own shell were
 # compiled into it, and are HTML now.
+#
+# `licences` is new, 2026-12-24 for 0.6.0: 46,219 bytes, by CI's own build of
+# 146cd447. Every module carries its licence since then, and those of the fonts and
+# the rest that it bundles, and a web app's distribution gets them with the fonts.
+# They have to go along and no browser asks for one, so they are weighed apart and
+# aren't counted in `MAX_FILES`. `other` is what it was.
 
 CEILINGS = {
     "skiko": 3_130_000,
@@ -338,6 +344,7 @@ CEILINGS = {
     "js": 160_000,
     "fonts": 370_000,
     "other": 10_000,
+    "licences": 60_000,
     "total": 7_040_000,
 }
 
@@ -355,6 +362,8 @@ SITE_CEILINGS = {"index": 230_000, "components/button": 250_000, "changelog": 46
 # ceiling actually bounds is how many separate things a reader's browser could
 # be asked for, which is still worth bounding — but a change that adds a lazily
 # fetched resource is spending against a different budget than it looks.
+#
+# The licences in `META-INF` are left out, since nothing asks for them.
 MAX_FILES = 14
 
 # The probes in `probes/`, in gzip bytes of each one's own `.wasm`, under the
@@ -420,6 +429,8 @@ def classify(path: pathlib.Path, skiko_sizes: set[int]) -> str:
         return "fonts"
     if path.suffix in {".js", ".mjs"}:
         return "js"
+    if "META-INF" in path.parts:
+        return "licences"
     return "other"
 
 
@@ -485,13 +496,14 @@ def main() -> int:
         measured = groups[name]
         room = ceiling - measured
         flag = "OVER" if room < 0 else f"{room:,} to spare"
-        print(f"  {name:>6}  {measured:10,}  of {ceiling:10,}   {flag}")
+        print(f"  {name:>8}  {measured:10,}  of {ceiling:10,}   {flag}")
         if room < 0:
             over.append((name, measured, ceiling))
 
-    if len(files) > MAX_FILES:
-        print(f"\n  {len(files)} files in the distribution, ceiling is {MAX_FILES}.")
-        over.append(("files", len(files), MAX_FILES))
+    asked_for = [path for path in files if classify(path, skiko_sizes) != "licences"]
+    if len(asked_for) > MAX_FILES:
+        print(f"\n  {len(asked_for)} files in the distribution, ceiling is {MAX_FILES}.")
+        over.append(("files", len(asked_for), MAX_FILES))
 
     if over:
         print("\n  The bundle grew past a ceiling:\n")
