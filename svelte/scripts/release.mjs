@@ -2,7 +2,7 @@
 // The packages as npm gets them.
 //
 //     node scripts/release.mjs stage 0.6.0      # into release/, to look at and try
-//     node scripts/release.mjs publish 0.6.0    # what is in release/, to npm
+//     node scripts/release.mjs publish 0.6.0    # what is in release/, to npm, to be approved there
 //     node scripts/release.mjs publish 0.6.0 --dry-run
 //
 // A version comes from the tag, as Maven's does, and is written only into the copies
@@ -12,9 +12,14 @@
 // else, and pins the packages to each other: `ui-charts` and `ui-kit` use `ui`'s
 // internals, which can change in any release.
 //
-// `publish` leaves out a package npm already has at that version. npm never replaces
-// one, and four packages can fail between the second and the third, so running it again
-// has to be able to finish. A version with a suffix, `0.6.0-alpha.1`, goes out as
+// `publish` hands them to npm, which keeps them to itself until one of us approves each
+// with a second factor (`npm stage`). It's all the workflow is trusted with, so nobody
+// who gets into it can give the library's users anything.
+//
+// It leaves out a package npm already has at that version. npm never replaces one, and
+// four packages can fail between the second and the third, so running it again has to be
+// able to finish. One that is waiting to be approved can't be asked after without a
+// person's login, and npm refuses it a second time. So a refusal doesn't stop the rest. A version with a suffix, `0.6.0-alpha.1`, goes out as
 // `next`, and an app that asks for none gets the last whole one.
 
 import { execFileSync } from 'node:child_process';
@@ -76,15 +81,24 @@ function published(name) {
 function publish() {
 	const staged = packages.map((name) => join(release, name));
 	for (const folder of staged) if (!existsSync(folder) || read(folder).version !== version) fail(`${folder} isn't ${version}: stage it first`);
+	const [major, minor] = npm(['--version']).trim().split('.').map(Number);
+	if (major < 11 || (major === 11 && minor < 15)) fail('npm 11.15 or newer is needed, for `npm stage publish`');
 	const tag = version.includes('-') ? 'next' : 'latest';
+	const refused = [];
 	for (const folder of staged) {
 		const { name } = read(folder);
 		if (published(name)) {
 			console.log(`${name}@${version} is on npm already: left as it is.`);
 			continue;
 		}
-		npm(['publish', folder, '--access', 'public', '--tag', tag, ...flags], { stdio: 'inherit' });
+		try {
+			npm(['stage', 'publish', folder, '--access', 'public', '--tag', tag, ...flags], { stdio: 'inherit' });
+		} catch {
+			refused.push(name);
+		}
 	}
+	if (refused.length) fail(`npm didn't take ${refused.join(', ')}. One it says it has already is waiting to be approved: npm stage list`);
+	if (!flags.includes('--dry-run')) console.log('Nobody can install them until they are approved: npmjs.com, Staged Packages.');
 }
 
 if (command === 'stage') stage();

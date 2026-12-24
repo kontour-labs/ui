@@ -108,7 +108,7 @@ when you are told to stop, cancel it.
 Change the changelog's `## Unreleased` to the version and its date, give every
 break a section in `migrating.md`, check the API dumps, and push a `vX.Y.Z` tag.
 CI publishes Compose to `maven.kontour.io` (an R2 bucket that refuses a version it
-already has), then the Svelte packages to npm, and deploys the docs for that version. A
+already has), then the Svelte packages to npm, where the owner approves them, and deploys the docs for that version. A
 `vX.Y.Z-alpha.N` tag goes to npm alone. `releasing.md` has the
 rest. The icons, `io.kontour:tabler-icons-*`, come from
 `kontour-labs/tabler` in the same bucket. `docs/checks/bump-tabler-icons.py` moves
