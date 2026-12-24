@@ -89,7 +89,7 @@ Put one version for all four in the version catalog:
 ```toml
 # gradle/libs.versions.toml
 [versions]
-kontour = "0.5.19"
+kontour = "0.6.0"
 
 [libraries]
 kontour-ui = { module = "io.kontour:ui", version.ref = "kontour" }
@@ -113,7 +113,7 @@ kotlin {
 }
 ```
 
-Without a catalog, write `implementation("io.kontour:ui:0.5.19")`, and so on.
+Without a catalog, write `implementation("io.kontour:ui:0.6.0")`, and so on.
 
 ### In a Jetpack Compose app
 
@@ -129,7 +129,7 @@ plugins {
 }
 
 dependencies {
-    implementation("io.kontour:ui:0.5.19")
+    implementation("io.kontour:ui:0.6.0")
     implementation("io.kontour:tabler-icons-outline:3.57.0") // to draw Tabler's icons yourself
 }
 ```

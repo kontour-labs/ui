@@ -14,14 +14,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.kontour.ui.theme.KontourTheme
 import kotlin.test.Test
@@ -213,5 +217,71 @@ class ReorderableTest {
         waitForIdle()
 
         onAllNodes(withMoves).assertCountEquals(0)
+    }
+
+    /**
+     * Rows under a header and over a footer, whose indices count the header, as
+     * `ReorderableItem` asks. A window [tall] high shows them all or not.
+     */
+    private fun ComposeUiTest.betweenOthers(tall: Dp, first: Int = 0): Probe {
+        val probe = Probe()
+        setContent {
+            KontourTheme(reduceMotion = true) {
+                val list = rememberLazyListState(first)
+                probe.reorder = rememberReorderableState(list) { from, to ->
+                    probe.moves += from to to
+                    if (from - 1 in probe.order.indices && to - 1 in probe.order.indices) {
+                        probe.order.add(to - 1, probe.order.removeAt(from - 1))
+                    }
+                }
+                LazyColumn(Modifier.fillMaxWidth().height(tall), state = list) {
+                    item(key = "header") { Box(Modifier.fillMaxWidth().height(72.dp)) }
+                    itemsIndexed(probe.order, key = { _, it -> it }) { index, name ->
+                        ReorderableItem(state = probe.reorder, index = index + 1) {
+                            Box(Modifier.fillMaxWidth().height(72.dp).testTag(name))
+                        }
+                    }
+                    item(key = "footer") { Box(Modifier.fillMaxWidth().height(72.dp)) }
+                }
+            }
+        }
+        waitForIdle()
+        return probe
+    }
+
+    /** What a screen reader is offered on the row [name]. */
+    private fun ComposeUiTest.movesOf(name: String): List<CustomAccessibilityAction> =
+        onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions) and hasAnyDescendant(hasTestTag(name)))
+            .fetchSemanticsNode().config.getOrElse(SemanticsActions.CustomActions) { emptyList() }
+
+    @Test
+    fun aScreenReaderIsNotOfferedAHeadersPlaceOrAFooters() = runComposeUiTest {
+        val probe = betweenOthers(tall = 400.dp)
+        assertEquals(listOf("Move down"), movesOf("A").map { it.label }, "the first row, under the header")
+        assertEquals(listOf("Move up", "Move down"), movesOf("B").map { it.label }, "the row between")
+        assertEquals(listOf("Move up"), movesOf("C").map { it.label }, "the last row, over the footer")
+
+        runOnIdle { movesOf("B").first().action() }
+        waitForIdle()
+        assertEquals(listOf("B", "A", "C"), probe.order.toList())
+        assertEquals(listOf("Move down"), movesOf("B").map { it.label }, "a row that has just become the first")
+    }
+
+    /** The header has been scrolled away, so nothing on the screen says that it is one. */
+    @Test
+    fun aMoveIntoWhatIsOffTheScreenGoesToARowAndNotToAHeader() = runComposeUiTest {
+        val probe = betweenOthers(tall = 100.dp, first = 1)
+        runOnIdle { movesOf("A").first { it.label == "Move up" }.action() }
+        waitForIdle()
+        assertEquals(emptyList(), probe.moves, "a move to the header's place")
+    }
+
+    @Test
+    fun aMoveIntoWhatIsOffTheScreenReachesARowThere() = runComposeUiTest {
+        val probe = betweenOthers(tall = 100.dp, first = 2)
+        runOnIdle { movesOf("B").first { it.label == "Move up" }.action() }
+        waitForIdle()
+        assertEquals(listOf(2 to 1), probe.moves)
+        assertEquals(listOf("B", "A", "C"), probe.order.toList())
     }
 }

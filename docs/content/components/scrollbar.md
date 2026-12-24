@@ -46,8 +46,25 @@ LazyRow(Modifier.scrollbar(row, Orientation.Horizontal), state = row) {
 **In Svelte, put it on the scroller**, as an attachment, with `orientation` for one
 that scrolls across. It draws along the element's trailing edge, or its foot, in place
 of the browser's own bar, so there are never two. The browser still does the
-scrolling. A page that scrolls as a whole keeps the browser's bar, and needs none of
-this.
+scrolling.
+
+**A page that scrolls as a whole** takes `<Scrollbar scroller="page" />`, once, in the
+app's layout and inside its `OverlayHost`:
+
+```svelte
+<OverlayHost>
+	<header>…</header>
+	{@render children()}
+	<Scrollbar scroller="page" contentPadding={{ top: '56px' }} />
+</OverlayHost>
+```
+
+The page is still what scrolls. A phone's toolbars still fold away, and going back still
+finds its place. Don't put the page in a scrolling `<div>` for the sake of the bar, since
+that loses both. This one is over the page and takes no room, where the browser's can
+take 15px, which come and go as a dialog opens and closes. Give it the height of a bar
+that stays at the top as `contentPadding`. Before its JavaScript runs there is no bar,
+and with JavaScript off the browser's own stays.
 
 `<Scrollbar scroller={element} />` is the same bar as a component of its own, for one
 that is not on the scroller's edge. Put it in a box with `position: relative`.

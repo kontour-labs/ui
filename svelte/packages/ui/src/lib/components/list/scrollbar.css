@@ -5,6 +5,15 @@
 [data-k-scrollbar]::-webkit-scrollbar {
 	display: none;
 }
+/* The page's own goes before the first frame, or the page would be laid out again as this one came. Without script this one never does, and the browser's stays. */
+@media (scripting: enabled) {
+	:root:has(.k-scrollbar[data-page]) {
+		scrollbar-width: none;
+	}
+	:root:has(.k-scrollbar[data-page])::-webkit-scrollbar {
+		display: none;
+	}
+}
 
 /*
  * The bar: a strip along the scroller's edge, and a thumb in it. `scrollbar()` makes
@@ -27,6 +36,9 @@
 	cursor: grab;
 	user-select: none;
 	-webkit-user-select: none;
+}
+.k-scrollbar[data-page] {
+	position: fixed;
 }
 .k-scrollbar[hidden] {
 	display: none;

@@ -277,6 +277,61 @@ test.describe('fadingEdges', () => {
 	});
 });
 
+test.describe('the page’s own scrollbar', () => {
+	const thumb = (page: Page) => page.locator('.k-scrollbar[data-page] .k-scrollbar-thumb');
+	const box = async (page: Page) => (await thumb(page).boundingBox())!;
+
+	test('it goes with the page, from under the bar at its top to its foot, and is dragged', async ({ page }) => {
+		await page.goto('/scrolled');
+		await expect(thumb(page)).toBeVisible();
+		const { width, height } = page.viewportSize()!;
+		const first = await box(page);
+		expect(first.y).toBeGreaterThanOrEqual(64);
+		expect(first.x + first.width).toBeGreaterThan(width - 12);
+		await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+		await expect.poll(async () => height - (await box(page)).y - first.height).toBeLessThan(8);
+
+		const { x, y } = await middle(thumb(page));
+		await page.mouse.move(x, y);
+		await page.mouse.down();
+		await page.mouse.move(x, y - 100, { steps: 5 });
+		await page.mouse.up();
+		const { left, share } = await page.evaluate(() => {
+			const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
+			return { left: scrollHeight - clientHeight - scrollTop, share: scrollHeight / clientHeight };
+		});
+		expect(left).toBeGreaterThan(100 * share * 0.9);
+	});
+
+	test('it is shorter once there is more on the page', async ({ page }) => {
+		await page.goto('/scrolled');
+		await expect(thumb(page)).toBeVisible();
+		const { height } = await box(page);
+		await expect(async () => {
+			await page.getByRole('button', { name: 'More' }).click();
+			expect((await box(page)).height).toBeLessThan(height * 0.7);
+		}).toPass();
+	});
+
+	test('it stays where it was in the window behind a sheet, though the page settles back', async ({ page }) => {
+		await page.goto('/scrolled');
+		await expect(thumb(page)).toBeVisible();
+		await page.evaluate(() => scrollTo(0, 500));
+		await expect.poll(async () => (await box(page)).y).toBeGreaterThan(80);
+		const before = await box(page);
+		await page.getByRole('button', { name: 'Sheet' }).click();
+		await expect(page.getByRole('dialog')).toBeVisible();
+		await page.waitForTimeout(600);
+		// The page is drawn a little smaller, and it with the page.
+		const behind = await box(page);
+		expect(Math.abs(behind.y - before.y)).toBeLessThan(14);
+		expect(Math.abs(behind.height - before.height)).toBeLessThan(14);
+		await page.keyboard.press('Escape');
+		await expect.poll(async () => { const now = await box(page); return Math.abs(now.y - before.y) + Math.abs(now.x - before.x); }).toBeLessThan(1);
+		expect(await page.evaluate(() => Math.round(scrollY))).toBe(500);
+	});
+});
+
 test.describe('scrollbar', () => {
 	const parts = (page: Page) => ({
 		list: page.locator('.stage [role=region]'),

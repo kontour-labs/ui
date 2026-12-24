@@ -50,3 +50,44 @@ test('a dimmed page keeps its place, and is dimmed to the window’s edge', asyn
 	await expect.poll(() => page.evaluate(() => document.documentElement.getAttribute('style') ?? '')).not.toContain('padding');
 	expect(await stage.boundingBox()).toEqual(before);
 });
+
+/* The page's own bar, `<Scrollbar scroller="page" />`. */
+const width = () => document.documentElement.clientWidth;
+
+test('a page with the library’s bar never has the browser’s, before its script or after', async ({ page, browser, baseURL }) => {
+	const quiet = await browser.newContext({ baseURL });
+	const early = await quiet.newPage();
+	// Its scripts never arrive, though it could run them.
+	await early.route('**/*.js', () => {});
+	await early.goto('/scrolled', { waitUntil: 'commit' });
+	await expect(early.getByText('Departure 60')).toBeAttached();
+	await expect.poll(() => early.evaluate(() => innerWidth - document.documentElement.clientWidth)).toBe(0);
+	await quiet.close();
+	const without = await browser.newContext({ baseURL, javaScriptEnabled: false });
+	const plain = await without.newPage();
+	await plain.goto('/scrolled');
+	// What it is laid out in, since nothing can be asked of a page without script.
+	expect((await plain.locator('header').boundingBox())!.width).toBeLessThan(plain.viewportSize()!.width - 8);
+	await without.close();
+
+	await page.goto('/scrolled');
+	await expect(page.locator('.k-scrollbar[data-page]')).toBeVisible();
+	expect(await page.evaluate(width)).toBe(page.viewportSize()!.width);
+});
+
+test('and nothing on it moves as a dialog comes and goes, nor does the bar', async ({ page }) => {
+	await page.goto('/scrolled');
+	const thumb = page.locator('.k-scrollbar[data-page] .k-scrollbar-thumb');
+	await expect(thumb).toBeVisible();
+	await page.evaluate(() => scrollTo(0, 400));
+	const places = () => page.evaluate(() => [...document.querySelectorAll('header, main, main > *, .k-scrollbar[data-page] .k-scrollbar-thumb')].map((it) => [it.getBoundingClientRect()].map(({ x, y, width, height }) => [x, y, width, height].map(Math.round))).join());
+	await page.waitForTimeout(100);
+	const before = await places();
+	await page.getByRole('button', { name: 'Dialog' }).click();
+	await expect(page.getByRole('dialog')).toBeVisible();
+	expect(await places()).toBe(before);
+	expect(await page.evaluate(() => document.documentElement.style.paddingRight)).toBe('');
+	await page.keyboard.press('Escape');
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+	expect(await places()).toBe(before);
+});

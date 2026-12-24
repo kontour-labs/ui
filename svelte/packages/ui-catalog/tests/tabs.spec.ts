@@ -400,7 +400,20 @@ test.describe('DocumentTabs', () => {
 			await open(page, at);
 			for (let more = 0; more < 4; more++) await page.getByRole('button', { name: 'New tab' }).click();
 			const strip = page.locator('main .scroller');
-			await expect.poll(() => strip.evaluate((it) => it.scrollLeft)).toBeGreaterThan(200);
+			// At its end and staying there. The new tabs are still widening before that, and on a slow
+			// machine the end goes on moving away under the finger.
+			let was = -1;
+			await expect
+				.poll(
+					async () => {
+						const [at, end] = await strip.evaluate((it) => [it.scrollLeft, it.scrollWidth - it.clientWidth] as const);
+						const still = at === was && at > 200 && at >= end - 2;
+						was = at;
+						return still;
+					},
+					{ intervals: [250] },
+				)
+				.toBe(true);
 			const touch = await finger(page);
 			const from = await box(strip);
 			await touch.down(from.x + 60, from.y + 24);

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { afterNavigate, goto } from '$app/navigation';
-	import { page } from '$app/state';
+	import { navigating, page } from '$app/state';
 	import { IconAdjustmentsHorizontal, IconApi, IconIcons, IconLayoutGrid, IconMenu2, IconSearch } from '@tabler/icons-svelte-runes';
 	import { IconButton, KontourTheme, ModalNavRail, NavDivider, NavItem, NavRail, OverlayHost, Popover, squareShapes } from '@kontour-labs/ui';
 	import '@kontour-labs/ui/fonts.css';
@@ -23,7 +23,10 @@
 	let searching = $state(false);
 	let running = $state(false);
 
-	const at = $derived(page.url.pathname.slice(base.length + 1).replace(/\/$/, ''));
+	const pathOf = (url: { pathname: string }) => url.pathname.slice(base.length + 1).replace(/\/$/, '');
+	const at = $derived(pathOf(page.url));
+	/** The page that was asked for, which the bars mark at once, though it may still be on its way. */
+	const asked = $derived(navigating.to ? pathOf(navigating.to.url) : at);
 	// The icons and the gallery want the whole width, and are of no family.
 	const wide = $derived(at === 'icons' || at === 'gallery');
 
@@ -75,8 +78,8 @@
 			<LibrarySwitch class="wide-only" />
 			<IconButton icon={IconSearch} aria-label="Search" aria-keyshortcuts="/ Meta+K Control+K" onclick={() => (searching = true)} />
 			<div class="wide-only links">
-				<IconButton icon={IconLayoutGrid} aria-label="Gallery" href="{base}/gallery" variant={at === 'gallery' ? 'tertiary' : 'ghost'} />
-				<IconButton icon={IconIcons} aria-label="Icons" href="{base}/icons" variant={at === 'icons' ? 'tertiary' : 'ghost'} />
+				<IconButton icon={IconLayoutGrid} aria-label="Gallery" href="{base}/gallery" variant={asked === 'gallery' ? 'tertiary' : 'ghost'} />
+				<IconButton icon={IconIcons} aria-label="Icons" href="{base}/icons" variant={asked === 'icons' ? 'tertiary' : 'ghost'} />
 				<IconButton icon={IconApi} aria-label="API reference for Compose" href="{base}/api/index.html" rel="external" />
 			</div>
 			<div class="anchor">
@@ -87,17 +90,17 @@
 		<div class="body">
 			{#if !wide}
 				<div class="index">
-					<NavRail expanded expandedWidth={320} colours={{ container: 'background' }}><Index path={at || undefined} /></NavRail>
+					<NavRail expanded expandedWidth={320} colours={{ container: 'background' }}><Index path={asked || undefined} /></NavRail>
 				</div>
 			{/if}
 			<main id="the-page" tabindex="-1">{@render children()}</main>
 		</div>
 		<ModalNavRail bind:visible={menu} width={320}>
-			<NavItem label="Gallery" icon={IconLayoutGrid} href="{base}/gallery" match="page" selected={at === 'gallery'} />
-			<NavItem label="Icons" icon={IconIcons} href="{base}/icons" match="page" selected={at === 'icons'} />
+			<NavItem label="Gallery" icon={IconLayoutGrid} href="{base}/gallery" match="page" selected={asked === 'gallery'} />
+			<NavItem label="Icons" icon={IconIcons} href="{base}/icons" match="page" selected={asked === 'icons'} />
 			<NavItem label="API reference for Compose" icon={IconApi} href="{base}/api/index.html" rel="external" />
 			<NavDivider />
-			<Index path={at || undefined} />
+			<Index path={asked || undefined} />
 		</ModalNavRail>
 		<SearchDialog bind:visible={searching} />
 	</OverlayHost>

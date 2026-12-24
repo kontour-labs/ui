@@ -21,7 +21,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -48,6 +50,7 @@ import androidx.compose.runtime.withFrameMillis
 import io.kontour.ui.dragdrop.AutoScrollEdge
 import io.kontour.ui.dragdrop.DragStart
 import io.kontour.ui.dragdrop.AutoScrollMaxSpeed
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
@@ -156,12 +159,15 @@ class ReorderableState internal constructor(
      * One holder per item, whose index it keeps current, rather than a set of
      * indices: two rows trading places each add the other's index and remove
      * their own, and in a set whichever went second took the first one's away.
-     * Plain, not snapshot state: only a drag reads it, never a composition.
+     * Snapshot state, because a row's moves for assistive tech are read before
+     * the rows round it have reported: see [isOther]. A composition never reads it.
      */
-    private val rows = mutableSetOf<RowIndex>()
+    private val rows = mutableStateSetOf<RowIndex>()
 
     /** One [ReorderableItem]'s index, as the list last composed it. */
-    internal class RowIndex(var index: Int)
+    internal class RowIndex(index: Int) {
+        var index by mutableIntStateOf(index)
+    }
 
     internal fun register(row: RowIndex) {
         rows += row
@@ -322,16 +328,43 @@ class ReorderableState internal constructor(
         listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
 
     /** Moves the item at [index] one place toward the start. For assistive tech. */
-    internal fun moveUp(index: Int): Boolean {
+    internal fun moveUp(index: Int, scope: CoroutineScope): Boolean {
         if (index <= 0) return false
-        onMove(index, index - 1)
-        return true
+        return move(index, index - 1, scope)
     }
 
     /** Moves the item at [index] one place toward the end. */
-    internal fun moveDown(index: Int, count: Int): Boolean {
+    internal fun moveDown(index: Int, count: Int, scope: CoroutineScope): Boolean {
         if (index >= count - 1) return false
-        onMove(index, index + 1)
+        return move(index, index + 1, scope)
+    }
+
+    /**
+     * Whether the item at [index] is on the screen and is not a row: a header, a
+     * footer. A move for assistive tech is no more to one of these than a drag is.
+     */
+    internal fun isOther(index: Int): Boolean = !isRow(index) && itemAt(index) != null
+
+    /**
+     * Moves the row at [from] to [to], unless that is a header's or a footer's
+     * place. It was given to the caller whatever was there, so "Move up" on the
+     * first row under a header asked for a place before the collection's first,
+     * and the `add(to, removeAt(from))` every caller writes threw.
+     *
+     * An item off the screen is not composed, and could be either: the list goes
+     * to it first, which is also where the row is about to be.
+     */
+    private fun move(from: Int, to: Int, scope: CoroutineScope): Boolean {
+        if (isOther(to)) return false
+        if (isRow(to)) {
+            onMove(from, to)
+            return true
+        }
+        if (to >= listState.layoutInfo.totalItemsCount) return false
+        scope.launch {
+            listState.scrollToItem(to)
+            if (isRow(to)) onMove(from, to)
+        }
         return true
     }
 }
@@ -580,6 +613,13 @@ fun LazyItemScope.ReorderableItem(
         onDispose { state.unregister(row) }
     }
 
+    // A header above the first row or a footer below the last, which is nowhere to
+    // move to. Derived, because it is read off the list's layout, which is new on
+    // every frame of a scroll.
+    val scope = rememberCoroutineScope()
+    val endsAbove by remember(state) { derivedStateOf { state.isOther(currentIndex - 1) } }
+    val endsBelow by remember(state) { derivedStateOf { state.isOther(currentIndex + 1) } }
+
     // Kept composed while lifted, as a carried drop-list item is: a wheel turned
     // under a held row could scroll its place out of the list's window before
     // the row was moved to the place under the pointer, and a row taken out of
@@ -691,13 +731,13 @@ fun LazyItemScope.ReorderableItem(
             .semantics {
                 if (enabled) {
                     customActions = buildList {
-                        if (index > 0) {
-                            add(CustomAccessibilityAction(moveUpLabel) { state.moveUp(index) })
+                        if (index > 0 && !endsAbove) {
+                            add(CustomAccessibilityAction(moveUpLabel) { state.moveUp(index, scope) })
                         }
-                        if (index < itemCount - 1) {
+                        if (index < itemCount - 1 && !endsBelow) {
                             add(
                                 CustomAccessibilityAction(moveDownLabel) {
-                                    state.moveDown(index, itemCount)
+                                    state.moveDown(index, itemCount, scope)
                                 }
                             )
                         }

@@ -31,7 +31,8 @@
 		</script>
 		%sveltekit.head%
 	</head>
-	<body>
+	<!-- A page is fetched while the pointer is on its link, or as a finger lands, so most of the wait is over by the click. -->
+	<body data-sveltekit-preload-data="hover">
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>
 </html>

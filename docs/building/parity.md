@@ -128,8 +128,3 @@ by phase. It is empty, and `--release` fails if anything is ever in it again.
 
 Tokens and strings are held by `docs/checks/design-tokens.py`, which has
 [its own page](../../design/README.md).
-
-## Until 0.6.0 is released
-
-Both libraries take **fixes only**. A fix goes into both, and Compose's can go out
-sooner as 0.5.x. New components and new API wait until the first release that has both.

@@ -3,7 +3,7 @@ import { colourValue, lengthValue, radiusValue, type Colour, type Length, type S
 import { scrollbarThumb, type ScrollbarThumb } from './scrollbar-geometry.ts';
 import { hidesNativeBar, isIndexed, onScrollbarChange, underTouch } from './scrollbar-parts.ts';
 import './scrollbar.css';
-import { watchesContent } from './watches-content.ts';
+import { saysItScrolled, watchesContent } from './watches-content.ts';
 
 export interface ScrollbarOptions {
 	/** Which way it scrolls. */
@@ -135,7 +135,8 @@ export function runScrollbar(bar: HTMLElement, scroller: HTMLElement, { orientat
 	track.addEventListener('lostpointercapture', up);
 	thumb.addEventListener('touchstart', keep, { passive: true });
 	track.addEventListener('wheel', wheel, { passive: false });
-	scroller.addEventListener('scroll', scrolled, { passive: true });
+	const says = saysItScrolled(scroller);
+	says.addEventListener('scroll', scrolled, { passive: true });
 	const show = hidesNativeBar(scroller);
 	const deaf = onScrollbarChange(hand);
 	const stop = watchesContent(scroller, read);
@@ -152,7 +153,7 @@ export function runScrollbar(bar: HTMLElement, scroller: HTMLElement, { orientat
 		show();
 		sizes.disconnect();
 		seen?.disconnect();
-		scroller.removeEventListener('scroll', scrolled);
+		says.removeEventListener('scroll', scrolled);
 		for (const [name, heard] of [['pointerdown', down], ['pointermove', move], ['pointerup', up], ['pointercancel', up], ['lostpointercapture', up]] as const) track.removeEventListener(name, heard);
 		track.removeEventListener('wheel', wheel);
 		thumb.removeEventListener('touchstart', keep);

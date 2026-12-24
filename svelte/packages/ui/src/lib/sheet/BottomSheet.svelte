@@ -214,7 +214,7 @@
 		topAt: (raw) => sheetTop({ ...at, raw, edgeness: edgenessAt(raw) }),
 	});
 	provideControlsRoom(room);
-	/** Room at the top that isn't wanted yet, and is kept out of sight above. */
+	/** Room at the top that isn't wanted yet, and is kept out of sight above. What `room.fixed` keeps is over the content and not in it, so only the rest is cut from the content. */
 	const unused = $derived(room.pages.size || dragHandleFloats ? 0 : room.reserved - room.top);
 
 	const height = $derived(
@@ -538,7 +538,7 @@ For a task that owns the screen until it is finished, `ModalBottomSheet`.
 					bind:this={content}
 					style:margin-top={dragHandleFloats ? px(-shift) : undefined}
 					style:translate={unused ? `0 ${px(-unused)}` : undefined}
-					style:clip-path={unused ? `inset(${px(unused)} 0 0)` : undefined}
+					style:clip-path={unused > room.fixed ? `inset(${px(unused - room.fixed)} 0 0)` : undefined}
 					onscroll={() => (room.scrolled = content.scrollTop)}
 					onscrollcapture={slots.collapsed ? followPlace : undefined}
 					{@attach scrollbar({ contentPadding: { top: 'var(--k-sheet-top)', bottom: 'var(--_bar-foot)' } })}
