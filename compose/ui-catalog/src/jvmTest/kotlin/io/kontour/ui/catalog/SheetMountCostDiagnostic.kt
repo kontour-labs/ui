@@ -136,7 +136,21 @@ class SheetMountCostDiagnostic {
         // configuration at the end of the file read 14.5ms and 8.9ms.
         repeat(2) { steps.forEach { it.run() } }
 
-        val rungs = steps.map { Rung(it.name, it.isolates, it.measure()) }
+        val rungs = steps.map { Rung(it.name, it.isolates, it.measure()) }.toMutableList()
+
+        // Rungs 9 and 10 are measured one after the other, so a machine that is
+        // busy for all of one and not the other has them disagree: CI read 14.3ms
+        // against 9.2 on a commit that had only changed words. Noise only adds, so
+        // the two are measured again, turn about, and each keeps its smallest. Two
+        // that really differ still do, however often they are measured.
+        repeat(ReplicaRetries) {
+            if (disagree(rungs[9].worst, rungs[10].worst)) {
+                for (index in 9..10) {
+                    val again = steps[index].measure()
+                    if (again < rungs[index].worst) rungs[index] = Rung(steps[index].name, steps[index].isolates, again)
+                }
+            }
+        }
 
         println("mounting a sheet, one piece at a time — ms on the worst frame of the open")
         println("  ${"rung".padEnd(34)}${"worst".padStart(7)}${"Δ".padStart(8)}  isolates")
@@ -177,7 +191,7 @@ class SheetMountCostDiagnostic {
         val hand = rungs[9].worst
         val real = rungs[10].worst
         assertTrue(
-            real > 0 && abs(hand - real).toDouble() / real < ReplicaTolerance,
+            !disagree(hand, real),
             "the hand-assembled sheet's worst frame is ${hand.ms()}ms and the real " +
                 "`ModalBottomSheet`'s is ${real.ms()}ms. Every delta in the table " +
                 "above is a subtraction between two hand-assembled rungs, so if " +
@@ -185,6 +199,9 @@ class SheetMountCostDiagnostic {
                 "none of them is about the component either.",
         )
     }
+
+    private fun disagree(hand: Long, real: Long): Boolean =
+        real <= 0 || abs(hand - real).toDouble() / real >= ReplicaTolerance
 
     private class Rung(val name: String, val isolates: String, val worst: Long)
 
@@ -471,5 +488,8 @@ class SheetMountCostDiagnostic {
 
         /** How far the hand-assembled top rung may sit from the real component. */
         const val ReplicaTolerance = 0.5
+
+        /** How often rungs 9 and 10 are measured again before their disagreement is believed. */
+        const val ReplicaRetries = 4
     }
 }
