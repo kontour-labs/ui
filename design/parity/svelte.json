@@ -4049,7 +4049,8 @@
         "disabled?: boolean = false",
         "magnifies?: boolean = true",
         "rotates?: boolean = true",
-        "pans?: boolean = true"
+        "pans?: boolean = true",
+        "scrollPans?: boolean = false"
       ] },
       "useFeedback": { "kind": "function", "in": "interaction", "params": [] },
       "useNavExpansion": { "kind": "function", "in": "nav", "params": [] },

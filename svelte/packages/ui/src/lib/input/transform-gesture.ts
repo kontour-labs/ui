@@ -7,8 +7,9 @@ export type GesturePhase = 'began' | 'changed' | 'ended';
 
 /**
  * What made a gesture. `touch` is fingers on the screen. `trackpad` is a pinch or
- * a twist that Safari reports as one. `wheel` is a scroll with Ctrl held: a mouse's
- * wheel, or a trackpad's pinch in every other browser. It has no end of its own, so
+ * a twist that Safari reports as one. `wheel` is a scroll: with Ctrl held, a mouse's
+ * wheel, or a trackpad's pinch in every other browser, and without it one that pans,
+ * where `scrollPans` asks for that. It has no end of its own, so
  * it ends once a short while passes without another.
  */
 export type GestureDevice = 'touch' | 'trackpad' | 'wheel';
@@ -27,7 +28,7 @@ export interface TransformGestureValue {
 	magnification: number;
 	/** The turn since it began, in degrees, clockwise positive. */
 	rotation: number;
-	/** How far it has moved since it began, in pixels: two fingers on the screen moving together. */
+	/** How far it has moved since it began, in pixels: two fingers on the screen moving together, or a scroll with `scrollPans`. */
 	translation: { x: number; y: number };
 	/** Where it is centred, in the element's own pixels: the fingers' middle, or the pointer. */
 	anchor: { x: number; y: number };
@@ -55,6 +56,13 @@ export interface TransformGestureOptions extends MagnifyGestureOptions {
 	rotates?: boolean;
 	/** Whether two fingers on the screen moving together move. */
 	pans?: boolean;
+	/**
+	 * Whether a scroll with no Ctrl held moves too, where `pans` does: a trackpad's
+	 * two fingers, which a browser doesn't tell from a wheel, and so a mouse's wheel
+	 * as well. For a map or a canvas that has the whole window. A page that scrolls
+	 * past this would stop here instead. A list inside it still scrolls first.
+	 */
+	scrollPans?: boolean;
 }
 
 /** How far two fingers go before it is a gesture, in pixels: Compose's own for a touch. */
@@ -135,6 +143,19 @@ function* round(from: EventTarget | null): Generator<[Element, Tracker]> {
 	}
 }
 
+/** Whether something between what a wheel was turned over and `element` has any further to scroll that way. */
+function scrollsInside({ target, deltaX, deltaY }: WheelEvent, element: HTMLElement): boolean {
+	const more = (by: number, at: number, most: number) => (by < 0 ? at > 0.5 : by > 0 && at < most - 0.5);
+	for (let each = target instanceof Element ? target : null; each && each !== element; each = each.parentElement) {
+		const { overflowX, overflowY, direction } = getComputedStyle(each);
+		const across = each.scrollWidth - each.clientWidth;
+		if (/auto|scroll/.test(overflowY) && more(deltaY, each.scrollTop, each.scrollHeight - each.clientHeight)) return true;
+		// Right to left, it counts down from 0.
+		if (/auto|scroll/.test(overflowX) && more(deltaX, each.scrollLeft + (direction === 'rtl' ? across : 0), across)) return true;
+	}
+	return false;
+}
+
 /**
  * A pinch, a twist and a two-finger pan, from a touchscreen or a trackpad:
  * SwiftUI's `MagnifyGesture` and `RotateGesture` together.
@@ -148,7 +169,7 @@ function* round(from: EventTarget | null): Generator<[Element, Tracker]> {
  * **On the frame, not on what it moves**: the anchor and the pan are in the
  * element's own pixels, and would move with it.
  *
- * One finger is left to whatever is under it, and so is a scroll. Of two of these
+ * One finger is left to whatever is under it, and so is a scroll, unless `scrollPans`. Of two of these
  * one inside the other, the inner takes what it answers. A pinch takes two fingers
  * and a steady hand, so give zoom a pair of buttons too.
  */
@@ -159,6 +180,7 @@ export function transformGesture({
 	magnifies = true,
 	rotates = true,
 	pans = true,
+	scrollPans = false,
 }: TransformGestureOptions): Attachment<HTMLElement> {
 	return (element) => {
 		if (disabled) return;
@@ -223,13 +245,20 @@ export function transformGesture({
 		let pinching = false;
 		const wheeled = (event: WheelEvent) => {
 			const zooms = event.ctrlKey && event.deltaY !== 0 && tracker.takes('zoom');
-			if (!zooms || event.defaultPrevented) {
+			const goes = scrollPans && !event.ctrlKey && (event.deltaX !== 0 || event.deltaY !== 0) && tracker.takes('pan') && (tracker.device === 'wheel' || !scrollsInside(event, element));
+			if (!(zooms || goes) || event.defaultPrevented) {
 				if (tracker.device === 'wheel') tracker.end();
 				return;
 			}
 			event.preventDefault();
 			if (pinching || (tracker.device && tracker.device !== 'wheel')) return;
-			tracker.move('wheel', { x: event.clientX, y: event.clientY }, wheelZoom(event.deltaY, event.deltaMode));
+			const at = { x: event.clientX, y: event.clientY };
+			if (zooms) tracker.move('wheel', at, wheelZoom(event.deltaY, event.deltaMode));
+			else {
+				// Scrolled down, what is here goes up, as a page does.
+				const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? element.clientHeight : 1;
+				tracker.move('wheel', at, 1, 0, { x: -event.deltaX * unit, y: -event.deltaY * unit });
+			}
 			clearTimeout(quiet);
 			quiet = setTimeout(() => {
 				if (tracker.device === 'wheel') tracker.end();

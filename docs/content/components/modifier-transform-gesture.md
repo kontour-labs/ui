@@ -124,12 +124,19 @@ page meanwhile. One finger still scrolls it.
 | An Android touchpad, Android 14 and up | ✓ | | scrolls |
 | A mouse's wheel with Ctrl held | ✓ | | |
 
-A trackpad's two-finger pan stays a scroll, as it is everywhere else. One finger is left to
+A trackpad's two-finger pan stays a scroll, as it is everywhere else. **`scrollPans` has it
+move the content instead**, as a drawing app's canvas does. It is off unless you ask,
+because a reader scrolling down a page would be stopped by a map that took their scroll.
+Turn it on for a map or a canvas that has the window to itself. No platform tells a
+trackpad's scroll from a mouse's wheel, so a wheel moves the content too. With Ctrl held it
+still zooms, and a list inside the frame still scrolls, until it is at its end.
+
+One finger is left to
 whatever is under it: a tap, a drag, a list. Where a platform has no twist, as Windows
 and Chrome do not, there is none to report.
 
 **What it reports.** `onChanged` is called from the first change, whose `phase` is the
-gesture's beginning, then for each one after it. `onEnded` is called once the fingers lift, or once a scroll with Ctrl held
+gesture's beginning, then for each one after it. `onEnded` is called once the fingers lift, or once a scroll
 has stopped for a quarter of a second. Each value has:
 
 | | |
@@ -137,13 +144,13 @@ has stopped for a quarter of a second. Each value has:
 | `magnification`, `rotation`, `translation` | The totals since the gesture began: set a view from them |
 | `magnificationChange`, `rotationChange`, `translationChange` | Since the last report: move a view by them |
 | `anchor` | Where it is centred, in the element's own pixels: the fingers' middle, or the pointer |
-| `device` | What made it: a touch, a trackpad or a wheel |
+| `device` | What made it: a touch, a trackpad or a wheel, which any scroll is |
 
 Rotation is in degrees, clockwise. **Put it on the frame, not on what it moves.** The anchor
 and the pan are in its own pixels, so on the thing being scaled they move with it.
 
 **One at a time.** `magnifyGesture` is a pinch alone and `rotateGesture` a twist alone, as
-SwiftUI's are. `magnifies`, `rotates` and `pans` switch the parts of `transformGesture`. A
+SwiftUI's are. `magnifies`, `rotates` and `pans` switch the parts of `transformGesture`, and `scrollPans` does nothing with `pans` off. A
 gesture made only of what is switched off is left to what is under it, so a pinch-only
 map inside a twistable card hands the twist on. Where one is inside another, the innermost under
 the fingers or the pointer takes it.

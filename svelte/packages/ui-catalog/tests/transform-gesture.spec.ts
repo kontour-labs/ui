@@ -110,6 +110,37 @@ test('a wheel with Ctrl held zooms by a fifth a notch, and ends when it is quiet
 	expect(await heard(page, 'inner')).toHaveLength(2);
 });
 
+test('a scroll pans where it is asked to, but not a list’s, and Ctrl still zooms', async ({ page }) => {
+	await open(page, '/gestures?scroll');
+	const { x, y } = await middle(page);
+	await page.mouse.move(x + 60, y + 60);
+	await page.mouse.wheel(30, 100);
+	await expect.poll(async () => (await last(page, 'outer'))?.phase).toBe('ended');
+	const all = await heard(page, 'outer');
+	expect(all.map((it) => it.phase)).toEqual(['began', 'ended']);
+	expect(all[0]).toMatchObject({ device: 'wheel', magnification: 1, translation: { x: -30, y: -100 }, translationChange: { x: -30, y: -100 } });
+	// The pinch-only one inside it has no use for it.
+	expect(await heard(page, 'inner')).toEqual([]);
+	expect(await page.evaluate(() => scrollY)).toBe(0);
+
+	await page.keyboard.down('Control');
+	await page.mouse.wheel(0, -50);
+	await page.keyboard.up('Control');
+	await expect.poll(async () => (await last(page, 'inner'))?.phase).toBe('ended');
+	expect(await heard(page, 'outer')).toHaveLength(2);
+
+	const list = page.locator('.list');
+	const box = (await list.boundingBox())!;
+	await page.mouse.move(box.x + 40, box.y + 40);
+	await page.mouse.wheel(0, 40);
+	await expect.poll(() => list.evaluate((it) => it.scrollTop)).toBe(40);
+	expect(await heard(page, 'outer')).toHaveLength(2);
+	await list.evaluate((it) => (it.scrollTop = it.scrollHeight));
+	await page.mouse.wheel(0, 40);
+	await expect.poll(async () => (await heard(page, 'outer')).length).toBeGreaterThan(2);
+	expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
 test('Safari’s own pinch and twist are changes, and the page is kept from zooming', async ({ page, browserName }) => {
 	test.skip(browserName !== 'webkit', 'Only Safari has them.');
 	await open(page, '/gestures');

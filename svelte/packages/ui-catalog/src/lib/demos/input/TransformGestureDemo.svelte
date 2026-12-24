@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	import { flag } from '../../knobs.ts';
 
-	export const knobs = [flag('Pinch', true), flag('Twist', true), flag('Pan', true)];
+	export const knobs = [flag('Pinch', true), flag('Twist', true), flag('Pan', true), flag('Scroll pans')];
 	export const also = ['magnifyGesture', 'rotateGesture'];
 </script>
 
@@ -26,6 +26,7 @@
 			magnifies: values['Pinch'] === true,
 			rotates: values['Twist'] === true,
 			pans: values['Pan'] === true,
+			scrollPans: values['Scroll pans'] === true,
 			onChanged: (change) => {
 				zoomTo(scale * change.magnificationChange);
 				angle += change.rotationChange;

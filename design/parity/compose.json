@@ -2760,6 +2760,7 @@
         "magnifies: Boolean = true",
         "rotates: Boolean = true",
         "pans: Boolean = true",
+        "scrollPans: Boolean = false",
         "onEnded: (TransformGestureValue) -> Unit = {}",
         "onChanged: (TransformGestureValue) -> Unit"
       ] },

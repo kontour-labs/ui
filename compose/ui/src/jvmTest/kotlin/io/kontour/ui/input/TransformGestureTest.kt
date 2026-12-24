@@ -1,5 +1,14 @@
 package io.kontour.ui.input
 
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.ScrollWheel
+import androidx.compose.ui.test.performMouseInput
+import kotlinx.coroutines.runBlocking
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Alignment
@@ -138,6 +147,61 @@ class TransformGestureTest {
         assertEquals(GestureDevice.Wheel, seen.first().device)
         assertTrue(seen.last().magnification > 1.2f, "two notches in scaled by ${seen.last().magnification}")
         assertTrue(ended != null, "the wheel's gesture never ended once the wheel stopped")
+    }
+
+    @Test
+    fun aScrollPansOnlyWhereItIsAskedTo() = runComposeUiTest {
+        val seen = mutableListOf<TransformGestureValue>()
+        var ended = 0
+        var asked by mutableStateOf(false)
+        setContent {
+            KontourTheme(reduceMotion = true) {
+                Box(Modifier.size(400.dp).testTag("map").transformGesture(scrollPans = asked, onEnded = { ended++ }) { seen += it })
+            }
+        }
+        fun turn() {
+            onNodeWithTag("map").performMouseInput {
+                moveTo(center)
+                scroll(1f)
+                scroll(2f, ScrollWheel.Horizontal)
+            }
+            mainClock.advanceTimeBy(1_000)
+            waitForIdle()
+        }
+        turn()
+        assertEquals(0, seen.size, "a scroll was taken without being asked for")
+
+        asked = true
+        waitForIdle()
+        turn()
+        assertEquals(listOf(GesturePhase.Began, GesturePhase.Changed), seen.map { it.phase })
+        val notch = with(density) { 64.dp.toPx() }
+        assertEquals(Offset(-2 * notch, -notch), seen.last().translation, "down and to the end, the content goes up and back")
+        assertEquals(1f, seen.last().magnification)
+        assertEquals(1, ended, "it ends once the wheel stops")
+    }
+
+    @Test
+    fun aListInsideScrollsBeforeAScrollPans() = runComposeUiTest {
+        var seen = 0
+        val list = ScrollState(0)
+        setContent {
+            KontourTheme(reduceMotion = true) {
+                Box(Modifier.size(400.dp).transformGesture(scrollPans = true) { seen++ }) {
+                    Column(Modifier.size(200.dp).testTag("list").verticalScroll(list)) { Box(Modifier.size(200.dp, 300.dp)) }
+                }
+            }
+        }
+        onNodeWithTag("list").performMouseInput { moveTo(center); scroll(1f) }
+        mainClock.advanceTimeBy(1_000)
+        waitForIdle()
+        assertTrue(list.value > 0, "the list didn't scroll")
+        assertEquals(0, seen, "the scroll was taken from the list")
+        runOnIdle { runBlocking { list.scrollTo(list.maxValue) } }
+        onNodeWithTag("list").performMouseInput { scroll(1f) }
+        mainClock.advanceTimeBy(1_000)
+        waitForIdle()
+        assertTrue(seen > 0, "at the list's end the scroll went nowhere")
     }
 
     @Test

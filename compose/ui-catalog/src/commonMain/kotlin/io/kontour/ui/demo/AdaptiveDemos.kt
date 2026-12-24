@@ -613,6 +613,7 @@ internal val PointerCursorDemo = ComponentDemo(
 private val transformMagnifies = Knob.Flag("Pinch", initial = true)
 private val transformRotates = Knob.Flag("Twist", initial = true)
 private val transformPans = Knob.Flag("Pan", initial = true)
+private val transformScrollPans = Knob.Flag("Scroll pans")
 
 /**
  * A card to pinch, twist and move with two fingers, with buttons to zoom it and to put it back.
@@ -622,11 +623,12 @@ private val transformPans = Knob.Flag("Pan", initial = true)
  */
 internal val TransformGestureDemo = ComponentDemo(
     slug = "modifier-transform-gesture",
-    knobs = listOf(transformMagnifies, transformRotates, transformPans),
+    knobs = listOf(transformMagnifies, transformRotates, transformPans, transformScrollPans),
 ) {
     val magnifies = this[transformMagnifies]
     val rotates = this[transformRotates]
     val pans = this[transformPans]
+    val scrollPans = this[transformScrollPans]
     var scale by remember { mutableFloatStateOf(1f) }
     var angle by remember { mutableFloatStateOf(0f) }
     var moved by remember { mutableStateOf(Offset.Zero) }
@@ -637,7 +639,7 @@ internal val TransformGestureDemo = ComponentDemo(
                 .height(220.dp)
                 .clip(Theme.shapes.container)
                 .background(Theme.colours.surfaceSunken)
-                .transformGesture(magnifies = magnifies, rotates = rotates, pans = pans) { change ->
+                .transformGesture(magnifies = magnifies, rotates = rotates, pans = pans, scrollPans = scrollPans) { change ->
                     scale = (scale * change.magnificationChange).coerceIn(0.5f, 4f)
                     angle += change.rotationChange
                     moved += change.translationChange
