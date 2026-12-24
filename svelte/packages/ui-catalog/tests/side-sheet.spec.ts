@@ -122,22 +122,25 @@ test.describe('modal', () => {
 	});
 
 	test('it slides in, and under reduced motion fades where it is', async ({ page }) => {
+		// By the page's own clock: a busy machine can take longer over one frame than the slide does.
+		await page.clock.install();
 		const seen = async (motion: string) => {
 			await open(page, `${modal}?motion=${motion}`);
-			await opener(page).evaluate((it) => (it as HTMLElement).click());
-			return page.evaluate(async () => {
-				const out = { slid: false, faded: false };
-				for (let end = performance.now() + 600; performance.now() < end; ) {
+			await page.clock.runFor(1000);
+			await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+			await opener(page).dispatchEvent('click');
+			const out = { slid: false, faded: false };
+			for (let frame = 0; frame < 12; frame++) {
+				await page.clock.runFor(16);
+				const now = await page.evaluate(() => {
 					const at = document.querySelector('[role=dialog]')?.parentElement;
-					if (at) {
-						const { translate, opacity } = getComputedStyle(at);
-						if (translate !== 'none') out.slid = true;
-						if (Number(opacity) < 1) out.faded = true;
-					}
-					await new Promise(requestAnimationFrame);
-				}
-				return out;
-			});
+					const { translate, opacity } = at ? getComputedStyle(at) : { translate: 'none', opacity: '1' };
+					return { slid: translate !== 'none', faded: Number(opacity) < 1 };
+				});
+				out.slid ||= now.slid;
+				out.faded ||= now.faded;
+			}
+			return out;
 		};
 		expect(await seen('full')).toEqual({ slid: true, faded: false });
 		expect(await seen('reduced')).toEqual({ slid: false, faded: true });
