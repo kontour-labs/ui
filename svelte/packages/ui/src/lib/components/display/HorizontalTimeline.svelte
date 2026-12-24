@@ -19,6 +19,7 @@
 	import { inStep } from './rail-motion.ts';
 	import { journeyWay, Places, provideTimeline } from './timeline-places.svelte.ts';
 	import { timelineColours } from './timeline.ts';
+	import { scrollbar } from '../list/scrollbar.ts';
 
 	let {
 		children,
@@ -81,7 +82,7 @@ A handful of stages across the page, to be read at a glance: an order's, a short
 -->
 <div class={['across', className]} data-k-turning={way.turning} style={styles(way.styles, style)}>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex (one that scrolls and has nothing in it to focus could not be scrolled from the keyboard) -->
-	<div class="scroller" bind:this={scroller} tabindex={scrolls ? 0 : undefined}>
+	<div class="scroller" bind:this={scroller} tabindex={scrolls ? 0 : undefined} {@attach scrollbar({ orientation: 'horizontal' })}>
 		<!-- svelte-ignore a11y_no_redundant_roles (Safari takes a list with no markers for no list) -->
 		<ol
 			role="list"
@@ -100,6 +101,9 @@ A handful of stages across the page, to be read at a glance: an order's, a short
 
 <style>
 	.across {
+		/* Or the scroller's margin would take this up over what is above it. */
+		display: flow-root;
+		position: relative;
 		width: 100%;
 		min-width: 0;
 	}
@@ -109,7 +113,17 @@ A handful of stages across the page, to be read at a glance: an order's, a short
 		overflow: auto hidden;
 		margin-block: -14px;
 		padding-block: 14px;
-		scrollbar-width: thin;
+		/* That room is over what is above and below, whose presses these are. */
+		pointer-events: none;
+	}
+	.scroller > ol {
+		pointer-events: auto;
+	}
+	/* A bar for a mouse is taken hold of, so it has a strip of its own below the words. */
+	@media (hover: hover) {
+		.scroller[tabindex] {
+			margin-block-end: 0;
+		}
 	}
 	.scroller:focus-visible {
 		outline: var(--k-sizing-focus-ring-width) solid var(--k-colour-focus-ring);

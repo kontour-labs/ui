@@ -31,7 +31,7 @@ const ceilings = {
 	button: 43_200,
 	sheet: 73_100,
 	sparkline: 42_300,
-	chart: 90_200,
+	chart: 92_900,
 	everything: 437_000,
 };
 const against = { theme: 'empty', button: 'theme', sheet: 'button', sparkline: 'theme', chart: 'theme', everything: 'theme' };

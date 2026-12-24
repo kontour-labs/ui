@@ -38,6 +38,7 @@
 	import { useTheme } from '../theme/context.svelte.ts';
 	import { enclosingRailColumn, useNavExpansion } from './nav-expansion.ts';
 	import NavMorphSlot, { type MorphTarget } from './NavMorphSlot.svelte';
+	import { scrollbar } from '../components/list/scrollbar.ts';
 
 	const theme = useTheme();
 	const room = useNavExpansion();
@@ -114,7 +115,7 @@ Closed, it says what was last looked for.
 {#snippet found()}
 	{#if results}
 		<div class="results">
-			<Surface shape="panel" containerColour="surface" style="overflow: auto; max-height: 100%">
+			<Surface shape="panel" containerColour="surface" style="overflow: hidden auto; max-height: 100%" {@attach scrollbar({ cornerInset: 'panel' })}>
 				<div class="list">{@render results()}</div>
 			</Surface>
 		</div>
@@ -193,6 +194,7 @@ Closed, it says what was last looked for.
 		padding-inline-start: max(0px, calc((var(--k-nav-inline-glyph) - var(--k-sizing-icon-medium)) / 2 - var(--k-spacing-sm)));
 	}
 	.results {
+		position: relative;
 		display: flex;
 		flex: 0 1 auto;
 		flex-direction: column;

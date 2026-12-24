@@ -44,6 +44,8 @@
 	import FieldScaffold from './FieldScaffold.svelte';
 	import { FieldEditing, typedEarly } from './field-editing.ts';
 	import { together } from './transformations.ts';
+	import { scrollbar } from '../list/scrollbar.ts';
+	import { saysItChanged } from '../list/watches-content.ts';
 
 	const uid = $props.id();
 
@@ -95,6 +97,13 @@
 		onValueChange?.(text);
 	}
 
+	let area: HTMLTextAreaElement;
+	// Past `maxLines` the box stays as it is, and only what is in it grows.
+	$effect(() => {
+		void value;
+		saysItChanged(area);
+	});
+
 	// A browser that can't size a box to what is typed in it is given a copy of
 	// the words to stand behind the box and hold it open.
 	let copied = $state(false);
@@ -134,6 +143,7 @@ Several lines of text to fill in. It grows with what is typed, from `minLines` t
 			autocorrect={code ? 'off' : undefined}
 			spellcheck={code ? false : undefined}
 			{...rest}
+			bind:this={area}
 			{id}
 			{value}
 			defaultValue={first}
@@ -149,6 +159,7 @@ Several lines of text to fill in. It grows with what is typed, from `minLines` t
 				oninput?.(event);
 			}}
 			{@attach editing.attachment}
+			{@attach scrollbar()}
 		></textarea>
 		<!-- The space is so that a last empty line counts. -->
 		{#if copied}<div class="words copy" aria-hidden="true">{value || placeholder}{' '}</div>{/if}
@@ -180,8 +191,10 @@ Several lines of text to fill in. It grows with what is typed, from `minLines` t
 		overscroll-behavior: contain;
 		resize: none;
 		field-sizing: content;
-		scrollbar-width: thin;
-		scrollbar-color: var(--k-colour-outline-strong) transparent;
+	}
+	/* In the frame's own margin, and not over the words. */
+	.area > :global(.k-scrollbar) {
+		margin-left: calc(var(--_padding) * var(--k-direction, 1));
 	}
 	.copy {
 		overflow: hidden;
