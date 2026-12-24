@@ -1,6 +1,6 @@
 # The Svelte port: the plan for 0.6.0
 
-0.6.0 adds a second library: Kontour UI for SvelteKit, made of native web
+0.6.0 adds a second library: kui for SvelteKit, made of native web
 components rather than a canvas. It adds nothing new to the Compose library.
 From then on the two are one design system in two frameworks, and a change to
 one is a change to both.

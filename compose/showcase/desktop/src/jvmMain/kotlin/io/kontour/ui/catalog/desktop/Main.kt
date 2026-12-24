@@ -15,7 +15,7 @@ fun main() = application {
     Window(
         onCloseRequest = ::exitApplication,
         state = rememberWindowState(width = 1280.dp, height = 900.dp),
-        title = "Kontour UI Catalog",
+        title = "kui Catalog",
     ) {
         Catalog()
         // A packaging's training run, for the ahead-of-time cache: the

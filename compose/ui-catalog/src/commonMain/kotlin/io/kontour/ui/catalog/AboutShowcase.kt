@@ -54,7 +54,7 @@ fun AboutShowcase(modifier: Modifier = Modifier) {
 @Composable
 private fun Masthead() {
     Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
-        Text("Kontour UI", style = Theme.typography.displaySmall)
+        Text("kui", style = Theme.typography.displaySmall)
         Text(
             "A Compose Multiplatform design system built directly on Foundation, " +
                 "with no Material dependency. Android, iOS, desktop, JS and Wasm " +

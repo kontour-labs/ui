@@ -21,7 +21,7 @@ plugins {
 // release they are. The reasoning, and the history behind each rule, is with the
 // code: `buildSrc/src/main/kotlin/KontourPublishing.kt`.
 kontourPublishing(
-    displayName = "Kontour UI",
+    displayName = "kui",
     summary = "A design system for Compose Multiplatform and Jetpack Compose: components, theme and tokens.",
     licenceNote = "Bundles the Outfit and JetBrains Mono fonts, under the SIL Open Font License 1.1, " +
         "and plural rules from Unicode CLDR, under the Unicode License V3. The texts are in the archive.",
@@ -54,7 +54,7 @@ dokka {
         failOnWarning = true
     }
 
-    // Not "Kontour UI". The module name becomes a *directory* in the output,
+    // Not the display name. The module name becomes a *directory* in the output,
     // slugified — a display name with a space in it produced `-kontour -u-i/`
     // and every link on the index carried an unencoded space. This matches the
     // root project and the repository, and stays a legal path segment.

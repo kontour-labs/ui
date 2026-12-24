@@ -73,7 +73,7 @@
 			<div class={['menu', wide && 'always']}>
 				<IconButton icon={IconMenu2} aria-label="Every page" onclick={() => (menu = true)} />
 			</div>
-			<a class="brand" href="{base}/">Kontour UI</a>
+			<a class="brand" href="{base}/">kui</a>
 			<div class="space"></div>
 			<LibrarySwitch class="wide-only" />
 			<IconButton icon={IconSearch} aria-label="Search" aria-keyshortcuts="/ Meta+K Control+K" onclick={() => (searching = true)} />

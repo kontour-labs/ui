@@ -3,7 +3,7 @@
 	import { base, origin } from '#content/site-address.ts';
 
 	let { title, description, path }: { title?: string; description: string; path: string } = $props();
-	const name = 'Kontour UI';
+	const name = 'kui';
 	const whole = $derived(title ? `${title} · ${name}` : name);
 	const address = $derived(`${origin}${base}/${path}`);
 </script>

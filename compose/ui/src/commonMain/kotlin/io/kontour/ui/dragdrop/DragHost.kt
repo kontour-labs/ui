@@ -1065,7 +1065,7 @@ private fun warnNoHost() {
     if (warnedNoHost) return
     warnedNoHost = true
     println(
-        "Kontour UI: a drag source has no OverlayHost above it, which draws what is " +
+        "kui: a drag source has no OverlayHost above it, which draws what is " +
             "being carried, so it cannot be dragged. Put the app's content inside an OverlayHost.",
     )
 }

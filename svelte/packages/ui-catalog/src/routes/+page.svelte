@@ -7,10 +7,10 @@
 		.map((area) => ({ area, demos: registry.filter((it) => it.area === area) }));
 </script>
 
-<svelte:head><title>Kontour UI for Svelte</title></svelte:head>
+<svelte:head><title>kui for Svelte</title></svelte:head>
 
 <main>
-	<Text as="h1" textStyle="headlineMedium">Kontour UI for Svelte</Text>
+	<Text as="h1" textStyle="headlineMedium">kui for Svelte</Text>
 	{#each areas as { area, demos } (area)}
 		<nav aria-labelledby="area-{area}">
 			<Text as="h2" id="area-{area}" textStyle="titleSmall" colour="contentMuted">{area[0]?.toUpperCase()}{area.slice(1)}</Text>

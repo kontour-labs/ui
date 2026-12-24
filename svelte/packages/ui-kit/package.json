@@ -1,7 +1,7 @@
 {
 	"name": "@kontour-labs/ui-kit",
 	"version": "0.6.0-alpha.0",
-	"description": "Kontour UI in a SvelteKit app: current destinations, overlays that Back closes, page transitions and forms.",
+	"description": "kui in a SvelteKit app: current destinations, overlays that Back closes, page transitions and forms.",
 	"keywords": [
 		"svelte",
 		"sveltekit",

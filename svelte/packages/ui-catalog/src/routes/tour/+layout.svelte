@@ -38,7 +38,7 @@ can't show. `?steps=` is its order, and `?fade`, `?dismissible`, `?skip` and
 	setContext('tour', tour);
 </script>
 
-<svelte:head><title>A tour · Kontour UI for Svelte</title></svelte:head>
+<svelte:head><title>A tour · kui for Svelte</title></svelte:head>
 <svelte:document onkeydown={(event) => event.key === 'w' && (wide = !wide)} />
 
 <main dir={asked.get('dir') === 'rtl' ? 'rtl' : 'ltr'}>

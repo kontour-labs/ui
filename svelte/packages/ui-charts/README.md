@@ -1,6 +1,6 @@
 # @kontour-labs/ui-charts
 
-Charts for [Kontour UI](https://www.npmjs.com/package/@kontour-labs/ui): `Chart`, `SectorChart`, `Sparkline`, and
+Charts for [kui](https://www.npmjs.com/package/@kontour-labs/ui): `Chart`, `SectorChart`, `Sparkline`, and
 `ChartDataTable`, which shows the same data as a table. Charts are SVG and render on the server.
 
 ```sh

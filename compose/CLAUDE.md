@@ -1,6 +1,6 @@
 # Working on the Compose library
 
-The Compose Multiplatform half of Kontour UI, on Compose **Foundation** with no
+The Compose Multiplatform half of kui, on Compose **Foundation** with no
 Material, for Android, iOS, desktop and the web. Published as `io.kontour:ui`,
 `io.kontour:ui-nav3`, `io.kontour:ui-charts` and `io.kontour:haptics` to
 `https://maven.kontour.io`.

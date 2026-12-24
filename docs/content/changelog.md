@@ -32,7 +32,10 @@ On `main`, and in the next release. Nothing yet.
 
 ## 0.6.0 — 24 December 2026
 
-**A second library: Kontour UI for Svelte.** The same design system as real HTML
+**A new name and a second library.** Kontour UI is now called **kui**. Only the name has
+changed: the packages, `io.kontour:ui` and the rest, and the names in your code are the same.
+
+**The second library is kui for Svelte.** The same design system as real HTML
 elements, for SvelteKit, on npm as `@kontour-labs/ui`, `@kontour-labs/ui-kit`,
 `@kontour-labs/ui-charts` and `@kontour-labs/haptics`. It has the components, tokens and
 strings the Compose library has, under the same names, apart from what only one platform

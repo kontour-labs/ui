@@ -19,7 +19,7 @@
 
 <div class="home">
 	<LibrarySwitch class="narrow-only" />
-	<h1>Kontour UI</h1>
+	<h1>kui</h1>
 	<Text as="p" textStyle="bodyLarge" colour="contentMuted" data-for="compose">
 		A design system for Compose Multiplatform, built on Compose Foundation with no Material. {site.components} components, each with a page of its own.
 	</Text>

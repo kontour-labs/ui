@@ -1,7 +1,7 @@
 {
 	"name": "@kontour-labs/ui",
 	"version": "0.6.0-alpha.0",
-	"description": "Kontour UI for Svelte: the design system, as native web components.",
+	"description": "kui for Svelte: the design system, as native web components.",
 	"keywords": [
 		"svelte",
 		"sveltekit",

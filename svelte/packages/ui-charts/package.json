@@ -1,7 +1,7 @@
 {
 	"name": "@kontour-labs/ui-charts",
 	"version": "0.6.0-alpha.0",
-	"description": "Charts for Kontour UI: lines, areas, bars, points and more on two axes, pies and donuts, sparklines, and the same data as a table.",
+	"description": "Charts for kui: lines, areas, bars, points and more on two axes, pies and donuts, sparklines, and the same data as a table.",
 	"keywords": [
 		"svelte",
 		"charts",

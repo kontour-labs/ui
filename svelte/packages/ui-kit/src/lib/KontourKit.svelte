@@ -138,7 +138,7 @@
 
 <!--
 @component
-Ties Kontour UI to a SvelteKit app. Once, in the root layout, inside the theme:
+Ties kui to a SvelteKit app. Once, in the root layout, inside the theme:
 
 ```svelte
 <KontourTheme>

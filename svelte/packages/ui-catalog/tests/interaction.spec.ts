@@ -96,7 +96,7 @@ test.describe('Feedback', () => {
 		await page.mouse.down();
 		await expect.poll(played).not.toEqual([]);
 		await page.goBack();
-		await expect(page.getByRole('heading', { name: 'Kontour UI for Svelte' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'kui for Svelte' })).toBeVisible();
 		expect((await played()).at(-1)).toBe(0);
 	});
 

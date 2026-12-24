@@ -1,6 +1,6 @@
 # Installing
 
-How to get Kontour UI into an app: which modules there are, what each needs, and
+How to get kui into an app: which modules there are, what each needs, and
 what to set up once they resolve.
 
 <!--compose-->

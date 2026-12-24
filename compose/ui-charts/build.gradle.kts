@@ -20,8 +20,8 @@ plugins {
 // `libraryKotlinSources` in `ui/build.gradle.kts`), so CI's existing tasks cover
 // it and nothing here duplicates them.
 kontourPublishing(
-    displayName = "Kontour UI Charts",
-    summary = "Charts for Kontour UI: lines, areas, bars, points and sectors, themed, accessible and localised.",
+    displayName = "kui Charts",
+    summary = "Charts for kui: lines, areas, bars, points and sectors, themed, accessible and localised.",
 )
 
 dokka {
