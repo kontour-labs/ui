@@ -131,6 +131,27 @@ class NavBarMarkerDragTest {
         }
     }
 
+    /** Dragged off the end, the marker waits there until the finger is level with it again. */
+    @Test
+    fun pastTheEndTheMarkerWaitsForTheFingerToComeBack() {
+        val bar = bar()
+        bar.scene.use { scene ->
+            val farPast = Offset(items[3].center.x + 1000f, items[3].center.y)
+            scene.drag(from = centre(0), to = farPast, steps = 16, release = false)
+            val stillPast = Offset(items[3].center.x + 400f, farPast.y)
+            scene.move(stillPast)
+            val held = markerCentre(scene.frames(10))
+            assertTrue(
+                abs(held - items[3].center.x) <= Slack,
+                "coming back but still past the end, the marker is at ${held}px, off the last at ${items[3].center.x}px",
+            )
+            scene.move(centre(1))
+            scene.release(centre(1))
+            scene.frames(10)
+            assertEquals(listOf("b"), bar.clicks, "let go over the second, that is the one to choose")
+        }
+    }
+
     @Test
     fun eachDestinationCrossedTicksOnce() {
         val bar = bar()

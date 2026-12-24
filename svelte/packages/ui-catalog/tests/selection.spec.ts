@@ -439,6 +439,20 @@ test.describe('SegmentedControl', () => {
 		await expect.poll(async () => Math.round((await width()) - from.width)).toBe(0);
 	});
 
+	test('past the end it waits until the finger is level with it again', async ({ page }) => {
+		await open(page, at);
+		const [first, last] = [await middle(segment(page, 0)), await middle(segment(page, 2))];
+		const end = last.x + last.width / 2;
+		await drag(page, first, { x: end + last.width * 2 - first.x }, { hold: true });
+		await expect(output(page)).toHaveText('Month');
+		// Back by more than a segment, and still off the end.
+		await page.mouse.move(end + 10, last.y, { steps: 6 });
+		await expect(output(page)).toHaveText('Month');
+		await page.mouse.move(last.x - last.width, last.y, { steps: 6 });
+		await expect(output(page)).toHaveText('Week');
+		await page.mouse.up();
+	});
+
 	test('a drag up or down is the page’s', async ({ page }) => {
 		await open(page, at);
 		const from = await middle(segment(page, 0));

@@ -74,6 +74,11 @@ most of them found in making the second library:
 - **`Scrollbar`**, as a component, is as thick as its `thickness` says: 6dp, and 10dp
   under a pointer, as `Modifier.scrollbar` always was. Its margins squeezed the thumb
   to 2dp whatever it was given. The bar is 8dp wider for it, over what it is beside.
+- **`RangeSlider`**: a press moves the nearer thumb to it at once, as a `Slider`'s does.
+  It chose a thumb and left it where it was until the finger moved or lifted.
+- **`SegmentedControl`, `NavBar`, `NavRail` and `TabBar`**: a thumb or a marker dragged
+  past the end waits there until the finger is level with it again, as a slider's does.
+  It set off as soon as the finger turned round.
 - **`WheelPicker`**: the chosen row stays on its band where the wheel has less room
   than it asks for.
 - **`Table`**: the arrow of a sorted column keeps its size in a narrow one, over the

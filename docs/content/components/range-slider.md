@@ -80,11 +80,10 @@ brought together, the two meet and stop there. Each held thumb shows its value
 label, moved apart if the two would overlap. `onValueChangeFinished` runs once,
 when the last finger lifts.
 
-**A press picks a thumb but does not move it yet.** Tap the track and the nearer
-thumb comes to you, the way a single [`Slider`](slider.md)'s does. But a press
-that has not travelled yet might be the start of a drag, and a pixel either side
-of the midpoint picks a different thumb. So the move waits until the gesture is
-clearly a tap or a drag.
+**Press anywhere and the nearer thumb comes to the finger**, then follows it, the
+way a single [`Slider`](slider.md)'s does. If the two thumbs are together and you
+press on them, neither moves until the finger does, and the way it goes says which
+one it takes.
 
 **`minDistance`** is the narrowest the range may be, in the units of
 `valueRange`: a departure window of "no less than twenty minutes". Both thumbs

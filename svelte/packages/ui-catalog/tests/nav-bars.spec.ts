@@ -126,6 +126,18 @@ test.describe('NavBar', () => {
 		expect((await middle(marker(page))).x).toBeCloseTo((await middle(named(page, 'Profile'))).x, 0);
 	});
 
+	test('past the end the marker waits until the finger is level with it again', async ({ page }) => {
+		await open(page, bar);
+		await drag(page, named(page, 'Map'), named(page, 'Profile'), false);
+		const [plan, profile] = [await middle(named(page, 'Plan')), await middle(named(page, 'Profile'))];
+		await page.mouse.move(profile.x + 400, profile.y, { steps: 4 });
+		await page.mouse.move(profile.x + 150, profile.y, { steps: 4 });
+		await expect(named(page, 'Profile')).toHaveAttribute('data-marked', '');
+		await page.mouse.move(plan.x, plan.y, { steps: 4 });
+		await page.mouse.up();
+		await expect(current(page)).toHaveAccessibleName('Plan');
+	});
+
 	test('or each is chosen on the way, or it can’t be dragged', async ({ page }) => {
 		await open(page, bar);
 		await choose(page, 'Drag the marker', 'Choose while dragging');

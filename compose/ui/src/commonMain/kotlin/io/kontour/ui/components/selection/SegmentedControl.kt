@@ -701,6 +701,11 @@ fun SegmentedControl(
          */
         fun beginAt(along: Float) {
             fingerAt = along.coerceIn(0f, trackLength.coerceAtLeast(0f))
+            start.over = 0f
+            val travel = segmentedThumbTravel(trackLength, options.size)
+            start.travel = travel
+            start.near = minOf(travel.start, fingerAt)
+            start.far = maxOf(travel.endInclusive, fingerAt)
             dragging = true
             // **Armed where the thumb is, not where the finger landed.** A drag
             // that starts on another segment has already crossed to it, and that
@@ -730,33 +735,18 @@ fun SegmentedControl(
                 start.counted = false
                 return
             }
-            // A finger coming back closes the stretch it opened before the thumb
-            // moves again, or one gesture reads as two motions.
-            val offered = delta - band.payBack(delta)
-
-            // **The band is handed the part of *this* delta the track refused,
-            // not the total distance past it.**
+            // From where the finger is, past the end or not: a finger coming back
+            // covers the distance it went past before the thumb moves again, so
+            // the thumb sets off only when the finger is level with it.
             //
-            // `fingerAt` used to run on unclamped, and the overshoot was
-            // recomputed from it every frame and passed whole to `band.pull` —
-            // which is incremental, so it compounded. At a limit's distance past
-            // the stop a single frame absorbs about 63% of the remaining room, so
-            // the band reached its limit in two or three frames and stayed there
-            // however much further the finger went.
-            //
-            // Worse, it could not be undone. `payBack` closes the band against
-            // the finger coming home, and then the very same frame re-pulled it
-            // to the limit, because `fingerAt` was still far past the track.
-            // Reported as not being able to drag back the other way without
-            // letting go first — which was literally the only way out, since
-            // lifting is what resets `fingerAt`.
-            //
-            // `Switch`, `Slider` and `RangeSlider` all do it this way already:
-            // clamp the accumulator, hand the band the remainder. This control
-            // was the one that did not.
-            val before = fingerAt
-            val raw = fingerAt + offered
+            // The band used to be the only record of that distance, and a band
+            // stops growing at its limit: past it, a finger turning round took
+            // the thumb with it while still well off the end. `Slider` keeps
+            // the same account.
+            val before = fingerAt + start.over
+            val raw = before + delta
             fingerAt = raw.coerceIn(0f, trackLength.coerceAtLeast(0f))
+            start.over = raw - fingerAt
             selectAt(fingerAt)
             if (!motion.reduceMotion && options.isNotEmpty()) {
                 // **Refused against the thumb's reach, not the track's edge.**
@@ -773,14 +763,11 @@ fun SegmentedControl(
                 // segment shifted every later frame by that much and put the two
                 // holds of `SegmentedThumbDragTest`'s lean case on different
                 // segments.
-                //
-                // The *increase* in how far past the reach the finger has got,
-                // because `pull` is incremental — handing it a running total is
-                // the compounding that made this control impossible to drag back.
-                val travel = segmentedThumbTravel(trackLength, options.size)
-                val was = before - before.coerceIn(travel)
-                val now = fingerAt - fingerAt.coerceIn(travel)
-                band.pull(now - was, endStopTravelPx)
+                val was = before - before.coerceIn(start.near, start.far)
+                val now = raw - raw.coerceIn(start.near, start.far)
+                band.follow(was, now, endStopTravelPx)
+                start.near = raw.coerceIn(start.near, start.travel.start)
+                start.far = raw.coerceIn(start.travel.endInclusive, start.far)
             }
         }
 
@@ -1034,6 +1021,21 @@ private fun SegmentedOption(
  */
 private class DragStart {
     var counted = false
+
+    /** How far past an end of the track the finger is: see [Slider]'s `over`. */
+    var over = 0f
+
+    /**
+     * Where a push against each end is measured from. That is where the thumb's
+     * middle stops, except for a finger that landed nearer the end than that:
+     * it has pushed nothing until it has come in and gone back, so it is
+     * measured from as far in as it has been.
+     */
+    var near = 0f
+    var far = 0f
+
+    /** [segmentedThumbTravel] as the drag began, which a resize during it doesn't move. */
+    var travel: ClosedFloatingPointRange<Float> = 0f..0f
 }
 
 /**

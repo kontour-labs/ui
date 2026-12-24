@@ -5,8 +5,8 @@ export interface TrackDrag {
 	/** The space at each end that the track doesn't use. */
 	inset: number;
 	disabled: () => boolean;
-	/** A finger comes down, at a share of the way along that may be outside 0 to 1. `false` leaves it alone. */
-	start(finger: number, at: number): boolean | void;
+	/** A finger comes down, at a share of the way along that may be outside 0 to 1, of a track whose length is given. `false` leaves it alone. */
+	start(finger: number, at: number, track: number): boolean | void;
 	/** It has moved by a share of the track, whose length is given. */
 	move(finger: number, by: number, track: number): void;
 	end(finger: number): void;
@@ -40,7 +40,7 @@ export const trackDrag =
 			rtl = isRtl(element);
 			track = Math.max(1, box.width - drag.inset * 2);
 			const along = (event.clientX - box.left - drag.inset) / track;
-			if (drag.start(event.pointerId, rtl ? 1 - along : along) === false) return;
+			if (drag.start(event.pointerId, rtl ? 1 - along : along, track) === false) return;
 			fingers.set(event.pointerId, event.clientX);
 			element.setPointerCapture(event.pointerId);
 			focusFromPress(drag.focus?.());

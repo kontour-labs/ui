@@ -492,10 +492,8 @@ fun RangeSlider(
      * The detent tick, if a **drag** just crossed one.
      *
      * Whether the thumb is carried is the whole of the condition — see
-     * [Slider]'s `emit`, which carries the reasoning. Here the tap case is even plainer: a press that
-     * never moved emits from `onEnd`, so a stepped range slider fired once on
-     * touch and once on release for a gesture that crossed nothing. Both are the
-     * same non-event, and both are gone.
+     * [Slider]'s `emit`, which carries the reasoning: a press that moves a thumb to
+     * the finger has crossed nothing.
      *
      * The index is still recorded either way, so the first pixel of a drag that
      * follows a tap does not tick for the detent the thumb is already on.
@@ -794,9 +792,8 @@ fun RangeSlider(
     }
 
     /**
-     * [finger] takes up [thumb], starting from [from] — the press, so the thumb
-     * comes to the finger on its first movement, or the thumb's own place when
-     * the choice waited for a direction.
+     * [finger] takes up [thumb], starting from [from] — the press, or the
+     * thumb's own place when the choice waited for a direction.
      */
     fun grab(finger: Finger, thumb: Thumb, from: Float) {
         finger.thumb = thumb
@@ -811,6 +808,12 @@ fun RangeSlider(
         // unless a finger has that one too.
         val other = if (thumb == Thumb.Start) Thumb.End else Thumb.Start
         if (!hold(other).held) linger(other).lapse()
+    }
+
+    /** [finger] takes up [thumb], and brings it to where it landed. */
+    fun take(finger: Finger, thumb: Thumb) {
+        grab(finger, thumb, from = finger.press)
+        emit(thumb, finger.press)
     }
 
     /** No finger has [thumb] any more. */
@@ -949,41 +952,35 @@ fun RangeSlider(
                                 first == null -> {
                                     val finger = Finger(press = f)
                                     fingers[id] = finger
+                                    emitted = null
+                                    // The nearer thumb comes to the finger at once,
+                                    // as `Slider`'s one thumb does.
+                                    //
+                                    // It used to wait for the finger to move or lift,
+                                    // because a pixel either side of the midpoint
+                                    // picks a different thumb. Reported as pressing
+                                    // and holding on the line choosing a thumb and
+                                    // not moving it, beside a slider that moves its
+                                    // own straight away. Two sliders that answer one
+                                    // press differently was the worse of the two.
                                     val toStart = abs(f - startFraction)
                                     val toEnd = abs(f - endFraction)
-                                    val thumb = when {
-                                        // Equidistant means coincident, or a press
-                                        // exactly between them. Defer to the first delta.
-                                        abs(toStart - toEnd) < CoincidenceEpsilon -> Thumb.None
-                                        toStart < toEnd -> Thumb.Start
-                                        else -> Thumb.End
+                                    // Under a finger that is on both thumbs, neither
+                                    // has anywhere to come from, and which is meant
+                                    // is the first delta's to say. Coincident thumbs
+                                    // pressed anywhere else are not in doubt: past
+                                    // them is the end's, and before them the start's.
+                                    val either = abs(toStart - toEnd) < CoincidenceEpsilon &&
+                                        maxOf(toStart, toEnd) * trackPx() <= insetPx
+                                    if (!either) {
+                                        take(finger, if (toEnd < toStart || f > endFraction) Thumb.End else Thumb.Start)
                                     }
-                                    // A press picks a thumb. It does not move one.
-                                    //
-                                    // `Slider` brings its thumb to the finger, and that
-                                    // is right where there is one thumb and therefore
-                                    // one answer. With two, "the nearer thumb comes to
-                                    // the finger" means every press between them drags
-                                    // one inwards — and near the midpoint a pixel either
-                                    // way picks a *different* one, so pressing to start a
-                                    // drag would send whichever thumb you were not
-                                    // aiming at off to meet your finger. Measured on a
-                                    // `3f..5f` range with no movement at all: a press at
-                                    // 0.45 of the track moved the end thumb from 5.00 to
-                                    // 4.43, and one at 0.65 moved it to 6.69.
-                                    //
-                                    // A range is two values, and narrowing one of them
-                                    // without being asked is destructive in a way that
-                                    // moving a single slider's only thumb is not. So the
-                                    // thumb still comes to the finger — on the first
-                                    // *delta*, below, which is where a tap and a drag
-                                    // become distinguishable — and a press on its own
-                                    // changes nothing.
-                                    if (thumb != Thumb.None) grab(finger, thumb, from = f)
-                                    emitted = null
                                     // Already together is not a meeting: a drag that
-                                    // starts in contact has to part them first.
-                                    bump.arm(resting = if (endFraction - startFraction - gapFraction <= ContactTolerance) 1 else 0)
+                                    // starts in contact has to part them first. From
+                                    // where the press left them.
+                                    val now = emitted ?: value
+                                    val apart = fractionOf(now.endInclusive) - fractionOf(now.start)
+                                    bump.arm(resting = if (apart - gapFraction <= ContactTolerance) 1 else 0)
                                     true
                                 }
                                 else -> {
@@ -1006,9 +1003,18 @@ fun RangeSlider(
                                         val (low, high) = if (f < first.press) finger to first else first to finger
                                         grab(low, Thumb.Start, from = low.press)
                                         grab(high, Thumb.End, from = high.press)
+                                        // Neither pushes the other now, so the one
+                                        // that makes room goes first.
+                                        if (high.press > fractionOf((emitted ?: value).endInclusive)) {
+                                            emit(Thumb.End, high.press)
+                                            emit(Thumb.Start, low.press)
+                                        } else {
+                                            emit(Thumb.Start, low.press)
+                                            emit(Thumb.End, high.press)
+                                        }
                                     } else {
                                         val other = if (first.thumb == Thumb.Start) Thumb.End else Thumb.Start
-                                        grab(finger, other, from = f)
+                                        take(finger, other)
                                     }
                                     true
                                 }
@@ -1157,25 +1163,12 @@ fun RangeSlider(
                                         band.release(motion.springOrTween(motion.springGentle))
                                     }
                                 }
-                                // A press that never moved is a tap, and a tap
-                                // moves the nearer thumb to it.
-                                //
-                                // This is where that belongs, and it is where it now
-                                // happens for *every* tap rather than only for one
-                                // on a collapsed range. Doing it on the press
-                                // committed to an answer before the gesture had said
-                                // whether it was a tap at all, so a press that was
-                                // about to become a drag sent a thumb — sometimes
-                                // the wrong one, near the midpoint — off to meet the
-                                // finger first. Deferred here, a drag never jumps and
-                                // a tap behaves exactly as it did.
-                                //
-                                // Ties still go to the start thumb, as they did when
-                                // the tap was a separate detector: on a collapsed
-                                // range no thumb was ever chosen, and one of them has
-                                // to answer.
+                                // A press on both thumbs that never moved is a tap
+                                // with no direction to choose by, and it is the
+                                // start thumb's. Every other press moved its thumb
+                                // as it landed.
                                 val tapped = if (thumb == Thumb.None) Thumb.Start else thumb
-                                if (!finger.moved) emit(tapped, finger.press)
+                                if (thumb == Thumb.None) emit(tapped, finger.press)
                                 ticker(tapped).reset()
                                 if (thumb != Thumb.None) {
                                     wall(thumb).reset()
@@ -1536,10 +1529,9 @@ private class ThumbHold {
 /**
  * One finger on the control. Read only by the gesture, so not state.
  *
- * @property press Where it landed, kept for the gesture that never moves. With
- *   the thumbs coincident the choice of thumb is deferred to the first delta's
- *   direction — and a tap has no deltas at all. Without this, tapping a
- *   collapsed range does nothing.
+ * @property press Where it landed, kept for a second finger landing before this
+ *   one has moved, and for a tap on both thumbs at once, whose choice of thumb
+ *   was left to a direction that never came.
  */
 private class Finger(val press: Float) {
     /** The thumb it has, or [Thumb.None] until a direction says which. */

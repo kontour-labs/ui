@@ -277,11 +277,12 @@ test.describe('RangeSlider', () => {
 		await expect(end(page)).toHaveAttribute('min', '7');
 	});
 
-	test('a press takes the nearer thumb, which moves when the finger does or lifts', async ({ page }) => {
+	test('a press moves the nearer thumb to it at once, and a drag goes on from there', async ({ page }) => {
 		await open(page, demo);
 		await page.mouse.move(...(await on(page, 0.35)));
 		await page.mouse.down();
-		expect(await both(page)).toEqual([0.25, 0.7]);
+		expect((await both(page))[0]).toBeCloseTo(0.35, 1);
+		expect((await both(page))[1]).toBe(0.7);
 		await expect(start(page)).toBeFocused();
 		await page.mouse.move(...(await on(page, 0.4)), { steps: 3 });
 		expect((await both(page))[0]).toBeCloseTo(0.4, 1);
@@ -306,6 +307,22 @@ test.describe('RangeSlider', () => {
 		await page.mouse.move(...(await on(page, 0.5)), { steps: 5 });
 		expect((await both(page))[0]).toBeCloseTo(0.5, 1);
 		expect((await both(page))[1]).toBeCloseTo(0.85, 1);
+		await page.mouse.up();
+	});
+
+	test('a press beyond two thumbs that are together moves the one on that side', async ({ page }) => {
+		await open(page, demo);
+		// Pushed along until they meet, and left there.
+		await page.mouse.move(...(await on(page, 0.25)));
+		await page.mouse.down();
+		await page.mouse.move(...(await on(page, 0.75)), { steps: 6 });
+		await page.mouse.up();
+		const [from, to] = await both(page);
+		expect(to).toBe(from);
+		await page.mouse.move(...(await on(page, 0.95)));
+		await page.mouse.down();
+		expect((await both(page))[0]).toBe(from);
+		expect((await both(page))[1]).toBeCloseTo(0.95, 1);
 		await page.mouse.up();
 	});
 
