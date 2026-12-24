@@ -1,59 +1,41 @@
 # Kontour UI
 
-One design system in two libraries that are kept the same:
+Components, a theme and design tokens for Compose apps and SvelteKit sites. There are two libraries, with the
+same components under the same names:
 
-- **Compose Multiplatform**, for Android, iOS, desktop and the web, built on
-  **Foundation** with no Material. A plain Jetpack Compose app takes the same
-  artifacts: see [In a Jetpack Compose app](docs/content/installing.md#in-a-jetpack-compose-app).
-- **Svelte**, for SvelteKit apps: real HTML elements, drawn on the server. It is what
-  we recommend for a web app.
+- Compose, for Android, iOS, desktop and the web. It works in a Compose Multiplatform project and in an Android
+  app that uses Jetpack Compose.
+- Svelte, for SvelteKit. The components are HTML elements that render on the server.
 
-<!--counts-->180 public components across 138 pages<!--/counts-->, every one with
-a demo you can operate, a compiled example and a generated parameter table.
+<!--counts-->180 public components across 138 pages<!--/counts-->, each with a live demo:
+[docs.kontour.io/ui](https://docs.kontour.io/ui/).
+
+A list row in Compose:
 
 ```kotlin
-KontourTheme {
-    ListItem(onClick = { open(stop) }) {
-        +stop.name
-        supporting { +stop.detail }
-        leading { +Tabler.Outline.Bus }
-        trailing { Switch(saved, onCheckedChange = ::save) }
-    }
+ListItem(onClick = { open(stop) }) {
+    +stop.name
+    supporting { +stop.detail }
+    leading { +Tabler.Outline.Bus }
+    trailing { Switch(saved, onCheckedChange = ::save) }
 }
 ```
 
+The same row in Svelte:
+
 ```svelte
-<KontourTheme>
-	<ListItem label={stop.name} supporting={stop.detail} onclick={() => open(stop)}>
-		{#snippet leading()}<Icon icon={IconBus} />{/snippet}
-		{#snippet trailing()}<Switch bind:checked={saved} aria-label="Saved" />{/snippet}
-	</ListItem>
-</KontourTheme>
+<ListItem label={stop.name} supporting={stop.detail} onclick={() => open(stop)}>
+	{#snippet leading()}<Icon icon={IconBus} />{/snippet}
+	{#snippet trailing()}<Switch bind:checked={saved} aria-label="Saved" />{/snippet}
+</ListItem>
 ```
 
-### **[docs.kontour.io/ui](https://docs.kontour.io/ui/)**
+## Install it in a Compose app
 
-Every component running, not pictured, with its parameters, its accessibility
-and its demo. The same pages are in [`docs/content/`](docs/content), and
-as Markdown for agents at
-[`docs.kontour.io/ui/llms.txt`](https://docs.kontour.io/ui/llms.txt).
+You need Compose 1.13.0 and Kotlin 2.4.20, or newer. On Android, set `minSdk` to at least 29 and `compileSdk`
+to 37.1.
 
----
-
-## Installing in a SvelteKit app
-
-From npm:
-
-```sh
-npm install @kontour-labs/ui @kontour-labs/ui-kit
-```
-
-[Installing](https://docs.kontour.io/ui/installing?library=svelte) has the root layout,
-which is one file.
-
-## Installing in a Compose app
-
-From Kontour's Maven repository, which needs no token:
+Add Kontour's Maven repository. It's public, so you don't need a token.
 
 ```kotlin
 // settings.gradle.kts
@@ -69,101 +51,77 @@ dependencyResolutionManagement {
 }
 ```
 
-```toml
-# gradle/libs.versions.toml
-[versions]
-kontour = "0.6.0"
-
-[libraries]
-kontour-ui = { module = "io.kontour:ui", version.ref = "kontour" }
-# Navigation 3 scene strategies over the pane scaffolds, if the app uses it
-kontour-ui-nav3 = { module = "io.kontour:ui-nav3", version.ref = "kontour" }
-# Charts, if the app draws any
-kontour-ui-charts = { module = "io.kontour:ui-charts", version.ref = "kontour" }
-```
+In a multiplatform project, add the library to `commonMain`. In an Android app, add the same line to
+`dependencies`.
 
 ```kotlin
-// build.gradle.kts, in the shared module
+// build.gradle.kts
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation(libs.kontour.ui)
+            implementation("io.kontour:ui:0.6.0")
         }
     }
 }
 ```
 
-Releases up to 0.4.4 were on GitHub Packages and needed a token; from 0.4.5
-nothing does — [migrating](docs/content/migrating.md#044-to-045) has the
-change.
-
-| Artifact | What it is |
-|---|---|
-| `io.kontour:ui` | The theme, the tokens and every component |
-| `io.kontour:ui-nav3` | [Navigation 3](docs/content/navigation3.md) scene strategies, and page transitions that follow the back gesture |
-| `io.kontour:ui-charts` | [Charts](docs/content/components/charts.md): `Chart`, `SectorChart` and `Sparkline`, in a module of their own so an app with none carries none |
-| `io.kontour:haptics` | [Platform haptics](docs/content/haptics.md) with no Compose in it. `:ui` brings it; on its own for an app that wants only the effects |
-
-Keep all four on the same version. Each is published for Android (minSdk 29),
-iOS (`iosArm64`, `iosSimulatorArm64`), the desktop JVM, and the web as JS and
-Wasm, built with **Kotlin 2.4.21** against **Compose Multiplatform 1.13.0**,
-which is the floor: an app on 1.12 hits binary incompatibility.
-
-## The first screen
-
-Two wrappers at the root, once:
+Then wrap your app in the theme, once:
 
 ```kotlin
 KontourTheme {
+    // Dialogs, sheets, menus and toasts are drawn here.
     OverlayHost {
         App()
     }
 }
 ```
 
-`KontourTheme` provides the tokens and follows the system's dark mode, contrast
-and reduced-motion settings. `OverlayHost` is where dialogs, sheets, menus and
-toasts draw. Both throw when missing, rather than drawing in the wrong palette
-or nowhere. [Installing](docs/content/installing.md) has the per-platform
-setup: the Android manifest flag the back gesture needs, what the web does with
-the keyboard, and the rest.
+[Installing](https://docs.kontour.io/ui/installing) has the setup for each platform.
 
-Then, in this order:
+| Artifact | Contents |
+|---|---|
+| `io.kontour:ui` | The components, the theme and the tokens |
+| `io.kontour:ui-nav3` | [Navigation 3](https://docs.kontour.io/ui/navigation3) layouts and page transitions |
+| `io.kontour:ui-charts` | [Charts](https://docs.kontour.io/ui/components/charts) |
+| `io.kontour:haptics` | [Haptics](https://docs.kontour.io/ui/haptics), for an app without the components. `ui` already includes it |
 
-- [**Components**](docs/content/components.md) — the map of all of them, by
-  what they are for.
-- [**Patterns**](docs/content/patterns.md) — how the pieces are meant to go
-  together, and the mistakes that are easy to make: a scrollbar inside its list,
-  a sheet without a host, a hand-counted group of rows.
-- [**Tokens**](docs/content/tokens.md) and [**theming**](docs/content/theming.md)
-  — spacing, colour, type and motion, and reskinning them.
-- [**The `+` vocabulary**](docs/content/dsls.md) — how a component's content
-  is written.
-- [**Accessibility**](docs/content/accessibility.md),
-  [**localisation**](docs/content/localisation.md),
-  [**overlays**](docs/content/overlays.md),
-  [**drag and drop**](docs/content/drag-and-drop.md).
-- [**Changelog**](docs/content/changelog.md) and
-  [**migrating**](docs/content/migrating.md) when you upgrade.
+Use the same version of each.
 
-## Why no Material
+## Install it in a SvelteKit app
 
-Material is a design language with opinions about colour, shape, motion and
-typography. Adopting it and then overriding it produces two type scales and two
-elevation models fighting each other, and a component set you use a tenth of.
+You need SvelteKit 3 and Svelte 5.57.1, or newer.
 
-Foundation gives the primitives — layout, gestures, semantics, indication — with
-no opinions attached. The build fails if Material arrives in the dependency
-graph, transitively or otherwise, so it never ships with the library.
+```sh
+npm install @kontour-labs/ui @kontour-labs/ui-kit
+```
+
+Then add the theme to your root layout, as in
+[Installing](https://docs.kontour.io/ui/installing?library=svelte).
+
+| Package | Contents |
+|---|---|
+| [`@kontour-labs/ui`](svelte/packages/ui) | The components, the theme and the tokens |
+| [`@kontour-labs/ui-kit`](svelte/packages/ui-kit) | Page transitions, forms and the back button in SvelteKit |
+| [`@kontour-labs/ui-charts`](svelte/packages/ui-charts) | [Charts](https://docs.kontour.io/ui/components/charts?library=svelte) |
+| [`@kontour-labs/haptics`](svelte/packages/haptics) | [Haptics](https://docs.kontour.io/ui/haptics?library=svelte), for a site without the components. `ui` already includes it |
+
+Use the same version of each.
+
+## Documentation
+
+- [Components](https://docs.kontour.io/ui/components)
+- [Theming](https://docs.kontour.io/ui/theming)
+- [Accessibility](https://docs.kontour.io/ui/accessibility)
+- [Changelog](https://docs.kontour.io/ui/changelog) and [migrating](https://docs.kontour.io/ui/migrating), for
+  when you upgrade
+- [`llms.txt`](https://docs.kontour.io/ui/llms.txt), the same pages as Markdown for coding agents
 
 ## Contributing
 
-[`CONTRIBUTING.md`](CONTRIBUTING.md): running the gallery, the checks, and how a
-release is cut. The conventions every component follows are in
-[`docs/building/contributing.md`](docs/building/contributing.md).
+[`CONTRIBUTING.md`](CONTRIBUTING.md) explains how to run the gallery and the checks. A change goes into both
+libraries, with the exceptions in [`parity.md`](docs/building/parity.md).
 
 ## Licence
 
-[Apache License 2.0](LICENSE). The fonts `:ui` bundles and the Unicode CLDR
-plural rules it is generated from are under their own licences, listed in
-[`NOTICE`](NOTICE).
+Kontour UI is under the [Apache License 2.0](LICENSE). It includes the Outfit and JetBrains Mono fonts, icons from
+Tabler and data from Unicode CLDR, which have their own licences. [`NOTICE`](NOTICE) lists them.
