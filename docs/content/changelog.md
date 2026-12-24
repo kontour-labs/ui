@@ -30,6 +30,10 @@ On `main`, and in the next release. Nothing yet.
 
 ---
 
+### Changed
+
+- **The icons are Tabler 3.61.0**, from 3.57.0: `io.kontour:tabler-icons-outline` and `-filled`, which the library's own icons are drawn from.
+
 ## 0.6.0 — 24 December 2026
 
 **A new name and a second library.** Kontour UI is now called **kui**. Only the name has

@@ -54,6 +54,7 @@ CATALOGUE = ROOT / "compose/gradle/libs.versions.toml"
 # icons is a deliberate act, and so is trusting a new tarball.
 #   curl -s https://registry.npmjs.org/@tabler/icons/<version> | jq -r .dist.integrity
 INTEGRITY = {
+    "3.61.0": "sha512-WDY6TLfaGrMV4KP9w7YrHWupMK2pwVRYlQxinosm9v8LYGnpIvRh8rqg1CalUWfHZJUVbax23gFb/ndDjynyWg==",
     "3.57.0": "sha512-hopwQR9//iYIT/f6eyoDuXRkE2T9HuaX7EnAWytzEXlzCDll4OC676pPLiUsnNwg0WuLO1YHPvkUlDZ3wwE3Ow==",
     "3.54.0": "sha512-Qak+rt5Q89k2fa5yQOE8IulUDoUJneuzEHMJ3NOQf5mvSnmlCY5xARiCi60ba4Doxqv+KbYOhzWtCauehEitBA==",
     "3.52.0": "sha512-dldKlJNfO/gZnGLcIY0X2EFFKIMGwL/rEvTqglvBgAPFiwj9pZOCN5V3Sf0Gyjq6foX4VQmLdOmsS4w5FdWKAw==",
