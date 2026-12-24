@@ -58,8 +58,6 @@ import org.gradle.kotlin.dsl.withType
  * of the klib manifest. What still needs Xcode is *linking a framework*, and
  * that happens in the consuming app, not here.
  *
- * @param displayName The POM's `name`.
- * @param summary The POM's `description`.
  * ### The licences
  *
  * Every archive carries this library's licence, and a module that bundles other
@@ -68,6 +66,8 @@ import org.gradle.kotlin.dsl.withType
  * in a folder named after the module, because an app that merges its jars into one
  * stops at two files with the same path.
  *
+ * @param displayName The POM's `name`.
+ * @param summary The POM's `description`.
  * @param licenceNote The licence's `comments`, for what an artifact bundles under
  *   a licence of its own: `:ui`'s fonts. Null for a module that bundles nothing.
  *   The licences themselves are in the module's `licenses/`, and `NOTICE` lists them.
