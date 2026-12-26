@@ -38,8 +38,9 @@ internal fun tick(on: JsAny): Unit = js("on.tick()")
 @OptIn(ExperimentalWasmJsInterop::class)
 private fun makeSafariSwitch(): JsAny? = js(
     """(function () {
+    // An iPad has the switch and no motor, so it would have the cover for nothing.
     if (typeof document === 'undefined' || typeof navigator.vibrate === 'function' || !(navigator.maxTouchPoints > 0) ||
-        typeof HTMLInputElement === 'undefined' || !('switch' in HTMLInputElement.prototype)) return null;
+        !/iPhone|iPod/.test(navigator.userAgent) || typeof HTMLInputElement === 'undefined' || !('switch' in HTMLInputElement.prototype)) return null;
 
     // How long a switch has to be held before it follows the finger: WebKit's own, and a little over.
     var holdTime = 215;

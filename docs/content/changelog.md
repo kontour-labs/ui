@@ -57,7 +57,9 @@ to it as well. No code has to change: the only additions to an API are Svelte's
     one of its buttons. For an element of your own there are `hapticPress` and
     `hapticSurface`, in `@kontour-labs/haptics`. Swipe actions, pull to
     refresh, carousels, wheels and a calendar's drags are still silent there, because
-    a page can't be scrolled from a switch.
+    a page can't be scrolled from a switch. So are long presses, `DragItem`,
+    `DocumentTabs`' drags and a row that is reordered without its handle, and so are links
+    and any button that submits a form or opens a popover by itself.
 
 ### Changed
 
