@@ -190,6 +190,16 @@ test.describe('FabMenu', () => {
 		await page.mouse.click(x + width / 2, y + height / 2);
 	};
 
+	/**
+	 * Until the items are where they belong. The last waits behind the button for a tenth
+	 * of a second, unseen and quite still, and a click there starts on it and ends where
+	 * it was, on nothing.
+	 */
+	const itemsOut = (page: Page) =>
+		expect
+			.poll(() => page.locator('.item').last().evaluate((it) => it.getAnimations({ subtree: true }).length === 0 && getComputedStyle(it).opacity))
+			.toBe('1');
+
 	test('opens upwards, nearest first, with the focus on the first', async ({ page }) => {
 		await open(page, at);
 		await button(page, 'Add').press('Enter');
@@ -226,10 +236,12 @@ test.describe('FabMenu', () => {
 	test('an item does what it is for and closes the menu, from its words as well', async ({ page }) => {
 		await open(page, at);
 		await button(page, 'Add').click();
+		await itemsOut(page);
 		await button(page, 'Nearby').click();
 		await expect(page.locator('output')).toHaveText('Nearby');
 		await expect(menu(page)).toBeHidden();
 		await button(page, 'Add').click();
+		await itemsOut(page);
 		await page.locator('.label', { hasText: 'Directions' }).click();
 		await expect(page.locator('output')).toHaveText('Directions');
 		await expect(menu(page)).toBeHidden();
