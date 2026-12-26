@@ -44,8 +44,9 @@ On `main`, and in the next release.
   happens with no finger down. No other browser changes.
   - In Compose the whole app is covered, from the second touch on, as long as the page
     round it doesn't scroll.
-  - In Svelte the library's controls have it. For an element of your own there are
-    `hapticPress` and `hapticSurface`, in `@kontour-labs/haptics`. Swipe actions, pull to
+  - In Svelte the library's controls have it, and so does whatever your app plays from
+    one of its buttons. For an element of your own there are `hapticPress` and
+    `hapticSurface`, in `@kontour-labs/haptics`. Swipe actions, pull to
     refresh, carousels, wheels and a calendar's drags are still silent there, because
     a page can't be scrolled from a switch.
 

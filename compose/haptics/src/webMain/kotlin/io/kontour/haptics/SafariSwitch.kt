@@ -142,11 +142,14 @@ private fun makeSafariSwitch(): JsAny? = js(
 
         function over() {
             if (touched === self) touched = null;
-            // It is made a switch again, or WebKit goes on thinking that it is held.
+            // Set by script it lets go of the finger, or WebKit goes on holding it, and gives it
+            // the next click on the page, even one on something outside the canvas. Then it is made
+            // a switch again, or that click doesn't tick.
             setTimeout(function () {
                 if (touched === self) return;
-                input.removeAttribute('switch');
+                input.checked = !input.checked;
                 input.checked = false;
+                input.removeAttribute('switch');
                 input.style.direction = 'ltr';
                 input.setAttribute('switch', '');
             });

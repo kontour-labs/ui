@@ -1,4 +1,5 @@
-import type { Attachment } from 'svelte/attachments';
+import { hapticSurface } from '@kontour-labs/haptics';
+import { createAttachmentKey, type Attachment } from 'svelte/attachments';
 import { drags, dragSlop } from '../components/selection/drag.ts';
 import { indicatorParts, type SelectionIndicatorState } from '../foundation/selection-indicator.ts';
 import { clamp } from '../interaction/clamp.ts';
@@ -68,6 +69,9 @@ export class MarkerDrag {
 	/** Whether that is an address, which takes the app a moment to set out for. A button's is chosen at once. */
 	#waits = false;
 	#dragging = $state(false);
+	/** Whether a finger can drag it, or would scroll the row. */
+	#draggable = $state(false);
+	readonly #surface = createAttachmentKey();
 
 	constructor(options: MarkerDragOptions) {
 		this.#options = options;
@@ -109,13 +113,19 @@ export class MarkerDrag {
 	}
 
 	/** What says that an element is a destination to drag to. */
-	target(key: string, { selected, disabled = false, opensMenu = false }: MarkerTarget): Record<string, string | undefined> {
+	target(key: string, { selected, disabled = false, opensMenu = false }: MarkerTarget): Record<string, unknown> {
 		return {
 			'data-k-marker-target': disabled ? undefined : key,
 			'data-k-marker-chosen': selected ? '' : undefined,
 			'data-k-marker-menu': opensMenu ? '' : undefined,
+			// Each has its own, and not the row, which may have a field in it as well.
+			[this.#surface]: this.#feels,
 		};
 	}
+
+	readonly #feels: Attachment<HTMLElement> = (element) => {
+		$effect(() => (this.#draggable ? hapticSurface(element) : undefined));
+	};
 
 	/** For the element round the destinations, which the marker moves in. */
 	row: Attachment<HTMLElement> = (row) => {
@@ -166,7 +176,10 @@ export class MarkerDrag {
 
 		// Said before the finger is down, which is when the browser reads it.
 		$effect(() => {
-			const say = () => (row.style.touchAction = mode() === 'off' || !fits() ? '' : vertical ? 'pan-x' : 'pan-y');
+			const say = () => {
+				this.#draggable = mode() !== 'off' && fits();
+				row.style.touchAction = !this.#draggable ? '' : vertical ? 'pan-x' : 'pan-y';
+			};
 			say();
 			const box = scroller?.();
 			if (!box) return;

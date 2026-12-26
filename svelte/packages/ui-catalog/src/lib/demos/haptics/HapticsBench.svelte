@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { HapticPattern, type HapticPrimitive, type HapticsTrace } from '@kontour-labs/haptics';
-	import { Button, defaultEffects, DetentTicker, HoldFeedback, Text, useFeedback, type FeedbackIntent } from '@kontour-labs/ui';
+	import { HapticPattern, hapticSurface, type HapticPrimitive, type HapticsTrace } from '@kontour-labs/haptics';
+	import { Button, Checkbox, defaultEffects, DetentTicker, HoldFeedback, Text, useFeedback, type FeedbackIntent } from '@kontour-labs/ui';
 
 	// Every haptic the library plays, to feel on a phone: nothing else can say
 	// whether one is felt, too strong, or a buzz.
@@ -72,7 +72,8 @@
 		{/each}
 	</section>
 
-	<label><input type="checkbox" onchange={(event) => (feedback.toggle(event.currentTarget.checked), count())} /> A toggle</label>
+	<!-- The checkbox says it itself. -->
+	<label class="toggle"><Checkbox onchange={count} /> A toggle</label>
 
 	<!-- The keyboard has nothing to do here: it is for feeling a drag. -->
 	<div
@@ -85,12 +86,13 @@
 			over(event);
 		}}
 		onpointermove={over}
+		{@attach hapticSurface}
 	>
 		{#each { length: places }, index (index)}<span data-here={index === place ? '' : undefined}></span>{/each}
 	</div>
 
 	<section aria-label="Held">
-		<Button size="small" onpointerdown={startHold} onpointerup={endHold} onpointercancel={endHold}>Hold</Button>
+		<Button size="small" onpointerdown={startHold} onpointerup={endHold} onpointercancel={endHold} {@attach hapticSurface}>Hold</Button>
 		<progress value={held} aria-label="Hold"></progress>
 	</section>
 
@@ -114,6 +116,11 @@
 	section {
 		display: flex;
 		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--k-spacing-xs);
+	}
+	.toggle {
+		display: flex;
 		align-items: center;
 		gap: var(--k-spacing-xs);
 	}

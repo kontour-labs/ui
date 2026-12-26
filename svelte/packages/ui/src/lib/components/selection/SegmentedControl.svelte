@@ -22,7 +22,7 @@
 </script>
 
 <script lang="ts" generics="T">
-	import { hapticPress } from '@kontour-labs/haptics';
+	import { hapticSurface } from '@kontour-labs/haptics';
 	import { onMount, untrack } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import Icon from '../../foundation/Icon.svelte';
@@ -212,6 +212,7 @@ form. To move between parts of a page, use tabs.
 		data-disabled={disabled ? '' : undefined}
 		{@attach fits}
 		{@attach slides}
+		{@attach hapticSurface}
 		{@attach onFormReset(reset)}
 	>
 		<SelectionIndicatorBox state={marker} sizing="fill">
@@ -237,7 +238,6 @@ form. To move between parts of a page, use tabs.
 					>
 						<input
 							type="radio"
-							{@attach hapticPress}
 							{name}
 							{required}
 							{disabled}

@@ -51,7 +51,6 @@
 </script>
 
 <script lang="ts" generics="T, K = T">
-	import { hapticPress } from '@kontour-labs/haptics';
 	import type { Attachment } from 'svelte/attachments';
 	import Icon from '../../foundation/Icon.svelte';
 	import type { Slot } from '../../foundation/slot.ts';
@@ -452,7 +451,7 @@ the table is on, or `colours.container` if you gave one. On a picture, give one.
 									{#if rowHref}
 										<a class="open" href={disabled ? undefined : rowHref(item)} aria-disabled={disabled ? 'true' : undefined} role={disabled ? 'link' : undefined} {...named} onclick={() => open(item)} {@attach press}></a>
 									{:else}
-										<button type="button" class="open" {disabled} aria-pressed={selection === 'single' ? on : undefined} {...named} onclick={() => open(item)} {@attach press} {@attach hapticPress}></button>
+										<button type="button" class="open" {disabled} aria-pressed={selection === 'single' ? on : undefined} {...named} onclick={() => open(item)} {@attach press}></button>
 									{/if}
 								{/if}
 							</svelte:element>

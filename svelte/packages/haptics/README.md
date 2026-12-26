@@ -8,8 +8,8 @@ finger. Firefox plays nothing.
 npm install @kontour-labs/haptics
 ```
 
-If you use `@kontour-labs/ui`, you already have it, and its controls are felt in both. Give an element of your own
-`hapticPress` for a press to be felt in Safari, or `hapticSurface` for a drag:
+If you use `@kontour-labs/ui`, you already have it. Its controls are felt in both, and so is what you play from one
+of its buttons. Give an element of your own `hapticPress` for a press to be felt in Safari, or `hapticSurface` for a drag:
 
 ```svelte
 <script>

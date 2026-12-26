@@ -34,7 +34,6 @@
 </script>
 
 <script lang="ts">
-	import { hapticPress } from '@kontour-labs/haptics';
 	import { untrack } from 'svelte';
 	import { clamp } from '../../interaction/clamp.ts';
 	import { useFeedback } from '../../interaction/use-feedback.ts';
@@ -105,7 +104,7 @@ A small whole number, changed one at a time.
 For a number that is quicker to type than to count to, use a text field.
 -->
 {#snippet stepButton(icon: IconSource, says: string, by: number, possible: boolean)}
-	<IconButton {icon} variant="tertiary" {size} aria-label={says} disabled={disabled || !possible} onclick={() => change(by)} {@attach hapticPress} />
+	<IconButton {icon} variant="tertiary" {size} aria-label={says} disabled={disabled || !possible} onclick={() => change(by)} />
 {/snippet}
 
 <div

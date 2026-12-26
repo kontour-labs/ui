@@ -11,6 +11,7 @@ async function asSafari(page: Page): Promise<() => Promise<number>> {
 	await page.addInitScript(() => {
 		Object.defineProperty(navigator, 'vibrate', { value: undefined });
 		Object.defineProperty(navigator, 'maxTouchPoints', { value: 5 });
+		Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)' });
 		if (!('switch' in HTMLInputElement.prototype)) Object.defineProperty(HTMLInputElement.prototype, 'switch', { value: false });
 		const heard = Object.assign(window, { ticks: 0 });
 		window.addEventListener('click', (event) => (heard.ticks += Number(event.isTrusted && (event.target as Element).matches('input[switch]'))), true);
@@ -55,16 +56,25 @@ test.describe('Haptics in Safari', () => {
 		await open(page, '/components/switch');
 		await press(page, 'Show live vehicles', 'switch');
 		await expect(said).toHaveText('Off');
-		expect(await ticks()).toBe(1);
+	});
 
-		await open(page, '/components/segmented-control');
-		await press(page, 'Week', 'radio');
-		await expect(said).toHaveText('Week');
-		expect(await ticks()).toBe(1);
-		// The one that is chosen has nothing to say.
-		await press(page, 'Week', 'radio');
-		await expect(said).toHaveText('Week');
-		expect(await ticks()).toBe(0);
+	test.describe('with a finger', () => {
+		test.use({ hasTouch: true });
+
+		test('a control that is dragged is also pressed', async ({ page }) => {
+			const ticks = await asSafari(page);
+			await open(page, '/components/segmented-control');
+			const said = page.locator('.stage output');
+			const week = (await page.locator('.stage').getByRole('radio', { name: 'Week' }).first().boundingBox())!;
+			const tap = () => page.touchscreen.tap(week.x + week.width / 2, week.y + week.height / 2);
+			await tap();
+			await expect(said).toHaveText('Week');
+			expect(await ticks()).toBe(1);
+			// The one that is chosen has nothing to say.
+			await tap();
+			await expect(said).toHaveText('Week');
+			expect(await ticks()).toBe(0);
+		});
 	});
 
 	test('a heading still opens and shuts what is under it', async ({ page }) => {
@@ -81,6 +91,57 @@ test.describe('Haptics in Safari', () => {
 		await page.keyboard.press('Enter');
 		await expect(page.locator('.stage output')).toHaveText('Shut');
 		expect(await ticks()).toBe(0);
+	});
+
+	test("what an app plays from the library's own button is felt", async ({ page }) => {
+		const ticks = await asSafari(page);
+		await open(page, '/components/haptics');
+		await press(page, 'confirm', 'button');
+		expect(await ticks()).toBe(1);
+		await press(page, 'A toggle');
+		expect(await ticks()).toBe(1);
+		await expect(page.locator('.stage .places [data-haptic-surface]')).toHaveCount(1);
+		// One that plays nothing is pressed as ever.
+		await open(page, '/components/button');
+		await press(page, 'Plan a trip', 'button');
+		await expect(page.locator('.stage output')).toHaveText('Pressed 1');
+		expect(await ticks()).toBe(0);
+	});
+
+	test('a segmented control under its switch is dragged as before', async ({ page }) => {
+		await asSafari(page);
+		await open(page, '/components/segmented-control');
+		const cover = page.locator('.stage [data-haptic-surface]').first();
+		const box = (await cover.boundingBox())!;
+		const checked = page.locator('.stage').getByRole('radio', { checked: true }).first();
+		const names = await page.locator('.stage [role=radiogroup]').first().getByRole('radio').evaluateAll((all) => all.map((it) => it.closest('label')!.textContent!.trim()));
+		// Hidden for a moment to look under it, it would have no box as the touch reaches it, and nothing would tick.
+		await cover.evaluate((it) => new MutationObserver(() => it.setAttribute('data-changed', '')).observe(it, { attributeFilter: ['style'] }));
+		await page.mouse.move(box.x + 12, box.y + box.height / 2);
+		await page.mouse.down();
+		await page.mouse.move(box.x + box.width - 12, box.y + box.height / 2, { steps: 8 });
+		await page.mouse.up();
+		await expect(checked).toHaveAccessibleName(names.at(-1)!);
+		await expect(cover).not.toHaveAttribute('data-changed');
+	});
+
+	test('the page is scrolled from one, which a finger on a switch would stop', async ({ page }) => {
+		await asSafari(page);
+		await open(page, '/components/segmented-control');
+		await page.addStyleTag({ content: 'body { padding-bottom: 3000px }' });
+		const before = await page.locator('.stage').getByRole('radio', { checked: true }).first().getAttribute('value');
+		const moved = await page.locator('.stage [data-haptic-surface] input').first().evaluate(async (input) => {
+			const from = scrollY;
+			const { left, top } = input.parentElement!.getBoundingClientRect();
+			const send = (type: string, by: number) =>
+				input.dispatchEvent(new PointerEvent(type, { bubbles: true, isPrimary: true, pointerId: 9, pointerType: 'touch', clientX: left + 20, clientY: top + 20 - by }));
+			send('pointerdown', 0);
+			for (let by = 12; by <= 132; by += 12) send('pointermove', by);
+			send('pointerup', 132);
+			return scrollY - from;
+		});
+		expect(moved).toBeCloseTo(120, 0);
+		await expect(page.locator('.stage').getByRole('radio', { checked: true }).first()).toHaveAttribute('value', before!);
 	});
 
 	test('a disabled one stays as it was', async ({ page }) => {

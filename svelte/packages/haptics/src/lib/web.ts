@@ -18,7 +18,7 @@ const longestRumble = (mostEntries / 2) * rumblePeriod;
  *
  * Safari has never had it. There every effect is the same light tick, played by a hidden
  * switch under the finger, so it is only felt on an element with `hapticPress` or
- * `hapticSurface`, which the library's own controls have, and as somebody presses or
+ * `hapticSurface`, which the library's own controls and buttons have, and as somebody presses or
  * drags it. A rumble plays nothing. Firefox took the API out in 129, and nothing plays
  * there, nor on the server.
  */
