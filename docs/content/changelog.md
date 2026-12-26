@@ -28,6 +28,15 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 On `main`, and in the next release.
 
+---
+
+## 0.6.1 — 26 December 2026
+
+**Haptics on an iPhone's web, and Kotlin 2.5.0.** Both libraries can now be felt in Safari on
+an iPhone. The Compose library is built with Kotlin 2.5.0, so an iOS or web app has to move
+to it as well. No code has to change: the only additions to an API are Svelte's
+`hapticPress` and `hapticSurface`.
+
 ### Breaking
 
 - **An iOS or web app built with Compose needs Kotlin 2.5.0.** The Compose library is
