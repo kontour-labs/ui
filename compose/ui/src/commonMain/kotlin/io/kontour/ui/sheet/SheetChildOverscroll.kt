@@ -119,7 +119,7 @@ internal class SheetChildOverscroll(
         performFling: suspend (Velocity) -> Velocity,
     ) {
         if (inner == null || towardTheStart(velocity.y)) {
-            performFling(velocity)
+            val _ = performFling(velocity)
             return
         }
         inner.applyToFling(velocity, performFling)

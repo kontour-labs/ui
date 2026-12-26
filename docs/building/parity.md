@@ -93,8 +93,10 @@ owns the name.
    the words in [`contributing.md`](contributing.md#the-words): they are both
    libraries' words.
 2. Put a new token or string in `design/`, not in either library.
-3. Write it in both, with its demo, tests and sample on each side.
-4. Write one documentation page, with an example for each: [`pages.md`](pages.md).
+3. Write it in both, with its demo and tests on each side.
+4. Give it a page in [`kontour-labs/docs`](https://github.com/kontour-labs/docs), with an example for each.
+   [`WRITING.md`](https://github.com/kontour-labs/docs/blob/main/WRITING.md) there is how one is written. It goes live once the release
+   with the component in it is out.
 5. Add one changelog entry. Say *Compose* or *Svelte* in it only when it isn't
    about both.
 

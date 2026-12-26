@@ -7,9 +7,9 @@ its own with its conventions and traps: read it before working in that folder.
 | | |
 |---|---|
 | [`compose/`](compose/CLAUDE.md) | The Gradle build: `io.kontour:ui`, `ui-nav3`, `ui-charts` and `haptics`, the gallery and the samples |
-| [`svelte/`](svelte/CLAUDE.md) | The npm packages, `@kontour-labs/ui` and the rest, and the documentation site for both libraries. New in 0.6.0: [`svelte-port.md`](docs/building/svelte-port.md) is how it came to be |
+| [`svelte/`](svelte/CLAUDE.md) | The npm packages, `@kontour-labs/ui` and the rest. New in 0.6.0: [`svelte-port.md`](docs/building/svelte-port.md) is how it came to be |
 | [`design/`](design/README.md) | What both libraries are made from: tokens, strings, shared test cases, and the parity manifest |
-| `docs/content/` | The documentation's pages, one set for both libraries |
+| `docs/content/` | The changelog and the migration guide. **The documentation itself is [`kontour-labs/docs`](https://github.com/kontour-labs/docs)**, served at docs.kontour.io, and reads these two and the libraries' source |
 | `docs/checks/` | The Python checks and generators. **Run them from the top of the repository** |
 | `docs/building/` | How it is built, for contributors |
 
@@ -19,7 +19,7 @@ The full reasons are in these files, which win where a `CLAUDE.md` disagrees:
 |---|---|
 | [`docs/building/parity.md`](docs/building/parity.md) | Keeping the two libraries the same: the rule, the exceptions, how to add something to both |
 | [`docs/building/contributing.md`](docs/building/contributing.md) | How a component is shaped: parameter order, names, tokens, state, accessibility, and its checklist |
-| [`docs/building/pages.md`](docs/building/pages.md) | Writing a documentation page for both libraries, and its compiled examples |
+| [`docs/building/haptics-policy.md`](docs/building/haptics-policy.md) | What each control may play, and why. A check holds the library to it |
 | [`docs/building/testing.md`](docs/building/testing.md) | Every gate, what CI runs and when, the goldens, the clocks |
 | [`docs/building/releasing.md`](docs/building/releasing.md) | Tags, `maven.kontour.io`, a failed release |
 | [`docs/README.md`](docs/README.md) | The library's layers and the rules that follow from them |
@@ -81,8 +81,8 @@ when you are told to stop, cancel it.
   free. Starting a run on it is the owner's call: Actions → CI → Run workflow,
   on the branch, with **full** ticked only when asked. A run started by hand
   skips nothing.
-- Jobs: *Compile every target* (about 8 min), *Build the site* (about 9),
-  *Test* (about 15, or 50 with full), then *Deploy* and *Publish*. Each gate
+- Jobs: *Compile every target* (about 8 min), *Weigh the web build* (about 9),
+  *Test* (about 15, or 50 with full), *Svelte*, then *Publish*. Each gate
   leaves a `passed-<gate>-<fingerprint>` marker, and a push skips the gates
   whose inputs already passed.
 - A failed *Test* writes *Say what failed* to the run summary, and uploads
@@ -96,16 +96,16 @@ when you are told to stop, cancel it.
   *Its cache* step has the rule that fixes it.
 - **A new file at the top of the repository, or directly in `compose/`, counts
   for every gate** until it is placed in the `own` or `own_compose` list in
-  `ci.yml`'s `changes` job. A file Gradle never reads, like this one, also goes
-  in the deploy step's list of paths that don't rebuild the site.
+  `ci.yml`'s `changes` job.
 
 ## Releasing
 
 Change the changelog's `## Unreleased` to the version and its date, give every
 break a section in `migrating.md`, check the API dumps, and push a `vX.Y.Z` tag.
 CI publishes Compose to `maven.kontour.io` (an R2 bucket that refuses a version it
-already has), then the Svelte packages to npm, where the owner approves them, and deploys the docs for that version. A
+already has), then the Svelte packages to npm, where the owner approves them. The docs are deployed from their own repository. A
 `vX.Y.Z-alpha.N` tag goes to npm alone. `releasing.md` has the
 rest. The icons, `io.kontour:tabler-icons-*`, come from
 `kontour-labs/tabler` in the same bucket. `docs/checks/bump-tabler-icons.py` moves
-the pin.
+the pin, by hand: the library draws about twenty icons, so a newer release is rarely
+a reason to.

@@ -149,10 +149,10 @@
 	bottom: calc(var(--_margin) * -1);
 	height: 24px;
 }
-/* By itself it is only as wide as it is, and what it is beside is something else's. */
-.k-scrollbar[data-touch]:not([data-over])[data-axis='vertical'] .k-scrollbar-thumb::before {
+/* By itself it is only as wide as it is, and what it is beside is something else's. The page's own is over the page. */
+.k-scrollbar[data-touch]:not([data-over], [data-page])[data-axis='vertical'] .k-scrollbar-thumb::before {
 	width: var(--_across);
 }
-.k-scrollbar[data-touch]:not([data-over])[data-axis='horizontal'] .k-scrollbar-thumb::before {
+.k-scrollbar[data-touch]:not([data-over], [data-page])[data-axis='horizontal'] .k-scrollbar-thumb::before {
 	height: var(--_across);
 }

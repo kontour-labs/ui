@@ -52,7 +52,7 @@ class ColourChannelFitTest {
         assertEquals(4, fields.size, "red, green, blue and alpha")
         for (field in fields) {
             val layouts = mutableListOf<TextLayoutResult>()
-            field.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+            val _ = field.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
             val layout = layouts.single()
             val text = layout.layoutInput.text.text
             val room = field.boundsInRoot.width

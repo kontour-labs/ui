@@ -50,6 +50,7 @@
 </script>
 
 <script lang="ts">
+	import { hapticSurface } from '@kontour-labs/haptics';
 	import { untrack } from 'svelte';
 	import { DetentTicker } from '../../interaction/detents.ts';
 	import { focusFromPress } from '../../interaction/press-focus.ts';
@@ -240,6 +241,7 @@ and a finger drawn along them passes through every page on the way.
 			},
 			outermost ? style : undefined,
 		)}
+		{@attach onPageClick ? hapticSurface : undefined}
 	>
 		{#if onPageClick && count > 0}<span class="platter"></span>{/if}
 		{#each wide as width, page (page)}

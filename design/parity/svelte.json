@@ -4542,6 +4542,12 @@
         "platformTrace: HapticsTrace | undefined"
       ] },
       "WebHaptics": { "kind": "class", "in": "", "params": [] },
+      "hapticPress": { "kind": "function", "in": "", "params": [
+        "element: HTMLElement"
+      ] },
+      "hapticSurface": { "kind": "function", "in": "", "params": [
+        "element: HTMLElement"
+      ] },
       "noHaptics": { "kind": "value", "in": "" },
       "scaled": { "kind": "function", "in": "", "params": [
         "effect: Effect",

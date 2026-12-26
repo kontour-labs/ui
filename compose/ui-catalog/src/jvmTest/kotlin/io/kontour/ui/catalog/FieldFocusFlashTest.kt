@@ -77,7 +77,7 @@ class FieldFocusFlashTest {
                 val requester = remember { FocusRequester() }
                 val focus = LocalFocusManager.current
                 LaunchedEffect(wantFocus) {
-                    if (wantFocus) runCatching { requester.requestFocus() } else focus.clearFocus()
+                    if (wantFocus) { val _ = runCatching { requester.requestFocus() } } else { focus.clearFocus() }
                 }
                 Box(Modifier.fillMaxSize().background(Color.White)) {
                     TextField(

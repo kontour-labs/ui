@@ -1,11 +1,9 @@
 /**
  * A very small Kotlin signature reader.
  *
- * In `buildSrc` rather than inside a build script because three tasks need
- * it: `checkApiConventions`, `checkKdocSamples` and `writeApiReference`, which turns these same declarations into
- * the parameter table on every component page. A second copy of a parser is a
- * second set of answers, and the whole value of generating those tables is that
- * they cannot disagree with the rules the conventions check enforces.
+ * In `buildSrc` rather than inside a build script because three things need
+ * it: `checkApiConventions`, `checkKdocSamples` and the parity manifest. A second
+ * copy of a parser is a second set of answers.
  *
  * The cost, stated rather than discovered: `buildSrc` did not exist here before,
  * every build now compiles it, and a change to it invalidates the whole build.

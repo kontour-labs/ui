@@ -1,3 +1,4 @@
+import { hapticPress } from '@kontour-labs/haptics';
 import type { Attachment } from 'svelte/attachments';
 import './press.css';
 
@@ -12,10 +13,15 @@ export const pressFloor = 120;
  * `:active` does not do for Enter.
  *
  * The press itself is CSS, in `press.css`, and works before this has loaded.
+ *
+ * A button's is also given what Safari on an iPhone needs to be felt, in case what it
+ * does plays something, the app's own haptics too. A link's can't be: it would no
+ * longer be followed.
  */
 export const press: Attachment<HTMLElement> = (element) => {
 	let pressedAt: number | undefined;
 	let releasing: ReturnType<typeof setTimeout> | undefined;
+	const unfelt = element instanceof HTMLButtonElement ? hapticPress(element) : undefined;
 
 	const down = () => {
 		clearTimeout(releasing);
@@ -45,6 +51,7 @@ export const press: Attachment<HTMLElement> = (element) => {
 	element.addEventListener('keyup', up);
 	element.addEventListener('blur', up);
 	return () => {
+		unfelt?.();
 		clearTimeout(releasing);
 		element.removeEventListener('pointerdown', pointerDown);
 		element.removeEventListener('pointerup', up);

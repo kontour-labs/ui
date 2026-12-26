@@ -1024,7 +1024,7 @@ internal fun <T> WheelDrum(
                 detectTapGestures(onPress = { spinning = listState.isScrollInProgress }) { at ->
                     // A drum clicked takes the arrows, as a field clicked takes
                     // typing; a pointer's focus draws no ring.
-                    runCatching { focus.requestFocus() }
+                    val _ = runCatching { focus.requestFocus() }
                     val rows = ((at.y - size.height / 2f) / itemPx).roundToInt()
                     // A tap on a turning drum catches it on the row in the
                     // middle; it is not a choice, so it does not close anything.
@@ -1316,7 +1316,7 @@ private fun <T> InfiniteWheel(
 
     val tapToTurn: (Offset, Float, Boolean) -> Unit = { at, height, spinning ->
         // A drum clicked takes the arrows; a pointer's focus draws no ring.
-        runCatching { focus.requestFocus() }
+        val _ = runCatching { focus.requestFocus() }
         val rows = ((at.y - height / 2f) / itemPx).roundToInt()
         if (spinning) {
             // Caught while turning: onto the nearest row, and nothing chosen.

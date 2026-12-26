@@ -38,6 +38,7 @@
 </script>
 
 <script lang="ts">
+	import { hapticSurface } from '@kontour-labs/haptics';
 	import '../../interaction/press.css';
 	import { onMount, untrack } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
@@ -543,6 +544,7 @@ Goes through a recording: a timeline to drag, throw and slow down.
 		bind:clientWidth={width}
 		{@attach pull}
 		{@attach scrolls ? scroll : fit}
+		{@attach scrolls ? undefined : hapticSurface}
 	>
 		<span class="band">
 			<span

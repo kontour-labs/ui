@@ -8,9 +8,9 @@ which is waiting. This is the cheap half of that. `docs/checks/measure-web.mjs`
 opens a browser and reports what a load *costs*; this reports what it *weighs*,
 needs no browser, and runs in under a second, so it can sit in CI on every change.
 
-Three things are weighed: the Compose gallery, which until 0.6.0 was inside the
-documentation site and was most of it; with `--site`, what opening a page of the
-site fetches; and with `--probes`, the smallest apps on the Compose library.
+Two things are weighed: the Compose gallery, which until 0.6.0 was inside the
+documentation site and was most of it; and with `--probes`, the smallest apps on the
+Compose library.
 
 Sizes are gzip, because that is what crosses the wire — the host compresses text
 and Wasm and leaves fonts alone, and the difference between the two numbers is a
@@ -24,7 +24,6 @@ binary is invisible inside a number Skia dominates. Splitting them is what makes
 this a ratchet on our own code.
 
     python3 docs/checks/check-bundle-size.py [--dist DIR] [--update]
-    python3 docs/checks/check-bundle-size.py --site
     python3 docs/checks/check-bundle-size.py --probes [--update]
 
 `--probes` weighs the apps in `probes/` instead: one app each, so the figure is
@@ -348,12 +347,6 @@ CEILINGS = {
     "total": 7_040_000,
 }
 
-# What opening a page of the site fetches before anything is touched, in gzip
-# bytes: its HTML, and every script and style that the HTML names. Fonts aren't
-# in it, and neither is a demo's code that arrives later. Set 2026-12-23 with room
-# to grow, because the pages are still being written.
-SITE_CEILINGS = {"index": 230_000, "components/button": 250_000, "changelog": 460_000}
-
 # The whole *distribution*, in files — `dist.rglob("*")`, which is every file the
 # build emits and not the subset a browser fetches to show the first frame. The
 # docstring here used to say "first load", which was wrong in a way that
@@ -395,12 +388,19 @@ MAX_FILES = 14
 # six `Regex` calls became loops, and `theme` fell from 728,602 to 710,069,
 # 18,533 less, with `button`, `icon` and `icons` down with it. `kotlin.text.regex`
 # is still 55,268 before Binaryen, so something outside `:ui` reaches it too.
+#
+# Raised 2026-12-24 for 0.6.1, `--update` over a build on a Mac, by Kotlin 2.5.0 alone:
+# `empty`, with nothing of ours in it, is 589,408 from 567,795, `theme` 734,988 from
+# 707,061, `button` 813,469 from 783,493, and `icon` 791,533 from 743,226. The standard
+# library brings a larger `kotlin.text.regex` and new code to write and read decimals,
+# `kotlin.internal.dtoa`. An app that uses more gets it back: `app` above went from
+# 3,294,434 to 3,256,492.
 PROBE_CEILINGS: dict[str, int] = {
-    "empty": 588_000,
-    "theme": 751_000,
-    "button": 829_000,
-    "icon": 753_000,
-    "icons": 761_000,
+    "empty": 608_000,
+    "theme": 758_000,
+    "button": 838_000,
+    "icon": 816_000,
+    "icons": 820_000,
 }
 
 PROBE_BASELINES = {
@@ -446,13 +446,10 @@ def main() -> int:
     parser.add_argument("--dist", default="compose/ui-catalog/build/dist/wasmJs/productionExecutable")
     parser.add_argument("--update", action="store_true")
     parser.add_argument("--probes", action="store_true")
-    parser.add_argument("--site", action="store_true")
     options = parser.parse_args()
 
     if options.probes:
         return check_probes(options.update)
-    if options.site:
-        return check_site()
 
     dist = pathlib.Path(options.dist)
     if not dist.is_dir():
@@ -516,29 +513,6 @@ def main() -> int:
         )
         return 1
 
-    print("\n  Under every ceiling.")
-    return 0
-
-
-SITE = pathlib.Path("svelte/packages/ui-docs/build")
-
-
-def check_site() -> int:
-    over = []
-    for name, ceiling in SITE_CEILINGS.items():
-        page = SITE / f"{name}.html"
-        if not page.is_file():
-            print(f"no {page} — run `npm run build -w @kontour-labs/ui-docs` in svelte/ first")
-            return 2
-        html = page.read_text()
-        named = {SITE / path for path in re.findall(r'(?:href|src|import\()=?"/ui/(_app/[^"]+\.(?:js|css))"', html)}
-        size = transfer_size(page) + sum(transfer_size(path) for path in named)
-        print(f"  {name:>20}  {size:10,}  of {ceiling:10,}   {len(named)} files")
-        if size > ceiling:
-            over.append(name)
-    if over:
-        print(f"\n  Over: {', '.join(over)}. A page got heavier for everybody who opens it.")
-        return 1
     print("\n  Under every ceiling.")
     return 0
 

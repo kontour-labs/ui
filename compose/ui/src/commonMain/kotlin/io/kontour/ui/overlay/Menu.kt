@@ -459,7 +459,7 @@ private fun MenuPanel(
         when {
             // To the option a select holds, or the first row.
             autoFocus -> keys.enter(navigator)
-            parked -> runCatching { panelFocus.requestFocus() }
+            parked -> { val _ = runCatching { panelFocus.requestFocus() } }
         }
     }
     DisposableEffect(entrance) {
@@ -1273,7 +1273,7 @@ fun SubMenu(
             // goes, so the keyboard is still in the menu rather than nowhere.
             onDismissRequest = {
                 open = false
-                runCatching { rowFocus.requestFocus() }
+                val _ = runCatching { rowFocus.requestFocus() }
             },
             modifier = Modifier
                 .hoverable(panelInteractions)
@@ -1281,7 +1281,7 @@ fun SubMenu(
                 .onPreviewKeyEvent { event ->
                     if (event.type == KeyEventType.KeyDown && event.key == back) {
                         open = false
-                        runCatching { rowFocus.requestFocus() }
+                        val _ = runCatching { rowFocus.requestFocus() }
                         true
                     } else {
                         false
@@ -1426,7 +1426,7 @@ internal fun MenuActionCells(actions: List<MenuAction>, modifier: Modifier, fill
                         else -> return@onPreviewKeyEvent false
                     }
                     val next = focused + step
-                    if (next in cells.indices) runCatching { cells[next].requestFocus() }
+                    if (next in cells.indices) { val _ = runCatching { cells[next].requestFocus() } }
                     true
                 },
             horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xxs),

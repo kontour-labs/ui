@@ -34,6 +34,7 @@
 </script>
 
 <script lang="ts">
+	import { hapticPress } from '@kontour-labs/haptics';
 	import Icon from '../../foundation/Icon.svelte';
 	import { press } from '../../interaction/press.ts';
 	import { useFeedback } from '../../interaction/use-feedback.ts';
@@ -95,6 +96,7 @@ that slides, and a glyph that called itself one would be describing another cont
 		{disabled}
 		aria-describedby={stateDescription ? `${id}-state` : rest['aria-describedby']}
 		onchange={change}
+		{@attach hapticPress}
 	/>
 	<span class={['glyph', checkedIcon && 'swaps']}>
 		<Icon {icon} />

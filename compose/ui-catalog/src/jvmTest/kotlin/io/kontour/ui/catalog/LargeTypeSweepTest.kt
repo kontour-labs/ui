@@ -123,7 +123,7 @@ class LargeTypeSweepTest {
             waitForIdle()
             onAllNodes(hasTextLayout, useUnmergedTree = true).fetchSemanticsNodes().forEach { node ->
                 val layouts = mutableListOf<TextLayoutResult>()
-                node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
+                val _ = node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
                 val text = node.config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text }
                     ?: layouts.firstOrNull()?.layoutInput?.text?.text.orEmpty()
                 layouts.forEach { layout ->

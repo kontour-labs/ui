@@ -11,6 +11,7 @@
 </script>
 
 <script lang="ts">
+	import { hapticSurface } from '@kontour-labs/haptics';
 	import { onMount, tick, untrack } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
 	import { clamp } from '../../interaction/clamp.ts';
@@ -215,7 +216,7 @@ switch draws it:
 </SelectionRow>
 ```
 -->
-<span class={['switch', className]} {style} data-k-switch {@attach thumb}>
+<span class={['switch', className]} {style} data-k-switch {@attach thumb} {@attach hapticSurface}>
 	{#if !row}
 		<input
 			{...rest}

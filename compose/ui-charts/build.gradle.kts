@@ -30,7 +30,6 @@ dokka {
         failOnWarning = true
     }
     moduleName = "kontour-ui-charts"
-    moduleVersion = kontourDocsVersion()
 
     // Documented from common code, for the reason `:ui-nav3` gives: there is no
     // platform code here, and the Android source set would need an SDK.

@@ -38,12 +38,11 @@ kontourPublishing(
 // appears, whether or not anybody remembered to write it up.
 //
 // The two do different jobs and neither replaces the other. Dokka knows every
-// signature and no reasons; `docs/content/` carries the comparisons, the "reach
+// signature and no reasons; docs.kontour.io carries the comparisons, the "reach
 // for this instead", and the bug histories — the things that are true of a
 // component but not visible in it.
 //
-// It is not published anywhere yet. Generating it in CI is what stops it rotting
-// before it is: Dokka fails on a malformed `@param` or a `[Link]` to something
+// It is not published anywhere. What it is for in CI is its strictness: Dokka fails on a malformed `@param` or a `[Link]` to something
 // that no longer exists, which is a class of KDoc defect nothing else here sees.
 dokka {
     // A warning here is a broken cross-reference in the KDoc — a `[Link]` to a
@@ -59,9 +58,6 @@ dokka {
     // and every link on the index carried an unencoded space. This matches the
     // root project and the repository, and stays a legal path segment.
     moduleName = "kontour-ui"
-    // The release a reader installs: this build's own version when it is a
-    // release, and otherwise the latest release tag. See `kontourDocsVersion`.
-    moduleVersion = kontourDocsVersion()
 
     dokkaSourceSets.configureEach {
         // The module and package overviews. Without this every package index is
@@ -800,8 +796,8 @@ val checkApiConventions = tasks.register("checkApiConventions") {
                     val interactionIndex = names.indexOfFirst {
                         it == "interactionSource"
                     }.takeIf { it >= 0 && params[it].optional } ?: -1
-                    // And a shorthand's trailing action is its slot: dsls.md
-                    // puts it last so that `item("Zoom in", icon) { zoomIn() }`
+                    // And a shorthand's trailing action is its slot: it goes
+                    // last so that `item("Zoom in", icon) { zoomIn() }`
                     // reads as a call, which is the one position it cannot share.
                     val trailingAction = declaration.enclosing?.endsWith("Scope") == true &&
                         params.lastOrNull()?.let { it.name.startsWith("on") && "->" in it.type } == true
@@ -898,8 +894,8 @@ val checkKdocSamples = tasks.register("checkKdocSamples") {
     // against, and both modules' KDoc is read.
     val sourceRoots = libraryKotlinSources()
     inputs.files(sourceRoots).withPropertyName("commonMain")
-    // The pages are above this build, whose root is `compose/`: the Svelte
-    // library is documented on them too.
+    // The migration guide, the changelog and the contributors' pages, which are
+    // above this build, whose root is `compose/`.
     val repository = rootProject.layout.projectDirectory.dir("..")
     val pages = files(
         repository.dir("docs").asFileTree.matching { include("**/*.md") },
@@ -1142,10 +1138,9 @@ val checkKdocSamples = tasks.register("checkKdocSamples") {
             }
         }
 
-        // The guides' own code blocks, which nothing compiled either — that is
-        // how `DatePicker(selected = …)` outlived the rename on the date picker
-        // page. A `<!--sample:…-->` block is copied from `:ui-samples`, where
-        // the compiler checks it; this is for everything typed into a page.
+        // The guides' own code blocks, which nothing compiles either — that is
+        // how `DatePicker(selected = …)` outlived the rename on the date picker's
+        // page.
         var pageBlocks = 0
         pages.files.sortedBy { it.path }.forEach { file ->
             val text = file.readText()
@@ -1373,23 +1368,4 @@ tasks.register<Test>("jvmOnScreenTest") {
         "kontour.onScreen.captureDir",
         layout.buildDirectory.dir("on-screen").get().asFile.absolutePath,
     )
-}
-
-// What the documentation site's Compose tables are written from. The site is
-// built by node, which can't read Kotlin; without this file it falls back to the
-// parity manifest, which has no descriptions, and a deploy refuses to.
-tasks.register("writeApiReference") {
-    group = "documentation"
-    description = "Writes this library's and :ui-charts' public declarations, with what their KDoc says, as JSON for the site"
-    // Captured here: reaching for another project while it runs is invisible to the configuration cache.
-    val library = layout.projectDirectory.dir("src/commonMain/kotlin")
-    val charts = project(":ui-charts").layout.projectDirectory.dir("src/commonMain/kotlin")
-    val out = layout.buildDirectory.file("api-reference/compose.json")
-    inputs.dir(library).withPropertyName("library")
-    inputs.dir(charts).withPropertyName("charts")
-    outputs.file(out).withPropertyName("reference")
-    doLast {
-        out.get().asFile.apply { parentFile.mkdirs() }
-            .writeText(ApiReference.json(listOf(library.asFile to "kontour-ui", charts.asFile to "kontour-ui-charts")))
-    }
 }

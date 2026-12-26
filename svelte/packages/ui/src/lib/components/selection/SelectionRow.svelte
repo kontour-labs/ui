@@ -33,6 +33,7 @@
 </script>
 
 <script lang="ts">
+	import { hapticPress } from '@kontour-labs/haptics';
 	import { onMount, tick, untrack } from 'svelte';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
 	import { inGroup } from '../../foundation/group-context.ts';
@@ -166,6 +167,7 @@ A choice that opens somewhere else has no `role`, and its value at the end:
 				onchange?.(event);
 			}}
 			{@attach press}
+			{@attach hapticPress}
 			{@attach onFormReset(() => input && void change(input.checked))}
 		/>
 		{@render words()}

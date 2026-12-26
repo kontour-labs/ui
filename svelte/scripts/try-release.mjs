@@ -54,7 +54,7 @@ try {
 	write('vite.config.ts', `import adapter from '@sveltejs/adapter-node';\nimport { sveltekit } from '@sveltejs/kit/vite';\nexport default { plugins: [sveltekit({ adapter: adapter() })] };\n`);
 	write('tsconfig.json', `{ "extends": "$app/tsconfig", "contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }], "compilerOptions": { "strict": true }, "include": ["src", "*"] }\n`);
 
-	const samples = join(svelte, 'packages/ui-samples/src/guides');
+	const samples = join(svelte, 'scripts/try-release');
 	const at = { 'InstallingLayout.svelte': 'src/routes/+layout.svelte', 'InstallingLayoutServer.ts': 'src/routes/+layout.server.ts', 'InstallingHooks.ts': 'src/hooks.server.ts' };
 	mkdirSync(join(app, 'src/routes'), { recursive: true });
 	for (const [from, to] of Object.entries(at)) cpSync(join(samples, from), join(app, to));

@@ -24,7 +24,6 @@ beside the Python checks, which only run from there.
 | `ui-charts/` | Charts: `Chart`, `SectorChart`, `Sparkline`, `ChartDataTable`. New in 0.5.0 |
 | `haptics/` | Platform haptics, no Compose in it |
 | `ui-catalog/` | The gallery's demos, and most of the tests: the contract suite, the screenshot goldens, the sweeps |
-| `ui-samples/` | The documentation's examples, compiled against `:ui` and copied into the pages |
 | `showcase/` | Hosts for the gallery: desktop, Android, an iOS Xcode project |
 | `probes/` | Five tiny web apps that exist to be weighed: what an app on the library ships |
 
@@ -77,15 +76,13 @@ The everyday run, about ten minutes:
 
 ```sh
 compose/gradlew -p compose :ui:jvmTest :ui:checkNoMaterial :ui:checkApiConventions :ui:checkKdocSamples \
-          :ui-catalog:jvmTest :ui-samples:compileKotlinJvm \
-          :ui-samples:checkDocSamples :ui-nav3:jvmTest :haptics:jvmTest
+          :ui-catalog:jvmTest :ui-nav3:jvmTest :haptics:jvmTest
 python3 docs/checks/check-links.py
 python3 docs/checks/check-components.py
 python3 docs/checks/check-settings.py
 python3 docs/checks/export-strings.py --check
 python3 docs/checks/design-tokens.py --check
 python3 docs/checks/check-parity.py
-python3 docs/checks/sync-samples.py
 ```
 
 Add `-Pkontour.tests.full=true` for the 26 slow classes when a change touches
@@ -105,13 +102,13 @@ fifty minutes in CI, and it is the run that finds the problems.
   images. A golden re-recorded here has matched CI's pixel for pixel, so you
   can check your new golden against its `-actual` image.
 
-### The documentation's code
+### Kotlin in the documents
 
 - **`checkKdocSamples` reads every fenced Kotlin block** in KDoc,
-  `docs/content/`, `docs/` and the READMEs, **"not this" counterexamples
+  `docs/` and the READMEs, **"not this" counterexamples
   included**. A wrong example still has to name parameters that exist.
-- A block under `<!--sample:Name-->` is a copy of the public function `Name` in
-  `ui-samples/`. Edit the source, then `python3 docs/checks/sync-samples.py --write`.
+- A component's page and its compiled examples are in
+  [`kontour-labs/docs`](https://github.com/kontour-labs/docs), which compiles them against a release.
 - `dokkaGenerateHtml` fails on a `[Link]` in KDoc that doesn't resolve.
 
 ### Timeouts

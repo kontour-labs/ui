@@ -206,7 +206,7 @@ fun deviceInDarkTheme(): Boolean = platformSystemDark()
  * ```
  *
  * Every token group is a parameter, so a screen or a product can override one
- * without forking the rest — `docs/content/theming.md` has the
+ * without forking the rest — [Theming](https://docs.kontour.io/ui/compose/theming) has the
  * recipes.
  *
  * [darkTheme], [contrast] and [reduceMotion] default to what the operating
@@ -309,7 +309,7 @@ fun KontourTheme(
      * Every word the library says on its own. **English, whatever `locale`
      * is**: the locale changes how numbers and dates are written, and the words
      * are the app's, built from its own resources with `Strings.from` and built
-     * again when its language changes. See `docs/content/localisation.md`.
+     * again when its language changes. See [Other languages](https://docs.kontour.io/ui/compose/other-languages).
      */
     strings: Strings = remember { Strings() },
     /**

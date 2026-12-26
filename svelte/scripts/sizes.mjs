@@ -29,7 +29,7 @@ const ceilings = {
 	empty: 12_600,
 	theme: 40_300,
 	button: 43_200,
-	sheet: 73_100,
+	sheet: 75_900,
 	sparkline: 42_300,
 	chart: 92_900,
 	everything: 437_000,

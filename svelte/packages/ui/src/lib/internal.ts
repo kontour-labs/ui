@@ -9,3 +9,4 @@ export { colourValue, lengthValue, styles, typeClass } from './theme/css.ts';
 export { sizing, spacing, shapes, typography } from './theme/generated/tokens.ts';
 export { SpringValue } from './theme/spring-value.ts';
 export { useMotion, type ThemeMotion } from './theme/theme-motion.ts';
+export { hapticPress } from '@kontour-labs/haptics';

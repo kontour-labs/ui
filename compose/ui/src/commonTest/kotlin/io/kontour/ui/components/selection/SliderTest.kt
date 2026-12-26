@@ -125,7 +125,7 @@ class SliderTest {
             }
         }
 
-        onNodeWithTag(Tag).performSemanticsAction(SemanticsActions.SetProgress) { it(0.33f) }
+        onNodeWithTag(Tag).performSemanticsAction(SemanticsActions.SetProgress) { val _ = it(0.33f) }
         waitForIdle()
         assertEquals(0.25f, value, "setProgress(0.33) on a quarter-step slider should land on 0.25")
     }

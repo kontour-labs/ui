@@ -44,7 +44,7 @@ import io.kontour.ui.theme.Theme
  * its own, use [icon].
  *
  * Why the slot decides the style, and the rest of the vocabulary, are in
- * `docs/content/dsls.md`.
+ * [Text and icons](https://docs.kontour.io/ui/compose/text-and-icons).
  */
 @LayoutScopeMarker
 @Stable
@@ -83,7 +83,7 @@ interface ContentScope {
  * `Modifier.align` still mean what they always did.
  *
  * Extending the scope the lambda already had is the rule every shorthand in the
- * library follows — see `docs/content/dsls.md`. It is why adopting one
+ * library follows — see [Text and icons](https://docs.kontour.io/ui/compose/text-and-icons). It is why adopting one
  * has never broken a call site: a button body written against `RowScope` is a
  * button body written against this.
  */

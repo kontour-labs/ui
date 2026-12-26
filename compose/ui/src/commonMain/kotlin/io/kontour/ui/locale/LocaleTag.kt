@@ -136,7 +136,7 @@ internal class LocaleTag private constructor(
                     val value = buildList {
                         while (index < parts.size && parts[index].length > 2) add(parts[index++].lowercase())
                     }.joinToString("-")
-                    keywords.getOrPut(key) { value.ifEmpty { "true" } }
+                    val _ = keywords.getOrPut(key) { value.ifEmpty { "true" } }
                 }
             }
             return LocaleTag(language, region, script, keywords)

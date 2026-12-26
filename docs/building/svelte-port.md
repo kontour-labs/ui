@@ -14,10 +14,10 @@ parity rule and its check, the foundations, the everyday components, the overlay
 sheets, navigation with `ui-kit`, the docs site, the collections and dates, and the
 large ones (the event calendar, the charts in a package of their own, the timelines,
 the carousel, the coachmarks and the command palette). Phase 8 is the release itself,
-`v0.6.0`: [`releasing.md`](releasing.md) has how both libraries go out on one tag. The docs site is
-`packages/ui-docs`, with [`pages.md`](pages.md) on how a page says things about
-both libraries. The old site's gTurbo theme, and its settings for input modality
-and a pseudo-locale, are not in it. `status` is moved over on a branch of its own.
+`v0.6.0`: [`releasing.md`](releasing.md) has how both libraries go out on one tag. The docs site that came
+with it, `packages/ui-docs`, was replaced within the day by
+[`kontour-labs/docs`](https://github.com/kontour-labs/docs), and is gone from here since 0.6.1.
+`status` is moved over on a branch of its own.
 
 ## What was decided
 
@@ -67,7 +67,7 @@ Size is by those lines, and says where the work is rather than how long it takes
 | Navigation and adaptive | 5,800 | Bars, rails, tabs, document tabs, search, top bar, pane scaffolds, size classes | Links and landmarks. Container queries do much of the adapting |
 | Drag and drop, files | 1,900 | Lists that exchange items, drops from outside, file picking | Pointer events inside the app, native events for files |
 | Charts | 5,700 | `Chart`, `SectorChart`, `Sparkline`, `ChartDataTable` | SVG. The scales, ticks and interpolation port directly |
-| Haptics | 700 | Effects, patterns, rumbles | The Vibration API. Safari and current Firefox have none, as Compose's web build finds today |
+| Haptics | 700 | Effects, patterns, rumbles | The Vibration API. Firefox has none, and neither has Safari, where a hidden switch ticks instead since 0.6.1 |
 | Navigation 3 | 500 | Scene strategies | Becomes `ui-kit` |
 
 Beside the code there are 138 component pages and 15 guides, 17 files of
@@ -77,9 +77,9 @@ compiled samples, the catalog's demos, and the contract registry.
 corner radii, the home indicator guard, the iOS keyboard primer, Compose's
 workarounds for browsers (text, input, wheel), backdrop capture (CSS
 `backdrop-filter` does it), `interactionSource` (CSS states do it), and font
-preloading. `CodeBlock`, `OtpField` and the rest of
-[Not yet built](../content/components.md#not-yet-built) are out for
-both.
+preloading. What neither library has yet is out for both: `DurationPicker`, `OtpField`,
+`TagInput`, `CurrencyField`, a calendar that scrolls through months, and `CodeBlock` and
+`TreeList`, which are admin patterns and not being built on spec.
 
 **Already copied by hand:** `home` and `status` each carry a CSS translation of
 the tokens that nothing checks against the library. The generated CSS replaces
@@ -89,10 +89,10 @@ both.
 
 ```
 compose/      The Gradle root: ui, ui-nav3, ui-charts, haptics,
-              ui-catalog, ui-samples, showcase, probes, buildSrc
+              ui-catalog, showcase, probes, buildSrc
               CLAUDE.md for Compose
 svelte/       The npm workspace: packages/{ui,ui-charts,haptics,ui-kit},
-              and ui-catalog, ui-samples and ui-docs, the documentation site
+              and ui-catalog
               CLAUDE.md for Svelte
 design/       What both are made from
   tokens/     colours, type, spacing, shapes, elevation, motion, sizing

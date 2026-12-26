@@ -511,7 +511,7 @@ class ShapeScaleTest {
                     distanceFromCornerAt(RoundedCornerShape(radius.dp), size, degrees.toFloat())
             }
 
-        // The number `tokens.md` quotes. Pinned here so it cannot go stale the
+        // The number the documentation quotes. Pinned here so it cannot go stale the
         // way the 1.9px it replaced did.
         val capped = peak(Shapes().control, 18f)
         assertEquals(

@@ -9,7 +9,6 @@ reason `:ui` has a `jvm()` target it never ships to.
 ```sh
 compose/gradlew -p compose :ui:jvmTest :ui:checkNoMaterial :ui:checkApiConventions \
           :ui:checkKdocSamples :ui-catalog:jvmTest \
-          :ui-samples:compileKotlinJvm :ui-samples:checkDocSamples \
           :ui:dokkaGenerateHtml
 python3 docs/checks/check-links.py
 python3 docs/checks/check-components.py
@@ -51,14 +50,11 @@ The golden-orphan check still runs on the everyday run, and skips only
 | [`checkKotlinAbi`](#checkkotlinabi) | Has the public API changed from the dump checked in? |
 | [`EverythingRespondsTest`](#everythingrespondstest) | Does every control in the catalog do something? (Full run only.) |
 | [Screenshot goldens](#screenshot-goldens) | Did anything change how it looks? |
-| [`:ui-samples`](#the-examples-compile) | Do the documentation's examples still compile? |
-| [`checkDocSamples`](#the-examples-compile) | Is the copy on the page the code that was compiled? |
 | [`check-links.py`](#the-documentation-is-checked-too) | Does every link in the repository resolve? |
-| [`checkKdocSamples`](#the-examples-compile) | Does a KDoc or page snippet name parameters and scope calls that exist? |
+| [`checkKdocSamples`](#kotlin-in-the-documents) | Does a snippet in the KDoc or a document name parameters and scope calls that exist? |
 | [`dokkaGenerateHtml`](#the-api-reference-is-a-gate) | Does every `[Link]` in the KDoc resolve? |
-| [`check-components.py`](#every-component-has-a-page) | Does every public component have a page, an index entry, a demo and an example? |
+| [`check-components.py`](#what-the-source-has-to-be) | Do the haptics agree with the policy, does every click have a cursor, is every choice on a demo's knob? |
 | [`check-settings.py`](#every-component-honours-the-readers-settings) | Does any source pattern break high contrast, reduced motion or the reader's locale? |
-| [`browsers.sh --docs`](#every-page-of-the-site-is-opened) | Does every page of the site draw, and fit, in both libraries? |
 
 Per-target compilation runs only in CI
 ([`ci.yml`](../../.github/workflows/ci.yml)) because it is slow:
@@ -73,18 +69,12 @@ broken, and `commonMain` will not tell you which.
 
 ### What CI actually runs, and what it does not run twice
 
-One workflow, seven jobs. It was two workflows, which is how the API reference
-came to be generated twice on every commit: `ci.yml` built it in `targets` and
-uploaded it as an artifact, and `pages.yml` built it again because a workflow
-cannot reach another workflow's artifacts. Dokka lives in the `site` job now —
-the one that publishes it under `/api/`.
-
 **It runs on pushes to `main`, on `v*` tags, and by hand — never on a pull
 request or a push to another branch.** The repository is public, so GitHub's
 runners cost nothing; the restraint is so that a pull request is not held up by
 17 minutes of `test` nobody asked for. A branch that wants the checks
 before it lands asks for them: Actions → CI → Run workflow, on that branch.
-That run is the whole suite and never deploys. Branch protection must not
+That run is the whole suite. Branch protection must not
 require status checks, or every merge waits for one that never starts.
 
 | Job | Runs on | For |
@@ -92,17 +82,13 @@ require status checks, or every merge waits for one that never starts.
 | `changes` | every run | Decides what a push has to run: nothing that has passed already for the same inputs |
 | `test` | a gate of it that has not passed | The Python checks and the JVM suites `changes` asks for |
 | `targets` | inputs that have not compiled | Every target compiled, the ABI check, the Android host tests |
-| `site` | a change to anything the site is made from, and every tag | The site and the Compose gallery in it (unless these inputs built them), the API reference and the text mirror — the slowest thing here |
-| `deploy` | `main` and `v*` tags | Cloudflare Pages, `docs.kontour.io/ui` |
+| `web` | a change to what a web app is made from | The Compose gallery and the probes, built and weighed, and the API reference, for its broken links |
 | `svelte` | a change to `svelte/` or `design/` | The Svelte library: types, sizes, and its tests in three browsers, in six parts at once |
 | `publish` | a `v*` tag that isn't an alpha, or a manual version | `maven.kontour.io`: see [`releasing.md`](releasing.md) |
 | `npm` | a `v*` tag from 0.6 on, after `publish` | The Svelte packages, tried in a new app first |
 
 Every job has a `timeout-minutes` of about twice its ordinary length. The
 default is six hours, and a runner that has stopped answering holds all of them.
-
-`deploy` needs only `site`, deliberately: a library regression should not take
-the documentation offline, and a broken page should not block a release.
 
 #### What a push runs: nothing that has passed already
 
@@ -116,14 +102,15 @@ below are in `compose/` too; `docs/` and the README are at the top.
 | checks | the whole tree | The Python checks, which between them read all of it |
 | library | `ui/`, `ui-nav3/`, `haptics/` | Their suites, convention checks, and the on-screen cursor test |
 | catalog | the library's, `ui-catalog/` | The catalog's suite and its goldens |
-| docs | the library's, `ui-catalog/`, `ui-samples/`, `svelte/`, `design/`, `docs/`, the README | The samples, `checkKdocSamples`, and the site |
+| docs | the library's, `docs/`, the README | `checkKdocSamples` |
+| web | the library's, `ui-catalog/`, `probes/` | The sizes and the API reference |
 | targets | the library's, `ui-catalog/`, `showcase/` | `targets`, with the ABI check and the Android host tests |
 | svelte | `svelte/`, `design/`, the workflow | The Svelte library's types, tests and pictures |
 
-A gate that passes leaves a marker, a small artifact named
-`passed-<gate>-<fingerprint>` and kept 90 days, and before anything runs
+A gate that passes leaves a marker in the Actions cache,
+`passed-<gate>-<fingerprint>`, gone after a week without use, and before anything runs
 `changes` looks each one up. **A gate whose marker is there does not run.** So a
-page edited in `docs/content` runs the checks and the docs, and the library
+line in the changelog runs the checks and the docs, and the library
 and the catalog are not tested again, because nothing they read changed; a change
 to a component runs everything that reads it. Anything else at the top of the
 repository counts for every gate until it is placed, so a new file there is
@@ -146,23 +133,8 @@ release tag on the same commit tested everything again: 16 minutes on `main` and
 |---|---|
 | A push to `main` | The gates whose inputs it changed |
 | Merging a branch checked by hand | The gates whose inputs differ from what the branch passed — usually none |
-| Tagging a commit `main` has checked | No tests and no compile. The site lays out the bundle `main` built round a reference relabelled with the version, and `publish` uploads. A tag pushed while `main`'s run of its commit is still going waits for that run first, rather than testing everything beside it |
+| Tagging a commit `main` has checked | No tests. `publish` uploads. A tag pushed while `main`'s run of its commit is still going waits for that run first, rather than testing everything beside it |
 | A manual run | Everything |
-
-#### The site
-
-The site is the same idea with the build itself. Its bundle is kept for a week as
-`bundle-<docs fingerprint>`, with the API tables it was built with, and what
-`deploy` uploads is `site-<docs fingerprint>-<release>`, the release being the
-version the API reference is labelled with (see `.github/docs-release.sh`). The
-release is the one input to the site that is not in the tree, and it reaches only
-the reference. So a run that finds a bundle for its inputs runs Dokka and lays
-the site out round it, and one that finds the whole site deploys that.
-
-**Whether to deploy** is still asked of the files a push to `main` changed,
-because the site that is live is the last one deployed, which no marker can
-say: a push that changed only `showcase/`, the README or the changelog leaves it
-alone. A tag always deploys, for the version.
 
 #### Publishing compiles nothing
 
@@ -416,8 +388,8 @@ changed pixel in magenta to `compose/ui-catalog/build/screenshot-diffs/`.
   still draws, and they are how a change to a shared token is caught everywhere
   at once.
 - **Per-component renders**, under `screenshots/components/`, are one specimen
-  on its own, light and dark, driven from the registry. These are what the
-  [component pages](../content/components.md) show.
+  on its own, light and dark, driven from the registry. The component's page in the
+  documentation once showed these.
 - **Variant renders**, under `screenshots/components-rtl/` and
   `screenshots/components-fontscale2/`, are a few of those specimens again, right
   to left and at twice the type size: the ones with a direction in them, and
@@ -493,88 +465,23 @@ real regression more than once.
 
 ## When the icons move
 
-The icons, `io.kontour:tabler-icons-*`, follow Tabler's releases, and
-`.github/workflows/icons.yml` keeps the library on the newest: on every push to
-`main`, once a day and by hand it asks `maven.kontour.io` for the newest release
-both styles have, and when that is newer than the pin in
-`compose/gradle/libs.versions.toml` it moves every pin with
-`python3 docs/checks/bump-tabler-icons.py --write <version>` — the catalogue,
-`docs/checks/icondata.py`'s tarball integrity for the docs' icon browser, and a
-changelog line — on a branch `bot/tabler-icons-<version>`, opens a pull request
-and runs CI there with the slow classes.
+The icons, `io.kontour:tabler-icons-*`, follow Tabler's releases. The library draws
+about twenty of them, and an app that uses more can ask for a newer version itself, so
+the pin moves by hand, when there is a reason:
 
-What fails there is the point of it. A renamed or removed icon fails the
-compile; a redrawn one is a golden diff, in the run's `screenshot-diffs`. Look
-at those before re-recording them on the branch: an icon that changed shape is
-a change the library's users see. The integrity is npm's own `dist.integrity`
-for that version; the pull request names it, to be checked against the one
-`kontour-labs/tabler` pins.
+```sh
+python3 docs/checks/bump-tabler-icons.py --latest          # the newest both styles have
+python3 docs/checks/bump-tabler-icons.py --write <version> # the catalogue, the integrity, the changelog
+python3 docs/checks/design-tokens.py --write               # the Svelte library's copies
+```
 
-The same by hand: `python3 docs/checks/bump-tabler-icons.py --latest`, then `--write`
-it. A version with a fourth part, `3.49.0.1`, is `kontour-labs/tabler`
-re-releasing Tabler's `3.49.0`, and the docs' icon browser pins that npm
-release's tarball.
+A renamed or removed icon then fails the compile, and a redrawn one is a golden diff.
+Look at those before re-recording them: an icon that changed shape is a change the
+library's users see. The integrity is npm's own `dist.integrity`, to be checked against
+the one `kontour-labs/tabler` pins. A version with a fourth part, `3.49.0.1`, is
+`kontour-labs/tabler` re-releasing Tabler's `3.49.0`.
 
-## Two clocks, and which one a test is on
-
-`Scene` in `Gestures.kt` drives `ImageComposeScene` by hand: every call to
-`frame()` advances a counter by 16ms and renders. Animations, gestures and
-anything reading `withFrameNanos` run on **that** clock, and a frame count is
-exactly the right unit for them.
-
-`delay` does not. It resolves against the wall clock, and nothing ties the two
-together — a frame costs about 45ms of real time on a throttled container and
-rather less on a CI runner. So "render 95 frames" is 3.6 seconds on one machine
-and under 1.5 on another, and a test that waits for a `delay(1500)` by rendering
-95 frames is a test whose result depends on how fast PNG encoding is.
-
-It has caught two things out.
-
-`OverlayMotionScreenshotTest` hit it first and could fix it at the source: its
-own scaffolding did the waiting, so the `delay` became
-`repeat(n) { withFrameNanos { } }` and the golden went back on the frame clock.
-Its KDoc has said so since.
-
-`ToastStackTest.eachToastKeepsItsOwnClock` could not. The `delay(durationMillis)`
-is inside `Toast` — it is what the test is *about* — so there was nothing to
-convert. It rendered 95 frames and called it two seconds, which was true on the
-machine it was written on and false on GitHub's runners, where it began failing
-the day `:ui-catalog` grew enough other tests to change what it shared a runner
-with. It had been wrong since it was written and passed by luck.
-
-The answer for that shape is `Scene.renderUntil`: render frames until a
-predicate holds, bounded by a deadline in **real** milliseconds. Wait for the
-event, on a deadline measured in the units the component actually uses. And
-where a test measures something *before* the wait, guard it — that test now
-compares the two-toast stack against a pinned-toast-only stack first, so a
-machine slow enough to lose the short toast during setup fails saying the test
-proved nothing rather than passing on a coincidence.
-
-**The rule:** frames for anything animated, `renderUntil` for anything that
-times itself out.
-
-## The gesture in the test and the gesture in the hand
-
-`SliderDragOwnershipTest` presses, moves **along** the slider's axis, and only
-then strays 160px across it. It passes. The first version of `DragOwnershipTest`
-copied that shape onto `SegmentedControl` and passed too — against a control that
-was demonstrably broken, and that the reporter had been describing for four
-rounds running.
-
-The ordering is what decides it. Two nodes are waiting for touch slop: the
-control on its own axis, the scroller above it on the other one. Whichever
-crosses first claims the gesture, and once it has, the loser never gets another
-chance — which the along-then-stray test proves by passing. So a gesture that
-travels along the axis first has settled the question before the stray happens,
-and the stray then measures nothing.
-
-The gesture in the hand starts off-axis. Press, and move away — one motion, one
-direction, whatever direction the finger took. Measured in a browser at phone
-size against the built site, dragging a control 40px along its axis and a varying
-distance across it:
-
-| Across | Slope | Outcome |
-|---|---|---|
+---|---|---|
 | 20px | 0.50 | control tracks |
 | 40px | **1.00** | **gesture lost** |
 | 60px | 1.50 | gesture lost |
@@ -1518,49 +1425,16 @@ It used to walk `docs/` alone, which is how `compose/ui/README.md` came to spend
 whole extraction pointing at a directory that no longer existed — and one level
 outside the repository at that. Nothing failed, because nothing looked.
 
-### The examples compile
+The documentation's own pages, and the examples on them, are checked where they are, in
+[`kontour-labs/docs`](https://github.com/kontour-labs/docs).
 
-```sh
-compose/gradlew -p compose :ui-samples:compileKotlinJvm :ui-samples:checkDocSamples
-```
+### Kotlin in the documents
 
-The examples on the pages under `docs/content/` are not written in the
-documentation. They live in `ui-samples/`, which depends on `:ui` the way an app
-would — so an example that reaches for something `internal`, names a parameter
-that has been renamed, or calls a function that no longer exists fails the build
-rather than being discovered by whoever pastes it into their app. Writing the
-first batch found three such: a `Carousel` scroll method, a `NavRail` parameter
-and a `TopBar` one, all of them plausible and none of them real.
-
-A page claims a sample with a comment before the fence:
-
-```
-<!--sample:ButtonBasics-->
-```
-
-`checkDocSamples` then requires the fenced block to be that function's body,
-verbatim. To update the pages after editing a sample:
-
-```sh
-python3 docs/checks/sync-samples.py --write
-```
-
-Compare by default, rewrite behind a flag — the same shape as the screenshot
-goldens, and for the same reason.
-
-**A fence with no marker is left alone**, deliberately. Plenty of blocks in
-these pages are not examples: a signature under discussion, a fragment with an
-ellipsis, a shell command. Requiring every one to compile would mean inventing a
-context for each, and the useful examples would drown in the scaffolding.
-
-`:ui:checkKdocSamples` covers what the compiler cannot see: the snippets
-inside KDoc, and the unmarked `kotlin` fences in these pages. It parses rather
-than compiles, so it catches three things only — a wrong or missing argument
-name on a component or a `Modifier` extension, and a builder lambda calling
-another scope's member (`supporting { }` inside a `Banner`, whose scope says
-`message`). The weaker check, kept for the places the strong one cannot reach;
-it is what found `DatePicker(selected = …)` still on the date picker page after
-the rename.
+`:ui:checkKdocSamples` reads the snippets inside KDoc, and the `kotlin` fences in
+`docs/` and the READMEs. It parses rather than compiles, so it catches three things
+only: a wrong or missing argument name on a component or a `Modifier` extension, and a
+builder lambda calling another scope's member (`supporting { }` inside a `Banner`,
+whose scope says `message`).
 
 ### The API reference is a gate
 
@@ -1568,18 +1442,9 @@ the rename.
 compose/gradlew -p compose :ui:dokkaGenerateHtml     # compose/ui/build/dokka/html
 ```
 
-The API reference, from the KDoc that is already there. It is not published
-anywhere yet, and generating it in CI regardless is what stops it rotting before
-it is: Dokka fails on a malformed `@param` or a `[Link]` to a symbol that no
-longer exists, which is a class of KDoc defect nothing else here sees. The run
-uploads the site as a build artifact.
-
-It earns its place by being **complete** in the one way the hand-written pages
-are not — every public symbol appears, whether or not anybody remembered to
-write it up. The two do different jobs: Dokka knows every signature and no
-reasons; `docs/content/` carries the comparisons, the "reach for this instead" and
-the bug histories. `compose/ui/Module.md` is the module and package overview, and it
-says so on the reference's own landing page.
+The API reference, from the KDoc that is already there. It is not published anywhere.
+Generating it is worth it for what it refuses: a malformed `@param`, or a `[Link]` to a
+symbol that no longer exists, which is a class of KDoc defect nothing else here sees.
 
 `failOnWarning` is on, so this is a **gate and not a report**. It is in the list
 at the top of this page for a reason: it used to run in CI only, and six broken
@@ -1592,106 +1457,17 @@ clean pass.
 A link to a symbol in another package needs the path, and the display form keeps
 the page readable: `[Select][io.kontour.ui.components.text.Select]`.
 
-### Every page of the site is opened
-
-```sh
-cd svelte && scripts/browsers.sh --docs
-```
-
-Builds the site and opens every page of it in Chromium, in both libraries, at 360
-and 1,280 wide. Each has to draw, say nothing in the console, and fit. Those are
-the three that are never intentional, and each has shipped: the old site went out
-with a front page that threw on a narrow window and half its pages showing nothing,
-while every gate in this file was green. The switch between the libraries, the old
-`#/` addresses and the search are tried in WebKit and Firefox as well, and axe
-reads five pages in light and dark.
-
-**There are a few pictures and not one of each page.** A documentation page changes
-every time somebody improves a sentence, and a review of 165 changed pictures is a
-rubber stamp within a fortnight.
-
-What a build of the site finds by itself: a link to a page or a heading that isn't
-there, Markdown it can't draw, and a demo on no page.
-
-### Every component has a page
+### What the source has to be
 
 ```sh
 python3 docs/checks/check-components.py
 ```
 
-Ten rules.
-
-1. Every component in `componentRegistry` has a page whose title names it.
-2. No symbol is the subject of two pages.
-3. Every component page is linked from a category index.
-4. Every page has an interactive demo, and every demo has a page.
-5. **Every public `@Composable` in `:ui` is claimed by some page.**
-6. Every page shows an example that compiles.
-7. Every page says what is particular about its accessibility.
-8. Every page title names a declaration that exists in `:ui`.
-9. The README's component count is the tree's component count.
-10. Every name an accessibility section mentions exists in `:ui`.
-
-The fifth is the one that matters, and it exists because the first four were all
-green while a fifth of the library was undocumented. Rules 1–4 chain
-`registry → pages → indexes → demos`, and every link in that chain is a *list* —
-so nineteen overlays and sheets, five foundation primitives and six adaptive
-components, none of which anybody had added to the registry, were invisible to
-every gate in the repository at once. Round 16 found them by hand.
-
-Rule 5 is anchored to the compiled surface instead. The public composables in
-`:ui` are the source of truth and the pages have to cover them, so adding a
-component and forgetting to document it now fails the build. A symbol is
-"claimed" by being in a page's title or in its `*Also on this page: …*` line, and
-the search runs over all of `docs/content` rather than only `components/` —
-`KontourTheme` is a theme rather than a component, and `theming.md` is where
-anyone would look for it.
-
-The three ways to satisfy it are the three honest answers: give the component a
-page, name it on the page of the thing it accompanies, or make it `internal`
-because callers were never meant to reach it.
-
-Rules 4, 6 and 7 are **ratchets**. Not every page had a demo the day rule 4
-arrived, and a list of exempted names is how a defect becomes permanent — so
-what is recorded is a ceiling that only ever goes down. You cannot exempt your
-own page, only make the total worse.
-
-The three ceilings say quite different things, and the numbers are the point:
-
-| | Ceiling | Reads as |
-|---|---|---|
-| `MAX_WITHOUT_DEMO` | 1 | `LocaleFormats` writes numbers and dates; there is nothing to press |
-| `MAX_WITHOUT_SAMPLE` | 0 | reached — every page shows compiled code |
-| `MAX_WITHOUT_ACCESSIBILITY` | 0 | reached, in the round the ceiling arrived at 102 |
-
-The accessibility ceiling is worth a note, because it is the one that moved
-furthest. Writing it down as 102 was not an excuse to leave it there: the
-sections were then written from what each component's source actually does —
-which role it reports, what it announces, what its live region says — and doing
-it that way is what turned up two real defects. `TimeField` drew its label as a
-sibling `Text`, so the control's announced name was its own value; and
-`MultiSelect` reported `Role.RadioButton` per option, telling every screen-reader
-user that choosing a second mode of transport would clear the first.
-
-Rules 6 and 7 are what "every page is the same shape" is enforced by, and the
-shape is only half enforced — the other half is generated. The site writes a
-`## API` section on every page from
-[each library's source](#the-parameter-tables-are-generated), so a page that never
-grows another paragraph still carries a working demo, a compiled example and a
-complete parameter table.
-
-Rules 9 and 10 are the anti-fiction pair. The README said "138 components" for
-four rounds and matched nothing measurable — not the registry (49), not the pages
-(103) — so the number now lives between `<!--counts-->` markers and fails the
-build when it stops being true. Rule 10 does the same job for the accessibility
-sections, which are dense with parameter names by design: a name renamed in
-`:ui` while the prose describing it stayed put is exactly how those pages would
-rot fastest.
-
-Rule 8 is the cheapest of the ten and the only one pointing this direction.
-Rules 1-4 ask whether everything in the library has a page; this asks whether the
-page is about anything, which catches a component renamed in `:ui` whose page
-kept the old spelling. Nothing here could detect that before.
+Each rule is over the whole library, because each was once broken one reasonable call
+site at a time. The file's own head lists them, under the numbers the code cites. Most
+are **ratchets**: a ceiling that only goes down, not a list of exempted names, which is
+how a defect becomes permanent. The haptics policy it reads is
+[`haptics-policy.md`](haptics-policy.md).
 
 ### Every component honours the reader's settings
 
@@ -1724,32 +1500,6 @@ what is left that only goes down. An exemption the detector no longer finds is
 a failure too, so the list cannot outlive its code. Rule M was rule 24 of
 `check-components.py`, and it moved because counting per file had let one read
 of `reduceMotion` excuse every transform beside it.
-
-### The parameter tables are generated
-
-```sh
-compose/gradlew -p compose :ui:writeApiReference
-```
-
-Every component page on the site carries a full parameter table for each library —
-name, type and default — and none of them is written by hand. For Compose,
-`KotlinSignatures` reads `:ui`'s own source and writes
-`compose/ui/build/api-reference/compose.json`. For Svelte,
-`svelte/scripts/api-manifest.mjs` reads the types of each component's props. The
-site is built from the two. Without the first it makes do with the names in
-`design/parity/compose.json`, which is enough to write a page by, and it refuses
-to be published like that.
-
-The Kotlin parser lives in `buildSrc` rather than in a build script because three
-tasks use it: `checkApiConventions`, `checkKdocSamples`, and this. One reader means
-the table on the page cannot disagree with the rules the conventions check
-enforces, and a renamed parameter changes the page on the next build rather than on
-the day somebody notices.
-
-Before this the tree contained no parameter table at all — not one, on any page.
-That is not an oversight anybody made: 103 hand-written tables are 103 things to
-keep in step with a library that changes every round, and the first stale one
-makes all of them suspect.
 
 ## The Svelte library
 

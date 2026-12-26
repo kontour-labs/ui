@@ -108,7 +108,7 @@ import io.kontour.ui.theme.mono
  * Pass [errorMessage] to mark the field invalid; it sets `error` semantics as
  * well as colouring the border, because colour alone would fail WCAG 1.4.1.
  * Error outranks focus — see
- * `docs/content/components/text-editing.md`.
+ * [the text field page](https://docs.kontour.io/ui/compose/text-field).
  *
  * @param inputTransformation Filters keystrokes as they arrive — max length,
  *   digits only. Rejected input never reaches the state, so the field cannot

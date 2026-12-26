@@ -10,6 +10,7 @@
 </script>
 
 <script lang="ts">
+	import { hapticPress } from '@kontour-labs/haptics';
 	import { onMount, tick } from 'svelte';
 	import { press } from '../../interaction/press.ts';
 	import { useFeedback } from '../../interaction/use-feedback.ts';
@@ -61,6 +62,7 @@ It only ever shows `state`: what a press does is for `onclick` to say.
 			{...rest}
 			bind:this={input}
 			type="checkbox"
+			{@attach hapticPress}
 			checked={current === 'on'}
 			aria-checked={current === 'indeterminate' && !mounted ? 'mixed' : undefined}
 			{disabled}

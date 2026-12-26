@@ -179,7 +179,7 @@ internal fun Modifier.chartSelectionInput(
     val latestHoverSelection by rememberUpdatedState(hoverSelection)
     val touched: (Offset) -> Unit = { offset ->
         tip.resting = false
-        latestPickAt(offset)
+        val _ = latestPickAt(offset)
     }
     val latestTouched by rememberUpdatedState(touched)
     // Where a mouse's button went down on a chart that marks ranges, while it

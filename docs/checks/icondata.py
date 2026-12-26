@@ -1,49 +1,18 @@
 #!/usr/bin/env python3
-"""Lay out the icon browser's data: every Tabler icon the library's build has,
-with its category, its tags and its paths, in small files the site fetches as
-it needs them.
+"""Tabler's own data, for `design-tokens.py`: the paths of the icons the library uses.
 
-The library's icons are Kotlin properties, `Tabler.Outline.Home`, and the docs
-site cannot list them: naming all six thousand in the site's code would put all
-six thousand in its Wasm binary, past what `check-bundle-size.py` allows by a
-long way. So the browser draws them from data instead, the same paths
-`kontour-labs/tabler` generates the properties from — the `@tabler/icons`
-release of the version in `compose/gradle/libs.versions.toml`, from npm, checked against
-the hash pinned below — and fetches them a chunk at a time as rows come into
-view.
+`kontour-labs/tabler` generates the Compose library's icons from an `@tabler/icons`
+release. The Svelte library's few are written from the same one, the version in
+`compose/gradle/libs.versions.toml`, from npm and checked against the hash pinned below.
 
-    python3 docs/checks/icondata.py --out svelte/packages/ui-docs/.icon-data [--tarball icons.tgz]
-    python3 docs/checks/icondata.py --check --out svelte/packages/ui-docs/.icon-data
-
-`lay-out-site.py` calls it for the deployed site, into `icon-data/`. What it writes:
-
-* `manifest.txt` — one line, the name of the directory beside it holding this
-  data. The directory is named for its content, so it is cached for good and a
-  new release or a new layout is a new directory.
-* `<hash>/index.txt` — a header line, `tabler <TAB> version <TAB> outline count
-  <TAB> filled count <TAB> chunk size`, then one line per icon in Tabler's name
-  order: `name <TAB> category <TAB> tags, comma-separated <TAB> 1 if it has a
-  filled form`.
-* `<hash>/outline/NNN.txt`, `<hash>/filled/NNN.txt` — the icons in the same
-  order, `CHUNK` to a file (the filled ones numbered among themselves), one line
-  each: `name <TAB> path <TAB> path…`, a path being `<fill><stroke>;<alpha>;
-  <evenOdd>;<d>` — the encoding of `kontour-labs/tabler`'s own fixture, with the
-  same defaults, so the browser draws what the property draws.
-
-Plain text, not JSON: the site reads it with `split`, where JSON would need a
-parser in the size-capped binary.
+A path is `<fill><stroke>;<alpha>;<evenOdd>;<d>`, the encoding of `kontour-labs/tabler`'s
+own fixture, with the same defaults.
 """
 
-import argparse
 import base64
 import hashlib
-import io
-import json
 import pathlib
 import re
-import shutil
-import sys
-import tarfile
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -62,10 +31,6 @@ INTEGRITY = {
     "3.49.0": "sha512-l+GnSkFETx0U26icxv1VUFnxxiTqXfCcVRiRAnyMwibupM2S2L/hSaZ9gmSgz01rkrsH/93NvLsxykqdanc6lw==",
     "3.48.0": "sha512-lQk06gVHNVBnJp0UOgtth54mcZBJM7rdYKsAxKOProj1bbSAx+/xiuOWfHlyvgdL3M+Y+I0HINrjHa3ygp8eXQ==",
 }
-
-# Icons to a chunk file: about 30 KB of paths, 8 KB as the host compresses it,
-# and about a screenful of rows on a wide window.
-CHUNK = 128
 
 STYLES = {
     # (fills, strokes) by default, as each style's SVG root says.
@@ -170,143 +135,3 @@ def paths_of(name: str, nodes: list, style: str) -> list[str]:
     if not out:
         raise SystemExit(f"Tabler icon `{name}` ({style}): no visible paths")
     return out
-
-
-def tags_of(entry: dict, name: str) -> str:
-    """Tabler's tags, as one comma-separated field: lower case, without the
-    name's own words, which the search reads from the name anyway."""
-    words = set(name.split("-"))
-    seen = []
-    for tag in entry.get("tags", []):
-        # A few are numbers in the JSON — `a-b-2` has `2`.
-        tag = re.sub(r"[,\t\n]+", " ", str(tag)).strip().lower()
-        if tag and tag != name and tag not in words and tag not in seen:
-            seen.append(tag)
-    return ",".join(seen)
-
-
-def build(version: str, data: bytes) -> dict[str, str]:
-    """Every file, by its path inside the hashed directory."""
-    with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
-        def read(path: str):
-            return json.load(tar.extractfile(f"package/{path}"))
-        meta = read("icons.json")
-        nodes = {style: read(f"tabler-nodes-{style}.json") for style in STYLES}
-
-    names = sorted(nodes["outline"])
-    if sorted(meta) != names:
-        missing = set(meta) ^ set(names)
-        raise SystemExit(f"icons.json and the outline paths disagree on {len(missing)} icons, e.g. {sorted(missing)[:5]}")
-    orphans = sorted(set(nodes["filled"]) - set(names))
-    if orphans:
-        raise SystemExit(f"filled icons with no outline: {orphans[:5]}")
-    for name in names:
-        property_name(name)
-
-    filled = [name for name in names if name in nodes["filled"]]
-    files = {}
-    lines = [f"tabler\t{version}\t{len(names)}\t{len(filled)}\t{CHUNK}"]
-    for name in names:
-        entry = meta[name]
-        category = re.sub(r"[\t\n]+", " ", str(entry.get("category") or "")).strip()
-        lines.append(f"{name}\t{category}\t{tags_of(entry, name)}\t{int(name in nodes['filled'])}")
-    files["index.txt"] = "\n".join(lines) + "\n"
-
-    for style, order in (("outline", names), ("filled", filled)):
-        for start in range(0, len(order), CHUNK):
-            chunk = order[start:start + CHUNK]
-            body = "".join(
-                name + "\t" + "\t".join(paths_of(name, nodes[style][name], style)) + "\n" for name in chunk
-            )
-            files[f"{style}/{start // CHUNK:03d}.txt"] = body
-    return files
-
-
-def digest(files: dict[str, str]) -> str:
-    h = hashlib.sha256()
-    for path in sorted(files):
-        h.update(path.encode() + b"\0" + files[path].encode() + b"\0")
-    return h.hexdigest()[:12]
-
-
-def write(out: pathlib.Path, tarball: pathlib.Path | None = None) -> str:
-    """Writes the data under [out]; returns the hashed directory's name."""
-    version = tabler_version()
-    files = build(version, tarball_bytes(version, tarball))
-    name = digest(files)
-    if out.exists():
-        shutil.rmtree(out)
-    for path, text in files.items():
-        target = out / name / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(text)
-    (out / "manifest.txt").write_text(name + "\n")
-    problems = check(out)
-    if problems:
-        raise SystemExit("\n".join(problems))
-    return name
-
-
-def check(out: pathlib.Path) -> list[str]:
-    """What is wrong with the data under [out], if anything."""
-    manifest = out / "manifest.txt"
-    if not manifest.is_file():
-        return [f"no {manifest}"]
-    name = manifest.read_text().strip()
-    root = out / name
-    index = root / "index.txt"
-    if not index.is_file():
-        return [f"{manifest} names {name}, which has no index.txt"]
-    header, *rows = index.read_text().splitlines()
-    fields = header.split("\t")
-    if len(fields) != 5 or fields[0] != "tabler":
-        return [f"{index}: the header is not `tabler, version, outline, filled, chunk`: {header!r}"]
-    _, version, outline, filled, chunk = fields
-    outline, filled, chunk = int(outline), int(filled), int(chunk)
-    problems = []
-    if version != tabler_version():
-        problems.append(f"{index} is Tabler {version}, and the library is built with {tabler_version()}")
-    if len(rows) != outline:
-        problems.append(f"{index} lists {len(rows)} icons and says {outline}")
-    names = [row.split("\t", 1)[0] for row in rows]
-    if names != sorted(names):
-        problems.append(f"{index} is not in name order")
-    has_filled = [row.split("\t")[0] for row in rows if row.endswith("\t1")]
-    if len(has_filled) != filled:
-        problems.append(f"{index} marks {len(has_filled)} icons filled and says {filled}")
-    for style, order in (("outline", names), ("filled", has_filled)):
-        for start in range(0, len(order), chunk):
-            path = root / style / f"{start // chunk:03d}.txt"
-            if not path.is_file():
-                problems.append(f"no {path}")
-                continue
-            got = [line.split("\t", 1)[0] for line in path.read_text().splitlines()]
-            if got != order[start:start + chunk]:
-                problems.append(f"{path} does not hold icons {start}–{start + chunk - 1} of the {style} order")
-    return problems
-
-
-def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--out", default="svelte/packages/ui-docs/.icon-data")
-    parser.add_argument("--tarball", default=None, help="the @tabler/icons release, rather than fetching it")
-    parser.add_argument("--check", action="store_true", help="check what is already laid out; write nothing")
-    options = parser.parse_args()
-    out = pathlib.Path(options.out)
-    if options.check:
-        problems = check(out)
-        for problem in problems:
-            print(f"  {problem}", file=sys.stderr)
-        if problems:
-            return 1
-        print(f"  {out} checks out")
-        return 0
-    name = write(out, pathlib.Path(options.tarball) if options.tarball else None)
-    files = list((out / name).rglob("*.txt"))
-    size = sum(f.stat().st_size for f in files)
-    print(f"  {len(files)} files, {size:,} bytes, in {out / name}")
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

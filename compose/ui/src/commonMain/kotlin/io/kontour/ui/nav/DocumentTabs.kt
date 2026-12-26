@@ -792,7 +792,7 @@ private fun DragItemScope.DocumentTab(
     }
     LaunchedEffect(focusNow) {
         if (focusNow) {
-            runCatching { focus.requestFocus() }
+            val _ = runCatching { focus.requestFocus() }
             onFocused()
         }
     }

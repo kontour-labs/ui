@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts">
+	import { hapticPress } from '@kontour-labs/haptics';
 	import { tick } from 'svelte';
 	import { press } from '../../interaction/press.ts';
 	import { useFeedback } from '../../interaction/use-feedback.ts';
@@ -39,6 +40,7 @@ The same `name` is what makes them one group, to the arrow keys and to a form.
 			{...rest}
 			bind:this={input}
 			type="radio"
+			{@attach hapticPress}
 			defaultChecked={selected}
 			checked={selected}
 			{disabled}

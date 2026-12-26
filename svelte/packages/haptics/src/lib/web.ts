@@ -1,6 +1,7 @@
 import { audible, unit, type HapticEffect } from './effect.ts';
 import { defaultRumble, stoppedRumble, type HapticCapability, type Haptics, type Rumble, type RumbleOptions } from './haptics.ts';
 import type { HapticPattern } from './pattern.ts';
+import { hasSwitchHaptics, tickSwitch } from './switch.ts';
 import { effectVibration, mostEntries, patternVibration, rumblePeriod, rumbleVibration } from './vibration.ts';
 
 /** The least time between two changes to a rumble, each of which restarts the motor. */
@@ -9,17 +10,33 @@ const rumbleStep = 100;
 const longestRumble = (mostEntries / 2) * rumblePeriod;
 
 /**
- * The haptics of this browser: the Vibration API, where there is one.
+ * The haptics of this browser: the Vibration API, where there is one, and a switch
+ * that ticks in Safari on an iPhone.
  *
- * Chrome has it on Android. Safari has it on no device, and nothing plays there,
- * nor on the server. A desktop browser may have it and no motor to run. A
- * browser also ignores it until the reader has touched the page once.
+ * Chrome has the Vibration API on Android. A desktop browser may have it and no motor to
+ * run, and any ignores it until the reader has touched the page once.
+ *
+ * Safari has never had it. There every effect is the same light tick, played by a hidden
+ * switch under the finger, so it is only felt on an element with `hapticPress` or
+ * `hapticSurface`, which the library's own controls and buttons have, and as somebody presses or
+ * drags it. A rumble plays nothing. Firefox took the API out in 129, and nothing plays
+ * there, nor on the server.
  */
 export class WebHaptics implements Haptics {
 	readonly #available = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
+	/** Safari on an iPhone, which has a switch that ticks and nothing else. */
+	readonly #switch = hasSwitchHaptics();
 	readonly #rumbles = new Set<WebRumble>();
 
 	get capability(): HapticCapability {
+		if (this.#switch) {
+			return {
+				richness: 'basic',
+				honoursStrength: false,
+				rumble: 'none',
+				details: ['Vibration API: none', "Safari's switch: yes. Every effect is one light tick, under a finger that is pressing or dragging"],
+			};
+		}
 		return this.#available
 			? {
 					richness: 'basic',
@@ -27,10 +44,14 @@ export class WebHaptics implements Haptics {
 					rumble: 'pulsed',
 					details: ['Vibration API: yes', 'Strength becomes length; a rumble is a run of short pulses'],
 				}
-			: { richness: 'none', honoursStrength: false, rumble: 'none', details: ['Vibration API: none (Safari has none on any device)'] };
+			: { richness: 'none', honoursStrength: false, rumble: 'none', details: ['Vibration API: none'] };
 	}
 
 	play(what: HapticEffect | HapticPattern): void {
+		if (this.#switch) {
+			if ('events' in what ? patternVibration(what).length > 0 : audible(what)) tickSwitch();
+			return;
+		}
 		if (!this.#available) return;
 		if ('events' in what) {
 			const entries = patternVibration(what);

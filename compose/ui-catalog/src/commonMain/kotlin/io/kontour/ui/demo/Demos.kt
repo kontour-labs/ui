@@ -24,8 +24,7 @@ import io.kontour.icons.tabler.outline.Windmill
  * gallery be *generated from* the demos rather than be a second, hand-written
  * list of the same components that has to be remembered.
  *
- * The names, and their order, are the documentation's, in `docs/content/tree.json`:
- * `check-components.py` holds the two together.
+ * The names, and their order, are the documentation's too.
  */
 @Immutable
 class DemoFamily(
@@ -75,9 +74,7 @@ val demoFamilies: List<DemoFamily> = listOf(
  * its five registered specimens and `tab-bar` showed a `Tab` but never a
  * `TabBar`. A slug cannot near-miss.
  *
- * `check-components.py` holds this to a bijection with the pages: a demo whose
- * slug names no page, or a page with a component on it and no demo, fails the
- * build.
+ * The slug is the name of the component's page on docs.kontour.io.
  */
 val componentDemos: Map<String, ComponentDemo> = buildDemos()
 
@@ -93,8 +90,7 @@ private fun buildDemos(): Map<String, ComponentDemo> {
     val all = demoFamilies.flatMap { it.demos }
     val bySlug = all.associateBy { it.slug }
 
-    // A duplicate slug would silently drop one of the two, and the count check
-    // in `check-components.py` would then be satisfied by the wrong number.
+    // A duplicate slug would silently drop one of the two.
     // Cheaper to notice here.
     require(all.size == bySlug.size) {
         val duplicates = all.groupBy { it.slug }.filterValues { it.size > 1 }.keys

@@ -1,11 +1,5 @@
-# Builds, tests, publishes the design system, and deploys its documentation.
-#
-# One workflow, and it used to be two. `pages.yml` had its own checkout, its own
-# Gradle setup and its own Dokka run, which meant the API reference was generated
-# twice on every commit — once in `targets`, which uploaded it as an artifact,
-# and again in the site build, which could not reach that artifact because it
-# was in a different workflow. Merging them is what makes the reference a thing
-# built once by the job that publishes it.
+# Builds, tests and publishes the design system. Its documentation is
+# `kontour-labs/docs`, which has a workflow of its own.
 #
 # Jobs, separate because they fail for different reasons and at different speeds:
 #
@@ -15,16 +9,12 @@
 #            only on a manual run with **full** ticked
 #   targets  the one that catches a component compiling on the JVM and nowhere
 #            else, and the public API moving
-#   svelte   the Svelte library: types, unit tests, sizes, and the site; and, in
+#   svelte   the Svelte library: types, unit tests and sizes; and, in
 #            `svelte-browsers`, its tests in three browsers and its pictures
-#   site     the documentation site, the Compose gallery in it and the API
-#            reference, and the slowest thing here
-#   deploy   uploads the site to Cloudflare Pages, docs.kontour.io/ui
+#   web      what a Compose web app weighs: the gallery and the probes. And the
+#            API reference, which is built for the broken links it finds
 #   publish  uploads the Compose library to maven.kontour.io, for a release only
 #   npm      publishes the Svelte library's packages, for a release or an alpha
-#
-# `deploy` needs only `site`, deliberately: a library regression should not take
-# the documentation offline, and a broken page should not block a release.
 #
 # ### When it runs
 #
@@ -33,7 +23,7 @@
 # cost nothing; the restraint is only so that a pull request is not held up by
 # a run of about 17 minutes nobody asked for. A branch that wants the checks
 # before it merges asks for them: Actions → CI → Run workflow, on that branch,
-# with **full** ticked for the catalog's slow classes. That run never deploys.
+# with **full** ticked for the catalog's slow classes.
 #
 # ### The slow classes
 #
@@ -72,15 +62,12 @@ on:
         type: boolean
         required: false
         default: false
-# Read-only by default. The one job that writes to GitHub, `publish`, says so
-# itself. `deploy` writes to Cloudflare with its own token and needs nothing
-# here.
+# Read-only. The jobs that publish write elsewhere, and say so themselves.
 permissions:
   contents: read
 
-# `main` and tags are never cancelled. The last push to land should be the one
-# that ends up published, and cancelling a deploy in flight can leave a newer
-# build racing an older one. A manual run of the checks on a branch is
+# `main` and tags are never cancelled: a tag publishes, and a run of `main` leaves
+# the markers the next one goes by. A manual run of the checks on a branch is
 # different: asking again means the last answer is no longer wanted, so the
 # new run cancels the old one rather than paying for both. A run that
 # publishes is in a group of its own, so it is never the one cancelled: a
@@ -103,9 +90,10 @@ jobs:
   #            all of it
   #   library  `ui/`, `ui-nav3/`, `ui-charts/`, `haptics/`: their own suites
   #   catalog  those and `ui-catalog/`: the catalog's suite and its goldens
-  #   docs     those and `ui-samples/`, `svelte/`, `design/`, `docs/`, the README:
-  #            the documentation's checks and the site, which is made of both
-  #            libraries
+  #   docs     the libraries, `docs/` and the README: whether the Kotlin written
+  #            in them still names what exists
+  #   web      the libraries, `ui-catalog/` and `probes/`: what a web app weighs,
+  #            and the API reference
   #   targets  the libraries, `ui-catalog/` and `showcase/`: every target's
   #            compile and the public API
   #
@@ -121,17 +109,6 @@ jobs:
   # `main` and 17 more on `v0.4.0`, for one tree. Now the merge leaves markers
   # for what it tested, the libraries' marker from the push that last changed
   # them still stands, and the tag finds all of them and tests nothing.
-  #
-  # The site is the same idea with the build itself: its bundle is uploaded as
-  # `bundle-<docs fingerprint>`, and `site-<docs fingerprint>-<release>` is
-  # what `deploy` uploads. The release (`kontourDocsVersion` in buildSrc) is
-  # the one input to the site that is not in the tree, and it reaches only
-  # the API reference — so a tag rebuilds the reference and lays the site out
-  # again round the bundle `main` built, and compiles none of it.
-  #
-  # **Whether to deploy** is still asked of the files a push to `main`
-  # changed: the site that is live is the last one deployed, which no marker
-  # can say. A tag deploys, for the version.
   #
   # A manual run skips nothing, because asking is the point of it; its
   # markers still count for the pushes after it. A failed lookup finds
@@ -152,6 +129,7 @@ jobs:
       docs: ${{ steps.passed.outputs.docs }}
       targets: ${{ steps.passed.outputs.targets }}
       svelte: ${{ steps.passed.outputs.svelte }}
+      web: ${{ steps.passed.outputs.web }}
       test: ${{ steps.passed.outputs.test }}
       checks-fp: ${{ steps.keys.outputs.checks-fp }}
       library-fp: ${{ steps.keys.outputs.library-fp }}
@@ -159,17 +137,9 @@ jobs:
       docs-fp: ${{ steps.keys.outputs.docs-fp }}
       targets-fp: ${{ steps.keys.outputs.targets-fp }}
       svelte-fp: ${{ steps.keys.outputs.svelte-fp }}
-      bundle-name: ${{ steps.keys.outputs.bundle-name }}
-      bundle-run: ${{ steps.passed.outputs.bundle-run }}
-      site-name: ${{ steps.keys.outputs.site-name }}
-      site-run: ${{ steps.passed.outputs.site-run }}
-      deploy: ${{ steps.deploy.outputs.deploy }}
+      web-fp: ${{ steps.keys.outputs.web-fp }}
     steps:
       - uses: actions/checkout@v4
-
-      # For the release the site would be labelled with: see `site`.
-      - name: Fetch the release tags
-        run: git fetch --no-tags --depth=1 origin '+refs/tags/v*:refs/tags/v*'
 
       # A tag put on `main`'s commit while `main`'s run of it is still going
       # would find none of that run's markers yet, and test everything again
@@ -216,7 +186,7 @@ jobs:
           # for the library's gate and for `svelte`, which is the one gate
           # that reads `svelte/`.
           own='compose|svelte|design|docs|README\.md|CONTRIBUTING\.md|CLAUDE\.md|CHANGELOG\.md|\.gitignore'
-          own_compose='compose/(ui|ui-nav3|ui-charts|haptics|ui-catalog|ui-samples|showcase|probes|CLAUDE\.md|\.run)'
+          own_compose='compose/(ui|ui-nav3|ui-charts|haptics|ui-catalog|showcase|probes|CLAUDE\.md|\.run)'
           shared="$(git ls-tree --name-only HEAD | grep -vxE "$own")
           $(git ls-tree --name-only HEAD compose/ | grep -vxE "$own_compose")"
           fingerprint() {
@@ -228,21 +198,17 @@ jobs:
             [checks]=$(git rev-parse 'HEAD^{tree}')
             [library]=$(fingerprint compose/{ui,ui-nav3,ui-charts,haptics} design)
             [catalog]=$(fingerprint compose/{ui,ui-nav3,ui-charts,haptics,ui-catalog})
-            [docs]=$(fingerprint compose/{ui,ui-nav3,ui-charts,haptics,ui-catalog,ui-samples,probes} svelte design docs README.md)
+            [docs]=$(fingerprint compose/{ui,ui-nav3,ui-charts,haptics} docs README.md)
+            [web]=$(fingerprint compose/{ui,ui-nav3,ui-charts,haptics,ui-catalog,probes} docs/checks/check-bundle-size.py)
             [targets]=$(fingerprint compose/{ui,ui-nav3,ui-charts,haptics,ui-catalog,showcase} docs/checks/check-xcode-host.py)
             [svelte]=$(git rev-parse HEAD:svelte HEAD:design HEAD:.github/workflows/ci.yml | sha256sum | cut -c1-20)
           )
 
-          for gate in checks library catalog docs targets svelte; do out "$gate-fp=${fp[$gate]}"; done
-          out "bundle-name=bundle-${fp[docs]}"
-          out "site-name=site-${fp[docs]}-$(.github/docs-release.sh)"
+          for gate in checks library catalog docs targets svelte web; do out "$gate-fp=${fp[$gate]}"; done
 
-      # Each marker, the bundle and the site are entries in the Actions cache,
-      # looked up without being downloaded. They were artifacts, and when the
-      # repository was private, artifacts shared one storage quota with the
-      # published packages: when it filled, nothing could be uploaded, and the
-      # site had no way to reach `deploy`. A manual run looks nothing up,
-      # because asking is the point of it.
+      # Each marker is an entry in the Actions cache, looked up without being
+      # downloaded. A manual run looks nothing up, because asking is the point of
+      # it.
       - id: hit-checks
         if: github.event_name != 'workflow_dispatch'
         uses: actions/cache/restore@v4
@@ -267,20 +233,10 @@ jobs:
         if: github.event_name != 'workflow_dispatch'
         uses: actions/cache/restore@v4
         with: { path: passed.txt, key: "passed-svelte-${{ steps.keys.outputs.svelte-fp }}", lookup-only: true }
-      - id: hit-bundle
+      - id: hit-web
         if: github.event_name != 'workflow_dispatch'
         uses: actions/cache/restore@v4
-        with:
-          path: |
-            svelte/packages/ui-docs/build
-            compose/ui-catalog/build/dist/wasmJs/productionExecutable
-            compose/ui/build/api-reference/compose.json
-          key: ${{ steps.keys.outputs.bundle-name }}
-          lookup-only: true
-      - id: hit-site
-        if: github.event_name != 'workflow_dispatch'
-        uses: actions/cache/restore@v4
-        with: { path: dist, key: "${{ steps.keys.outputs.site-name }}", lookup-only: true }
+        with: { path: passed.txt, key: "passed-web-${{ steps.keys.outputs.web-fp }}", lookup-only: true }
 
       - id: passed
         name: Look for what has passed already
@@ -291,66 +247,24 @@ jobs:
           DOCS: ${{ steps.hit-docs.outputs.cache-hit }}
           TARGETS: ${{ steps.hit-targets.outputs.cache-hit }}
           SVELTE: ${{ steps.hit-svelte.outputs.cache-hit }}
-          BUNDLE: ${{ steps.hit-bundle.outputs.cache-hit }}
-          SITE: ${{ steps.hit-site.outputs.cache-hit }}
+          WEB: ${{ steps.hit-web.outputs.cache-hit }}
         run: |
           set -uo pipefail
           say() { echo "$1"; echo "$1" >> "$GITHUB_STEP_SUMMARY"; }
           out() { echo "$1" >> "$GITHUB_OUTPUT"; }
-          declare -A hit=([checks]=$CHECKS [library]=$LIBRARY [catalog]=$CATALOG [docs]=$DOCS [targets]=$TARGETS [svelte]=$SVELTE)
+          declare -A hit=([checks]=$CHECKS [library]=$LIBRARY [catalog]=$CATALOG [docs]=$DOCS [targets]=$TARGETS [svelte]=$SVELTE [web]=$WEB)
           test=false
-          for gate in checks library catalog docs targets svelte; do
+          for gate in checks library catalog docs targets svelte web; do
             if [ "${hit[$gate]}" = true ]; then
               out "$gate=false"
               say "\`$gate\` has passed for these inputs: not running it again."
             else
               out "$gate=true"
               say "\`$gate\` has not passed for these inputs: running it."
-              [ "$gate" = targets ] || [ "$gate" = svelte ] || test=true
+              [ "$gate" = targets ] || [ "$gate" = svelte ] || [ "$gate" = web ] || test=true
             fi
           done
           out "test=$test"
-          if [ "$BUNDLE" = true ]; then
-            out "bundle-run=cache"
-            say "The site's bundle for these inputs is built: laying the site out round it."
-          fi
-          if [ "$SITE" = true ]; then
-            out "site-run=cache"
-            say "The site for these inputs and this release is built: deploying that."
-          fi
-
-      # Whether the site that is live is out of date. Only a push to `main`
-      # can answer no, from the files it changed; anything it cannot answer
-      # for certain answers yes.
-      - id: deploy
-        name: Decide whether to deploy
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
-          EVENT: ${{ github.event_name }}
-          REF: ${{ github.ref }}
-          BEFORE: ${{ github.event.before }}
-          SHA: ${{ github.sha }}
-        run: |
-          set -uo pipefail
-          say() { echo "$1"; echo "$1" >> "$GITHUB_STEP_SUMMARY"; }
-          yes() { echo "deploy=true" >> "$GITHUB_OUTPUT"; say "$1 The site is deployed if it builds."; exit 0; }
-
-          [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] || yes "A $EVENT on $REF."
-          [ -n "$BEFORE" ] && [ "$BEFORE" != 0000000000000000000000000000000000000000 ] ||
-            yes "No previous main to compare with."
-          compare=$(gh api "repos/$REPO/compare/$BEFORE...$SHA" 2>/dev/null) ||
-            yes "Could not compare ${BEFORE:0:7} with ${SHA:0:7}."
-          [ "$(jq -r .status <<<"$compare")" = ahead ] ||
-            yes "main did not move forwards from ${BEFORE:0:7}."
-          [ "$(jq '.files | length' <<<"$compare")" -lt 300 ] ||
-            yes "More files changed than the API lists."
-
-          # A rename counts at both ends.
-          changed=$(jq -r '.files[] | .filename, (.previous_filename // empty)' <<<"$compare")
-          grep -qvE '^(compose/showcase/|compose/\.run/|README\.md$|CONTRIBUTING\.md$|(compose/)?CLAUDE\.md$|CHANGELOG\.md$|\.gitignore$)' <<<"$changed" ||
-            { echo "deploy=false" >> "$GITHUB_OUTPUT"; say "Nothing the site is made from changed since ${BEFORE:0:7}: not deploying."; exit 0; }
-          yes "The site's inputs changed since ${BEFORE:0:7}."
 
   # Every gated job reads `changes` the same way: run when it says so, *or*
   # when it did not succeed. A failed dependency skips its dependants by
@@ -384,10 +298,9 @@ jobs:
         if: env.CHECKS == 'true'
         run: python3 docs/checks/check-links.py
 
-      # Ten rules over the documentation: a page per public component, an index
-      # entry, an interactive demo, a compiled example, accessibility notes, and
-      # a README whose component count is the tree's.
-      - name: Check every component has a page
+      # What the library's source has to be and no compiler says: haptics that agree
+      # with the policy, cursors, focus traps, and demos that show every choice.
+      - name: Check the components' own rules
         if: env.CHECKS == 'true'
         run: python3 docs/checks/check-components.py
 
@@ -408,12 +321,6 @@ jobs:
       - name: Check the two libraries have the same things
         if: env.CHECKS == 'true'
         run: python3 docs/checks/check-parity.py
-
-      # The Markdown mirror agents read, without building the site: every page
-      # mirrored, `llms.txt` listing each exactly once.
-      - name: Check the text mirror
-        if: env.CHECKS == 'true'
-        run: python3 docs/checks/lay-out-site.py --text-only --out build/text-mirror
 
       - uses: actions/setup-java@v4
         if: env.LIBRARY == 'true' || env.CATALOG == 'true' || env.DOCS == 'true'
@@ -466,19 +373,14 @@ jobs:
       # own startup and task graph, about fifteen seconds, which is why this
       # used to be one.
       #
-      # `:ui-samples` answers a different question from the rest — `compileKotlinJvm`
-      # asks whether the documentation examples still work against the real API,
-      # `checkDocSamples` whether the copy on the page is still the code that was
-      # compiled — but nothing about that needs its own process.
-      #
       # Naming tasks rather than running `check` is why `checkScreenshotAssertions`
       # has to be listed: `:ui-catalog:check` never runs here. Its sibling
       # `checkGoldenOrphans` does not, because it is a finalizer of
       # `:ui-catalog:jvmTest` and arrives with it.
       #
       # Assembled from what `changes` found, in three groups: the libraries'
-      # own suites, the catalog's screenshots, and what the documentation is
-      # checked by. Each runs only when its inputs have not passed already.
+      # own suites, the catalog's screenshots, and the Kotlin written in the
+      # documents. Each runs only when its inputs have not passed already.
       - name: Test
         if: env.LIBRARY == 'true' || env.CATALOG == 'true' || env.DOCS == 'true'
         run: |
@@ -501,14 +403,16 @@ jobs:
             fi
           fi
           if [ "$DOCS" = true ]; then
-            compile+=(:ui-samples:compileKotlinJvm)
-            # `checkKdocSamples` holds the KDoc's samples to the pages, so it
-            # is the docs' check: it reads them, and the README.
-            tasks+=(:ui-samples:checkDocSamples :ui:checkKdocSamples)
+            # Holds the samples in the KDoc and the documents to the API, so it is
+            # the documents' check: it reads them, and the README.
+            tasks+=(:ui:checkKdocSamples)
           fi
-          echo "${compile[*]}"
-          compose/gradlew -p compose --no-daemon "${compile[@]}"
-          pkill -f '[K]otlinCompileDaemon' || true
+          # The documents alone need no compile.
+          if [ "${#compile[@]}" -gt 0 ]; then
+            echo "${compile[*]}"
+            compose/gradlew -p compose --no-daemon "${compile[@]}"
+            pkill -f '[K]otlinCompileDaemon' || true
+          fi
           echo "${tasks[*]}"
           compose/gradlew -p compose --no-daemon "${tasks[@]}"
 
@@ -636,12 +540,6 @@ jobs:
         run: npm run build -w @kontour-labs/haptics -w @kontour-labs/ui -w @kontour-labs/ui-charts -w @kontour-labs/ui-kit
       - name: Weigh an app on them
         run: node scripts/sizes.mjs
-      - name: Test the documentation site in the browsers
-        run: npm run test:browser -w @kontour-labs/ui-docs
-        env:
-          CI: 'true'
-          HOME: /root
-
       - id: passed
         if: needs.changes.result == 'success'
         run: echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > ../passed.txt
@@ -756,72 +654,20 @@ jobs:
         if: failure()
         run: python3 .github/failed-tests.py | tee -a "$GITHUB_STEP_SUMMARY"
 
-  # The documentation site, and the API reference it serves under `/api/`.
+  # What a Compose app weighs on the web, and the API reference.
   #
-  # Three things: the site, which is SvelteKit's and takes a minute; the Compose
-  # gallery it has in a frame, a Compose/Wasm bundle plus binaryen, and the slowest
-  # thing in the repository; and the reference.
-  #
-  # It runs whenever anything the site is made from changed, and on every manual
-  # run, so a branch that asks for the checks finds out whether its pages build
-  # before it lands. Only the deploy is limited to `main`.
-  #
-  # Dokka lives here rather than in `targets` because this is the job that
-  # *uses* it. It was in both, generating the same HTML twice a run.
-  site:
-    name: Build the site
+  # The gallery is a Compose/Wasm bundle put through Binaryen, and the slowest thing
+  # in the repository, so both weighings share one job. Dokka is here because
+  # `targets` is long enough, and it wants the same caches. Nothing in it is
+  # deployed: the documentation is `kontour-labs/docs`.
+  web:
+    name: Weigh the web build
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || (needs.changes.outputs.deploy == 'true' && needs.changes.outputs.site-run == '')) }}
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.web == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    permissions:
-      contents: read
-      # To fetch another run's bundle.
-      actions: read
-    outputs:
-      name: ${{ steps.name.outputs.name }}
-      # Whether the upload below made it: `deploy` has nothing to fetch if not.
-      uploaded: ${{ steps.upload.outcome == 'success' }}
     steps:
       - uses: actions/checkout@v4
-
-      # The release tags as refs, not their history: the API reference names the
-      # latest release tag as its version (`kontourDocsVersion` in buildSrc)
-      # rather than the snapshot a build of `main` is.
-      #
-      # A step of its own, not `fetch-tags: true` on the checkout, which is what
-      # this was and what broke the v0.2.0 and v0.2.1 runs. That option drops
-      # the checkout's `--no-tags`, so on a tag push git follows the tag that
-      # points at the commit being built into `refs/tags/<tag>` — the ref the
-      # checkout is already writing it to — and refuses: "Cannot fetch both
-      # <sha> and refs/tags/v0.2.1 to refs/tags/v0.2.1". A push to `main` has no
-      # tag on its commit, so only a release ever hit it.
-      - name: Fetch the release tags
-        run: git fetch --no-tags --depth=1 origin '+refs/tags/v*:refs/tags/v*'
-
-      # What this build is, for `deploy` and for a later push of the same
-      # inputs to find: see `changes`.
-      - id: name
-        name: Name the upload
-        run: echo "name=site-${{ needs.changes.outputs.docs-fp }}-$(.github/docs-release.sh)" >> "$GITHUB_OUTPUT"
-
-      # The bundle an earlier run built from these same inputs, when there is
-      # one: a release tag on `main`'s commit, which wants the reference
-      # relabelled and nothing compiled. With the API's own list it was built
-      # from, which the reference's links are checked against below. One that
-      # cannot be fetched — expired since `changes` saw it, or storage having
-      # a bad minute — is built here instead, as if there had been none.
-      - id: bundle
-        name: Fetch the bundle these inputs built
-        if: needs.changes.outputs.bundle-run != ''
-        continue-on-error: true
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            svelte/packages/ui-docs/build
-            compose/ui-catalog/build/dist/wasmJs/productionExecutable
-            compose/ui/build/api-reference/compose.json
-          key: ${{ needs.changes.outputs.bundle-name }}
 
       - uses: actions/setup-java@v4
         with:
@@ -864,35 +710,8 @@ jobs:
           key: kotlin-js-${{ runner.os }}-${{ hashFiles('compose/gradle/libs.versions.toml') }}
           restore-keys: kotlin-js-${{ runner.os }}-
 
-      # The gallery, and what the site says of Compose's API: the tables of
-      # parameters are read out of the source by a Gradle task.
       - name: Build the gallery
-        if: steps.bundle.outputs.cache-hit != 'true'
-        run: compose/gradlew -p compose --no-daemon :ui-catalog:wasmJsBrowserDistribution :ui:writeApiReference
-
-      - uses: actions/setup-node@v4
-        if: steps.bundle.outputs.cache-hit != 'true'
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: svelte/package-lock.json
-
-      # Every page, as HTML. A malformed page, a link to a page or a heading that
-      # isn't there, and a demo on no page all fail here rather than in a reader's
-      # browser. The samples' types were checked by `svelte` if the library
-      # changed, and are here because the pages may have changed alone.
-      - name: Build the site
-        if: steps.bundle.outputs.cache-hit != 'true'
-        working-directory: svelte
-        env:
-          # A site to publish has the parameters' explanations and links to the
-          # reference, and isn't built without them.
-          KONTOUR_SITE_RELEASE: 'true'
-        run: |
-          npm ci
-          npm run check -w @kontour-labs/ui-samples
-          npm run test -w @kontour-labs/ui-docs
-          npm run build -w @kontour-labs/ui-docs
+        run: compose/gradlew -p compose --no-daemon :ui-catalog:wasmJsBrowserDistribution
 
       # What a reader downloads, against ceilings that only go down. Cheap — it
       # gzips eleven files and prints a table — and it is the only assertion in
@@ -903,7 +722,6 @@ jobs:
       # a browser, and a timing taken on a shared runner would be a number to
       # ignore. This one is bytes, and bytes are the same everywhere.
       - name: Check the bundle size
-        if: steps.bundle.outputs.cache-hit != 'true'
         run: python3 docs/checks/check-bundle-size.py
 
       # What an *app* ships, which the gallery's figure above cannot say: it
@@ -916,7 +734,6 @@ jobs:
       # In a fresh Kotlin daemon, as the reference below is, and for the same
       # reason: see there.
       - name: Build the probes
-        if: steps.bundle.outputs.cache-hit != 'true'
         run: |
           pkill -f '[K]otlinCompileDaemon' || true
           compose/gradlew -p compose --no-daemon \
@@ -927,31 +744,17 @@ jobs:
             :probes:icons:compileProductionExecutableKotlinWasmJsOptimize
 
       - name: Check the probes
-        if: steps.bundle.outputs.cache-hit != 'true'
         run: |
           python3 docs/checks/probe-attribution.py compose/probes/theme --top 20 || true
           python3 docs/checks/check-bundle-size.py --probes
-
-      # For a later run of the same inputs, in the runners' cache: see
-      # `changes`. One unused for a week is evicted, and built again.
-      - name: Keep the bundle
-        if: steps.bundle.outputs.cache-hit != 'true' && needs.changes.outputs.bundle-name != ''
-        uses: actions/cache/save@v4
-        continue-on-error: true
-        with:
-          path: |
-            svelte/packages/ui-docs/build
-            compose/ui-catalog/build/dist/wasmJs/productionExecutable
-            compose/ui/build/api-reference/compose.json
-          key: ${{ needs.changes.outputs.bundle-name }}
 
       # A gate, not a report: `failOnWarning` is on, so a malformed `@param` or a
       # `[Link]` to a symbol that no longer exists fails the build. That is a
       # class of KDoc defect nothing else here can see.
       #
       # **In a fresh Kotlin daemon.** `--no-daemon` gives each step a Gradle
-      # of its own, but not a Kotlin compiler: the daemon the site's build
-      # starts outlives it, and without this the probes and the reference
+      # of its own, but not a Kotlin compiler: the daemon the gallery's
+      # build starts outlives it, and without this the probes and the reference
       # compile in it too, one JVM through the whole Wasm gallery, five Wasm
       # apps and then `:ui` for JS beside Kotlin/Native.
       #
@@ -973,98 +776,15 @@ jobs:
           pkill -f '[K]otlinCompileDaemon' || true
           compose/gradlew -p compose --no-daemon :ui:dokkaGenerateHtml :ui-nav3:dokkaGenerateHtml :ui-charts:dokkaGenerateHtml :haptics:dokkaGenerateHtml
 
-      # Only here, and only in this order: it compares the paths the site
-      # derived when it was built against the pages the reference published a
-      # step ago, and neither output exists on its own. The site derives rather
-      # than reads because this job builds it first, and this is what stops that
-      # being a guess — it caught 24 paths for declarations with no page at all
-      # the first time it ran.
-      - name: Check the API reference links
-        run: python3 docs/checks/check-api-links.py
-
-      # The site, the gallery, the reference under `api/`, the Markdown mirror under `md/`
-      # with `llms.txt`, the gallery's preloads from what the build produced — and
-      # then the upload, with all of that under `ui/` and Cloudflare's own files
-      # at the root. In `docs/checks/lay-out-site.py` rather than inline here, because
-      # this used to be thirty lines of shell that only existed on a runner — so
-      # the arrangement a reader is actually served could not be produced,
-      # inspected or measured anywhere else.
-      - name: Lay the site out
-        run: python3 docs/checks/lay-out-site.py --out site --api compose/ui/build/dokka/html --api-module compose/ui-charts/build/dokka/html --deploy dist
-
-      # Into the runners' cache, which `deploy` reads minutes later, and so
-      # does a tag on the same commit, which deploys this rather than building
-      # it again. It was an artifact, about forty megabytes a run in storage
-      # shared with the packages — and when that storage was full, the site
-      # never reached `deploy` at all.
-      #
-      # **A save that fails does not fail the job**, here or anywhere else in
-      # this file: storage refusing a file is not a defect in the code, and a
-      # run that has passed every gate should say so. Here it is a warning, and
-      # `deploy` is skipped, having nothing to fetch; the next push that
-      # changes the site deploys it. A marker that is not saved means its gate
-      # runs again next time.
-      - id: upload
-        uses: actions/cache/save@v4
+      # `test`'s markers, for this job: see `changes`.
+      - id: passed
+        name: Mark what passed
+        if: needs.changes.result == 'success'
+        run: echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > passed.txt
+      - uses: actions/cache/save@v4
         continue-on-error: true
-        with:
-          path: dist
-          key: ${{ steps.name.outputs.name }}
-      - name: Say the site was not uploaded
-        if: steps.upload.outcome == 'failure'
-        run: |
-          msg="The site built but could not be saved to the cache, so it is not deployed. Re-run this job, or push again, to deploy it."
-          echo "::warning title=Site not uploaded::$msg"
-          echo "$msg" >> "$GITHUB_STEP_SUMMARY"
-
-  # Cloudflare Pages, Direct Upload: see `docs/building/hosting.md`.
-  #
-  # From `main`, and from a release tag, so the reference names the new version
-  # as soon as it is tagged rather than at the next push to `main`. A manual run
-  # on a branch builds the site to prove it builds, and does not replace what is
-  # published. Tag the head of `main`: a tag on an older commit would deploy
-  # that commit's docs over newer ones.
-  #
-  # Direct Upload replaces the *whole* Pages project with each deployment, and
-  # `docs.kontour.io` is meant to hold more than this library's documentation
-  # one day. While it is the only thing there, this upload is the whole site;
-  # when a second library's documentation arrives, the upload has to be
-  # assembled from both, or each deploy deletes the other's.
-  #
-  # The project name is a repository variable, so the host can be moved without
-  # a commit; unset, it is `kontour-docs`.
-  #
-  # What it uploads is this run's site, or, when `changes` found this tree's
-  # site already built for the same release, that run's.
-  deploy:
-    name: Deploy
-    needs: [changes, site]
-    if: >-
-      ${{ !cancelled()
-        && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
-        && ((needs.site.result == 'success' && needs.site.outputs.uploaded == 'true')
-          || (needs.site.result == 'skipped' && needs.changes.outputs.deploy == 'true'
-            && needs.changes.outputs.site-run != '')) }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/cache/restore@v4
-        with:
-          path: dist
-          key: ${{ needs.site.result == 'success' && needs.site.outputs.name || needs.changes.outputs.site-name }}
-          fail-on-cache-miss: true
-
-      - uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: >-
-            pages deploy dist
-            --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT || 'kontour-docs' }}
-            --branch=main
-            --commit-hash=${{ github.sha }}
+        if: steps.passed.outcome == 'success'
+        with: { path: passed.txt, key: "passed-web-${{ needs.changes.outputs.web-fp }}" }
 
   publish:
     name: Publish

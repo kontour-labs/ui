@@ -633,34 +633,6 @@ def absolute_placement() -> list[str]:
     return found
 
 
-# ===========================================================================
-# The pages
-# ===========================================================================
-
-# Rules D1 and D2 — every component page says what the reader's settings do to it.
-#
-# The two settings are the reader's, and a reader who has turned one on is the
-# one reading an Accessibility section to find out what they get. "Nothing
-# changes, because nothing moves" is an answer; silence is not. Counted down
-# from where the audit found them, which was almost every page.
-ACCESSIBILITY_SECTION = re.compile(r"^## Accessibility\s*$(.*?)(?=^## |\Z)", re.M | re.S)
-SAYS_CONTRAST = re.compile(r"high contrast|high-contrast|enhanced tier|contrastlevel\.high", re.I)
-SAYS_MOTION = re.compile(r"reduced motion|reducemotion|reduce motion", re.I)
-MAX_PAGES_SILENT_ON_CONTRAST = 0
-MAX_PAGES_SILENT_ON_MOTION = 0
-
-
-def pages_silent_on(pattern: re.Pattern) -> list[str]:
-    silent = []
-    for page in sorted(Path("docs/content/components").glob("*.md")):
-        m = ACCESSIBILITY_SECTION.search(page.read_text())
-        if m and not pattern.search(m.group(1)):
-            silent.append(page.stem)
-    return silent
-
-
-# ===========================================================================
-
 
 def main() -> int:
     problems: list[str] = []
@@ -749,20 +721,6 @@ def main() -> int:
         "use `placeRelative`, or read `layoutDirection` and mirror",
     )
 
-    # The pages.
-    silent_contrast = pages_silent_on(SAYS_CONTRAST)
-    ratchet(
-        "D1 component pages silent on high contrast", silent_contrast, MAX_PAGES_SILENT_ON_CONTRAST,
-        "say in the page's Accessibility section what the enhanced tier changes, "
-        "or that it changes nothing and why",
-    )
-    silent_motion = pages_silent_on(SAYS_MOTION)
-    ratchet(
-        "D2 component pages silent on reduced motion", silent_motion, MAX_PAGES_SILENT_ON_MOTION,
-        "say in the page's Accessibility section what reduced motion changes, "
-        "or that nothing moves",
-    )
-
     if problems:
         print(f"{len(problems)} problem(s):", file=sys.stderr)
         for problem in problems:
@@ -777,7 +735,6 @@ def main() -> int:
         f"locale: {len(literals)} English phrases, {len(cases)} case changes, "
         f"{len(numbers)} unformatted numbers, {len(words)} calendar tables, "
         f"{len(placed)} absolute placements; "
-        f"pages: {len(silent_contrast)} silent on high contrast, {len(silent_motion)} on reduced motion."
     )
     return 0
 

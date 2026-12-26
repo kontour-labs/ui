@@ -62,6 +62,7 @@
 </script>
 
 <script lang="ts">
+	import { hapticSurface } from '@kontour-labs/haptics';
 	import { scrollbar } from '../components/list/scrollbar.ts';
 	import { onDestroy, untrack } from 'svelte';
 	import type { Attachment } from 'svelte/attachments';
@@ -528,7 +529,7 @@ For a task that owns the screen until it is finished, `ModalBottomSheet`.
 		<div class="clip">
 			<div class="column" data-lifts={scrollExpands && inner.above ? '' : undefined} bind:this={column} style:translate="0 {px(shift)}" style:--_bar-foot={px(footRoom + (at.edgeness < 1 && floats ? Math.max(...cornerRoom) : 0))} style:max-height={ceiling ? px(ceiling.most) : '100cqh'} {@attach watch(measureContent)}>
 				{#if handled}
-					<div class={['handle', dragHandleFloats && 'over']} style:padding-block={px(Math.max(...cornerRoom) / 2)} {@attach watch((it) => (handleHeight = it.offsetHeight))}>
+					<div class={['handle', dragHandleFloats && 'over']} style:padding-block={px(Math.max(...cornerRoom) / 2)} {@attach watch((it) => (handleHeight = it.offsetHeight))} {@attach hapticSurface}>
 						{#if dragHandle}{@render dragHandle()}{:else}<DragHandle />{/if}
 					</div>
 				{/if}

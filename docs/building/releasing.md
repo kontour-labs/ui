@@ -7,8 +7,10 @@ tests what has not been tested for that tree, then:
    `io.kontour:haptics` at `0.6.0` to Kontour's Maven repository,
    **`https://maven.kontour.io`**;
 2. hands `@kontour-labs/haptics`, `ui`, `ui-charts` and `ui-kit` at `0.6.0` to npm, where
-   they **wait for you to [approve them](#approving-it-on-npm)**;
-3. deploys the documentation labelled with it.
+   they **wait for you to [approve them](#approving-it-on-npm)**.
+
+The documentation is [`kontour-labs/docs`](https://github.com/kontour-labs/docs), and is
+moved to the new version there once both are out.
 
 ```sh
 git tag v0.6.0
@@ -29,9 +31,8 @@ Before tagging:
 1. The changelog's `## Unreleased` becomes `## 0.4.5 — <date>`, with a
    paragraph under it saying what the release is mostly about and a fresh
    empty `## Unreleased` above it, and [`migrating.md`](../content/migrating.md)
-   has a section for every break in it. The README and
-   [`installing.md`](../content/installing.md) install the new Compose
-   version: they name the last release, so they move in the release's own
+   has a section for every break in it. The README installs the new Compose
+   version: it names the last release, so it moves in the release's own
    commit and not before.
 2. `compose/gradlew -p compose :ui:coordinate -Pkontour.version=0.4.5` shows what the tag will
    publish; without the property it is the snapshot an untagged build is.
@@ -110,7 +111,7 @@ by hand, once, from the account that owns `kontour-labs`. The four here went up 
 nothing but files laid out the way Maven lays them out — the same bucket
 serves `kontour-labs/tabler`'s icons. An app reads it with no token, and it
 is the only place Gradle is told to look for `io.kontour`
-([installing](../content/installing.md#the-repositories)).
+([installing](https://docs.kontour.io/ui/compose)).
 
 The `publish` job, through [`.github/scripts/r2-release.sh`](../../.github/scripts/r2-release.sh):
 

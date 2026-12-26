@@ -33,12 +33,10 @@ Compose shape is written in Svelte.
 | | |
 |---|---|
 | `packages/ui/` | `@kontour-labs/ui`. `src/lib/index.ts` is the whole of the public API, through the `index.ts` of each folder |
-| `packages/haptics/` | `@kontour-labs/haptics`: effects, patterns and rumbles over the Vibration API. Plain TypeScript, and no Svelte in it. `ui` depends on it |
+| `packages/haptics/` | `@kontour-labs/haptics`: effects, patterns and rumbles over the Vibration API, and Safari's switch. Plain TypeScript, and no Svelte in it. `ui` depends on it |
 | `packages/ui-charts/` | `@kontour-labs/ui-charts`: `Chart`, `SectorChart`, `Sparkline` and `ChartDataTable`, drawn as SVG. A package of its own, so that an app without a chart carries none of it. Needs Svelte alone |
 | `packages/ui-kit/` | `@kontour-labs/ui-kit`: what ties `ui` to SvelteKit, as `ui-nav3` does to Navigation 3. The way back, moving pages, overlays in the history, forms, the reader's theme in a cookie. The small app under the catalog's `/app` is where it is tried and tested |
 | `packages/ui-catalog/` | A SvelteKit app: a page and knobs for each component, and the browser tests |
-| `packages/ui-samples/` | The documentation's Svelte examples, a file each. The pages have copies: `docs/checks/sync-samples.py` |
-| `packages/ui-docs/` | The documentation site, `docs.kontour.io/ui`, for both libraries. `content/` reads `docs/content` into pages at build time, and `src/` draws them. [`pages.md`](../docs/building/pages.md) is how a page is written |
 | `probes/` | Seven tiny apps that exist to be weighed, as `compose/probes` are |
 | `scripts/api-manifest.mjs` | Writes the public API to `design/parity/svelte.json` |
 | `scripts/sizes.mjs` | What each of the probes weighs, against a ceiling. The packages have to be built |
@@ -47,7 +45,6 @@ Compose shape is written in Svelte.
 ```sh
 npm ci                # once, in svelte/
 npm run dev           # the catalog
-npm run docs          # the documentation site, on 5182
 npm run check         # types, in every package
 npm run test:unit     # the parts that need no browser
 npm run test:browser  # the contract and the behaviour, in three browsers
@@ -61,7 +58,6 @@ draws text its own way, and Firefox may not start headless on a Mac. From
 ```sh
 scripts/browsers.sh                                            # everything, as CI does
 scripts/browsers.sh --project=screenshots --update-snapshots   # record, then look at every one that changed
-scripts/browsers.sh --docs                                     # the documentation site's: every page, in both libraries
 ```
 
 They have the names, words, size and density of Compose's own in
@@ -91,7 +87,7 @@ node scripts/beside-compose.mjs switch 'chip*'
   `EndStopLatch` or `DragTexture`, and a hold a `HoldFeedback`, from
   `interaction/detents.ts`. They already limit the rate and stay quiet for a hover,
   so call them from any handler. The haptics table in
-  [`theming.md`](../docs/content/theming.md#what-the-library-buzzes-for) says which
+  [`haptics-policy.md`](../docs/building/haptics-policy.md) says which
   control says what, and that a button, a row and a menu item say nothing.
 - **A tone's colours** are `--k-tone-solid`, `-container`, `-ink` and the rest, on
   any element with `data-k-tone`. They come with `theme/tone.ts`.
@@ -129,6 +125,14 @@ node scripts/beside-compose.mjs switch 'chip*'
   type check. Another package needs its alias in `ui-catalog/vite.config.ts` and
   `ui/vite.config.ts`, its path in `ui/tsconfig.json`, a volume in
   `scripts/browsers.sh`, and its place in the root scripts.
+- **Safari on an iPhone ticks only under a real finger that is on a switch**, and
+  `haptics/src/lib/switch.ts` says how. A `<button>` with `{@attach press}` has it, and any
+  other control that says something when pressed has `{@attach hapticPress}`. One that is
+  dragged has `{@attach hapticSurface}` instead, which scrolls the page by script the other
+  way, so it is for something the size of a control and not for a list. An event's `target`
+  is then the cover, so find what was pressed with `closest`. No test here can hear a tick:
+  try it in the simulator, and tap something else straight after a drag.
+- **WebKit loses quick taps on labels**, one after another, unless each is in a button.
 - **A haptic can only be tested with a motor of the test's own**: stub
   `navigator.vibrate`, as `tests/interaction.spec.ts` does, or give the theme a
   `RecordingHaptics`. Two within 80ms are one, so a test waits between them.
@@ -209,6 +213,9 @@ node scripts/beside-compose.mjs switch 'chip*'
 - **A tap while anything is still scrolling is no `click` in Safari on an iPhone**, on
   any button on the page: there is a `touchend` and nothing more, even if the scroll is
   stopped as the finger lands. It is Safari's, so a calendar's Today needs a second tap.
+- **While anything glides, Safari on an iPhone sends no touch or pointer event at all**, not
+  even for what is outside the scroller: the finger only stops it. What is there to be
+  caught, as a scrollbar's thumb is, has to stay long enough for a second try.
 - **What is moved with `translate` past the end of a list makes it longer**, so a list
   that scrolls after what is dragged never stops. `ScrollRegion.limit` is the end it had.
 - **A scroller is a Tab stop of its own in Firefox**, even with buttons in it. Inside
@@ -250,8 +257,8 @@ node scripts/beside-compose.mjs switch 'chip*'
 
 ## Porting a component
 
-The Compose source is the specification: its KDoc and its page in
-`docs/content/components/` say why it behaves as it does, and its tests say what
+The Compose source is the specification: its KDoc and its page on
+[docs.kontour.io](https://docs.kontour.io/ui/compose/components) say why it behaves as it does, and its tests say what
 was once broken. Read all three before writing. If something there looks wrong,
 raise it rather than quietly doing it differently here: a change to the design
 goes into both.

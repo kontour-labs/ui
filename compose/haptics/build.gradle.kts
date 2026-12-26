@@ -33,7 +33,6 @@ dokka {
         failOnWarning = true
     }
     moduleName = "kontour-haptics"
-    moduleVersion = kontourDocsVersion()
 
     dokkaSourceSets.configureEach {
         includes.from("Module.md")

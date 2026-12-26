@@ -314,7 +314,7 @@ private fun PaletteBody(
     // `runCatching` because a requester whose node has gone — the palette
     // dismissed in the same frame it opened — throws rather than declining.
     // The house guard, from `Menu` and `Select`; this call site never had it.
-    LaunchedEffect(Unit) { runCatching { field.requestFocus() } }
+    LaunchedEffect(Unit) { val _ = runCatching { field.requestFocus() } }
 
     // Keep the highlighted row on screen when the arrows walk past the fold —
     // at once under reduced motion, where a list sliding under the keyboard's

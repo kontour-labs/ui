@@ -86,7 +86,7 @@ internal fun scheduleItems(events: List<CalendarEvent>, from: LocalDate, to: Loc
             day = day.plus(1, DateTimeUnit.DAY)
         }
     }
-    if (today != null && today in from..to) byDay.getOrPut(today) { ArrayList() }
+    if (today != null && today in from..to) { val _ = byDay.getOrPut(today) { ArrayList() } }
     val items = ArrayList<ScheduleItem>()
     var month: LocalDate? = null
     for (day in byDay.keys.sorted()) {

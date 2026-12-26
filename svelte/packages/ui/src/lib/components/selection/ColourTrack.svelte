@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { hapticSurface } from '@kontour-labs/haptics';
 	import { clamp } from '../../interaction/clamp.ts';
 	import { DragTexture, EndStopLatch } from '../../interaction/detents.ts';
 	import { useTheme } from '../../theme/context.svelte.ts';
@@ -92,7 +93,7 @@
 	});
 </script>
 
-<div class="track" data-disabled={disabled ? '' : undefined} data-held={finger === undefined ? undefined : ''} {@attach drag}>
+<div class="track" data-disabled={disabled ? '' : undefined} data-held={finger === undefined ? undefined : ''} {@attach drag}{@attach hapticSurface}>
 	<span class="paint" style:background={paint}></span>
 	<span class="k-colour-marker" style:inset-inline-start="calc({inset}px + (100% - {inset * 2}px) * {fraction})" style:top="50%"></span>
 	<input type="range" id={uid} min="0" max="1" step="any" defaultValue={fraction} aria-label={label} aria-valuetext={theme.formats.percent(fraction)} {disabled} onkeydown={key} {@attach input.attach} />

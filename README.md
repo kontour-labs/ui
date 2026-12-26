@@ -7,7 +7,7 @@ There are two libraries, with the same components under the same names:
   app that uses Jetpack Compose.
 - Svelte, for SvelteKit. The components are HTML elements that render on the server.
 
-<!--counts-->180 public components across 138 pages<!--/counts-->, each with a live demo:
+<!--counts-->180 public components<!--/counts-->, each with a live demo:
 [docs.kontour.io/ui](https://docs.kontour.io/ui/).
 
 A list row in Compose:
@@ -32,8 +32,8 @@ The same row in Svelte:
 
 ## Install it in a Compose app
 
-You need Compose 1.13.0 and Kotlin 2.4.20, or newer. On Android, set `minSdk` to at least 29 and `compileSdk`
-to 37.1.
+You need Compose 1.13.0 and Kotlin 2.5.0, or newer. For Android and the desktop alone,
+Kotlin 2.4.20 is enough. On Android, set `minSdk` to at least 29 and `compileSdk` to 37.1.
 
 Add Kontour's Maven repository. It's public, so you don't need a token.
 

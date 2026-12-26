@@ -356,7 +356,7 @@ private fun <T> BodyRow(env: TableEnv<T>, index: Int, item: T) {
                 role = Role.Checkbox,
             ) {
                 if (onSelectedChange != null) toggled(!isSelected)
-                toggle()
+                val _ = toggle()
             }
         onRowClick != null -> Modifier.pointerCursor(enabled = env.enabled).clickable(
             interactionSource = interactions,
@@ -401,7 +401,7 @@ private fun <T> BodyRow(env: TableEnv<T>, index: Int, item: T) {
                             val name = announcement ?: Theme.strings.selectRow
                             Checkbox(
                                 checked = isSelected,
-                                onCheckedChange = { toggle() },
+                                onCheckedChange = { val _ = toggle() },
                                 enabled = env.enabled,
                                 modifier = Modifier.semantics { contentDescription = name },
                             )

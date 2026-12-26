@@ -71,7 +71,7 @@ private object MacGestures {
         val proxy = Proxy.newProxyInstance(MacGestures::class.java.classLoader, kinds.toTypedArray(), handler)
         utilities.getMethod("addGestureListenerTo", JComponent::class.java, listener).invoke(null, on, proxy)
         val remove: () -> Unit = {
-            runCatching {
+            val _ = runCatching {
                 utilities.getMethod("removeGestureListenerFrom", JComponent::class.java, listener).invoke(null, on, proxy)
             }
             PlatformGestures.end()

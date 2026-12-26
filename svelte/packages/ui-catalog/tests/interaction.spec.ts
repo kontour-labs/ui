@@ -100,7 +100,7 @@ test.describe('Feedback', () => {
 		expect((await played()).at(-1)).toBe(0);
 	});
 
-	// The haptics table in docs/content/theming.md leaves these out on purpose: a
+	// The haptics table in docs/building/haptics-policy.md leaves these out on purpose: a
 	// press answered by what it does needs no second answer.
 	test('a button, a row and a field say nothing', async ({ page }) => {
 		const played = await withMotor(page);

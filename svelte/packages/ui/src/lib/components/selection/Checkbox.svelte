@@ -11,6 +11,7 @@
 </script>
 
 <script lang="ts">
+	import { hapticPress } from '@kontour-labs/haptics';
 	import { onMount, tick, untrack } from 'svelte';
 	import { press } from '../../interaction/press.ts';
 	import { useFeedback } from '../../interaction/use-feedback.ts';
@@ -89,6 +90,7 @@ On its own with no words, say what it is for with `aria-label`.
 				onchange?.(event);
 			}}
 			{@attach press}
+			{@attach hapticPress}
 			{@attach onFormReset(() => input && void change(input.checked))}
 		/>
 	</CheckBoxFrame>

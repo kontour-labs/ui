@@ -4,18 +4,26 @@ import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.time.Duration
 
 /**
- * The haptics of this browser: the Vibration API, where there is one.
+ * The haptics of this browser: the Vibration API, where there is one, and a switch
+ * that ticks in Safari on an iPhone.
  *
- * Chrome and Firefox on Android have it; Safari has not, on any device, and
- * nothing plays there. A desktop browser may report it and have no motor to
- * run. It has no strength — only how long — so a softer effect here is a
- * shorter one, and a rumble is a run of short vibrations. A browser also ignores
- * it until the person has touched the page once.
+ * Chrome on Android has the Vibration API. It has no strength — only how long — so a
+ * softer effect here is a shorter one, and a rumble is a run of short vibrations. A
+ * browser also ignores it until the person has touched the page once. A desktop
+ * browser may report it and have no motor to run.
+ *
+ * Safari has never had it. There every effect is the same light tick, played by a
+ * hidden switch under the finger, so only what happens as somebody presses or drags
+ * is felt: not a rumble, nor anything played by itself. It works in a Compose canvas
+ * in a page that doesn't scroll, from the second touch on. Firefox took the
+ * API out in 129, and nothing plays there.
  */
 fun Haptics(): Haptics = WebHaptics()
 
+@OptIn(ExperimentalWasmJsInterop::class)
 private class WebHaptics : Haptics {
     private val available = canVibrate()
+    private val switch = safariSwitch
     private var closed = false
     private val rumbles = mutableSetOf<WebRumble>()
 
@@ -27,19 +35,33 @@ private class WebHaptics : Haptics {
                 rumble = HapticCapability.RumbleSupport.Pulsed,
                 details = listOf("Vibration API: yes", "Strength becomes length; a rumble is a run of short pulses"),
             )
+        } else if (switch != null) {
+            HapticCapability(
+                richness = HapticCapability.Richness.Basic,
+                honoursStrength = false,
+                rumble = HapticCapability.RumbleSupport.None,
+                details = listOf(
+                    "Vibration API: none",
+                    "Safari's switch: yes. Every effect is one light tick, under a finger that is pressing or dragging",
+                ),
+            )
         } else {
-            HapticCapability.None.copy(details = listOf("Vibration API: none (Safari has none on any device)"))
+            HapticCapability.None.copy(details = listOf("Vibration API: none"))
         }
 
     override fun play(effect: HapticEffect) {
-        if (closed || !available || !effect.audible) return
+        if (closed || !effect.audible) return
+        switch?.let { return tick(it) }
+        if (!available) return
         vibrate(webPattern(effect).joinToString(","))
     }
 
     override fun play(pattern: HapticPattern) {
-        if (closed || !available) return
+        if (closed) return
         val entries = webPattern(pattern)
-        if (entries.isNotEmpty()) vibrate(entries.joinToString(","))
+        if (entries.isEmpty()) return
+        switch?.let { return tick(it) }
+        if (available) vibrate(entries.joinToString(","))
     }
 
     override fun startRumble(intensity: Float, sharpness: Float, timeout: Duration): Rumble {

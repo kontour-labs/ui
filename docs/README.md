@@ -59,7 +59,7 @@ KontourTheme {
 
 Once, at the root. It follows the operating system's dark mode, contrast tier
 and reduced-motion settings, and components outside it throw rather than falling
-back to a default palette — [`theming.md`](content/theming.md#installing-the-theme)
+back to a default palette — [Theming](https://docs.kontour.io/ui/compose/theming)
 says why, and how to override any of it.
 
 ## Where the documentation is
@@ -68,26 +68,11 @@ Two halves, split by who is reading.
 
 ### Using it — you are building a screen
 
-**[docs.kontour.io/ui](https://docs.kontour.io/ui/)** — every component with a
-demo you can operate, a compiled example, a generated parameter table, and the
-guides: installing, tokens, theming, accessibility, the `+` vocabulary, overlays
-and sheets. Public; agents read the Markdown mirror at `/ui/llms.txt`
-([`agents.md`](content/agents.md)).
-
-The source is [`docs/content/`](content), and it is markdown that
-reads on GitHub too. The site, `svelte/packages/ui-docs`, is built from it on every
-push. [`building/pages.md`](building/pages.md) is how a page is written for both
-libraries.
-
-The **API reference** is generated from the KDoc and lists every public symbol,
-which is the half those pages do not attempt:
-
-```sh
-compose/gradlew -p compose :ui:dokkaGenerateHtml     # compose/ui/build/dokka/html
-```
-
-It knows every signature and no reasons; the pages carry the comparisons, the
-"reach for this instead", and the bug histories. Read the page first.
+**[docs.kontour.io/ui](https://docs.kontour.io/ui/)** has a page for every component, with a demo to
+operate, compiled examples and a table of its parameters, and the guides. It is a
+repository of its own, [`kontour-labs/docs`](https://github.com/kontour-labs/docs), which reads both libraries'
+source and the two files in [`content/`](content): the
+[changelog](content/changelog.md) and the [migration guide](content/migrating.md).
 
 ### Building it — you are adding to the system
 
@@ -98,21 +83,12 @@ That is what the rest of this directory is.
 | [`building/parity.md`](building/parity.md) | Keeping the Compose and Svelte libraries the same: the rule and its exceptions |
 | [`building/svelte-port.md`](building/svelte-port.md) | The plan for the Svelte library, and what was decided |
 | [`building/contributing.md`](building/contributing.md) | The shape of a component, the naming rules, the checklist |
-| [`building/pages.md`](building/pages.md) | Writing a documentation page for both libraries |
+| [`building/haptics-policy.md`](building/haptics-policy.md) | What each control may play, and why |
 | [`building/testing.md`](building/testing.md) | Every gate, what each one asks, and what they have caught |
-| [`building/hosting.md`](building/hosting.md) | Where the site is served, what is uploaded, and the one-time Cloudflare and GitHub set-up |
 | [`building/releasing.md`](building/releasing.md) | How a version reaches `maven.kontour.io`, and the one-time bucket, domain and token set-up |
-| [`lay-out-site.py`](checks/lay-out-site.py) | The site as it is uploaded: preloads, the Markdown mirror and `llms.txt`, and Cloudflare's `_headers` and `_redirects` |
 | [`check-links.py`](checks/check-links.py) | Every link in the repository resolves |
-| [`check-components.py`](checks/check-components.py) | Twenty-three rules over the pages: a page per component, an example, a demo the gallery renders, an index entry, a parameter explained, and prose written for a reader |
-| [`check-api-links.py`](checks/check-api-links.py) | Every "API reference" link points at a page the reference published |
-| [`sync-samples.py`](checks/sync-samples.py) | The examples on the pages are the code the two libraries' samples compile |
-| [`doctree.py`](checks/doctree.py) | Where the pages live and what families there are — imported by the three above |
+| [`check-components.py`](checks/check-components.py) | What the Compose library's source has to be and no compiler says: haptics, cursors, focus traps, tokens, and a demo for every choice |
 | [`pull-device-corners.py`](checks/pull-device-corners.py) | The per-device corner table, the check that it matches the data it was generated from, and the check that every codename it names is a device Google lists |
-
-Every example on a documentation page is compiled: they live in
-[`compose/ui-samples/`](../compose/ui-samples) and [`svelte/packages/ui-samples/`](../svelte/packages/ui-samples), and the pages hold checked copies, so one that no
-longer works fails the build.
 
 `pull-device-corners.py` is the one script with a network mode, and it is split
 so that only the refresh needs one:
@@ -152,26 +128,23 @@ default mode gates a contributor's tree with no token and no rate limit. Re-run
 | 18 | Per-component renders, documentation split by audience | done |
 | 19 | API consistency, the move to its own repository, neutral defaults | done |
 | 20 | Render states, compiled examples, the API reference | in progress |
-| 21 | New components — see [`components.md`](content/components.md#not-yet-built) | not started |
+| 21 | New components — see [`svelte-port.md`](building/svelte-port.md) | not started |
 
 ## Verifying
 
 ```sh
 compose/gradlew -p compose :ui:jvmTest :ui:checkNoMaterial :ui:checkApiConventions \
           :ui:checkKdocSamples :ui-catalog:jvmTest \
-          :ui-samples:compileKotlinJvm :ui-samples:checkDocSamples \
           :ui:compileIosMainKotlinMetadata \
           :ui-catalog:compileIosMainKotlinMetadata \
           :ui:dokkaGenerateHtml
 python3 docs/checks/check-links.py
 python3 docs/checks/check-components.py
-python3 docs/checks/check-api-links.py   # after `:ui:writeApiReference` and the reference's build
 ```
 
 All on the JVM without an emulator or a simulator — the contract suite,
 `checkNoMaterial`, `checkApiConventions`, `EverythingRespondsTest`, the
-screenshot goldens, the documentation's compiled examples, every link in the repository, every
-cross-reference in the KDoc, and a page for every component. What each one asks,
+screenshot goldens, every link in the repository, and every cross-reference in the KDoc. What each one asks,
 and what each has caught, is in [`building/testing.md`](building/testing.md).
 
 ## The catalog

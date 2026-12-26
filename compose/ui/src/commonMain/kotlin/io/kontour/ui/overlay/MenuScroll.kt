@@ -206,7 +206,7 @@ private class ListDrag(
         if (effect != null) {
             effect.applyToFling(Velocity(0f, velocity), throwWith)
         } else if (velocity != 0f) {
-            throwWith(Velocity(0f, velocity))
+            val _ = throwWith(Velocity(0f, velocity))
         }
     }
 }

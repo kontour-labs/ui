@@ -271,7 +271,7 @@ fun Modifier.sharedBounds(key: Any, clip: Shape? = null): Modifier {
  * for "is the detail open". That is deliberate, and it is why `:ui` still has no
  * navigation dependency: this works with Navigation 3, with an app's own
  * navigator, or with `var route by remember { mutableStateOf(…) }`, and it never
- * has to know which. `docs/content/components/adaptive.md` carries the
+ * has to know which. [Navigation 3](https://docs.kontour.io/ui/compose/navigation-3) carries the
  * Navigation 3 recipe, where it can name Nav3 without the library doing so.
  *
  * ### What it is hiding

@@ -204,7 +204,7 @@ with the slot it most resembles.
 ### If it gets a shorthand
 
 Some components also carry a scope of small builder functions — see
-[`dsls.md`](../content/dsls.md). Three rules, and they are what stops a shorthand turning
+[Text and icons](https://docs.kontour.io/ui/compose/text-and-icons). Three rules, and they are what stops a shorthand turning
 into a second, worse copy of the component:
 
 1. **The scope extends the receiver the content lambda already had.** `MenuScope`
@@ -324,7 +324,7 @@ Inside the library there are three more, for the continuous kinds: a drag
 texture for a control without steps, an end-stop latch that knocks once per
 wall entered, and the long-press report. The policy for which kind of gesture
 gets which — and why a drag across a rating ticks rather than taps — is in
-[`theming.md`](../content/theming.md).
+[`haptics-policy.md`](haptics-policy.md).
 
 A one-shot that is none of those is `feedback.perform(intent)` on
 `LocalFeedback.current`, and the build counts those calls.
@@ -422,12 +422,8 @@ was recorded.
 
 - **KDoc on every public declaration**, with a usage snippet on the component
   itself. Say when to use it rather than restating the signature.
-- **A row in the relevant page** under `docs/content/`.
-- **A worked example in `ui-samples/`**, marked into the page with
-  `<!--sample:Name-->` above its fenced block. It is a public top-level function
-  there — visibility is what separates an example from its scaffolding — and it
-  is compiled against `:ui`, so it cannot go stale quietly. `:ui-samples` has
-  the rest.
+- **A page in [`kontour-labs/docs`](https://github.com/kontour-labs/docs)**, with an example that its build
+  compiles. [`WRITING.md`](https://github.com/kontour-labs/docs/blob/main/WRITING.md) there says how one is written.
 - If the component introduces a concept — a new state holder, a new overlay
   layer — it gets a section explaining the concept, not just the API.
 - **The API dump.** `compose/gradlew -p compose :ui:updateKotlinAbi` (and `:ui-nav3`, `:haptics`)
@@ -460,8 +456,8 @@ was recorded.
 [ ] screenshot golden reviewed, not just accepted
 [ ] a RenderState, where the resting picture is not the telling one
 [ ] KDoc with a usage snippet and a "when to use this" paragraph
-[ ] documented in docs/content/
-[ ] a compiled example in ui-samples/, marked into the page
+[ ] a line in docs/content/changelog.md
+[ ] a page in kontour-labs/docs, with a compiled example
 [ ] updateKotlinAbi run, and the dump diff read
 [ ] checked at 200% font scale and in RTL
 ```

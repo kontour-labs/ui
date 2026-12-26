@@ -101,7 +101,7 @@ internal class SheetOverscroll(
         velocity: Velocity,
         performFling: suspend (Velocity) -> Velocity,
     ) {
-        performFling(velocity)
+        val _ = performFling(velocity)
         state.releaseOvershoot(spec)
     }
 }
