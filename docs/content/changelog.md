@@ -58,6 +58,10 @@ On `main`, and in the next release.
 
 ### Fixed
 
+- **`Scrollbar` and `scrollbar()` in Svelte can be dragged with a finger in Safari on an
+  iPhone.** While a page or a list glides, Safari tells it of no touch, so the first one
+  only stopped it, and the bar had gone before a second. It now stays for 1.8 seconds
+  there. The page's own bar also has as much room for a finger as a list's.
 - **The documentation no longer says that Firefox on Android has haptics.** It has had
   none for years. On the web that leaves Chrome on Android, in both libraries.
 

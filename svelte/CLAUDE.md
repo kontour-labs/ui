@@ -213,6 +213,9 @@ node scripts/beside-compose.mjs switch 'chip*'
 - **A tap while anything is still scrolling is no `click` in Safari on an iPhone**, on
   any button on the page: there is a `touchend` and nothing more, even if the scroll is
   stopped as the finger lands. It is Safari's, so a calendar's Today needs a second tap.
+- **While anything glides, Safari on an iPhone sends no touch or pointer event at all**, not
+  even for what is outside the scroller: the finger only stops it. What is there to be
+  caught, as a scrollbar's thumb is, has to stay long enough for a second try.
 - **What is moved with `translate` past the end of a list makes it longer**, so a list
   that scrolls after what is dragged never stops. `ScrollRegion.limit` is the end it had.
 - **A scroller is a Tab stop of its own in Firefox**, even with buttons in it. Inside

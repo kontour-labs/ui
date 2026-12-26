@@ -313,6 +313,34 @@ test.describe('the page’s own scrollbar', () => {
 		}).toPass();
 	});
 
+	test.describe('under a finger', () => {
+		test.use({ hasTouch: true, viewport: { width: 390, height: 800 } });
+
+		test('it can be taken hold of from a fingertip in, and on an iPhone it waits for a second try', async ({ page }) => {
+			await page.addInitScript(() => {
+				const real = CSS.supports.bind(CSS);
+				CSS.supports = ((...of: [string, string]) => of[0] === '-webkit-touch-callout' || real(...of)) as typeof CSS.supports;
+				const waits: number[] = ((window as unknown as { waits: number[] }).waits = []);
+				const wait = window.setTimeout;
+				window.setTimeout = ((run: () => void, time: number) => (waits.push(time), wait(run, time === 1800 ? 60_000 : time))) as typeof setTimeout;
+			});
+			await page.goto('/scrolled');
+			// Hidden until its script has it, and a touch before that is heard by nobody.
+			await expect(page.locator('.k-scrollbar[data-page]:not([hidden])')).toHaveCount(1);
+			// Playwright's WebKit has a mouse move after a tap of its own, and then it is a mouse's bar.
+			await page.evaluate(() => {
+				document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
+				scrollTo(0, 60);
+			});
+			await expect.poll(() => page.evaluate(() => (window as unknown as { waits: number[] }).waits)).toContain(1800);
+			await expect(thumb(page)).toHaveCSS('visibility', 'visible');
+			const { y } = await middle(thumb(page));
+			const on = (x: number) => page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.className ?? '', [x, y]);
+			expect(await on(390 - 22)).toContain('k-scrollbar-thumb');
+			expect(await on(390 - 30)).not.toContain('k-scrollbar-thumb');
+		});
+	});
+
 	test('it stays where it was in the window behind a sheet, though the page settles back', async ({ page }) => {
 		await page.goto('/scrolled');
 		await expect(thumb(page)).toBeVisible();

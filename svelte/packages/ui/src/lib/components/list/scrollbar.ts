@@ -23,8 +23,14 @@ export interface ScrollbarOptions {
 	contentPadding?: Length | { top?: Length; bottom?: Length; start?: Length; end?: Length };
 }
 
-/** How long the bar stays once the content has stopped: long enough to see where that was. */
-const linger = 600;
+/**
+ * How long the bar stays once the content has stopped: long enough to see where that was.
+ *
+ * On an iPhone or an iPad it is longer. While anything glides there, WebKit tells the page of
+ * no touch at all, so the finger that reaches for the thumb only stops the content, and the
+ * bar has to be there still when it tries again. `-webkit-touch-callout` is theirs alone.
+ */
+const lingers = (): number => (CSS.supports('-webkit-touch-callout', 'none') ? 1800 : 600);
 
 const paddingOf = (padding: ScrollbarOptions['contentPadding']) =>
 	typeof padding === 'object' ? padding : { top: padding, bottom: padding, start: padding, end: padding };
@@ -47,6 +53,7 @@ export function scrollbarStyles({ colour, thickness, hoveredThickness, cornerIns
 /** Makes a `k-scrollbar` with its track and thumb in it that of a scroller. Answers how to stop. */
 export function runScrollbar(bar: HTMLElement, scroller: HTMLElement, { orientation, minThumbLength: least }: Required<Pick<ScrollbarOptions, 'orientation' | 'minThumbLength'>>, placed?: () => void): () => void {
 	const across = orientation === 'horizontal';
+	const linger = lingers();
 	const track = bar.querySelector<HTMLElement>('.k-scrollbar-track')!;
 	const thumb = bar.querySelector<HTMLElement>('.k-scrollbar-thumb')!;
 	let now: ScrollbarThumb | undefined;
