@@ -676,7 +676,8 @@ internal class TimelineStop(
  * per branch for a history — the first centred in a [gutterWidth] column like a
  * [TimelineItem]'s, the rest [laneWidth] apart, and the row's content starts
  * half a gutter past the last. The node sits on the label's first line
- * ([timelineNodeLine]), and a loading stop's spinner on the same point.
+ * ([timelineNodeLine]), or with [nodeAlignment] in the middle of the row, less the
+ * [gapBelow] it, and a loading stop's spinner on the same point.
  */
 @Composable
 internal fun RailListRow(
@@ -692,6 +693,7 @@ internal fun RailListRow(
     disabledContainerColour: Color,
     edged: Boolean,
     gapBelow: Dp,
+    nodeAlignment: TimelineNodeAlignment = TimelineNodeAlignment.FirstLine,
 ) {
     val start = Theme.spacing.xs
     val label = Theme.typography.bodyMedium
@@ -700,8 +702,8 @@ internal fun RailListRow(
     val lineHeight = with(LocalDensity.current) {
         if (label.lineHeight.isSpecified) label.lineHeight.toPx() else label.fontSize.toPx() * FallbackLeading
     }
-    // Written by the measure pass below, read by the draw: where the label's
-    // first line landed, which is where the node goes.
+    // Written by the measure pass below, read by the draw: where the node goes,
+    // which is where the label's first line landed or the middle of the row.
     val nodeY = remember { mutableFloatStateOf(0f) }
     // Any of the row's legs says which way the journey runs, and how it moves.
     val travel = rail.legs.firstNotNullOfOrNull { it.travel }
@@ -751,7 +753,10 @@ internal fun RailListRow(
             },
     ) { measurables, constraints ->
         val card = measurables[0].measure(constraints.copy(minHeight = 0))
-        val line = card[TimelineNodeLine]
+        val line = when (nodeAlignment) {
+            TimelineNodeAlignment.FirstLine -> card[TimelineNodeLine]
+            TimelineNodeAlignment.Centre -> AlignmentLine.Unspecified
+        }
         val y = if (line == AlignmentLine.Unspecified) card.height / 2 else line
         nodeY.floatValue = y.toFloat()
         val spinner = measurables.getOrNull(1)?.measure(Constraints())

@@ -8,13 +8,17 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import io.kontour.ui.components.display.ConnectorStyle
 import io.kontour.ui.components.display.TimelineList
 import io.kontour.ui.components.display.TimelineDefaults
 import io.kontour.ui.components.display.TimelineListScope
 import io.kontour.ui.components.display.TimelineListStyle
+import io.kontour.ui.components.display.TimelineNodeAlignment
+import io.kontour.ui.components.list.ListItemScope
 import io.kontour.ui.foundation.Text
 import io.kontour.ui.theme.Theme
 import java.awt.image.BufferedImage
@@ -156,6 +160,46 @@ class TimelineListRailTest {
         }
     }
 
+    /**
+     * Centred, the node is level with what is in the row's `leading`, whatever
+     * lines the row has, and in a group too, whose gap below a row is not the row's.
+     */
+    @Test
+    fun aCentredNodeIsLevelWithTheRowsLeading() {
+        for (style in TimelineListStyle.entries) {
+            for (fontScale in listOf(1f, 2f)) {
+                val times = arrayOfNulls<Rect>(5)
+                val image = render(style, LayoutDirection.Ltr, TimelineNodeAlignment.Centre, Color.White, fontScale) {
+                    fun ListItemScope.time(i: Int) = leading { Text("08:0$i", Modifier.reportBounds { times[i] = it }) }
+                    item { time(0); +"Perth" }
+                    item { time(1); +"Perth"; supporting { +"Finished 4:03 PM" } }
+                    item { time(2); overline { +"Route 950" }; +"Perth" }
+                    item { time(3); overline { +"Route 950" }; +"Perth"; supporting { +"Stand C" } }
+                    item { time(4); +"A stop with a long enough name for a second line"; supporting { +"Stand C" } }
+                }
+                val nodes = inkRuns(image, railX(image, LayoutDirection.Ltr)).filter { it.last - it.first + 1 >= NodePx - Antialias }
+                assertTrue(nodes.size == 5, "$style at $fontScale: expected five nodes, found $nodes")
+                nodes.forEachIndexed { i, node ->
+                    val expected = times[i]!!.center.y
+                    assertTrue(
+                        abs(node.centre() - expected) <= 1.5f,
+                        "$style at $fontScale: node $i is centred at ${node.centre()}, and its time at $expected",
+                    )
+                }
+            }
+        }
+    }
+
+    /** The legs go with the nodes: centred, the rail is as unbroken as it was. */
+    @Test
+    fun aCentredRailIsUnbrokenToo() {
+        for (style in TimelineListStyle.entries) {
+            val image = render(style, LayoutDirection.Ltr, TimelineNodeAlignment.Centre) { mixedRows(ConnectorStyle.Solid) }
+            val widest = blanks(image, railX(image, LayoutDirection.Ltr)).maxOrNull() ?: 0
+            assertTrue(widest <= NodeGapPx + Antialias, "$style: the rail has a gap of ${widest}px")
+        }
+    }
+
     private fun TimelineListScope.mixedRows(style: ConnectorStyle) {
         item(connector = style) { +"Perth Station" }
         item(connector = style) {
@@ -173,16 +217,23 @@ class TimelineListRailTest {
     private fun render(
         style: TimelineListStyle,
         direction: LayoutDirection,
+        nodeAlignment: TimelineNodeAlignment = TimelineNodeAlignment.FirstLine,
+        rail: Color = Color.Black,
+        fontScale: Float = 1f,
         content: TimelineListScope.() -> Unit,
     ): BufferedImage {
         lateinit var image: BufferedImage
-        Scene(width = 360, height = 700) {
-            CompositionLocalProvider(LocalLayoutDirection provides direction) {
+        Scene(width = 360, height = (700 * fontScale).toInt()) {
+            CompositionLocalProvider(
+                LocalLayoutDirection provides direction,
+                LocalDensity provides Density(LocalDensity.current.density, fontScale),
+            ) {
                 Box(Modifier.fillMaxSize().background(Color.White)) {
                 RecordRail()
                     TimelineList(
                         style = style,
-                        colours = TimelineDefaults.colours(node = Color.Black, rail = Color.Black),
+                        colours = TimelineDefaults.colours(node = Color.Black, rail = rail),
+                        nodeAlignment = nodeAlignment,
                         content = content,
                     )
                 }

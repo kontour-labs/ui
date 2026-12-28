@@ -3,7 +3,7 @@ import type { Attachment } from 'svelte/attachments';
 import type { Colour } from '../../theme/css.ts';
 import type { ThemeMotion } from '../../theme/theme-motion.ts';
 import { arrowsPerLoop, railTime, RailTurn } from './rail-motion.ts';
-import type { Journey, RailLeg, RailNode, RailStop, TimelineListStyle } from './timeline.ts';
+import type { Journey, RailLeg, RailNode, RailStop, TimelineListStyle, TimelineNodeAlignment } from './timeline.ts';
 
 /**
  * The stops of one timeline, in the order they are in.
@@ -100,6 +100,8 @@ export interface RowsContext {
 	readonly disabled: boolean;
 	readonly style: TimelineListStyle;
 	readonly containerColour: Colour | undefined;
+	/** Where a row's node is. On its label's first line, unless this says. */
+	readonly nodeAlignment?: TimelineNodeAlignment;
 	/** Whether the last row's own connector is left out: there is nothing after it to join. */
 	readonly ends: boolean;
 	/** Whether a node is solid where a row doesn't say. */

@@ -86,6 +86,7 @@
 	data-k-stop
 	data-ends={rows.ends ? '' : undefined}
 	data-bare={label ? undefined : ''}
+	data-centred={rows.nodeAlignment === 'centre' ? '' : undefined}
 	style={styles({ '--_size': drawsIcon ? 'max(var(--_node-size), 20px)' : undefined, '--_bunch': bunch, '--_node-lane': itself.lane }, style)}
 	{@attach itself.place}
 >
@@ -142,6 +143,23 @@
 		margin-bottom: calc(-1 * var(--k-spacing-xs) - var(--_between, 0px));
 	}
 
+	/* Or from the middle of the row, which is half of the grid and the padding beyond it. */
+	.row[data-centred] :is(.above, .below) {
+		grid-row: 1 / -1;
+		height: calc(50% + var(--k-spacing-xs) - var(--_clear));
+	}
+	.row[data-centred] .above {
+		align-self: start;
+		margin-bottom: 0;
+	}
+	.row[data-centred] .below {
+		align-self: end;
+		margin-top: 0;
+	}
+	.row[data-centred]:not(:last-child) .below {
+		height: calc(50% + var(--k-spacing-xs) + var(--_between, 0px) - var(--_clear));
+	}
+
 	/* Which row is last is only known here, in the server's HTML too. */
 	.row:not(:last-child) .out,
 	.row[data-ends]:last-child .below > :global(.k-rail-leg) {
@@ -157,6 +175,11 @@
 		height: 0;
 		margin-top: var(--_first);
 		margin-inline-start: calc(-1 * var(--_rail-width));
+	}
+	.row[data-centred] .at {
+		align-self: center;
+		grid-row: 1 / -1;
+		margin-top: 0;
 	}
 	.at > :global(.node) {
 		top: calc(-1 * var(--_half));

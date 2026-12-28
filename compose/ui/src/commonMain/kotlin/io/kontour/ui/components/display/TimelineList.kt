@@ -37,6 +37,21 @@ enum class TimelineListStyle {
     Grouped,
 }
 
+/** Where a [TimelineList]'s nodes sit in their rows. */
+enum class TimelineNodeAlignment {
+    /**
+     * On the middle of the label's first line, so the dot is beside the stop's
+     * name whatever is above or below it.
+     */
+    FirstLine,
+
+    /**
+     * On the middle of the whole row, where its `leading` and `trailing` are: for
+     * rows with a time in `leading`, which the dot is then level with.
+     */
+    Centre,
+}
+
 /**
  * Where a [TimelineList]'s stops and a [BranchTimeline]'s commits are declared:
  * each one a list row on the rail, declared the same way in both.
@@ -245,7 +260,9 @@ class TimelineListScope internal constructor() : TimelineRowScope(filledByDefaul
  * rail is unbroken whatever the rows' heights, and a list built lazily
  * ([timelineList]) draws exactly the same. The node sits on the middle of the
  * label's first line, so an overline above it or a second line below does not
- * move it.
+ * move it. A row's `leading` is centred on the whole row, so where that has words
+ * of its own, a time say, [TimelineNodeAlignment.Centre] keeps the node level
+ * with them.
  *
  * [leadIn] and [leadOut] draw a leg into the first stop and out of the last,
  * for a list that is a window onto a longer journey.
@@ -274,6 +291,9 @@ class TimelineListScope internal constructor() : TimelineRowScope(filledByDefaul
  * @param containerColour The rows' ground, in [TimelineListStyle.Grouped].
  * @param nodeSize The nodes' diameter.
  * @param gutterWidth The column the rail runs down, at the start of each row.
+ * @param nodeAlignment Whether each node sits on its label's first line or in the
+ *   middle of its row. The legs, the progress along them and a loading stop's
+ *   spinner go with it.
  * @param content The stops, in order.
  */
 @Composable
@@ -290,12 +310,13 @@ fun TimelineList(
     containerColour: Color = Theme.colours.surfaceSunken,
     nodeSize: Dp = TimelineDefaults.NodeSize,
     gutterWidth: Dp = TimelineDefaults.GutterWidth,
+    nodeAlignment: TimelineNodeAlignment = TimelineNodeAlignment.FirstLine,
     content: TimelineListScope.() -> Unit,
 ) {
     val rows = timelineRows(TimelineListScope().apply(content).stops, leadIn, leadOut)
     Column(modifier.fillMaxWidth()) {
         rows.forEach {
-            TimelineListRow(it, enabled, style, progress, progressMotion, progressReversed, colours, containerColour, nodeSize, gutterWidth)
+            TimelineListRow(it, enabled, style, progress, progressMotion, progressReversed, colours, containerColour, nodeSize, gutterWidth, nodeAlignment)
         }
     }
 }
@@ -339,6 +360,7 @@ fun <T> LazyListScope.timelineList(
     containerColour: Color = Color.Unspecified,
     nodeSize: Dp = TimelineDefaults.NodeSize,
     gutterWidth: Dp = TimelineDefaults.GutterWidth,
+    nodeAlignment: TimelineNodeAlignment = TimelineNodeAlignment.FirstLine,
     content: TimelineListScope.(item: T) -> Unit,
 ) {
     val perElement = items.map { element -> TimelineListScope().apply { content(element) }.stops.toList() }
@@ -357,7 +379,7 @@ fun <T> LazyListScope.timelineList(
             // wrapped the whole `LazyListScope` to reach it. Keyed rows only.
             Column(placedAsTheListChanges()) {
                 mine.forEach {
-                    TimelineListRow(it, enabled, style, progress, progressMotion, progressReversed, resolved, ground, nodeSize, gutterWidth)
+                    TimelineListRow(it, enabled, style, progress, progressMotion, progressReversed, resolved, ground, nodeSize, gutterWidth, nodeAlignment)
                 }
             }
         }
@@ -469,6 +491,7 @@ private fun TimelineListRow(
     containerColour: Color,
     nodeSize: Dp,
     gutterWidth: Dp,
+    nodeAlignment: TimelineNodeAlignment,
 ) {
     val grouped = style == TimelineListStyle.Grouped
     val defaultWidth = Theme.sizing.borderWidthStrong
@@ -493,6 +516,7 @@ private fun TimelineListRow(
         },
         edged = grouped,
         gapBelow = if (grouped && row.index < row.count - 1) ListItemDefaults.Spacing else 0.dp,
+        nodeAlignment = nodeAlignment,
     )
 }
 

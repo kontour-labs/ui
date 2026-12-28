@@ -1332,9 +1332,9 @@ public final class io/kontour/ui/components/display/TimelineLabelPlacement : jav
 }
 
 public final class io/kontour/ui/components/display/TimelineListKt {
-	public static final fun TimelineList-L7Pwrc4 (Landroidx/compose/ui/Modifier;ZLio/kontour/ui/components/display/TimelineListStyle;Ljava/lang/Float;Lio/kontour/ui/components/display/TimelineMotion;ZLio/kontour/ui/components/display/ConnectorStyle;Lio/kontour/ui/components/display/ConnectorStyle;Lio/kontour/ui/components/display/TimelineColours;JFFLkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;III)V
-	public static final fun timelineList-QifOCV8 (Landroidx/compose/foundation/lazy/LazyListScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;ZLio/kontour/ui/components/display/TimelineListStyle;Ljava/lang/Float;Lio/kontour/ui/components/display/TimelineMotion;ZLio/kontour/ui/components/display/ConnectorStyle;Lio/kontour/ui/components/display/ConnectorStyle;Lio/kontour/ui/components/display/TimelineColours;JFFLkotlin/jvm/functions/Function2;)V
-	public static synthetic fun timelineList-QifOCV8$default (Landroidx/compose/foundation/lazy/LazyListScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;ZLio/kontour/ui/components/display/TimelineListStyle;Ljava/lang/Float;Lio/kontour/ui/components/display/TimelineMotion;ZLio/kontour/ui/components/display/ConnectorStyle;Lio/kontour/ui/components/display/ConnectorStyle;Lio/kontour/ui/components/display/TimelineColours;JFFLkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+	public static final fun TimelineList-avRFdr0 (Landroidx/compose/ui/Modifier;ZLio/kontour/ui/components/display/TimelineListStyle;Ljava/lang/Float;Lio/kontour/ui/components/display/TimelineMotion;ZLio/kontour/ui/components/display/ConnectorStyle;Lio/kontour/ui/components/display/ConnectorStyle;Lio/kontour/ui/components/display/TimelineColours;JFFLio/kontour/ui/components/display/TimelineNodeAlignment;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;III)V
+	public static final fun timelineList-_3MfjsM (Landroidx/compose/foundation/lazy/LazyListScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;ZLio/kontour/ui/components/display/TimelineListStyle;Ljava/lang/Float;Lio/kontour/ui/components/display/TimelineMotion;ZLio/kontour/ui/components/display/ConnectorStyle;Lio/kontour/ui/components/display/ConnectorStyle;Lio/kontour/ui/components/display/TimelineColours;JFFLio/kontour/ui/components/display/TimelineNodeAlignment;Lkotlin/jvm/functions/Function2;)V
+	public static synthetic fun timelineList-_3MfjsM$default (Landroidx/compose/foundation/lazy/LazyListScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;ZLio/kontour/ui/components/display/TimelineListStyle;Ljava/lang/Float;Lio/kontour/ui/components/display/TimelineMotion;ZLio/kontour/ui/components/display/ConnectorStyle;Lio/kontour/ui/components/display/ConnectorStyle;Lio/kontour/ui/components/display/TimelineColours;JFFLio/kontour/ui/components/display/TimelineNodeAlignment;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
 }
 
 public final class io/kontour/ui/components/display/TimelineListScope : io/kontour/ui/components/display/TimelineRowScope {
@@ -1356,6 +1356,14 @@ public final class io/kontour/ui/components/display/TimelineMotion : java/lang/E
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lio/kontour/ui/components/display/TimelineMotion;
 	public static fun values ()[Lio/kontour/ui/components/display/TimelineMotion;
+}
+
+public final class io/kontour/ui/components/display/TimelineNodeAlignment : java/lang/Enum {
+	public static final field Centre Lio/kontour/ui/components/display/TimelineNodeAlignment;
+	public static final field FirstLine Lio/kontour/ui/components/display/TimelineNodeAlignment;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/kontour/ui/components/display/TimelineNodeAlignment;
+	public static fun values ()[Lio/kontour/ui/components/display/TimelineNodeAlignment;
 }
 
 public abstract class io/kontour/ui/components/display/TimelineRowScope {

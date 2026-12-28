@@ -10,11 +10,13 @@
 		flag('Loading'),
 		flag('Icons'),
 		flag('Fold stops'),
+		choice('Nodes', ['firstLine', 'centre']),
+		flag('Times first'),
 	];
 </script>
 
 <script lang="ts">
-	import { TimelineGroupRow, TimelineList, TimelineRow, type TimelineListStyle, type TimelineMotion } from '@kontour-labs/ui';
+	import { TimelineGroupRow, TimelineList, TimelineRow, type TimelineListStyle, type TimelineMotion, type TimelineNodeAlignment } from '@kontour-labs/ui';
 	import { IconBus, IconFlag2, IconTrain, IconWalk } from '@tabler/icons-svelte-runes';
 	import type { KnobValues } from '../../knobs.ts';
 
@@ -24,6 +26,10 @@
 	const icons = $derived(values['Icons'] === true);
 	const waiting = $derived(values['Loading'] === true);
 	const progress = $derived({ 'At Perth Station': 0, Walking: 1.5, Arrived: 3 }[values['Progress'] as string]);
+	const nodeAlignment = $derived(values['Nodes'] as TimelineNodeAlignment);
+	const timesFirst = $derived(values['Times first'] === true);
+	/** A row's time, at its end or its start. */
+	const time = $derived((at: string) => (timesFirst ? { leading: at } : { trailing: at }));
 	let said = $state('');
 
 	// A bus's whole route, with the rider on it at the third stop. Those before it, and
@@ -35,7 +41,7 @@
 </script>
 
 {#if values['Fold stops']}
-	<TimelineList {listStyle} progress={showPast ? past.length + 1 : 2}>
+	<TimelineList {listStyle} {nodeAlignment} progress={showPast ? past.length + 1 : 2}>
 		<TimelineRow label="Shenton Park Station" trailing="11:34 pm" />
 		{#if showPast}
 			{#each past as stop (stop)}<TimelineRow label={stop} filled={false} />{/each}
@@ -52,11 +58,11 @@
 	</TimelineList>
 {:else}
 	<!-- Every stop opens, and none is picked: it is progress that says where the trip has got to. -->
-	<TimelineList {listStyle} {progress} progressMotion={values['Motion'] as TimelineMotion} progressReversed={values['Reversed'] === true} leadIn="dotted">
+	<TimelineList {listStyle} {nodeAlignment} {progress} progressMotion={values['Motion'] as TimelineMotion} progressReversed={values['Reversed'] === true} leadIn="dotted">
 		<TimelineRow
 			label="Perth Station"
 			supporting="Platform 3 · Joondalup line"
-			trailing="08:12"
+			{...time('08:12')}
 			nodeColour="#1b5e20"
 			icon={icons ? IconTrain : undefined}
 			onclick={() => (said = 'Opened Perth Station')}
@@ -64,6 +70,7 @@
 		<TimelineRow
 			label={waiting ? 'Finding your platform' : 'Walk to Elizabeth Quay'}
 			supporting="4 min · 350 m"
+			leading={timesFirst ? '08:17' : undefined}
 			connector="dashed"
 			filled={false}
 			loading={waiting}
@@ -74,12 +81,12 @@
 			overline="Route 950"
 			label="Elizabeth Quay"
 			supporting="Stand C"
-			trailing="08:21"
+			{...time('08:21')}
 			nodeColour="#0d47a1"
 			icon={icons ? IconBus : undefined}
 			onclick={() => (said = 'Opened Elizabeth Quay')}
 		/>
-		<TimelineRow label="Perth Busport" supporting="Stand 24" trailing="08:29" icon={icons ? IconFlag2 : undefined} onclick={() => (said = 'Opened Perth Busport')} />
+		<TimelineRow label="Perth Busport" supporting="Stand 24" {...time('08:29')} icon={icons ? IconFlag2 : undefined} onclick={() => (said = 'Opened Perth Busport')} />
 	</TimelineList>
 {/if}
 <output>{said}</output>

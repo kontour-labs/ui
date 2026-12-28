@@ -57,6 +57,7 @@ import io.kontour.ui.components.display.ProgressDefaults
 import io.kontour.ui.components.display.BadgedBox
 import io.kontour.ui.components.display.Banner
 import io.kontour.ui.components.display.StateSwitcher
+import io.kontour.ui.components.list.ListItemScope
 import io.kontour.ui.theme.Tone
 import io.kontour.ui.components.display.BranchProgress
 import io.kontour.ui.components.display.Callout
@@ -105,6 +106,7 @@ import io.kontour.ui.components.display.TimelineNodeGroup
 import io.kontour.ui.components.display.TimelineLabelPlacement
 import io.kontour.ui.components.display.TimelineList
 import io.kontour.ui.components.display.TimelineListStyle
+import io.kontour.ui.components.display.TimelineNodeAlignment
 import io.kontour.ui.components.display.TimelineMotion
 import io.kontour.ui.components.display.rememberCarouselState
 import io.kontour.ui.components.list.ListItem
@@ -573,19 +575,28 @@ private val timelineListIcons = Knob.Flag("Icons", initial = false)
  */
 private val timelineListGroups = Knob.Flag("Fold stops", initial = false)
 
+/** Where the dots sit. The times move to the start, which is what `Centre` is for. */
+private val timelineListNodes = Knob.Choice("Nodes", TimelineNodeAlignment.entries.toList())
+private val timelineListTimesFirst = Knob.Flag("Times first", initial = false)
+
 internal val TimelineListDemo = ComponentDemo(
     slug = "timeline-list",
     knobs = listOf(
         timelineListStyle, timelineListProgress, timelineMotion, timelineReversed, timelineListLoading, timelineListIcons,
-        timelineListGroups,
+        timelineListGroups, timelineListNodes, timelineListTimesFirst,
     ),
 ) {
     if (this[timelineListGroups]) {
-        FoldedRoute(this[timelineListStyle])
+        FoldedRoute(this[timelineListStyle], this[timelineListNodes])
         return@ComponentDemo
     }
     val waiting = this[timelineListLoading]
     val icons = this[timelineListIcons]
+    val timesFirst = this[timelineListTimesFirst]
+    fun ListItemScope.time(at: String) {
+        val time: @Composable () -> Unit = { Text(at, colour = Theme.colours.contentMuted) }
+        if (timesFirst) leading { time() } else trailing { time() }
+    }
     // Every stop opens; none is picked. A stop list says where the trip goes,
     // and progress — not a selection — says where it has got to.
     TimelineList(
@@ -595,11 +606,12 @@ internal val TimelineListDemo = ComponentDemo(
         progressMotion = this[timelineMotion],
         progressReversed = this[timelineReversed],
         leadIn = ConnectorStyle.Dotted,
+        nodeAlignment = this[timelineListNodes],
     ) {
         item(nodeColour = Color(0xFF1B5E20), icon = if (icons) Tabler.Outline.Train else null, onClick = { echo("Opened Perth Station") }) {
             +"Perth Station"
             supporting { +"Platform 3 · Joondalup line" }
-            trailing { Text("08:12", colour = Theme.colours.contentMuted) }
+            time("08:12")
         }
         item(
             connector = ConnectorStyle.Dashed,
@@ -610,15 +622,18 @@ internal val TimelineListDemo = ComponentDemo(
         ) {
             +if (waiting) "Finding your platform" else "Walk to Elizabeth Quay"
             supporting { +"4 min · 350 m" }
+            if (timesFirst) time("08:17")
         }
         item(nodeColour = Color(0xFF0D47A1), icon = if (icons) Tabler.Outline.Bus else null, onClick = { echo("Opened Elizabeth Quay") }) {
             overline { +"Route 950" }
             +"Elizabeth Quay"
             supporting { +"Stand C" }
-            trailing { Text("08:21", colour = Theme.colours.contentMuted) }
+            time("08:21")
         }
-        item("Perth Busport", supporting = "Stand 24", trailing = "08:29", icon = if (icons) Tabler.Outline.Flag2 else null) {
-            echo("Opened Perth Busport")
+        item(icon = if (icons) Tabler.Outline.Flag2 else null, onClick = { echo("Opened Perth Busport") }) {
+            +"Perth Busport"
+            supporting { +"Stand 24" }
+            time("08:29")
         }
     }
 }
@@ -628,13 +643,13 @@ internal val TimelineListDemo = ComponentDemo(
  * and after the one they get off at each one node group until pressed open.
  */
 @Composable
-private fun FoldedRoute(style: TimelineListStyle) {
+private fun FoldedRoute(style: TimelineListStyle, nodes: TimelineNodeAlignment) {
     val past = listOf("Hospital Av", "Kings Park Rd", "Havelock St")
     val ahead = listOf("Wellington St", "Perth Busport", "Beaufort St", "Walcott St")
     var showPast by remember { mutableStateOf(false) }
     var showAhead by remember { mutableStateOf(false) }
     val boarded = if (showPast) past.size + 1 else 2
-    TimelineList(Modifier.fillMaxWidth(), style = style, progress = boarded.toFloat()) {
+    TimelineList(Modifier.fillMaxWidth(), style = style, progress = boarded.toFloat(), nodeAlignment = nodes) {
         item("Shenton Park Station", trailing = "11:34 pm")
         if (showPast) {
             past.forEach { item(it, filled = false) }

@@ -24,6 +24,13 @@ export type TimelineLabelPlacement = 'below' | 'above' | 'alternating';
 /** How a `TimelineList`'s rows are drawn: clear on the page, or as one group with the rail running through it. */
 export type TimelineListStyle = 'plain' | 'grouped';
 
+/**
+ * Where a `TimelineList`'s nodes sit in their rows: on the middle of the label's
+ * `firstLine`, beside the stop's name whatever is above or below it, or in the `centre`
+ * of the whole row, level with a time in its `leading`.
+ */
+export type TimelineNodeAlignment = 'firstLine' | 'centre';
+
 export interface TimelineColours {
 	/** A stop's node, unless it has its own. */
 	node: Colour;

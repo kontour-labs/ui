@@ -28,6 +28,14 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 On `main`, and in the next release.
 
+### Added
+
+- **`TimelineList` can put its nodes in the middle of their rows.** `nodeAlignment` is
+  `FirstLine` (`firstLine` in Svelte) as it was, beside the label, or `Centre` (`centre`),
+  level with what is in the row's `leading`. A time there is centred on the whole row, so
+  with a supporting line under the label it sat lower than its dot. The legs, the progress
+  and a loading stop's spinner go with the node. `timelineList` in a `LazyColumn` has it too.
+
 ---
 
 ## 0.6.1 — 26 December 2026

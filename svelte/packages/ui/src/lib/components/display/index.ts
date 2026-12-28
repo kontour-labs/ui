@@ -56,6 +56,7 @@ export type {
 	TimelineLabelPlacement,
 	TimelineListStyle,
 	TimelineMotion,
+	TimelineNodeAlignment,
 } from './timeline.ts';
 export { default as TimelineGroupRow, type TimelineGroupRowProps } from './TimelineGroupRow.svelte';
 export { default as TimelineItem, type TimelineItemProps } from './TimelineItem.svelte';
