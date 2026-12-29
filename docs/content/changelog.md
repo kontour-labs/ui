@@ -28,6 +28,18 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 On `main`, and in the next release.
 
+Nothing yet.
+
+---
+
+## 0.6.3 — 29 December 2026
+
+**Fixes, and names that follow the library's own rules.** Ten names have changed, so an app
+may have some to change too: [Migrating](migrating.md#062-to-063) has them in a table. The
+fixes are to calendars, charts, sheets, timelines, the command palette and what a screen
+reader hears. A Svelte app gets back the tone colours it lost in a production build. A
+Compose app has to be compiled again.
+
 ### Breaking
 
 - **`Motion.deliberate` is gone**, and Svelte's `--k-motion-duration-deliberate` with it.

@@ -104,6 +104,10 @@ only: Svelte's took any CSS length already, and now takes two or four of them.
   for `true`.
 - A `RadioGroup` whose `value` is itself a list, in a call that names nothing, may still
   compile with the two the wrong way round.
+- A `HorizontalTimeline` in Compose that scrolls is a little taller for a mouse, with room
+  for its scrollbar.
+- A Svelte app that imports `theme/tone.css` itself, to have a tone's colours in a build,
+  can stop.
 - A Svelte app without type checking: the old names are ignored rather than refused.
 
 ---
