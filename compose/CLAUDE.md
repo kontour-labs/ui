@@ -140,7 +140,7 @@ the history of every raise above them:
 | `other` | Everything else | Rarely |
 | `total` | The sum | With `app` |
 
-There is also `MAX_FILES` (14) for the number of files in the distribution.
+There is also `MAX_FILES` (16) for the number of files in the distribution.
 
 **The gallery's figure is not an app's.** It holds every component and demo. What
 an app ships is measured by the probes in [`probes/`](probes/README.md), with
@@ -164,7 +164,7 @@ git diff --shortstat "$last"..HEAD -- compose/ui/src/commonMain compose/ui-catal
 
 Multiply the net lines by 25 and compare that with `app`'s headroom: its
 ceiling minus the last measured figure, which is in the newest note above
-`CEILINGS`. In 0.6.0 that was 3,380,000 − 3,279,857 = 100,143, which is
+`CEILINGS`. In 0.6.2 that was 3,510,000 − 3,406,559 = 103,441, which is
 about 4,000 lines.
 
 **Where the toolchain works** (a developer machine, or a sandbox that can reach
