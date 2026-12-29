@@ -30,6 +30,13 @@ export interface PickUpOptions {
 
 /** Presses that something inside has already spoken for. */
 const taken = new WeakSet<Event>();
+/** And those of them that are carried as soon as they move. */
+const atOnce = new WeakSet<Event>();
+
+/** Whether a press is something's to carry as soon as it moves, for what is round it and is dragged as well, as a sheet is. */
+export const carriesAtOnce = (press: Event): boolean => atOnce.has(press);
+/** Whether anything is being carried. */
+export const isCarrying = (): boolean => document.documentElement.hasAttribute('data-k-dragging');
 
 /** What has a drag of its own, or words to select. */
 const itsOwn = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="slider"]';
@@ -89,7 +96,8 @@ export function pickUps(element: HTMLElement, options: PickUpOptions): () => voi
 		window.addEventListener('pointerup', up);
 		window.addEventListener('pointercancel', up);
 		window.addEventListener('selectstart', selected, { capture: true });
-		if (!immediate()) waiting = setTimeout(() => pickUp(true), longPress);
+		if (immediate()) atOnce.add(event);
+		else waiting = setTimeout(() => pickUp(true), longPress);
 	};
 	const moved = (event: PointerEvent) => {
 		if (event.pointerId !== pointer) return;

@@ -1,4 +1,5 @@
 import type { Attachment } from 'svelte/attachments';
+import { carriesAtOnce, isCarrying } from '../dragdrop/pick-up.ts';
 import { coast, FingerTrack } from './sheet-physics.ts';
 import { WheelTurns } from './sheet-wheel.ts';
 
@@ -89,7 +90,8 @@ const ownsWheel = 'textarea, select, [contenteditable]:not([contenteditable="fal
  *   It stops at the top of the list and doesn't go on to the sheet, which is
  *   Compose's rule as well.
  *
- * A mouse drags it by whatever isn't a control or a word.
+ * A mouse drags it by whatever isn't a control or a word, or something in it that the
+ * mouse carries, as it does a row that is put in order.
  *
  * **A wheel or a trackpad moves the sheet first too**, a place at a time: down, it
  * opens it until it is as far up as it goes, and only then scrolls the list. Up,
@@ -233,7 +235,7 @@ export function sheetDrag({ sheet, onGesture, onHandOver, canStep, onStep, grabB
 			hearMouse(false);
 		};
 		const mouseDown = (event: PointerEvent) => {
-			if (event.pointerType !== 'mouse' || event.button !== 0 || mouse || event.defaultPrevented) return;
+			if (event.pointerType !== 'mouse' || event.button !== 0 || mouse || event.defaultPrevented || carriesAtOnce(event)) return;
 			const target = event.target as Element;
 			if (target.closest(ownsDrags)) return;
 			const grip = target.closest('[data-k-sheet-handle]');
@@ -248,6 +250,8 @@ export function sheetDrag({ sheet, onGesture, onHandOver, canStep, onStep, grabB
 		};
 		const mouseMove = (event: PointerEvent) => {
 			if (event.pointerId !== mouse?.id) return;
+			// Held still for long enough, and something in it was picked up.
+			if (isCarrying()) return dropMouse(0);
 			const by = event.clientY - mouse.y;
 			if (!mouse.dragging) {
 				const across = Math.abs(event.clientX - mouse.x);
@@ -265,12 +269,14 @@ export function sheetDrag({ sheet, onGesture, onHandOver, canStep, onStep, grabB
 			sheet.drag(by);
 		};
 		const mouseUp = (event: PointerEvent) => {
-			if (event.pointerId !== mouse?.id) return;
-			const { dragging } = mouse;
+			if (event.pointerId === mouse?.id) dropMouse(event.type === 'pointerup' ? track.throw(event.timeStamp) : 0);
+		};
+		const dropMouse = (velocity: number) => {
+			const dragging = mouse?.dragging;
 			letGoOfMouse();
 			if (!dragging) return;
 			element.style.userSelect = '';
-			sheet.release(event.type === 'pointerup' ? track.throw(event.timeStamp) : 0);
+			sheet.release(velocity);
 		};
 
 		/** From what is under the pointer out to the sheet. */

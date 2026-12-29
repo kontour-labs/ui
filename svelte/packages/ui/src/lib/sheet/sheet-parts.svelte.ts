@@ -12,11 +12,21 @@ export class SheetSlots {
 	place = $state.raw<HTMLElement>();
 	collapsedHeight = $state(0);
 
+	/**
+	 * Whose each place is. Not state: as a component goes, Svelte has it read what state
+	 * was before the change that took it away, when the place was still its own.
+	 */
+	readonly #owners = new Map<SheetPartPin, object>();
+
 	/** A second takes the place of the first, and the first gives nothing up when it goes. */
 	claim(pin: Exclude<SheetPartPin, 'none'>, content: Snippet): () => void {
+		const owner = {};
+		this.#owners.set(pin, owner);
 		this[pin] = content;
 		return () => {
-			if (this[pin] === content) this[pin] = undefined;
+			if (this.#owners.get(pin) !== owner) return;
+			this.#owners.delete(pin);
+			this[pin] = undefined;
 		};
 	}
 }
