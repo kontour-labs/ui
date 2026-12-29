@@ -67,7 +67,11 @@ export class FormSubmission {
 		return this.#submitting;
 	}
 
-	/** What is wrong with a field, until the reader changes it. */
+	/**
+	 * What is wrong with a field, until the reader changes it.
+	 *
+	 * @param field The field's `name` in the form.
+	 */
 	error(field: string): string | undefined {
 		if (this.#touched.has(field)) return undefined;
 		const said = this.#problems?.errors?.[field];
@@ -79,7 +83,11 @@ export class FormSubmission {
 		return this.#problems?.message;
 	}
 
-	/** What was in a field when it was sent, unless the form has started again since. */
+	/**
+	 * What was in a field when it was sent, unless the form has started again since.
+	 *
+	 * @param field The field's `name` in the form.
+	 */
 	value(field: string): string | undefined {
 		return this.#problems?.values?.[field] ?? this.#sent[field];
 	}

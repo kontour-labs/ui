@@ -4,11 +4,20 @@
  */
 export type GroupPosition = 'only' | 'first' | 'middle' | 'last';
 
-/** Where the thing at `index` of `count` sits. */
+/**
+ * Where the thing at `index` of `count` sits.
+ *
+ * @param index The item's place in the group, from 0.
+ * @param count How many are in the group.
+ */
 export function groupPosition(index: number, count: number): GroupPosition;
 /**
  * Where the item at `index` of `items` sits, where a run is the items next to
  * each other that `runOf` says belong together: the same sender, for a chat.
+ *
+ * @param items The whole list.
+ * @param index The item's place in `items`, from 0.
+ * @param runOf What an item belongs to. Neighbours with the same answer are one run.
  */
 export function groupPosition<T>(items: readonly T[], index: number, runOf: (item: T) => unknown): GroupPosition;
 export function groupPosition<T>(first: number | readonly T[], second: number, runOf?: (item: T) => unknown): GroupPosition {
@@ -27,5 +36,9 @@ export function groupPosition<T>(first: number | readonly T[], second: number, r
 	return after ? 'first' : 'only';
 }
 
-/** Where each of `count` things sits, for a list that asks once and not for each. */
+/**
+ * Where each of `count` things sits, for a list that asks once and not for each.
+ *
+ * @param count How many things there are.
+ */
 export const listPositions = (count: number): GroupPosition[] => Array.from({ length: count }, (_, index) => groupPosition(index, count));

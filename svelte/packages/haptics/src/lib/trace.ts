@@ -27,12 +27,21 @@ export class HapticsTrace {
 		return [...this.#lines];
 	}
 
-	/** Counts one `step`. */
+	/**
+	 * Counts one `step`.
+	 *
+	 * @param step The name of the counter to add one to.
+	 */
 	count(step: string): void {
 		this.#counts.set(step, (this.#counts.get(step) ?? 0) + 1);
 	}
 
-	/** Writes a notable event to `log`, and counts it under `step` if there is one. */
+	/**
+	 * Writes a notable event to `log`, and counts it under `step` if there is one.
+	 *
+	 * @param message What happened, as a line of the log.
+	 * @param step The name of a counter to add one to as well.
+	 */
 	note(message: string, step?: string): void {
 		if (step !== undefined) this.count(step);
 		if (this.#lines.length === HapticsTrace.logLength) this.#lines.shift();
@@ -64,7 +73,12 @@ export class TracingHaptics implements Haptics {
 	readonly trace: HapticsTrace;
 	readonly #delegate: Haptics;
 
-	/** Give two of them one `trace` to count both into it. */
+	/**
+	 * Give two of them one `trace` to count both into it.
+	 *
+	 * @param delegate What plays the haptics.
+	 * @param trace Where to count them. One of its own, where it is left out.
+	 */
 	constructor(delegate: Haptics, trace: HapticsTrace = new HapticsTrace()) {
 		this.#delegate = delegate;
 		this.trace = trace;

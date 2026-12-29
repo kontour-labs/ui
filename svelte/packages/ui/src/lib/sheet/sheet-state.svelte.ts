@@ -190,14 +190,22 @@ export class SheetState {
 		return Math.min(1, Math.max(0, (this.#offset - from) / (to - from)));
 	}
 
-	/** Moves it there. Done when it has arrived, or been sent or taken somewhere else. */
+	/**
+	 * Moves it there. Done when it has arrived, or been sent or taken somewhere else.
+	 *
+	 * @param detent Where to go. One that the sheet doesn't have, or isn't allowed, is ignored.
+	 */
 	async animateTo(detent: SheetDetent): Promise<void> {
 		this.#backFrom = NaN;
 		if (!this.#allowed.some(({ id }) => id === detent.id)) return;
 		if (!this.#anchors.length) return this.#wait(detent, false);
 		await this.#move(this.#anchored(detent));
 	}
-	/** Puts it there at once. */
+	/**
+	 * Puts it there at once.
+	 *
+	 * @param detent Where to go. One that the sheet doesn't have, or isn't allowed, is ignored.
+	 */
 	async snapTo(detent: SheetDetent): Promise<void> {
 		this.#backFrom = NaN;
 		if (!this.#allowed.some(({ id }) => id === detent.id)) return;
@@ -226,6 +234,10 @@ export class SheetState {
 	/**
 	 * Goes part of the way with a gesture that is still being made, `progress` from
 	 * 0 to 1. End it with `animateTo` or `cancelBack`.
+	 *
+	 * @param towards Where the gesture is taking the sheet.
+	 * @param progress How far through the gesture is, from 0 to 1.
+	 * @param travel How much of the way a whole gesture takes it, from 0 to 1.
 	 */
 	followBack(towards: SheetDetent, progress: number, travel = 0.95): void {
 		if (!this.#allowed.some(({ id }) => id === towards.id)) return;
@@ -558,6 +570,8 @@ export const sheetMaxWidth = (): (() => number) | undefined => getContext<(() =>
  * ```svelte
  * <SheetHeader label="Perth Underground" {@attach sheetPeekAnchor(sheet)} />
  * ```
+ *
+ * @param state The state of the sheet it is in.
  */
 export const sheetPeekAnchor =
 	(state: SheetState): Attachment<HTMLElement> =>
@@ -572,6 +586,8 @@ export const sheetPeekAnchor =
 /**
  * Keeps something at the foot of what a sheet shows, wherever the sheet is: a
  * total under a list, in a sheet with `scrollExpands={false}`.
+ *
+ * @param state The state of the sheet it is in.
  */
 export const atVisibleFoot =
 	(state: SheetState): Attachment<HTMLElement> =>

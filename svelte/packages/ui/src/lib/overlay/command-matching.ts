@@ -29,6 +29,10 @@ export interface Command {
  * Whether `query` is somewhere in the command's label or in one of its keywords,
  * with case and accents folded as `formats`' language folds them: "cafe" finds
  * "Café". English's folding where none are given. An empty query finds everything.
+ *
+ * @param command The command to try.
+ * @param query What was typed.
+ * @param formats The language whose letters are treated as the same with and without their accents.
  */
 export function commandMatches(command: Command, query: string, formats: LocaleFormats = englishFormats()): boolean {
 	const needle = formats.foldForSearch(query.trim());
@@ -44,6 +48,10 @@ export function commandMatches(command: Command, query: string, formats: LocaleF
  * starts with it; the label has it inside a word; a keyword has it inside a word.
  * Within a tier, the more of the text the query covers the closer, so "sav" puts
  * "Save" before "Save as…".
+ *
+ * @param command The command to try.
+ * @param query What was typed.
+ * @param formats The language whose letters are treated as the same with and without their accents.
  */
 export function commandSimilarity(command: Command, query: string, formats: LocaleFormats = englishFormats()): number {
 	const needle = formats.foldForSearch(query.trim());

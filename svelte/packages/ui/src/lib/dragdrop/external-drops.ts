@@ -15,6 +15,10 @@ export class DroppedData {
 	readonly files: readonly PickedFile[];
 	readonly #text: string | undefined;
 
+	/**
+	 * @param files The files that were dropped. Empty where there were none.
+	 * @param text The text that was dropped. Left out where there was none.
+	 */
 	constructor(files: readonly PickedFile[], text?: string) {
 		this.files = files;
 		this.#text = text;
@@ -47,6 +51,9 @@ export class ExternalDrops {
 	/** Called once, when it is let go. `index` is where in a list, and `null` for a target that isn't one. */
 	readonly onDrop: (data: DroppedData, index: number | null) => void;
 
+	/**
+	 * @param onDrop Called once, when it is let go: what was dropped, and where in a list, or `null` for a target that isn't one.
+	 */
 	constructor(
 		onDrop: (data: DroppedData, index: number | null) => void,
 		options: { /** Whether it takes this drag, going by the kinds of thing in it. Everything where it is left out. */ accepts?: (info: ExternalDragInfo) => boolean } = {},
@@ -58,10 +65,12 @@ export class ExternalDrops {
 	/**
 	 * Takes files of `types` and nothing else. They are checked again when they
 	 * land, and only those that match reach `onDrop`, which is never given none.
+	 *
+	 * @param onDrop Called once, when they are let go: the files, and where in a list, or `null` for a target that isn't one.
 	 */
 	static files(
 		onDrop: (files: PickedFile[], index: number | null) => void,
-		options: { types?: FileTypes } = {},
+		options: { /** Which files to take. Any, where it is left out. */ types?: FileTypes } = {},
 	): ExternalDrops {
 		const { types = FileTypes.any } = options;
 		return new ExternalDrops(

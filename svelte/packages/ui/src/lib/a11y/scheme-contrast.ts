@@ -25,6 +25,9 @@ export interface ContrastFailure {
  * and the overlays and `scrim`, which lie over whatever is behind them.
  *
  * Its colours have to be `#hex` or `rgb()`.
+ *
+ * @param scheme The colours to check.
+ * @param tier How strict to be: the ratios of `standard`, or the higher ones of `high`.
  */
 export function contrastFailures(scheme: ColourScheme, tier: ContrastLevel): ContrastFailure[] {
 	const high = tier === 'high';
@@ -76,6 +79,8 @@ export function contrastFailures(scheme: ColourScheme, tier: ContrastLevel): Con
  * Whether a scheme's `brand` colour is safe to put words in. It is under no
  * obligation to be, which is why it is a token of its own beside `accent`. When
  * the answer is no, use `accent` for anything with words in it.
+ *
+ * @param scheme The colours to check: its `brand` is measured on its own `background`.
  */
 export function brandIsSafeForText(scheme: ColourScheme): boolean {
 	return meetsContrast(scheme.brand, scheme.background, ContrastThreshold.BodyText);

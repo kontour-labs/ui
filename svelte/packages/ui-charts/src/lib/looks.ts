@@ -40,6 +40,8 @@ const key = Symbol('kontour-series-colours');
  * It is used in light and dark and at high contrast, so each has to stand 3:1 off
  * the ground in all of them, and 4.5:1 at high contrast, as the library's do. A
  * `light-dark(…)` can be a different one in each.
+ *
+ * @param colours The palette, in the order that series take it. A function, so that it can change.
  */
 export function provideSeriesColours(colours: () => readonly Colour[]): void {
 	setContext(key, colours);

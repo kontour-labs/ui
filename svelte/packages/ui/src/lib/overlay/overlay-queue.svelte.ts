@@ -35,6 +35,10 @@ export class OverlayQueue {
 	#sessions: () => number;
 	#suppressed: () => boolean;
 
+	/**
+	 * @param sessionCount How many times the app has been opened, for a request's `minSessions`.
+	 * @param suppressed Whether something is in the way, so that nothing new is shown.
+	 */
 	constructor(sessionCount: () => number = () => 0, suppressed: () => boolean = () => false) {
 		this.#sessions = sessionCount;
 		this.#suppressed = suppressed;
@@ -72,26 +76,46 @@ export class OverlayQueue {
 		return this.#sessions() >= minSessions && prerequisites.every((each) => this.#dismissed.has(each));
 	}
 
-	/** Asks for it to be shown while `condition` holds. Asking again with the same id replaces the first. */
+	/**
+	 * Asks for it to be shown while `condition` holds. Asking again with the same id replaces the first.
+	 *
+	 * @param request What wants to be shown, and when it may be.
+	 * @param condition Whether it is wanted now.
+	 */
 	request(request: OverlayRequest, condition: () => boolean): void {
 		this.#requests.set(request.id, { request, condition });
 	}
 
-	/** Takes a request back, whether or not it has been shown. */
+	/**
+	 * Takes a request back, whether or not it has been shown.
+	 *
+	 * @param id The request's own id.
+	 */
 	withdraw(id: string): void {
 		this.#requests.delete(id);
 	}
 
-	/** The reader is finished with it, however it was closed, and the next can come. */
+	/**
+	 * The reader is finished with it, however it was closed, and the next can come.
+	 *
+	 * @param id The request's own id.
+	 */
 	dismiss(id: string): void {
 		this.#dismissed.add(id);
 	}
 
-	/** Forgets that it was dismissed. */
+	/**
+	 * Forgets that it was dismissed.
+	 *
+	 * @param id The request's own id.
+	 */
 	reset(id: string): void {
 		this.#dismissed.delete(id);
 	}
 
+	/**
+	 * @param id The request's own id.
+	 */
 	wasDismissed(id: string): boolean {
 		return this.#dismissed.has(id);
 	}

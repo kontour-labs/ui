@@ -52,7 +52,11 @@ export class DateTimeConventions {
 		return [...days.slice(start), ...days.slice(0, start)];
 	}
 
-	/** How many columns from the first day of the week this one is. */
+	/**
+	 * How many columns from the first day of the week this one is.
+	 *
+	 * @param day The day to find.
+	 */
 	columnOf(day: DayOfWeek): number {
 		return this.weekdays().indexOf(day);
 	}

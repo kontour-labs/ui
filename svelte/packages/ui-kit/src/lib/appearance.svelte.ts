@@ -39,6 +39,8 @@ export function parseAppearance(value: string | undefined): AppearanceChoices {
  * // +layout.server.ts
  * export const load = ({ cookies }) => ({ appearance: readAppearance(cookies) });
  * ```
+ *
+ * @param cookies The request's cookies, as a `load` or a hook is given them.
  */
 export function readAppearance(cookies: { get: (name: string) => string | undefined }): AppearanceChoices {
 	return parseAppearance(cookies.get(cookie));
@@ -98,6 +100,9 @@ export const handleAppearance: Handle = ({ event, resolve }) => {
 export class Appearance {
 	#choices = $state.raw<AppearanceChoices>({});
 
+	/**
+	 * @param choices What the reader has chosen already, as `readAppearance` found it on the server.
+	 */
 	constructor(choices: AppearanceChoices = {}) {
 		this.#choices = choices;
 	}
@@ -106,7 +111,11 @@ export class Appearance {
 		return this.#choices;
 	}
 
-	/** Changes what is given and keeps the rest. */
+	/**
+	 * Changes what is given and keeps the rest.
+	 *
+	 * @param choices What to change. One given as `undefined` goes back to what the device says.
+	 */
 	choose(choices: AppearanceChoices): void {
 		this.#choices = { ...this.#choices, ...choices };
 		const value = writeAppearance(this.#choices);

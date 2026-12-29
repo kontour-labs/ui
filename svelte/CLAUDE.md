@@ -73,6 +73,8 @@ node scripts/beside-compose.mjs switch 'chip*'
 - `<script lang="ts" module>` exports `XProps`, each prop with a line saying what
   it is for. The instance script takes them with `$props()` and their defaults.
 - A `@component` comment with an example follows, which an editor shows on hover.
+- **Each parameter of a public function, method or constructor has a `@param name …`
+  line** in the comment over it, for the same reason. `api-manifest.mjs` fails without.
 - **`class` and `style` go on the outermost element**; every other attribute goes
   on the control itself.
 - **What varies is a private variable, `--_name`**, set by a rule for each variant

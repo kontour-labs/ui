@@ -15,6 +15,9 @@ const ends = /([.!?\u2026\u3002\uFF61\uFF01\uFF1F\u061F\u06D4\u0964\u0965\u0589\
  * ```ts
  * sentences: (parts) => joinSentences(parts, '。')
  * ```
+ *
+ * @param parts The sentences, in order, each with a full stop of its own or without.
+ * @param separator What goes between two of them, `". "` in English and `"。"` in Japanese.
  */
 export function joinSentences(parts: readonly string[], separator: string): string {
 	const space = separator.slice(separator.trimEnd().length);

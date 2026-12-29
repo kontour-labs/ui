@@ -185,6 +185,9 @@ export class CoachmarkTour {
 		});
 	}
 
+	/**
+	 * @param steps The id of each step, in the order they come. One that no control has is passed over.
+	 */
 	constructor(steps: readonly string[], options: CoachmarkTourOptions = {}) {
 		this.#order = [...steps];
 		this.#options = options;
@@ -252,7 +255,11 @@ export class CoachmarkTour {
 		else this.#go(to, 1);
 	}
 
-	/** On to `step`, past those between. Nothing for one that isn't further on. */
+	/**
+	 * On to `step`, past those between. Nothing for one that isn't further on.
+	 *
+	 * @param step The id of the step to go to.
+	 */
 	skipTo(step: string): void {
 		const to = this.#order.indexOf(step);
 		if (this.isRunning && to > this.#index) this.#go(to, 1);

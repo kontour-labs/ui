@@ -8,7 +8,11 @@ import type { WindowWidthClass } from '../adaptive/window-size-class.ts';
  */
 export type NavigationSuiteType = 'bar' | 'rail' | 'expandedRail' | 'modalRail';
 
-/** The one for a window this wide. */
+/**
+ * The one for a window this wide.
+ *
+ * @param width The class of the window's width.
+ */
 export function navigationSuiteTypeFor(width: WindowWidthClass): NavigationSuiteType {
 	if (width === 'compact') return 'bar';
 	return width === 'medium' ? 'rail' : 'expandedRail';

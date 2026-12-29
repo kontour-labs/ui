@@ -36,6 +36,8 @@ export interface TooltipOptions {
  *
  * On a link, a picture or a field, holding a finger is the browser's own, and
  * opens the browser's menu and not this.
+ *
+ * @param content What it says.
  */
 export function tooltip(content: Slot, { side = 'top', alignment = 'centre', enabled = true }: TooltipOptions = {}): Attachment<HTMLElement> {
 	return (element) => {

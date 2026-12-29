@@ -62,7 +62,11 @@ function parts(colour: string): Channels {
 	return [channels[0] / 255, channels[1] / 255, channels[2] / 255, channels[3]];
 }
 
-/** A colour's hue, saturation and value. A grey's hue is 0, having none. `colour` is `#hex` or `rgb()`. */
+/**
+ * A colour's hue, saturation and value. A grey's hue is 0, having none. `colour` is `#hex` or `rgb()`.
+ *
+ * @param colour The colour to take apart. How opaque it is makes no difference.
+ */
 export function toHsv(colour: string): Hsv {
 	const [red, green, blue] = parts(colour);
 	const top = Math.max(red, green, blue);
@@ -70,7 +74,11 @@ export function toHsv(colour: string): Hsv {
 	return { hue: hueOf(red, green, blue, top, chroma), saturation: top && chroma / top, value: top };
 }
 
-/** A colour's hue, saturation and lightness. A grey's hue is 0, having none. `colour` is `#hex` or `rgb()`. */
+/**
+ * A colour's hue, saturation and lightness. A grey's hue is 0, having none. `colour` is `#hex` or `rgb()`.
+ *
+ * @param colour The colour to take apart. How opaque it is makes no difference.
+ */
 export function toHsl(colour: string): Hsl {
 	const [red, green, blue] = parts(colour);
 	const top = Math.max(red, green, blue);
@@ -81,21 +89,36 @@ export function toHsl(colour: string): Hsl {
 	return { hue: hueOf(red, green, blue, top, chroma), saturation: room && clamp(chroma / room), lightness };
 }
 
-/** The colour, as `#RRGGBB`, or `#RRGGBBAA` where `alpha` is less than 1. */
+/**
+ * The colour, as `#RRGGBB`, or `#RRGGBBAA` where `alpha` is less than 1.
+ *
+ * @param hsv The hue, saturation and value to turn into a colour.
+ * @param alpha How opaque it is, from 0 to 1.
+ */
 export function hsvToColour(hsv: Hsv, alpha = 1): string {
 	const value = clamp(hsv.value);
 	const chroma = value * clamp(hsv.saturation);
 	return colourOf(hsv.hue, chroma, value - chroma, alpha);
 }
 
-/** The colour, as `#RRGGBB`, or `#RRGGBBAA` where `alpha` is less than 1. */
+/**
+ * The colour, as `#RRGGBB`, or `#RRGGBBAA` where `alpha` is less than 1.
+ *
+ * @param hsl The hue, saturation and lightness to turn into a colour.
+ * @param alpha How opaque it is, from 0 to 1.
+ */
 export function hslToColour(hsl: Hsl, alpha = 1): string {
 	const lightness = clamp(hsl.lightness);
 	const chroma = (1 - Math.abs(2 * lightness - 1)) * clamp(hsl.saturation);
 	return colourOf(hsl.hue, chroma, lightness - chroma / 2, alpha);
 }
 
-/** A colour as `#RRGGBB`, or `#RRGGBBAA` with its alpha. `colour` is `#hex` or `rgb()`. */
+/**
+ * A colour as `#RRGGBB`, or `#RRGGBBAA` with its alpha. `colour` is `#hex` or `rgb()`.
+ *
+ * @param colour The colour to write out.
+ * @param includeAlpha Whether to write how opaque it is as well, as two more digits at the end.
+ */
 export function toHex(colour: string, includeAlpha = false): string {
 	const all = parts(colour);
 	return `#${(includeAlpha ? all : all.slice(0, 3)).map(byte).join('')}`;
@@ -108,6 +131,8 @@ export function toHex(colour: string, includeAlpha = false): string {
  *
  * `undefined` rather than an error, because `#33` in a field is a colour that
  * isn't finished.
+ *
+ * @param text What was typed.
  */
 export function colourFromHex(text: string): string | undefined {
 	const hex = `#${text.trim().replace(/^#/, '')}`;

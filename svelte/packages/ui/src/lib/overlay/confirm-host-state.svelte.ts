@@ -47,6 +47,8 @@ export class ConfirmHostState {
 	 * Asks, and answers whether they said yes. Where something is being asked already
 	 * it waits its turn: put in the other's place, it would be under a finger that was
 	 * on its way to answer the first.
+	 *
+	 * @param title The question, "Delete favourite?".
 	 */
 	confirm(title: string, options: ConfirmOptions = {}): Promise<boolean> {
 		return new Promise((resolve) => {

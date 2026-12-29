@@ -12,6 +12,8 @@ const key = Symbol('kontour-file-chooser');
 /**
  * Has every `FilePicker` and `FileField` inside the component that calls it use
  * another chooser: one that offers an app's own files first, or a test's.
+ *
+ * @param chooser The chooser to use. A function, so that it can change.
  */
 export function provideFileChooser(chooser: () => FileChooser): void {
 	setContext(key, chooser);
@@ -55,6 +57,9 @@ export class FilePicker {
 	readonly #chooser = providedFileChooser();
 	readonly #onResult: (files: PickedFile[]) => void;
 
+	/**
+	 * @param onResult Called with what was chosen, or with an empty list if nothing was.
+	 */
 	constructor(onResult: (files: PickedFile[]) => void) {
 		this.#onResult = onResult;
 	}
@@ -62,6 +67,9 @@ export class FilePicker {
 	/**
 	 * Shows the picker. Call it straight from a press, with nothing awaited first:
 	 * a browser opens one only while a press is being handled.
+	 *
+	 * @param types Which files to offer. Any other that comes back is left out.
+	 * @param multiple Whether several can be chosen.
 	 */
 	launch(types: FileTypes = FileTypes.any, multiple = false): void {
 		const chooser = this.#chooser?.() ?? platformFileChooser;

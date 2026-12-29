@@ -78,6 +78,8 @@ export const innerCollapse = (state: TopBarCollapseState): InnerCollapse => insi
  * the top of the bar, with as much padding as the bar is tall, so that it is as
  * big however far the bar has collapsed. One that grew as the bar shrank would
  * run out of scroll near its end, and shake there.
+ *
+ * @param state The bar's own, the one it has as its `collapseState`.
  */
 export const topBarCollapse =
 	(state: TopBarCollapseState): Attachment<HTMLElement> =>
@@ -102,6 +104,9 @@ export const topBarCollapse =
  * How far along a bar is, from 0 to 1, for one that is told with
  * `collapseProgress` rather than given a state: `scrolled` over the `distance` it
  * collapses in, which is what a `large` bar's own usually is.
+ *
+ * @param scrolled How far the content has scrolled, in pixels.
+ * @param distance How much scrolling collapses the bar all the way, in pixels.
  */
 export function collapseProgress(scrolled: number, distance = 56): number {
 	return distance <= 0 ? 0 : Math.min(1, Math.max(0, scrolled / distance));

@@ -22,7 +22,12 @@ const accents = new Map([...plain].map((letter, at) => [letter, accented[at]!]))
 /** Two marks above a letter and one below, as Vietnamese writes `ệ`. */
 const stacked = '\u0302\u0301\u0323';
 
-/** `text` in a pseudo-locale. Anything that isn't a letter is left alone. */
+/**
+ * `text` in a pseudo-locale. Anything that isn't a letter is left alone.
+ *
+ * @param text The words to change.
+ * @param mode How the words are changed: accents and extra length, right to left, or tall letters.
+ */
 export function pseudoLocalise(text: string, mode: PseudoLocale): string {
 	if (!text) return text;
 	if (mode === 'bidi') return `\u202E${text}\u202C`;
@@ -32,7 +37,12 @@ export function pseudoLocalise(text: string, mode: PseudoLocale): string {
 	return `[${[...text].map((letter) => accents.get(letter) ?? letter).join('')} ${longer}]`;
 }
 
-/** Every word in these strings, and every phrase once it is filled in. */
+/**
+ * Every word in these strings, and every phrase once it is filled in.
+ *
+ * @param strings The words to change.
+ * @param mode How the words are changed: accents and extra length, right to left, or tall letters.
+ */
 export function pseudoLocalisedStrings(strings: Strings, mode: PseudoLocale): Strings {
 	const words = Object.entries(strings).map(([name, value]: [string, string | ((...given: never[]) => string)]) => [
 		name,
@@ -41,7 +51,12 @@ export function pseudoLocalisedStrings(strings: Strings, mode: PseudoLocale): St
 	return Object.fromEntries(words) as Strings;
 }
 
-/** The words of these formats, and for `bidi` their digits as well. */
+/**
+ * The words of these formats, and for `bidi` their digits as well.
+ *
+ * @param formats The formats whose words to change.
+ * @param mode How the words are changed: accents and extra length, right to left, or tall letters.
+ */
 export function pseudoLocalisedFormats(formats: LocaleFormats, mode: PseudoLocale): LocaleFormats {
 	const bidi = mode === 'bidi';
 	const number = (text: string) => (bidi ? text.replace(/[0-9]/g, (digit) => String.fromCharCode(0x0660 + Number(digit))) : text);

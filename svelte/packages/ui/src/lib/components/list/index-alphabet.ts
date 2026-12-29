@@ -60,13 +60,22 @@ export class IndexAlphabet {
 	readonly other: string;
 	readonly #all: ReadonlySet<string>;
 
+	/**
+	 * @param labels What the rail says, from top to bottom.
+	 * @param other The label for anything that `labels` don't take, which goes last.
+	 */
 	constructor(labels: readonly string[], other = '#') {
 		this.labels = labels;
 		this.other = other;
 		this.#all = new Set(labels);
 	}
 
-	/** The label `text` files under: one of `labels`, or `other`. */
+	/**
+	 * The label `text` files under: one of `labels`, or `other`.
+	 *
+	 * @param text The name to file.
+	 * @param formats Reads the first letter and capitalises it, as the locale does.
+	 */
 	labelFor(text: string, formats: LocaleFormats): string {
 		const first = formats.firstGrapheme(text.trimStart());
 		if (!first) return this.other;
@@ -78,7 +87,11 @@ export class IndexAlphabet {
 		return this.other;
 	}
 
-	/** These labels, then `more`'s that aren't already here: Russian's, then Latin's. */
+	/**
+	 * These labels, then `more`'s that aren't already here: Russian's, then Latin's.
+	 *
+	 * @param more The labels to put after these.
+	 */
 	plus(more: IndexAlphabet): IndexAlphabet {
 		return new IndexAlphabet([...this.labels, ...more.labels.filter((it) => !this.#all.has(it))], this.other);
 	}
@@ -102,6 +115,8 @@ export class IndexAlphabet {
 	 * The alphabet of a locale's script, then Latin's for the names a list in any
 	 * language has some of. Latin alone for a script with none here: Chinese is
 	 * indexed by something other than its characters, and is left to the app.
+	 *
+	 * @param locale The language whose alphabet comes first, by its tag.
 	 */
 	static forLocale(locale: string): IndexAlphabet {
 		const own = { Cyrl: /^uk\b/i.test(locale) ? ukrainian : this.cyrillic, Grek: this.greek, Hebr: this.hebrew, Arab: this.arabic, Jpan: this.kana, Kore: this.hangul }[scriptOf(locale)];
@@ -146,6 +161,11 @@ function scriptLabel(grapheme: string): string | undefined {
  * 	<ListSection title={group.label}>…</ListSection>
  * {/each}
  * ```
+ *
+ * @param items The list to group.
+ * @param alphabet The labels to file under, and their order.
+ * @param formats Reads the first letter of each name, as the locale does.
+ * @param text What an item files under: its name, usually.
  */
 export function indexedBy<T>(
 	items: readonly T[],

@@ -46,6 +46,8 @@ export class RubberBand {
 	 * Closes a stretch that is open, at full rate, and answers how much of `by`
 	 * that took. Before anything else is offered it: a finger coming back closes
 	 * the gap it opened, or one drag makes two movements.
+	 *
+	 * @param by How far the finger moved, in pixels.
 	 */
 	payBack(by: number): number {
 		this.#stop();
@@ -62,6 +64,9 @@ export class RubberBand {
 	 * the pull too: a finger goes about `limit` past the end to get 63% of the way
 	 * there, and twice that for 86%. The same stretch comes of the same pull,
 	 * however many events it arrived in.
+	 *
+	 * @param by How far the finger moved past the end, in pixels.
+	 * @param limit The stretch it gets closer to and never reaches, in pixels.
 	 */
 	pull(by: number, limit: number): number {
 		this.#stop();
@@ -75,6 +80,8 @@ export class RubberBand {
 	 * Springs the stretch back to nothing, and never past it: a spring that
 	 * swings would otherwise push the thing the other way, which nothing about
 	 * letting go asked for.
+	 *
+	 * @param spec How it springs back.
 	 */
 	async release(spec: Spring | Tween): Promise<void> {
 		this.#stop();
@@ -88,6 +95,10 @@ export class RubberBand {
 	 * Throws the stretch out at `velocity`, in pixels a second, and springs it
 	 * home: an end run into at speed rather than pulled past. However hard, it
 	 * gives less than `limit`.
+	 *
+	 * @param velocity How fast it hit the end, in pixels a second.
+	 * @param limit The stretch it gets closer to and never reaches, in pixels.
+	 * @param spec How it springs back.
 	 */
 	bounce(velocity: number, limit: number, spec: Spring | Tween): Promise<void> {
 		return this.#carryOn({ past: 0, velocity, limit, spec });

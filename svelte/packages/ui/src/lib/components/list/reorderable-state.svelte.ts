@@ -136,7 +136,11 @@ export class ReorderableState {
 		return this.#dragging;
 	}
 
-	/** Picks up the row at `index`. A `ReorderableItem` does this by itself. */
+	/**
+	 * Picks up the row at `index`. A `ReorderableItem` does this by itself.
+	 *
+	 * @param index Which row to pick up, by its place in the list.
+	 */
 	start(index: number): void {
 		this.stop();
 		this.#dragging = index;
@@ -156,7 +160,11 @@ export class ReorderableState {
 		this.#settle();
 	}
 
-	/** Moves it by so many pixels down the window. */
+	/**
+	 * Moves it by so many pixels down the window.
+	 *
+	 * @param delta How far to move it, in pixels. Negative goes back towards the start.
+	 */
 	drag(delta: number): void {
 		if (!this.#held) return;
 		this.#held.top += delta;

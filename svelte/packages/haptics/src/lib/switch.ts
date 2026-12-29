@@ -153,6 +153,8 @@ const actsAlone = (button: HTMLElement): boolean =>
  * ```svelte
  * <button onclick={() => haptics.play({ kind: 'click' })} {@attach hapticPress}>Stamp</button>
  * ```
+ *
+ * @param element The button, checkbox or radio that is pressed.
  */
 export function hapticPress(element: HTMLElement): (() => void) | undefined {
 	if (!hasSwitchHaptics()) return undefined;
@@ -470,6 +472,8 @@ const copy = (
  * ```svelte
  * <div class="dial" {@attach hapticSurface}>…</div>
  * ```
+ *
+ * @param element What is dragged.
  */
 export function hapticSurface(element: HTMLElement): (() => void) | undefined {
 	if (!hasSwitchHaptics()) return undefined;

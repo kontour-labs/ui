@@ -117,6 +117,8 @@ const mark =
  *
  * A `key` says which thing it is and not where: `stop-${stop.id}`, never `card`.
  * For a container that holds something else on each page, `sharedBounds`.
+ *
+ * @param key What the two have in common, the same on both pages: a stop's id.
  */
 export const sharedElement = (key: string): Attachment<HTMLElement> => mark(key, 'element');
 
@@ -133,5 +135,7 @@ export interface SharedBoundsOptions {
  * ```svelte
  * <Card {@attach sharedBounds(`stop-${stop.id}`, { clip: 'large' })}>…</Card>
  * ```
+ *
+ * @param key What the two have in common, the same on both pages: a stop's id.
  */
 export const sharedBounds = (key: string, { clip }: SharedBoundsOptions = {}): Attachment<HTMLElement> => mark(key, 'bounds', radiusValue(clip));

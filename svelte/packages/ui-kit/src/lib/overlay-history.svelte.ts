@@ -31,6 +31,9 @@ export class OverlayHistory {
 	/** Asked for again before it had. */
 	#wanted = false;
 
+	/**
+	 * @param name What it is called in the history, which no other overlay of the page may be.
+	 */
 	constructor(name: string) {
 		this.name = name;
 		$effect(() => {

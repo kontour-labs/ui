@@ -42,6 +42,8 @@ export interface CoachmarkStepOptions {
  * ```svelte
  * <IconButton icon={IconRoute} aria-label="Plan a trip" {@attach coachmarkStep(tour, { id: 'plan', title: 'Plan a trip', message: 'From here to anywhere on the network.' })} />
  * ```
+ *
+ * @param tour The tour it is a step of.
  */
 export function coachmarkStep(
 	tour: CoachmarkTour,
@@ -113,6 +115,8 @@ export interface CoachmarkOptions {
  * It waits for the control to be in view, and goes with its button, Escape, a
  * press anywhere or a scroll, each of which is remembered as the reader being finished
  * with it. For several in a row that the reader asks for, there is `CoachmarkTour`.
+ *
+ * @param queue Decides when its turn comes, and remembers that it has been dismissed.
  */
 export function coachmark(
 	queue: OverlayQueue,

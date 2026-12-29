@@ -130,17 +130,28 @@ export class OverlayHostState {
 		return this.#here.some((each) => each.backDismisses);
 	}
 
-	/** Shows it, or replaces the one with its key. One on its way out turns round. */
+	/**
+	 * Shows it, or replaces the one with its key. One on its way out turns round.
+	 *
+	 * @param entry What to show.
+	 */
 	show(entry: OverlayEntry): void {
 		this.#show(entry);
 	}
 
-	/** Takes it away, with the animation it leaves by. */
+	/**
+	 * Takes it away, with the animation it leaves by.
+	 *
+	 * @param key The entry's own key.
+	 */
 	hide(key: unknown): void {
 		const shown = this.#find(key);
 		if (shown && shown.phase !== 'leaving') this.#go(shown, 'leaving');
 	}
 
+	/**
+	 * @param key The entry's own key.
+	 */
 	isShowing(key: unknown): boolean {
 		return this.#here.some((each) => each.entry.key === key);
 	}

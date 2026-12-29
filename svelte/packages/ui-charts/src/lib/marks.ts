@@ -55,7 +55,11 @@ export interface LineOptions<T, X, Y> extends MarkOptions<T> {
 	showPoints?: boolean;
 }
 
-/** A line through the items, in the order of their `x`, one for each series. */
+/**
+ * A line through the items, in the order of their `x`, one for each series.
+ *
+ * @param items The data, one item for each mark or point.
+ */
 export function line<T, X, Y>(items: readonly T[], { interpolation = 'linear', showPoints = false, ...options }: LineOptions<T, X, Y>): ChartMark<X, Y> {
 	return points('line', items, options, { interpolation, showPoints, stacking: 'none' });
 }
@@ -71,7 +75,11 @@ export interface AreaOptions<T, X, Y> extends MarkOptions<T> {
 	interpolation?: ChartInterpolation;
 }
 
-/** The area under a line through the items, down to zero, or to the series below where they are stacked. */
+/**
+ * The area under a line through the items, down to zero, or to the series below where they are stacked.
+ *
+ * @param items The data, one item for each mark or point.
+ */
 export function area<T, X, Y>(items: readonly T[], { stacking = 'none', interpolation = 'linear', ...options }: AreaOptions<T, X, Y>): ChartMark<X, Y> {
 	return points('area', items, options, { interpolation, stacking });
 }
@@ -100,9 +108,15 @@ export interface RangeOptions<T, X, Y> extends MarkOptions<T> {
  * With `yStart` and `yEnd` for `y`, a bar from the one to the other: a day's
  * coldest and warmest, a shift's start and end. It is rounded at both ends, several
  * series stand side by side, and a reader hears each as its range.
+ *
+ * @param items The data, one item for each mark or point.
  */
 export function bar<T, X, Y>(items: readonly T[], options: BarOptions<T, X, Y>): ChartMark<X, Y>;
-/** A bar for each item, from its `yStart` to its `yEnd`. */
+/**
+ * A bar for each item, from its `yStart` to its `yEnd`.
+ *
+ * @param items The data, one item for each mark or point.
+ */
 export function bar<T, X, Y>(items: readonly T[], options: RangeOptions<T, X, Y>): ChartMark<X, Y>;
 export function bar<T, X, Y>(items: readonly T[], options: BarOptions<T, X, Y> | RangeOptions<T, X, Y>): ChartMark<X, Y> {
 	// Side by side: a range isn't a part of a whole.
@@ -119,7 +133,11 @@ export interface PointOptions<T, X, Y> extends MarkOptions<T> {
 	symbol?: PointSymbol;
 }
 
-/** A symbol at each item: a scatter chart, or the points on a line. */
+/**
+ * A symbol at each item: a scatter chart, or the points on a line.
+ *
+ * @param items The data, one item for each mark or point.
+ */
 export function point<T, X, Y>(items: readonly T[], options: PointOptions<T, X, Y>): ChartMark<X, Y> {
 	return points('point', items, options, { showPoints: true, symbol: options.symbol });
 }
@@ -135,7 +153,11 @@ export interface RectangleOptions<T, X, Y> extends MarkOptions<T> {
 	yEnd: Read<T, Y>;
 }
 
-/** A rectangle for each item, from one corner to the other. */
+/**
+ * A rectangle for each item, from one corner to the other.
+ *
+ * @param items The data, one item for each mark or point.
+ */
 export function rectangle<T, X, Y>(items: readonly T[], options: RectangleOptions<T, X, Y>): ChartMark<X, Y> {
 	return (to) => {
 		const found = to.bySeries(items, options.series, (item) => {
@@ -156,6 +178,8 @@ export interface BandOptions<T, X, Y> extends RangeOptions<T, X, Y> {
  * A light band between two values at each item, one for each series: a forecast's
  * likely range, a reading and its margin of error. A `line` after it in the same
  * series reads as the value, and the band as how far it might go.
+ *
+ * @param items The data, one item for each mark or point.
  */
 export function band<T, X, Y>(items: readonly T[], { interpolation = 'linear', ...options }: BandOptions<T, X, Y>): ChartMark<X, Y> {
 	return ranges('band', items, options, { interpolation });
@@ -165,6 +189,8 @@ export function band<T, X, Y>(items: readonly T[], { interpolation = 'linear', .
  * A thin line from one value to another at each item. With a `point` at each end
  * it is a dumbbell, from zero with one at its top a lollipop, and over a bar its
  * margin of error. It is said only where no other mark at its place says its ends.
+ *
+ * @param items The data, one item for each mark or point.
  */
 export function stem<T, X, Y>(items: readonly T[], options: RangeOptions<T, X, Y>): ChartMark<X, Y> {
 	return ranges('stem', items, options, {});
@@ -198,9 +224,15 @@ export interface SampleBoxOptions<T, X, Y> extends MarkOptions<T> {
  * A box plot at each item: a box over the middle half of its values with a line at
  * the median, whiskers out to the rest, and a point for each far past them. From
  * its `samples`, or from five numbers worked out already.
+ *
+ * @param items The data, one item for each mark or point.
  */
 export function box<T, X, Y>(items: readonly T[], options: SampleBoxOptions<T, X, Y>): ChartMark<X, Y>;
-/** A box plot at each item, from five numbers worked out already. */
+/**
+ * A box plot at each item, from five numbers worked out already.
+ *
+ * @param items The data, one item for each mark or point.
+ */
 export function box<T, X, Y>(items: readonly T[], options: BoxOptions<T, X, Y>): ChartMark<X, Y>;
 export function box<T, X, Y>(items: readonly T[], options: SampleBoxOptions<T, X, Y> | BoxOptions<T, X, Y>): ChartMark<X, Y> {
 	return (to) => {
@@ -250,6 +282,8 @@ export interface CellOptions<T, X, Y> {
 /**
  * A heat map's cell at each item, shaded by its value along the chart's `ramp`, with
  * a scale under the plot. With patterns on, its value is written in it as well.
+ *
+ * @param items The data, one item for each mark or point.
  */
 export function cell<T, X, Y>(items: readonly T[], options: CellOptions<T, X, Y>): ChartMark<X, Y> {
 	return (to) => {
@@ -330,6 +364,8 @@ export function region<X = never, Y = never>(options: RegionOptions<X, Y>): Char
  *
  * With no `endYAxis`, or where the axis up is a category one, they are drawn
  * against the start axis as any other.
+ *
+ * @param marks The marks to read against that axis.
  */
 export function onEndAxis<X, Y>(marks: readonly ChartMark<X, Y>[]): ChartMark<X, Y> {
 	return (to) => to.onEndAxis(() => marks.forEach((mark) => mark(to)));

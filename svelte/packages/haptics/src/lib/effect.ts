@@ -91,6 +91,9 @@ export type HapticEffect =
  * ```ts
  * haptics.play(scaled({ kind: 'lowTick', strength: 0.6 }, speed));
  * ```
+ *
+ * @param effect The haptic to change. It is left as it was, and one with no strength counts as 1.
+ * @param factor What to multiply the strength by.
  */
 export function scaled<Effect extends HapticEffect>(effect: Effect, factor: number): Effect {
 	return { ...effect, strength: (effect.strength ?? 1) * factor };

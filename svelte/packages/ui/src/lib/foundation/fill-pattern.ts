@@ -75,6 +75,9 @@ export interface FillPatternOptions {
  * It is cut to the element's `border-radius`. A wash of the colour of the words
  * is the one to draw it in, because that reads over the ground without fighting
  * them. It uses the element's `::before`.
+ *
+ * @param pattern What to draw.
+ * @param colour The pattern's colour: a wash of the content's colour reads over the ground without fighting the text on it.
  */
 export function fillPattern(pattern: FillPattern, colour: Colour, { scale = 1 }: FillPatternOptions = {}): string {
 	const drawn = typeof pattern === 'string' ? named[pattern] : pattern;

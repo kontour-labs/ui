@@ -30,6 +30,9 @@ export class DragType<T> {
 	readonly name: string;
 	declare private readonly carries: (payload: T) => T;
 
+	/**
+	 * @param name What to call it, for whoever is debugging.
+	 */
 	constructor(name: string) {
 		this.name = name;
 	}

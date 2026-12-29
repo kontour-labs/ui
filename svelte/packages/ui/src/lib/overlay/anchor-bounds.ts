@@ -15,6 +15,8 @@ import { boundsOf } from './written-in.ts';
  * isn't laid out it says nothing, so that a menu closing with its page leaves
  * from where it was. A menu written inside what it belongs to needs none of
  * this: that is `DropdownMenu`.
+ *
+ * @param onBounds Called with where it is each time that changes, and with `undefined` once it has gone.
  */
 export function anchorBounds(onBounds: (bounds: Rect | undefined) => void): Attachment<HTMLElement> {
 	return (element) => {

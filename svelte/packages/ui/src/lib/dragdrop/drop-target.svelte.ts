@@ -64,6 +64,9 @@ export class DropTargetState<T = unknown> {
 		});
 	}
 
+	/**
+	 * @param label What it is called, "Timetables", for a screen reader to say.
+	 */
 	constructor(label: string, options: DropTargetOptions<T> = {}) {
 		this.label = label;
 		const { external } = options;
@@ -160,6 +163,8 @@ export function registers(target: Target, element: HTMLElement, found = enclosin
  * ```svelte
  * <div {@attach dropTarget(bin, { disabled: full })}>…</div>
  * ```
+ *
+ * @param state What it takes and what it does with it.
  */
 export function dropTarget<T>(state: DropTargetState<T>, options: { /** Nothing can be dropped on it. */ disabled?: boolean } = {}): Attachment<HTMLElement> {
 	return (element) => {

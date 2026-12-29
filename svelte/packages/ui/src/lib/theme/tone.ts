@@ -18,6 +18,9 @@ export type Tone = 'neutral' | 'info' | 'accent' | 'success' | 'warning' | 'dang
 /**
  * The mark for a tone, from `useTheme().icons`: its own glyph, and `info` for
  * the two that are only notes.
+ *
+ * @param icons The theme's icons, to take the mark from.
+ * @param tone The tone to mark.
  */
 export function toneIcon(icons: SystemIcons, tone: Tone): IconSource {
 	// An accent note differs from an informational one in emphasis and not in

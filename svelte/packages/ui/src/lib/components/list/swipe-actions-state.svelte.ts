@@ -79,6 +79,8 @@ export class SwipeActionsState {
 	 * Slides there, or under reduced motion is there at once. Asked before the row
 	 * is on the page, it goes as soon as it is. Done when it has arrived, or been
 	 * sent or taken somewhere else.
+	 *
+	 * @param value Where to slide the row to: closed, or open on one side.
 	 */
 	async animateTo(value: SwipeValue): Promise<void> {
 		this.#pending?.done();

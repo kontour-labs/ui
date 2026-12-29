@@ -32,7 +32,11 @@ export class PullToRefreshState {
 		return this.#willRefresh;
 	}
 
-	/** Pulls it by this many pixels, down being more, and answers how many of them it went. */
+	/**
+	 * Pulls it by this many pixels, down being more, and answers how many of them it went.
+	 *
+	 * @param delta How far to pull, in pixels. Negative lets it back up.
+	 */
 	drag(delta: number): number {
 		const before = this.#offset;
 		// Stiffer on the way out alone, or a finger would go nowhere for a while on its way back.
