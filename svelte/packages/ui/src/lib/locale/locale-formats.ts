@@ -36,9 +36,13 @@ export interface TimeLayout {
 export interface NumberSymbols {
 	/** The locale's zero. The other nine follow it in Unicode. */
 	readonly zeroDigit: string;
+	/** What is between a number and its fraction: the point of 1.5. */
 	readonly decimalSeparator: string;
+	/** What is between the thousands: the comma of 1,000. */
 	readonly groupingSeparator: string;
+	/** What goes before a number under zero. */
 	readonly minusSign: string;
+	/** What a percentage is written with. */
 	readonly percentSign: string;
 	/** How many digits are in the group next to the separator. */
 	readonly groupingSize: number;
@@ -74,6 +78,7 @@ export interface NumberSymbols {
 export interface LocaleFormats {
 	/** The locale these are for, as a language tag. */
 	readonly locale: string;
+	/** The clock, the order of a date and the first day of the week that it writes by. */
 	readonly conventions: DateTimeConventions;
 	/** The digits and separators numbers are written with. */
 	readonly symbols: NumberSymbols;
@@ -132,6 +137,7 @@ export interface LocaleFormats {
 	firstGrapheme(text: string): string;
 	/** Capitals, as this language writes them: `i` is `İ` in Turkish. */
 	uppercase(text: string): string;
+	/** In small letters, as this language writes them. */
 	lowercase(text: string): string;
 
 	/** These formats with some conventions changed. Any left out stay as they are. */

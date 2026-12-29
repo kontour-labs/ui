@@ -13,8 +13,11 @@ export type DateOrder = 'dayMonthYear' | 'monthDayYear' | 'yearMonthDay';
 
 /** What `DateTimeConventions` is made of. */
 export interface Conventions {
+	/** Whether hours go to 23, or to 12 twice. */
 	hourCycle?: HourCycle;
+	/** Which of the day, the month and the year comes first. */
 	dateOrder?: DateOrder;
+	/** The day a calendar's weeks start on. */
 	firstDayOfWeek?: DayOfWeek;
 }
 

@@ -11,9 +11,11 @@
 
 /** A day of the calendar, with no time and no time zone: `{ year: 2026, month: 6, day: 5 }`. A `Temporal.PlainDate` is one. */
 export interface LocalDate {
+	/** The year in full, 2026. */
 	readonly year: number;
 	/** From 1, as people count them, and not from 0 as `Date` does. */
 	readonly month: number;
+	/** The day of the month, from 1. */
 	readonly day: number;
 }
 
@@ -21,6 +23,7 @@ export interface LocalDate {
 export interface LocalTime {
 	/** From 0 to 23, whatever clock it is shown on. */
 	readonly hour: number;
+	/** From 0 to 59. */
 	readonly minute: number;
 }
 

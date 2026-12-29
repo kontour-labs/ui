@@ -5,8 +5,11 @@
 	export interface VerticalDividerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
 		/** The theme's `dividerThickness` where it is left out, which is thicker at high contrast. */
 		thickness?: Length;
+		/** What it is drawn in. The theme's outline where it is left out. */
 		colour?: Colour;
+		/** How far below the top it starts. */
 		topIndent?: Length;
+		/** How far short of the bottom it stops. */
 		bottomIndent?: Length;
 	}
 </script>
