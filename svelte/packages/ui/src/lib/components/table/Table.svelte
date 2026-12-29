@@ -23,6 +23,7 @@
 		narrowStickyColumns?: boolean;
 		/** Whether every second row has a ground of its own. */
 		striped?: boolean;
+		/** The rules between things: none, one under each row, or one between the columns as well. */
 		lines?: TableLines;
 		/** Whether it has a line round it, and round corners. */
 		outlined?: boolean;
@@ -34,9 +35,11 @@
 		sortAscendingIcon?: IconSource;
 		/** The theme's, where it is left out. */
 		sortDescendingIcon?: IconSource;
+		/** Whether rows can be picked, and how many at once. */
 		selection?: TableSelection;
 		/** The keys of the rows that are picked. Bind it, or hear `onSelectedChange`. */
 		selected?: ReadonlySet<K>;
+		/** Called with the keys of every row that is now picked. */
 		onSelectedChange?: (selected: Set<K>) => void;
 		/** Opens a row. With `selection="multiple"` as well, the checkbox picks it. */
 		onRowClick?: (item: T) => void;
@@ -44,6 +47,7 @@
 		rowHref?: (item: T) => string;
 		/** What a screen reader calls a row, in place of the words in its cells. */
 		rowAnnouncement?: (item: T) => string;
+		/** The table's colours. Any left out is the theme's. */
 		colours?: Partial<TableColours>;
 		/** The least a row can be. The theme's `controlHeightMedium`, where it is left out. */
 		rowMinHeight?: Length;
