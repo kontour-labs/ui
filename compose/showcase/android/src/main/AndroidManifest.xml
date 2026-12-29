@@ -5,6 +5,7 @@
          every app that targets it; this is for the phones before it. -->
     <application
         android:enableOnBackInvokedCallback="true"
+        android:icon="@mipmap/ic_launcher"
         android:label="kui"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.NoActionBar">

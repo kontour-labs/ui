@@ -149,13 +149,20 @@ and what each has caught, is in [`building/testing.md`](building/testing.md).
 
 ## The catalog
 
-`Catalog()` in `:ui-catalog` is every component, in every state, running on all
-five targets from one source. It opens on **About** — what the library is, how
-to add it, a theming primer and where the writing lives — because a gallery
-whose first page is a colour ramp tells someone who has just been handed the
-library none of that, and reads as a test fixture rather than as documentation.
-That page is also written entirely with shipped components, which makes it the
-one place the system has to work as a document rather than as a form. It carries the switches that are hardest to check
+`Catalog()` in `:ui-catalog` is the showcase app: **kui**, running on all five
+targets from one source. It has four places. **Components** has a page for each
+one, in the documentation's groups, with a live example and a control for every
+parameter worth turning; a control that would do nothing says what it needs.
+**Apps** has the small apps, where the components have to work together.
+**Theme** has the colours, type, shapes, spacing and motion, and **Tools** has
+the readouts for a real device. The mark in the corner opens **About**, which is
+written entirely with shipped components, and so is the
+one place the system has to work as a document rather than as a form.
+
+`ComponentPagesTest` fails when a public component has no page or a parameter
+has no control, and `DemoRenderTest` when a control changes nothing.
+
+The display settings, one press away on every page, are the switches that are hardest to check
 by eye and easiest to get wrong — dark, high contrast, text size to 200%,
 right-to-left, reduced motion, and a forced input modality — so a component can
 be seen under each without changing a system setting.

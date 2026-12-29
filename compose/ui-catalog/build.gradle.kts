@@ -136,6 +136,8 @@ tasks.withType<Test>().configureEach {
     // Goldens are inputs now, so a change to one re-runs the comparison rather
     // than being skipped as up-to-date.
     inputs.dir(layout.projectDirectory.dir("screenshots")).withPropertyName("screenshotGoldens")
+    // What `ComponentPagesTest` holds the showcase's pages to.
+    inputs.file(rootProject.layout.projectDirectory.file("../design/parity/compose.json")).withPropertyName("parityManifest")
 }
 
 // ---------------------------------------------------------------------------

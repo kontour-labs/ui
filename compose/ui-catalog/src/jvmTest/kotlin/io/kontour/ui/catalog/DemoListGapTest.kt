@@ -18,7 +18,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.kontour.ui.components.list.ListItemDefaults
 import io.kontour.ui.demo.ComponentDemo
-import io.kontour.ui.demo.DemoCard
 import io.kontour.ui.demo.PullToRefreshDemo
 import io.kontour.ui.demo.SelectionRowDemo
 import io.kontour.ui.demo.SwipeActionsDemo

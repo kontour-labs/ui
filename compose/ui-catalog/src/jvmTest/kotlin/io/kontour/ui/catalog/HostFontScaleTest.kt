@@ -27,15 +27,15 @@ import kotlin.test.assertTrue
  *
  * ### Ink, not layout — and a canvas tall enough for it to mean anything
  *
- * Bigger type means more pixels that are not the background. Counting them is
+ * Bigger type means more dark pixels. Counting them is
  * indifferent to where the text lands, which a position assertion would not be:
  * a larger scale reflows the page, so measuring a position measures the reflow.
  * The technique comes from `ComponentRenderTest.inkedFraction`.
  *
  * **The canvas has to be taller than the content, and the first version was
  * not.** At 760×1500 — the shell goldens' size — 130% type drew *fewer* inked
- * pixels than 100%: 92,139 against 93,026. Nothing was wrong; the About page
- * scrolls, so larger type pushes more of it past the bottom edge than the
+ * pixels than 100%: 92,139 against 93,026. Nothing was wrong; the page it
+ * opened on scrolls, so larger type pushes more of it past the bottom edge than the
  * larger glyphs add. The count was measuring how much of the page fits, which
  * is the opposite of the question. At 6000px nothing is cut and the number says
  * what it looks like it says.
@@ -46,7 +46,10 @@ class HostFontScaleTest {
     private val height = 6000
 
     /**
-     * How many pixels of the gallery are not its background, at [fontScale].
+     * How many dark pixels the gallery draws, at [fontScale]: its words and icons.
+     *
+     * Dark rather than "not the background", because it opens on a list of
+     * components now, whose rows fill most of the canvas at any scale.
      *
      * The settings are pinned the way `CatalogScreenshotTest` pins them and for
      * the same reason — a render that depends on the machine's appearance
@@ -73,11 +76,11 @@ class HostFontScaleTest {
             scene.close()
         }
         val bitmap = Bitmap.makeFromImage(image)
-        val background = bitmap.getColor(2, height - 2)
         var inked = 0
         for (y in 0 until height) {
             for (x in 0 until width) {
-                if (bitmap.getColor(x, y) != background) inked++
+                val colour = bitmap.getColor(x, y)
+                if ((colour shr 8 and 0xFF) < DarkerThan) inked++
             }
         }
         return inked
@@ -110,6 +113,9 @@ class HostFontScaleTest {
     }
 
     private companion object {
+        /** Under this much green a pixel is ink: darker than any ground in the light scheme. */
+        const val DarkerThan = 128
+
         /**
          * How much more ink 130% type must draw than 100%.
          *

@@ -336,10 +336,26 @@ import sys
 # the rest that it bundles, and a web app's distribution gets them with the fonts.
 # They have to go along and no browser asks for one, so they are weighed apart and
 # aren't counted in `MAX_FILES`. `other` is what it was.
+#
+# Raised 2026-12-29 for 0.6.2, from a full distribution measured here, on a Mac, on
+# 22d8876f: the gallery built again, with a page for every component. `app` is
+# 3,406,559, over its ceiling by 26,559 and +126,702 on 0.6.0's 3,279,857. The rest
+# stay inside: `js` 153,761, `other` 9,281 with the browser tab's icons in it, and
+# `total` 7,004,339. Since `app` was last measured:
+#
+#   library    +6324  −1067  0.6.1 and 0.6.2
+#   charts     +213   −14    the same
+#   gallery    +11975 −3987  a control for every parameter, and what each one needs
+#
+# Under 10 gzip bytes a line, where the library's own cost 15 to 25: most of these
+# are knobs, one much like the next.
+#
+# `MAX_FILES` from 14 to 16: the page had no icon, and has three now. `favicon.svg`
+# is most browsers', and an old one and an iPhone's home screen want a PNG each.
 
 CEILINGS = {
     "skiko": 3_130_000,
-    "app": 3_380_000,
+    "app": 3_510_000,
     "js": 160_000,
     "fonts": 370_000,
     "other": 10_000,
@@ -357,7 +373,7 @@ CEILINGS = {
 # fetched resource is spending against a different budget than it looks.
 #
 # The licences in `META-INF` are left out, since nothing asks for them.
-MAX_FILES = 14
+MAX_FILES = 16
 
 # The probes in `probes/`, in gzip bytes of each one's own `.wasm`, under the
 # same rule as `CEILINGS`. Each is listed with the probe it is read against,

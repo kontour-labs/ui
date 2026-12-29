@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For themed icons, which the phone tints: the same shapes in one colour, as
+     strong as docs/brand/kui-mark-one-colour-black.svg has them. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.07056"
+        android:scaleY="0.07056"
+        android:translateX="22.68"
+        android:translateY="19.08">
+        <path
+            android:fillColor="#000000"
+            android:fillAlpha="0.4"
+            android:pathData="M307.3 184H496.7C644.6 184 712 251.4 712 399.3V588.7C712 736.6 644.6 804 496.7 804H307.3C159.4 804 92 736.6 92 588.7V399.3C92 251.4 159.4 184 307.3 184Z" />
+        <path
+            android:fillColor="#000000"
+            android:pathData="M303.6 362H414.4C496.6 362 534 399.4 534 481.6V592.4C534 674.6 496.6 712 414.4 712H303.6C221.4 712 184 674.6 184 592.4V481.6C184 399.4 221.4 362 303.6 362Z" />
+    </group>
+</vector>
