@@ -1921,6 +1921,8 @@ val componentRegistry: List<ComponentSpec> = buildList {
             activatedByClick = false,
             control = ControlLocator.TextInput,
             accessibleName = "Code",
+            // Its boxes are square where there is room, and narrow to what there is.
+            sizesToCanvas = true,
             states = listOf(
                 RenderState("error") { modifier ->
                     CodeInput(
