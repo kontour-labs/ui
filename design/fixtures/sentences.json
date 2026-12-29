@@ -11,6 +11,10 @@
     { "parts": ["Only one"], "separator": ". ", "said": "Only one" },
     { "parts": [], "separator": ". ", "said": "" },
     { "parts": ["保存しました。", "3件"], "separator": "。", "said": "保存しました。3件" },
-    { "parts": ["保存しました", "3件"], "separator": "。", "said": "保存しました。3件" }
+    { "parts": ["保存しました", "3件"], "separator": "。", "said": "保存しました。3件" },
+    { "parts": ["Saved.", "3件"], "separator": "。", "said": "Saved. 3件" },
+    { "parts": ["“Saved.”", "(3 stops.)", "Done"], "separator": ". ", "said": "“Saved.” (3 stops.) Done" },
+    { "parts": ["\u2068تم الحفظ؟\u2069", "3"], "separator": ". ", "said": "\u2068تم الحفظ؟\u2069 3" },
+    { "parts": ["(3)", "\"Perth\"", "New"], "separator": ". ", "said": "(3). \"Perth\". New" }
   ]
 }

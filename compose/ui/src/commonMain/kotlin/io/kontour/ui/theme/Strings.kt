@@ -938,7 +938,13 @@ internal fun fillArguments(template: String, arguments: Array<out String>): Stri
 }
 
 /** What a sentence can already end with, in any of the scripts an app may be in. */
-private const val SentenceEnds = ".!?\u2026\u3002\uFF61\uFF01\uFF1F\u061F\u06D4\u0964\u0589"
+private const val SentenceEnds = ".!?\u2026\u3002\uFF61\uFF01\uFF1F\u061F\u06D4\u0964\u0965\u0589\u17D4\u104B\u1362"
+
+/**
+ * What can come after that and still be the end of it: a quotation mark, a bracket,
+ * and the marks nobody sees that keep words of another direction to themselves.
+ */
+private const val SentenceClosers = "\"'\u201D\u2019\u00BB\u203A)]}\u300D\u300F\uFF09\u3011\u300B\u3009\u200E\u200F\u202C\u2069"
 
 /**
  * [parts] with [separator] between them, but for its full stop after a part that has
@@ -959,9 +965,11 @@ fun joinSentences(parts: List<String>, separator: String): String = buildString 
     val space = separator.substring(separator.trimEnd().length)
     parts.forEachIndexed { index, part ->
         val ended = part.trimEnd()
+        val end = ended.lastOrNull { it !in SentenceClosers && !it.isWhitespace() }
         when {
             index == parts.lastIndex -> append(part)
-            ended.isNotEmpty() && ended.last() in SentenceEnds -> append(ended).append(space)
+            // "Saved.3" is one word where the separator has no space of its own.
+            end != null && end in SentenceEnds -> append(ended).append(if (space.isEmpty() && end in ".!?") " " else space)
             else -> append(part).append(separator)
         }
     }
