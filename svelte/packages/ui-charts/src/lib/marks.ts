@@ -298,7 +298,7 @@ export interface RegionOptions<X, Y> {
 	yEnd?: Y;
 	/** Inside its top corner. A screen reader hears it and its span. */
 	label?: string;
-	/** How it is filled, over the theme's own look for one. */
+	/** What it is shaded with: its colour, its pattern as hatching in that colour, and its line as an edge round it. A region has no points, so a symbol does nothing. */
 	style?: SeriesStyle;
 }
 

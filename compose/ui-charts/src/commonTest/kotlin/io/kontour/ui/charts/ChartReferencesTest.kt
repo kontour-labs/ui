@@ -1,7 +1,18 @@
 package io.kontour.ui.charts
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import io.kontour.ui.foundation.FillPattern
+import io.kontour.ui.theme.KontourTheme
 import io.kontour.ui.theme.Tone
 import io.kontour.ui.locale.LocaleFormats
 import kotlin.test.Test
@@ -96,5 +107,47 @@ class ChartReferencesTest {
         assertEquals(0f, pinStart(centre = 5f, pinWidth = 40f, plotLeft = 0f, width = 300f))
         assertEquals(260f, pinStart(centre = 295f, pinWidth = 40f, plotLeft = 0f, width = 300f))
         assertEquals(30f, pinStart(centre = 50f, pinWidth = 40f, plotLeft = 0f, width = 300f))
+    }
+
+    /** How many pixels of a region are darker than its wash, which is every one that is hatching or edge. */
+    @OptIn(ExperimentalTestApi::class)
+    private fun inked(style: SeriesStyle): Int {
+        var count = 0
+        runComposeUiTest {
+            setContent {
+                KontourTheme(darkTheme = false, reduceMotion = true) {
+                    Chart(
+                        xAxis = ChartAxis.number(),
+                        yAxis = ChartAxis.number(),
+                        modifier = Modifier.background(Color.White).size(300.dp, 200.dp),
+                        colours = ChartDefaults.colours(series = listOf(Color.Transparent), grid = Color.Transparent, axis = Color.Transparent),
+                        showLegend = false,
+                        showPatterns = false,
+                        animateData = false,
+                    ) {
+                        line(listOf(0, 10), x = { it }, y = { it })
+                        region(xStart = 3, xEnd = 7, style = style)
+                    }
+                }
+            }
+            val pixels = onRoot().captureToImage().toPixelMap()
+            for (y in 0 until pixels.height) for (x in 0 until pixels.width) {
+                val it = pixels[x, y]
+                if (it.blue - it.red > 0.25f) count++
+            }
+        }
+        return count
+    }
+
+    @Test
+    fun aRegionIsHatchedAndEdgedInItsOwnColour() {
+        val blue = SeriesStyle(colour = Color(0xFF0000FF))
+        assertEquals(0, inked(blue), "a wash and nothing more")
+        assertEquals(0, inked(blue.copy(symbol = PointSymbol.Square)), "a region has no points")
+        val hatched = inked(blue.copy(pattern = FillPattern.Diagonal))
+        assertTrue(hatched > 200, "hatched: $hatched")
+        val solid = inked(blue.copy(line = LinePattern.Solid))
+        val dashed = inked(blue.copy(line = LinePattern.Dashed))
+        assertTrue(dashed in 50 until solid, "edged: $dashed of $solid dashed")
     }
 }

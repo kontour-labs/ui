@@ -407,8 +407,9 @@ interface ChartScope<X : Any, Y : Any> {
      * @param yStart Where it starts up, or null for the plot's edge.
      * @param yEnd Where it ends up, or null for the plot's edge.
      * @param label What it marks, "Forecast", or null for no label.
-     * @param style The colour it is shaded in, which is all that a region takes
-     *   from a style, or null for the selection's colour.
+     * @param style What it is shaded with: its colour, its pattern as hatching
+     *   in that colour, and its line as an edge round it. A region has no points,
+     *   so a symbol does nothing. Null for a plain wash of the selection's colour.
      */
     fun region(
         xStart: X? = null,

@@ -19,6 +19,8 @@ export interface Drawn {
 	fill?: string;
 	/** Over its fill. */
 	pattern?: FillPattern;
+	/** What the pattern is drawn in, where that isn't the chart's `patternInk`. */
+	ink?: string;
 	stroke?: string;
 	strokeWidth?: number;
 	dash?: string;
@@ -39,6 +41,8 @@ export interface Written {
 	/** Which of its axis's labels, or which reference's: what moves a chart in a test. */
 	of: 'x' | 'y' | 'yEnd' | 'rule' | 'region' | 'cell';
 	opacity?: number;
+	/** On the chart's ground, over a rule or hatching. */
+	backed?: boolean;
 	/** The shade behind it, which it has to read on. */
 	on?: string;
 }
@@ -90,6 +94,7 @@ export interface DrawOptions {
 }
 
 const regionOpacity = 0.12;
+const regionPatternOpacity = 0.35;
 /** Lighter than an area. An area is a value, and a band a range. */
 const bandOpacity = 0.22;
 const markedOpacity = 0.16;
@@ -142,8 +147,14 @@ export function drawChart(frame: ChartFrame, chart: ResolvedChart, options: Draw
 	for (const region of chart.regions) {
 		const d = rectPath(regionRect(region, m.up(region.onEnd), chart), corner);
 		const colour = lookOf(0, [colours.selection], false, region.style).colour;
-		// Edged with patterns on, so that it is a shape and not only a tint.
-		if (d) behind.push({ d, fill: colour, opacity: regionOpacity }, ...(patterns ? [{ d, stroke: colour, strokeWidth: hairline }] : []));
+		if (!d) continue;
+		behind.push({ d, fill: colour, opacity: regionOpacity });
+		// In its own colour: a series' ink is the ground's, to cut into a solid fill, and couldn't be seen on a wash.
+		const { pattern, line } = region.style ?? {};
+		if (pattern && pattern !== 'solid') behind.push({ d, pattern, ink: colour, opacity: regionPatternOpacity });
+		// Edged where its style has a line, and with patterns on, so that it is a shape and not only a tint.
+		if (line) behind.push({ d, stroke: colour, strokeWidth: rule, dash: dashArray(line, hairline * 2) });
+		else if (patterns) behind.push({ d, stroke: colour, strokeWidth: hairline });
 	}
 
 	// Under the marks they are a reference for, so that a point on a target is the
@@ -495,7 +506,7 @@ function writeReferences(frame: ChartFrame, chart: ResolvedChart, m: Mapper, set
 		};
 		const target = settled.regions[index] ?? region;
 		const choice = Math.max(0, spots(regionRect(target, goal.up(target.onEnd), settled)).findIndex((it) => clear(it, words)));
-		written.push({ words, ...spots(regionRect(region, m.up(region.onEnd), chart))[choice]!, alignX: 0, alignY: 0, style: 'label', of: 'region' });
+		written.push({ words, ...spots(regionRect(region, m.up(region.onEnd), chart))[choice]!, alignX: 0, alignY: 0, style: 'label', of: 'region', backed: (region.style?.pattern ?? 'solid') !== 'solid' });
 	});
 
 	chart.rules.forEach((rule, index) => {
@@ -514,7 +525,7 @@ function writeReferences(frame: ChartFrame, chart: ResolvedChart, m: Mapper, set
 		// Held by whichever edge it is against, in case the words are not quite the width they were thought to be.
 		const alignX = (choice < 2) === rtl ? 0 : 1;
 		const at = spots(y)[choice]!;
-		written.push({ words, x: at.x + alignX * words.width, y: at.y, alignX, alignY: 0, style: 'label', of: 'rule' });
+		written.push({ words, x: at.x + alignX * words.width, y: at.y, alignX, alignY: 0, style: 'label', of: 'rule', backed: true });
 	});
 	return written;
 }

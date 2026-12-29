@@ -36,6 +36,7 @@ import io.kontour.ui.charts.Sparkline
 import io.kontour.ui.charts.rememberChartRangeSelectionState
 import io.kontour.ui.charts.rememberChartSelectionState
 import io.kontour.ui.charts.rememberChartSeriesVisibilityState
+import io.kontour.ui.foundation.FillPattern
 import io.kontour.ui.components.action.Button
 import io.kontour.ui.components.action.ButtonSize
 import io.kontour.ui.components.action.ButtonVariant
@@ -306,6 +307,9 @@ private val markPoints = Knob.Flag("Points on lines", initial = true)
 /** A capacity ruled across, a holiday shaded and three events pinned, on the charts across months. */
 private val markReferences = Knob.Flag("Rules and a region", initial = true)
 
+/** The holiday hatched, with a dashed edge, and not only shaded. */
+private val markHatched = Knob.Flag("Region hatched", initial = false)
+
 /** The marks' code: the axis across, the axis up, and what goes in the braces. */
 private fun DemoScope.marksCode(): Triple<String, String, String> {
     val category = "ChartAxis.category<String>()"
@@ -378,13 +382,15 @@ internal val ChartMarksDemo = ComponentDemo(
     slug = "chart-marks",
     name = "Chart marks",
     summary = "A Chart is made of marks, and a later mark is drawn on top of an earlier one.",
-    knobs = listOf(markKind, markStacking, markInterpolation, markPoints, markReferences, chartPatterns),
+    knobs = listOf(markKind, markStacking, markInterpolation, markPoints, markReferences, markHatched, chartPatterns),
     needs = mapOf(
         markStacking.needs(markKind, MarkKind.Bar, MarkKind.LyingBar, MarkKind.Area),
+        markHatched.needs(markReferences, true),
     ),
     code = {
         val (across, up, marks) = marksCode()
-        val references = "\nregion(xStart = \"Apr\", xEnd = \"May\", label = \"Holidays\")" +
+        val hatched = if (this[markHatched]) ", style = SeriesStyle(line = LinePattern.Dashed, pattern = FillPattern.Diagonal)" else ""
+        val references = "\nregion(xStart = \"Apr\", xEnd = \"May\", label = \"Holidays\"$hatched)" +
             "\nrule(y = 700, label = \"Capacity\")" +
             "\nrule(x = \"Jul\", label = \"Outage\", icon = Tabler.Outline.AlertTriangle, tone = Tone.Warning)"
         Sample(
@@ -407,6 +413,7 @@ internal val ChartMarksDemo = ComponentDemo(
     val interpolation = this[markInterpolation]
     val points = this[markPoints]
     val references = this[markReferences]
+    val hatched = this[markHatched]
     val patterns = patternsOr(this[chartPatterns])
     val formats = Theme.formats
     // Read out here: a chart's content records marks and is not composed.
@@ -585,7 +592,12 @@ internal val ChartMarksDemo = ComponentDemo(
                 }
                 // A school holiday shaded, and three events pinned, the last
                 // two close enough that one pin stands on the other.
-                region(xStart = "Apr", xEnd = "May", label = "Holidays")
+                region(
+                    xStart = "Apr",
+                    xEnd = "May",
+                    label = "Holidays",
+                    style = SeriesStyle(line = LinePattern.Dashed, pattern = FillPattern.Diagonal).takeIf { hatched },
+                )
                 rule(x = "Feb", label = "Launch")
                 rule(x = "Jun", label = "v1.2")
                 // An icon in place of the word, in the warning's colour, as a

@@ -28,8 +28,23 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 On `main`, and in the next release.
 
+### Changed
+
+- **`CommandPalette` shows its commands' groups.** Commands next to each other with the
+  same `group` are drawn as one, under its name. `group` was there before and did
+  nothing, so check the order of your commands if you already give it: the palette keeps
+  the order it is given, and a group in two places has two headings. Once something is
+  typed there are no headings, and the closest commands come first as before.
+- **`NavSearch`'s colours reach the field where it is typed in place**, as in an open
+  rail. `containerColour` and `contentColour` coloured only the pill. Left out, both look
+  as they did. In Compose their defaults are now `Color.Unspecified`. `contentColour` now
+  also colours the pill's glyph and its placeholder, which stayed grey whatever you gave.
+
 ### Fixed
 
+- **A chart's `region` uses its style's `pattern` and `line`.** It took only the colour.
+  A pattern hatches the region in its own colour, and a line is an edge round it. A
+  `symbol` still does nothing, because a region has no points.
 - **`ActivityCalendar` no longer crashes with small days.** This is Compose only. With a
   `cellSize` under 9dp it threw `Cannot coerce value to an empty range`, whether or not
   its days had marks.
