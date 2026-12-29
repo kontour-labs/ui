@@ -5,13 +5,17 @@
 	import type { CalendarSwitcher, CalendarView } from './periods.ts';
 
 	export interface CalendarHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
+		/** The calendar's own, which it names, moves and changes the view of. */
 		state: EventCalendarState;
 		/** Which views it can be switched to. Those of them that the calendar offers, and with one or none there is no switcher. */
 		views?: readonly CalendarView[];
 		/** The views side by side, or behind a button that names the one there is. Side by side becomes the button where there isn't room. */
 		switcher?: CalendarSwitcher;
+		/** The glyph of the button that goes back a day, a week or whatever is showing. */
 		previousIcon?: IconSource;
+		/** The glyph of the button that goes on by one. */
 		nextIcon?: IconSource;
+		/** The glyph of the button that comes back to today. */
 		todayIcon?: IconSource;
 	}
 </script>

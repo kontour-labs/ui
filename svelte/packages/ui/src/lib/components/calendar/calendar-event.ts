@@ -29,7 +29,9 @@ import { epochDay, epochMinute, lastDayOf, minutesPerDay } from './wall-time.ts'
 export interface CalendarEvent {
 	/** What it is known by when it changes. A moved event comes back with the same one, and no two have one between them. */
 	id: string | number;
+	/** What it is called. */
 	title: string;
+	/** When it starts, by the reader's own clock. It has no time zone. */
 	start: LocalDateTime;
 	/** Not before `start`. An event with no length, a reminder at nine, is drawn a quarter of an hour tall. */
 	end: LocalDateTime;
@@ -57,7 +59,7 @@ export function allDayEvent({
 	startDate,
 	endDate = startDate,
 	...rest
-}: Omit<CalendarEvent, 'start' | 'end' | 'allDay'> & { startDate: LocalDate; endDate?: LocalDate }): CalendarEvent {
+}: Omit<CalendarEvent, 'start' | 'end' | 'allDay'> & { /** The first day it is on. */ startDate: LocalDate; /** The last day it is on. The first, where it is left out. */ endDate?: LocalDate }): CalendarEvent {
 	const midnight = (date: LocalDate): LocalDateTime => ({ ...plusDays(date, 0), hour: 0, minute: 0 });
 	return { ...rest, start: midnight(startDate), end: midnight(plusDays(endDate, 1)), allDay: true };
 }
