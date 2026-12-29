@@ -46,6 +46,13 @@ class Quantity(
      * A language that does not use a category never produces it, so only the
      * forms a translation needs have to be given; any it leaves out fall back
      * to [other], which every language has.
+     *
+     * @param other The form for every number without one of its own.
+     * @param zero The form for none, in the languages that have one.
+     * @param one The form for one, "1 stop".
+     * @param two The form for two, in the languages that have one.
+     * @param few The form for a few, in the languages that have one.
+     * @param many The form for many, in the languages that have one.
      */
     fun select(
         other: String,

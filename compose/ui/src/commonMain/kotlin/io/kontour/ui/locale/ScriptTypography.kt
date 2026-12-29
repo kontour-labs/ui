@@ -52,6 +52,10 @@ data class ScriptTypography(
  * right line breaks for it. With [ScriptTypography.adjustMetrics], the styles
  * are adjusted for the locale's script as [ScriptTypography] describes; for
  * Latin, Greek and Cyrillic nothing else changes.
+ *
+ * @param locale The language and region the text is in.
+ * @param scripts The typeface for each script, and whether its styles are
+ *   adjusted.
  */
 fun Typography.forLocale(locale: Locale, scripts: ScriptTypography = ScriptTypography()): Typography {
     val tag = LocaleTag.of(locale)
@@ -106,6 +110,8 @@ fun Typography.forLocale(locale: Locale, scripts: ScriptTypography = ScriptTypog
  * security policy or an offline app will refuse. An app that supplies its own
  * faces through [ScriptTypography] preloads them with this and holds its first
  * frame until they are in.
+ *
+ * @param families The typefaces to load.
  */
 @Composable
 fun rememberFontsPreloaded(families: List<FontFamily>): Boolean {
