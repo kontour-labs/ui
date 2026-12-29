@@ -11,12 +11,17 @@
 	export interface ChatBubbleProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
 		/** What was said. */
 		children: Snippet;
+		/** Whether the reader sent it or was sent it, which is the side it is on and its colour. */
 		side: BubbleSide;
 		/** Where it sits among the bubbles from one sender: `groupPosition()` says. Corners that meet are squarer, and only the last has a tail. */
 		position?: GroupPosition;
+		/** Whether it has a tail. In a run from one person, only the last should. */
 		showTail?: boolean;
+		/** Its ground. By which side it is on, where it is left out. */
 		containerColour?: Colour;
+		/** The colour of its words. */
 		contentColour?: Colour;
+		/** Its corners, except those between two bubbles of a run. */
 		shape?: Shape;
 		/** The corner where two bubbles from one sender meet. */
 		joinedCorner?: Length;

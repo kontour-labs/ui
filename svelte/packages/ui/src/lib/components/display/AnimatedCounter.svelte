@@ -4,9 +4,11 @@
 	import type { TypeStyleName } from '../../theme/generated/tokens.ts';
 
 	export interface AnimatedCounterProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
+		/** The number, whose digits roll when it changes. */
 		value: number;
 		/** How it is written, with whatever goes round it. A whole number as the theme's locale has it, where it is left out. */
 		format?: (value: number) => string;
+		/** What it is written in. The colour of the words round it, where it is left out. */
 		colour?: Colour;
 		/** One of the theme's type styles. The surrounding one where it is left out. */
 		textStyle?: TypeStyleName;

@@ -4,6 +4,7 @@
 	import type { AvatarCorner } from './avatar.ts';
 
 	export interface AvatarDecorationProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
+		/** What sits on the avatar's corner. */
 		children: Snippet;
 		/** Which corner of the avatar it is nearest. */
 		at: AvatarCorner;

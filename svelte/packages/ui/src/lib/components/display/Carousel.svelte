@@ -12,6 +12,7 @@
 		'aria-label': string;
 		/** Keeps it on the page it is on, for a finger and for a key. */
 		disabled?: boolean;
+		/** How the pages move as one gives way to the next. */
 		carouselStyle?: CarouselStyle;
 		/** Room round the pages. At the sides, the pages either side show in it. */
 		contentPadding?: Length | { top?: Length; bottom?: Length; start?: Length; end?: Length };

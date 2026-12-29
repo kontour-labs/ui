@@ -19,6 +19,7 @@
 		tone?: Tone;
 		/** A ground of your own in place of the tone's, such as a route's. The words are black or white, whichever reads best on it. */
 		containerColour?: Colour;
+		/** Its corners. */
 		shape?: Shape;
 		/** What a screen reader says in place of the words, for an abbreviation. */
 		'aria-label'?: string;

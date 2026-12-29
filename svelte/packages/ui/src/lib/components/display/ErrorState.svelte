@@ -4,6 +4,7 @@
 	export interface ErrorStateProps extends StateParts {
 		/** Tries again, which gives it a button that does. An `action` of your own takes the button's place. */
 		onRetry?: () => void;
+		/** The words on its button. "Retry" where it is left out. */
 		retryLabel?: string;
 	}
 </script>

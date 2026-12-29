@@ -3,6 +3,7 @@
 	import type { Length } from '../../theme/css.ts';
 
 	export interface SkeletonTextProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+		/** How many lines the words are likely to be. The last is shorter than the rest. */
 		lines?: number;
 		/** How tall each bar is, which is less than the line it stands for. */
 		lineHeight?: Length;
