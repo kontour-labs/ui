@@ -716,7 +716,7 @@ private data class OutsetCornerSize(val base: CornerSize, val gap: Dp) : CornerS
 }
 
 /**
- * This shape, but never rounder than [floor] — or unchanged when [floor] is null.
+ * This shape, but never less round than [floor] — or unchanged when [floor] is null.
  *
  * The sibling of [inset] and [outset], and the one the receded screen behind a
  * sheet needs. That screen has to be concentric with the **display**, and the
