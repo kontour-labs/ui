@@ -80,6 +80,9 @@ import kotlin.math.abs
  * the digits: `오후 2:05`, `14.05`, `٢:٠٥ م`. It follows the platform setting
  * rather than being a parameter every call site has to remember to pass.
  *
+ * @param value The time chosen.
+ * @param onValueChange Called with the time for every row a wheel passes, which
+ *   is what to show.
  * @param enabled Whether the wheels can be turned. Disabled, the time is shown
  *   in the disabled content colour and answers nothing.
  * @param minuteStep Coarsens the minute wheel. A planner rarely wants
@@ -110,6 +113,8 @@ import kotlin.math.abs
  *   jumping, so the reader sees where the time went. The system clock's by
  *   default; null for no button, on a picker whose time has nothing to do with
  *   the present.
+ * @param formats How the time is written, and whether the clock has 12 hours or
+ *   24.
  * @param onValueChangeFinished Called when a wheel comes to rest after the
  *   reader turned it, and once when the wheels have reached Now.
  *   [onValueChange] follows every row a wheel passes; what should happen once —
@@ -583,9 +588,14 @@ internal fun TimeWheels(
  * is being presented. [DateField] and [DateTimeField] are the same field for a
  * [DatePicker] and a [DateTimePicker].
  *
+ * @param value The time chosen.
+ * @param onClick Called when the field is pressed, to open the picker.
+ * @param label What is written over the field, and what a screen reader calls
+ *   it.
  * @param supporting A line under the field, as a [DateField]'s.
  * @param errorMessage In place of [supporting], in the error colour, as a
  *   [DateField]'s.
+ * @param formats How the time is written.
  */
 @Composable
 fun TimeField(
