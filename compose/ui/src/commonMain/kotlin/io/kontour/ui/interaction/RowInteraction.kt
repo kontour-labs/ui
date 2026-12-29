@@ -1,6 +1,7 @@
 package io.kontour.ui.interaction
 
 import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.staticCompositionLocalOf
 
 /**
@@ -56,3 +57,15 @@ val LocalRowToggle = staticCompositionLocalOf<((Boolean) -> Unit)?> { null }
  * once, on the row.
  */
 internal val LocalRowEnabled = staticCompositionLocalOf { true }
+
+/**
+ * Whether the checkbox in this row is part ticked, for the row to say.
+ *
+ * The one thing that goes the other way, from the control up to its row. A
+ * `SelectionRow` is on or off and says so over whatever is in it, so a
+ * `TriStateCheckbox` drew its dash and a screen reader heard "not ticked". The
+ * box knows, and writes it here.
+ *
+ * `null` for a row that isn't a checkbox: a switch and a radio have no third state.
+ */
+internal val LocalRowMixed = staticCompositionLocalOf<MutableState<Boolean>?> { null }

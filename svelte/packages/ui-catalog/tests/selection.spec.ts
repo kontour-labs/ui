@@ -121,6 +121,18 @@ test.describe('Checkbox', () => {
 		await expect(all).not.toBeChecked();
 	});
 
+	test('in a row, the row says the third state, and a press asks for all of it', async ({ page }) => {
+		await open(page, '/components/tri-state-checkbox');
+		await page.getByRole('form', { name: 'Knobs' }).getByLabel(/In a row/).check();
+		const all = page.getByRole('checkbox', { name: 'Every line' });
+		const says = () => all.evaluate((it: HTMLInputElement) => [it.checked, it.indeterminate]);
+		await expect.poll(says).toEqual([false, true]);
+		await all.click();
+		await expect.poll(says).toEqual([true, false]);
+		await page.getByRole('checkbox', { name: 'Fremantle line' }).click();
+		await expect.poll(says).toEqual([false, true]);
+	});
+
 	test('a third state is there before the JavaScript', async ({ browser }) => {
 		await withoutScript(browser, '/specimen/tristatecheckbox', async (page) => {
 			await expect(page.getByRole('checkbox')).toHaveAttribute('aria-checked', 'mixed');

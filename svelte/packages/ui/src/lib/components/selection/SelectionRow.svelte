@@ -71,6 +71,9 @@
 	const id = $derived(given ?? uid);
 	let input: HTMLInputElement | undefined = $state();
 	let element: HTMLElement | undefined = $state();
+	let mixed = $state(false);
+	/** A switch and a radio have no such thing. */
+	const half = $derived(mixed && role === 'checkbox');
 
 	// Whether a row is a choice at all is settled when it is made.
 	provideSelectionRow(
@@ -87,6 +90,12 @@
 			get element() {
 				return element;
 			},
+			get mixed() {
+				return mixed;
+			},
+			set mixed(now) {
+				mixed = now;
+			},
 		},
 	);
 
@@ -98,13 +107,21 @@
 		if (news && early !== undefined && (early || role !== 'radio')) onSelectedChange?.(early);
 	});
 
-	async function change(now: boolean) {
-		if (now === selected) return;
+	// Half ticked is only a property, which HTML has no way to write.
+	$effect(() => {
+		if (input) input.indeterminate = half;
+	});
+
+	async function change(now: boolean, asked = false) {
+		if (now === selected && !(asked && half)) return;
 		selected = now;
 		onSelectedChange?.(now);
 		// A caller may have turned it down, and the browser's own has changed already.
 		await tick();
-		if (input && input.checked !== selected) input.checked = selected;
+		if (!input) return;
+		if (input.checked !== selected) input.checked = selected;
+		// A press has taken this off, whatever came of it.
+		input.indeterminate = half;
 	}
 
 	const shared = $derived({
@@ -127,7 +144,8 @@ A row that is a choice, all of which can be pressed.
 
 The row has the state, the `name` and the form's value. The `Checkbox`,
 `RadioButton` or `Switch` in it only draws them. For one of several, `RadioGroup`
-makes the rows.
+makes the rows. A `TriStateCheckbox` that is half ticked makes the row so too: a
+screen reader hears it, and a press asks for `true`.
 
 A choice that opens somewhere else has no `role`, and its value at the end:
 
@@ -158,13 +176,14 @@ A choice that opens somewhere else has no `role`, and its value at the end:
 			checked={selected}
 			{disabled}
 			onchange={(event) => {
-				const now = event.currentTarget.checked;
+				// Half ticked, a press asks for all of it, whichever way the caller counts it until then.
+				const now = event.currentTarget.checked || half;
 				// Dragged there, a switch has said so already.
 				if (event.isTrusted) {
 					if (role === 'radio') feedback.tap();
 					else feedback.toggle(now);
 				}
-				void change(now);
+				void change(now, true);
 				onchange?.(event);
 			}}
 			{@attach press}

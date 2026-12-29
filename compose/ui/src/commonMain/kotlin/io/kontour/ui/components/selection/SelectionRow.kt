@@ -20,10 +20,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +46,7 @@ import io.kontour.ui.interaction.rememberToggleFeedback
 import io.kontour.ui.interaction.rememberTapFeedback
 import io.kontour.ui.interaction.LocalRowEnabled
 import io.kontour.ui.interaction.LocalRowInteractionSource
+import io.kontour.ui.interaction.LocalRowMixed
 import io.kontour.ui.interaction.LocalRowToggle
 import io.kontour.ui.interaction.kontourIndication
 import io.kontour.ui.theme.Theme
@@ -78,6 +81,10 @@ import io.kontour.ui.a11y.LocalNamedByContent
  * the position. This takes [io.kontour.ui.components.list.ListItem]'s builder
  * rather than one of its own — but not its `onClick`, since being `toggleable`
  * or `selectable` by role is the whole reason it is a separate component.
+ *
+ * A [TriStateCheckbox] in the row makes it a part-ticked one while the box is
+ * [ToggleableState.Indeterminate]: a screen reader hears so, and a press asks for
+ * `true`.
  *
  * @param selected Whether it is chosen.
  * @param onSelectedChange What the row should now be, not that it was pressed.
@@ -120,13 +127,17 @@ fun SelectionRow(
     val interactions = interactionSource ?: remember { MutableInteractionSource() }
     val shape = rowShape(position)
 
+    // Part ticked, as the `TriStateCheckbox` in it says: see [LocalRowMixed].
+    val mixed = remember { mutableStateOf(false) }
+    val state = if (role == Role.Checkbox && mixed.value) ToggleableState.Indeterminate else ToggleableState(selected)
+
     val selectionModifier = when {
         // Inert, but still a checkbox that reads as checked. Dropping the
         // modifier entirely would leave a row a screen reader announces as
         // plain text.
-        onSelectedChange == null -> Modifier.webRole(role, selected).semantics {
+        onSelectedChange == null -> Modifier.webRole(role, state).semantics {
             this.role = role
-            toggleableState = ToggleableState(selected)
+            toggleableState = state
         }
 
         else -> when (role) {
@@ -145,9 +156,12 @@ fun SelectionRow(
             indication = kontourIndication(shape, pressScale = 1f),
         )
 
-        else -> Modifier.pointerCursor(enabled = enabled).webRole(role, selected).toggleable(
-            value = selected,
-            onValueChange = { now ->
+        else -> Modifier.pointerCursor(enabled = enabled).webRole(role, state).triStateToggleable(
+            state = state,
+            onClick = {
+                // Part ticked, a press asks for all of it, whichever way the caller
+                // counts it until then.
+                val now = state != ToggleableState.On
                 toggled(now)
                 onSelectedChange(now)
             },
@@ -184,6 +198,7 @@ fun SelectionRow(
         focusable = enabled && onSelectedChange != null,
         interaction = selectionModifier,
         rowToggle = rowToggle,
+        mixed = mixed.takeIf { role == Role.Checkbox },
         slots = slots,
     )
 }
@@ -250,6 +265,7 @@ fun SelectionRow(
         focusable = enabled && onClick != null,
         interaction = click,
         rowToggle = null,
+        mixed = null,
         slots = slots,
     )
 }
@@ -274,11 +290,12 @@ private fun SelectionRowFrame(
     focusable: Boolean,
     interaction: Modifier,
     rowToggle: ((Boolean) -> Unit)?,
+    mixed: MutableState<Boolean>?,
     slots: ListItemScope,
 ) {
     val colours = Theme.colours
     if (position != null) {
-        CompositionLocalProvider(LocalRowToggle provides rowToggle, LocalRowEnabled provides enabled) {
+        CompositionLocalProvider(LocalRowToggle provides rowToggle, LocalRowEnabled provides enabled, LocalRowMixed provides mixed) {
             DisableSelection {
                 ListItemImpl(
                     modifier = modifier,
@@ -303,6 +320,7 @@ private fun SelectionRowFrame(
         LocalRowInteractionSource provides interactions,
         LocalRowToggle provides rowToggle,
         LocalRowEnabled provides enabled,
+        LocalRowMixed provides mixed,
         // One node, named by its label; see `LocalNamedByContent`.
         LocalNamedByContent provides true,
     ) {

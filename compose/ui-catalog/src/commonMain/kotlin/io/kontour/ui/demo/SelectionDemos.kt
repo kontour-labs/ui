@@ -119,25 +119,62 @@ internal val CheckboxDemo = ComponentDemo(
 
 // --- TriStateCheckbox -----------------------------------------------------
 
+private val triStateInRow = Knob.Flag("In a row")
 private val triStateEnabled = Knob.Flag("Enabled", initial = true, param = "enabled")
 
 internal val TriStateCheckboxDemo = ComponentDemo(
     slug = "tri-state-checkbox",
     name = "TriStateCheckbox",
     summary = "A TriStateCheckbox stands above a list of checkboxes and shows whether all, none or some of them are ticked.",
-    knobs = listOf(triStateEnabled),
+    knobs = listOf(triStateInRow, triStateEnabled),
     code = {
-        Sample(
-            "TriStateCheckbox",
-            "state = state",
-            "onClick = { state = if (state == ToggleableState.On) ToggleableState.Off else ToggleableState.On }",
-            "contentDescription = \"All services\"",
-            before = "var state by remember { mutableStateOf(ToggleableState.Indeterminate) }",
-        )
+        val before = "var state by remember { mutableStateOf(ToggleableState.Indeterminate) }"
+        if (this[triStateInRow]) {
+            Sample(
+                "SelectionRow",
+                "selected = state == ToggleableState.On",
+                "onSelectedChange = { all -> state = ToggleableState(all) }",
+                "role = Role.Checkbox",
+                before = before,
+                body = "+\"All services\"\nleading { TriStateCheckbox(state = state, onClick = null) }",
+            )
+        } else {
+            Sample(
+                "TriStateCheckbox",
+                "state = state",
+                "onClick = { state = if (state == ToggleableState.On) ToggleableState.Off else ToggleableState.On }",
+                "contentDescription = \"All services\"",
+                before = before,
+            )
+        }
     },
 ) {
     var state by remember { mutableStateOf(ToggleableState.Indeterminate) }
     val enabled = this[triStateEnabled]
+    // Round all three, so each can be seen. An app's goes between on
+    // and off, and is only part ticked when its list is.
+    val next = {
+        state = when (state) {
+            ToggleableState.Off -> ToggleableState.On
+            ToggleableState.On -> ToggleableState.Indeterminate
+            ToggleableState.Indeterminate -> ToggleableState.Off
+        }
+    }
+    if (this[triStateInRow]) {
+        // The row is pressed, and says the box's state for it.
+        SelectionRow(
+            selected = state == ToggleableState.On,
+            onSelectedChange = { next() },
+            role = Role.Checkbox,
+            enabled = enabled,
+            modifier = Filling,
+        ) {
+            +"All services"
+            leading { TriStateCheckbox(state = state, onClick = null) }
+            trailing { +state.name }
+        }
+        return@ComponentDemo
+    }
     Row(
         horizontalArrangement = Arrangement.spacedBy(Theme.spacing.md),
         verticalAlignment = Alignment.CenterVertically,
@@ -146,15 +183,7 @@ internal val TriStateCheckboxDemo = ComponentDemo(
             state = state,
             enabled = enabled,
             contentDescription = "All services",
-            // Round all three, so each can be seen. An app's goes between on
-            // and off, and is only part ticked when its list is.
-            onClick = {
-                state = when (state) {
-                    ToggleableState.Off -> ToggleableState.On
-                    ToggleableState.On -> ToggleableState.Indeterminate
-                    ToggleableState.Indeterminate -> ToggleableState.Off
-                }
-            },
+            onClick = next,
         )
         Text(state.name, style = Theme.typography.bodyMedium, colour = Theme.colours.contentMuted)
     }

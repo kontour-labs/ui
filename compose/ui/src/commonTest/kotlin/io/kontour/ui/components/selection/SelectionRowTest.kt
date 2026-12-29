@@ -5,6 +5,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.Role
 import io.kontour.ui.foundation.GroupPosition
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsOff
@@ -152,5 +155,62 @@ class SelectionRowTest {
             waitForIdle()
             assertEquals(1, opened)
         }
+    }
+
+    /**
+     * A row says its own state over whatever is in it, and it is on or off: a list with
+     * some of it chosen was drawn as a dash and read out as "not ticked".
+     */
+    @Test
+    fun aPartTickedBoxInARowIsSaidByTheRowAndAPressAsksForAllOfIt() {
+        for (position in listOf(null, GroupPosition.Only)) runComposeUiTest {
+            var box by mutableStateOf(ToggleableState.Indeterminate)
+            var boxed by mutableStateOf(true)
+            val asked = mutableListOf<Boolean>()
+            // A caller may count some of them as chosen, or not.
+            var selected by mutableStateOf(false)
+            setContent {
+                KontourTheme(reduceMotion = true) {
+                    SelectionRow(selected = selected, onSelectedChange = { asked += it }, role = Role.Checkbox, position = position) {
+                        +"Every line"
+                        if (boxed) leading { TriStateCheckbox(box, onClick = null) }
+                    }
+                }
+            }
+            fun says(state: ToggleableState) =
+                onNodeWithText("Every line").assert(SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, state))
+
+            says(ToggleableState.Indeterminate)
+            onNodeWithText("Every line").performClick()
+            selected = true
+            says(ToggleableState.Indeterminate)
+            onNodeWithText("Every line").performClick()
+            waitForIdle()
+            assertEquals(listOf(true, true), asked, "part ticked, a press asks for all of it")
+
+            box = ToggleableState.On
+            says(ToggleableState.On)
+            box = ToggleableState.Indeterminate
+            says(ToggleableState.Indeterminate)
+            boxed = false
+            says(ToggleableState.On)
+        }
+    }
+
+    @Test
+    fun aRowThatOnlyShowsAPartTickedBoxSaysSoToo() = runComposeUiTest {
+        setContent {
+            KontourTheme(reduceMotion = true) {
+                SelectionRow(selected = false, onSelectedChange = null, role = Role.Checkbox) {
+                    +"Every line"
+                    leading { TriStateCheckbox(ToggleableState.Indeterminate, onClick = null) }
+                }
+            }
+        }
+        // Not a node of its own, so it is the row round the words that is asked.
+        onNode(
+            SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.Indeterminate) and
+                hasAnyDescendant(hasText("Every line")),
+        ).assertExists()
     }
 }
