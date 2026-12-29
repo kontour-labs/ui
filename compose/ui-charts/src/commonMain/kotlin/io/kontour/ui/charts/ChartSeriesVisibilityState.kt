@@ -33,20 +33,36 @@ class ChartSeriesVisibilityState internal constructor(initialHidden: Set<ChartSe
     var hidden: Set<ChartSeries> by mutableStateOf(initialHidden)
         private set
 
-    /** Whether [series] is shown. */
+    /**
+     * Whether [series] is shown.
+     *
+     * @param series The series, told from the others by its key.
+     */
     fun isShown(series: ChartSeries): Boolean = series !in hidden
 
-    /** Hides [series]. */
+    /**
+     * Hides [series].
+     *
+     * @param series The series, told from the others by its key.
+     */
     fun hide(series: ChartSeries) {
         hidden = hidden + series
     }
 
-    /** Shows [series] again. */
+    /**
+     * Shows [series] again.
+     *
+     * @param series The series, told from the others by its key.
+     */
     fun show(series: ChartSeries) {
         hidden = hidden - series
     }
 
-    /** Hides [series] if it is shown, and shows it if not. */
+    /**
+     * Hides [series] if it is shown, and shows it if not.
+     *
+     * @param series The series, told from the others by its key.
+     */
     fun toggle(series: ChartSeries) {
         if (isShown(series)) hide(series) else show(series)
     }
@@ -60,6 +76,8 @@ class ChartSeriesVisibilityState internal constructor(initialHidden: Set<ChartSe
 /**
  * A [ChartSeriesVisibilityState], remembered, with [initialHidden] hidden to start
  * with.
+ *
+ * @param initialHidden The series that are hidden to start with.
  */
 @Composable
 fun rememberChartSeriesVisibilityState(initialHidden: Set<ChartSeries> = emptySet()): ChartSeriesVisibilityState =

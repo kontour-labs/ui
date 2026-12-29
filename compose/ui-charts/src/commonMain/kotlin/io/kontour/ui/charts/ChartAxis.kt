@@ -87,8 +87,11 @@ class ChartAxis<V : Any> internal constructor(
          *   out, `Theme.formats` writes it to the precision of the tick step.
          * @param tickCount About how many ticks to draw. The steps are round, so
          *   the count is a target rather than a promise.
+         * @param position Which edge of the plot its labels are on.
          * @param includeZero Whether zero is always on the axis, as it is for a
          *   bar or an area whatever this says.
+         * @param showGridlines Whether a line crosses the plot at each tick.
+         * @param showLabels Whether its ticks are labelled.
          */
         fun number(
             domain: ClosedFloatingPointRange<Double>? = null,
@@ -124,6 +127,9 @@ class ChartAxis<V : Any> internal constructor(
          *   out, `Theme.formats` writes it in the unit the ticks are in: a short
          *   date, a month's name, or a year.
          * @param tickCount About how many ticks to draw.
+         * @param position Which edge of the plot its labels are on.
+         * @param showGridlines Whether a line crosses the plot at each tick.
+         * @param showLabels Whether its ticks are labelled.
          */
         fun date(
             domain: ClosedRange<LocalDate>? = null,
@@ -165,6 +171,9 @@ class ChartAxis<V : Any> internal constructor(
          *   Left out, `Theme.formats` writes the time, with the date where it
          *   changes, or the date alone for ticks a day or more apart.
          * @param tickCount About how many ticks to draw.
+         * @param position Which edge of the plot its labels are on.
+         * @param showGridlines Whether a line crosses the plot at each tick.
+         * @param showLabels Whether its ticks are labelled.
          */
         fun instant(
             timeZone: TimeZone = TimeZone.currentSystemDefault(),
@@ -201,6 +210,10 @@ class ChartAxis<V : Any> internal constructor(
          * @param title What the categories are, if it needs saying.
          * @param label How a category is written. Left out, a `String` is its
          *   own label; anything else should say how it is named.
+         * @param position Which edge of the plot its labels are on.
+         * @param showGridlines Whether a line crosses the plot at each
+         *   category.
+         * @param showLabels Whether its ticks are labelled.
          */
         fun <C : Any> category(
             categories: List<C>? = null,

@@ -34,6 +34,10 @@ interface ChartScope<X : Any, Y : Any> {
     /**
      * A line through [items], in the order of their `x`, one line per series.
      *
+     * @param items The data, one item for each mark or point.
+     * @param x Where an item is across.
+     * @param y An item's value up, or null for none.
+     * @param series Which series an item belongs to.
      * @param interpolation How the line goes from one point to the next.
      * @param showPoints Whether each point gets its series' symbol as well as
      *   the line through it. A chart of several series with patterns on draws
@@ -54,6 +58,16 @@ interface ChartScope<X : Any, Y : Any> {
     /**
      * The area under a line through [items], down to zero, or to the series
      * below it when [stacking] stacks them.
+     *
+     * @param items The data, one item for each mark or point.
+     * @param x Where an item is across.
+     * @param y An item's value up, or null for none.
+     * @param series Which series an item belongs to.
+     * @param stacking Whether several series overlap, or are stacked one on
+     *   another.
+     * @param interpolation How the edge goes from one point to the next.
+     * @param style How every series of these is drawn, over what each has from
+     *   its place in the order.
      */
     fun <T> area(
         items: List<T>,
@@ -70,8 +84,14 @@ interface ChartScope<X : Any, Y : Any> {
      * the number: standing, with a category axis across, or lying down, with a
      * category axis up.
      *
+     * @param items The data, one item for each mark or point.
+     * @param x Where an item is across.
+     * @param y An item's value up, or null for none.
+     * @param series Which series an item belongs to.
      * @param stacking How the bars of several series at one place share it:
      *   stacked into one bar, by default, or side by side.
+     * @param style How every series of these is drawn, over what each has from
+     *   its place in the order.
      */
     fun <T> bar(
         items: List<T>,
@@ -95,6 +115,14 @@ interface ChartScope<X : Any, Y : Any> {
      * its range, "Monday: 12 to 25", and a tooltip and a [ChartDataTable] write
      * it so. Either end `null` leaves the place empty; ends given the wrong way
      * round are the same bar.
+     *
+     * @param items The data, one item for each mark or point.
+     * @param x Where an item is across.
+     * @param yStart Where an item's bar starts, or null for no bar.
+     * @param yEnd Where an item's bar ends, or null for no bar.
+     * @param series Which series an item belongs to.
+     * @param style How every series of these is drawn, over what each has from
+     *   its place in the order.
      */
     fun <T> bar(
         items: List<T>,
@@ -108,9 +136,15 @@ interface ChartScope<X : Any, Y : Any> {
     /**
      * A symbol at each of [items]: a scatter chart, or the points on a line.
      *
+     * @param items The data, one item for each mark or point.
+     * @param x Where an item is across.
+     * @param y An item's value up, or null for none.
+     * @param series Which series an item belongs to.
      * @param symbol The symbol, for every series of this mark. Left out, each
      *   series has its slot's — a circle, or with patterns on, one of
      *   [PointSymbol] in turn.
+     * @param style How every series of these is drawn, over what each has from
+     *   its place in the order.
      */
     fun <T> point(
         items: List<T>,
@@ -124,6 +158,15 @@ interface ChartScope<X : Any, Y : Any> {
     /**
      * A rectangle for each of [items], spanning [xStart] to [xEnd] across and
      * [yStart] to [yEnd] up: a range, a band of time, a cell of a heat map.
+     *
+     * @param items The data, one item for each mark or point.
+     * @param xStart Where an item starts across.
+     * @param xEnd Where an item ends across.
+     * @param yStart Where an item starts up.
+     * @param yEnd Where an item ends up.
+     * @param series Which series an item belongs to.
+     * @param style How every series of these is drawn, over what each has from
+     *   its place in the order.
      */
     fun <T> rectangle(
         items: List<T>,
@@ -149,6 +192,15 @@ interface ChartScope<X : Any, Y : Any> {
      * in the same series, reads as the value and the band as how far it might
      * go. A reader hears the range at each place, a tooltip shows it, and a
      * [ChartDataTable] writes it as one cell. Either end `null` is a gap.
+     *
+     * @param items The data, one item for each mark or point.
+     * @param x Where an item is across.
+     * @param yStart The low edge at an item, or null for none.
+     * @param yEnd The high edge at an item, or null for none.
+     * @param series Which series an item belongs to.
+     * @param interpolation How the edges go from one point to the next.
+     * @param style How every series of these is drawn, over what each has from
+     *   its place in the order.
      */
     fun <T> band(
         items: List<T>,
@@ -178,6 +230,14 @@ interface ChartScope<X : Any, Y : Any> {
      * A stem is said as its range where nothing else at its place says its
      * ends: a dumbbell's two points already say the low and the high, and the
      * stem between them is said again by nobody.
+     *
+     * @param items The data, one item for each mark or point.
+     * @param x Where an item is across.
+     * @param yStart Where an item's stem starts, or null for no stem.
+     * @param yEnd Where an item's stem ends, or null for no stem.
+     * @param series Which series an item belongs to.
+     * @param style How every series of these is drawn, over what each has from
+     *   its place in the order.
      */
     fun <T> stem(
         items: List<T>,
@@ -201,6 +261,18 @@ interface ChartScope<X : Any, Y : Any> {
      *
      * A reader hears each as "Route 950: median 18, quartiles 15 to 21, range
      * 10 to 30", and a [ChartDataTable] gives each number its own column.
+     *
+     * @param items The data, one item for each mark or point.
+     * @param x Where an item is across.
+     * @param low Where the lower whisker ends.
+     * @param lowerQuartile Where the box starts.
+     * @param median Where the line across the box is.
+     * @param upperQuartile Where the box ends.
+     * @param high Where the upper whisker ends.
+     * @param outliers The values beyond the whiskers, each drawn as a point.
+     * @param series Which series an item belongs to.
+     * @param style How every series of these is drawn, over what each has from
+     *   its place in the order.
      */
     fun <T> box(
         items: List<T>,
@@ -225,6 +297,13 @@ interface ChartScope<X : Any, Y : Any> {
      * ```kotlin
      * box(routes, x = { it.name }, samples = { it.tripMinutes })
      * ```
+     *
+     * @param items The data, one item for each mark or point.
+     * @param x Where an item is across.
+     * @param samples Every value that an item's box is worked out from.
+     * @param series Which series an item belongs to.
+     * @param style How every series of these is drawn, over what each has from
+     *   its place in the order.
      */
     fun <T> box(
         items: List<T>,
@@ -249,6 +328,12 @@ interface ChartScope<X : Any, Y : Any> {
      * 6am, 12 and 7am, 30", and a [ChartDataTable] has a row for each column of
      * the map and a column for each of its rows. A `null` value leaves the
      * cell empty.
+     *
+     * @param items The data, one item for each mark or point.
+     * @param x Where an item is across.
+     * @param y Where an item is up.
+     * @param value The number that decides the cell's shade, or null for an
+     *   empty cell.
      */
     fun <T> cell(
         items: List<T>,
@@ -279,9 +364,14 @@ interface ChartScope<X : Any, Y : Any> {
      * rule(x = faultAt, label = "P0299, turbo underboost", icon = Tabler.Outline.AlertTriangle, tone = Tone.Warning)
      * ```
      *
+     * @param x Where it is across, for a rule up the plot.
+     * @param y Where it is up, for a rule across the plot.
+     * @param label What it marks, "Average", or null for no label.
      * @param icon For a rule up the plot, its pin shows this instead of the
      *   [label], for events a map or a list beside the chart marks with the
      *   same glyphs. The label is still what a screen reader hears, so give one.
+     * @param style The line's colour and its dash, or null for a dashed line in
+     *   the axis's colour.
      * @param tone Colours the rule's line and its pin with the theme's status
      *   colours: [Tone.Warning] for a fault. `null` draws it in the axis's
      *   colour, or [style]'s where that gives one.
@@ -311,6 +401,14 @@ interface ChartScope<X : Any, Y : Any> {
      * data: a reader hears its label and its span after the chart's summary.
      * Along a [normalised][ChartStacking.Normalised] chart's value axis its
      * ends are shares, as a [rule]'s are, and it is cut to the axis.
+     *
+     * @param xStart Where it starts across, or null for the plot's edge.
+     * @param xEnd Where it ends across, or null for the plot's edge.
+     * @param yStart Where it starts up, or null for the plot's edge.
+     * @param yEnd Where it ends up, or null for the plot's edge.
+     * @param label What it marks, "Forecast", or null for no label.
+     * @param style The colour it is shaded in, which is all that a region takes
+     *   from a style, or null for the selection's colour.
      */
     fun region(
         xStart: X? = null,
@@ -342,6 +440,8 @@ interface ChartScope<X : Any, Y : Any> {
      * With no `endYAxis`, on a chart whose axis up is a category axis, or
      * given a category axis to end with, the content is drawn against the
      * start axis like any other.
+     *
+     * @param content The marks to read against that axis.
      */
     fun onEndAxis(content: ChartScope<X, Y>.() -> Unit) = content()
 }
