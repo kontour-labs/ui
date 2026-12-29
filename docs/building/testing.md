@@ -1118,8 +1118,8 @@ optimisation — the whole Compose runtime, this library's layout and every
 animation in it. The cost is a slow first build, because Kotlin/Native optimises
 the entire graph. `docs/checks/check-xcode-host.py` fails if the scheme drifts back.
 
-Turn the readout on inside the gallery: the settings sheet has a **Frame times**
-toggle, and it draws a mean and a worst-in-two-seconds in the top corner.
+Turn the readout on inside the showcase: **Tools → Test conditions** has a
+**Frame times** toggle, and it draws a mean and a worst-in-two-seconds in the top corner.
 
 Be clear about what that host is and is not gated by. CI compiles the Kotlin for
 both iOS targets and `docs/checks/check-xcode-host.py` checks the project's structure

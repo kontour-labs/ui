@@ -13,6 +13,7 @@ import io.kontour.ui.components.display.Card
 import io.kontour.ui.components.display.CardVariant
 import io.kontour.ui.components.display.KeyValueList
 import io.kontour.ui.components.display.Stat
+import io.kontour.ui.demo.componentDemos
 import io.kontour.ui.foundation.Surface
 import io.kontour.ui.foundation.Text
 import io.kontour.ui.theme.Theme
@@ -54,7 +55,7 @@ fun AboutShowcase(modifier: Modifier = Modifier) {
 @Composable
 private fun Masthead() {
     Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
-        Text("kui", style = Theme.typography.displaySmall)
+        KuiLogo(Modifier.padding(bottom = Theme.spacing.sm))
         Text(
             "A design system built directly on Compose Foundation. Android, iOS, " +
                 "desktop, JS and Wasm from one source.",
@@ -65,7 +66,8 @@ private fun Masthead() {
 }
 
 /**
- * Three numbers, because they are the three questions asked first.
+ * Three numbers, because they are the three questions asked first: how much is
+ * there, where does it run, and can people read it.
  *
  * `Stat` rather than a sentence: it is the component for a figure someone scans
  * for, this page is scanned, and using it here is one more place the component
@@ -78,9 +80,9 @@ private fun Numbers() {
         horizontalArrangement = Arrangement.spacedBy(Theme.spacing.md),
     ) {
         Stat(modifier = Modifier.weight(1f)) {
-            value("5")
-            +"Targets"
-            supporting("One source")
+            value("${componentDemos.size}")
+            +"Pages"
+            supporting("One each")
         }
         Stat(modifier = Modifier.weight(1f)) {
             value("2")
@@ -105,7 +107,7 @@ private fun Install() {
         }
         Text(
             "It is on Kontour's own Maven repository, which needs no token. " +
-                "Versions are tags: v0.4.5 publishes 0.4.5.",
+                "For Svelte it is @kontour-labs/ui, on npm.",
             style = Theme.typography.bodyMedium,
             colour = Theme.colours.contentMuted,
         )
@@ -134,7 +136,7 @@ private fun Theming() {
         Text(
             "Dark mode, contrast tier and reduced motion resolve from the " +
                 "operating system and follow it live. The switches in this app's " +
-                "settings sheet override all three, which is how to see a " +
+                "display settings override all three, which is how to see a " +
                 "component under a setting you are not running.",
             style = Theme.typography.bodyMedium,
             colour = Theme.colours.contentMuted,

@@ -215,6 +215,8 @@ internal fun Gallery(state: GalleryState, settings: CatalogSettings, onSettings:
             // and the list of components beside it is one already.
             type = if (compact) NavigationSuiteType.Bar else NavigationSuiteType.Rail,
             showLabels = true,
+            // For its names, which a narrow rail has no room for.
+            railExpandable = true,
             header = { MarkButton(onClick = state::openAbout) },
             action = if (compact) null else settingsButton,
         ) { _ -> pages() }

@@ -1,21 +1,29 @@
 package io.kontour.ui.catalog.desktop
 
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import io.kontour.ui.catalog.Catalog
 import kotlinx.coroutines.delay
+import java.awt.Taskbar
+import java.awt.image.BufferedImage
 import java.time.Duration
 import java.time.Instant
+import javax.imageio.ImageIO
 
 fun main() = application {
+    val icon = remember { kuiIcon() }
     Window(
         onCloseRequest = ::exitApplication,
         state = rememberWindowState(width = 1280.dp, height = 900.dp),
-        title = "kui Catalog",
+        title = "kui",
+        icon = remember { BitmapPainter(icon.toComposeImageBitmap()) },
     ) {
         Catalog()
         // A packaging's training run, for the ahead-of-time cache: the
@@ -39,6 +47,20 @@ fun main() = application {
             }
         }
     }
+}
+
+/**
+ * The mark, for the window and, on a Mac, the Dock.
+ *
+ * A Mac takes its Dock icon from the app's bundle and pays the window's no
+ * attention, and `./gradlew run` has no bundle: it showed Java's own.
+ */
+private fun kuiIcon(): BufferedImage {
+    val icon = ImageIO.read(object {}.javaClass.getResource("/kui.png"))
+    if (Taskbar.isTaskbarSupported() && Taskbar.getTaskbar().isSupported(Taskbar.Feature.ICON_IMAGE)) {
+        Taskbar.getTaskbar().iconImage = icon
+    }
+    return icon
 }
 
 /** How long a training run lets the catalog run: its first page laid out, drawn and still. */

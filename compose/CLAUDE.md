@@ -95,9 +95,11 @@ fifty minutes in CI, and it is the run that finds the problems.
   **look at every PNG that changed** before committing it.
 - **The catalog's whole-screen goldens draw its text.**
   `compose/ui-catalog/screenshots/catalog-large.png` and `catalog-compact.png` show the
-  About page, so changing any words on it moves them, as well as the
-  `AboutShowcase` goldens. Re-record by running all of `:ui-catalog:jvmTest`,
-  not just the class you think is affected.
+  list of components, so adding a page to its first group moves them. Re-record by
+  running all of `:ui-catalog:jvmTest`, not just the class you think is affected.
+- **A new component, or a new parameter, needs its page in the showcase.**
+  `ComponentPagesTest` reads the parity manifest and fails until a `ComponentDemo`
+  has it, with a `Knob` for the parameter, or a reason is written down.
 - CI uploads a `screenshot-diffs` artifact with the `-actual` and `-diff`
   images. A golden re-recorded here has matched CI's pixel for pixel, so you
   can check your new golden against its `-actual` image.

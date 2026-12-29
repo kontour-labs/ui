@@ -76,6 +76,10 @@ class DemoRenderTest {
      * adds a variant, which is the point — but it also means a new variant
      * arrives in the demo untested. This is what notices a variant that draws
      * nothing, and it costs one render each.
+     *
+     * The settings of one knob are compared with each other as well: a control
+     * that every setting of draws the same picture is a dead one, unless
+     * [SeenInUse] says when it shows.
      */
     @Test
     fun `every knob setting draws`() {
@@ -83,13 +87,21 @@ class DemoRenderTest {
 
         for (demo in componentDemos.values.sortedBy { it.slug }) {
             for (knob in demo.knobs) {
+                val pictures = mutableSetOf<Int>()
                 for (setting in knob.settings) {
-                    val result = runCatching { drewInk(demo, 1440, knob to setting) }
+                    val result = runCatching { drewInk(demo, 1440, knob to setting, pictures) }
                     val where = "${demo.slug} with ${knob.label}=$setting"
                     result.onFailure {
                         failures += "$where threw ${it::class.simpleName}: ${it.message}"
                     }
                     result.onSuccess { ink -> if (!ink) failures += "$where drew nothing" }
+                }
+                val control = "${demo.slug}/${knob.label}"
+                if (pictures.size == 1 && control !in SeenInUse) {
+                    failures += "$control changes nothing: every setting draws the same picture"
+                }
+                if (pictures.size > 1 && control in SeenInUse) {
+                    failures += "$control does change the picture, so it needs no reason in `SeenInUse`"
                 }
             }
         }
@@ -104,6 +116,7 @@ class DemoRenderTest {
         demo: ComponentDemo,
         width: Int,
         forced: Pair<Knob<*>, Any?>? = null,
+        pictures: MutableSet<Int> = mutableSetOf(),
     ): Boolean {
         var uniform = true
         ImageComposeScene(
@@ -133,9 +146,12 @@ class DemoRenderTest {
                 }
             },
         ).use { scene ->
-            val bytes = requireNotNull(scene.render(0L).encodeToData(EncodedImageFormat.PNG)) {
+            scene.render(0L)
+            // Two seconds on, when whatever draws itself in has done so.
+            val bytes = requireNotNull(scene.render(2_000_000_000L).encodeToData(EncodedImageFormat.PNG)) {
                 "Skia failed to encode ${demo.slug}"
             }.bytes
+            pictures += bytes.contentHashCode()
             val image = ImageIO.read(ByteArrayInputStream(bytes)) ?: return false
             val first = image.getRGB(0, 0)
             outer@ for (x in 0 until image.width step 5) {
@@ -156,4 +172,10 @@ class DemoRenderTest {
         } finally {
             close()
         }
+
+    private companion object {
+        /** Controls that change nothing in a still picture of the example as it starts, and where they show. */
+        val SeenInUse = mapOf<String, String>(
+        )
+    }
 }

@@ -60,8 +60,11 @@ compose.desktop {
 
         nativeDistributions {
             targetFormats(TargetFormat.Deb)
-            packageName = "kui Catalog"
+            packageName = "kui"
             packageVersion = "1.0.0"
+            // From docs/brand, and the Mac's drawn on Apple's icon grid.
+            linux { iconFile.set(project.file("icons/kui.png")) }
+            macOS { iconFile.set(project.file("icons/kui.icns")) }
         }
     }
 }
