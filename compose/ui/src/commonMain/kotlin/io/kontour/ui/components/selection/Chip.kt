@@ -142,6 +142,9 @@ private val ChipIconGap = 6.dp
  *
  * Chips are for things that come in *sets*. A single chip on a screen is
  * usually a small button wearing the wrong clothes.
+ *
+ * @param onClick Called when it is pressed.
+ * @param content The label, and an icon beside it if it has one: `+"Buses"`.
  */
 @Composable
 fun Chip(
@@ -268,6 +271,13 @@ private fun ChipScope.KeyedChipContent(
  * Without one, selection is carried by colour alone. That is legible, and it is
  * the only channel — so a filter bar where the distinction matters should pass
  * an icon, for the same reason a chart should not encode its meaning in hue.
+ *
+ * @param selected Whether it is chosen.
+ * @param onSelectedChange Called with the new state when it is pressed. Null
+ *   for a chip that only shows its state.
+ * @param selectedIcon Drawn before the label while it is chosen, which the chip
+ *   makes room for. Null for none.
+ * @param content The label, and an icon beside it if it has one: `+"Buses"`.
  */
 @Composable
 fun FilterChip(
@@ -405,6 +415,11 @@ fun FilterChip(
  * The remove button is a *separate* target with its own description, so a screen
  * reader offers "Perth Station" and "Remove Perth Station" as distinct actions
  * rather than one ambiguous one.
+ *
+ * @param onRemove Called when its remove button is pressed.
+ * @param onClick Called when the rest of the chip is pressed, to change the
+ *   value. Null for a chip that can only be removed.
+ * @param content The value it stands for: `+"Perth Station"`.
  */
 @Composable
 fun InputChip(
@@ -506,6 +521,10 @@ fun InputChip(
  * A horizontally-scrolling chip row hides options off the edge of the screen;
  * wrapping shows the user everything they can filter by. Prefer this unless the
  * set is genuinely unbounded.
+ *
+ * @param horizontalArrangement The room between chips on a line.
+ * @param verticalArrangement The room between lines.
+ * @param content The chips.
  */
 @Composable
 fun ChipGroup(
@@ -583,6 +602,9 @@ interface ChipScope : RowContentScope {
      * A [Tone.Neutral] tag is a step off the chip's own ground; any other tone
      * is that tone's solid colour. On a disabled chip it is grey whatever its
      * tone.
+     *
+     * @param tone What it means, which decides its colours.
+     * @param content What it says, usually a number.
      */
     @Composable
     fun tag(tone: Tone = Tone.Neutral, content: @Composable RowContentScope.() -> Unit)

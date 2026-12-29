@@ -47,6 +47,7 @@ private val RadioSize = 20.dp
  * button that is *losing* the selection starts giving it up at the same moment,
  * so the two halves of the change happen together under the finger.
  *
+ * @param selected Whether this is the chosen one.
  * @param onClick Pass `null` when a parent row owns the click.
  * @param contentDescription What the option is, for a screen reader, when nothing
  *   beside it says so. Leave it `null` inside a [SelectionRow] or a
@@ -196,6 +197,9 @@ fun RadioButton(
  * position within the set. It also makes the invalid state — two selected, or
  * none — unrepresentable.
  *
+ * @param options What there is to choose from, in order.
+ * @param value The chosen one, or null for none yet.
+ * @param onValueChange Called with the option when one is chosen.
  * @param option Fills one option's row, in the [ListItemScope] vocabulary every
  *   other row in the library uses. It used to be a `label: (T) -> String` with
  *   a `supporting: ((T) -> String?)?` beside it, which is two thirds of that
