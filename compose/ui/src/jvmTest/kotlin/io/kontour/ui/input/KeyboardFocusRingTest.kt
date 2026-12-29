@@ -155,6 +155,28 @@ class KeyboardFocusRingTest {
         ringAppears({ onNodeWithContentDescription("Range end") }) { range() }
     }
 
+    /** Round the thumb an arrow key would move, and not round the control, which has two. */
+    @Test
+    fun aRangeSlidersRingIsRoundTheThumbWithFocus() = runComposeUiTest {
+        var ring = Color.Unspecified
+        setContent {
+            KontourTheme(reduceMotion = true) {
+                ring = Theme.colours.focusRing
+                CompositionLocalProvider(LocalInputModality provides InputModality.Keyboard) {
+                    Box(Modifier.background(Theme.colours.background).padding(12.dp).width(360.dp)) { range() }
+                }
+            }
+        }
+        // 18dp in from each end of a 360dp control that is 12dp in: a track of 324 from 30.
+        for ((name, middle) in listOf("Range start" to 30 + 324 * 0.2f, "Range end" to 30 + 324 * 0.8f)) {
+            onNodeWithContentDescription(name).requestFocus()
+            waitForIdle()
+            val columns = ringColumns(ring)
+            assertEquals(middle, (columns.min() + columns.max() + 1) / 2f, 1.5f, "$name's ring is not round it")
+            assertTrue(columns.max() - columns.min() < 40, "$name's ring runs from ${columns.min()} to ${columns.max()}")
+        }
+    }
+
     @Test
     fun aRangeSliderThumbAnswersItsKeysTheWayTheyPoint() {
         for (rtl in listOf(false, true)) runComposeUiTest {
@@ -327,9 +349,12 @@ class KeyboardFocusRingTest {
         return drawn
     }
 
-    private fun ComposeUiTest.ringPixels(ring: Color): Int {
+    private fun ComposeUiTest.ringPixels(ring: Color): Int = ringColumns(ring).size
+
+    /** How far across each pixel of the ring's colour is. */
+    private fun ComposeUiTest.ringColumns(ring: Color): List<Int> {
         val pixels = onRoot().captureToImage().toPixelMap()
-        var count = 0
+        val columns = mutableListOf<Int>()
         for (y in 0 until pixels.height) {
             for (x in 0 until pixels.width) {
                 val pixel = pixels[x, y]
@@ -337,11 +362,11 @@ class KeyboardFocusRingTest {
                     abs(pixel.green - ring.green) < Tolerance &&
                     abs(pixel.blue - ring.blue) < Tolerance
                 ) {
-                    count++
+                    columns += x
                 }
             }
         }
-        return count
+        return columns
     }
 
     private companion object {

@@ -20,6 +20,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -47,7 +48,7 @@ import io.kontour.ui.interaction.rememberDragTexture
 import io.kontour.ui.interaction.rememberEndStopLatch
 import io.kontour.ui.a11y.minimumTouchTarget
 import io.kontour.ui.input.Cursor
-import io.kontour.ui.input.focusRing
+import io.kontour.ui.input.LocalInputModality
 import io.kontour.ui.input.pointerCursor
 import io.kontour.ui.interaction.rememberRubberBand
 import io.kontour.ui.interaction.rememberDetentTicker
@@ -886,6 +887,19 @@ fun RangeSlider(
         currentOnValueChange(updated)
     }
 
+    // Which thumb the keyboard has. The ring goes round that thumb and not round
+    // the control, as `Slider`'s does: with two of them, a ring round both said
+    // where the keyboard was and not which end an arrow key would move.
+    var focused by remember { mutableStateOf(Thumb.None) }
+    fun onFocus(thumb: Thumb, has: Boolean) {
+        if (has) focused = thumb else if (focused == thumb) focused = Thumb.None
+    }
+    // The modality only once there is focus, for the reason `focusRing` gives.
+    val ringed = if (focused != Thumb.None && LocalInputModality.current.showsFocusRing) focused else Thumb.None
+    val focusRingColour = Theme.colours.focusRing
+    val focusRingWidth = Theme.sizing.focusRingWidth
+    val focusRingOffset = Theme.sizing.focusRingOffset
+
     Box(
         modifier = modifier
             .semantics {
@@ -900,7 +914,6 @@ fun RangeSlider(
                 if (!enabled) disabled()
             }
             .minimumTouchTarget()
-            .focusRing(interactions, Theme.shapes.small)
             .fillMaxWidth()
             .height(SliderHeight)
     ) {
@@ -1306,6 +1319,21 @@ fun RangeSlider(
                                 paint(startThumb)
                                 paint(endThumb)
                             }
+                            if (ringed != Thumb.None) {
+                                val drawn = if (ringed == Thumb.Start) startThumb else endThumb
+                                sliderThumbFocusRing(
+                                    centreX = drawn.x,
+                                    centreY = centreY,
+                                    radiusPx = thumbRadiusPx,
+                                    scale = drawn.scale,
+                                    aspect = drawn.aspect,
+                                    reachPx = drawn.reach,
+                                    colour = focusRingColour,
+                                    widthPx = focusRingWidth.toPx(),
+                                    offsetPx = focusRingOffset.toPx(),
+                                    capsule = pill,
+                                )
+                            }
 
                             if (valueLabel != null) {
                                 val startShown = startLabel.value
@@ -1371,6 +1399,7 @@ fun RangeSlider(
                 enabled = enabled,
                 announcement = announcement,
                 interactions = interactions,
+                onFocus = { onFocus(Thumb.Start, it) },
                 onSet = { setThumb(Thumb.Start, it) },
                 onFinished = { currentFinished?.invoke() },
                 onKeyed = {
@@ -1388,6 +1417,7 @@ fun RangeSlider(
                 enabled = enabled,
                 announcement = announcement,
                 interactions = interactions,
+                onFocus = { onFocus(Thumb.End, it) },
                 onSet = { setThumb(Thumb.End, it) },
                 onFinished = { currentFinished?.invoke() },
                 onKeyed = {
@@ -1418,6 +1448,7 @@ private fun ThumbSemantics(
     enabled: Boolean,
     announcement: String?,
     interactions: MutableInteractionSource,
+    onFocus: (Boolean) -> Unit,
     onSet: (Float) -> Unit,
     onFinished: () -> Unit,
     onKeyed: () -> Unit,
@@ -1427,8 +1458,8 @@ private fun ThumbSemantics(
         Modifier
             .minimumTouchTarget()
             // Each thumb takes the keyboard in turn, with `Slider`'s keys, as far
-            // as a finger could take it. The ring is the control's: the two
-            // share its interaction source, and the thumb that moves says which.
+            // as a finger could take it. The two share the control's interaction
+            // source, so each says for itself when it has focus.
             .onKeyEvent { event ->
                 if (!enabled || event.type != KeyEventType.KeyDown) return@onKeyEvent false
                 val next = sliderKeyTarget(event.key, current, valueRange, bounds, steps, rtl)
@@ -1438,6 +1469,7 @@ private fun ThumbSemantics(
                 onKeyed()
                 true
             }
+            .onFocusChanged { onFocus(it.isFocused) }
             .focusable(enabled, interactions)
             .semantics {
                 this.contentDescription = contentDescription

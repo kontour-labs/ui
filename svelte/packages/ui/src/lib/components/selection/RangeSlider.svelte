@@ -424,6 +424,7 @@ Chooses a stretch of a track, by both of its ends.
 		{#if showTicks}<SliderTicks {steps} {minorTicks} from={drawn[0]} to={drawn[1]} />{/if}
 		{#each thumbs as thumb (thumb.which)}
 			<SliderThumb
+				which={thumb.which}
 				at={drawn[thumb.which]}
 				scale={thumb.scale}
 				aspect={thumb.aspect}
@@ -450,6 +451,7 @@ Chooses a stretch of a track, by both of its ends.
 		<input
 			type="range"
 			class="k-slider-input"
+			data-which={thumb.which}
 			id="{uid}-{thumb === start ? 'start' : 'end'}"
 			name={thumb === start ? startName : endName}
 			aria-label={thumb === start ? startLabel : endLabel}

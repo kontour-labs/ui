@@ -227,6 +227,37 @@ internal fun DrawScope.sliderThumb(
 }
 
 /**
+ * The focus ring round one thumb, for a control with two: the thumb's own
+ * capsule, grown by the ring's offset, as `Modifier.focusRing` grows a shape.
+ *
+ * It follows the reach, so the ring moves with the thumb a key has sent on. A
+ * thumb is squashed only by a finger, and a finger shows no ring.
+ */
+internal fun DrawScope.sliderThumbFocusRing(
+    centreX: Float,
+    centreY: Float,
+    radiusPx: Float,
+    scale: Float,
+    aspect: Float,
+    reachPx: Float,
+    colour: Color,
+    widthPx: Float,
+    offsetPx: Float,
+    capsule: Shape,
+) {
+    val r = radiusPx * scale
+    val limit = r * SliderDefaults.MaxStretch
+    val reach = reachPx.coerceIn(-limit, limit)
+    val grow = offsetPx + widthPx / 2f
+    val left = centreX - r * aspect + minOf(reach, 0f) - grow
+    val right = centreX + r * aspect + maxOf(reach, 0f) + grow
+    val size = Size(right - left, (r + grow) * 2f)
+    translate(left, centreY - r - grow) {
+        drawOutline(capsule.createOutline(size, layoutDirection, this), colour, style = Stroke(widthPx))
+    }
+}
+
+/**
  * A capsule while it is wider than tall; an egg once it is not — round on the
  * end that is pressed against something, squashed on the end that is not.
  *
