@@ -4691,7 +4691,8 @@
         "twoPane: Boolean = LocalWindowSizeClass.current.width.hasRoomForTwoPanes",
         "supportingWeight: Float = PaneScaffoldDefaults.SupportingWeight",
         "resizable: Boolean = false",
-        "showDivider: Boolean = true"
+        "showDivider: Boolean = true",
+        "paneTitle: String? = null"
       ] },
       "Surface": { "kind": "composable", "in": "ui/foundation", "params": [
         "modifier: Modifier = Modifier",
@@ -6460,7 +6461,9 @@
         "resizable: Boolean = false",
         "showDivider: Boolean = true"
       ] },
-      "supportingPane": { "kind": "function", "in": "ui/nav3", "params": [] }
+      "supportingPane": { "kind": "function", "in": "ui/nav3", "params": [
+        "paneTitle: String? = null"
+      ] }
     },
     "haptics": {
       "HapticCapability": { "kind": "class", "in": "haptics", "params": [

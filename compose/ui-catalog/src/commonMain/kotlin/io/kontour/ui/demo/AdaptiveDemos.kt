@@ -797,6 +797,7 @@ private fun SupportingPaneDemoBody(
                 supportingWeight = supportingWeight,
                 resizable = resizable,
                 showDivider = showDivider,
+                paneTitle = "Conditions",
                 main = {
                     Column(Modifier.padding(Theme.spacing.md)) {
                         Text("Toodyay Rd run", style = Theme.typography.titleMedium)

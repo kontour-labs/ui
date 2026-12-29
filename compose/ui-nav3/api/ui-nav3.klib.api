@@ -14,4 +14,4 @@ final fun io.kontour.ui.nav3/coversNavigation(): kotlin.collections/Map<kotlin/S
 final fun io.kontour.ui.nav3/detailPane(): kotlin.collections/Map<kotlin/String, kotlin/Any> // io.kontour.ui.nav3/detailPane|detailPane(){}[0]
 final fun io.kontour.ui.nav3/listPane(kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>? = ...): kotlin.collections/Map<kotlin/String, kotlin/Any> // io.kontour.ui.nav3/listPane|listPane(kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>?){}[0]
 final fun io.kontour.ui.nav3/mainPane(): kotlin.collections/Map<kotlin/String, kotlin/Any> // io.kontour.ui.nav3/mainPane|mainPane(){}[0]
-final fun io.kontour.ui.nav3/supportingPane(): kotlin.collections/Map<kotlin/String, kotlin/Any> // io.kontour.ui.nav3/supportingPane|supportingPane(){}[0]
+final fun io.kontour.ui.nav3/supportingPane(kotlin/String? = ...): kotlin.collections/Map<kotlin/String, kotlin/Any> // io.kontour.ui.nav3/supportingPane|supportingPane(kotlin.String?){}[0]

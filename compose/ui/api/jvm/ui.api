@@ -88,7 +88,7 @@ public final class io/kontour/ui/adaptive/PaneScaffoldDefaults {
 
 public final class io/kontour/ui/adaptive/PaneScaffoldKt {
 	public static final fun ListDetailPaneScaffold (Lio/kontour/ui/adaptive/PaneFocus;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Landroidx/compose/ui/Modifier;ZFZZLandroidx/compose/runtime/Composer;II)V
-	public static final fun SupportingPaneScaffold (Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function0;ZFZZLandroidx/compose/runtime/Composer;II)V
+	public static final fun SupportingPaneScaffold (Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function0;ZFZZLjava/lang/String;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class io/kontour/ui/adaptive/ScaffoldDefaults {

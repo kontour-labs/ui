@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -46,7 +47,7 @@ class SupportingSheetTest {
                     sceneStrategies = listOf(SupportingPaneSceneStrategy(twoPane = false, PaneScaffoldDefaults.SupportingWeight, resizable = false, showDivider = true)),
                     entryProvider = entryProvider {
                         entry<Run>(metadata = mainPane()) { Text("the run") }
-                        entry<Conditions>(metadata = supportingPane()) { Text("the conditions") }
+                        entry<Conditions>(metadata = supportingPane(paneTitle = "Conditions")) { Text("the conditions") }
                     },
                 )
             }
@@ -64,6 +65,7 @@ class SupportingSheetTest {
         }
         waitForIdle()
         onNodeWithText("the conditions").assertExists()
+        onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Conditions")).assertExists()
         // Under the sheet, and so hidden from a screen reader while it is open.
         onNodeWithText("the run", useUnmergedTree = true).assertExists()
 

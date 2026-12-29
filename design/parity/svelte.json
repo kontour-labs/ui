@@ -3092,7 +3092,8 @@
         "twoPane?: boolean",
         "supportingWeight?: number = 0.32",
         "resizable?: boolean = false",
-        "showDivider?: boolean = true"
+        "showDivider?: boolean = true",
+        "paneTitle?: string"
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
       "Surface": { "kind": "component", "in": "foundation", "params": [
         "children?: Snippet",

@@ -196,6 +196,7 @@ fun ListDetailPaneScaffold(
  * SupportingPaneScaffold(
  *     supportingVisible = filtersOpen,
  *     onDismissSupporting = { filtersOpen = false },
+ *     paneTitle = "Filters",
  *     main = { Results() },
  *     supporting = { Filters() },
  * )
@@ -227,6 +228,9 @@ fun ListDetailPaneScaffold(
  *   0 to 1.
  * @param showDivider Whether a line is drawn between them, where it can't be
  *   moved.
+ * @param paneTitle What a screen reader calls the supporting pane as it opens in
+ *   a sheet: "Filters". Without one the sheet has no name, so give it one unless
+ *   the window always has room for two panes.
  */
 @Composable
 fun SupportingPaneScaffold(
@@ -244,6 +248,7 @@ fun SupportingPaneScaffold(
      */
     resizable: Boolean = false,
     showDivider: Boolean = true,
+    paneTitle: String? = null,
 ) {
     // The main pane is one pane in every layout. Opening the supporting pane
     // used to move `main` into a different branch — a `Row` instead of a `Box` —
@@ -283,6 +288,7 @@ fun SupportingPaneScaffold(
                 io.kontour.ui.sheet.ModalBottomSheet(
                     visible = supportingVisible,
                     onDismissRequest = onDismissSupporting,
+                    paneTitle = paneTitle,
                 ) {
                     supporting()
                 }

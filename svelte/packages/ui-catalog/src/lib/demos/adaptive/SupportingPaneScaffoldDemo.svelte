@@ -15,7 +15,7 @@
 
 <div class="demo">
 	<AdaptiveFrame>
-		<SupportingPaneScaffold supportingVisible={visible} onDismissSupporting={() => (visible = false)} resizable={values['Resizable'] === true}>
+		<SupportingPaneScaffold supportingVisible={visible} onDismissSupporting={() => (visible = false)} resizable={values['Resizable'] === true} paneTitle="Conditions">
 			{#snippet main()}
 				<div class="pane">
 					<Text as="h2" textStyle="titleMedium">Toodyay Rd run</Text>
