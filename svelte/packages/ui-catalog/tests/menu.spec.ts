@@ -315,6 +315,19 @@ test.describe('ContextMenuArea', () => {
 		await expect(button).toBeFocused();
 	});
 
+	test('a screen reader has a button for it', async ({ page }) => {
+		await open(page, demo);
+		const button = page.locator('.stage').getByRole('button', { name: 'More options', exact: true });
+		await expect(button).toHaveAttribute('aria-haspopup', 'menu');
+		// As a screen reader presses it: a click with no pointer.
+		await button.evaluate((it: HTMLElement) => it.click());
+		await expect(item(page, 'Report a problem')).toBeVisible();
+		await press(page, 'Escape');
+		await expect(context(page)).toHaveCount(0);
+		await page.getByRole('switch', { name: 'Disabled' }).click();
+		await expect(button).toHaveCount(0);
+	});
+
 	test('a finger held still opens it, and presses nothing that is under it', async ({ page }) => {
 		await open(page, demo);
 		const button = page.getByRole('button', { name: 'Or this' });
