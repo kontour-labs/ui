@@ -4,10 +4,13 @@
 	import type { BorderStroke, Colour, Shadow, Shape } from '../theme/css.ts';
 
 	export interface SurfaceProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
+		/** What is on it. */
 		children?: Snippet;
 		/** The element: a `section`, an `article`, a `nav`. A `div` where it is left out. */
 		as?: keyof SvelteHTMLElements & string;
+		/** Its corners. Square where it is left out. */
 		shape?: Shape;
+		/** Its ground, which also settles the colour of the words on it. */
 		containerColour?: Colour;
 		/**
 		 * The colour of the words and glyphs on it. Whichever of the theme's reads
@@ -15,7 +18,9 @@
 		 * as well as one of the theme's.
 		 */
 		contentColour?: Colour;
+		/** The line round it. None where it is left out. */
 		border?: BorderStroke;
+		/** How far it is lifted off what is behind it. Not at all where it is left out. */
 		shadow?: Shadow;
 	}
 </script>

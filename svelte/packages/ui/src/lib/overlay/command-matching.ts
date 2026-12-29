@@ -5,9 +5,11 @@ import { englishFormats, type LocaleFormats } from '../locale/locale-formats.ts'
 export interface Command {
 	/** Its own among the palette's commands. */
 	id: string;
+	/** What it is called in the list, and the first thing that typing is matched against. */
 	label: string;
 	/** What it does. The palette closes after it. */
 	onAction: () => void;
+	/** A glyph before the label. */
 	icon?: IconSource;
 	/** The keys that run it without the palette, `'⌘P'`. It is drawn, and read out after the label. Hearing them is the app's. */
 	shortcut?: string;

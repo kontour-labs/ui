@@ -322,6 +322,7 @@ class ComponentRenderTest {
             // between words and marks. Their ink is held to text contrast by the
             // scheme instead.
             "Stat" to "text on the page, no container",
+            "CodeInput" to "a row of boxes, and the middle of an even number is the gap between two",
             // Since 0.5.0 it draws its chevron by default, at the far end from
             // its title, and a walk down the middle crosses the gap between.
             "Accordion" to "a title and its chevron on the page, no container",

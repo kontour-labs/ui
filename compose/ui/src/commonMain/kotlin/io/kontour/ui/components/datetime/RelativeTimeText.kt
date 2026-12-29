@@ -53,9 +53,12 @@ import kotlin.time.Instant
  * coming.
  *
  * @param until How long until the moment. Negative means it has passed.
+ * @param style The type it is written in.
+ * @param colour Its colour. Unspecified takes the colour of the text around it.
  * @param imminentThreshold Below this, the text reads "now" rather than counting
  *   down the last few seconds — a bus that is 20 seconds away is, practically,
  *   here.
+ * @param announce Whether a screen reader is told each time it changes.
  * @param animateValue Rolls the number over rather than replacing it, through
  *   [AnimatedCounter]. Off by default, and the same switch [Stepper][
  *   io.kontour.ui.components.selection.Stepper] carries, for the same reason: a

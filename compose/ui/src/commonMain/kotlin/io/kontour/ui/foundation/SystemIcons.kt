@@ -21,6 +21,7 @@ import io.kontour.icons.tabler.outline.AlertCircle
 import io.kontour.icons.tabler.outline.AlertTriangle
 import io.kontour.icons.tabler.outline.ArrowDown
 import io.kontour.icons.tabler.outline.ArrowUp
+import io.kontour.icons.tabler.outline.Bell
 import io.kontour.icons.tabler.outline.Check
 import io.kontour.icons.tabler.outline.CircleCheck
 import io.kontour.icons.tabler.outline.InfoCircle
@@ -85,6 +86,33 @@ import io.kontour.ui.theme.Tone
  * A few marks are still drawn rather than taken from here, because they move:
  * a checkbox's tick draws itself in, a switch's tick turns into its dash, and a
  * password field's slash crosses its eye. A glyph cannot do either.
+ *
+ * @param check Marks the chosen item in a list of choices.
+ * @param sortAscending A table column sorted smallest first.
+ * @param sortDescending A table column sorted largest first.
+ * @param dash A checkbox that is neither on nor off, and a stepper's "less".
+ * @param plus A stepper's "more".
+ * @param star A rating's empty mark.
+ * @param starFilled A rating's filled mark.
+ * @param close Sends something away.
+ * @param attach Marks a field that is filled from a picker, not by typing: a
+ *   file field's.
+ * @param info The mark of the informational tone, and of the neutral and accent
+ *   ones.
+ * @param success The success tone's mark.
+ * @param warning The warning tone's mark.
+ * @param danger The danger tone's mark.
+ * @param more What did not fit at the end of a row, behind a button.
+ * @param chevronDown Opens downwards: an accordion, a select, a menu's button.
+ * @param chevronUp Closes upwards.
+ * @param chevronUpDown A field whose value turns either way on a wheel.
+ * @param chevronRight Points right, whichever way the language reads.
+ * @param chevronLeft Points left, whichever way the language reads.
+ * @param today The button back to today, on a calendar's header.
+ * @param search What a search field starts with.
+ * @param reveal The eye on a password or a secret, which is slashed while the
+ *   text is hidden.
+ * @param notification Beside the count on a held stack of toasts.
  */
 @Immutable
 class SystemIcons(
@@ -110,11 +138,12 @@ class SystemIcons(
     today: ImageVector? = null,
     search: ImageVector? = null,
     reveal: ImageVector? = null,
+    notification: ImageVector? = null,
 ) {
     private val overrides: List<ImageVector?> = listOf(
         check, sortAscending, sortDescending, dash, plus, star, starFilled, close, attach, info, success,
         warning, danger, more, chevronDown, chevronUp, chevronUpDown, chevronRight, chevronLeft, today,
-        search, reveal,
+        search, reveal, notification,
     )
 
     /** Marks the selected item in a list of choices. */
@@ -222,6 +251,9 @@ class SystemIcons(
      */
     val reveal: ImageVector get() = overrides[21] ?: Tabler.Outline.Eye
 
+    /** Beside how many toasts there are, while a stack of them is held to be sent away together. */
+    val notification: ImageVector get() = overrides[22] ?: Tabler.Outline.Bell
+
     /**
      * "There is more this way" — a submenu, a next page, a disclosure.
      *
@@ -240,7 +272,12 @@ class SystemIcons(
         @Composable @ReadOnlyComposable
         get() = if (LocalLayoutDirection.current == LayoutDirection.Rtl) chevronRight else chevronLeft
 
-    /** The mark for [tone]: its own glyph, and [info] for the two tones that are notes. */
+    /**
+     * The mark for [tone]: its own glyph, and [info] for the two tones that are
+     * notes.
+     *
+     * @param tone The tone to mark.
+     */
     fun tone(tone: Tone): ImageVector = when (tone) {
         Tone.Neutral -> info
         Tone.Info -> info
@@ -260,6 +297,35 @@ class SystemIcons(
      * This set with some glyphs replaced: `Theme.icons.copy(close = …)` for a
      * part of an app, under `ProvideTokens`. An argument left out keeps what
      * this set has, whether that is an override or the default.
+     *
+     * @param check Marks the chosen item in a list of choices.
+     * @param sortAscending A table column sorted smallest first.
+     * @param sortDescending A table column sorted largest first.
+     * @param dash A checkbox that is neither on nor off, and a stepper's
+     *   "less".
+     * @param plus A stepper's "more".
+     * @param star A rating's empty mark.
+     * @param starFilled A rating's filled mark.
+     * @param close Sends something away.
+     * @param attach Marks a field that is filled from a picker, not by typing:
+     *   a file field's.
+     * @param info The mark of the informational tone, and of the neutral and
+     *   accent ones.
+     * @param success The success tone's mark.
+     * @param warning The warning tone's mark.
+     * @param danger The danger tone's mark.
+     * @param more What did not fit at the end of a row, behind a button.
+     * @param chevronDown Opens downwards: an accordion, a select, a menu's
+     *   button.
+     * @param chevronUp Closes upwards.
+     * @param chevronUpDown A field whose value turns either way on a wheel.
+     * @param chevronRight Points right, whichever way the language reads.
+     * @param chevronLeft Points left, whichever way the language reads.
+     * @param today The button back to today, on a calendar's header.
+     * @param search What a search field starts with.
+     * @param reveal The eye on a password or a secret, which is slashed while
+     *   the text is hidden.
+     * @param notification Beside the count on a held stack of toasts.
      */
     fun copy(
         check: ImageVector? = overrides[0],
@@ -284,10 +350,11 @@ class SystemIcons(
         today: ImageVector? = overrides[19],
         search: ImageVector? = overrides[20],
         reveal: ImageVector? = overrides[21],
+        notification: ImageVector? = overrides[22],
     ): SystemIcons = SystemIcons(
         check, sortAscending, sortDescending, dash, plus, star, starFilled, close, attach, info, success,
         warning, danger, more, chevronDown, chevronUp, chevronUpDown, chevronRight, chevronLeft, today,
-        search, reveal,
+        search, reveal, notification,
     )
 
     /** Equal when they replace the same glyphs with the same ones. */

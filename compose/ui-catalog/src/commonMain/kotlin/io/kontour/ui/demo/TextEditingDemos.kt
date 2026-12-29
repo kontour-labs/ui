@@ -32,6 +32,7 @@ import io.kontour.icons.tabler.outline.Train
 import io.kontour.icons.tabler.outline.Walk
 import io.kontour.ui.components.display.Avatar
 import io.kontour.ui.components.display.AvatarSize
+import io.kontour.ui.components.text.CodeInput
 import io.kontour.ui.components.text.Combobox
 import io.kontour.ui.components.text.EmailField
 import io.kontour.ui.components.text.FileField
@@ -518,6 +519,57 @@ internal val SpecialisedFieldsDemo = ComponentDemo(
             modifier = FieldWidth,
         )
     }
+}
+
+// --- CodeInput ------------------------------------------------------------
+
+private val codeLength = Knob.Choice("Length", listOf(4, 6, 8), 6, param = "length")
+private val codeLabel = Knob.Words("Label", "Code from your messages", param = "label")
+private val codeSupporting = Knob.Words("Supporting text", "We sent it to your mobile", param = "supporting")
+private val codeError = Knob.Words("Error message", param = "errorMessage")
+private val codeMasked = Knob.Flag("Masked", param = "masked")
+
+/** The letters A to Z as well as digits, and the keyboard that has them. */
+private val codeLetters = Knob.Flag("Letters", param = "allowLetters")
+
+internal val CodeInputDemo = ComponentDemo(
+    slug = "code-input",
+    name = "CodeInput",
+    summary = "Use a CodeInput for a one-time code or a PIN, with a box for each character.",
+    knobs = listOf(
+        fieldVariant,
+        codeLength,
+        codeLabel,
+        codeSupporting,
+        codeError,
+        codeMasked,
+        codeLetters,
+        fieldEnabled,
+    ),
+    variations = listOf(fieldVariant),
+    code = {
+        Sample(
+            "CodeInput",
+            "state = code",
+            "onComplete = { verify(it) }",
+            before = "val code = rememberTextFieldState()",
+        )
+    },
+) {
+    // Partly filled, so the boxes show a character, the lit one and an empty one.
+    CodeInput(
+        state = rememberTextFieldState("482"),
+        length = this[codeLength],
+        label = words(codeLabel),
+        supporting = words(codeSupporting),
+        errorMessage = words(codeError),
+        masked = this[codeMasked],
+        allowLetters = this[codeLetters],
+        onComplete = { echo("Complete: $it") },
+        variant = this[fieldVariant],
+        enabled = this[fieldEnabled],
+        modifier = FieldWidth,
+    )
 }
 
 // --- FileField ------------------------------------------------------------
@@ -1129,6 +1181,7 @@ internal val textEditingDemos = listOf(
     TextAreaDemo,
     SearchFieldDemo,
     SpecialisedFieldsDemo,
+    CodeInputDemo,
     FileFieldDemo,
     SelectDemo,
     WheelSelectDemo,

@@ -150,6 +150,8 @@ class PullToRefreshState internal constructor(
      * Public for the same reason as [ReorderableState.start]: the pulled and
      * mid-refresh states were unreachable from outside, so neither could be
      * tested or photographed. Pair with [release].
+     *
+     * @param delta How far to pull, in pixels. Negative lets it back up.
      */
     fun drag(delta: Float): Float {
         val previous = offset
@@ -184,6 +186,8 @@ class PullToRefreshState internal constructor(
 
 /**
  * Remembers a [PullToRefreshState] that refreshes once pulled [threshold] down.
+ *
+ * @param threshold How far it has to be pulled before letting go refreshes.
  */
 @Composable
 fun rememberPullToRefreshState(
@@ -253,6 +257,8 @@ fun rememberPullToRefreshState(
  * unless [pullsWithMouse] says so, and nor does its wheel or a trackpad. A
  * laptop with a touchscreen pulls by touch and not by its mouse.
  *
+ * @param refreshing Whether it is refreshing now, which is yours to say.
+ * @param onRefresh Called when it is let go of having been pulled far enough.
  * @param scrollState The scroll state of the content's list — a
  *   `LazyListState`, a `LazyGridState`, a `ScrollState` — which says whether it
  *   is at its top. A pull begun by a drag of the content itself — content that
@@ -262,6 +268,11 @@ fun rememberPullToRefreshState(
  *   key, `animateScrollToItem`, a position restored partway down — is not seen
  *   to move, and a drag halfway down it pulls. Required rather than defaulted
  *   to `null`, so that is a choice and not an omission.
+ * @param state How far it is pulled, for reading or moving it from outside.
+ * @param refreshingLabel What a screen reader hears while it refreshes.
+ * @param pullLabel What a screen reader hears while it is pulled, and not yet
+ *   far enough.
+ * @param releaseLabel What a screen reader hears once letting go would refresh.
  * @param indicatorPadding Where the indicator's space starts, for content
  *   that starts below something drawn over it.
  * @param pullsWithMouse Whether a mouse dragging the content down at its top
@@ -272,6 +283,7 @@ fun rememberPullToRefreshState(
  *   not drag, and a page that comes down under a mouse felt like a phone's
  *   gesture worn by a computer. Turn it on for an app whose list has no
  *   refresh control of its own, though one in the toolbar is the better fix.
+ * @param content The list, or whatever else a pull brings down.
  */
 @Composable
 fun PullToRefresh(
@@ -938,6 +950,18 @@ private fun Modifier.offsetY(y: Density.() -> Float): Modifier =
  * It is measured against the window, not the scroller: in a scroller smaller
  * than the window, a foot scrolled out of the scroller but still inside the
  * window counts as on screen.
+ *
+ * @param status Whether the next page is waiting, on its way, failed or not
+ *   there.
+ * @param onLoadMore Asks for the next page. Called when the row comes into
+ *   view.
+ * @param onRetry What the button does after a failure: [onLoadMore], where it
+ *   is left out.
+ * @param loadingLabel What a screen reader hears while a page is on its way.
+ * @param errorMessage What it says when a page fails to load.
+ * @param retryLabel What the button that tries again says.
+ * @param endLabel What it says when there is no more, which a reader who can't
+ *   see the list needs. Null says nothing.
  */
 @Composable
 fun LoadMore(

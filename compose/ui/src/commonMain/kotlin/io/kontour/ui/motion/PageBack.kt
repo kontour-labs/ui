@@ -10,7 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventInput
-import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import io.kontour.ui.overlay.backDispatcherForInput
 
 /**
  * Going back from the page this is read in, or null when back would not leave
@@ -57,10 +57,14 @@ fun pageBack(): (() -> Unit)? = LocalPageBack.current
  * ```kotlin
  * CompositionLocalProvider(LocalPageBack provides rememberPageBack(canGoBack, onBack)) { page() }
  * ```
+ *
+ * @param enabled Whether there is anywhere to go back to from this page.
+ * @param fallback What going back does where there is no back dispatcher: in a
+ *   preview or a test.
  */
 @Composable
 fun rememberPageBack(enabled: Boolean, fallback: () -> Unit): (() -> Unit)? {
-    val dispatcher = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher
+    val dispatcher = backDispatcherForInput()
     val latestFallback by rememberUpdatedState(fallback)
     val input = remember { PageBackInput() }
     if (dispatcher != null) {

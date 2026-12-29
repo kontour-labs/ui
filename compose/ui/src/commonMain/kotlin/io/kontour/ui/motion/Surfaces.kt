@@ -42,6 +42,8 @@ import kotlin.time.Duration
  *
  * @param intensity Scales every layer. Past `1f` the glow starts competing with
  *   the content it is behind.
+ * @param primary The wash from the top left.
+ * @param secondary The wash from the bottom right.
  */
 @Composable
 fun Modifier.atmosphere(
@@ -125,6 +127,9 @@ private fun buildAtmosphere(
  * directly and is for a page whose scroll you are tracking yourself.
  *
  * @param topFade 0 to 1. The site drives this from `scrollY / 120`.
+ * @param bottomFade How strong the fade at the foot is, from 0 to 1.
+ * @param height How far in from each edge it reaches.
+ * @param colour What it fades into, which is what it is on.
  */
 @Composable
 fun Modifier.edgeVignette(

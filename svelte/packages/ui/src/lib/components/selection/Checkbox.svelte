@@ -6,6 +6,7 @@
 		checked?: boolean;
 		/** Hears each change the reader makes. */
 		onCheckedChange?: (checked: boolean) => void;
+		/** It stays as it is, and can't be pressed. */
 		disabled?: boolean;
 	}
 </script>

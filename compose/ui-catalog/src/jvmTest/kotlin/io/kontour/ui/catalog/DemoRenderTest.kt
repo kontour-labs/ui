@@ -272,6 +272,7 @@ class DemoRenderTest {
             "coachmark/Skip to" to "as the tour is skipped",
             "coachmark/Tap outside ends the tour" to "in the tour, pressed outside",
             "coachmark/Welcome step enabled" to "in the tour",
+            "code-input/Letters" to "as somebody types",
             "combobox/Nothing found" to "as something no option has is typed",
             "command-palette/Nothing found" to "as something no command has is typed",
             "command-palette/Dismissible" to "pressed outside",

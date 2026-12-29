@@ -120,10 +120,15 @@ internal val SliderHeight = 44.dp
  */
 @Composable
 fun Slider(
+    /** Where it is set to. */
     value: Float,
+    /**
+     * Called with the new value as the reader changes it, many times in a drag.
+     */
     onValueChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    /** The values at the start and the end of the track. */
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
     steps: Int = 0,
     /**
@@ -857,8 +862,11 @@ fun Slider(
  */
 @Immutable
 data class SliderColours(
+    /** The part of the track that is covered. */
     val indicator: Color,
+    /** The part of the track that is not. */
     val track: Color,
+    /** The handle that is dragged. */
     val thumb: Color,
     /** The ring of page colour that keeps the thumb legible over the filled track. */
     val thumbRing: Color,
@@ -866,11 +874,15 @@ data class SliderColours(
     val tick: Color,
     /** The tick marks the filled track has reached. */
     val tickOnIndicator: Color,
+    /** The covered part and the ring round the thumb, while it is disabled. */
     val indicatorDisabled: Color,
+    /** The rest of the track, while it is disabled. */
     val trackDisabled: Color,
+    /** The thumb, while it is disabled. */
     val thumbDisabled: Color,
     /** The pill above the thumb while it is held, when the slider has a `valueLabel`. */
     val valueLabel: Color,
+    /** The value written in the pill above the thumb. */
     val valueLabelContent: Color,
 ) {
     internal fun indicator(enabled: Boolean): Color = if (enabled) indicator else indicatorDisabled
@@ -889,7 +901,24 @@ data class SliderColours(
 
 /** What [Slider] and [RangeSlider] take by default. */
 object SliderDefaults {
-    /** The theme's colours for a slider: the primary colour on an outline track. */
+    /**
+     * The theme's colours for a slider: the primary colour on an outline track.
+     *
+     * @param indicator The part of the track that is covered.
+     * @param track The part of the track that is not.
+     * @param thumb The handle that is dragged.
+     * @param thumbRing The ring of page colour that keeps the thumb legible
+     *   over the filled track.
+     * @param tick The tick marks on the unfilled track.
+     * @param tickOnIndicator The tick marks the filled track has reached.
+     * @param indicatorDisabled The covered part and the ring round the thumb,
+     *   while it is disabled.
+     * @param trackDisabled The rest of the track, while it is disabled.
+     * @param thumbDisabled The thumb, while it is disabled.
+     * @param valueLabel The pill above the thumb while it is held, when the
+     *   slider has a `valueLabel`.
+     * @param valueLabelContent The value written in the pill above the thumb.
+     */
     @Composable
     @ReadOnlyComposable
     fun colours(

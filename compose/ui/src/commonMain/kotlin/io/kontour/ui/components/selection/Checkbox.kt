@@ -52,6 +52,7 @@ private val CheckboxSize = 20.dp
  * with the box springing up to meet it. Two frames of personality on a control
  * people tap dozens of times a session.
  *
+ * @param checked Whether it is ticked.
  * @param onCheckedChange Pass `null` to make the checkbox non-interactive while
  *   still showing state — for a row whose click is handled by a parent.
  * @param contentDescription What the control is, for a screen reader, when nothing
@@ -86,6 +87,10 @@ fun Checkbox(
  * Clicking an indeterminate checkbox should select everything, not clear it;
  * that is the caller's decision, and the common wrong answer.
  *
+ * @param state Whether it is on, off or indeterminate, for a list with only
+ *   part of it chosen.
+ * @param onClick Called when it is pressed. Null for one that only shows its
+ *   state, in a row that is pressed instead.
  * @param contentDescription What the control is, for a screen reader, when nothing
  *   beside it says so: a lone "everything in this area" box over a list of
  *   others. Leave it `null` inside a [SelectionRow], which names the control

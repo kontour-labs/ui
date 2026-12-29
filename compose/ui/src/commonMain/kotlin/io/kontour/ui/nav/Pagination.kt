@@ -74,16 +74,32 @@ import io.kontour.ui.theme.Theme
  * reachable, and it did so in a golden that had been looked at, because the JVM
  * renders those same buttons at 24dp and everything fit.
  *
- * So the window narrows to what there is room for, down to nothing: first,
- * current and last, which is three buttons and always fits. Where there is
+ * So the window narrows to what there is room for, down to nothing, and then to
+ * the first, the current and the last alone. Where there is
  * room — a desktop, a tablet, a horizontally scrolling parent that measures
  * this unbounded — [window] is honoured exactly as asked.
  *
+ * ### The row keeps its width
+ *
+ * Whichever page is current, the row is as wide as on any other, so the arrows
+ * stay where they are and can be pressed again and again. Near an end, where
+ * there is one gap, more pages stand beside it; in the middle, where there are
+ * two, they share the room. See [paginationSlots].
+ *
+ * @param value The page the reader is on, counted from 0.
+ * @param pageCount How many pages there are. With one or none, nothing is
+ *   drawn.
+ * @param onValueChange Called with the page the reader goes to, counted from 0.
  * @param window How many pages to show either side of the current one, if they
  *   fit. Fewer are shown when they do not.
  * @param previousIcon The way back a page, `Theme.icons.chevronBack` by default,
  *   which points the way the reader's language runs.
  * @param nextIcon The way on a page, `Theme.icons.chevronForward` by default.
+ * @param previousLabel What a screen reader calls the arrow back.
+ * @param nextLabel What a screen reader calls the arrow on.
+ * @param jumpLabel What a screen reader calls a gap that opens a field to type
+ *   a page in.
+ * @param jumpConfirmLabel The button beside that field.
  */
 @Composable
 fun Pagination(
@@ -121,24 +137,27 @@ fun Pagination(
     var openGap by remember { mutableStateOf(-1) }
 
     BoxWithConstraints(modifier) {
+        val button = maxOf(PageButtonSize, Theme.sizing.minTouchTarget)
+        val spacing = Theme.spacing.xxs
         val fitted = widestWindowThatFits(
             available = maxWidth,
             requested = window,
-            value = value,
             pageCount = pageCount,
-            button = maxOf(PageButtonSize, Theme.sizing.minTouchTarget),
+            button = button,
             // An `IconButton`, which is wider than a page's square. Counted as
             // one, the last arrow was squashed where a row only just fitted.
             arrow = maxOf(Theme.sizing.controlHeightMedium, Theme.sizing.minTouchTarget),
-            // The same whether the gap can be tapped or not: `JumpGap` keeps an
-            // ellipsis's width.
             ellipsis = GapWidth,
-            gap = Theme.spacing.xxs,
+            gap = spacing,
         )
+        val compact = fitted == CompactWindow
+        val slots = if (compact) compactPaginationSlots(value, pageCount) else paginationSlots(value, pageCount, fitted)
+        // The same whether a gap can be tapped or not: see `JumpGap`.
+        val gapWidth = paginationGapWidth(slots.count { it == PaginationSlot.Gap }, compact, button, spacing)
 
         Row(
             modifier = Modifier.selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xxs),
+            horizontalArrangement = Arrangement.spacedBy(spacing),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(
@@ -152,7 +171,7 @@ fun Pagination(
             // boolean would open both of them: a long row has an ellipsis at each
             // end and they are different controls.
             var gapOrdinal = -1
-            for (slot in paginationSlots(value, pageCount, fitted)) {
+            for (slot in slots) {
                 when (slot) {
                     is PaginationSlot.Page -> PageButton(
                         number = slot.index,
@@ -177,6 +196,7 @@ fun Pagination(
                         JumpGap(
                             open = openGap == ordinal,
                             onOpenChange = { open -> openGap = if (open) ordinal else -1 },
+                            width = gapWidth,
                             pageCount = pageCount,
                             onValueChange = onValueChange,
                             label = jumpLabel,
@@ -185,7 +205,7 @@ fun Pagination(
                     } else {
                         // The same room as a gap that can be tapped, so turning
                         // `allowJump` on moves nothing.
-                        Box(Modifier.sizeIn(minWidth = GapWidth), contentAlignment = Alignment.Center) {
+                        Box(Modifier.sizeIn(minWidth = gapWidth), contentAlignment = Alignment.Center) {
                             Text(
                                 text = "…",
                                 modifier = Modifier
@@ -220,7 +240,7 @@ fun Pagination(
  * The pages it stands for are exactly the ones you cannot reach by tapping, so
  * it is the one part of the row where a number is worth typing.
  *
- * **As wide as the ellipsis it replaces**, [GapWidth], and as tall as a page
+ * **As wide as the ellipsis it replaces**, [width], and as tall as a page
  * button's square. It used to reserve a whole touch target — 44dp on iOS and the
  * web, 48 on Android, round a 12dp glyph — and turning `allowJump` on spread the
  * row out: *"it suddenly becomes very expanded and spread out"*, with fewer pages
@@ -237,6 +257,7 @@ fun Pagination(
 private fun JumpGap(
     open: Boolean,
     onOpenChange: (Boolean) -> Unit,
+    width: Dp,
     pageCount: Int,
     onValueChange: (Int) -> Unit,
     label: String,
@@ -261,7 +282,7 @@ private fun JumpGap(
             modifier = Modifier
                 .semantics(mergeDescendants = true) { contentDescription = label }
                 .focusRing(interactions, shape)
-                .sizeIn(minWidth = GapWidth, minHeight = PageButtonSize)
+                .sizeIn(minWidth = width, minHeight = PageButtonSize)
                 .clip(shape.clipProxy())
                 .pointerCursor()
                 .clickable(interactionSource = interactions, indication = kontourIndication(shape)) {
@@ -304,7 +325,8 @@ private fun JumpGap(
 private val JumpFieldWidth: Dp = 96.dp
 
 /**
- * The largest window from [requested] down to zero whose row fits [available].
+ * The largest window from [requested] down to zero whose row fits [available], or
+ * [CompactWindow] where none does.
  *
  * Arithmetic rather than a measure pass, because the row's width is a sum of
  * known parts: every page and arrow is a [button] square, every gap is an
@@ -316,25 +338,23 @@ private val JumpFieldWidth: Dp = 96.dp
  * [available] is `Dp.Infinity` inside a horizontally scrolling parent, which is
  * the right answer there: nothing is being clipped, so nothing needs dropping.
  */
-private fun widestWindowThatFits(
+internal fun widestWindowThatFits(
     available: Dp,
     requested: Int,
-    value: Int,
     pageCount: Int,
     button: Dp,
     arrow: Dp,
     ellipsis: Dp,
     gap: Dp,
 ): Int {
-    for (window in requested downTo 1) {
-        val slots = paginationSlots(value, pageCount, window)
-        val gaps = slots.count { it == PaginationSlot.Gap }
-        // The slot list does not know about the two arrows.
-        val width =
-            button * (slots.size - gaps) + arrow * 2 + ellipsis * gaps + gap * (slots.size + 1)
-        if (width <= available) return window
+    for (window in requested downTo 0) {
+        // The same whichever page it is on: see `paginationGapWidth`.
+        val slots = minOf(pageCount, 2 * window + 5)
+        val pages = if (pageCount > slots) button * (slots - 1) + ellipsis else button * slots
+        // The slot count does not know about the two arrows.
+        if (pages + arrow * 2 + gap * (slots + 1) <= available) return window
     }
-    return 0
+    return CompactWindow
 }
 
 @Composable
@@ -399,12 +419,17 @@ private fun PageButton(number: Int, selected: Boolean, enabled: Boolean, onClick
 /** The visible square of a page number, before any touch target around it. */
 private val PageButtonSize = 36.dp
 
-/** What a gap takes, tappable or not: the pointer minimum a target may be. */
+/** The least a gap takes, tappable or not: the pointer minimum a target may be. */
 private val GapWidth = 24.dp
 
 /** What goes in one position of a [Pagination] row. */
 @Immutable
 sealed interface PaginationSlot {
+    /**
+     * A page's number.
+     *
+     * @property index Which page, counted from 0.
+     */
     data class Page(val index: Int) : PaginationSlot
     data object Gap : PaginationSlot
 }
@@ -417,42 +442,65 @@ sealed interface PaginationSlot {
  * "page 1 of 40" is the first thing anyone sees.
  *
  * Always shows the first and last page, plus [window] either side of the
- * current, with a gap where numbers were dropped. Two refinements keep it from
- * hiding pages it had room for:
+ * current, with a gap where numbers were dropped.
  *
- * - **A range that already fits is shown whole.** The collapsed form is at most
- *   `2 × window + 5` slots wide, so anything shorter than that can be listed in
- *   full — "1 2 … 5" is exactly as wide as "1 2 3 4 5" and shows two fewer
- *   pages.
- * - **A gap standing in for a single page is replaced by that page**, for the
- *   same reason one step down.
+ * - **A range that already fits is shown whole**: the collapsed form is
+ *   `2 × window + 5` slots, so anything no longer than that is listed in full.
+ * - **A collapsed range is that many slots on every page of it.** Near an end
+ *   there is one gap rather than two, and the pages beside that end fill the
+ *   places the other would have had: "1 2 3 4 5 … 40", then "1 … 4 5 6 … 40".
+ *   It was "1 2 … 40" on the first page and grew as you went in, so the arrow
+ *   being pressed moved out from under the finger pressing it.
+ * - **A gap never stands for a single page**, which would take less room itself.
+ *
+ * @param page The page the reader is on, counted from 0.
+ * @param pageCount How many pages there are.
+ * @param window How many pages to show on each side of the current one.
  */
 fun paginationSlots(page: Int, pageCount: Int, window: Int = 1): List<PaginationSlot> {
     if (pageCount <= 0) return emptyList()
+    if (pageCount <= 2 * window + 5) return List(pageCount) { PaginationSlot.Page(it) }
 
-    val widestCollapsed = 2 * window + 5
-    if (pageCount <= widestCollapsed) {
-        return List(pageCount) { PaginationSlot.Page(it) }
+    val last = pageCount - 1
+    // As many beside an end as reach from it past the window of the last page
+    // that has no gap on that side.
+    val beside = 2 * window + 3
+    return when {
+        page < window + 3 -> pages(0 until beside) + PaginationSlot.Gap + PaginationSlot.Page(last)
+        page > last - window - 3 -> pages(0..0) + PaginationSlot.Gap + pages(pageCount - beside..last)
+        else -> pages(0..0) + PaginationSlot.Gap + pages(page - window..page + window) + PaginationSlot.Gap + PaginationSlot.Page(last)
     }
+}
 
-    val shown = buildSet {
-        add(0)
-        add(pageCount - 1)
-        for (i in (page - window)..(page + window)) {
-            if (i in 0 until pageCount) add(i)
-        }
-    }.sorted()
+private fun pages(range: IntRange): List<PaginationSlot> = range.map { PaginationSlot.Page(it) }
 
-    val slots = mutableListOf<PaginationSlot>()
-    var previous: Int? = null
-    for (index in shown) {
-        when {
-            previous == null -> Unit
-            index == previous + 2 -> slots.add(PaginationSlot.Page(index - 1))
-            index > previous + 1 -> slots.add(PaginationSlot.Gap)
-        }
-        slots.add(PaginationSlot.Page(index))
-        previous = index
+/** What [widestWindowThatFits] answers where not even a window of none does: see [compactPaginationSlots]. */
+internal const val CompactWindow: Int = -1
+
+/**
+ * The least a row can be, for a phone whose touch targets leave no room for a
+ * window of none: three pages, which are the first, the current and the last.
+ * Four are listed, being no wider than three and a gap.
+ */
+internal fun compactPaginationSlots(page: Int, pageCount: Int): List<PaginationSlot> {
+    if (pageCount <= 4) return pages(0 until pageCount)
+    val last = pageCount - 1
+    return when {
+        page <= 1 -> pages(0..1) + PaginationSlot.Gap + PaginationSlot.Page(last)
+        page >= last - 1 -> pages(0..0) + PaginationSlot.Gap + pages(last - 1..last)
+        else -> pages(0..0) + PaginationSlot.Gap + PaginationSlot.Page(page) + PaginationSlot.Gap + PaginationSlot.Page(last)
     }
-    return slots
+}
+
+/**
+ * How wide each gap of a row is, so that the row is as wide with two as with one.
+ *
+ * With two gaps there is one page fewer, so between them they have that page's
+ * [button] and the one gap's room. In a compact row there are as many pages
+ * either way, so a lone gap has both gaps' room and the [spacing] between.
+ */
+internal fun paginationGapWidth(gaps: Int, compact: Boolean, button: Dp, spacing: Dp): Dp = when {
+    compact -> if (gaps == 1) GapWidth * 2 + spacing else GapWidth
+    gaps == 2 -> (button + GapWidth) / 2
+    else -> GapWidth
 }

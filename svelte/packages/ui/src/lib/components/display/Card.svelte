@@ -13,13 +13,17 @@
 	export interface CardProps
 		extends Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'onclick' | 'type' | 'value' | 'name'>,
 			Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'> {
+		/** What is on it. */
 		children: Snippet;
 		/** What a press does. A card with neither this nor `href` is not a control. */
 		onclick?: MouseEventHandler<HTMLElement>;
 		/** Where a press goes, which makes the card a link. */
 		href?: string;
+		/** It can't be pressed. A card with no `href` or `onclick` never can. */
 		disabled?: boolean;
+		/** How it stands out from the page: by a shadow, a hairline or a tint. */
 		variant?: CardVariant;
+		/** Its corners. */
 		shape?: Shape;
 		/** The variant's own where it is left out: `surface`, or `surfaceSunken` for `filled`. */
 		containerColour?: Colour;

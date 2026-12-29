@@ -4,9 +4,11 @@
 	import type { AvatarCorner } from './avatar.ts';
 
 	export interface AvatarStatusProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
+		/** What the dot is filled with. */
 		colour: Colour;
 		/** What the colour means: "Online". A screen reader says it after the name, and nobody can tell from the dot alone. */
 		'aria-label'?: string;
+		/** Which corner of the avatar it is on. */
 		at?: AvatarCorner;
 	}
 </script>

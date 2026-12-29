@@ -115,7 +115,12 @@ class SelectState internal constructor(initialExpanded: Boolean) {
     fun collapse() { expanded = false }
 }
 
-/** Remembers a [SelectState], with the menu open to begin with if [initialExpanded]. */
+/**
+ * Remembers a [SelectState], with the menu open to begin with if
+ * [initialExpanded].
+ *
+ * @param initialExpanded Whether the menu starts open.
+ */
 @Composable
 fun rememberSelectState(initialExpanded: Boolean = false): SelectState =
     remember { SelectState(initialExpanded) }
@@ -195,6 +200,11 @@ fun rememberSelectState(initialExpanded: Boolean = false): SelectState =
  * and for the field, whatever the slot draws. The slot's content is drawn and
  * not read, so everything that should be heard belongs in the label.
  *
+ * @param value What is chosen, or null for nothing yet.
+ * @param options What there is to choose from, in order.
+ * @param onValueChange Called with the option when one is chosen.
+ * @param label What is being chosen, over the field.
+ * @param placeholder What it says with nothing chosen.
  * @param optionLabel How each option is named: drawn as its row and its value,
  *   unless [optionContent] draws them, and said by a screen reader either way.
  *   Needed in practice: the default `toString()` is right only for a
@@ -202,8 +212,16 @@ fun rememberSelectState(initialExpanded: Boolean = false): SelectState =
  * @param optionIcon Draws an icon beside each option in the menu, and beside the
  *   value in the closed field. Not drawn where [optionContent] or [valueContent]
  *   draws the option instead.
+ * @param optionEnabled Whether an option can be chosen. One that can't is still
+ *   in the list.
+ * @param supporting A line under the field: what the choice is for.
+ * @param errorMessage What is wrong with the choice, in place of [supporting].
+ * @param leadingIcon A glyph at the start of the field. Null takes the chosen
+ *   option's own, if it has one.
  * @param chevron The mark at the end of the field that says it opens, turned
  *   over while it is open. `Theme.icons.chevronDown` by default.
+ * @param variant Whether it is drawn as an outline, a fill or neither.
+ * @param state Opens and closes the menu from elsewhere.
  * @param otherText What was typed for an answer of the user's own, `""` until
  *   something is; `null` while one of the options is the answer, or none is.
  * @param onOtherTextChange Called as "Other" is picked, as its box is typed in,
@@ -379,16 +397,30 @@ fun <T> Select(
  * }
  * ```
  *
+ * @param value What is chosen.
+ * @param options What there is to choose from, in order.
+ * @param onValueChange Called with the whole set, each time the reader changes
+ *   it.
+ * @param label What is being chosen, over the field.
+ * @param placeholder What it says with nothing chosen.
  * @param optionLabel How each option is named: drawn as its row unless
  *   [optionContent] draws it, said by a screen reader either way, and what
  *   [summary] lists by default.
  * @param optionIcon Draws an icon beside each option in the menu. Not drawn
  *   where [optionContent] draws the option instead.
+ * @param optionEnabled Whether an option can be chosen. One that can't is still
+ *   in the list.
  * @param summary How to describe the selection in the closed field. The default
  *   lists up to three labels and then collapses to a count, because "Bus, Train,
  *   Ferry, Tram, Coa…" truncated mid-word says less than "5 selected". An
  *   "Other" that is ticked is added after it. Where [valueContent] draws the
  *   selection, this is still what a screen reader says for it.
+ * @param supporting A line under the field: what the choice is for.
+ * @param errorMessage What is wrong with the choice, in place of [supporting].
+ * @param leadingIcon A glyph at the start of the field, or null for none.
+ * @param chevron What turns over as the list opens.
+ * @param variant Whether it is drawn as an outline, a fill or neither.
+ * @param state Opens and closes the menu from elsewhere.
  * @param otherText What was typed for an answer of the user's own, `""` until
  *   something is; `null` while "Other" is not ticked.
  * @param onOtherTextChange Called as "Other" is ticked, as its box is typed in,
@@ -570,11 +602,24 @@ fun <T> MultiSelect(
  * double-tap selects a word, and a drag selects a run, all without closing the
  * list.
  *
+ * @param value What is chosen, or null for nothing yet.
+ * @param options What there is to choose from, in order.
+ * @param onValueChange Called with the option when one is chosen.
+ * @param label What is being chosen, over the field.
+ * @param placeholder What it says with nothing chosen.
  * @param optionLabel How each option is named: what is typed is matched against
  *   it, a screen reader says it, and it is drawn as the option unless
  *   [optionContent] draws it instead.
  * @param optionIcon Draws an icon beside each option in the menu. Not drawn
  *   where [optionContent] draws the option instead.
+ * @param matches Whether an option is in the list for what has been typed.
+ * @param emptyLabel What the list says when nothing matches.
+ * @param supporting A line under the field: what the choice is for.
+ * @param errorMessage What is wrong with the choice, in place of [supporting].
+ * @param leadingIcon A glyph at the start of the field, or null for none.
+ * @param chevron What turns over as the list opens.
+ * @param variant Whether it is drawn as an outline, a fill or neither.
+ * @param state Opens and closes the menu from elsewhere.
  * @param valueContent Draws the chosen option in the closed field. Null, the
  *   default, draws it as [optionContent] does, or as its label without one.
  *   Open, the field is a text box, and the value in it words — the field keeps
@@ -1174,6 +1219,10 @@ object SelectDefaults {
      * A [MultiSelect]'s closed field: up to three labels, joined as this reader's
      * language joins a list, and then a count — `Strings.selectedCount`, in the
      * reader's digits.
+     *
+     * @param options The options the field has, which gives the order the
+     *   labels are written in.
+     * @param optionLabel What an option is called.
      */
     @Composable
     fun <T> summary(options: List<T>, optionLabel: (T) -> String): (Set<T>) -> String {
@@ -1193,6 +1242,8 @@ object SelectDefaults {
      * A [Combobox]'s search: whether an option's label contains the query, both
      * folded for search — so `zurich` finds `Zürich`, and a Turkish reader's
      * `İSTANBUL` finds `istanbul`.
+     *
+     * @param optionLabel What an option is called, which is what is searched.
      */
     @Composable
     fun <T> matches(optionLabel: (T) -> String): (T, String) -> Boolean {

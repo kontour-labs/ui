@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 
 	export interface RedactedProps {
+		/** What is hidden. */
 		children?: Snippet;
 		/** Whether it is. `false` inside a redacted one shows its content after all. */
 		enabled?: boolean;

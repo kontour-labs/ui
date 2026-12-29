@@ -192,6 +192,12 @@ class FillPattern private constructor(
         /**
          * Lines running in each of [directions], [spacing] apart along a side,
          * [weight] heavy: two directions cross.
+         *
+         * @param directions Which ways the lines run. There has to be at least
+         *   one.
+         * @param spacing How far apart the lines are along a side. Unspecified
+         *   takes [FillPatternDefaults.Spacing].
+         * @param weight How thick the lines are. Unspecified takes the theme's.
          */
         fun lines(
             vararg directions: PatternDirection,
@@ -205,6 +211,13 @@ class FillPattern private constructor(
         /**
          * Dots [size] across, [spacing] apart; [staggered], each row sits
          * halfway between the last one's.
+         *
+         * @param spacing How far apart the dots are. Unspecified takes
+         *   [FillPatternDefaults.Spacing].
+         * @param size How big each dot is across. Unspecified takes twice the
+         *   thickness of the theme's lines.
+         * @param staggered Whether each row sits halfway between the dots of
+         *   the last.
          */
         fun dots(spacing: Dp = Dp.Unspecified, size: Dp = Dp.Unspecified, staggered: Boolean = false): FillPattern =
             FillPattern(Kind.Dots, spacing = spacing, weight = size, staggered = staggered)
@@ -216,10 +229,12 @@ class FillPattern private constructor(
          * smaller, as a legend's key is, the whole tile is scaled, so [draw]
          * always draws at [size].
          *
+         * @param size How big the tile is before it repeats.
          * @param key What makes two custom patterns the same one, so the tile
          *   is drawn once and kept. Without it the pattern is the same only as
          *   itself, and one made afresh in each composition draws its tile
          *   afresh too: remember it, or give it a key.
+         * @param draw Draws one tile, in the colour it is given.
          */
         fun custom(size: DpSize, key: Any? = null, draw: DrawScope.(colour: Color) -> Unit): FillPattern =
             FillPattern(Kind.Custom, tile = size, key = key, draw = draw)
@@ -252,8 +267,10 @@ enum class PatternDirection {
  * only where the distance between them is a whole number of repeats. In one
  * canvas, [PatternBrushes] line up everything drawn with them.
  *
+ * @param pattern What to draw.
  * @param colour The pattern's colour: a wash of the content's colour reads
  *   over the ground without fighting the text on it.
+ * @param shape What to cut it to, usually the node's own shape.
  * @param scale How big the repeat is drawn, as a share of the pattern's own:
  *   a key smaller than what it keys, as a chart's legend draws them.
  */
@@ -356,6 +373,12 @@ class PatternBrushes() {
     /**
      * [pattern] in [colour] at [density], its lines [weight] heavy where it
      * does not say; `null` for [FillPattern.Solid].
+     *
+     * @param pattern What to draw.
+     * @param colour The colour of its lines or dots.
+     * @param density The density of the canvas it is for, which sets the size
+     *   of the tile in pixels.
+     * @param weight How thick its lines are, where [pattern] does not say.
      */
     fun brush(pattern: FillPattern, colour: Color, density: Density, weight: Dp): Brush? =
         brush(pattern, colour, density, weight, 1f)

@@ -43,6 +43,7 @@ import io.kontour.ui.locale.platformLocale
 import io.kontour.ui.locale.rememberLocaleFormats
 import io.kontour.ui.motion.FingerTrail
 import io.kontour.ui.motion.catchRestedFlicks
+import io.kontour.ui.overlay.EscapeNeverGoesBack
 import io.kontour.ui.platform.platformLosesRestedFlicks
 import io.kontour.ui.platform.platformGuardsHomeIndicator
 import io.kontour.ui.platform.browserTakesUnclaimedTouchMoves
@@ -287,8 +288,11 @@ fun KontourTheme(
      */
     animateThemeChanges: Boolean = false,
     colours: ColourScheme = remember(darkTheme, contrast) { kontourColourScheme(darkTheme, contrast) },
+    /** The type scale, in the bundled typefaces unless given. */
     typography: Typography = rememberDefaultTypography(),
+    /** How round everything is. */
     shapes: Shapes = remember { Shapes() },
+    /** The gaps between things. */
     spacing: Spacing = remember { Spacing() },
     /**
      * Keyed off the *scheme*, not off [darkTheme].
@@ -302,8 +306,11 @@ fun KontourTheme(
      * `Tag` and `Skeleton` ask when they need to know which ground they are on.
      */
     elevation: Elevation = remember(colours.isDark) { kontourElevation(colours.isDark) },
+    /** How long things take to move, and how they spring. */
     motion: Motion = remember(reduceMotion) { kontourMotion(reduceMotion) },
+    /** How big controls and icons are, and how thick lines are. */
     sizing: Sizing = remember(contrast) { kontourSizing(contrast) },
+    /** The measurements of particular components, for a brand to adjust. */
     componentDefaults: ComponentDefaults = remember { ComponentDefaults() },
     /**
      * Every word the library says on its own. **English, whatever `locale`
@@ -349,7 +356,9 @@ fun KontourTheme(
      * to want to put behind a user-facing setting.
      */
     hapticsLevel: HapticsLevel = HapticsLevel.Standard,
+    /** What each kind of haptic feels like. */
     feedback: FeedbackDispatcher = rememberDefaultFeedbackDispatcher(hapticsLevel),
+    /** The app. */
     content: @Composable () -> Unit,
 ) {
     val feedbackFloor = remember { FeedbackFloor() }
@@ -535,7 +544,7 @@ private fun ThemeContent(alreadyTracking: Boolean, content: @Composable () -> Un
                 // see `rememberBundledFontsReady`. Only the web ever waits. Once,
                 // at the outermost theme: a nested one is inside this already.
                 val fontsReady = LocalBundledFontsReadyOverride.current?.value ?: rememberBundledFontsReady()
-                if (fontsReady) content()
+                if (fontsReady) EscapeNeverGoesBack(content)
             }
         }
     }
@@ -591,6 +600,8 @@ object KontourThemeDefaults {
      * The enclosing theme's formats when [locale] is the one they were built for —
      * an app's own formats, or the fixed English a test pins, survive a nested
      * theme — and the platform's for [locale] otherwise.
+     *
+     * @param locale The language and region to write for.
      */
     @Composable
     fun formats(locale: Locale): LocaleFormats {
@@ -740,6 +751,18 @@ val LocalLocaleFormats = compositionLocalOf<LocaleFormats> { error(NOT_IN_THEME)
  * and each has a public local of its own for the rare case. A subtree that wants
  * a different *contrast tier* wants a different `ColourScheme` and a different
  * `Sizing`, which are two arguments here.
+ *
+ * @param typography The type scale.
+ * @param shapes How round everything is.
+ * @param spacing The gaps between things.
+ * @param elevation The shadows.
+ * @param motion How long things take to move, and how they spring.
+ * @param sizing How big controls and icons are, and how thick lines are.
+ * @param componentDefaults The measurements of particular components.
+ * @param strings The words the library says on its own.
+ * @param icons The glyphs the library draws on its own.
+ * @param formats How numbers, dates, times and lists are written.
+ * @param content What takes the changes.
  */
 @Composable
 fun ProvideTokens(

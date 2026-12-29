@@ -9,7 +9,9 @@ import { hoverDelay, isOver } from './tooltip-parts.ts';
 import TooltipOverlay from './TooltipOverlay.svelte';
 
 export interface TooltipOptions {
+	/** Which side of the control it is on. Another, where there is no room. */
 	side?: OverlaySide;
+	/** How it lines up with the control along that side. */
 	alignment?: OverlayAlignment;
 	/** Off, it neither opens nor stays open. */
 	enabled?: boolean;

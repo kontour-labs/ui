@@ -5,6 +5,7 @@ import type { MarkerDrag } from './marker-drag.svelte.ts';
 
 /** What a bar, a rail and what is in them are drawn in. Give a part of it. */
 export interface NavColours {
+	/** The ground of the bar or the rail. */
 	container: Colour;
 	/** A destination's words and glyph. Muted, as secondary text is. */
 	content: Colour;
@@ -12,6 +13,7 @@ export interface NavColours {
 	indicator: Colour;
 	/** What is on the marker. Worked out from `indicator` where it is left out. */
 	selectedContent: Colour;
+	/** The words and glyph of a destination that can't be gone to. */
 	contentDisabled: Colour;
 }
 

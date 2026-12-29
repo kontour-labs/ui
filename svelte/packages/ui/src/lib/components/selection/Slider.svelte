@@ -13,6 +13,7 @@
 		value?: number;
 		/** Called with the new value as the reader changes it, many times in a drag. */
 		onValueChange?: (value: number) => void;
+		/** The thumb doesn't move. */
 		disabled?: boolean;
 		/** The values at its start and its end, as `[0, 1]`. */
 		valueRange?: ValueRange;
@@ -28,6 +29,7 @@
 		valueLabel?: (value: number) => string;
 		/** Called when the reader lets go, or after a key: the time to save it, or to search. */
 		onValueChangeFinished?: () => void;
+		/** The slider's colours. Any left out is the theme's. */
 		colours?: Partial<SliderColours>;
 	}
 </script>

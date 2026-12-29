@@ -107,8 +107,18 @@ import io.kontour.ui.theme.clipProxy
  *   and said as the field's error.
  * @param leadingIcon A glyph at the row's start, as a [ListItem]'s leading icon.
  * @param position Where the row sits in a group: see [GroupPosition].
+ * @param containerColour The row's fill.
+ * @param keyboardType Which on-screen keyboard it asks for.
+ * @param imeAction What the keyboard's action key does, unless there is an
+ *   [imeChain].
+ * @param onKeyboardAction Called when the action key is pressed, in place of
+ *   what it would do.
  * @param imeChain A step in a [rememberImeChain][io.kontour.ui.components.text.rememberImeChain],
  *   so the keyboard's action key walks down the rows.
+ * @param inputTransformation What may be typed: a filter, or several one after
+ *   another.
+ * @param outputTransformation Shows the text with more in it than it holds,
+ *   such as the spaces in a phone number.
  * @param trailing After the field: a unit ("kg"), a clear button, a reveal toggle.
  */
 @Composable

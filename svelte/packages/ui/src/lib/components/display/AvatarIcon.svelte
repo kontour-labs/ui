@@ -5,10 +5,13 @@
 	import type { AvatarCorner } from './avatar.ts';
 
 	export interface AvatarIconProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
+		/** The glyph in it. */
 		icon: IconSource;
 		/** What it means: "Verified". A screen reader says it after the name. */
 		'aria-label'?: string;
+		/** Which corner of the avatar it is on. */
 		at?: AvatarCorner;
+		/** Its ground. The glyph is in whichever ink reads best on it. */
 		containerColour?: Colour;
 	}
 </script>

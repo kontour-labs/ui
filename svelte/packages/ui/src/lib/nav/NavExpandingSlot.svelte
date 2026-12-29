@@ -13,12 +13,17 @@
 		expandedContent: Snippet;
 		/** `bind:expanded` keeps yours in step. */
 		expanded?: boolean;
+		/** Called as it opens and closes. */
 		onExpandedChange?: (expanded: boolean) => void;
+		/** It doesn't open. */
 		disabled?: boolean;
+		/** Where it opens: over the keyboard at the foot of the window, or at its top. */
 		placement?: NavExpandPlacement;
 		/** The pill's. Sunken in a bar or a rail, and raised on the page, where it is left out. */
 		containerColour?: Colour;
+		/** The colour of the pill's words. */
 		contentColour?: Colour;
+		/** How far the pill is lifted. Not at all in a bar or a rail, and a little on the page, where it is left out. */
 		shadow?: Shadow;
 		/** What a screen reader calls the press outside. */
 		dismissLabel?: string;

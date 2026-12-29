@@ -35,6 +35,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
  *
  * @param enabled Whether to watch at all. Off while there is nothing to let go
  *   of, so a screen of charts is not told of every tap for nothing.
+ * @param onPress Called when a press goes down anywhere else.
  */
 @Composable
 fun Modifier.onPressOutside(enabled: Boolean = true, onPress: () -> Unit): Modifier {

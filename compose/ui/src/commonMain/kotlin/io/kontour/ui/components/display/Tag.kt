@@ -84,12 +84,14 @@ import io.kontour.ui.a11y.LocalNamedByContent
  * callers styling a `Surface` themselves: the one thing they would get wrong is
  * the case where the feed hands them a colour nobody designed for.
  *
+ * @param tone What it means, which decides its colours.
  * @param containerColour An explicit background. Overrides [tone]. The label colour is
  *   derived, not guessed.
  * @param onClick What a press does, or `null`, the default, for a tag that is only
  *   a label. Announced as a button with its text.
  * @param enabled Whether a clickable tag takes presses. A disabled one keeps its
  *   colours and dims its text.
+ * @param content The label, and an icon beside it if it has one: `+"Delayed"`.
  */
 @Composable
 fun Tag(
@@ -251,6 +253,14 @@ private val TagIconSize = 12.dp
  *
  * Counts above [max] render as "9+" rather than growing the badge, because a
  * badge wide enough for "247" stops being a badge.
+ *
+ * @param count How many. Null draws a bare dot.
+ * @param max The highest count shown as itself. One over it is shown as this
+ *   and a plus.
+ * @param containerColour The badge's fill.
+ * @param contentColour The number's colour.
+ * @param contentDescription What a screen reader says for it, in place of the
+ *   count.
  */
 @Composable
 fun Badge(
@@ -346,6 +356,9 @@ fun Badge(
  * from its neighbour. Now a badged thing lines up with unbadged ones, as a nav
  * bar's destinations already did. A parent that clips needs half a badge of
  * room round the corner — a top bar's 40dp buttons in a 64dp row have it.
+ *
+ * @param badge What sits on the corner, usually a [Badge].
+ * @param content What it is attached to, usually an icon.
  */
 @Composable
 fun BadgedBox(

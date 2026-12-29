@@ -13,11 +13,13 @@
 		working?: boolean;
 		/** How far through the current step it is, from 0 to 1, where that is known. It takes the place of `working`. */
 		stepProgress?: number;
+		/** The steps so far. */
 		colour?: Colour;
 		/** The steps not yet done. `outline`, and stronger in high contrast, where it is left out. */
 		trackColour?: Colour;
 		/** The square it is drawn in. */
 		size?: Length;
+		/** How thick the ring is. */
 		strokeWidth?: Length;
 		/** How long each step is beside the others, for steps that aren't the same amount of work. One each. */
 		weights?: readonly number[];

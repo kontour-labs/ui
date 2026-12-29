@@ -50,6 +50,10 @@ import androidx.compose.foundation.lazy.layout.PrefetchRequest
  * and the thumb is exact a moment after the list comes to rest. A list of a few
  * dozen rows of very different heights — a page of cards — is what it is for.
  * A list of thousands of even rows is estimated exactly enough without it.
+ *
+ * @param initialFirstVisibleItemIndex The item to start at the top of the list.
+ * @param initialFirstVisibleItemScrollOffset How far that item starts scrolled
+ *   past the top, in pixels.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

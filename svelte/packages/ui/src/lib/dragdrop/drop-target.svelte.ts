@@ -160,7 +160,7 @@ export function registers(target: Target, element: HTMLElement, found = enclosin
  * <div {@attach dropTarget(bin, { disabled: full })}>…</div>
  * ```
  */
-export function dropTarget<T>(state: DropTargetState<T>, options: { disabled?: boolean } = {}): Attachment<HTMLElement> {
+export function dropTarget<T>(state: DropTargetState<T>, options: { /** Nothing can be dropped on it. */ disabled?: boolean } = {}): Attachment<HTMLElement> {
 	return (element) => {
 		if (options.disabled) return;
 		const own = inside(state as DropTargetState<never>);

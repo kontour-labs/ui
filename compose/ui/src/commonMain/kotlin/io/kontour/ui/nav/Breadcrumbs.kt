@@ -30,7 +30,12 @@ import io.kontour.ui.interaction.kontourIndication
 import io.kontour.ui.motion.ScrollDefaults
 import io.kontour.ui.theme.Theme
 
-/** One step in a [Breadcrumbs] trail. */
+/**
+ * One step in a [Breadcrumbs] trail.
+ *
+ * @property label What the step is called.
+ * @property onClick Goes to it. Null for a step that is only a name.
+ */
 @Immutable
 data class Crumb(
     val label: String,
@@ -60,6 +65,10 @@ data class Crumb(
  *
  * Scrolls horizontally rather than truncating. A trail that collapses its middle
  * to an ellipsis hides exactly the levels the user is trying to get back to.
+ *
+ * @param crumbs The steps, from the top down. The last is the page the reader
+ *   is on.
+ * @param separator What is drawn between two of them.
  */
 @Composable
 fun Breadcrumbs(

@@ -2,6 +2,7 @@
 	import type { HTMLAttributes } from 'svelte/elements';
 
 	export interface LoadingOverlayProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
+		/** Whether it is over the page. Only the app takes it away: a press or Escape doesn't. */
 		visible: boolean;
 		/** What is happening: "Planning your trip". "Loading" tells nobody anything. It is read aloud at once. */
 		label: string;

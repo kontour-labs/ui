@@ -9,7 +9,9 @@
 		month: LocalDate;
 		/** Which days are chosen. A question and not a value, since one calendar shows a day and another a dozen. */
 		isSelected: (date: LocalDate) => boolean;
+		/** Called with the day that was pressed. */
 		onSelectedChange: (date: LocalDate) => void;
+		/** No day can be chosen. */
 		disabled?: boolean;
 		/** Whether a day can be chosen. One that can't stays where it is, greyed. */
 		isDateSelectable?: (date: LocalDate) => boolean;

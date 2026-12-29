@@ -29,7 +29,7 @@ export class ImeChain {
 	readonly #fields = new Map<string, HTMLElement>();
 	readonly #steps = new Map<string, ImeChainStep>();
 
-	constructor(ids: readonly string[], options: { onSubmit?: () => void } = {}) {
+	constructor(ids: readonly string[], options: { /** What Done does on the last field. It sends the form where it is left out. */ onSubmit?: () => void } = {}) {
 		this.#ids = ids;
 		this.#onSubmit = options.onSubmit;
 	}

@@ -8,6 +8,7 @@
 	export interface DropZoneProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title'> {
 		/** What may be dropped on it, and how a drag stands with it. */
 		state: DropTargetState;
+		/** Nothing can be dropped on it. */
 		disabled?: boolean;
 		/** What it says: "Drop timetables here". */
 		title?: Slot;

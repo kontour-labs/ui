@@ -3,6 +3,7 @@
 	import type { HTMLAttributes } from 'svelte/elements';
 
 	export interface NavSlotProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+		/** What is in the slot, in place of a destination. */
 		children: Snippet;
 		/** Its share of the room the destinations leave, up to 320px. 0 for as wide as what is in it. */
 		weight?: number;

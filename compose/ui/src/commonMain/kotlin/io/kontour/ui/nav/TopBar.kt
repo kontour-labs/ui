@@ -237,11 +237,16 @@ object TopBarDefaults {
 @Composable
 fun TopBar(
     modifier: Modifier = Modifier,
+    /** How tall the bar is and where its title goes. */
     style: TopBarStyle = TopBarStyle.Small,
     onBack: (() -> Unit)? = null,
+    /** What a screen reader calls the back button. */
     backLabel: String = Theme.strings.back,
+    /** The back button's glyph. */
     backIcon: ImageVector = Theme.icons.chevronBack,
+    /** What to lead with in the back button's place. */
     navigation: (@Composable () -> Unit)? = null,
+    /** The controls at the end. */
     actions: (@Composable RowScope.() -> Unit)? = null,
     /**
      * The picture behind a [TopBarStyle.Hero] bar, filling it from edge to edge
@@ -254,7 +259,9 @@ fun TopBar(
      */
     image: (@Composable () -> Unit)? = null,
     containerColour: Color = LocalContainerColour.current.takeOrElse { Theme.colours.background },
+    /** The colour of the title and the controls. */
     contentColour: Color = Theme.colours.content,
+    /** Whether there is a line along its foot. */
     showDivider: Boolean = false,
     /**
      * Whether content passing under the bar fades out beneath it, rather than
@@ -1839,6 +1846,7 @@ private fun TopBarCollapseState.withMotion(): TopBarCollapseState {
  * back down when the finger lifts. Without it the bar still follows the list,
  * and on iOS the rows can still go under it.
  *
+ * @param list The scroll state of the list under the bar.
  * @param initialOpenHeight How tall the bar is open, status bar included,
  *   until it has measured: what [TopBarCollapseState.openHeight] says in the
  *   first frame, so the list does not start under the bar for one.
@@ -1871,6 +1879,9 @@ fun rememberTopBarCollapseState(
  * list's overload, which this is in every way but where the distance is read;
  * [topBarCollapse] goes on the scrolling content, ahead of its
  * `verticalScroll`.
+ *
+ * @param scroll The scroll state of the content under the bar.
+ * @param initialOpenHeight How tall the bar is open until it has been measured.
  */
 @Composable
 fun rememberTopBarCollapseState(
@@ -1919,6 +1930,8 @@ fun rememberTopBarCollapseState(
  * bar takes the push rather than the system's rubber band — see
  * [TopBarCollapseState]. It hears the finger come down, so that only a drag's
  * push is taken, and lift, which lets go of it whether or not a fling follows.
+ *
+ * @param state The bar's own, from [rememberTopBarCollapseState].
  */
 fun Modifier.topBarCollapse(state: TopBarCollapseState): Modifier =
     nestedScroll(state.nestedScrollConnection)
@@ -2103,6 +2116,9 @@ private fun TitleLines(slots: ListItemScope, large: Boolean = false) {
  * Pure, and tested, because the failure is a bar that never quite finishes
  * collapsing or finishes before the user has scrolled — both of which read as a
  * stutter and neither of which shows in a still.
+ *
+ * @param scrolled How far the content has scrolled, in the units of [distance].
+ * @param distance How much scrolling collapses the bar all the way.
  */
 fun collapseProgress(scrolled: Float, distance: Float): Float =
     if (distance <= 0f) 0f else (scrolled / distance).coerceIn(0f, 1f)
@@ -2118,6 +2134,9 @@ fun collapseProgress(scrolled: Float, distance: Float): Float =
  *
  * Use this one only where the progress has to be a number in composition, and
  * call it as low in the tree as it can go.
+ *
+ * @param state The scroll state of the list.
+ * @param distance How much scrolling collapses the bar all the way.
  */
 @Composable
 fun collapseProgress(

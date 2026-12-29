@@ -80,6 +80,7 @@
 	const theme = useTheme();
 	const motion = useMotion();
 
+	const number = $derived(theme.formats.quantity(count ?? 0));
 	const look = $derived(depth !== 0 ? 'pill' : count !== undefined ? 'gathered' : 'card');
 	const hasControls = $derived(toast.actionLabel !== undefined || showDismiss);
 	const lean = $derived(depth === 0 ? 1 : pillLean + (1 - pillLean) * merge);
@@ -304,7 +305,10 @@
 								{/if}
 							</div>
 						{:else if look === 'gathered'}
-							<div class="count"><Text textStyle="labelLarge">{theme.strings.toastCount(theme.formats.quantity(count ?? 0))}</Text></div>
+							<!-- The size of the pills behind: spelled out, it was as big as a toast. A screen reader still has the words. -->
+							<div class="count" role="img" aria-label={theme.strings.toastCount(number)}>
+								<Icon icon={theme.icons.notification} size="var(--k-sizing-icon-small)" /><Text textStyle="labelLarge">{number.formatted}</Text>
+							</div>
 						{/if}
 					</div>
 				{/key}
@@ -403,7 +407,14 @@
 		flex: none;
 	}
 	.count {
-		padding: var(--k-spacing-sm) var(--k-spacing-lg);
+		display: flex;
+		box-sizing: border-box;
+		align-items: center;
+		justify-content: center;
+		gap: var(--k-spacing-xs);
+		min-inline-size: var(--k-toast-pill-width);
+		min-block-size: var(--k-toast-pill-height);
+		padding-inline: var(--k-spacing-md);
 		white-space: nowrap;
 	}
 

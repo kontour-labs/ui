@@ -34,6 +34,12 @@ abstract class PickedFile {
 /**
  * A [PickedFile] made of its parts: for tests, previews, and files that come
  * from somewhere a platform picker does not reach.
+ *
+ * @param name Its name with its extension: `timetable.pdf`.
+ * @param size Its length in bytes, or null where that isn't known.
+ * @param mimeType Its media type, `application/pdf`, or null where that isn't
+ *   known.
+ * @param read Reads the whole of it, each time it is asked for.
  */
 fun PickedFile(
     name: String,
@@ -71,7 +77,13 @@ class FileTypes private constructor(
     /** The extensions among them, without the dot, for a picker that filters by name. */
     internal val extensions: List<String> get() = patterns.filter { it.startsWith(".") }.map { it.drop(1) }
 
-    /** Whether a file with this [name] and [mimeType] is one of these. */
+    /**
+     * Whether a file with this [name] and [mimeType] is one of these.
+     *
+     * @param name The file's name, whose extension says what it is where
+     *   [mimeType] doesn't.
+     * @param mimeType The file's media type, or null where that isn't known.
+     */
     fun accepts(name: String, mimeType: String?): Boolean {
         if (patterns.isEmpty()) return true
         val type = (mimeType ?: typeFromName(name))?.lowercase()
@@ -86,7 +98,11 @@ class FileTypes private constructor(
         }
     }
 
-    /** Whether [file] is one of these. */
+    /**
+     * Whether [file] is one of these.
+     *
+     * @param file The file to check.
+     */
     fun accepts(file: PickedFile): Boolean = accepts(file.name, file.mimeType)
 
     override fun equals(other: Any?): Boolean = other is FileTypes && other.patterns == patterns
@@ -102,6 +118,9 @@ class FileTypes private constructor(
         /**
          * Files of these media types and extensions. An extension without its
          * dot is taken as one; a type is anything with a slash in it.
+         *
+         * @param mimeOrExtension Media types, such as `image/png`, and
+         *   extensions, such as `.pdf`.
          */
         fun of(vararg mimeOrExtension: String): FileTypes = FileTypes(
             mimeOrExtension.map { it.trim().lowercase() }.filter { it.isNotEmpty() }.map { pattern ->

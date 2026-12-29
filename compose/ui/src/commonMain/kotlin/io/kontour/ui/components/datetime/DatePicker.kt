@@ -246,7 +246,11 @@ class CalendarNavigationState internal constructor(initialDate: LocalDate) {
     var visibleMonth: LocalDate by mutableStateOf(LocalDate(initialDate.year, initialDate.month, 1))
         internal set
 
-    /** Steps forward or back by whole months. */
+    /**
+     * Steps forward or back by whole months.
+     *
+     * @param months How many months to move by. Negative goes back.
+     */
     fun step(months: Int) {
         visibleMonth = if (months >= 0) {
             visibleMonth.plus(months, DateTimeUnit.MONTH)
@@ -259,6 +263,8 @@ class CalendarNavigationState internal constructor(initialDate: LocalDate) {
      * Goes to the month [date] is in, its first week at the top. The month
      * already on show too, which may have been scrolled until [date] was off
      * the screen with the month still in the header.
+     *
+     * @param date Any day in the month to go to.
      */
     fun jumpTo(date: LocalDate) {
         visibleMonth = LocalDate(date.year, date.month, 1)
@@ -276,6 +282,8 @@ class CalendarNavigationState internal constructor(initialDate: LocalDate) {
 /**
  * Remembers a [CalendarNavigationState] opening on the month of [initialDate],
  * kept across configuration change.
+ *
+ * @param initialDate Any day in the month to open on.
  */
 @Composable
 fun rememberCalendarNavigationState(initialDate: LocalDate): CalendarNavigationState =
@@ -327,7 +335,9 @@ private val CalendarNavigationSaver = Saver<CalendarNavigationState, Long>(
  */
 @Composable
 fun DatePicker(
+    /** The day chosen, or null for none yet. */
     value: LocalDate?,
+    /** Called with the day when one is chosen. */
     onValueChange: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
     /**
@@ -335,7 +345,12 @@ fun DatePicker(
      * unselectable one is; the weeks still scroll, so the calendar can be read.
      */
     enabled: Boolean = true,
+    /**
+     * The day ringed as today, and the one the button back to today goes to.
+     * Null rings none.
+     */
     today: LocalDate? = null,
+    /** Whether a day can be chosen. One that can't is drawn fainter. */
     isDateSelectable: (LocalDate) -> Boolean = { true },
     /**
      * What to draw on a day besides its number: dots under it, a few
@@ -363,6 +378,7 @@ fun DatePicker(
      * Pass an app's own to match its set, or null to leave a button out.
      */
     previousIcon: ImageVector? = Theme.icons.chevronBack,
+    /** The arrow on a month, or null for no arrow. */
     nextIcon: ImageVector? = Theme.icons.chevronForward,
     /**
      * The glyph on the button that brings the calendar back to [today]'s month.
@@ -391,9 +407,11 @@ fun DatePicker(
      * their picker will not render.
      */
     chooserIcon: ImageVector? = null,
+    /** Which month is showing, for moving the picker from outside it. */
     navigation: CalendarNavigationState = rememberCalendarNavigationState(
         value ?: today ?: remember { DatePickerDefaults.currentDate() }
     ),
+    /** How dates are written. */
     formats: LocaleFormats = Theme.formats,
     /**
      * Where the week starts.
@@ -451,7 +469,7 @@ fun DatePicker(
  * - **With a mouse or a pen**, drag from its first day to its last.
  * - **With a finger**, which scrolls the weeks when it drags, hold the first day
  *   for a moment and then drag; or press the start or the end of a range already
- *   there, which picks it up at once to move it.
+ *   there, which picks it up at once to move it. A tap on one starts a new range.
  * - **Near the top or the bottom** of the weeks, they scroll under the press, so
  *   a range runs on into the months either side.
  *
@@ -464,7 +482,9 @@ fun DatePicker(
  */
 @Composable
 fun DateRangePicker(
+    /** The first day, or null for none yet. */
     start: LocalDate?,
+    /** The last day, or null where there is only a first so far. */
     end: LocalDate?,
     onRangeChange: (start: LocalDate, end: LocalDate?) -> Unit,
     modifier: Modifier = Modifier,
@@ -473,7 +493,12 @@ fun DateRangePicker(
      * drawn the way an unselectable one is; the weeks still scroll.
      */
     enabled: Boolean = true,
+    /**
+     * The day ringed as today, and the one the button back to today goes to.
+     * Null rings none.
+     */
     today: LocalDate? = null,
+    /** Whether a day can be chosen. One that can't is drawn fainter. */
     isDateSelectable: (LocalDate) -> Boolean = { true },
     /**
      * What to draw on a day besides its number, as a [DatePicker]'s: see
@@ -485,6 +510,7 @@ fun DateRangePicker(
     showDecorationLine: Boolean = decorationFor != null,
     /** See [DatePicker]. */
     previousIcon: ImageVector? = Theme.icons.chevronBack,
+    /** The arrow on a month, or null for no arrow. */
     nextIcon: ImageVector? = Theme.icons.chevronForward,
     /** See [DatePicker]. */
     todayIcon: ImageVector? = Theme.icons.today,
@@ -504,9 +530,11 @@ fun DateRangePicker(
      * their picker will not render.
      */
     chooserIcon: ImageVector? = null,
+    /** Which month is showing, for moving the picker from outside it. */
     navigation: CalendarNavigationState = rememberCalendarNavigationState(
         start ?: today ?: remember { DatePickerDefaults.currentDate() }
     ),
+    /** How dates are written. */
     formats: LocaleFormats = Theme.formats,
     /**
      * Where the week starts.
@@ -980,6 +1008,10 @@ internal fun CalendarFrame(
  *
  * @param value The date chosen, or `null` for none yet, when [placeholder]
  *   is shown, as a [DatePicker] takes one.
+ * @param onClick Called when the field is pressed, to open the picker.
+ * @param label What is written over the field, and what a screen reader calls
+ *   it.
+ * @param placeholder What it says while there is no date.
  * @param supporting A line under the field, as a [TextField][io.kontour.ui.components.text.TextField]'s:
  *   what the date is for, or what it has to be.
  * @param errorMessage In place of [supporting], in the error colour, the
@@ -987,6 +1019,7 @@ internal fun CalendarFrame(
  *   today"*.
  * @param style How the date is written: `DateStyle.Medium`, "14 Mar 2026" in
  *   English, by default; `Full` adds the weekday.
+ * @param formats How the date is written.
  */
 @Composable
 fun DateField(

@@ -22,7 +22,9 @@ export type CalendarSwitcher = 'segmented' | 'dropdown';
 
 /** Days, from one to another, both of them in it. */
 export interface DateRange {
+	/** The first day, which is in it. */
 	readonly start: LocalDate;
+	/** The last day, which is in it too. */
 	readonly end: LocalDate;
 }
 

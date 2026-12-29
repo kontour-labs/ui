@@ -75,6 +75,7 @@ import androidx.compose.ui.semantics.contentDescription
  * [richText][io.kontour.ui.foundation.richText] link in a [Text][io.kontour.ui.foundation.Text]
  * answers a press the same way, behind just its own words, line by line.
  *
+ * @param onClick Called when it is pressed.
  * @param contentDescription What a screen reader announces in place of the
  *   label, where the label alone does not say enough: "Save" on screen, "Save
  *   this trip to Perth" read aloud. Leave it `null` and the label is the name,
@@ -150,6 +151,12 @@ fun TextButton(
  * It still reserves 48dp to a finger without painting it, and it still needs a
  * [contentDescription]: an icon with no text beside it is the only thing saying
  * what the button does.
+ *
+ * @param onClick Called when it is pressed.
+ * @param icon The glyph, at the size of the text around it.
+ * @param contentDescription What a screen reader calls it, as there is no label
+ *   to read.
+ * @param colour The glyph's colour while it can be pressed.
  */
 @Composable
 fun TextIconButton(

@@ -18,6 +18,8 @@ export interface DayDrag {
 	/** `felt` where a finger has to be told that it draws now, and no longer scrolls. */
 	begin(day: LocalDate, grabbed: boolean, felt: boolean, x: number, y: number): void;
 	move(x: number, y: number): void;
+	/** Let go, rather than taken away by the browser. */
+	lifted?(): void;
 	end(): void;
 }
 
@@ -93,9 +95,10 @@ export const dayDrag =
 		};
 		const up = (event: PointerEvent) => {
 			if (event.pointerId !== pointer) return;
-			const drawn = live;
+			const lifted = live && event.type === 'pointerup';
+			if (lifted) drag.lifted?.();
 			finish();
-			if (drawn && event.type === 'pointerup') swallowClick();
+			if (lifted) swallowClick();
 		};
 		// Begun as a hold, it may yet go up or down, which the browser would scroll with.
 		const keep = (event: Event) => {

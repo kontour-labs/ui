@@ -28,12 +28,23 @@ class HapticsTrace {
     /** The last [LogLength] notable events, oldest first. */
     val log: List<String> get() = lines.toList()
 
-    /** Counts one [step]. */
+    /**
+     * Counts one [step].
+     *
+     * @param step The name of the counter to add one to.
+     */
     fun count(step: String) {
         counts[step] = (counts[step] ?: 0) + 1
     }
 
-    /** Writes a notable event — an error, a reset — to [log], and counts it under [step] if given. */
+    /**
+     * Writes a notable event — an error, a reset — to [log], and counts it
+     * under [step] if given.
+     *
+     * @param message What happened, as a line of the log.
+     * @param step The name of a counter to add one to as well, or null for
+     *   none.
+     */
     fun note(message: String, step: String? = null) {
         if (step != null) count(step)
         if (lines.size == LogLength) lines.removeFirst()
@@ -69,6 +80,7 @@ class HapticsTrace {
  * app plays is counted by effect before the platform sees it. The platform's own
  * trace, where it keeps one, is [platformTrace].
  *
+ * @param delegate What plays the haptics.
  * @property trace This layer's counts: what the app asked the player for. Pass
  *   one to share it between two wrappers — the app's player, and one pinned to a
  *   route for a comparison.

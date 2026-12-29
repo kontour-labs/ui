@@ -210,6 +210,23 @@ test.describe('A range', () => {
 		expect(await inRange(page)).toEqual(['2026-06-03', '2026-06-09']);
 	});
 
+	test('tapped at either end it starts again from there, and dragged away and back it doesn’t', async ({ page }) => {
+		for (const end of ['2026-06-09', '2026-06-21']) {
+			await open(page, '/components/date-range-picker');
+			await day(page, end).click();
+			expect(await inRange(page)).toEqual([end, end]);
+			await day(page, '2026-06-24').click();
+			expect(await inRange(page)).toEqual([end, '2026-06-24']);
+		}
+		await open(page, '/components/date-range-picker');
+		const at = await middle(day(page, '2026-06-21'));
+		await finger(page, 'pointerdown', at);
+		await finger(page, 'pointermove', await middle(day(page, '2026-06-19')));
+		await finger(page, 'pointermove', at);
+		await finger(page, 'pointerup', at);
+		expect(await inRange(page)).toEqual(['2026-06-09', '2026-06-21']);
+	});
+
 	test('runs on into the next month at the foot', async ({ page }) => {
 		await open(page, '/components/date-range-picker');
 		await page.mouse.move(...(await middle(day(page, '2026-06-23'))));

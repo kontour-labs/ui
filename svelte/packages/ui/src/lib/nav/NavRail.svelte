@@ -19,10 +19,13 @@
 		markerDrag?: NavMarkerDrag;
 		/** In pixels, because it grows from one to the other. */
 		collapsedWidth?: number;
+		/** How wide it is while it is open, in pixels. */
 		expandedWidth?: number;
+		/** The rail's colours. Any left out is the theme's. */
 		colours?: Partial<NavColours>;
 		/** What the button is called while the rail is narrow. */
 		expandLabel?: string;
+		/** What a screen reader calls the button that closes it up. */
 		collapseLabel?: string;
 		/** Above the destinations, and there whatever they are scrolled to: a logo, a search. */
 		header?: Snippet;

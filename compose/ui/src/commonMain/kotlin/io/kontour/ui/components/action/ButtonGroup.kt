@@ -72,6 +72,8 @@ import io.kontour.ui.theme.Theme
  * @param variant Applied to every button, for the same reason. `Tertiary` by
  *   default: a joined group is already a strong shape and solid buttons in a row
  *   read as a wall.
+ * @param content Declares the buttons, in order, with one
+ *   [ButtonGroupScope.item] each.
  */
 @Composable
 fun ButtonGroup(
@@ -131,6 +133,8 @@ fun ButtonGroup(
  *   [ButtonGroup].
  * @param shape The group's outside corners; the ones facing a neighbour take
  *   [ButtonGroupDefaults.InnerCorner].
+ * @param content Declares the buttons, in order, with one
+ *   [ButtonGroupScope.item] each.
  */
 @Composable
 fun VerticalButtonGroup(
@@ -238,6 +242,15 @@ class ButtonGroupScope internal constructor() {
      *
      * The action comes last, as it does on every other scope's shorthand, so
      * it can trail: `item("Zoom in", Tabler.Outline.Plus) { zoomIn() }`.
+     *
+     * @param contentDescription What a screen reader calls the button, which
+     *   has no words of its own.
+     * @param icon The glyph it shows.
+     * @param enabled Whether this one can be pressed. The group's own `enabled`
+     *   turns off all of them.
+     * @param interactionSource Where this button's presses, hovers and focus
+     *   are reported, for when you need to watch them.
+     * @param onClick Called when it is pressed.
      */
     fun item(
         contentDescription: String,
@@ -256,7 +269,16 @@ class ButtonGroupScope internal constructor() {
         )
     }
 
-    /** An action with content — a label, or a label and an icon. */
+    /**
+     * An action with content — a label, or a label and an icon.
+     *
+     * @param onClick Called when it is pressed.
+     * @param enabled Whether this one can be pressed. The group's own `enabled`
+     *   turns off all of them.
+     * @param interactionSource Where this button's presses, hovers and focus
+     *   are reported, for when you need to watch them.
+     * @param content The label, and an icon beside it if it has one.
+     */
     fun item(
         onClick: () -> Unit,
         enabled: Boolean = true,

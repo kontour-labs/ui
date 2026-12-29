@@ -66,8 +66,18 @@ enum class CardVariant {
  * with no gap, so two `Text`s in it touch. Put a
  * `Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm))` inside.
  *
+ * @param variant How it stands apart from the page: a shadow, a hairline or a
+ *   tint.
+ * @param onClick Called when the card is pressed, which makes the whole of it
+ *   one button. Null for a card that only holds things.
+ * @param containerColour Its fill, which is the variant's own unless given.
+ * @param border The line round it, or null for none. The variant's own unless
+ *   given.
+ * @param shadow How far it is lifted off the page, which is the variant's own
+ *   unless given.
  * @param contentPadding Applied inside the card. Pass `PaddingValues(0.dp)` when
  *   the card holds something edge-to-edge, like an image or a list.
+ * @param content What is on the card, one under another.
  */
 @Composable
 fun Card(
@@ -140,7 +150,11 @@ object CardDefaults {
     val ContentPadding: PaddingValues
         @Composable @ReadOnlyComposable get() = PaddingValues(Theme.spacing.md)
 
-    /** The fill for [variant]: the surface, or a well for [CardVariant.Filled]. */
+    /**
+     * The fill for [variant]: the surface, or a well for [CardVariant.Filled].
+     *
+     * @param variant The card's variant.
+     */
     @Composable
     @ReadOnlyComposable
     fun containerColour(variant: CardVariant): Color = when (variant) {
@@ -151,6 +165,8 @@ object CardDefaults {
     /**
      * The edge for [variant]: a hairline for [CardVariant.Outlined], and for the
      * others only the high-contrast tier's edge.
+     *
+     * @param variant The card's variant.
      */
     @Composable
     @ReadOnlyComposable
@@ -165,7 +181,12 @@ object CardDefaults {
         else -> contrastEdge()
     }
 
-    /** The lift for [variant]: `elevation.low` for [CardVariant.Elevated], none otherwise. */
+    /**
+     * The lift for [variant]: `elevation.low` for [CardVariant.Elevated], none
+     * otherwise.
+     *
+     * @param variant The card's variant.
+     */
     @Composable
     @ReadOnlyComposable
     fun shadow(variant: CardVariant): Shadow = when (variant) {

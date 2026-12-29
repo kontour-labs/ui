@@ -55,16 +55,21 @@ export interface TableColumn<T> {
 }
 
 export interface TableColours {
+	/** Behind the rows. */
 	container: Colour;
 	/** Behind the header and the footer. */
 	header: Colour;
+	/** The words of the header and the footer. */
 	headerContent: Colour;
+	/** The words of the rows. */
 	content: Colour;
 	/** Behind every second row of a striped table. */
 	stripe: Colour;
 	/** Behind a row that is picked. */
 	selected: Colour;
+	/** The words of a row that is picked. */
 	selectedContent: Colour;
+	/** The rules between the rows, and between the columns. */
 	lines: Colour;
 	/** The rule under the header, and over the footer. */
 	headerLine: Colour;

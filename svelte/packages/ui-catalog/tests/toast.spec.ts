@@ -250,7 +250,11 @@ test('held still, they gather into one that says how many, and go together', asy
 	await stays(page);
 	for (let each = 0; each < 3; each++) await failed(page);
 	const held = await hold(page);
-	await expect(gathered(page)).toHaveText('3 notifications');
+	await expect(gathered(page)).toHaveText('3');
+	await expect(gathered(page).getByRole('img', { name: '3 notifications' })).toBeVisible();
+	// No bigger than the pills behind a toast.
+	await expect.poll(async () => (await gathered(page).boundingBox())!.width).toBeCloseTo(72, 0);
+	expect((await gathered(page).boundingBox())!.height).toBeCloseTo(36, 0);
 	await held.to(90, 0);
 	await page.mouse.up();
 	// The one that can't be dismissed is still there, and in front now.
@@ -264,7 +268,8 @@ test('let go where they were gathered, all of them stay', async ({ page }) => {
 	await failed(page);
 	await failed(page);
 	await hold(page);
-	await expect(gathered(page)).toHaveText('2 notifications');
+	await expect(gathered(page)).toHaveText('2');
+	await expect(gathered(page).getByRole('img', { name: '2 notifications' })).toBeVisible();
 	await page.mouse.up();
 	await aside(page);
 	await expect(front(page)).toHaveAttribute('data-look', 'card');

@@ -155,6 +155,9 @@ object ScrollbarDefaults {
      * answer: a menu's panel and a documentation page's code block are the same
      * problem, and a scrollbar cannot work this out for itself — it measures
      * itself, not the container around it.
+     *
+     * @param shape The container's shape. One whose corners aren't a fixed size
+     *   answers zero.
      */
     @Composable
     fun cornerInset(shape: Shape): Dp {
@@ -224,6 +227,13 @@ object ScrollbarDefaults {
  * cannot already get from the scroller itself, and the drag is not an action
  * anyone can take without a pointer.
  *
+ * @param state What it shows the place in, and moves.
+ * @param orientation Which way that scrolls.
+ * @param colour The thumb's colour.
+ * @param thickness How thick the thumb is with a mouse.
+ * @param hoveredThickness How thick the thumb is under the mouse, or held.
+ * @param minThumbLength The shortest the thumb gets, however much there is to
+ *   scroll.
  * @param cornerInset How far the container's rounded corner intrudes on the
  *   track, taken off both ends. A scrollbar cannot discover this — inside a menu
  *   or a dialog the track otherwise runs the full height and its ends disappear
@@ -489,6 +499,18 @@ fun Scrollbar(
  * }
  * ```
  *
+ * @param state The scroll state of what this is on, which it shows the place in
+ *   and moves.
+ * @param orientation Which way that scrolls.
+ * @param colour The thumb's colour.
+ * @param thickness How thick the thumb is with a mouse.
+ * @param hoveredThickness How thick the thumb is under the mouse, or held.
+ * @param minThumbLength The shortest the thumb gets, however much there is to
+ *   scroll.
+ * @param cornerInset How far a rounded corner comes in on the ends of the
+ *   track. [ScrollbarDefaults.cornerInset] reads it off a shape.
+ * @param alwaysVisible Whether it is drawn under a finger at rest too, and not
+ *   only while the content moves.
  * @param contentPadding What is over the ends of the scroller — a top bar, a
  *   floating tab bar or nav bar — for the track to stop short of, as the
  *   scroller's own `contentPadding` keeps its first and last rows clear of

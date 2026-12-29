@@ -214,7 +214,11 @@ class CarouselState internal constructor(
             }
         }
 
-    /** Moves to [page] at once, clamped to the pages there are. */
+    /**
+     * Moves to [page] at once, clamped to the pages there are.
+     *
+     * @param page The page to go to, from 0.
+     */
     suspend fun scrollToPage(page: Int) {
         listState.scrollToItem(page.coerceIn(0, (pageCount - 1).coerceAtLeast(0)))
     }
@@ -225,6 +229,8 @@ class CarouselState internal constructor(
      * Moves at once under reduced motion: a page sliding the width of the
      * carousel, with no finger on it, is exactly the movement the setting asks
      * to be spared.
+     *
+     * @param page The page to go to, from 0.
      */
     suspend fun animateScrollToPage(page: Int) {
         val target = page.coerceIn(0, (pageCount - 1).coerceAtLeast(0))
@@ -238,6 +244,8 @@ class CarouselState internal constructor(
 /**
  * Remembers a [CarouselState]. [pageCount] is read whenever it is needed, so a
  * carousel whose pages load in keeps its count current without a new state.
+ *
+ * @param pageCount Answers with how many pages there are.
  */
 @Composable
 fun rememberCarouselState(pageCount: () -> Int): CarouselState {
@@ -277,8 +285,11 @@ fun rememberCarouselState(pageCount: () -> Int): CarouselState {
  * A carousel with a decorative indicator and no arrows is operable by exactly
  * one input method, and the app has four.
  *
+ * @param state Which page it is on, and what moves it.
  * @param contentDescription What the set of pages *is* — "Stop photos". Required:
  *   "1 of 5" without it is a count of nothing.
+ * @param style Whether the pages slide past, or trade width as they change.
+ * @param contentPadding Room round the pages.
  * @param pageSpacing The gap between pages. Part of the snap distance, so it
  *   belongs here rather than in the caller's own padding — and in
  *   [CarouselStyle.Hero] it is the gap between the two boxes, which is the one
@@ -313,6 +324,9 @@ fun rememberCarouselState(pageCount: () -> Int): CarouselState {
  *   **Ignored under reduced motion**, which is the whole of what that preference
  *   can sensibly take away here — boxes trading width is the style, and a picture
  *   drifting underneath the one closing over it is the embellishment on top.
+ * @param previousLabel What a screen reader's action back a page is called.
+ * @param nextLabel What a screen reader's action on a page is called.
+ * @param content One page, given its number from 0.
  */
 @Composable
 fun Carousel(
@@ -840,14 +854,25 @@ private fun Modifier.heroPage(
  * Colour alone fails WCAG 1.4.1, and at this size — a few pixels of tinted
  * circle — it is the hardest place in the system to see a tint difference.
  *
+ * @param state The carousel it shows the page of.
  * @param onPageClick `null` makes the dots decorative, and hides them from the
  *   accessibility tree entirely: the carousel already announces "3 of 5", and a
  *   screen reader walking five unlabelled dots after it is noise.
+ * @param style How the mark for the current page moves from one dot to the
+ *   next.
  * @param orientation Which way the dots run. [Orientation.Vertical] stacks them
  *   top to bottom — beside a vertical pager, or down the edge of a full-screen
  *   story — and the current one grows downwards, the pill travels down, and the
  *   step buttons go above and below. The first page is at the top whatever the
  *   layout direction.
+ * @param activeColour The current page's dot.
+ * @param inactiveColour The other pages' dots.
+ * @param pageDescription What a screen reader calls a page, from its number and
+ *   how many there are.
+ * @param nextIcon The glyph of a button that goes on a page, or null for no
+ *   button.
+ * @param previousLabel What a screen reader calls the button back a page.
+ * @param nextLabel What a screen reader calls the button on a page.
  */
 @Composable
 fun PageIndicator(

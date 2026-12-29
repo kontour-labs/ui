@@ -5,11 +5,13 @@
 	export interface FabMenuItemProps
 		extends Omit<HTMLButtonAttributes, 'children' | 'disabled' | 'aria-label'>,
 			Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'> {
+		/** Its glyph. */
 		icon: IconSource;
 		/** What it does. It names the button, and is drawn beside it wherever there is room. */
 		label: string;
 		/** Where it goes, which makes it a link: it opens in a new tab. */
 		href?: string;
+		/** It stays in the menu, and can't be pressed. */
 		disabled?: boolean;
 	}
 </script>

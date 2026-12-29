@@ -83,6 +83,9 @@ class SheetDetent(
          *
          * Falls back to [fallback] until the anchor has been measured, and if
          * the content never marks one.
+         *
+         * @param fallback How tall the sheet is where nothing is marked, or
+         *   until it has been measured.
          */
         fun peek(fallback: Dp): SheetDetent = SheetDetent(PeekDetentId) { container, _ ->
             // The real value is substituted by SheetState once the anchor
@@ -103,18 +106,31 @@ class SheetDetent(
          *
          * Falls back to [fallback] until they have been measured, and if the
          * sheet has none.
+         *
+         * @param fallback How tall the sheet is where nothing is pinned, or
+         *   until the parts have been measured.
          */
         fun parts(fallback: Dp = 96.dp): SheetDetent = SheetDetent(SlotsDetentId) { container, _ ->
             // Replaced by the measured height once there is one, as `peek`'s is.
             minOf(fallback.toPx(), container)
         }
 
-        /** A fixed height. */
+        /**
+         * A fixed height.
+         *
+         * @param id What tells it apart from the sheet's other sizes.
+         * @param height How tall the sheet is, up to the room there is.
+         */
         fun height(id: String, height: Dp): SheetDetent = SheetDetent(id) { container, _ ->
             minOf(height.toPx(), container)
         }
 
-        /** A fraction of the container's height. `0.5f` is half the screen. */
+        /**
+         * A fraction of the container's height. `0.5f` is half the screen.
+         *
+         * @param id What tells it apart from the sheet's other sizes.
+         * @param fraction How much of the room the sheet fills, from 0 to 1.
+         */
         fun fraction(id: String, fraction: Float): SheetDetent =
             SheetDetent(id) { container, _ -> container * fraction.coerceIn(0f, 1f) }
     }

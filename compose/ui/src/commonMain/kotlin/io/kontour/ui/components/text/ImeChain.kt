@@ -51,6 +51,8 @@ class ImeChainStep internal constructor(
  * by; asking for one that was not declared throws rather than silently giving
  * the field a dead action key.
  *
+ * @param ids A name for each field, in the order the action key goes through
+ *   them.
  * @param onSubmit Runs when the last field's Done is pressed. Give it the same
  *   thing the form's submit button does — a keyboard action that does something
  *   *slightly* different from the visible button is worse than one that does
@@ -76,7 +78,11 @@ class ImeChain internal constructor(
     private val requesters: Map<String, FocusRequester> =
         ids.associateWith { FocusRequester() }
 
-    /** The step for [id]. Throws if it was not declared in [rememberImeChain]. */
+    /**
+     * The step for [id]. Throws if it was not declared in [rememberImeChain].
+     *
+     * @param id The field's name.
+     */
     operator fun get(id: String): ImeChainStep {
         val index = ids.indexOf(id)
         require(index >= 0) {

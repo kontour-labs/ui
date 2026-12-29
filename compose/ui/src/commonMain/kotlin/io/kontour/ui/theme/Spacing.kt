@@ -28,6 +28,15 @@ import androidx.compose.ui.unit.dp
  * Reach for [of] only when a one-off genuinely does not fit the scale — it
  * still snaps to the 4dp grid, so `of(3)` is 12dp. If you find yourself calling
  * it repeatedly for the same value, that value wants a name here instead.
+ *
+ * @property xxs Between an icon and its label.
+ * @property xs Between buttons or chips side by side.
+ * @property sm Between the things inside a card.
+ * @property md At the sides of the screen, inside a card or a sheet, and
+ *   between form fields.
+ * @property lg Between the sections of a page, and inside a dialog.
+ * @property xl Under the last thing on a page.
+ * @property xxl Around a screen's hero.
  */
 @Immutable
 data class Spacing(
@@ -39,6 +48,10 @@ data class Spacing(
     val xl: Dp = 32.dp,
     val xxl: Dp = 40.dp,
 ) {
-    /** [steps] × 4dp, for the rare measurement the named scale does not cover. */
+    /**
+     * [steps] × 4dp, for the rare measurement the named scale does not cover.
+     *
+     * @param steps How many 4dp steps.
+     */
     fun of(steps: Int): Dp = (steps * 4).dp
 }

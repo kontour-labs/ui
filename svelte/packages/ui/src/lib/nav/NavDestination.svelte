@@ -275,12 +275,14 @@ one with its name under it, or a row. Which it is was settled by who is asking.
 	.destination[data-layout='compact'] {
 		--_padding: 6px;
 		--_margin: 2px;
+		/* What the marker's round corners take off the name's line at each end. A cell as wide as its name has room for that too. */
+		--_taken: calc(var(--k-nav-marker-inset) + var(--_corner) + var(--_margin));
 		--k-icon-size: var(--k-sizing-icon-medium);
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
 		gap: 2px;
-		padding: var(--_padding);
+		padding: var(--_padding) max(var(--_padding), var(--_taken));
 	}
 	.destination[data-layout='compact'] .glyph {
 		width: var(--k-icon-size);
@@ -291,7 +293,7 @@ one with its name under it, or a row. Which it is was settled by who is asking.
 		display: flex;
 		align-items: center;
 		/* No wider than the marker is there, between its round corners. */
-		max-width: calc(100% + 2 * (var(--_padding) - var(--k-nav-marker-inset) - var(--_corner) - var(--_margin)));
+		max-width: calc(100% + 2 * max(0px, var(--_padding) - var(--_taken)));
 		height: 1lh;
 	}
 	.destination[data-layout='compact'] .line {

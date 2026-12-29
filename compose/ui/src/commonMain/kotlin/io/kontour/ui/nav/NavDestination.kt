@@ -49,6 +49,7 @@ import io.kontour.ui.input.focusRing
 import io.kontour.ui.input.pointerCursor
 import io.kontour.ui.interaction.kontourIndication
 import io.kontour.ui.theme.Theme
+import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -581,24 +582,35 @@ private fun CompactDestination(
         val margin = BadgeMargin.toPx()
         val glyph = measurables[0].measure(Constraints())
         val lineHeight = labelHeight.toPx().roundToInt()
-        val content = glyph.height + gap + lineHeight
+        // Asked for rather than read off the measured icon: a row asking how wide
+        // this wants to be runs this with a stand-in for it, 32767 pixels tall.
+        val content = measurables[0].maxIntrinsicHeight(Constraints.Infinity) + gap + lineHeight
 
-        val natural = max(glyph.width, measurables[1].maxIntrinsicWidth(lineHeight)) + 2 * pad
+        val height = (content + 2 * pad).coerceIn(constraints.minHeight, constraints.maxHeight)
+        val top = (height - content) / 2
+        val labelBottom = (top + content).toFloat()
+        // What the marker's corners and the margin take off the label's line at
+        // each end. The label's own width asks for them too: a cell as wide as
+        // its widest label and the padding alone, which is what one beside a
+        // search gets, cut that very label short.
+        fun taken(width: Float): Float {
+            val marker = androidx.compose.ui.geometry.Size(width - 2f * inset, height - 2f * inset)
+            return inset + cornerInset(markerCorner(markerShape, marker, this), height - inset - labelBottom) + margin
+        }
+        val beside = max(pad, ceil(taken(Float.MAX_VALUE / 4f)).toInt())
+        val natural = max(glyph.width + 2 * pad, measurables[1].maxIntrinsicWidth(lineHeight) + 2 * beside)
         val width = if (constraints.hasBoundedWidth && constraints.minWidth == constraints.maxWidth) {
             constraints.maxWidth
         } else {
             natural.coerceIn(constraints.minWidth, constraints.maxWidth)
         }
-        val height = (content + 2 * pad).coerceIn(constraints.minHeight, constraints.maxHeight)
-        val top = (height - content) / 2
 
         // The marker's own rect, and the corner it rounds with: read from its
         // shape at this size, so a capsule's is half its height and a docked
         // bar's medium corner is its own.
         val marker = androidx.compose.ui.geometry.Rect(inset, inset, width - inset, height - inset)
         val corner = markerCorner(markerShape, marker.size, this)
-        val labelBottom = (top + content).toFloat()
-        val chord = marker.width - 2f * cornerInset(corner, marker.bottom - labelBottom) - 2f * margin
+        val chord = width - 2f * taken(width.toFloat())
         val text = measurables[1].measure(Constraints(maxWidth = chord.roundToInt().coerceIn(0, width)))
         val mark = measurables[2].measure(Constraints())
 

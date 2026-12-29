@@ -67,17 +67,29 @@ class ReadoutScope @PublishedApi internal constructor() {
         value = { +text }
     }
 
-    /** The figure as any composable — an icon, a counter that animates. */
+    /**
+     * The figure as any composable — an icon, a counter that animates.
+     *
+     * @param content The figure, as an icon or a composable of your own.
+     */
     fun value(content: @Composable ContentScope.() -> Unit) {
         value = content
     }
 
-    /** What the figure is of: "km/h", "RPM", "Battery". */
+    /**
+     * What the figure is of: "km/h", "RPM", "Battery".
+     *
+     * @param text The caption's words.
+     */
     fun label(text: String) {
         label = { +text }
     }
 
-    /** The caption as any composable. */
+    /**
+     * The caption as any composable.
+     *
+     * @param content The caption, as an icon or a composable of your own.
+     */
     fun label(content: @Composable ContentScope.() -> Unit) {
         label = content
     }

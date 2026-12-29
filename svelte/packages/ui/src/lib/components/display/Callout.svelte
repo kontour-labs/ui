@@ -5,6 +5,7 @@
 	import type { Tone } from '../../theme/tone.ts';
 
 	export interface CalloutProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+		/** What it says, under the title if it has one. */
 		children: Snippet;
 		/** What it means. */
 		tone?: Tone;

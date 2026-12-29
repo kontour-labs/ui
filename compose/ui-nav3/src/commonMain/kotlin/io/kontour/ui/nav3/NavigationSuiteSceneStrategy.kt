@@ -54,6 +54,10 @@ import androidx.navigation3.ui.NavDisplay
  * the pages are not written inside the scaffold's own `content`; and show a
  * back button with [pageBack][io.kontour.ui.motion.pageBack].
  *
+ * @param sceneStrategies How the pages are laid out inside the frame, such as a
+ *   list beside its detail. None shows one page at a time.
+ * @param sceneDecoratorStrategies How the pages move inside the frame, which is
+ *   the platform's push, pop and back gesture unless given.
  * @param frame The navigation around the pages, usually a
  *   [NavigationSuiteScaffold][io.kontour.ui.nav.NavigationSuiteScaffold].
  *   Call `pages()` where the pages go.

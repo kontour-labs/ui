@@ -77,6 +77,7 @@ import io.kontour.ui.theme.Theme
  *   rows take the text style and colour around them rather than a page's, sit
  *   closer, and the list is as wide as its rows rather than its container.
  *   A chart's tooltip lists its series this way, each with its swatch.
+ * @param content Declares the rows, with one [KeyValueScope.item] each.
  */
 @Composable
 inline fun KeyValueList(
@@ -380,7 +381,12 @@ internal class Spoken(val label: String?, val value: String) {
 class KeyValueScope @PublishedApi internal constructor() {
     internal val rows = mutableListOf<KeyValueRow>()
 
-    /** The common case: two strings. */
+    /**
+     * The common case: two strings.
+     *
+     * @param label What the value is of.
+     * @param value The value itself.
+     */
     fun item(label: String, value: String) {
         rows += KeyValueRow(
             label = { +label },
@@ -396,6 +402,11 @@ class KeyValueScope @PublishedApi internal constructor() {
      * Pass [announcement] whenever the content does not speak for itself. A tick
      * icon in an "Accessible" row announces as "Accessible" and nothing else,
      * which reads as a row with a missing value.
+     *
+     * @param label What the value is of.
+     * @param announcement What a screen reader says for the value, where what
+     *   is drawn doesn't say it. Null reads what is drawn.
+     * @param value The value, as text, an icon or a composable of your own.
      */
     fun item(
         label: String,
@@ -415,6 +426,12 @@ class KeyValueScope @PublishedApi internal constructor() {
      * The label column is as wide as the widest label, so a label is asked how
      * wide it would be: one with a lazy row or `BoxWithConstraints` inside it,
      * which cannot say, throws.
+     *
+     * @param label What the value is of, as text, an icon or a composable of
+     *   your own.
+     * @param announcement What a screen reader says for the value, where what
+     *   is drawn doesn't say it. Null reads what is drawn.
+     * @param value The value, as text, an icon or a composable of your own.
      */
     fun item(
         label: @Composable ContentScope.() -> Unit,

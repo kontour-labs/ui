@@ -206,5 +206,7 @@ internal expect fun decomposeCanonical(text: String): String
  * neutral takes the direction of the text around it: in a right-to-left line
  * `+3` reads `3+`. First-strong isolation (U+2068 … U+2069) lays it out by its
  * own first strong character and leaves the line alone; the marks draw nothing.
+ *
+ * @param text The text to keep in its own direction.
  */
 fun bidiIsolated(text: String): String = "⁨$text⁩"

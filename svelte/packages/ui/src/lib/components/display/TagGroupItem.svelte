@@ -13,7 +13,9 @@
 		onclick?: MouseEventHandler<HTMLElement>;
 		/** Where a press goes, which makes the part a link. */
 		href?: string;
+		/** This one can't be pressed. The group's own `disabled` is all of them. */
 		disabled?: boolean;
+		/** What kind of news it is, by its colour. */
 		tone?: Tone;
 		/** A ground of your own in place of the tone's. */
 		containerColour?: Colour;

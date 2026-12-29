@@ -12,6 +12,7 @@
 		value?: ValueRange;
 		/** Called with both ends as the reader changes either, many times in a drag. */
 		onValueChange?: (value: ValueRange) => void;
+		/** Neither thumb moves. */
 		disabled?: boolean;
 		/** The values at the start and the end of the track, as `[0, 1]`. */
 		valueRange?: ValueRange;
@@ -37,6 +38,7 @@
 		startName?: string;
 		/** What the end is called in a form. */
 		endName?: string;
+		/** The slider's colours. Any left out is the theme's. */
 		colours?: Partial<SliderColours>;
 	}
 </script>
@@ -424,6 +426,7 @@ Chooses a stretch of a track, by both of its ends.
 		{#if showTicks}<SliderTicks {steps} {minorTicks} from={drawn[0]} to={drawn[1]} />{/if}
 		{#each thumbs as thumb (thumb.which)}
 			<SliderThumb
+				which={thumb.which}
 				at={drawn[thumb.which]}
 				scale={thumb.scale}
 				aspect={thumb.aspect}
@@ -450,6 +453,7 @@ Chooses a stretch of a track, by both of its ends.
 		<input
 			type="range"
 			class="k-slider-input"
+			data-which={thumb.which}
 			id="{uid}-{thumb === start ? 'start' : 'end'}"
 			name={thumb === start ? startName : endName}
 			aria-label={thumb === start ? startLabel : endLabel}

@@ -537,6 +537,17 @@ object MeterDefaults {
     /**
      * The theme's colours for a meter: a gauge's. The fill is the accent; pass
      * [ScaleColours.gradient] or [ScaleColours.bands] as [indicator] for more.
+     *
+     * @param indicator The fill's colours along the scale: one colour, a
+     *   gradient, or bands at values in the dial's own units.
+     * @param track The arc behind the fill.
+     * @param tick The tick marks.
+     * @param tickLabel The text at the major ticks.
+     * @param needle A gauge's needle, or the notch on a knob.
+     * @param thumb The disc of a gauge's thumb, or a knob's face.
+     * @param thumbRing The ring round the thumb, or round a knob's face.
+     * @param contentBackground What is behind a gauge's content, when it asks
+     *   for something: translucent, so the dial shows through it.
      */
     @Composable
     @ReadOnlyComposable

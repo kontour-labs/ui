@@ -96,15 +96,25 @@ data class ComponentDefaults(
     // Ten of these were inside `ButtonDefaults.metrics()`, beside three fields
     // that already read the theme. A brand's button density is the single most
     // asked-for adjustment in any design system.
+    /** The room at each end of an extra small button. */
     val buttonPaddingXSmall: Dp = 10.dp,
+    /** The room at each end of a small button. */
     val buttonPaddingSmall: Dp = 14.dp,
+    /** The room at each end of a medium button. */
     val buttonPaddingMedium: Dp = 20.dp,
+    /** The room at each end of a large button. */
     val buttonPaddingLarge: Dp = 24.dp,
+    /** The room at each end of an extra large button. */
     val buttonPaddingXLarge: Dp = 32.dp,
+    /** Between an extra small button's icon and its label. */
     val buttonGapXSmall: Dp = 4.dp,
+    /** Between a small button's icon and its label. */
     val buttonGapSmall: Dp = 6.dp,
+    /** Between a medium button's icon and its label. */
     val buttonGapMedium: Dp = 8.dp,
+    /** Between a large button's icon and its label. */
     val buttonGapLarge: Dp = 8.dp,
+    /** Between an extra large button's icon and its label. */
     val buttonGapXLarge: Dp = 10.dp,
     /** How far a small control shrinks on press. 28 and 36dp can take 7%. */
     val pressScaleSmall: Float = 0.93f,
@@ -112,7 +122,9 @@ data class ComponentDefaults(
     val pressScaleMedium: Float = 0.95f,
 
     // --- Controls ---
+    /** Between a segmented control's edge and its thumb. */
     val segmentedTrackPadding: Dp = 6.dp,
+    /** Between a toolbar's edge and its buttons. */
     val toolbarPadding: Dp = 6.dp,
     /**
      * How wide a detent mark on a slider's track is drawn.
@@ -130,7 +142,12 @@ data class ComponentDefaults(
     val sliderTickSize: Dp = 3.dp,
 
     // --- Rows and lists ---
+    /** The least height of a list row with one line. */
     val listItemMinHeight: Dp = 48.dp,
+    /**
+     * The least height of a list row with two lines, and the tallest that a
+     * swipe action gets.
+     */
     val listItemTwoLineMinHeight: Dp = 64.dp,
     /** Between a row's label and its supporting line. */
     val listItemSpacing: Dp = 2.dp,
@@ -146,12 +163,17 @@ data class ComponentDefaults(
      * design system picks, not a fact about the component.
      */
     val swipePositionalThreshold: Float = 0.35f,
+    /** How thick a scrollbar is. */
     val scrollbarThickness: Dp = 6.dp,
+    /** How thick a scrollbar is while a pointer is over it. */
     val scrollbarHoveredThickness: Dp = 10.dp,
+    /** How wide one action behind a swiped row is. */
     val swipeActionWidth: Dp = 88.dp,
 
     // --- Display ---
+    /** How big a page indicator's dot is. */
     val pageIndicatorDotSize: Dp = 8.dp,
+    /** How wide the current page's dot is. */
     val pageIndicatorActiveWidth: Dp = 20.dp,
     /**
      * Between two dots, and between the widened one and its neighbours.
@@ -178,20 +200,34 @@ data class ComponentDefaults(
      * turns the page.
      */
     val carouselHeroPeek: Dp = 0.dp,
+    /** The narrowest that a key and value list's labels get. */
     val keyValueLabelWidth: Dp = 108.dp,
+    /**
+     * The narrowest that a key and value list's values get before they go under
+     * their labels.
+     */
     val keyValueMinValueWidth: Dp = 96.dp,
     /** The blank between the end of a marquee's text and its repeat. */
     val marqueeGap: Dp = 48.dp,
 
     // --- Navigation ---
+    /** How wide the box round an icon in a rail is. */
     val navInlineGlyph: Dp = 48.dp,
+    /** How big the marker behind a bar's selected icon is. */
     val navCircleSize: Dp = 40.dp,
+    /** How much the selected destination's icon grows: `1f` is not at all. */
     val navSelectedIconScale: Float = 1.08f,
+    /** Between a bar's destinations when they are gathered in the middle. */
     val navBarItemGap: Dp = 12.dp,
+    /** How wide a rail of icons is. */
     val navRailCollapsedWidth: Dp = 88.dp,
+    /** How wide a rail with labels is. */
     val navRailExpandedWidth: Dp = 280.dp,
+    /** How far a group's destinations sit in from the group. */
     val navNestIndent: Dp = 24.dp,
+    /** How tall a top bar is. */
     val topBarHeight: Dp = 56.dp,
+    /** How tall a large top bar is before it collapses. */
     val topBarLargeHeight: Dp = 112.dp,
     /**
      * A [io.kontour.ui.nav.TopBarStyle.Hero] bar open: its picture's height, the
@@ -199,15 +235,23 @@ data class ComponentDefaults(
      * picture under an iPhone's status bar.
      */
     val topBarHeroHeight: Dp = 360.dp,
+    /** How tall a tab bar is. */
     val tabBarHeight: Dp = 48.dp,
 
     // --- Overlays and surfaces ---
+    /** Between a menu and what it opens from. */
     val menuGap: Dp = 4.dp,
+    /** How wide a tooltip gets before its text wraps. */
     val tooltipMaxWidth: Dp = 280.dp,
+    /** How wide a command palette is at most. */
     val commandPaletteWidth: Dp = 560.dp,
+    /** How tall a command palette's results get before they scroll. */
     val commandPaletteMaxHeight: Dp = 360.dp,
+    /** How far from the top of the window a command palette opens. */
     val commandPaletteTopInset: Dp = 96.dp,
+    /** How far a coach mark's light reaches past the control it is about. */
     val coachmarkSpotlightPadding: Dp = 8.dp,
+    /** How far the page behind a modal is blurred. */
     val backdropBlurRadius: Dp = 24.dp,
     /**
      * How far the content behind a modal is inset while it is open.
@@ -253,11 +297,15 @@ data class ComponentDefaults(
      * — reported as *"it still takes up like half the screen"*.
      */
     val sheetMaxWidth: Dp = 480.dp,
+    /** How wide a side sheet is. */
     val sideSheetWidth: Dp = 480.dp,
     /** How much of the toast beneath the top one shows. */
     val toastPeek: Dp = 12.dp,
+    /** How wide a toast gets before its text wraps. */
     val toastMaxWidth: Dp = 420.dp,
+    /** How wide a toast waiting behind the front one is drawn at most. */
     val toastPillWidth: Dp = 72.dp,
+    /** How tall a toast waiting behind the front one is drawn at most. */
     val toastPillHeight: Dp = 36.dp,
     /**
      * A scrollbar under touch, where it is an indicator rather than a handle:

@@ -9,6 +9,7 @@
 		children: Snippet;
 		/** Where it goes, which makes it a link. */
 		href?: string;
+		/** It can't be pressed. */
 		disabled?: boolean;
 		/** What the chip is showing now. Give it when that changes, and the one fades to the other as the chip takes its new width. */
 		contentKey?: unknown;

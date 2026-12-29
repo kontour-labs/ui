@@ -10,6 +10,7 @@
 		sizing: IndicatorSizing;
 		/** The marker, stretched to the size that `sizing` says. Decoration: a screen reader passes over it. */
 		indicator: Snippet;
+		/** The things to choose from, each with `selectionIndicatorItem` on it. */
 		children: Snippet;
 	}
 </script>

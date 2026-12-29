@@ -8,6 +8,7 @@ export interface ColourBand {
 	from: number;
 	/** Where it ends: at the next band, or the end of the scale, unless it is given. */
 	until?: number;
+	/** What the scale is painted with there. */
 	colour: Colour;
 }
 

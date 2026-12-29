@@ -11,6 +11,7 @@ export interface TabSwipeOptions {
 	count: number;
 	/** Hears each tab the finger reaches, while it is still down. */
 	onSelectedIndexChange: (index: number) => void;
+	/** A swipe changes nothing. The tabs still do. */
 	disabled?: boolean;
 }
 

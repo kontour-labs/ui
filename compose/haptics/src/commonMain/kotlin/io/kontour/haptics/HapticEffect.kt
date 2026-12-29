@@ -31,28 +31,60 @@ sealed interface HapticEffect {
     /** One of the primitives a [HapticPattern] is built from. */
     sealed interface Primitive : HapticEffect
 
-    /** The shortest, crispest tap there is: a texture, a detent going past. */
+    /**
+     * The shortest, crispest tap there is: a texture, a detent going past.
+     *
+     * @param strength How strong it is, from 0 to 1.
+     */
     data class Tick(override val strength: Float = 1f) : Primitive
 
-    /** A [Tick] with the treble taken out — deeper and softer. */
+    /**
+     * A [Tick] with the treble taken out — deeper and softer.
+     *
+     * @param strength How strong it is, from 0 to 1.
+     */
     data class LowTick(override val strength: Float = 1f) : Primitive
 
-    /** A firm, short press: a button's click. */
+    /**
+     * A firm, short press: a button's click.
+     *
+     * @param strength How strong it is, from 0 to 1.
+     */
     data class Click(override val strength: Float = 1f) : Primitive
 
-    /** A low, heavy knock, as of something hitting a wall. */
+    /**
+     * A low, heavy knock, as of something hitting a wall.
+     *
+     * @param strength How strong it is, from 0 to 1.
+     */
     data class Thud(override val strength: Float = 1f) : Primitive
 
-    /** A short whirl that rises and falls. */
+    /**
+     * A short whirl that rises and falls.
+     *
+     * @param strength How strong it is, from 0 to 1.
+     */
     data class Spin(override val strength: Float = 1f) : Primitive
 
-    /** A quick swell, up to full. */
+    /**
+     * A quick swell, up to full.
+     *
+     * @param strength How strong it is, from 0 to 1.
+     */
     data class QuickRise(override val strength: Float = 1f) : Primitive
 
-    /** A slow swell, up to a little under full. */
+    /**
+     * A slow swell, up to a little under full.
+     *
+     * @param strength How strong it is, from 0 to 1.
+     */
     data class SlowRise(override val strength: Float = 1f) : Primitive
 
-    /** A quick fade from full to nothing. */
+    /**
+     * A quick fade from full to nothing.
+     *
+     * @param strength How strong it is, from 0 to 1.
+     */
     data class QuickFall(override val strength: Float = 1f) : Primitive
 
     /**
@@ -62,10 +94,16 @@ sealed interface HapticEffect {
      *   hundred of them, a drum of numbers — and `false` for a few large ones.
      *   Android plays these as `SEGMENT_FREQUENT_TICK` and `SEGMENT_TICK`; iOS
      *   has one selection haptic for both.
+     * @param strength How strong it is, from 0 to 1.
      */
     data class Selection(val fine: Boolean = false, override val strength: Float = 1f) : HapticEffect
 
-    /** Something struck: a collision of the weight [style] names. */
+    /**
+     * Something struck: a collision of the weight [style] names.
+     *
+     * @property style How heavy the thing that was struck is.
+     * @param strength How strong it is, from 0 to 1.
+     */
     data class Impact(val style: ImpactStyle = ImpactStyle.Medium, override val strength: Float = 1f) : HapticEffect
 
     /**
@@ -73,22 +111,43 @@ sealed interface HapticEffect {
      *
      * iOS plays Apple's own at full strength whatever [strength] says; it is
      * there for the platforms that play these as primitives.
+     *
+     * @property type Which outcome it was.
+     * @param strength How strong it is, from 0 to 1, which iOS ignores.
      */
     data class Notification(val type: NotificationType, override val strength: Float = 1f) : HapticEffect
 
-    /** A switch, a checkbox, a filter flipped — [on] or off, which feel different. */
+    /**
+     * A switch, a checkbox, a filter flipped — [on] or off, which feel
+     * different.
+     *
+     * @property on Whether it was turned on.
+     * @param strength How strong it is, from 0 to 1.
+     */
     data class Toggle(val on: Boolean, override val strength: Float = 1f) : HapticEffect
 
     /**
      * A drag crossed a threshold: going [activate]s the thing letting go will
      * do, coming back out of it does not, and feels softer.
+     *
+     * @property activate Whether the drag went past the threshold, rather than
+     *   coming back.
+     * @param strength How strong it is, from 0 to 1.
      */
     data class Threshold(val activate: Boolean, override val strength: Float = 1f) : HapticEffect
 
-    /** A press held long enough to become something else. */
+    /**
+     * A press held long enough to become something else.
+     *
+     * @param strength How strong it is, from 0 to 1.
+     */
     data class LongPress(override val strength: Float = 1f) : HapticEffect
 
-    /** A key struck. */
+    /**
+     * A key struck.
+     *
+     * @param strength How strong it is, from 0 to 1.
+     */
     data class KeyPress(override val strength: Float = 1f) : HapticEffect
 }
 
@@ -103,6 +162,8 @@ sealed interface HapticEffect {
  * Clamped as any strength is, when played — a factor over 1 on a strength of 1
  * is still 1. A [HapticEffect.Notification] on iOS is Apple's own at any
  * strength, so scaling it there changes nothing.
+ *
+ * @param factor What to multiply the strength by.
  */
 fun HapticEffect.scaled(factor: Float): HapticEffect {
     val s = strength * factor

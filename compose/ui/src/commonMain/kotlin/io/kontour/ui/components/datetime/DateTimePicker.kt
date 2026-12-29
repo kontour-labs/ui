@@ -115,6 +115,20 @@ object DateTimePickerDefaults {
  *   time on the wheels.
  * @param onValueChange Every change: a day tapped, or each row a wheel passes,
  *   as the time picker's own does.
+ * @param today The day ringed as today, and the one the button back to today
+ *   goes to. Null rings none.
+ * @param isDateSelectable Whether a day can be chosen, besides the limits
+ *   [earliest] and [latest] set.
+ * @param decorationFor What to draw on a day besides its number: a fare, a dot,
+ *   a colour of its own.
+ * @param showDecorationLine Whether every week keeps room for a decoration's
+ *   line, so they are all the same height.
+ * @param previousIcon The arrow back a month, or null for no arrow.
+ * @param nextIcon The arrow on a month, or null for no arrow.
+ * @param todayIcon The button back to [today], which then flashes it. Null for
+ *   no button.
+ * @param chooserIcon Makes the title a button, with this beside it, that opens
+ *   wheels to choose any month and year.
  * @param minuteStep Coarsens the minute wheel; see [TimePicker].
  * @param infinite Whether the hour and minute wheels go round, as a clock's
  *   numbers do; see [TimePicker]. On by default. The day stays as it is when
@@ -131,6 +145,9 @@ object DateTimePickerDefaults {
  *   time — rounded to [minuteStep] — and the day becomes today, the calendar
  *   scrolling to it. The system clock's by default; null for no button.
  * @param navigation Which month is on show; it opens on [value]'s.
+ * @param formats How dates and times are written.
+ * @param firstDayOfWeek The day the first column is, which is the locale's own
+ *   unless given.
  * @param onValueChangeFinished Called once a change has settled: when a day is
  *   tapped, and when a wheel comes to rest after the reader turned it. A save,
  *   a request or a toast belongs here rather than in [onValueChange], which a
@@ -563,6 +580,9 @@ private val Midnight: () -> LocalTime = { LocalTime(0, 0) }
  *
  * @param value The date and time chosen. Always one, as a [DateTimePicker]
  *   always has one: there is no empty state to show a placeholder for.
+ * @param onClick Called when the field is pressed, to open the picker.
+ * @param label What is written over the field, and what a screen reader calls
+ *   it.
  * @param supporting A line under the field, as a [DateField]'s.
  * @param errorMessage In place of [supporting], in the error colour, as a
  *   [DateField]'s.

@@ -91,7 +91,11 @@ class NavigationSuiteState internal constructor(railExpanded: Boolean) {
     }
 }
 
-/** Remembers a [NavigationSuiteState], its rail starting at [railExpanded]. */
+/**
+ * Remembers a [NavigationSuiteState], its rail starting at [railExpanded].
+ *
+ * @param railExpanded Whether the rail starts wide, with its labels showing.
+ */
 @Composable
 fun rememberNavigationSuiteState(railExpanded: Boolean = false): NavigationSuiteState =
     rememberSaveable(saver = NavigationSuiteState.Saver) { NavigationSuiteState(railExpanded) }
@@ -123,6 +127,10 @@ fun rememberNavigationSuiteState(railExpanded: Boolean = false): NavigationSuite
  * [content] itself — a page that a navigation host shows inside it — reads the
  * same padding with [navigationSuitePadding].
  *
+ * @param destinations Where the app goes, written once and drawn by whichever
+ *   of the bar and the rails is showing.
+ * @param state Whether the rail is wide and the modal rail open, for an app
+ *   that opens them itself.
  * @param type Override the automatic choice — [NavigationSuiteType.ModalRail],
  *   which is never chosen automatically, is the common reason.
  * @param barStyle The bar's style, when there is one.
@@ -144,15 +152,19 @@ fun rememberNavigationSuiteState(railExpanded: Boolean = false): NavigationSuite
  *   grow into a sidebar. Its state lives in [state], so it persists while the
  *   window stays a rail.
  * @param railExpandedWidth The sidebar's width, expanded or modal.
+ * @param containerColour What is behind the content.
  * @param searchIndex Where [search] goes among the bar's destinations, counted:
  *   `2` after the second. `null`, or a number at or past the count, puts it
  *   after all of them.
+ * @param windowInsets What the bar or the rail keeps clear of. Null takes the
+ *   edges it stands against.
  * @param header Above the destinations in a rail or a modal rail.
  * @param search In the bar, among the destinations — usually a [NavSearch]. A
  *   rail's is the app's to put in [header].
  * @param action A floating action button, usually. Beside a floating bar's
  *   capsule, inside a docked bar after everything else, at the foot of a rail:
  *   see [NavBar]'s `action`.
+ * @param content The page, given the room that the navigation covers.
  */
 @Composable
 fun NavigationSuiteScaffold(
@@ -396,6 +408,8 @@ private val NoPadding = PaddingValues(0.dp)
  * never automatic; an app chooses it.
  *
  * Pure, and tested, because the breakpoints are the whole behaviour.
+ *
+ * @param width The class of the window's width.
  */
 fun navigationSuiteTypeFor(width: WindowWidthClass): NavigationSuiteType = when (width) {
     WindowWidthClass.Compact -> NavigationSuiteType.Bar

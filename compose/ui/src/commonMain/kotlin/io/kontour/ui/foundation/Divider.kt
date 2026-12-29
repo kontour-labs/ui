@@ -57,8 +57,12 @@ import io.kontour.ui.theme.Theme
  *   so a translation is written in its own case. A screen reader reads it as it
  *   was written, "or", where the capitals could be spelt out letter by letter;
  *   the rules either side stay silent.
+ * @param thickness How thick the line is. The theme's own thickens at high
+ *   contrast.
+ * @param colour The line's colour.
  * @param startIndent Inset from the leading edge, for aligning the rule with
  *   text rather than with the container. Respects RTL.
+ * @param endIndent How far short of the end the line stops.
  */
 @Composable
 fun HorizontalDivider(
@@ -111,6 +115,12 @@ fun HorizontalDivider(
  *
  * Needs a bounded height from its parent — inside a `Row`, that usually means
  * `Modifier.height(IntrinsicSize.Min)` on the row, or an explicit height here.
+ *
+ * @param thickness How thick the line is. The theme's own thickens at high
+ *   contrast.
+ * @param colour The line's colour.
+ * @param topIndent How far from the top the line starts.
+ * @param bottomIndent How far short of the foot the line stops.
  */
 @Composable
 fun VerticalDivider(

@@ -39,7 +39,14 @@ import kotlinx.datetime.Month
  */
 enum class PseudoLocale { Accented, Bidi, Tall }
 
-/** [content] with the theme's strings and formats in [mode], and laid out right to left for [PseudoLocale.Bidi]. */
+/**
+ * [content] with the theme's strings and formats in [mode], and laid out right
+ * to left for [PseudoLocale.Bidi].
+ *
+ * @param mode How the words are changed: accents and extra length, right to
+ *   left, or tall letters.
+ * @param content What to try out.
+ */
 @Composable
 fun PseudoLocalised(mode: PseudoLocale, content: @Composable () -> Unit) {
     val strings = Theme.strings
@@ -64,13 +71,30 @@ fun PseudoLocalised(mode: PseudoLocale, content: @Composable () -> Unit) {
  */
 val LocalPseudoLocale = staticCompositionLocalOf<PseudoLocale?> { null }
 
-/** Every word in these strings in [mode]. */
+/**
+ * Every word in these strings in [mode].
+ *
+ * @param mode How the words are changed: accents and extra length, right to
+ *   left, or tall letters.
+ */
 fun Strings.pseudoLocalised(mode: PseudoLocale): Strings = mapped { pseudoLocalise(it, mode) }
 
-/** These formats' words in [mode], and for [PseudoLocale.Bidi] their digits Arabic-Indic. */
+/**
+ * These formats' words in [mode], and for [PseudoLocale.Bidi] their digits
+ * Arabic-Indic.
+ *
+ * @param mode How the words are changed: accents and extra length, right to
+ *   left, or tall letters.
+ */
 fun LocaleFormats.pseudoLocalised(mode: PseudoLocale): LocaleFormats = PseudoFormats(this, mode)
 
-/** [text] in [mode]. Digits and anything that is not a letter are left alone. */
+/**
+ * [text] in [mode]. Digits and anything that is not a letter are left alone.
+ *
+ * @param text The words to change.
+ * @param mode How the words are changed: accents and extra length, right to
+ *   left, or tall letters.
+ */
 fun pseudoLocalise(text: String, mode: PseudoLocale): String = when (mode) {
     PseudoLocale.Accented -> {
         if (text.isEmpty()) {

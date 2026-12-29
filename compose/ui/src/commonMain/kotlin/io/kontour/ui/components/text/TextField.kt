@@ -110,6 +110,23 @@ import io.kontour.ui.theme.mono
  * Error outranks focus — see
  * [the text field page](https://docs.kontour.io/ui/compose/text-field).
  *
+ * @param state What is typed in it, made with `rememberTextFieldState`.
+ * @param readOnly Whether the text can only be read, selected and copied.
+ * @param label What the field is for, over it.
+ * @param placeholder An example of what goes in it, shown while it is empty.
+ * @param errorMessage What is wrong with the value, in place of [supporting].
+ * @param leadingIcon A glyph before the text, or null for none.
+ * @param leading Something before the text that is more than an icon, such as a
+ *   button.
+ * @param trailingIcon A glyph after the text, where there is no [trailing].
+ * @param trailing Something after the text that is more than an icon, such as a
+ *   button.
+ * @param variant Whether it is drawn as an outline, a fill or neither.
+ * @param keyboardType Which on-screen keyboard it asks for.
+ * @param imeAction What the keyboard's action key does, unless there is an
+ *   [imeChain].
+ * @param onKeyboardAction Called when the action key is pressed, in place of
+ *   what it would do.
  * @param inputTransformation Filters keystrokes as they arrive — max length,
  *   digits only. Rejected input never reaches the state, so the field cannot
  *   flicker through an invalid value.
@@ -121,6 +138,7 @@ import io.kontour.ui.theme.mono
  * @param code For text that is code, a key or a command: set in the theme's
  *   mono face, and typed with no autocorrect or capitalisation, which would
  *   change what was meant.
+ * @param lineLimits Whether it stays on one line, or grows to how many.
  */
 @Composable
 fun TextField(
@@ -532,11 +550,21 @@ internal fun TextFieldImpl(
  * height in both directions: a short answer does not sit in a mostly empty box,
  * and a long one does not push the submit button off screen.
  *
+ * @param state What is typed in it, made with `rememberTextFieldState`.
+ * @param readOnly Whether the text can only be read, selected and copied.
+ * @param label What the field is for, over it.
+ * @param placeholder An example of what goes in it, from the first line down.
+ * @param supporting A line under the field: what the value is for, or what it
+ *   has to be.
+ * @param errorMessage What is wrong with the value, in place of [supporting].
  * @param lineLimits The same `TextFieldLineLimits` a [TextField] takes, held to
  *   the multi-line kind: three lines to start with, growing to eight.
  * @param code For a snippet, a config file or a key pasted in: set in the
  *   theme's mono face, so columns line up and a 0 is not an O, and typed with
  *   no autocorrect or capitalisation.
+ * @param variant Whether it is drawn as an outline, a fill or neither.
+ * @param inputTransformation What may be typed: a filter, or several one after
+ *   another.
  */
 @Composable
 fun TextArea(

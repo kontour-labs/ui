@@ -6,6 +6,7 @@
 		checked?: boolean;
 		/** Hears each change the reader makes, the moment a drag passes the middle. */
 		onCheckedChange?: (checked: boolean) => void;
+		/** It stays as it is, and can't be pressed. */
 		disabled?: boolean;
 	}
 </script>
@@ -17,7 +18,7 @@
 	import { clamp } from '../../interaction/clamp.ts';
 	import { DetentTicker } from '../../interaction/detents.ts';
 	import { press } from '../../interaction/press.ts';
-	import { RubberBand } from '../../interaction/rubber-band.svelte.ts';
+	import { followBand, RubberBand } from '../../interaction/rubber-band.svelte.ts';
 	import { useFeedback } from '../../interaction/use-feedback.ts';
 	import { SpringValue } from '../../theme/spring-value.ts';
 	import { useMotion } from '../../theme/theme-motion.ts';
@@ -98,6 +99,8 @@
 			let side = on;
 			/** Where the finger has it, which the end stops. */
 			let raw = 0;
+			/** How much further past that end the finger is, which it has to come back from before the thumb moves again. */
+			let over = 0;
 
 			const stretch = () => {
 				const to = (held || dragging) && !motion.reduceMotion ? thumbStretch : 1;
@@ -119,6 +122,7 @@
 				claims: (dx, dy) => (Math.abs(dx) >= dragSlop ? true : Math.abs(dy) > dragSlop * 2 ? false : undefined),
 				start: () => {
 					raw = clamp(position.value);
+					over = 0;
 					position.snapTo(raw);
 					side = on;
 					dragging = true;
@@ -126,11 +130,12 @@
 					stretch();
 				},
 				move: (dx) => {
-					let by = getComputedStyle(control).direction === 'rtl' ? -dx : dx;
-					by -= band.payBack(by);
-					const wanted = raw + by / travel;
+					const by = getComputedStyle(control).direction === 'rtl' ? -dx : dx;
+					const before = over;
+					const wanted = raw + over + by / travel;
 					raw = clamp(wanted);
-					if (!motion.reduceMotion) band.pull((wanted - raw) * travel, endStopTravel);
+					over = wanted - raw;
+					if (!motion.reduceMotion) followBand(band, before * travel, over * travel, endStopTravel);
 					const now = sideOf(raw, side);
 					if (now !== side) {
 						side = now;

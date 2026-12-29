@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -139,10 +140,12 @@ class ToastGatherTest {
         onRoot().performTouchInput { down(at) }
         mainClock.advanceTimeBy(800)
         settle(30)
-        assertTrue(
-            onAllNodesWithText("3 notifications", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty(),
-            "the stack held to go was not drawn as one pill saying how many",
-        )
+        val pill = onAllNodesWithContentDescription("3 notifications", useUnmergedTree = true).fetchSemanticsNodes().singleOrNull()
+        assertTrue(pill != null, "the stack held to go was not drawn as one pill saying how many")
+        with(density) {
+            assertEquals(72f, pill.size.width.toDp().value, 1f, "the pill is not the size of the ones behind a toast")
+            assertEquals(36f, pill.size.height.toDp().value, 1f, "the pill is not the size of the ones behind a toast")
+        }
         onRoot().performTouchInput { up() }
         settle()
     }

@@ -128,21 +128,37 @@ fun jetBrainsMonoFontFamily(): FontFamily {
  */
 @Immutable
 data class Typography(
+    /** The largest hero moment, 48sp. */
     val displayLarge: TextStyle,
+    /** A hero moment, 40sp. */
     val displayMedium: TextStyle,
+    /** The smallest hero moment, such as a figure on a dashboard, 32sp. */
     val displaySmall: TextStyle,
+    /** A screen's title, 28sp. */
     val headlineLarge: TextStyle,
+    /** A smaller screen's title, 24sp. */
     val headlineMedium: TextStyle,
+    /** A section's title, 20sp. */
     val headlineSmall: TextStyle,
+    /** A dialog's or a card's title, 18sp. */
     val titleLarge: TextStyle,
+    /** A smaller title, 16sp. */
     val titleMedium: TextStyle,
+    /** The smallest title, 14sp. */
     val titleSmall: TextStyle,
+    /** Text to read at length, 17sp. */
     val bodyLarge: TextStyle,
+    /** Most of what is read, 15sp. */
     val bodyMedium: TextStyle,
+    /** Supporting text under something larger, 13sp. */
     val bodySmall: TextStyle,
+    /** The words on a large control, 16sp. */
     val labelLarge: TextStyle,
+    /** The words on most controls, 14sp. */
     val labelMedium: TextStyle,
+    /** The words on the smallest controls, and captions, 12sp. */
     val labelSmall: TextStyle,
+    /** The letterspaced label above a section's title, 13sp. */
     val eyebrow: TextStyle,
     /**
      * Figures that have to line up, and code that has to be read as code.
@@ -234,6 +250,7 @@ internal fun rememberDefaultTypography(): Typography {
  * KontourTheme(typography = kontourTypography(myBrandFamily, jetBrainsMonoFontFamily())) { … }
  * ```
  *
+ * @param family The typeface for the whole scale.
  * @param mono The face for [Typography.mono] — code, keyboard keys and figures.
  *   **Name it.** Left out, it is [family], and a proportional face in the mono
  *   role is code whose columns do not line up and figures that jitter as they

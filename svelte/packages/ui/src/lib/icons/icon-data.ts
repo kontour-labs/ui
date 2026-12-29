@@ -8,6 +8,7 @@ export interface IconPath {
 
 /** A glyph as its paths, which is how the library keeps its own: no component for each. */
 export interface IconData {
+	/** What is drawn, first to last, on a grid of 24 by 24. */
 	readonly paths: readonly IconPath[];
 }
 

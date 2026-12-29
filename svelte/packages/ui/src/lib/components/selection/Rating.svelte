@@ -15,6 +15,7 @@
 		'aria-label': string;
 		/** Shows a score and doesn't ask for one. */
 		readonly?: boolean;
+		/** No score can be given. */
 		disabled?: boolean;
 		/** How many marks. */
 		count?: number;
@@ -26,12 +27,15 @@
 		icon?: IconSource;
 		/** One that is. A solid star where it is left out. */
 		filledIcon?: IconSource;
+		/** How large each mark is. The theme's large icon where it is left out. */
 		markSize?: Length;
+		/** The marks' colours. Any left out is the theme's. */
 		colours?: Partial<RatingColours>;
 		/** How the score is said. "3 out of 5" where it is left out. */
 		stateDescription?: (value: number) => string;
 		/** Its name in a form. */
 		name?: string;
+		/** A form can't be sent until a score is given. */
 		required?: boolean;
 	}
 </script>
@@ -235,8 +239,8 @@ Pressing the score again takes it away, unless `allowZero` is off.
 -->
 {#snippet glyphs(index: number)}
 	<span class="glyphs" style:--_given={clamp(score - index)} aria-hidden="true">
-		<span class="empty"><Icon icon={icon ?? theme.icons.star} size="min(100%, var(--k-sizing-icon-medium))" /></span>
-		<span class="filled"><Icon icon={filledIcon ?? theme.icons.starFilled} size="min(100%, var(--k-sizing-icon-medium))" /></span>
+		<span class="empty"><Icon icon={icon ?? theme.icons.star} size="100%" /></span>
+		<span class="filled"><Icon icon={filledIcon ?? theme.icons.starFilled} size="100%" /></span>
 	</span>
 {/snippet}
 
@@ -345,8 +349,7 @@ Pressing the score again takes it away, unless `allowZero` is off.
 		aspect-ratio: 1;
 		pointer-events: none;
 	}
-	/* Each glyph is an icon's own size in the middle of its mark, as Compose draws it. */
-	.glyphs > span {
+		.glyphs > span {
 		display: grid;
 		place-items: center;
 		grid-area: 1 / 1;

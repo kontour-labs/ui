@@ -5,6 +5,7 @@ import './scroll-effects.css';
 export type RevealVariant = 'fadeUp' | 'fadeScale' | 'fadeStart' | 'fadeEnd';
 
 export interface RevealOptions {
+	/** How it arrives: a rise with a fade where it is left out. */
 	variant?: RevealVariant;
 	/** How much of it has to be in the window, from 0 to 1. */
 	threshold?: number;

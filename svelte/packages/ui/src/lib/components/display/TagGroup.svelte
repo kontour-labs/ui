@@ -9,6 +9,7 @@
 		children: Snippet;
 		/** Turns off every part that can be pressed. */
 		disabled?: boolean;
+		/** How one tag meets the next: straight, on a slant, or to a point. */
 		join?: TagJoin;
 		/** Room between the parts, which then stand together as a group rather than as one tag. 2px is enough. */
 		spacing?: Length;

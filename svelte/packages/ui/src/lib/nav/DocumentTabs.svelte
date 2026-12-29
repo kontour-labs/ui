@@ -19,6 +19,7 @@
 		value?: T;
 		/** A tab was chosen: pressed, picked up by a pointer, or with the keyboard. */
 		onValueChange?: (item: T) => void;
+		/** No tab can be chosen, moved, closed or opened. */
 		disabled?: boolean;
 		/**
 		 * A tab was put down somewhere else: take `payload` out of your list, and put
@@ -46,12 +47,15 @@
 		closeLabel?: (tab: string) => string;
 		/** What it calls the "+". `theme.strings.newTab` where it is left out. */
 		addLabel?: string;
+		/** The glyph of the button that closes a tab. */
 		closeIcon?: IconSource;
+		/** The glyph of the button that opens a new one. */
 		addIcon?: IconSource;
 		/** As narrow as a tab gets, in pixels. With more than fit at that, the strip scrolls. */
 		minTabWidth?: number;
 		/** As wide as a tab gets, in pixels. */
 		maxTabWidth?: number;
+		/** The strip's colours. Any left out is the theme's. */
 		colours?: Partial<DocumentTabsColours>;
 		/** The rows of a tab's menu, which opens on a mouse's other button, a finger held on the tab, or Shift+F10. */
 		tabMenu?: Snippet<[item: T]>;

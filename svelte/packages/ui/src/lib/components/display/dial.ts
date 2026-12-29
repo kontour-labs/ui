@@ -9,6 +9,7 @@ export interface DialColours {
 	indicator: ScaleColours;
 	/** The rest of it. */
 	track: Colour;
+	/** The marks along the scale. */
 	tick: Colour;
 	/** The words at the ticks. */
 	tickLabel: Colour;

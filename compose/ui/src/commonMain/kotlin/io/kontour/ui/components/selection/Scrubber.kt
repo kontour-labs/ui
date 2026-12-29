@@ -280,6 +280,9 @@ class ScrubberSpeeds(val slower: List<ScrubberSpeed>, val faster: List<ScrubberS
  * segment at a time where there are segments, and a tenth otherwise; Home and
  * End go to either end.
  *
+ * @param value Where the playhead is.
+ * @param onValueChange Called with the new value as the timeline moves under
+ *   the finger, and after it is thrown.
  * @param valueRange The whole timeline. The start has to be at or below the end.
  * @param steps Number of stops *between* the ends, as a [Slider]'s: `0`, the
  *   default, is continuous. Six hours in five-minute steps is `steps = 71`.
@@ -1119,12 +1122,14 @@ class ScrubberColours(
     val playhead: Color,
     /** Round the playhead, parting it from the segment it is over. */
     val playheadRing: Color,
+    /** The band behind the segments, while it is disabled. */
     val trackDisabled: Color,
     /**
      * Every segment, whatever its own colour, while the scrubber is disabled,
      * and its tick lines and its high-contrast edge.
      */
     val segmentDisabled: Color,
+    /** The playhead, while it is disabled. */
     val playheadDisabled: Color,
 ) {
     internal fun track(enabled: Boolean): Color = if (enabled) track else trackDisabled
@@ -1154,6 +1159,17 @@ object ScrubberDefaults {
      * which stands off a segment of any colour an app gives. Not the primary
      * colour for the segments: in a theme whose primary is its ink, as the
      * default's is, they and the playhead were one colour.
+     *
+     * @param track The band the timeline is drawn on.
+     * @param segment A segment given no colour of its own.
+     * @param tick The lines across the band at the scrubber's ticks.
+     * @param playhead The line at the value.
+     * @param playheadRing Round the playhead, parting it from the segment it is
+     *   over.
+     * @param trackDisabled The band behind the segments, while it is disabled.
+     * @param segmentDisabled Every segment, whatever its own colour, while the
+     *   scrubber is disabled, and its tick lines and its high-contrast edge.
+     * @param playheadDisabled The playhead, while it is disabled.
      */
     @Composable
     @ReadOnlyComposable
@@ -1185,6 +1201,8 @@ object ScrubberDefaults {
      * How much of [valueRange] a scrolling scrubber shows across its width by
      * default: a quarter of it. An hour of a four-hour recording, enough to
      * see the parts either side of the playhead and still point at one.
+     *
+     * @param valueRange The scrubber's own range.
      */
     fun visibleSpan(valueRange: ClosedFloatingPointRange<Float>): Float =
         (valueRange.endInclusive - valueRange.start) * ScrubberVisibleShare
@@ -1215,6 +1233,11 @@ object ScrubberDefaults {
      * A scrubber's speeds: [slower] pulled up and none faster pulled down,
      * unless given others. `speeds(faster = ScrubberDefaults.faster())` turns
      * pulling down on.
+     *
+     * @param slower The speeds a finger reaches by pulling up, away from the
+     *   track.
+     * @param faster The speeds a finger reaches by pulling down. Empty for
+     *   none.
      */
     @Composable
     @ReadOnlyComposable

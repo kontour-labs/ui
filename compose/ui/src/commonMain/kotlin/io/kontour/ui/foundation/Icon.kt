@@ -59,6 +59,7 @@ import io.kontour.ui.theme.Theme
  * With Tabler — what this repo actually uses — the correction is a no-op, and
  * `IconMetricsDiagnostic` asserts that it stays one.
  *
+ * @param imageVector The glyph to draw.
  * @param contentDescription What a screen reader announces. **Required, and
  *   nullable on purpose** — passing `null` is how you say "this is decorative",
  *   which is a claim worth making explicitly rather than by omission. Pass
@@ -97,6 +98,13 @@ fun Icon(
  * correction described on the [ImageVector] overload uses that instead. For a
  * painter whose intrinsic size is honest — a bitmap, a correctly-declared
  * vector — the result is identical.
+ *
+ * @param painter The picture to draw.
+ * @param contentDescription What a screen reader says for it. Null where the
+ *   words beside it already say it.
+ * @param tint The colour it is drawn in, which is the text's around it unless
+ *   given.
+ * @param size The square it is drawn in.
  */
 @Composable
 fun Icon(

@@ -71,9 +71,19 @@ import io.kontour.ui.theme.animateComponentColour
  * it — and to anyone who can, in a screenshot they are describing over the
  * phone.
  *
+ * @param value The chosen one, or null for none yet.
+ * @param options What there is to choose from, in order.
+ * @param onValueChange Called with the option when one is chosen.
  * @param swatchColour The colour to draw. Return `null` for an option that is not
  *   a colour — a "match the system" entry — which renders as an outlined swatch
  *   with [automaticIcon] instead.
+ * @param swatchLabel What an option is called, since a colour alone says
+ *   nothing to somebody who can't see it.
+ * @param swatchSize How large each swatch is.
+ * @param horizontalArrangement The room between swatches on a line.
+ * @param verticalArrangement The room between lines.
+ * @param automaticIcon The glyph on an option with no colour, or null for an
+ *   empty outline.
  */
 @Composable
 fun <T> ColourSwatchPicker(

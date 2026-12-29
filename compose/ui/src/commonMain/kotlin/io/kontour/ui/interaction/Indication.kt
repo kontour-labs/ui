@@ -71,6 +71,14 @@ import kotlinx.coroutines.launch
  *     )
  * )
  * ```
+ *
+ * @param shape The component's own shape, which the wash is cut to.
+ * @param hoverColour The wash while a pointer is over it.
+ * @param pressColour The wash while it is pressed.
+ * @param draggedColour The wash while it is dragged.
+ * @param pressScale How far it shrinks under a press: `1f` is not at all.
+ * @param motion The theme's motion, which times the wash and the shrink.
+ * @param hoverEnabled Whether a hover shows.
  */
 class KontourIndication(
     private val shape: Shape,

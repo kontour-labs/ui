@@ -12,15 +12,19 @@
 		children: Snippet;
 		/** Whether it is open. Bind it, or hear of it from `onExpandedChange`. An item closes it when pressed. */
 		expanded?: boolean;
+		/** Called as it opens and closes. */
 		onExpandedChange?: (expanded: boolean) => void;
 		/** Turned by 45° as the menu opens, which makes a cross of a plus. */
 		icon: IconSource;
 		/** What it does: "Add". There are no words on it to fall back on, so it has to be said. */
 		'aria-label': string;
+		/** It can't be pressed, and doesn't open. */
 		disabled?: boolean;
+		/** How large the button is: 40, 56 or 72 pixels. */
 		size?: FabSize;
 		/** One size down, or the button they came out of is lost among them. */
 		itemSize?: FabSize;
+		/** How the items are arranged round the button. */
 		layout?: FabMenuLayout;
 		/** Whether each item's label is drawn beside it. It names the item for a screen reader either way. */
 		showLabels?: boolean;
@@ -28,16 +32,22 @@
 		expandedIcon?: IconSource;
 		/** What the button is called while the menu is open. The theme's word for "Close" where it is left out. */
 		expandedLabel?: string;
+		/** The corners of the button and its items. */
 		shape?: Shape;
+		/** The button's ground. */
 		containerColour?: Colour;
+		/** The colour of the button's glyph. */
 		contentColour?: Colour;
+		/** The items' ground. */
 		itemContainerColour?: Colour;
+		/** The colour of the items' glyphs. */
 		itemContentColour?: Colour;
 		/**
 		 * The hairline that keeps a light item off a light page. `null` for a menu
 		 * that is only ever over a map or a photograph, where its shadow does.
 		 */
 		itemBorder?: BorderStroke | null;
+		/** What is behind the open menu. Nothing seen, but a press outside closes it, where it is left out. */
 		scrim?: ScrimStyle;
 	}
 </script>

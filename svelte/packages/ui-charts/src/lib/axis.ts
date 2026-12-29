@@ -31,7 +31,9 @@ export interface AxisOptions {
 	title?: string;
 	/** Which edge of the plot it is along. */
 	position?: ChartAxisPosition;
+	/** Whether a line runs across the plot from each tick. */
 	showGridlines?: boolean;
+	/** Whether its ticks are written out. */
 	showLabels?: boolean;
 }
 

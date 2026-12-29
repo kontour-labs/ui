@@ -13,6 +13,9 @@ import io.kontour.ui.input.LocalInputModality
  * is a question about width *and* whether the user has a pointer — a 900dp
  * touchscreen in someone's hands is not a 900dp desktop window, and a layout
  * that consults only the size class treats them the same.
+ *
+ * @property size How much room the window has.
+ * @property modality What the reader is using: touch, a pointer or a keyboard.
  */
 @Immutable
 data class WindowAdaptiveInfo(

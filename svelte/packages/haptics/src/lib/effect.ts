@@ -26,6 +26,7 @@ export type NotificationType =
  * platform Kontour runs on can put on a timeline.
  */
 export interface HapticPrimitive {
+	/** Which building block it is. */
 	readonly kind:
 		/** The shortest, crispest tap there is: a texture, a detent going past. */
 		| 'tick'

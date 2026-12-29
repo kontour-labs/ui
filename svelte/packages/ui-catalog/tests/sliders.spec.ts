@@ -393,6 +393,18 @@ test.describe('RangeSlider', () => {
 		expect(await both(page)).toEqual([19, 20]);
 	});
 
+	test('the ring is round the thumb that a key would move', async ({ page }) => {
+		await open(page, demo);
+		const rings = () =>
+			start(page).evaluate((it) => [it.parentElement!, ...it.parentElement!.querySelectorAll('.k-slider-thumb')].map((each) => getComputedStyle(each).outlineStyle));
+		await start(page).focus();
+		await page.keyboard.press('ArrowRight');
+		expect(await rings()).toEqual(['none', 'solid', 'none']);
+		await page.keyboard.press('Tab');
+		await expect(end(page)).toBeFocused();
+		expect(await rings()).toEqual(['none', 'none', 'solid']);
+	});
+
 	test('two fingers have a thumb each, and neither pushes the other’s', async ({ page }) => {
 		await open(page, demo);
 		await finger(page, 11, 'pointerdown', 0.3);

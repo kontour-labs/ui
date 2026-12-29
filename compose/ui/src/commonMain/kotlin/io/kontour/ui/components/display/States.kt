@@ -54,6 +54,9 @@ import io.kontour.ui.theme.Theme
  * It pads itself by `Theme.spacing.lg` and fills the width, as [ErrorState] and
  * [LoadingState] do: place it, as an item of the list it stands in for or
  * centred in a `Box`, and give it no padding of its own.
+ *
+ * @param content The title, with a bare `+`, and a message, an illustration or
+ *   an action if it needs them.
  */
 @Composable
 fun EmptyState(
@@ -85,6 +88,12 @@ fun EmptyState(
  * Give it an [onRetry] whenever retrying is possible. An error with no way
  * forward is a dead end, and the most common cause of one — a dropped
  * connection — is exactly the case where retrying usually works.
+ *
+ * @param onRetry Tries again, which gives it a button that does unless it has
+ *   an action of its own. Null for no button.
+ * @param retryLabel What the button that tries again says.
+ * @param content The title, with a bare `+`, and a message, an illustration or
+ *   an action if it needs them.
  */
 @Composable
 fun ErrorState(
@@ -139,6 +148,9 @@ fun ErrorState(
  * [Skeleton] of it says more and moves less when it arrives; where something
  * small is busy inside content that is already there — a button, a row — a
  * [Spinner] on its own is the size of the thing that is waiting.
+ *
+ * @param loadingLabel What a screen reader hears where there is no title.
+ * @param content What to say under the spinner, if anything.
  */
 @Composable
 fun LoadingState(

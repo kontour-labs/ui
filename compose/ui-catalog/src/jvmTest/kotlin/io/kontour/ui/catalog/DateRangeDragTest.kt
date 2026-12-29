@@ -43,15 +43,45 @@ class DateRangeDragTest {
     }
 
     /**
+     * A tap on either end of a finished range starts a new one there, as a tap
+     * on any other day does. The press picks an end up at once, so that it can be
+     * dragged, and let go in place it used to change nothing.
+     */
+    @Test
+    fun tappingAnEndOfAFinishedRangeStartsANewOne() {
+        for (pointer in listOf(PointerType.Touch, PointerType.Mouse)) for (day in listOf(10, 14)) {
+            val picked = pickByDragging(from = day, to = day, pointer, LocalDate(2026, 8, 10), LocalDate(2026, 8, 14))
+            assertEquals(LocalDate(2026, 8, day) to null, picked, "$pointer on the $day")
+            assertEquals(1, told, "$pointer on the $day: the range it already was is not news")
+        }
+    }
+
+    @Test
+    fun anEndIsStillPickedUpAndMoved() {
+        val picked = pickByDragging(from = 14, to = 18, PointerType.Touch, LocalDate(2026, 8, 10), LocalDate(2026, 8, 14))
+        assertEquals(LocalDate(2026, 8, 10) to LocalDate(2026, 8, 18), picked)
+    }
+
+    /** How many times the last [pickByDragging] was told of a range. */
+    private var told = 0
+
+    /**
      * Drags from one day of August 2026 to another and returns what came back.
      *
      * The cells are found the way `CalendarMonth`'s own hit test finds them:
      * seven equal columns, every row one cell tall and square. August 2026 lays
      * out as five leading blanks and six rows, so day *d* is at cell `d + 4`.
      */
-    private fun pickByDragging(from: Int, to: Int): Pair<LocalDate?, LocalDate?> {
-        var start by mutableStateOf<LocalDate?>(null)
-        var end by mutableStateOf<LocalDate?>(null)
+    private fun pickByDragging(
+        from: Int,
+        to: Int,
+        pointer: PointerType = PointerType.Mouse,
+        first: LocalDate? = null,
+        last: LocalDate? = null,
+    ): Pair<LocalDate?, LocalDate?> {
+        told = 0
+        var start by mutableStateOf(first)
+        var end by mutableStateOf(last)
         var bounds = Rect.Zero
 
         Scene(width = 700, height = 800) {
@@ -59,7 +89,7 @@ class DateRangeDragTest {
                 DateRangePicker(
                     start = start,
                     end = end,
-                    onRangeChange = { s, e -> start = s; end = e },
+                    onRangeChange = { s, e -> start = s; end = e; told++ },
                     // Which month is shown follows `start ?: today`, and there
                     // is no start yet. Without this the picker opens on its own
                     // fallback month and the arithmetic below is about the
@@ -73,7 +103,7 @@ class DateRangeDragTest {
             assertTrue(bounds.width > 0f, "the picker never reported a size")
             // A mouse, which draws a range as soon as it moves: a finger's drag
             // scrolls the picker's weeks since 0.5.7, and holds first to draw.
-            scene.drag(from = cell(bounds, from), to = cell(bounds, to), steps = 24, pointer = PointerType.Mouse)
+            scene.drag(from = cell(bounds, from), to = cell(bounds, to), steps = 24, pointer = pointer)
             scene.frames(4)
         }
 

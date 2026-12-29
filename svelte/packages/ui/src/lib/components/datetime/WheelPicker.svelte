@@ -2,6 +2,7 @@
 	import type { HTMLAttributes } from 'svelte/elements';
 
 	export interface WheelPickerProps<T> extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'> {
+		/** What is on the wheel, top to bottom. */
 		items: readonly T[];
 		/** Which is chosen. `bind:selectedIndex` keeps yours in step. */
 		selectedIndex?: number;
@@ -9,6 +10,7 @@
 		onSelectedIndexChange?: (index: number) => void;
 		/** What a row says, and what a screen reader says for it. The item itself, as text, where it is left out. */
 		itemLabel?: (item: T) => string;
+		/** It doesn't turn. */
 		disabled?: boolean;
 		/** How many rows are seen. An odd number, so that one is in the middle. */
 		visibleItems?: number;

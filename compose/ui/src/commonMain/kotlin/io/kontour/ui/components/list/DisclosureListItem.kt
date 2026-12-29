@@ -69,11 +69,18 @@ import io.kontour.ui.theme.Theme
  * sits in a [ListSection] or a `ListGroup` with its neighbours as any row does,
  * taking its corners from [position].
  *
+ * @param expanded Whether it is open.
+ * @param onExpandedChange Called with whether it should be open, when the
+ *   header is pressed.
  * @param header The always-visible part, in a [ListItem]'s own shape. `+` fills
  *   its title. A `trailing` set here is replaced by the chevron when there is one.
  * @param position Where the row sits in a group; its corners, open or shut.
  * @param chevron The glyph that turns as it opens. Null leaves none — only for a
  *   header that says in words that it opens.
+ * @param expandedLabel What a screen reader says of the header while it is
+ *   open.
+ * @param collapsedLabel What a screen reader says of the header while it is
+ *   closed.
  * @param content What opens: under the header, lined up with its words, in the
  *   row's muted body style.
  */

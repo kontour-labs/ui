@@ -159,7 +159,15 @@ data class TimelineColours(
  * a rail drawn by another.
  */
 object TimelineDefaults {
-    /** The theme's accent for nodes and progress, a strong outline for the rail. */
+    /**
+     * The theme's accent for nodes and progress, a strong outline for the rail.
+     *
+     * @param node A stop's node, unless the stop names its own.
+     * @param rail The legs between stops, unless a stop names its own, and the
+     *   nodes not reached yet.
+     * @param progress The legs and nodes already passed, and what moves along
+     *   the leg the journey is on.
+     */
     @Composable
     @ReadOnlyComposable
     fun colours(
@@ -236,6 +244,7 @@ object TimelineDefaults {
  *   way.
  * @param colours The nodes', rail's and progress's colours, for items that do
  *   not name their own.
+ * @param content The stops, in order, with one [TimelineItem] each.
  */
 @Composable
 fun Timeline(
@@ -355,8 +364,14 @@ fun TimelineItem(
  * @param count How many stops the item stands for. Up to three nodes are drawn,
  *   however many it is; the number is drawn, not announced, so say it in the
  *   item's words.
+ * @param connector How the leg after it is drawn.
+ * @param nodeColour The nodes' colour. Unspecified takes the timeline's.
+ * @param connectorColour The leg's colour. Unspecified takes the timeline's.
  * @param filled Solid nodes rather than rings. Rings by default, for stops
  *   passed over.
+ * @param nodeSize How big each node is across.
+ * @param gutterWidth The column that the nodes and the leg are in.
+ * @param connectorWidth How thick the leg and the rings are.
  * @param content What the item says, as a [TimelineItem]'s does.
  */
 @Composable

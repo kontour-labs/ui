@@ -70,9 +70,18 @@ import kotlin.time.Duration
 /**
  * One thing a [CommandPalette] can run.
  *
+ * @param id What tells it apart from the palette's other commands.
+ * @param label What it is called.
+ * @param onAction What it does. The palette closes as it runs.
+ * @param icon A glyph before the name, or null for none.
+ * @param shortcut The keys that run it without the palette, "⌘P", shown at the
+ *   end of its row.
+ * @param group What it belongs with, for an app that sorts its commands by it.
+ *   The palette doesn't draw it.
  * @param keywords Extra words that should match this command without being
  *   shown — "prefs" finding "Settings". Search over labels alone makes a palette
  *   useless the moment the user's word for something is not the one on screen.
+ * @param enabled Whether it can be run.
  */
 @Immutable
 data class Command(
@@ -135,8 +144,11 @@ data class Command(
  */
 @Composable
 fun CommandPalette(
+    /** Whether it is open. */
     visible: Boolean,
+    /** Called when the reader wants it gone, or has run a command. */
     onDismissRequest: () -> Unit,
+    /** What it can run. */
     commands: List<Command>,
     modifier: Modifier = Modifier,
     /**
@@ -145,10 +157,15 @@ fun CommandPalette(
      * remembered, which is right unless a loop shows several.
      */
     key: Any = remember { Any() },
+    /** What is typed in the field. */
     query: TextFieldState = rememberTextFieldState(),
+    /** What the field says until something is typed. */
     placeholder: String = Theme.strings.commandPalettePlaceholder,
+    /** What it says when nothing matches. */
     emptyLabel: String = Theme.strings.noMatchingCommands,
+    /** How wide the panel is at most. */
     width: Dp = CommandPaletteDefaults.Width,
+    /** How tall the results get before they scroll. */
     maxHeight: Dp = CommandPaletteDefaults.MaxHeight,
     /**
      * How far below the top of the window it sits.
@@ -522,6 +539,11 @@ private fun PaletteBody(
  * Over the label and [Command.keywords], with case and accents folded the way
  * [formats]' language folds them — `cafe` finds `Café`. English's folding when
  * none are given.
+ *
+ * @param command The command to try.
+ * @param query What was typed.
+ * @param formats The language whose letters are treated as the same with and
+ *   without their accents.
  */
 fun commandMatches(command: Command, query: String, formats: LocaleFormats = LocaleFormats.english()): Boolean {
     val needle = formats.foldForSearch(query.trim())
@@ -540,6 +562,11 @@ fun commandMatches(command: Command, query: String, formats: LocaleFormats = Loc
  * inside a word. Within a tier, the more of the text the query covers, the
  * closer, so "sav" puts *Save* before *Save as…*. Folded as [commandMatches]
  * folds, so the two agree on what answers at all.
+ *
+ * @param command The command to try.
+ * @param query What was typed.
+ * @param formats The language whose letters are treated as the same with and
+ *   without their accents.
  */
 fun commandSimilarity(command: Command, query: String, formats: LocaleFormats = LocaleFormats.english()): Float {
     val needle = formats.foldForSearch(query.trim())

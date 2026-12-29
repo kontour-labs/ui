@@ -503,6 +503,9 @@ private fun Int.orContent(fallback: Int): Int =
  * at a list item that has been scrolled away. Reports nothing while the node
  * is clipped entirely out of sight, so the last bounds it had stand, and an
  * overlay closing as its page is taken away leaves from where it was.
+ *
+ * @param onBounds Called with where it is each time that changes, and with null
+ *   once it has gone.
  */
 fun Modifier.anchorBounds(onBounds: (Rect?) -> Unit): Modifier =
     onGloballyPositioned { it.reportVisibleBounds(onBounds) }

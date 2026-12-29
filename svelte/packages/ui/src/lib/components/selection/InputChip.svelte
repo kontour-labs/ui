@@ -10,6 +10,7 @@
 		onRemove: () => void;
 		/** What a screen reader calls that button. Say which: "Remove Perth Station". */
 		removeLabel: string;
+		/** It can't be pressed or taken away. */
 		disabled?: boolean;
 		/** The remove button's glyph: the theme's cross, or `null` for no button. */
 		removeIcon?: IconSource | null;

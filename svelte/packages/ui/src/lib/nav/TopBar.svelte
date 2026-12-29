@@ -23,6 +23,7 @@
 		label: Slot;
 		/** A second line, under the title. */
 		supporting?: Slot;
+		/** How tall it is and where its title sits. */
 		barStyle?: TopBarStyle;
 		/** What level of heading the title is: 1 for a page's, and 2 in a sheet, whose page has one already. */
 		headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
@@ -30,7 +31,9 @@
 		onBack?: () => void;
 		/** Where back goes, which makes it a link. With an `onBack` as well, that runs when it is pressed. */
 		backHref?: string;
+		/** What a screen reader calls the back button. "Back" where it is left out. */
 		backLabel?: string;
+		/** The back button's glyph. The theme's, which points the way the reader reads, where it is left out. */
 		backIcon?: IconSource;
 		/** Something else to lead with, in the back button's place. */
 		navigation?: Snippet;
@@ -40,6 +43,7 @@
 		image?: Snippet;
 		/** What it is on, where it is left out. */
 		containerColour?: Colour;
+		/** The colour of its title and its buttons. That of what it is in, where it is left out. */
 		contentColour?: Colour;
 		/** A line along its foot. */
 		showDivider?: boolean;

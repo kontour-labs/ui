@@ -14,6 +14,7 @@
 		onDismissRequest?: () => void;
 		/** For one with more places to rest than open and closed. They must include `SheetDetent.hidden`. */
 		state?: SheetState;
+		/** What is behind it. The page is dimmed and out of reach where it is left out, and `none` leaves it to be used. */
 		scrim?: ScrimStyle;
 		/** What a screen reader calls the way out of it. */
 		dismissLabel?: string;

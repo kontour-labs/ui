@@ -52,7 +52,9 @@ export interface BranchTimelineColours {
  * its children. A commit that isn't in the history is passed over.
  */
 export interface BranchProgress {
+	/** The commit it has got to, by its id. */
 	reached: unknown;
+	/** The child it is on its way to, by its id. None where it has stopped at `reached`. */
 	towards?: unknown;
 }
 

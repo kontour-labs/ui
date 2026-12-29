@@ -308,11 +308,18 @@ internal fun Modifier.chevronTurn(expanded: Boolean, label: String = "chevronTur
  *
  * The library's own transitions go through here, so a component and the app
  * around it answer the setting the same way.
+ *
+ * @param transition The movement to use where motion isn't reduced.
  */
 fun Motion.enterOrFade(transition: EnterTransition): EnterTransition =
     if (reduceMotion) fadeIn(tweenFast()) else transition
 
-/** [transition], or a fade where it stands under reduced motion. See [enterOrFade]. */
+/**
+ * [transition], or a fade where it stands under reduced motion. See
+ * [enterOrFade].
+ *
+ * @param transition The movement to use where motion isn't reduced.
+ */
 fun Motion.exitOrFade(transition: ExitTransition): ExitTransition =
     if (reduceMotion) fadeOut(tweenFast()) else transition
 

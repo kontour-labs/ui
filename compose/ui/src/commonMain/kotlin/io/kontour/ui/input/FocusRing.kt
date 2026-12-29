@@ -42,10 +42,12 @@ import io.kontour.ui.theme.outset
  *
  * Apply it *before* any `clip` in the chain, or the clip will cut the ring off.
  *
+ * @param interactionSource The component's own, which says when it has focus.
  * @param shape Should match the component's own shape; the ring is drawn as
  *   that shape, grown by the offset.
  * @param colour Defaults to [io.kontour.ui.theme.ColourScheme.focusRing], which
  *   is guaranteed to clear 3:1 against every ground in the scheme.
+ * @param enabled Whether the ring can show.
  */
 @Composable
 fun Modifier.focusRing(
@@ -118,6 +120,8 @@ fun Modifier.focusRing(
  *
  * For components that need to react to focus beyond drawing the ring — a text
  * field that also thickens its border, say.
+ *
+ * @param interactionSource The component's own, which says when it has focus.
  */
 @Composable
 fun rememberFocusRingVisible(interactionSource: InteractionSource): Boolean {

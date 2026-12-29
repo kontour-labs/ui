@@ -98,6 +98,12 @@ import io.kontour.ui.theme.animateComponentColour
  * says the detents are reachable without the gesture, and from a keyboard they
  * were not until the November 2026 audit: the actions above were for a screen
  * reader alone.
+ *
+ * @param state The sheet it moves, which is the one it is in unless given.
+ * @param expandLabel What a screen reader hears that it does, on a sheet that
+ *   can be taller.
+ * @param collapseLabel What a screen reader hears that it does, on a sheet that
+ *   is as tall as it goes.
  */
 @Composable
 fun DragHandle(
@@ -427,10 +433,13 @@ enum class SheetHeaderStyle {
  * close button is a real button with its own label rather than a glyph in the
  * title row.
  *
+ * @param closeLabel What a screen reader calls the close button.
+ * @param closeIcon The close button's glyph.
  * @param onBack Draws a back button on the leading side, as a
  *   [TopBar][io.kontour.ui.nav.TopBar]'s does: for a sheet that has gone a step
  *   in — a list, then one of its items — and comes back out without closing.
  * @param backLabel What a screen reader calls the back button.
+ * @param backIcon The back button's glyph.
  * @param navigation Something else to lead with in its place, as a top bar's
  *   `navigation`. Takes precedence over [onBack].
  * @param onClose What the close button does, or **`null` for no close button** —
@@ -441,6 +450,7 @@ enum class SheetHeaderStyle {
  *   that ride above the sheet's top edge instead, see `BottomSheet`'s
  *   `floatingControls`.
  * @param style How much room the header takes. See [SheetHeaderStyle].
+ * @param content The title, as `+"Perth Station"`, and what goes with it.
  */
 @Composable
 fun SheetHeader(

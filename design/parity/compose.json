@@ -642,6 +642,20 @@
         "literal: Color",
         "comment: Color"
       ] },
+      "CodeInput": { "kind": "composable", "in": "ui/components/text", "params": [
+        "state: TextFieldState",
+        "modifier: Modifier = Modifier",
+        "enabled: Boolean = true",
+        "length: Int = 6",
+        "label: String? = null",
+        "supporting: String? = null",
+        "errorMessage: String? = null",
+        "masked: Boolean = false",
+        "allowLetters: Boolean = false",
+        "onComplete: ((String) -> Unit)? = null",
+        "variant: TextFieldVariant = TextFieldVariant.Outlined",
+        "interactionSource: MutableInteractionSource? = null"
+      ] },
       "Color.invisible": { "kind": "function", "in": "ui/theme", "params": [] },
       "Color.toHex": { "kind": "function", "in": "ui/foundation", "params": [
         "includeAlpha: Boolean = false"
@@ -4575,6 +4589,9 @@
         "dragDropped: (item: String, target: String) -> String = { item, target -> \"$item dropped in $target\" }",
         "dragCancelled: (item: String) -> String = { item -> \"$item put back\" }",
         "dragRefused: (target: String) -> String = { target -> \"$target can't take this\" }",
+        "rowPickedUp: (position: String) -> String = { position -> \"Picked up, $position\" }",
+        "rowPutDown: (position: String) -> String = { position -> \"Put down, $position\" }",
+        "rowPutBack: (position: String) -> String = { position -> \"Put back, $position\" }",
         "chooseFile: String = \"Choose file…\"",
         "chooseFiles: String = \"Choose files…\"",
         "noFileChosen: String = \"No file chosen\"",
@@ -4784,7 +4801,8 @@
         "chevronLeft: ImageVector? = null",
         "today: ImageVector? = null",
         "search: ImageVector? = null",
-        "reveal: ImageVector? = null"
+        "reveal: ImageVector? = null",
+        "notification: ImageVector? = null"
       ], "properties": [
         "check: ImageVector",
         "sortAscending: ImageVector",
@@ -4808,6 +4826,7 @@
         "today: ImageVector",
         "search: ImageVector",
         "reveal: ImageVector",
+        "notification: ImageVector",
         "chevronForward: ImageVector",
         "chevronBack: ImageVector",
         "Default: SystemIcons"
@@ -4834,7 +4853,8 @@
         "chevronLeft: ImageVector? = overrides[18]",
         "today: ImageVector? = overrides[19]",
         "search: ImageVector? = overrides[20]",
-        "reveal: ImageVector? = overrides[21]"
+        "reveal: ImageVector? = overrides[21]",
+        "notification: ImageVector? = overrides[22]"
       ] },
       "SystemIcons.tone": { "kind": "function", "in": "ui/foundation", "params": [
         "tone: Tone"

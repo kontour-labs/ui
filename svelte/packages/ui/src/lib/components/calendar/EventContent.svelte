@@ -2,6 +2,7 @@
 	import type { CalendarEvent, EventPresentation } from './calendar-event.ts';
 
 	export interface EventContentProps {
+		/** The event it draws. */
 		event: CalendarEvent;
 		/** The shape it is in: a `block` in the hours, a `bar` across days, a `line` in a month's day. */
 		presentation: EventPresentation;
