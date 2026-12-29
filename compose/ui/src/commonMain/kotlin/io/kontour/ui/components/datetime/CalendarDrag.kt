@@ -3,10 +3,8 @@ package io.kontour.ui.components.datetime
 import io.kontour.ui.locale.NameWidth
 import io.kontour.ui.locale.LocaleFormats
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
@@ -17,7 +15,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -33,7 +30,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.kontour.ui.components.selection.SliderDefaults
 import io.kontour.ui.interaction.DetentTicker
-import io.kontour.ui.interaction.HoldFeedback
 import io.kontour.ui.theme.Motion
 import io.kontour.ui.theme.kontourMotion
 import kotlin.math.floor
@@ -122,67 +118,6 @@ internal class GridGeometry(
     /** The middle of cell [index], in cells. */
     fun centreOf(index: Int): Offset = Offset(index % Columns + 0.5f, index / Columns + 0.5f)
 
-    /**
-     * Which month [cells] is pushing past, if either.
-     *
-     * **Anywhere past the edge day in its row**, or above or below the grid there:
-     * before the 1st — the blanks beside it, off the grid's start edge, over the
-     * weekday initials — or after the last day the same way. Only a handle pushed
-     * past the month's first or last day is asking for the month beyond it; being
-     * near one is not. And however far past: a month starting on a Saturday
-     * dragged back to where Monday would be is still pushing past its 1st, and a
-     * dwell under way carries on rather than being cut off for going too far —
-     * reported as wanting exactly that. A month starting on the first weekday
-     * has no blank before the 1st, which is why off the edge counts: the pointer
-     * keeps arriving after it leaves the grid, however little margin the page
-     * left.
-     */
-    fun edgeAt(cells: Offset): DwellEdge? {
-        if (cells.y >= -EdgeReach && (cells.y < 0f || (cells.y < 1f && cells.x < first % Columns))) {
-            return DwellEdge.Previous
-        }
-        val end = last % Columns + 1f
-        if (cells.y < rows + EdgeReach && (cells.y >= rows || (cells.y >= rows - 1f && cells.x >= end))) {
-            return DwellEdge.Next
-        }
-        return null
-    }
-
-    /** The cell [edge] belongs to: the 1st, or the last day. */
-    fun indexOf(edge: DwellEdge): Int = if (edge == DwellEdge.Previous) first else last
-
-    /**
-     * Whether a finger moving from [from] to [to] went over [edge]'s arrow: the
-     * half of the edge day's cell on the other month's side, where the arrow is
-     * drawn, and a little above and below it. Sampled along the move, so a quick
-     * one that jumps across the arrow between two pointer events still counts.
-     *
-     * **Taller than the day.** It was the day's own row and no more, so a finger
-     * that passed the arrow a little low — under the last week, where a thumb
-     * covering the arrow tends to be — or came at it from just above never
-     * started the dwell, and had to go back and pass it again: *"you have to
-     * drag basically directly through the left/right of the little arrow"*.
-     * Now [ArrowReachOut] of a row on the side away from the grid, which is
-     * past the edge already, and [ArrowReachIn] on the side of the neighbouring
-     * week. **Not wider**: the blank beside the edge day is what a finger
-     * arriving from the week above or below lands on, and that was asked not to
-     * page.
-     */
-    fun crossesArrow(from: Offset, to: Offset, edge: DwellEdge): Boolean {
-        val index = indexOf(edge)
-        val row = (index / Columns).toFloat()
-        val left = if (edge == DwellEdge.Previous) (index % Columns).toFloat() else index % Columns + 1f - ArrowShare
-        val top = row - if (edge == DwellEdge.Previous) ArrowReachOut else ArrowReachIn
-        val bottom = row + 1f + if (edge == DwellEdge.Previous) ArrowReachIn else ArrowReachOut
-        for (step in 0..ArrowSamples) {
-            val t = step / ArrowSamples.toFloat()
-            val x = from.x + (to.x - from.x) * t
-            val y = from.y + (to.y - from.y) * t
-            if (x >= left && x <= left + ArrowShare && y >= top && y <= bottom) return true
-        }
-        return false
-    }
-
     internal companion object {
         fun of(
             month: LocalDate,
@@ -203,21 +138,14 @@ internal class GridGeometry(
     }
 }
 
-/** The two ways past the month a drag can page: before its first day, or after its last. */
-internal enum class DwellEdge(val step: Int) { Previous(-1), Next(1) }
-
 /**
  * A range being dragged out, from the finger going down to the picture settling
  * after it lifts.
  *
- * **Its own object, above the month it is in**, because a drag has to outlive
- * the month. It lived in each month's grid, inside the pager, so paging while a
- * finger was down threw the gesture away with the grid it belonged to — and the
- * grid paged in never heard about a finger that had gone down somewhere else.
- * Reported as wanting the drag to carry on across the border, whether the month
- * changes by the header's arrows or by holding the handle past the month's first
- * or last day. So a date picker holds one of these over its pager and every month in
- * it draws from it; a `CalendarMonth` on its own holds its own.
+ * **Its own object, and not the pointer input's**, because a drag has to outlive
+ * the month: a caller may page the month under a finger that is still down, and
+ * the drag carries on in the new one. A date picker's weeks scroll instead, and
+ * have a drag of their own: see `WeekDrag`.
  *
  * The anchor is a **date**, not a cell, for the same reason: it may be in a
  * month that is no longer on screen.
@@ -226,23 +154,17 @@ internal enum class DwellEdge(val step: Int) { Previous(-1), Next(1) }
 internal class CalendarDragState internal constructor(
     private val scope: CoroutineScope,
     private val dayTicker: DetentTicker,
-    private val pageTicker: DetentTicker,
-    private val hold: HoldFeedback,
 ) {
     // Wiring, refreshed from composition.
     internal var motion: Motion = kontourMotion(reduceMotion = false)
     internal var onSelect: ((LocalDate, LocalDate) -> Unit)? = null
     internal var isSelectable: (LocalDate) -> Boolean = { true }
 
-    /** Pages the calendar by a month either way; null where there is nothing to page. */
-    internal var onStep: ((Int) -> Unit)? = null
-
     /** The grid the pointer is over now, from whoever holds the pointer input. */
     internal var geometry: () -> GridGeometry? = { null }
 
-    /** The pointer node's width, and where the grid starts down it. Measured. */
+    /** The pointer node's width, and how tall its rows are. Measured. */
     internal var width: Float = 0f
-    internal var gridTop: Float = 0f
     internal var rowHeight: Float = 0f
 
     /** Where the finger went down. */
@@ -305,14 +227,6 @@ internal class CalendarDragState internal constructor(
     private var flow: Float by mutableFloatStateOf(1f)
     private var flowing: Job? = null
 
-    /** The finger, in the same cells, unclamped: how near it is to the month's edge days. */
-    var finger: Offset by mutableStateOf(Offset.Zero)
-        private set
-
-    /** Whether the finger is down. */
-    var pressed: Boolean by mutableStateOf(false)
-        private set
-
     /**
      * Where the moving end's cap is drawn, in cells from its own, physical. See
      * `DayCell`, and `DetentPull` on the range slider, which this follows: the
@@ -325,30 +239,9 @@ internal class CalendarDragState internal constructor(
     var leaning: LocalDate? by mutableStateOf(null)
         private set
 
-    /**
-     * The month edge a dwell is under way on, if either: the finger went over its
-     * arrow and is past its day. Its arrow shows in full while it lasts, however
-     * far past the finger has gone — it faded with distance, and so disappeared
-     * under a finger pushed well past the day with its ring still filling.
-     */
-    var edge: DwellEdge? by mutableStateOf(null)
-        private set
-
-    /** How far a dwell on [edge] has got, 0 to 1. At 1 the month pages. */
-    val dwell = Animatable(0f)
-
     private var down = false
     private var position = Offset.Zero
     private var headCell: Int? = null
-    private var armed = true
-
-    /** Where the finger was at the last move in this month, for [GridGeometry.crossesArrow]. */
-    private var lastCells: Offset? = null
-
-    /** The arrow the finger has gone over and not yet left behind. */
-    private var through: DwellEdge? = null
-    private var pages = 0
-    private var dwelling: Job? = null
     private var releasing: Job? = null
 
     /**
@@ -376,15 +269,8 @@ internal class CalendarDragState internal constructor(
         headCell = index
         month = grid.month
         live = true
-        armed = true
-        through = null
-        lastCells = cells
         dayTicker.at(date.toEpochDays().toInt())
-        pageTicker.reset()
-        pageTicker.at(pages)
         onSelect?.invoke(date, date)
-        pressed = true
-        finger = cells
         flowing?.cancel()
         flowFrom = null
         flow = 1f
@@ -404,8 +290,7 @@ internal class CalendarDragState internal constructor(
      * Reads the finger again, against whatever month is on show now.
      *
      * Every move comes through here, and so does a month changing while the finger
-     * is still: from a header arrow pressed with another finger, or from a dwell.
-     * Either way the drag carries on in the new month from where the finger is.
+     * is still, from a header arrow pressed with another finger. Either way the drag carries on in the new month from where the finger is.
      */
     fun track() {
         if (!down) return
@@ -447,7 +332,6 @@ internal class CalendarDragState internal constructor(
             onSelect?.invoke(from, reach)
         }
 
-        finger = cells
         // Over a day it may not have, the finger has gone somewhere the range
         // cannot follow: the band stays at the end it has.
         val headIndex = head?.let(grid::indexOf)
@@ -483,16 +367,6 @@ internal class CalendarDragState internal constructor(
         bandX = acrossAt
         val leaningOn = head?.takeIf { headIndex != null }
         if (leaningOn != null && headIndex != null) lean(grid, leaningOn, headIndex, cells, crossing)
-
-        // A move across a month change is not a path through anything.
-        val previous = if (paged) cells else lastCells ?: cells
-        lastCells = cells
-        if (onStep == null) {
-            dwellOn(null, null)
-        } else {
-            val crossed = DwellEdge.entries.firstOrNull { grid.crossesArrow(previous, cells, it) }
-            dwellOn(grid.edgeAt(cells), crossed)
-        }
     }
 
     /**
@@ -509,9 +383,7 @@ internal class CalendarDragState internal constructor(
     fun end() {
         if (!down) return
         down = false
-        pressed = false
         dayTicker.reset()
-        dwellOn(null, null)
         val grid = geometry()
         val target = head?.let { h -> grid?.indexOf(h) }?.let { grid?.centreOf(it) }
         releasing = scope.launch {
@@ -562,67 +434,7 @@ internal class CalendarDragState internal constructor(
             cap.animateTo(lean * pull, motion.springOrTween(motion.springSnappy))
         }
     }
-
-    /**
-     * The finger is past [zone]'s day, or neither; this move went over [crossed]'s
-     * arrow, or neither.
-     *
-     * **A dwell starts only for a finger that went over the arrow on its way past
-     * the day** — reported: *"the animation should only start if you drag over or
-     * through the arrow, not just dragging up/down onto the first/last row from
-     * anywhere."* Past the day but arrived from above or below, a finger is on
-     * the blanks, not asking for another month. And a finger resting on the
-     * arrow without going past the day is choosing the 1st, not paging.
-     *
-     * **A dwell pages once, and then the edge is spent until the handle leaves
-     * it.** Two months that start on the same weekday put the 1st in the same
-     * place, so a finger held past it would otherwise page and page again.
-     * Leaving both edges, and both arrows, re-arms.
-     */
-    private fun dwellOn(zone: DwellEdge?, crossed: DwellEdge?) {
-        // Back off the edge re-arms, even by way of the arrow; the arrow is
-        // forgotten only once the finger is off it too.
-        if (zone == null) armed = true
-        if (crossed != null) {
-            through = crossed
-        } else if (zone == null) {
-            through = null
-        }
-        val wanted = zone?.takeIf { armed && it == through }
-        if (wanted == edge) return
-        dwelling?.cancel()
-        dwelling = null
-        edge = wanted
-        scope.launch { dwell.snapTo(0f) }
-        if (wanted == null) return
-        dwelling = scope.launch {
-            dwell.snapTo(0f)
-            // A faint rumble while the ring fills, building as it does, off the
-            // ring's own clock, so the hand knows the wait is counting. It stops
-            // before the page's threshold tick below, and in the `finally` when
-            // the finger leaves early, so no dwell can leave it running.
-            hold.start()
-            try {
-                dwell.animateTo(1f, tween(DwellMillis, easing = LinearEasing)) {
-                    hold.update(value)
-                }
-            } finally {
-                hold.stop()
-            }
-            armed = false
-            through = null
-            edge = null
-            dwell.snapTo(0f)
-            pages++
-            pageTicker.at(pages)
-            onStep?.invoke(wanted.step)
-        }
-    }
-
 }
-
-/** The drag a date picker holds over its pager, for the months inside it. */
-internal val LocalCalendarDrag = staticCompositionLocalOf<CalendarDragState?> { null }
 
 /** The pointer input for [drag], on whatever node holds the grid. */
 internal fun Modifier.calendarDragInput(drag: CalendarDragState): Modifier =
@@ -803,46 +615,11 @@ internal fun Density.arrowRing(halfCell: Float): Pair<Float, Float> {
     return (halfCell - radius - ArrowRingInset.toPx()) to radius
 }
 
-/**
- * How much of the arrow shows for a finger [distance] cells from its day: none
- * from two and a half cells out, all of it within three quarters of one. The
- * distance is straight-line, so coming at the day from above counts as much as
- * coming at it along the row.
- */
-internal fun ringPresence(distance: Float): Float =
-    ((RingFadeFrom - distance) / (RingFadeFrom - RingFadeFull)).coerceIn(0f, 1f)
-
-internal fun distance(a: Offset, b: Offset): Float = hypot(a.x - b.x, a.y - b.y)
-
 /** Seven columns, one a weekday. */
 internal const val Columns: Int = 7
 
-/** How long the handle is held past the month's edge day before the month pages. */
-internal const val DwellMillis: Int = 700
-
 /** The most a cap leans toward the finger, in cells, before the pull. */
 private const val MaxLean: Float = 0.5f
-
-/** The share of the edge day's cell, on the other month's side, that is its arrow. */
-private const val ArrowShare: Float = 0.5f
-
-/**
- * How far past its day's row, in rows, an arrow still catches a finger: half a
- * row on the side away from the grid — over the weekday initials, or under the
- * last week, already past the edge — and less on the side of the next week in,
- * which is days a drag is still choosing between. See `crossesArrow`.
- */
-private const val ArrowReachOut: Float = 0.5f
-private const val ArrowReachIn: Float = 0.3f
-
-/** Points along a move tested against an arrow. */
-private const val ArrowSamples: Int = 12
-
-/** How far above or below the grid, in rows, a finger still counts as pushing past an edge day. */
-private const val EdgeReach: Float = 1.5f
-
-private const val RingFadeFrom: Float = 2.5f
-private const val RingFadeFull: Float = 0.75f
 
 /** The ring round the arrow against half its day, and how far it sits in from the day's edge. */
 private const val ArrowRingShare: Float = 0.2f
