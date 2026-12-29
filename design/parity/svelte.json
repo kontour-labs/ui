@@ -481,6 +481,19 @@
         "navigate?: (step: string) => void | Promise<unknown>"
       ] },
       "CoachmarkTransition": { "kind": "enum", "in": "overlay", "entries": ["morph", "fade"] },
+      "CodeInput": { "kind": "component", "in": "components/text", "params": [
+        "value?: string = ''",
+        "onValueChange?: (value: string) => void",
+        "disabled?: boolean = false",
+        "length?: number = 6",
+        "label?: string",
+        "supporting?: string",
+        "errorMessage?: string",
+        "masked?: boolean = false",
+        "allowLetters?: boolean = false",
+        "onComplete?: (value: string) => void",
+        "variant?: TextFieldVariant = 'outlined'"
+      ], "extends": ["Omit<HTMLInputAttributes, 'children' | 'value' | 'size' | 'disabled' | 'placeholder' | 'type' | 'maxlength'>"] },
       "Colour": { "kind": "type", "in": "theme", "properties": [
         "Colour: ColourName | (string & {})"
       ] },

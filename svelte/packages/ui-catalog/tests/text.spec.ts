@@ -26,6 +26,20 @@ const paste = (field: Locator, text: string) =>
 		it.dispatchEvent(new InputEvent('input', event));
 	}, text);
 
+test('a field with an error stays the error’s colour while it has the focus', async ({ page }) => {
+	await open(page, '/specimen/textfield-error?motion=reduced');
+	const input = page.locator('.k-field-input');
+	const colours = () =>
+		input.evaluate((it) => {
+			const field = it.closest('.field')!;
+			return [getComputedStyle(field.querySelector('.label')!).color, getComputedStyle(field.querySelector('.frame')!, '::after').borderTopColor];
+		});
+	const before = await colours();
+	await input.focus();
+	await page.evaluate(() => new Promise((done) => setTimeout(done, 300)));
+	expect(await colours()).toEqual(before);
+});
+
 test.describe('a masked field', () => {
 	const card = async (page: Page) => {
 		await open(page, '/components/phone-field');

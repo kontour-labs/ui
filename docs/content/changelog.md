@@ -39,6 +39,13 @@ On `main`, and in the next release.
 
 ### Added
 
+- **`CodeInput`**, in both libraries: a one-time code or a PIN, with a box for each
+  character. It is one text field with the boxes drawn, so a paste, a backspace, a screen
+  reader and the code a phone offers from a message work as they do in any field. `length`
+  is how many boxes there are, six unless you say; `masked` hides the characters;
+  `allowLetters` takes A to Z as well as digits; and `onComplete` is called each time the
+  last box is filled. Spaces and dashes are dropped from what is pasted, and the boxes
+  narrow to fit a small phone.
 - **`ReorderableItem` can be reordered from a keyboard**, in both libraries. Alt (Option on
   a Mac) with Up or Down moves the row the focus is in by a place. With a `handleIcon`, the
   grip is a Tab stop: Space or Enter picks the row up, Up, Down, Home and End move it,
@@ -74,6 +81,8 @@ On `main`, and in the next release.
 - **A `RangeSlider`'s focus ring is round the thumb that has the focus**, not the whole
   slider.
 - **A `NavBar`'s names have room beside a search.** The widest was cut short, in both libraries.
+- **A Svelte field with an error stays red while it has the focus**, as it does in Compose.
+  Its edge and label went the focus's colour, just as the reader came to put it right.
 - **Escape no longer goes back a page in Compose** in an app with no `OverlayHost`, or from
   a swipe-back container. It dismisses what is open, and nothing else.
 

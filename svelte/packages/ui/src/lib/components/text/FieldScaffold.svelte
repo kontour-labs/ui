@@ -223,8 +223,11 @@ error under it.
 		--_border-disabled: var(--_border);
 	}
 
-	/* A field that can't be changed isn't lit up by being focused, since nothing can be typed. */
-	.field:is([data-lit], :has(:global(.k-field-input:focus:read-write), :global(.k-field-picker:focus))) {
+	/*
+	 * A field that can't be changed isn't lit up by being focused, since nothing can be typed.
+	 * `:where`, or what it asks for would count, and win over the error after it.
+	 */
+	.field:where([data-lit], :has(:global(.k-field-input:focus:read-write), :global(.k-field-picker:focus))) {
 		--_label-now: var(--_label-focused);
 		--_edge-colour: var(--_border-focused);
 		--_edge-width: var(--k-sizing-border-width-strong);
