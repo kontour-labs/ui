@@ -24,6 +24,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -120,10 +121,13 @@ fun rememberNavSearchState(): NavSearchState {
  * @param editInPlace Whether this is a live field rather than a pill that opens
  *   one. Follows the surrounding surface's width by default.
  * @param placement Where the panel goes when there is not room to edit in place.
+ *   In place there is no panel: the results are under the field.
  * @param placeholder What it searches, "Search stops", shown until something is
  *   typed.
- * @param containerColour The ground of the closed control.
- * @param contentColour The colour of the closed control's words and glyph.
+ * @param containerColour The ground of the closed control, or of the field in
+ *   place, focused or not. Unspecified, each has its own.
+ * @param contentColour The colour of the words and glyph of the closed control,
+ *   or of the field in place, "Search" among them. Unspecified, each has its own.
  * @param onQuery Called with what is typed once the typing has stopped for a
  *   moment.
  * @param onSearch Called with what is typed when the keyboard's Search, or
@@ -147,8 +151,8 @@ fun NavSearch(
      * [io.kontour.ui.components.text.SearchField]'s is, and `null` for none.
      */
     searchIcon: ImageVector? = Theme.icons.search,
-    containerColour: Color = NavExpandingSlotDefaults.containerColour(),
-    contentColour: Color = Theme.colours.content,
+    containerColour: Color = Color.Unspecified,
+    contentColour: Color = Color.Unspecified,
     onQuery: ((String) -> Unit)? = null,
     onSearch: ((String) -> Unit)? = null,
     windowInsets: WindowInsets = WindowInsets.allEdges,
@@ -187,6 +191,16 @@ fun NavSearch(
                 onQuery = onQuery,
                 onSearch = onSearch,
                 shape = Theme.shapes.field,
+                // What isn't given is `Unspecified`, which leaves the field's own.
+                colours = TextFieldDefaults.colours(
+                    variant = TextFieldVariant.Filled,
+                    container = containerColour,
+                    containerFocused = containerColour,
+                    containerDisabled = containerColour,
+                    content = contentColour,
+                    placeholder = contentColour,
+                    label = contentColour,
+                ),
                 metrics = metrics,
             )
             results?.invoke(this)
@@ -208,8 +222,8 @@ fun NavSearch(
         modifier = modifier.opensKeyboard(enabled = enabled && !state.expanded),
         enabled = enabled,
         placement = placement,
-        containerColour = containerColour,
-        contentColour = contentColour,
+        containerColour = containerColour.takeOrElse { NavExpandingSlotDefaults.containerColour() },
+        contentColour = contentColour.takeOrElse { Theme.colours.content },
         interactionSource = interactionSource,
         windowInsets = windowInsets,
         expandedContent = {
@@ -269,7 +283,7 @@ fun NavSearch(
         // from where they are drawn here to where the field draws its own, and
         // from this pill's colours to the field's.
         val morph = LocalNavMorph.current
-        val iconTint = if (enabled) Theme.colours.contentMuted else Theme.colours.contentDisabled
+        val iconTint = if (enabled) contentColour.takeOrElse { Theme.colours.contentMuted } else Theme.colours.contentDisabled
         // The last query once there has been one. A pill that goes back to
         // saying "Search" after a search has run is a pill that looks like it
         // forgot. Skipped entirely where there is no room for a word — a rail at
@@ -299,8 +313,8 @@ fun NavSearch(
         val wordStyle = Theme.typography.bodyMedium
         val wordColour = when {
             !enabled -> Theme.colours.contentDisabled
-            typed.isEmpty() -> Theme.colours.contentMuted
-            else -> contentColour
+            typed.isEmpty() -> contentColour.takeOrElse { Theme.colours.contentMuted }
+            else -> contentColour.takeOrElse { Theme.colours.content }
         }
         if (worded) {
             Text(

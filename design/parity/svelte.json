@@ -1897,7 +1897,7 @@
         "placeholder?: string = theme.strings.search",
         "searchIcon?: IconSource | null = theme.icons.search",
         "containerColour?: Colour",
-        "contentColour?: Colour = 'content'",
+        "contentColour?: Colour",
         "onQuery?: (query: string) => void",
         "onSearch?: (query: string) => void",
         "results?: Snippet"

@@ -13,15 +13,15 @@
 		disabled?: boolean;
 		/** Whether it is typed in where it is, rather than opening. Where there is room for words, unless you say. */
 		editInPlace?: boolean;
-		/** Where it opens, when it isn't typed in where it is: over the keyboard at the foot of the window, or at its top. */
+		/** Where it opens, when it isn't typed in where it is: over the keyboard at the foot of the window, or at its top. Typed in where it is, its results are under it. */
 		placement?: NavExpandPlacement;
 		/** What it searches, "Search stops". It is the search's name too. */
 		placeholder?: string;
 		/** `null` for none. */
 		searchIcon?: IconSource | null;
-		/** The pill's. */
+		/** The ground of the pill, or of the field it is typed in where it is, focused or not. Each has its own, unless you say. */
 		containerColour?: Colour;
-		/** The pill's words and glyph. */
+		/** The words and glyph of the pill, or of the field it is typed in where it is, "Search" among them. Each has its own, unless you say. */
 		contentColour?: Colour;
 		/** Called when the typing has stopped for a moment. */
 		onQuery?: (query: string) => void;
@@ -55,7 +55,7 @@
 		placeholder = theme.strings.search,
 		searchIcon = theme.icons.search,
 		containerColour,
-		contentColour = 'content',
+		contentColour,
 		onQuery,
 		onSearch,
 		results,
@@ -141,6 +141,10 @@ Closed, it says what was last looked for.
 			{onQuery}
 			{onSearch}
 			shape="field"
+			colours={{
+				...(containerColour && { container: containerColour, containerFocused: containerColour, containerDisabled: containerColour }),
+				...(contentColour && { content: contentColour, placeholder: contentColour, label: contentColour }),
+			}}
 			metrics={column && { iconPadding: `max(var(--k-spacing-xs), calc((${column()}px - var(--k-sizing-icon-medium)) / 2))` }}
 		/>
 		{@render results?.()}
@@ -160,10 +164,10 @@ Closed, it says what was last looked for.
 		{target}
 	>
 		{#if searchIcon}
-			<span data-k-morph="icon" class="glyph" data-column={column && worded ? '' : undefined} data-off={disabled ? '' : undefined}><Icon icon={searchIcon} /></span>
+			<span data-k-morph="icon" class="glyph" data-column={column && worded ? '' : undefined} data-own={contentColour ? '' : undefined} data-off={disabled ? '' : undefined}><Icon icon={searchIcon} /></span>
 		{/if}
 		{#if worded}
-			<span data-k-morph="word" class="word" data-empty={search.text ? undefined : ''} data-off={disabled ? '' : undefined}><Text maxLines={1} overflow="ellipsis">{search.text || placeholder}</Text></span>
+			<span data-k-morph="word" class="word" data-empty={search.text || contentColour ? undefined : ''} data-off={disabled ? '' : undefined}><Text maxLines={1} overflow="ellipsis">{search.text || placeholder}</Text></span>
 		{/if}
 		{#snippet expandedContent()}
 			{#if placement === 'aboveKeyboard'}{@render found()}{/if}
@@ -193,6 +197,9 @@ Closed, it says what was last looked for.
 	}
 	.word[data-empty] {
 		color: var(--k-colour-content-muted);
+	}
+	.glyph[data-own] {
+		color: inherit;
 	}
 	.glyph[data-off],
 	.word[data-off] {
