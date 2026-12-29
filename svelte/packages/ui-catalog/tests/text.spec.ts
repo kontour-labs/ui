@@ -297,6 +297,19 @@ test.describe('SearchField', () => {
 		await page.keyboard.press('ControlOrMeta+z');
 		await expect(field).toHaveValue('quay');
 	});
+
+	test('Escape clears it, and with nothing to clear goes on to what it is in', async ({ page }) => {
+		await open(page, '/components/search-field');
+		await page.evaluate(() => addEventListener('keydown', (event) => document.body.setAttribute('data-taken', String(event.defaultPrevented))));
+		const field = page.getByRole('searchbox');
+		await field.pressSequentially('quay');
+		await field.press('Escape');
+		await expect(field).toHaveValue('');
+		await expect(field).toBeFocused();
+		await expect(page.locator('body')).toHaveAttribute('data-taken', 'true');
+		await field.press('Escape');
+		await expect(page.locator('body')).toHaveAttribute('data-taken', 'false');
+	});
 });
 
 test.describe('TextArea', () => {

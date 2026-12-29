@@ -43,6 +43,7 @@ import io.kontour.ui.locale.platformLocale
 import io.kontour.ui.locale.rememberLocaleFormats
 import io.kontour.ui.motion.FingerTrail
 import io.kontour.ui.motion.catchRestedFlicks
+import io.kontour.ui.overlay.EscapeNeverGoesBack
 import io.kontour.ui.platform.platformLosesRestedFlicks
 import io.kontour.ui.platform.platformGuardsHomeIndicator
 import io.kontour.ui.platform.browserTakesUnclaimedTouchMoves
@@ -535,7 +536,7 @@ private fun ThemeContent(alreadyTracking: Boolean, content: @Composable () -> Un
                 // see `rememberBundledFontsReady`. Only the web ever waits. Once,
                 // at the outermost theme: a nested one is inside this already.
                 val fontsReady = LocalBundledFontsReadyOverride.current?.value ?: rememberBundledFontsReady()
-                if (fontsReady) content()
+                if (fontsReady) EscapeNeverGoesBack(content)
             }
         }
     }

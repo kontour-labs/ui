@@ -4,6 +4,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -15,6 +16,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.MouseButton
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performKeyInput
@@ -31,6 +33,7 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import io.kontour.ui.components.text.SearchField
 import io.kontour.ui.foundation.Text
 import io.kontour.ui.sheet.ModalBottomSheet
 import io.kontour.ui.theme.KontourTheme
@@ -230,6 +233,58 @@ class EscapeDismissesTest {
         assertEquals(1, fixture.sheetDismissals, "the window's Escape did not close the sheet")
         assertEquals(0, fixture.sheetStackBacks, "the window's Escape went back in the sheet's stack")
         assertEquals(0, fixture.pageBacks)
+    }
+
+    /** An app with no `OverlayHost` had its page popped by the window's Escape. */
+    @Test
+    fun anEscapeGoesNowhereWithNoOverlayHost() = runComposeUiTest {
+        val platform = Platform()
+        var backs = 0
+        setContent {
+            CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides platform.owner) {
+                KontourTheme(darkTheme = false) {
+                    NavigationBackHandler(
+                        state = rememberNavigationEventState(PageInfo),
+                        isBackEnabled = true,
+                        onBackCompleted = { backs++ },
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        platform.unfocusedEscape()
+        waitForIdle()
+        assertEquals(0, backs, "the window's Escape popped the page")
+        runOnUiThread { platform.input.backCompleted() }
+        waitForIdle()
+        assertEquals(1, backs, "the platform's own back no longer reaches the page")
+    }
+
+    @Test
+    fun escapeClearsASearchBeforeItClosesTheDialogItIsIn() = runComposeUiTest {
+        val platform = Platform()
+        var dismissals = 0
+        val query = TextFieldState("quay")
+        setContent {
+            CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides platform.owner) {
+                KontourTheme(darkTheme = false) {
+                    OverlayHost(Modifier.fillMaxSize()) {
+                        Dialog(visible = true, onDismissRequest = { dismissals++ }) { SearchField(query) }
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        val field = onNode(hasSetTextAction())
+        field.requestFocus()
+        waitForIdle()
+        field.performKeyInput { pressKey(Key.Escape) }
+        waitForIdle()
+        assertEquals("", query.text.toString(), "Escape did not clear the search")
+        assertEquals(0, dismissals, "the Escape that cleared the search closed the dialog as well")
+        field.performKeyInput { pressKey(Key.Escape) }
+        waitForIdle()
+        assertEquals(1, dismissals, "with nothing to clear, Escape did not close the dialog")
     }
 
     @Test

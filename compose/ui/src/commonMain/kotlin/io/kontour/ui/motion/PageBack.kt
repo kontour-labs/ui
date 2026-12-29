@@ -10,7 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventInput
-import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import io.kontour.ui.overlay.backDispatcherForInput
 
 /**
  * Going back from the page this is read in, or null when back would not leave
@@ -60,7 +60,7 @@ fun pageBack(): (() -> Unit)? = LocalPageBack.current
  */
 @Composable
 fun rememberPageBack(enabled: Boolean, fallback: () -> Unit): (() -> Unit)? {
-    val dispatcher = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher
+    val dispatcher = backDispatcherForInput()
     val latestFallback by rememberUpdatedState(fallback)
     val input = remember { PageBackInput() }
     if (dispatcher != null) {

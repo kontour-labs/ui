@@ -17,6 +17,11 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.ui.text.input.KeyboardType
@@ -52,6 +57,9 @@ import kotlin.time.Duration.Companion.milliseconds
  * The clear button appears only when there is something to clear, and pops in
  * with a small scale rather than fading — at 16dp a cross-fade is barely
  * perceptible.
+ *
+ * Escape clears it too, as the button does. With nothing to clear it is left for
+ * whatever the field is in, so in a dialog a second Escape closes the dialog.
  *
  * The field is named by its [placeholder], which says what it searches, and by
  * `Strings.search` without one: a search field shows no label, and with nothing
@@ -102,7 +110,13 @@ fun SearchField(
 
     TextFieldImpl(
         state = state,
-        modifier = modifier,
+        modifier = modifier.onKeyEvent { event ->
+            // While an input method is at work, Escape calls off its word.
+            val clears = event.type == KeyEventType.KeyDown && event.key == Key.Escape && enabled &&
+                state.composition == null && state.text.isNotEmpty()
+            if (clears) state.clearText()
+            clears
+        },
         enabled = enabled,
         readOnly = false,
         label = null,

@@ -1229,7 +1229,9 @@ fun OverlayHost(
     // **Escape has a tree of its own**, the same shape, holding only the
     // overlays: it dismisses, and never navigates. See
     // [LocalEscapeDispatcherOwner].
-    val platformBack = LocalNavigationEventDispatcherOwner.current
+    val given = LocalNavigationEventDispatcherOwner.current
+    // Past the theme's own tree, which has dropped the Escape: see [EscapeNeverGoesBack].
+    val platformBack = LocalEscapelessBack.current?.takeIf { it.own === given }?.platform ?: given
     val outerEscape = LocalEscapeDispatcherOwner.current
     val outermost = outerEscape == null
     val tracksSwipe = LocalTakesBackSwipe.current
@@ -1507,7 +1509,7 @@ private fun Modifier.edgeSwipeBack(dispatcher: NavigationEventDispatcher): Modif
 
 /** A [KeyBackInput] on [owner]'s dispatcher, for as long as this is composed. */
 @Composable
-private fun rememberKeyInput(owner: NavigationEventDispatcherOwner): KeyBackInput {
+internal fun rememberKeyInput(owner: NavigationEventDispatcherOwner): KeyBackInput {
     val input = remember(owner) { KeyBackInput() }
     DisposableEffect(owner, input) {
         owner.navigationEventDispatcher.addInput(input)

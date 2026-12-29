@@ -91,7 +91,8 @@
 <!--
 @component
 A field to search with. It says what to look for when the typing stops, rather
-than at every key.
+than at every key. Escape clears it, and with nothing to clear is left for what the
+field is in, so a second one closes a dialog.
 
 ```svelte
 <SearchField bind:value={query} placeholder="Search stops" onQuery={filter} onSearch={openFirst} />
@@ -116,8 +117,14 @@ than at every key.
 	{metrics}
 	onkeydown={(event) => {
 		onkeydown?.(event);
-		// While an input method is at work, Enter chooses one of its words.
-		if (event.key === 'Enter' && !event.isComposing && !event.defaultPrevented) onSearch?.(event.currentTarget.value);
+		// While an input method is at work, both keys are for its words.
+		if (event.isComposing || event.defaultPrevented) return;
+		if (event.key === 'Enter') onSearch?.(event.currentTarget.value);
+		// Taken only with something to clear, so that a second one closes the dialog the field is in.
+		if (event.key === 'Escape' && value) {
+			event.preventDefault();
+			clear();
+		}
 	}}
 />
 

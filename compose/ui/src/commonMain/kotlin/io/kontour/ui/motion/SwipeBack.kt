@@ -33,8 +33,8 @@ import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventHistory
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.NavigationEventInput
-import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import io.kontour.ui.interaction.DirectionDecisionShare
+import io.kontour.ui.overlay.backDispatcherForInput
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.seconds
@@ -88,7 +88,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun Modifier.contentSwipeBack(enabled: Boolean = true): Modifier {
     if (!enabled || LocalBackStyle.current != BackStyle.Swipe) return this
-    val dispatcher = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher ?: return this
+    val dispatcher = backDispatcherForInput() ?: return this
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val pan = remember(rtl) {
         BackPan(

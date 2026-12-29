@@ -1,6 +1,7 @@
 package io.kontour.ui.overlay
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -25,6 +26,7 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import io.kontour.ui.motion.endGesturesCutOffBy
 import io.kontour.ui.platform.libraryRelaysSystemBack
 import io.kontour.ui.platform.libraryTracksBackSwipe
+import io.kontour.ui.platform.platformBackIncludesEscape
 import io.kontour.ui.platform.platformBackIsEscapeKey
 
 /**
@@ -306,6 +308,67 @@ internal fun rememberOwnBackDispatcher(): NavigationEventDispatcherOwner {
 }
 
 /**
+ * The back tree [KontourTheme][io.kontour.ui.theme.KontourTheme] puts its content on, and the platform's that it
+ * hangs off. An [OverlayHost] under it takes the platform's own instead, since
+ * it has a use for the Escape this drops.
+ */
+internal class EscapelessBack(
+    val own: NavigationEventDispatcherOwner,
+    val platform: NavigationEventDispatcherOwner,
+    /** Knows whether anything on [own] would answer a back. */
+    val keys: KeyBackInput,
+)
+
+/** What the theme above provides, or null where it provides nothing: see [EscapeNeverGoesBack]. */
+internal val LocalEscapelessBack = staticCompositionLocalOf<EscapelessBack?> { null }
+
+/**
+ * [content] on a back tree that the platform's back reaches and an Escape does
+ * not, on the desktop and the web, where Compose makes a back of an Escape
+ * nothing took.
+ *
+ * An [OverlayHost] does this for what is inside it. An app without one still
+ * had its page popped by Escape, from any component with a back handler or a
+ * navigation library's own. Fixed 2026-12-29 for 0.6.2. With no host there is
+ * nothing to dismiss either, so here an Escape does nothing at all.
+ */
+@Composable
+internal fun EscapeNeverGoesBack(content: @Composable () -> Unit) {
+    val platform = LocalNavigationEventDispatcherOwner.current
+    if (!platformBackIncludesEscape || platform == null || LocalEscapeDispatcherOwner.current != null) {
+        content()
+        return
+    }
+    val own = rememberOwnBackDispatcher()
+    val keys = rememberKeyInput(own)
+    RelayPlatformBack(
+        platform = platform.navigationEventDispatcher,
+        into = own.navigationEventDispatcher,
+        // On no tree, so nothing ever answers it.
+        escape = remember { KeyBackInput() },
+        back = keys,
+    )
+    CompositionLocalProvider(
+        LocalNavigationEventDispatcherOwner provides own,
+        LocalEscapelessBack provides remember(own, platform, keys) { EscapelessBack(own, platform, keys) },
+        content = content,
+    )
+}
+
+/**
+ * Where a back the library makes itself is sent: the tree here, or the
+ * platform's where the theme's own has nothing that would answer. A handler
+ * can be above the theme, and one there heard a swipe in the page before the
+ * theme had a tree.
+ */
+@Composable
+internal fun backDispatcherForInput(): NavigationEventDispatcher? {
+    val given = LocalNavigationEventDispatcherOwner.current
+    val theme = LocalEscapelessBack.current?.takeIf { it.own === given && !it.keys.armed }
+    return (theme?.platform ?: given)?.navigationEventDispatcher
+}
+
+/**
  * A key that goes back, or dismisses, through the tree it is added to — only
  * when something there would answer, so a key nothing wants still reaches
  * whatever is outside.
@@ -315,7 +378,7 @@ internal fun rememberOwnBackDispatcher(): NavigationEventDispatcherOwner {
  * [LocalEscapeDispatcherOwner].
  */
 internal class KeyBackInput : NavigationEventInput() {
-    var armed = false
+    var armed by mutableStateOf(false)
         private set
 
     /** Told whenever [armed] changes. */
