@@ -94,3 +94,18 @@ test.describe('KontourTheme', () => {
 		expect(changed.between).toBe(changed.after);
 	});
 });
+
+test('the label of every control is in capitals where the theme says, as Compose’s are', async ({ page }) => {
+	for (const [slug, label] of [
+		['button', '.stage button'],
+		['text-button', '.stage .text-button'],
+		['tag', '.stage .tag'],
+		['tab-bar', '.stage .tab .label'],
+		['nav-expanding-slot', '.stage .k-nav-slot button, .stage nav button, .stage button'],
+	] as const) {
+		await open(page, `/components/${slug}`);
+		await page.addStyleTag({ content: ':root, [data-k-theme] { --k-label-case: uppercase !important }' });
+		const cases = await page.locator(label).evaluateAll((all) => all.map((it) => getComputedStyle(it).textTransform));
+		expect(cases, slug).toContain('uppercase');
+	}
+});

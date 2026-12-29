@@ -32,7 +32,7 @@ Nothing yet.
 
 ---
 
-## 0.6.3 — 29 December 2026
+## 0.6.3 — 30 December 2026
 
 **Fixes, and names that follow the library's own rules.** Ten names have changed, so an app
 may have some to change too: [Migrating](migrating.md#062-to-063) has them in a table. The
@@ -100,6 +100,13 @@ Compose app has to be compiled again.
 
 ### Fixed
 
+- **`SheetHeader`'s title keeps 8dp from its buttons**, as a `TopBar`'s does. The shape a
+  button shows when it is hovered or pressed used to touch the title.
+- **A `SheetHeader`'s buttons aren't cut off at the top** under a sheet's handle when they are
+  hovered, pressed or focused, and can be pressed all the way up. The sheet is no taller.
+  This is Svelte only.
+- **`uppercaseLabels` reaches every label it does in Compose**: `Tag`, `TextButton`, a `TabBar`'s
+  tabs and `NavExpandingSlot` ignored it. This is Svelte only.
 - **A tone's colours are there in a production build.** This is Svelte only. A `Banner`,
   `Tag`, `TagGroupItem`, `ChipTag`, toast, `Span` with a `tone` or an `EventCalendar`'s
   events had none, unless the app also had a `Callout` or a coachmark. In development they

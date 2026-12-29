@@ -31,8 +31,8 @@ import kotlin.test.assertTrue
  * button, whose 48dp box is a 24dp glyph and its own padding; at the
  * high-contrast tier a ghost button draws its edge round the whole box, so the
  * padding is inside a ring and the title ran into it. The title now keeps
- * `sm` from a button at that tier, in a sheet header and a top bar alike, and
- * nothing changes at the standard tier, where nothing is drawn round the glyph.
+ * `sm` from a button at that tier, in a sheet header and a top bar alike. At the
+ * standard tier it keeps `xs`, for the shape a button shows under a pointer.
  *
  * At a density of 1, so dp are pixels.
  */
@@ -82,8 +82,8 @@ class HeaderRingRoomTest {
 
     @Test
     fun aSheetHeadersTitleKeepsClearOfTheRings() {
-        // The standard tier, as it was: the button's own padding is the room.
-        assertRoom("SheetHeader, standard", measure(ContrastLevel.Standard, header(SheetHeaderStyle.Small)), atLeast = 0f, atMost = 0f)
+        // The standard tier too, since 0.6.3: a hovered button's shape is as large as a ring.
+        assertRoom("SheetHeader, standard", measure(ContrastLevel.Standard, header(SheetHeaderStyle.Small)), atLeast = 8f, atMost = 8f)
         assertRoom("SheetHeader, high", measure(ContrastLevel.High, header(SheetHeaderStyle.Small)), atLeast = 12f, atMost = 12f)
     }
 
@@ -102,7 +102,7 @@ class HeaderRingRoomTest {
             assertTrue(abs(sheet.title.center.x - sheet.bar / 2) <= 1f, "SheetHeader, $contrast: the centred title is at ${sheet.title.center.x}")
             val top = measure(contrast, topBar(TopBarStyle.Centred))
             assertTrue(abs(top.title.center.x - top.bar / 2) <= 1f, "TopBar, $contrast: the centred title is at ${top.title.center.x}")
-            assertRoom("SheetHeader centred, $contrast", sheet, atLeast = if (contrast == ContrastLevel.High) 12f else 0f)
+            assertRoom("SheetHeader centred, $contrast", sheet, atLeast = if (contrast == ContrastLevel.High) 12f else 8f)
         }
     }
 }

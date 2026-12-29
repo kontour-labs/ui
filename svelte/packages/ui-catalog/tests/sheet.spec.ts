@@ -642,3 +642,51 @@ test.describe('what is in one', () => {
 		}
 	});
 });
+
+test('a header’s button shows all of its shape, over the handle’s band, and is pressed there', async ({ page }) => {
+	await open(page, modal);
+	const close = sheet(page).getByRole('button', { name: 'Close' }).last();
+	await expect(close).toBeVisible();
+	await page.waitForTimeout(600);
+	const seen = await close.evaluate((it) => {
+		const box = it.getBoundingClientRect();
+		const scroller = it.closest('.content')!;
+		const over = scroller.getBoundingClientRect();
+		const cut = parseFloat(getComputedStyle(scroller).clipPath.match(/inset\(([\d.]+)px/)?.[1] ?? '0');
+		const top = document.elementFromPoint(box.x + box.width / 2, box.y + 2);
+		const title = scroller.querySelector('[role=heading]')!.getBoundingClientRect();
+		const handle = document.querySelector('[data-k-sheet-handle]')!.getBoundingClientRect();
+		const bar = document.elementFromPoint(handle.x + handle.width / 2, handle.bottom - 3);
+		return { room: box.y - over.y - cut, pressed: it.contains(top), under: title.top - handle.bottom, bar: !!bar?.closest('[data-k-sheet-handle]') };
+	});
+	// The ring round it, too.
+	expect(seen.room).toBeGreaterThanOrEqual(4);
+	expect(seen).toMatchObject({ pressed: true, bar: true });
+	// And it costs no room: the title starts where the band ends, as it does with no buttons.
+	expect(Math.round(seen.under)).toBe(0);
+});
+
+test('what is scrolled away in a sheet with a header isn’t drawn under its handle', async ({ page }) => {
+	await open(page, plain);
+	const cut = (to: number) =>
+		list(page).evaluate(async (it, to) => {
+			it.scrollTop = to;
+			await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+			const inset = parseFloat(getComputedStyle(it).clipPath.match(/inset\(([\d.]+)px/)?.[1] ?? '0');
+			const handle = document.querySelector('[data-k-sheet-handle]')!.getBoundingClientRect();
+			return { scrolled: it.scrollTop, clear: Math.round(it.getBoundingClientRect().top + inset - handle.bottom) };
+		}, to);
+	expect((await cut(0)).clear).toBe(-16);
+	const after = await cut(40);
+	expect(after.scrolled).toBeGreaterThan(16);
+	expect(after.clear).toBe(0);
+});
+
+test('a header’s title keeps off its back button, for the shape it shows under a pointer', async ({ page }) => {
+	await open(page, '/components/sheet-header');
+	const switched = page.getByRole('switch', { name: 'Back button' });
+	if (!(await switched.isChecked())) await switched.click();
+	const header = page.locator('[data-k-sheet-header]');
+	const gap = () => header.evaluate((it) => Math.round(it.querySelector('[role=heading]')!.getBoundingClientRect().left - it.querySelector('button')!.getBoundingClientRect().right));
+	await expect.poll(gap).toBe(8);
+});

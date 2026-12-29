@@ -167,6 +167,7 @@ One of a `TabBar`'s tabs.
 		min-width: 0;
 		text-box: var(--k-text-box, trim-both text);
 		text-overflow: ellipsis;
+		text-transform: var(--k-label-case);
 		white-space: nowrap;
 	}
 	.tab:not([aria-label]) .label :global(:where(.icon)) {

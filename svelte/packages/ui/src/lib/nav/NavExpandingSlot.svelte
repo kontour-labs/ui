@@ -31,9 +31,10 @@
 </script>
 
 <script lang="ts">
+	import { styles } from '../theme/css.ts';
 	import NavMorphSlot from './NavMorphSlot.svelte';
 
-	let { expanded = $bindable(false), placement = 'aboveKeyboard', ...rest }: NavExpandingSlotProps = $props();
+	let { expanded = $bindable(false), placement = 'aboveKeyboard', style, ...rest }: NavExpandingSlotProps = $props();
 </script>
 
 <!--
@@ -55,4 +56,5 @@ dimmed page.
 The pill grows into what it opens. A press outside closes it, and so does Escape.
 For a search there is `NavSearch`.
 -->
-<NavMorphSlot {...rest} {placement} bind:expanded />
+<!-- Here and not in what it is drawn by, which is also a search, with what the reader typed in it. -->
+<NavMorphSlot {...rest} {placement} style={styles({ 'text-transform': 'var(--k-label-case)' }, style)} bind:expanded />

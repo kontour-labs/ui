@@ -548,11 +548,12 @@ fun SheetHeader(
             centred = style == SheetHeaderStyle.Centred,
             startInset = start,
             endInset = end,
-            // The buttons' own padding is the room between them and the title,
-            // until the high-contrast tier draws their edge round it: see
-            // `CentredBar`'s `gap`. `sm`, the room the header's controls keep
-            // from each other.
-            gap = if (contrastEdge() != null) Theme.spacing.sm else 0.dp,
+            // As a top bar's title keeps. The buttons' own padding was the only
+            // room until 0.6.3, and is enough at rest, but the shape a button shows
+            // when it is hovered or pressed fills that padding, and touched the
+            // title. More at the high-contrast tier, where the edge is always
+            // there: `sm`, the room the header's controls keep from each other.
+            gap = if (contrastEdge() != null) Theme.spacing.sm else Theme.spacing.xs,
             leading = {
                 if (leads || slots.leading != null) {
                     Row(

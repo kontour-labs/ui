@@ -535,6 +535,8 @@ export const innerSheet = (state: SheetState): InnerSheet => inside(state);
 export interface SheetSurroundings {
 	/** Whether a drag handle has made room above. */
 	readonly banded: boolean;
+	/** A header with buttons in it is there, and they reach up into the handle's band. Gives what to call when it goes. */
+	reachUp(): () => void;
 }
 
 const key = Symbol('kontour-sheet');
