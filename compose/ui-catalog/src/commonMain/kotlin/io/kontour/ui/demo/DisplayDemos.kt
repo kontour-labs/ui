@@ -2503,24 +2503,26 @@ private val gaugeNeedleColour = Knob.Choice("Needle colour", listOf("Content", "
 private val gaugeNeedleMatchesFill = Knob.Flag("Needle matches fill", param = "needleMatchesFill")
 
 /**
- * A translucent capsule behind the reading, so the needle passes under it. Turn the
- * reading down past 1,000 or so, where the needle sweeps across the label, to see
- * what it is for.
+ * A capsule behind the reading, so the needle passes under it. Turn the reading
+ * down past 1,000 or so, where the needle sweeps across the label, to see what it
+ * is for. It is the surface's own colour by default, which shows on nothing but the
+ * needle, so the example gives it one that can be seen.
  */
 private val gaugeLabelBackground = Knob.Flag("Label background", param = "showContentBackground")
 
 /** Off, a new reading is drawn where it lands rather than travelling there. */
 private val gaugeAnimated = Knob.Flag("Animated", initial = true, param = "animateValue")
 
-/** A dial's `colours` as they are written, for what the fill and the needle are set to. */
-private fun dialColours(defaults: String, fill: DialFillDemo, needle: String?): String? {
+/** A dial's `colours` as they are written, for what the fill, the needle and the capsule are set to. */
+private fun dialColours(defaults: String, fill: DialFillDemo, needle: String?, capsule: Boolean): String? {
     val indicator = when (fill) {
         DialFillDemo.Solid -> null
         DialFillDemo.Gradient -> "indicator = ScaleColours.gradient(listOf(pink, purple))"
         DialFillDemo.Bands, DialFillDemo.SmoothBands -> "indicator = bands"
     }
-    if (indicator == null && needle == null) return null
-    return "colours = " + called("$defaults.colours", indicator, needle)
+    val background = "contentBackground = Theme.colours.surfaceSunken".takeIf { capsule }
+    if (indicator == null && needle == null && background == null) return null
+    return "colours = " + called("$defaults.colours", indicator, needle, background)
 }
 
 /** The bands themselves, above the call that is painted with them. Each is where it starts, and its tone. */
@@ -2574,7 +2576,7 @@ internal val GaugeDemo = ComponentDemo(
             *listOfNotNull(
                 "tickLabel = { \"\${(it / 1000).roundToInt()}K\" }".takeIf { this[gaugeMajorTicks] >= 2 },
                 "cap = StrokeCap.Butt".takeIf { this[gaugeFlatEnds] },
-                dialColours("GaugeDefaults", this[gaugeFill], needle),
+                dialColours("GaugeDefaults", this[gaugeFill], needle, capsule = this[gaugeLabelBackground]),
             ).toTypedArray(),
             before = dialBands(this[gaugeFill], "0f" to "success", "6_000f" to "warning", "8_000f" to "danger"),
             body = "+\"\${(rpm / 100).roundToInt() / 10f}k\"\nlabel(\"RPM\")",
@@ -2616,7 +2618,7 @@ internal val GaugeDemo = ComponentDemo(
             tickLabel = { "${(it / 1000).roundToInt()}K" },
             tickPlacement = this@ComponentDemo[gaugeTicks],
             animateValue = this@ComponentDemo[gaugeAnimated],
-            colours = GaugeDefaults.colours(indicator = fill, needle = needleColour),
+            colours = GaugeDefaults.colours(indicator = fill, needle = needleColour, contentBackground = Theme.colours.surfaceSunken),
             contentDescription = "Engine speed",
             stateDescription = { "${it.roundToInt()} revolutions a minute" },
         ) {
@@ -2683,7 +2685,7 @@ private val meterNeedleLength = Knob.Amount("Needle length", 0.6f, 0.2f..3f, par
 /** The needle in the band the reading is in, rather than the text colour. */
 private val meterNeedleMatchesFill = Knob.Flag("Needle matches fill", param = "needleMatchesFill")
 
-/** A translucent capsule behind the label: a tag, with the label at the reading. */
+/** A capsule behind the label: a tag, with the label at the reading. In a colour that shows, as the gauge's is. */
 private val meterLabelBackground = Knob.Flag("Label background", param = "showContentBackground")
 
 /** Off, a new reading is drawn where it lands rather than travelling there. */
@@ -2721,7 +2723,7 @@ internal val MeterDemo = ComponentDemo(
             *listOfNotNull(
                 "tickLabel = { \"\${it.roundToInt()}%\" }".takeIf { this[meterMajorTicks] >= 2 },
                 "cap = StrokeCap.Butt".takeIf { this[meterFlatEnds] },
-                dialColours("MeterDefaults", this[meterFill], needle = null),
+                dialColours("MeterDefaults", this[meterFill], needle = null, capsule = this[meterLabelBackground]),
             ).toTypedArray(),
             before = dialBands(this[meterFill], "0f" to "danger", "20f" to "warning", "40f" to "success"),
             body = lines(
@@ -2755,7 +2757,7 @@ internal val MeterDemo = ComponentDemo(
             // Flat when asked, and otherwise the theme's own ends — round, or a square
             // theme's flat ones, which a fixed `Round` here overrode.
             cap = if (this@ComponentDemo[meterFlatEnds]) StrokeCap.Butt else Theme.shapes.lineCap,
-            colours = MeterDefaults.colours(indicator = fill),
+            colours = MeterDefaults.colours(indicator = fill, contentBackground = Theme.colours.surfaceSunken),
             indicator = this@ComponentDemo[meterIndicator],
             needleLength = this@ComponentDemo[meterNeedleLength],
             needleMatchesFill = this@ComponentDemo[meterNeedleMatchesFill],
