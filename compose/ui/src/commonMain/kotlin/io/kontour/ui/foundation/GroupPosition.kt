@@ -47,6 +47,9 @@ enum class GroupPosition {
          *     ) { +stop.name }
          * }
          * ```
+         *
+         * @param index The item's place in the group, from 0.
+         * @param count How many are in the group.
          */
         fun of(index: Int, count: Int): GroupPosition = when {
             count <= 1 -> Only
@@ -58,6 +61,11 @@ enum class GroupPosition {
         /**
          * Where item [index] of [items] sits, where a run is consecutive items
          * that [runOf] says belong together — the same sender, for a chat.
+         *
+         * @param items The whole list.
+         * @param index The item's place in [items], from 0.
+         * @param runOf What an item belongs to. Neighbours with an equal answer
+         *   are one run.
          */
         fun <T> of(items: List<T>, index: Int, runOf: (T) -> Any?): GroupPosition {
             val who = runOf(items[index])
@@ -83,6 +91,8 @@ enum class GroupPosition {
  * fine on a three-item list in the catalog and wrong on every one-item list in
  * the app.
  *
+ * @param shape The shape the group has as a whole.
+ * @param square How round the corners between neighbours are.
  * @param orientation Which way the run goes. A list is a column; a button group
  *   is a row unless it is a `VerticalButtonGroup`.
  */

@@ -45,10 +45,13 @@ import io.kontour.ui.theme.clipProxy
  * }
  * ```
  *
+ * @param containerColour The colour it paints, which also decides the colour of
+ *   what is on it.
  * @param contentColour Defaults to whichever of the scheme's light or dark
  *   content colours reads better on [containerColour] — so a surface painted an arbitrary
  *   colour (a route colour out of a transit feed, say) still gets legible
  *   content without the caller working it out.
+ * @param border A line round the edge, or null for none.
  * @param contentAlignment Where the content sits when the surface is larger
  *   than it — because a `defaultMinSize` or a fixed height made it so. The
  *   default `TopStart` matches `Box`, but anything with a minimum size almost
@@ -68,6 +71,9 @@ import io.kontour.ui.theme.clipProxy
  *
  * @param shadow A [Shadow] from `Theme.elevation`, not a raw dp. Pick the level
  *   that matches where the element sits in the overlay stack.
+ * @param propagateMinConstraints Whether what is inside has to be at least as
+ *   large as the surface is told to be.
+ * @param content What is on it.
  */
 @Composable
 fun Surface(
@@ -297,6 +303,9 @@ internal fun Modifier.keepsPresses(): Modifier = pointerInput(Unit) {
  * layer, so a two-layer shadow — a tight contact shadow plus a wide ambient one
  * — composites the way it does in CSS. Ordered furthest-first so the tight,
  * darker layer lands on top.
+ *
+ * @param shadow The shadow to draw, usually one of `Theme.elevation`'s.
+ * @param shape The shape that casts it, usually the element's own.
  */
 fun Modifier.elevation(shadow: Shadow, shape: Shape): Modifier {
     if (shadow.layers.isEmpty()) return this
@@ -321,6 +330,8 @@ object SurfaceDefaults {
      * `Surface(containerColour = Color.Transparent)` would get near-white
      * content on a light page. That is the case a bar with no ground of its own
      * is in, and it is why `TabBar` could not go through `Surface` until now.
+     *
+     * @param containerColour The ground the content will sit on.
      */
     @Composable
     @ReadOnlyComposable

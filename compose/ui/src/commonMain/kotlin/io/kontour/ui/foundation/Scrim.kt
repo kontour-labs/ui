@@ -53,12 +53,15 @@ import kotlin.math.roundToInt
  * dialog opened over a sheet. The host hands the dimming over by the dialog's
  * own fraction now, so there is no swap left to animate.
  *
+ * @param fraction How far in what is in front of it is, from 0 to 1. Read as it
+ *   draws, so a drag can move it.
  * @param onDismissRequest Called when the scrim is tapped. Pass `null` for a modal that
  *   must be dismissed explicitly — a destructive confirmation, say — and the
  *   scrim will still block input without offering a way out.
  * @param dismissLabel What a screen reader announces for the dismiss action.
  *   Required when [onDismissRequest] is set, because "button" is not a useful thing to
  *   hear when a dialog opens.
+ * @param colour What it dims with, once it is all the way in.
  * @param onScrollRequest Called when the wheel turns over the scrim.
  *
  *   A scrim is hit-tested before anything behind it and Compose's hit test
