@@ -49,22 +49,39 @@ class BannerScope internal constructor() {
         message = { +text }
     }
 
-    /** The message, when it is more than text. */
+    /**
+     * The message, when it is more than text.
+     *
+     * @param content The message, as text, an icon or a composable of your own.
+     */
     fun message(content: @Composable ContentScope.() -> Unit) {
         message = content
     }
 
-    /** A heading above the message, for a banner worth scanning past. */
+    /**
+     * A heading above the message, for a banner worth scanning past.
+     *
+     * @param content The heading, usually a few words.
+     */
     fun title(content: @Composable ContentScope.() -> Unit) {
         title = content
     }
 
-    /** The glyph at the leading edge. Decorative — the tone and text carry it. */
+    /**
+     * The glyph at the leading edge. Decorative — the tone and text carry it.
+     *
+     * @param content What replaces the tone's own glyph: an icon or a
+     *   composable of your own.
+     */
     fun leading(content: @Composable ContentScope.() -> Unit) {
         leading = content
     }
 
-    /** What the user can do about it. Sits under the message. */
+    /**
+     * What the user can do about it. Sits under the message.
+     *
+     * @param content The control, usually a small button.
+     */
     fun action(content: @Composable ContentScope.() -> Unit) {
         action = content
     }
@@ -110,7 +127,11 @@ class StateScope internal constructor() {
         title = { +text }
     }
 
-    /** The title, when it is more than text. */
+    /**
+     * The title, when it is more than text.
+     *
+     * @param content The title, as text, an icon or a composable of your own.
+     */
     fun title(content: @Composable ContentScope.() -> Unit) {
         title = content
     }
@@ -121,17 +142,27 @@ class StateScope internal constructor() {
      * "No favourites yet" followed by "You have no favourites" tells the user
      * nothing they cannot see; followed by "Star a stop and it will appear here"
      * it becomes useful.
+     *
+     * @param content The words under the title.
      */
     fun message(content: @Composable ContentScope.() -> Unit) {
         message = content
     }
 
-    /** The illustration above it all. */
+    /**
+     * The illustration above it all.
+     *
+     * @param content An icon, or an illustration of your own.
+     */
     fun leading(content: @Composable ContentScope.() -> Unit) {
         leading = content
     }
 
-    /** The way out, as a control. */
+    /**
+     * The way out, as a control.
+     *
+     * @param content The control, usually a button.
+     */
     fun action(content: @Composable ContentScope.() -> Unit) {
         action = content
     }

@@ -32,6 +32,10 @@ import io.kontour.ui.theme.Theme
  * from [reached] up to [towards] carries a band travelling along it. An id the
  * history does not contain is ignored, as is a [towards] that is not a child of
  * [reached].
+ *
+ * @property reached The key of the commit it has got to.
+ * @property towards The key of the commit it is moving on to, one of
+ *   [reached]'s children, or null while it is at rest.
  */
 @Immutable
 data class BranchProgress(val reached: Any, val towards: Any? = null)
@@ -66,7 +70,13 @@ object BranchTimelineDefaults {
         Theme.colours.contentMuted,
     )
 
-    /** The [palette] for the lanes, and a strong outline for what progress has not reached. */
+    /**
+     * The [palette] for the lanes, and a strong outline for what progress has
+     * not reached.
+     *
+     * @param lanes The colours lanes take in turn as branches open.
+     * @param muted The commits and lines a `BranchProgress` has not reached.
+     */
     @Composable
     @ReadOnlyComposable
     fun colours(
@@ -181,8 +191,22 @@ fun <T> BranchTimeline(
  * themselves stay lazy. **Leave the column's arrangement alone**: the lanes are
  * unbroken because the rows touch.
  *
+ * @param items The commits, newest first, each above its parents.
+ * @param key Each commit's identity, as its children name it in `parents`.
+ * @param parents The commits each one comes from, first parent first.
+ * @param enabled Whether the rows can be used.
+ * @param progress How far the history has got, if it is being tracked through.
+ * @param progressMotion How the line to the commit progress is moving towards
+ *   moves: a band sweeping it, one arrow travelling it, or a run of them moving
+ *   on together.
  * @param colours Null takes [BranchTimelineDefaults.colours], which needs the
  *   theme and so is read inside each row.
+ * @param nodeSize The commits' diameter.
+ * @param laneWidth The distance from one lane to the next.
+ * @param gutterWidth The column the first lane runs down; the text starts half
+ *   of one past the last lane.
+ * @param content Declares each commit's row, with one
+ *   `BranchTimelineScope.item`.
  */
 fun <T> LazyListScope.branchTimeline(
     items: List<T>,

@@ -61,6 +61,9 @@ import io.kontour.ui.a11y.LocalNamedByContent
  * awkward names faster than it grows sizes. The five below are the ones worth
  * naming; every other diameter is one call away, and nothing renumbered, so
  * `AvatarSize.Medium` is the same 40dp it always was.
+ *
+ * @property diameter How wide it is. The initials and the icon are scaled from
+ *   it.
  */
 @JvmInline
 value class AvatarSize(val diameter: Dp) {
@@ -146,6 +149,10 @@ value class AvatarSize(val diameter: Dp) {
  *
  * @param name Used for the initials and, by default, the announcement. Pass
  *   `null` for a genuinely anonymous avatar.
+ * @param image Their picture. Null draws their initials, or an icon.
+ * @param fallbackIcon What stands in where there is neither a name nor a
+ *   picture.
+ * @param size One of the five, or a diameter of your own.
  * @param contentDescription What to announce instead of [name]. Inside a row it
  *   is the one thing an avatar says — and it becomes the row's name, so give it
  *   only where the picture is the point.
@@ -322,7 +329,14 @@ enum class AvatarCorner(internal val atEnd: Boolean, internal val atBottom: Bool
 class AvatarDecorationScope internal constructor() {
     internal val items = mutableListOf<AvatarDecoration>()
 
-    /** A dot: online, busy, away. A quarter of the avatar across. */
+    /**
+     * A dot: online, busy, away. A quarter of the avatar across.
+     *
+     * @param colour The dot's colour.
+     * @param description What it means, read out after the person's name. Null
+     *   for one that says nothing new.
+     * @param at Which corner it sits at.
+     */
     fun status(colour: Color, description: String?, at: AvatarCorner = AvatarCorner.BottomEnd) {
         items += AvatarDecoration.Status(at, description, colour)
     }
@@ -330,6 +344,13 @@ class AvatarDecorationScope internal constructor() {
     /**
      * A count — unread messages — as a [Badge] shows one, "99+" past [max]. Said as
      * the badge would say it unless given a [description].
+     *
+     * @param value The number to show.
+     * @param description What to read out after the person's name, in place of
+     *   what a badge would say.
+     * @param at Which corner it sits at.
+     * @param max The highest number shown as itself. One over it is shown as
+     *   this and a plus.
      */
     fun count(
         value: Int,
@@ -340,7 +361,16 @@ class AvatarDecorationScope internal constructor() {
         items += AvatarDecoration.Count(at, description, value, max)
     }
 
-    /** A glyph in a small disc: a verified tick, a camera to change the picture, a role. */
+    /**
+     * A glyph in a small disc: a verified tick, a camera to change the picture,
+     * a role.
+     *
+     * @param icon The glyph in the disc.
+     * @param description What it means, read out after the person's name. Null
+     *   for one that says nothing new.
+     * @param at Which corner it sits at.
+     * @param containerColour The disc's fill. Unspecified takes the accent.
+     */
     fun icon(
         icon: ImageVector,
         description: String?,
@@ -350,7 +380,15 @@ class AvatarDecorationScope internal constructor() {
         items += AvatarDecoration.Glyph(at, description, icon, containerColour)
     }
 
-    /** Anything else, centred on the rim. Its size is its own; the ring is not drawn for it. */
+    /**
+     * Anything else, centred on the rim. Its size is its own; the ring is not
+     * drawn for it.
+     *
+     * @param at Which corner it is centred on.
+     * @param description What it means, read out after the person's name. Null
+     *   for one that says nothing new.
+     * @param content What to draw.
+     */
     fun custom(at: AvatarCorner, description: String? = null, content: @Composable () -> Unit) {
         items += AvatarDecoration.Custom(at, description, content)
     }
@@ -447,6 +485,12 @@ private const val GlyphIconShare: Float = 0.64f
  *
  * The group announces as one thing — "4 people" — rather than as four separate
  * nodes, since walking each avatar tells a screen-reader user nothing useful.
+ *
+ * @param names Who is in the group, each drawn as their initials.
+ * @param size How large each avatar is.
+ * @param max The most to show. The rest become a count.
+ * @param contentDescription What a screen reader calls the group. Null says how
+ *   many people are in it.
  */
 @Composable
 fun AvatarGroup(

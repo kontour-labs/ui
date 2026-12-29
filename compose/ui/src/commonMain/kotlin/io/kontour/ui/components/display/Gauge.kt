@@ -78,7 +78,9 @@ import kotlin.math.max
  *
  * @param value The reading, in [valueRange]. Values outside it are drawn at the
  *   nearer end.
+ * @param valueRange The values at the start and the end of the arc.
  * @param origin Where the fill starts from, in [valueRange].
+ * @param size Its width and its height.
  * @param sweepAngle How far round the scale goes, in degrees, centred on the gap
  *   at the bottom. 270 by default; 180 is a half-dial, 360 a ring.
  * @param thickness The arc's width. The thumb and the needle scale with it.
@@ -110,6 +112,7 @@ import kotlin.math.max
  *   with a needle that sweeps past the label.
  * @param animateValue Whether a new [value] travels there or is simply drawn there.
  *   Reduced motion does not travel either way.
+ * @param contentDescription What the reading is of, for a screen reader.
  * @param stateDescription What a screen reader says for the value, from it — "8,500
  *   revolutions a minute" rather than a percentage of the range.
  * @param content The readout, centred in the dial, or just below the needle's
@@ -459,6 +462,17 @@ object GaugeDefaults {
     /**
      * The theme's colours for a dial. The fill is the accent; pass
      * [ScaleColours.gradient] or [ScaleColours.bands] as [indicator] for more.
+     *
+     * @param indicator The fill's colours along the scale: one colour, a
+     *   gradient, or bands at values in the dial's own units.
+     * @param track The arc behind the fill.
+     * @param tick The tick marks.
+     * @param tickLabel The text at the major ticks.
+     * @param needle A gauge's needle, or the notch on a knob.
+     * @param thumb The disc of a gauge's thumb, or a knob's face.
+     * @param thumbRing The ring round the thumb, or round a knob's face.
+     * @param contentBackground What is behind a gauge's content, when it asks
+     *   for something: translucent, so the dial shows through it.
      */
     @Composable
     @ReadOnlyComposable

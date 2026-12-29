@@ -66,6 +66,16 @@ import io.kontour.ui.theme.Theme
  *
  * Announces its state, so a screen reader says "Accessibility, collapsed" rather
  * than leaving the user to tap and find out.
+ *
+ * @param expanded Whether it is open.
+ * @param onExpandedChange Called with whether it should be open, when the
+ *   header is pressed.
+ * @param chevron The glyph that turns over as it opens, or null for none.
+ * @param expandedLabel What a screen reader says of the header while it is
+ *   open.
+ * @param collapsedLabel What a screen reader says of the header while it is
+ *   closed.
+ * @param content What it opens onto.
  */
 @Composable
 fun Accordion(
