@@ -15,6 +15,31 @@ from the version the app is on.
 
 ---
 
+## 0.6.1 to 0.6.2
+
+**Compile the app again.** Every call that names its arguments compiles as it is. An app in
+another language has three more strings to translate, which are read out as a row is moved
+from a keyboard, and are in English until it does. Each is given where the row is,
+"3 of 8":
+
+| Key | In English |
+|---|---|
+| `rowPickedUp` | Picked up, 3 of 8 |
+| `rowPutDown` | Put down, 3 of 8 |
+| `rowPutBack` | Put back, 3 of 8 |
+
+An app that replaces every icon in `SystemIcons` has one more to replace, `notification`,
+which is a bell.
+
+**Check:**
+
+- `DateRangePicker`: tapping an end of a finished range starts a new range.
+- `SearchField`: the first Escape clears it, and closes nothing.
+- A held stack of toasts is a bell and a number. A test that looks for "3 notifications" as
+  text finds it as a content description now, or an `aria-label` in Svelte.
+
+---
+
 ## 0.6.0 to 0.6.1
 
 **Kotlin 2.5.0, for a Compose app on iOS or the web.** 0.6.1 is built with it, and an

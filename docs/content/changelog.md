@@ -28,13 +28,54 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 On `main`, and in the next release.
 
+### Breaking
+
+- **An app built with the Compose library has to be compiled again**, because of these. A
+  call that names its arguments compiles as it is:
+  - `TimelineList` and `timelineList` have a new parameter, `nodeAlignment`, defaulted.
+  - `SystemIcons` has a new parameter, `notification`, defaulted and last.
+  - `Strings` has three more, `rowPickedUp`, `rowPutDown` and `rowPutBack`, in the middle
+    of its list. [Migrating](migrating.md) has what each says.
+
 ### Added
 
+- **`ReorderableItem` can be reordered from a keyboard**, in both libraries. Alt (Option on
+  a Mac) with Up or Down moves the row the focus is in by a place. With a `handleIcon`, the
+  grip is a Tab stop: Space or Enter picks the row up, Up, Down, Home and End move it,
+  Space or Enter puts it down and Escape puts it back. A row with nothing in it that takes
+  the focus needs a `handleIcon`. Inside an `OverlayHost` each move is read out, "3 of 8",
+  and so are a screen reader's Move up and Move down, which now also keep the row in view.
 - **`TimelineList` can put its nodes in the middle of their rows.** `nodeAlignment` is
   `FirstLine` (`firstLine` in Svelte) as it was, beside the label, or `Centre` (`centre`),
   level with what is in the row's `leading`. A time there is centred on the whole row, so
   with a supporting line under the label it sat lower than its dot. The legs, the progress
   and a loading stop's spinner go with the node. `timelineList` in a `LazyColumn` has it too.
+- **A bell in the icon sets**, `notification` in `SystemIcons` and in Svelte's `icons`.
+
+### Changed
+
+- **A held stack of toasts is a bell and a number**, in a pill no bigger than it has to be,
+  where it was "3 notifications" in one as wide as the words. A screen reader still hears
+  the words.
+- **Tapping either end of a finished range starts a new one** in `DateRangePicker`. It did
+  nothing you could see before: the tap was taken for a drag of that end that went nowhere.
+  Dragging an end still moves it.
+- **Escape clears a `SearchField` that has something in it**, and goes to whatever is round
+  the field once it is empty.
+
+### Fixed
+
+- **A `Pagination` keeps its width from page to page**, so its arrows stay under the
+  pointer.
+- **A `Switch` dragged past its end waits for the finger to come back.** Its thumb moved
+  from the first pixel of the way back, with the finger still well outside it.
+- **A `Rating`'s stars fill their `markSize`.** They were always an icon's medium size, so
+  a larger rating was small stars a long way apart.
+- **A `RangeSlider`'s focus ring is round the thumb that has the focus**, not the whole
+  slider.
+- **A `NavBar`'s names have room beside a search.** The widest was cut short, in both libraries.
+- **Escape no longer goes back a page in Compose** in an app with no `OverlayHost`, or from
+  a swipe-back container. It dismisses what is open, and nothing else.
 
 ---
 
