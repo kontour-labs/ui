@@ -361,7 +361,8 @@ internal fun rememberWeekScroll(formats: LocaleFormats, opensOn: LocalDate): Wee
  * - **A finger** scrolls the weeks when it drags up or down, so a range is
  *   drawn by setting off across from a day, by holding the day still for a
  *   moment first, felt as a long press is, or by pressing a range's start or
- *   end, which picks that end up at once with the other as the anchor.
+ *   end, which picks that end up at once with the other as the anchor. Let go
+ *   without having moved, that was a tap, and starts a new range on that day.
  * - **A mouse or a pen** does not scroll by dragging, so a drag from a day draws
  *   a range from it as soon as it has moved.
  * - **Near the top or the bottom** the weeks scroll under the press, faster the
@@ -397,6 +398,9 @@ internal class WeekDrag(private val ticker: DetentTicker, private val held: () -
     private var head: LocalDate? = null
     private var grabbed = false
 
+    /** Whether the head has left the day it was picked up on, if only to come back. */
+    private var moved = false
+
     /** Where the press is, in the list's own pixels. */
     var press: Offset = Offset.Zero
         private set
@@ -412,6 +416,7 @@ internal class WeekDrag(private val ticker: DetentTicker, private val held: () -
         anchor = from
         head = at
         grabbed = endPickedUp
+        moved = false
         live = true
         ticker.reset()
         ticker.at(at.toEpochDays().toInt())
@@ -438,6 +443,7 @@ internal class WeekDrag(private val ticker: DetentTicker, private val held: () -
         }
         if (next == current || !isSelectable(next)) return
         head = next
+        moved = true
         ticker.at(next.toEpochDays().toInt())
         report()
     }
@@ -456,6 +462,17 @@ internal class WeekDrag(private val ticker: DetentTicker, private val held: () -
             y > height - zone -> 1f - ((height - y) / zone).coerceIn(0f, 1f)
             else -> 0f
         }
+    }
+
+    /**
+     * The press was let go rather than taken away. On an end of a range that it
+     * picked up and moved nowhere it was a tap, which on a finished range starts
+     * a new one, as it does on every other day. Asked for 2026-12-29 for 0.6.2:
+     * a tap there did nothing at all.
+     */
+    fun lifted() {
+        val day = head ?: return
+        if (grabbed && !moved && isSelectable(day)) onSelect(day, null)
     }
 
     fun end() {
@@ -589,7 +606,10 @@ internal fun Modifier.weekDragInput(drag: WeekDrag, weeks: WeekScroll): Modifier
                 val event = awaitPointerEvent(PointerEventPass.Initial)
                 val change = event.changes.firstOrNull { it.id == down.id } ?: break
                 change.consume()
-                if (!change.pressed) break
+                if (!change.pressed) {
+                    drag.lifted()
+                    break
+                }
                 drag.move(change.position, weeks)
                 scrollsAtEdge()
             }

@@ -40,6 +40,8 @@ export class RangeDrag {
 	#anchor: LocalDate | undefined;
 	#head: LocalDate | undefined;
 	#grabbed = false;
+	/** Whether the head has left the day it was picked up on, if only to come back. */
+	#moved = false;
 	#at: readonly [number, number] = [0, 0];
 	#element: HTMLElement | undefined;
 	#rtl = false;
@@ -65,6 +67,7 @@ export class RangeDrag {
 			},
 			begin: (day, grabbed, felt, x, y) => this.#begin(day, grabbed, felt, x, y),
 			move: (x, y) => this.#move(x, y),
+			lifted: () => this.#lifted(),
 			end: () => this.#end(),
 		})(element);
 	};
@@ -88,6 +91,7 @@ export class RangeDrag {
 		this.#anchor = !grabbed ? day : sameDate(day, start) ? end! : start!;
 		this.#head = day;
 		this.#grabbed = grabbed;
+		this.#moved = false;
 		this.#at = [x, y];
 		this.live = true;
 		this.#ticker.reset();
@@ -110,6 +114,7 @@ export class RangeDrag {
 		const next = weeks.daysOf(near ? within : Math.floor(row))[column]!;
 		if (sameDate(next, this.#head) || !selectable(next)) return;
 		this.#head = next;
+		this.#moved = true;
 		this.#ticker.at(daysUntil(epoch, next));
 		this.#report();
 	}
@@ -135,6 +140,11 @@ export class RangeDrag {
 			this.#frame = requestAnimationFrame(frame);
 		};
 		this.#frame = requestAnimationFrame(frame);
+	}
+
+	/** An end picked up and moved nowhere was only tapped, which starts a new range as it does on any other day. */
+	#lifted(): void {
+		if (this.#grabbed && !this.#moved && this.#options.selectable(this.#head!)) this.#options.select(this.#head!, null);
 	}
 
 	#end(): void {

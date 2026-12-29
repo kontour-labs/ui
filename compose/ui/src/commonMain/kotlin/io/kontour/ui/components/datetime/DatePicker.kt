@@ -451,7 +451,7 @@ fun DatePicker(
  * - **With a mouse or a pen**, drag from its first day to its last.
  * - **With a finger**, which scrolls the weeks when it drags, hold the first day
  *   for a moment and then drag; or press the start or the end of a range already
- *   there, which picks it up at once to move it.
+ *   there, which picks it up at once to move it. A tap on one starts a new range.
  * - **Near the top or the bottom** of the weeks, they scroll under the press, so
  *   a range runs on into the months either side.
  *

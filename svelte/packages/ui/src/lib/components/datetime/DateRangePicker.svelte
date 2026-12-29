@@ -64,7 +64,7 @@ chosen.
 It can be drawn in one go as well, over as many months as it needs: with a mouse,
 drag from the first day to the last. A finger scrolls the weeks, so it sets off
 sideways, or holds a day for a moment first. Either end of a range that is there
-can be picked up and moved, and near the top or the foot the weeks scroll under it.
+can be picked up and moved, or tapped to begin again from there, and near the top or the foot the weeks scroll under it.
 
 The keyboard is a `DatePicker`'s, with a press for each end.
 -->
