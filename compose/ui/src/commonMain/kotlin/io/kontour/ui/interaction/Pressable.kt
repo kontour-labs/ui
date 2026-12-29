@@ -57,12 +57,19 @@ import io.kontour.ui.theme.Theme
  * content, and the wash is drawn over both in [shape]. A `clip` before it would
  * cut off the focus ring, which is drawn just outside.
  *
+ * @param onClick Called when it is pressed.
  * @param shape The component's own shape: the wash and the focus ring follow it.
  *   Pass the shape it is clipped to, or both square off its corners.
+ * @param enabled Whether it can be pressed.
  * @param role What a screen reader calls it. Null for none, where the content
  *   says it already.
+ * @param onClickLabel What a screen reader says a press does, "open the stop".
+ *   Null says only that it can be pressed.
+ * @param onLongClick Called when it is held. Null for nothing.
  * @param onLongClickLabel What a screen reader calls the long press — "Pin",
  *   "More options". Without one it is announced as a bare long press.
+ * @param onDoubleClick Called when it is pressed twice quickly, which makes a
+ *   single press wait to be sure. Null for nothing.
  * @param pressScale How far it shrinks under a press. `1f` for anything large —
  *   a card, a whole row — where the surface moving reads as a flinch.
  * @param showsPress Whether a press shows: the wash, the shrink and the hover
@@ -81,6 +88,8 @@ import io.kontour.ui.theme.Theme
  *   tab, a chip, a choice drawn by hand — reported as selected or not. Null, the
  *   default, for an action. Give [role] as the kind of option it is:
  *   `Role.Tab`, `Role.RadioButton`. A long press still works on one.
+ * @param interactionSource Where its presses, hovers and focus are reported,
+ *   for when you need to watch them.
  */
 @Composable
 fun Modifier.pressable(

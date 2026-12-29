@@ -70,6 +70,8 @@ class RubberBand internal constructor() {
      *
      * Zero when the gap is already closed or [by] is pulling it wider — that is
      * [pull]'s half.
+     *
+     * @param by How far the finger moved, in pixels.
      */
     fun payBack(by: Float): Float {
         if (offset == 0f || by == 0f) return 0f
@@ -117,6 +119,9 @@ class RubberBand internal constructor() {
      *
      * The clamp is gone with it. An exponential approach cannot overshoot, so
      * `coerceIn` was only ever catching the Euler step's own overrun.
+     *
+     * @param by How far the finger moved past the end, in pixels.
+     * @param limit The stretch it gets closer to and never reaches, in pixels.
      */
     fun pull(by: Float, limit: Float): Float {
         if (limit <= 0f || by == 0f) return 0f
@@ -170,6 +175,8 @@ class RubberBand internal constructor() {
      * the wall is the round one, see `squashedCapsule` — so a crossing now swaps
      * which end is circular as well as where the thumb sits, and holding the sign
      * is what stops both.
+     *
+     * @param spec How it springs back.
      */
     suspend fun release(spec: AnimationSpec<Float>) {
         if (offset == 0f) return
@@ -198,6 +205,10 @@ class RubberBand internal constructor() {
      *
      * Written for the wheel picker, where a flick into the first or last row
      * stopped dead: "add bounce-back animation when flicking to end".
+     *
+     * @param velocity How fast it hit the end, in pixels a second.
+     * @param limit The stretch it gets closer to and never reaches, in pixels.
+     * @param spec How it springs back.
      */
     suspend fun bounce(velocity: Float, limit: Float, spec: AnimationSpec<Float>) {
         carryOn(past = 0f, velocity = velocity, limit = limit, spec = spec, sinceNanos = AnimationConstants.UnspecifiedTime)

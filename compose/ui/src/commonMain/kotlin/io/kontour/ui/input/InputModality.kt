@@ -92,6 +92,9 @@ class InputModalityState internal constructor(initialModality: InputModality) {
  *
  * `KontourTheme` keeps the app's own; one made here is for a subtree that
  * tracks its own modality with [trackInputModality].
+ *
+ * @param initialModality What to assume until the first press or key says
+ *   otherwise.
  */
 @Composable
 fun rememberInputModalityState(
@@ -107,6 +110,8 @@ fun rememberInputModalityState(
  * Pointer events are observed on [PointerEventPass.Initial] so the modality is
  * already correct by the time the component underneath handles the same event
  * and decides whether to draw a hover or a focus ring.
+ *
+ * @param state What to keep up to date.
  */
 fun Modifier.trackInputModality(state: InputModalityState): Modifier = this
     .pointerInput(state) {

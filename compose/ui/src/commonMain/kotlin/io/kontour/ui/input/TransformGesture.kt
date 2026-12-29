@@ -191,6 +191,11 @@ fun Modifier.transformGesture(
  * A pinch alone: [transformGesture] with nothing but its scale, as SwiftUI's
  * `MagnifyGesture` is. A twist or a two-finger pan is left to what is under
  * it.
+ *
+ * @param enabled Whether it listens.
+ * @param onEnded Called when the gesture is over, with its totals.
+ * @param onChanged Called with each change, from the first. Its `magnification`
+ *   is how much larger the pinch has made it.
  */
 @Composable
 fun Modifier.magnifyGesture(
@@ -203,6 +208,11 @@ fun Modifier.magnifyGesture(
  * A twist alone: [transformGesture] with nothing but its turn, as SwiftUI's
  * `RotateGesture` is. A Windows touchpad, Chrome's, Firefox's and an Android
  * touchpad have no twist to report, so there only a touchscreen turns it.
+ *
+ * @param enabled Whether it listens.
+ * @param onEnded Called when the gesture is over, with its totals.
+ * @param onChanged Called with each change, from the first. Its `rotation` is
+ *   how far it has been turned.
  */
 @Composable
 fun Modifier.rotateGesture(

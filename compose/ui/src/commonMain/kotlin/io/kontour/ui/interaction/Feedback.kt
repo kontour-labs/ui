@@ -374,7 +374,11 @@ enum class HapticsLevel {
  */
 @Stable
 fun interface FeedbackDispatcher {
-    /** Plays [intent] once. */
+    /**
+     * Plays [intent] once.
+     *
+     * @param intent What happened, which decides what is felt.
+     */
     fun perform(intent: FeedbackIntent)
 
     /**
@@ -385,6 +389,9 @@ fun interface FeedbackDispatcher {
      * The default ignores the scale and performs it as usual, so a dispatcher
      * written before this existed, and every one-line test lambda, still hears
      * each grain.
+     *
+     * @param intent What happened, which decides what is felt.
+     * @param scale How strong it is against its usual strength, from 0 to 1.
      */
     fun perform(intent: FeedbackIntent, scale: Float) = perform(intent)
 
@@ -396,6 +403,8 @@ fun interface FeedbackDispatcher {
      * dispatcher written before this existed, and every one-line test lambda,
      * still hears a hold begin. Components go through [HoldFeedback] rather than
      * calling this, which is what guarantees the stop.
+     *
+     * @param intent What is being held, which decides what is felt.
      */
     fun sustain(intent: FeedbackIntent): SustainedFeedback {
         perform(intent)
@@ -417,7 +426,11 @@ fun interface FeedbackDispatcher {
 /** Feedback that lasts, started by [FeedbackDispatcher.sustain]. */
 @Stable
 interface SustainedFeedback {
-    /** How far through it is, 0 to 1 — a rumble builds with it. */
+    /**
+     * How far through it is, 0 to 1 — a rumble builds with it.
+     *
+     * @param progress How far through it is, from 0 to 1.
+     */
     fun update(progress: Float)
 
     /** Ends it. Ending twice is fine. */
@@ -590,7 +603,12 @@ class ToggleFeedback internal constructor(
     private val floor: FeedbackFloor,
     private val hover: HoverWatch,
 ) {
-    /** Reports a toggle turning [on] or off, rate-limited like a tap, and never for a hover. */
+    /**
+     * Reports a toggle turning [on] or off, rate-limited like a tap, and never
+     * for a hover.
+     *
+     * @param on Whether it was turned on.
+     */
     operator fun invoke(on: Boolean) {
         if (hover.hovering) return
         val intent = if (on) FeedbackIntent.ToggleOn else FeedbackIntent.ToggleOff
