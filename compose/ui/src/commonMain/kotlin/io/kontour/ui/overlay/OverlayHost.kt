@@ -162,7 +162,12 @@ enum class ScrimStyle {
 @Immutable
 class OverlayEntry(
     val key: Any,
+    /** Which overlays it is drawn over, and which are drawn over it. */
     val layer: OverlayLayer,
+    /**
+     * Whether it dims what is behind it, and whether a press there gets
+     * through.
+     */
     val scrim: ScrimStyle = ScrimStyle.Dimmed,
     /**
      * What this entry does to the content behind it, beyond dimming it.
@@ -173,6 +178,7 @@ class OverlayEntry(
      */
     val backdrop: BackdropStyle =
         if (scrim == ScrimStyle.Dimmed) BackdropStyle.Blur else BackdropStyle.None,
+    /** Whether a press outside it closes it. */
     val dismissOnOutside: Boolean = true,
     /**
      * Whether scrolling the page behind this entry closes it.
@@ -204,8 +210,11 @@ class OverlayEntry(
      * way past is not.
      */
     val dismissOnScroll: Boolean = dismissOnOutside && scrim != ScrimStyle.Dimmed,
+    /** Whether back or Escape closes it. */
     val dismissOnBack: Boolean = true,
+    /** Whether the keyboard's focus stays inside it. */
     val trapFocus: Boolean = true,
+    /** What a screen reader calls the press outside that closes it. */
     val dismissLabel: String? = null,
     /**
      * True when this entry animates its own way out and calls `hide` itself.
@@ -240,6 +249,7 @@ class OverlayEntry(
      * and is being asked rather than told.
      */
     val onDismiss: (() -> Unit)? = null,
+    /** What it draws. */
     val content: @Composable () -> Unit,
 ) {
     /**
@@ -435,7 +445,11 @@ class OverlayHostState {
      */
     val isBusy: Boolean get() = visible.any { it.layer.suppressesQueue }
 
-    /** Shows [entry], replacing any existing entry with the same key. */
+    /**
+     * Shows [entry], replacing any existing entry with the same key.
+     *
+     * @param entry What to show.
+     */
     fun show(entry: OverlayEntry) {
         // Re-showing something that is mid-exit turns it straight back around
         // rather than stacking a second copy behind the one leaving.
@@ -456,6 +470,8 @@ class OverlayHostState {
      * [finishHiding] when there is nothing left to look at. Removing here is
      * what used to make a dialog vanish instead of fading — its own
      * `AnimatedVisibility(exit = …)` never got a frame to run in.
+     *
+     * @param key The entry's own key.
      */
     fun hide(key: Any) {
         if (entries.any { it.key == key } && key !in leaving) leaving.add(key)
@@ -487,7 +503,11 @@ class OverlayHostState {
         lettingGo.remove(key)
     }
 
-    /** True when an entry with this key is showing. */
+    /**
+     * True when an entry with this key is showing.
+     *
+     * @param key The entry's own key.
+     */
     fun isShowing(key: Any): Boolean = visible.any { it.key == key }
 
     /**
@@ -1108,6 +1128,10 @@ val LocalOverlayHost = staticCompositionLocalOf<OverlayHostState> {
  * it. Why the stack renders in-composition rather than in platform windows,
  * and how focus and reading order are handled, are in
  * [Dialogs and sheets](https://docs.kontour.io/ui/compose/dialogs-and-sheets).
+ *
+ * @param state The overlays that are open. Its own unless you want to open one
+ *   yourself.
+ * @param content The app.
  */
 @Composable
 fun OverlayHost(

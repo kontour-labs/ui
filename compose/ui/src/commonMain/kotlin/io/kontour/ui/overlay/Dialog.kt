@@ -99,6 +99,11 @@ import kotlin.math.sign
  * sliding, because a dialog has no direction to come from — it is not somewhere
  * else on the screen, it is *on top of* the screen.
  *
+ * @param visible Whether it is open.
+ * @param onDismissRequest Called when the reader wants it gone, by a press
+ *   outside or by back.
+ * @param dismissLabel What a screen reader calls the press outside that closes
+ *   it.
  * @param title A heading above the content, in `titleLarge` as an [AlertDialog]'s
  *   is, and announced as a heading: `title = { +"Filter departures" }`. The
  *   body below it is any column of content.
@@ -109,6 +114,7 @@ import kotlin.math.sign
  * @param dismissible Pass `false` for a decision the user must actually
  *   make. Use sparingly: a dialog that cannot be escaped is a trap, and most
  *   "are you sure" prompts are safe to cancel by tapping away.
+ * @param content The body, in a column.
  */
 @Composable
 fun Dialog(
@@ -362,10 +368,22 @@ fun Dialog(
  * third of a dialog each is where a button starts truncating its own verb — and
  * "Delete perman…" is how people confirm things they did not mean to.
  *
+ * @param visible Whether it is open.
+ * @param onDismissRequest Called when the reader wants it gone, by the cancel
+ *   button too.
+ * @param confirmLabel The answer it is asking for, "Delete". Null for no
+ *   confirm button.
+ * @param onConfirm Called when they give that answer. Without it there is no
+ *   confirm button.
+ * @param cancelLabel The way out, "Cancel". Null for no cancel button.
+ * @param onNeutral Called when they give the second answer. Without it there is
+ *   no button for one.
  * @param destructive Renders the confirm action in the danger tone. Set it for
  *   anything the user cannot undo.
  * @param hapticWarning Buzzes once as the dialog opens. Defaults to
  *   [destructive], and does nothing on a dialog that is not.
+ * @param dismissible Whether a press outside or back closes it.
+ * @param content Its words: a `title` and a `message`.
  */
 @Composable
 fun AlertDialog(
@@ -494,6 +512,9 @@ class DialogActionsScope internal constructor(
     /**
      * The way out: asks the dialog to close, as a tap outside it or back does —
      * it calls the dialog's `onDismissRequest`. Drawn as a ghost button.
+     *
+     * @param label What the button says.
+     * @param enabled Whether it can be pressed.
      */
     @Composable
     fun cancel(label: String = Theme.strings.cancel, enabled: Boolean = true) {
@@ -508,6 +529,7 @@ class DialogActionsScope internal constructor(
     /**
      * The answer the dialog is asking for — "Save", "Delete", "Send".
      *
+     * @param label What the button says.
      * @param enabled `false` until the form can be submitted. A Save that cannot
      *   be pressed says the form is not done yet; one that can be pressed and
      *   then refuses says it only after the user has reached for it.
@@ -519,6 +541,7 @@ class DialogActionsScope internal constructor(
      *   confirmed cannot be undone. Defaults to [destructive], and does nothing
      *   on an answer that is not. Set it `false` on a dialog that opens often
      *   enough for the warning to become wallpaper.
+     * @param onClick Called when it is pressed. It doesn't close the dialog.
      */
     @Composable
     fun confirm(
@@ -542,6 +565,10 @@ class DialogActionsScope internal constructor(
     /**
      * A second answer beside the confirm — "Don't save" beside "Save". Rare: a
      * dialog with three answers is usually a question not yet decided.
+     *
+     * @param label What the button says.
+     * @param enabled Whether it can be pressed.
+     * @param onClick Called when it is pressed. It doesn't close the dialog.
      */
     @Composable
     fun neutral(label: String, enabled: Boolean = true, onClick: () -> Unit) {
@@ -729,11 +756,17 @@ class ConfirmHostState internal constructor() {
      * meant for "Delete Perth?" could land on "Delete Fremantle?". Changed
      * 2026-12-23 for 0.6.0, and `SnackbarHostState` queues the same way.
      *
+     * @param title The question, "Delete favourite?".
+     * @param message What will happen, or null for nothing more than the
+     *   question.
      * @param confirmLabel `null` — the default — takes the theme's word for it.
      *   Resolved where the dialog is drawn rather than here, because this is a
      *   plain state holder: a `suspend fun` on a controller has no composition
      *   to read `Theme.strings` from, and giving the controller a copy of the
      *   theme to carry around would be the wrong end of the problem.
+     * @param cancelLabel The way out. Null takes the theme's word for it.
+     * @param destructive Whether the answer can't be undone, which puts its
+     *   button in the danger tone.
      */
     suspend fun confirm(
         title: String,
@@ -780,7 +813,11 @@ class ConfirmHostState internal constructor() {
 @Composable
 fun rememberConfirmHostState(): ConfirmHostState = remember { ConfirmHostState() }
 
-/** Renders whatever [state] is currently asking. Install once, near the root. */
+/**
+ * Renders whatever [state] is currently asking. Install once, near the root.
+ *
+ * @param state What asks, from `rememberConfirmHostState`.
+ */
 @Composable
 fun ConfirmHost(state: ConfirmHostState, modifier: Modifier = Modifier) {
     val pending = state.pending

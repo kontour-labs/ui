@@ -47,6 +47,10 @@ interface MenuScope : ColumnScope {
     /**
      * One action.
      *
+     * @param label What the row says.
+     * @param enabled Whether it can be chosen.
+     * @param leadingIcon A glyph before the label, or null for none.
+     * @param trailingIcon A glyph at the end of the row, or null for none.
      * @param shortcut A keyboard accelerator, drawn muted at the trailing edge.
      *   Display only — binding the key is the screen's job.
      * @param selected Ticks the row. For a menu that shows which of a set is on,
@@ -55,6 +59,7 @@ interface MenuScope : ColumnScope {
      *   undo.
      * @param closeOnClick Set false for a row that toggles something the user is
      *   likely to toggle again — a set of filters, say.
+     * @param onClick What choosing it does.
      */
     @Composable
     fun item(
@@ -73,7 +78,11 @@ interface MenuScope : ColumnScope {
     @Composable
     fun divider()
 
-    /** A heading over the rows that follow. */
+    /**
+     * A heading over the rows that follow.
+     *
+     * @param title The heading.
+     */
     @Composable
     fun section(title: String)
 
@@ -92,6 +101,7 @@ interface MenuScope : ColumnScope {
      *
      * @param filled Sets each action on a ground of its own. Off by default: the
      *   icons and their words stand on the menu, and the press shows where they are.
+     * @param content The actions, two to four.
      */
     @Composable
     fun actionRow(filled: Boolean = false, content: MenuActionRowScope.() -> Unit)
@@ -103,6 +113,11 @@ interface MenuScope : ColumnScope {
      *
      * Two levels is a category; three is a filing system, and by then a flat
      * list with [section] headings is easier to scan.
+     *
+     * @param label What the rows inside have in common: "Sort by".
+     * @param enabled Whether it can be opened.
+     * @param leadingIcon A glyph before the label, or null for none.
+     * @param content The rows inside.
      */
     @Composable
     fun submenu(
@@ -230,7 +245,11 @@ class MenuActionRowScope internal constructor() {
      * One action: [icon] over [label], which is also what it is called to a screen
      * reader.
      *
+     * @param label The word under the glyph.
+     * @param icon The glyph.
+     * @param enabled Whether it can be chosen.
      * @param destructive Draws it in the danger tone.
+     * @param onClick What choosing it does.
      */
     fun action(
         label: String,
