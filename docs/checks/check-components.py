@@ -994,7 +994,7 @@ def unswept_enums() -> list[str]:
     for path in Path("compose/ui-catalog/src").rglob("*Demos.kt"):
         if "build" in path.parts:
             continue
-        swept |= set(re.findall(r"Knob\.Choice[^\n]*?(\w+)\.entries", path.read_text()))
+        swept |= set(re.findall(r"Knob\.Choice\((?:[^()]|\([^()]*\))*?(\w+)\.entries", path.read_text()))
 
     return sorted(takes - swept)
 
