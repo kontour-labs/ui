@@ -12,6 +12,7 @@
 		supporting?: Slot;
 		/** At the end of the title's row: a small button. */
 		action?: Snippet;
+		/** Which level of heading its title is, from 1 to 6. 2 where it is left out. */
 		headingLevel?: SectionHeaderProps['headingLevel'];
 		/** A line under the rows: what the setting does, where `supporting` says what the group is. */
 		footer?: Slot;

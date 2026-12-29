@@ -19,9 +19,11 @@
 		list: HTMLElement | undefined;
 		/** Where each label starts, usually `indexedBy`'s own `sections`. */
 		sections: readonly IndexSection[];
+		/** It is greyed, and jumps nowhere. */
 		disabled?: boolean;
 		/** The labels, which are those of the reader's language where it is left out. */
 		alphabet?: IndexAlphabet;
+		/** The rail's colours. Any left out is the theme's. */
 		colours?: Partial<IndexScrollerColours>;
 	}
 </script>

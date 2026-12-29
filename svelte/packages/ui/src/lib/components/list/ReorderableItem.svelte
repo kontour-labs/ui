@@ -14,6 +14,7 @@
 		state: ReorderableState;
 		/** Where the row is in the list. */
 		index: number;
+		/** It can't be picked up. Others can still be moved past it. */
 		disabled?: boolean;
 		/** How many rows there are, so that the last has no way to move down. */
 		itemCount?: number;
@@ -21,6 +22,7 @@
 		shape?: Shape;
 		/** A grip beside the row, which a finger can drag at once, and a keyboard can pick the row up by. Without it there is none. */
 		handleIcon?: IconSource;
+		/** Which end of the row the handle is at. */
 		handleSide?: ReorderHandleSide;
 		/** What starts a drag on the row itself. A grip never waits. */
 		start?: DragStart;

@@ -21,14 +21,19 @@
 		onclick?: MouseEventHandler<HTMLElement>;
 		/** Where a press goes, which makes the row a link. */
 		href?: string;
+		/** It is greyed, and can't be pressed. */
 		disabled?: boolean;
 		/** Whether this is the chosen one. A screen reader hears it as pressed, checked or selected, as the `role` has it. */
 		selected?: boolean;
 		/** Where the row sits in a run of them, which decides its corners. In a `ListGroup` it knows by itself. */
 		position?: GroupPosition;
+		/** The corners of a row by itself, and the outer ones of a group. Those between two rows are squarer. */
 		shape?: Shape;
+		/** Its ground. */
 		containerColour?: Colour;
+		/** Its ground while it is `selected`. */
 		selectedContainerColour?: Colour;
+		/** The colour of its title, unless it is selected. */
 		contentColour?: Colour;
 		/** The least it is tall. 48px, or 64px with a second line, where it is left out. */
 		minHeight?: Length;

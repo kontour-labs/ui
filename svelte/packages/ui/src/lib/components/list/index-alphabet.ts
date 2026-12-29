@@ -3,19 +3,25 @@ import { scriptOf } from '../../locale/locale-tag.ts';
 
 /** Where a section starts in a list: the label it files under, and the item it starts at. */
 export interface IndexSection {
+	/** The label its items file under. */
 	label: string;
+	/** Which item of the list it starts at, from 0. */
 	itemIndex: number;
 }
 
 /** The items under one label, in the order they came. */
 export interface IndexedGroup<T> {
+	/** The label they file under. */
 	label: string;
+	/** What is under it. */
 	items: T[];
 }
 
 /** A list grouped under an alphabet's labels, and where each group starts in it: what an `IndexScroller` jumps to. */
 export interface IndexedItems<T> {
+	/** The items by label, without the labels that have none. */
 	groups: IndexedGroup<T>[];
+	/** Where each group starts, which is what an `IndexScroller` is given. */
 	sections: IndexSection[];
 }
 

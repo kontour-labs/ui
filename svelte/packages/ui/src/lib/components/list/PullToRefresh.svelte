@@ -11,7 +11,9 @@
 		refreshing: boolean;
 		/** Pulled far enough and let go. Set `refreshing` here, until it is done. */
 		onRefresh: () => void;
+		/** A pull does nothing. */
 		disabled?: boolean;
+		/** How far it has been pulled, for something else to follow. Its own where it is left out. */
 		state?: PullToRefreshState;
 		/** What a screen reader hears while it refreshes. */
 		refreshingLabel?: string;
