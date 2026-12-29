@@ -28,6 +28,15 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 On `main`, and in the next release.
 
+---
+
+## 0.6.2 — 29 December 2026
+
+**A Code Input, and rows reordered from the keyboard.** Both libraries also line up a
+timeline's labels, start a new date range from a tap on an old one's end, and have Escape
+clear a search before it closes anything. A Svelte app has nothing to change. A Compose
+app has to be compiled again.
+
 ### Breaking
 
 - **An app built with the Compose library has to be compiled again**, because of these. A
