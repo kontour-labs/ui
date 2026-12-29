@@ -130,6 +130,11 @@ test('a long list scrolls, and follows the arrows clear of its fade', async ({ p
 	await expect.poll(() => list.evaluate((it) => it.scrollTop)).toBe(0);
 });
 
+test('stops clear of the foot of a short window', async ({ page }) => {
+	await page.setViewportSize({ width: 360, height: 320 });
+	await expect.poll(async () => { const box = (await palette(page).boundingBox())!; return Math.round(box.y + box.height); }).toBe(304);
+});
+
 test('stands clear of a phone’s sides, and stops at its width in a window', async ({ page }) => {
 	const box = async () => {
 		await arrived(page);

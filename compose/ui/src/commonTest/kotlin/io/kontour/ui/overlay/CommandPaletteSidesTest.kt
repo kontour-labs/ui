@@ -29,19 +29,16 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class CommandPaletteSidesTest {
 
-    private fun ComposeUiTest.palette(window: Int) {
+    private fun ComposeUiTest.palette(window: Int, height: Int = 640, commands: Int = 2) {
         setContent {
             KontourTheme {
-                Box(Modifier.requiredSize(window.dp, 640.dp)) {
+                Box(Modifier.requiredSize(window.dp, height.dp)) {
                     OverlayHost(Modifier.fillMaxSize()) {
                         CommandPalette(
                             visible = true,
                             onDismissRequest = {},
                             modifier = Modifier.testTag("palette"),
-                            commands = listOf(
-                                Command("plan", "Plan a trip", onAction = {}),
-                                Command("saved", "Saved trips", onAction = {}),
-                            ),
+                            commands = List(commands) { Command("$it", "Plan trip $it", onAction = {}) },
                         )
                     }
                 }
@@ -65,6 +62,14 @@ class CommandPaletteSidesTest {
         val panel = onNodeWithTag("palette").fetchSemanticsNode().boundsInRoot
         assertTrue(panel.width < 1000 - 2 * Margin - 100, "on a wide window the palette spread to ${panel.width}px")
         assertEquals(panel.left, 1000 - panel.right, 1f, "the palette is not centred: $panel")
+    }
+
+    /** With a keyboard up there is little height, and long results came down to the edge of it. */
+    @Test
+    fun longResultsStopClearOfTheFoot() = runComposeUiTest {
+        palette(window = 360, height = 400, commands = 30)
+        val panel = onNodeWithTag("palette").fetchSemanticsNode().boundsInRoot
+        assertEquals(400 - Margin, panel.bottom, 1f, "the palette's foot is ${400 - panel.bottom}px from the window's")
     }
 
     private companion object {

@@ -213,7 +213,7 @@
 		align-items: flex-start;
 		justify-content: center;
 		box-sizing: border-box;
-		padding: calc(var(--_top) + var(--_down)) calc(var(--k-spacing-md) + var(--_right)) var(--_bottom) calc(var(--k-spacing-md) + var(--_left));
+		padding: calc(var(--_top) + var(--_down)) calc(var(--k-spacing-md) + var(--_right)) calc(var(--k-spacing-md) + var(--_bottom)) calc(var(--k-spacing-md) + var(--_left));
 		transform-origin: center;
 	}
 	.list {

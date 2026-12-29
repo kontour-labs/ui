@@ -247,7 +247,9 @@ fun CommandPalette(
                                 // it some minimum side padding (that goes for all
                                 // "dialog"-type components if it doesn't exist
                                 // already)"*. The width cap still holds wider up.
-                                .padding(horizontal = Theme.spacing.md),
+                                // And of what is under it, a phone's keyboard above all,
+                                // which long results came down to and touched.
+                                .padding(start = Theme.spacing.md, end = Theme.spacing.md, bottom = Theme.spacing.md),
                             // Near the top rather than centred: the list grows
                             // downward as the user types, and a centred palette
                             // jumps up the screen on every keystroke.
