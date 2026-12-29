@@ -88,7 +88,7 @@ module's 391 declarations. The 130 indented ones it could not see are every
 method on every builder scope, so the gate reported no problems for as long as
 the drift stayed inside a shorthand.
 
-Twenty-two rules, and each one is there because it caught something real:
+Twenty-three rules, and each one is there because it caught something real:
 
 | | |
 |---|---|
@@ -110,6 +110,7 @@ Twenty-two rules, and each one is there because it caught something real:
 | A starting value is `initial<What>` | a bare `initial` says it is a starting value and not of what, and a bare `<what>` reads as though it could be passed again |
 | `value` comes before `options` | what is picked, then what it is picked from: `RadioGroup` had them the other way round |
 | A component's `contentPadding` is `PaddingValues` | a `Dp` can't differ from side to side, and `Card`'s could |
+| A number in a function's default has a name | `max: Int = 9` is one an app can't read or build on. It goes on the Defaults object; 0, 1 and a number in `theme/` are let be |
 | No `shows<Part>` | a second spelling of `show<Part>` |
 | Every state holder, `remember*`, `*Defaults` and `*Colours` has a KDoc | 51 of them reached the reference as a bare name |
 | A lambda parameter never takes its function's parameter's name | renaming `selected` to `value` left `value == value` behind, and every radio option drew selected |

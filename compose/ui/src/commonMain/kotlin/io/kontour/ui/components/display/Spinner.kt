@@ -82,7 +82,7 @@ fun Spinner(
     modifier: Modifier = Modifier,
     size: Dp = Theme.sizing.iconMedium,
     colour: Color = LocalContentColour.current,
-    strokeWidth: Dp = (size.value / 9f).dp.coerceAtLeast(1.5.dp),
+    strokeWidth: Dp = SpinnerDefaults.strokeWidth(size),
     contentDescription: String? = null,
     /**
      * Where the arc's head is on the frame the spinner appears, in `drawArc`
@@ -234,6 +234,14 @@ internal fun spinnerSweep(phase: Float): Float {
 
 /** What a [Spinner] takes by default. */
 object SpinnerDefaults {
+    /**
+     * How thick the arc of a spinner [size] across is: a ninth of it, and never too
+     * thin to see.
+     *
+     * @param size How big the spinner is across.
+     */
+    fun strokeWidth(size: Dp): Dp = (size / 9f).coerceAtLeast(1.5.dp)
+
     /** One turn of the head. */
     val RotationDuration: Duration = 1000.milliseconds
 

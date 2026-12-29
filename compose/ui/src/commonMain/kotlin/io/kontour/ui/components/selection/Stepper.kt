@@ -95,7 +95,7 @@ fun Stepper(
     contentDescription: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    valueRange: IntRange = 0..99,
+    valueRange: IntRange = StepperDefaults.ValueRange,
     step: Int = 1,
     size: ButtonSize = ButtonSize.Medium,
     valueWidth: Dp = StepperDefaults.ValueWidth,
@@ -245,6 +245,9 @@ fun Stepper(
 
 /** What a [Stepper] takes by default. */
 object StepperDefaults {
+    /** What it counts from and to: none, up to the most two digits hold. */
+    val ValueRange: IntRange = 0..99
+
     /**
      * The floor for the number between the buttons.
      *

@@ -356,7 +356,7 @@ class AvatarDecorationScope internal constructor() {
         value: Int,
         contentDescription: String? = null,
         at: AvatarCorner = AvatarCorner.TopEnd,
-        max: Int = 99,
+        max: Int = AvatarDefaults.MaxCount,
     ) {
         items += AvatarDecoration.Count(at, contentDescription, value, max)
     }
@@ -475,6 +475,12 @@ private const val GlyphShare: Float = 0.34f
 private val GlyphMin: Dp = 14.dp
 private val GlyphMax: Dp = 26.dp
 private const val GlyphIconShare: Float = 0.64f
+
+/** What an [Avatar] takes by default. */
+object AvatarDefaults {
+    /** The highest number a count on its corner shows as itself. One over it is "99+". */
+    const val MaxCount: Int = 99
+}
 
 /** What an [AvatarGroup] takes by default. */
 object AvatarGroupDefaults {

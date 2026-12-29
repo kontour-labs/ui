@@ -229,6 +229,9 @@ object SkeletonTextDefaults {
     /** How tall each bar is. */
     val LineHeight: Dp = 12.dp
 
+    /** The room between two bars. */
+    val LineSpacing: Dp = 8.dp
+
     /** How much of the width the last line has. */
     const val LastLineFraction: Float = 0.6f
 }
@@ -251,7 +254,7 @@ fun SkeletonText(
     modifier: Modifier = Modifier,
     lines: Int = SkeletonTextDefaults.Lines,
     lineHeight: Dp = SkeletonTextDefaults.LineHeight,
-    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(8.dp),
+    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(SkeletonTextDefaults.LineSpacing),
     lastLineFraction: Float = SkeletonTextDefaults.LastLineFraction,
 ) {
     Column(

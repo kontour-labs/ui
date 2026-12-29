@@ -630,6 +630,23 @@ val checkApiConventions = tasks.register("checkApiConventions") {
                         }
                     }
 
+                    // A number in a default has a name, so that an app can read it,
+                    // and write it again round one of its own. Nothing, one and the
+                    // whole of something say what they are. The theme's own files
+                    // are where numbers are named, and so are left out, as is a
+                    // `copy`, which reads what is there already.
+                    if (declaration.kind == KotlinSignatures.Kind.Function && !rel.contains("/theme/") && declaration.name != "copy") {
+                        params.forEach { parameter ->
+                            Regex("""(?<!\w)(?<!\d\.)\d+(?:\.\d+)?""")
+                                .findAll(parameter.default.orEmpty().replace(Regex(""""[^"]*""""), ""))
+                                .firstOrNull { it.value.toDouble() != 0.0 && it.value.toDouble() != 1.0 }
+                                ?.let {
+                                    problems += "$where: `${parameter.name}` defaults to `${parameter.default?.trim()}` — " +
+                                        "give the ${it.value} a name on the component's Defaults object"
+                                }
+                        }
+                    }
+
                     // `modifier` is the first optional parameter, so everything
                     // before it is required and a caller can always reach it the
                     // same way.

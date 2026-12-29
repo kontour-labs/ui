@@ -110,7 +110,7 @@ class SheetDetent(
          * @param fallback How tall the sheet is where nothing is pinned, or
          *   until the parts have been measured.
          */
-        fun parts(fallback: Dp = 96.dp): SheetDetent = SheetDetent(SlotsDetentId) { container, _ ->
+        fun parts(fallback: Dp = SheetDetentDefaults.PartsHeight): SheetDetent = SheetDetent(SlotsDetentId) { container, _ ->
             // Replaced by the measured height once there is one, as `peek`'s is.
             minOf(fallback.toPx(), container)
         }
@@ -148,4 +148,8 @@ internal const val PeekDetentId: String = "peek"
 /** The id [SheetState] looks for when substituting the measured height of the pinned parts. */
 internal const val SlotsDetentId: String = "parts"
 
-
+/** What a [SheetDetent] takes by default. */
+object SheetDetentDefaults {
+    /** How tall [SheetDetent.parts] is until the parts have been measured. */
+    val PartsHeight: Dp = 96.dp
+}
