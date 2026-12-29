@@ -29,7 +29,26 @@ import io.kontour.ui.theme.invisible
  */
 enum class TextFieldVariant { Outlined, Filled, Plain }
 
-/** Resolved colours for a text field across its states. */
+/**
+ * Resolved colours for a text field across its states.
+ *
+ * @property container The fill.
+ * @property containerFocused The fill while the field has focus.
+ * @property containerDisabled The fill while the field is disabled.
+ * @property content What has been typed.
+ * @property contentDisabled What has been typed, while the field is disabled.
+ * @property placeholder The placeholder, while the field is empty.
+ * @property label The label, and the icons in the field.
+ * @property labelFocused The label while the field has focus.
+ * @property border The line round the field.
+ * @property borderFocused The line while the field has focus.
+ * @property borderError The line while there is something wrong with the value.
+ * @property borderDisabled The line while the field is disabled.
+ * @property supporting The line of help under the field.
+ * @property error The message under the field that says what is wrong.
+ * @property cursor The caret.
+ * @property selectionBackground What is behind selected text.
+ */
 @Immutable
 data class TextFieldColours(
     val container: Color,
@@ -72,7 +91,9 @@ data class TextFieldColours(
 /** Metrics for one text field size. */
 @Immutable
 data class TextFieldMetrics(
+    /** How tall the field is, at the least. */
     val minHeight: Dp,
+    /** The room between a side and the text. */
     val horizontalPadding: Dp,
     /**
      * The padding on a side that holds an icon rather than text.
@@ -89,7 +110,9 @@ data class TextFieldMetrics(
      * icon set leaves, because they are all drawn on a grid with a margin.
      */
     val iconPadding: Dp,
+    /** The room over and under the text. */
     val verticalPadding: Dp,
+    /** The room between the text and an icon beside it. */
     val gap: Dp,
 )
 
@@ -102,6 +125,25 @@ object TextFieldDefaults {
      * A colour left [Color.Unspecified] is the variant's own, so an override
      * changes one thing and keeps the rest of the variant — its focus tint, its
      * disabled state and its high-contrast edge.
+     *
+     * @param variant The variant to start from.
+     * @param container The fill.
+     * @param containerFocused The fill while the field has focus.
+     * @param containerDisabled The fill while the field is disabled.
+     * @param content What has been typed.
+     * @param contentDisabled What has been typed, while the field is disabled.
+     * @param placeholder The placeholder, while the field is empty.
+     * @param label The label, and the icons in the field.
+     * @param labelFocused The label while the field has focus.
+     * @param border The line round the field.
+     * @param borderFocused The line while the field has focus.
+     * @param borderError The line while there is something wrong with the
+     *   value.
+     * @param borderDisabled The line while the field is disabled.
+     * @param supporting The line of help under the field.
+     * @param error The message under the field that says what is wrong.
+     * @param cursor The caret.
+     * @param selectionBackground What is behind selected text.
      */
     @Composable
     @ReadOnlyComposable

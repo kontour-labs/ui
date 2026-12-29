@@ -60,17 +60,32 @@ import androidx.compose.ui.graphics.Shape
  * recovery code, use [SecretField]**: masked the same way, but not a password,
  * so nothing offers to save it as one.
  *
+ * @param state What is typed in it.
+ * @param label What the field is for, over it.
+ * @param placeholder An example of what goes in it, or null for none.
+ * @param supporting A line under the field: what the value is for, or what it
+ *   has to be.
+ * @param errorMessage What is wrong with the value, in place of [supporting].
  * @param revealIcon The eye: shown plain while the password can be read, and
  *   struck through while it is hidden. `Theme.icons.reveal` by default; `null`
  *   leaves the field with no toggle at all, which until 0.5.0 was the default.
  * @param hideIcon An already-slashed eye to show while the password is hidden,
  *   instead of drawing the slash across [revealIcon].
+ * @param revealLabel What a screen reader calls the reveal button while the
+ *   text is hidden.
+ * @param hideLabel What a screen reader calls the reveal button while the text
+ *   can be read.
  * @param newPassword Set for a sign-up or change-password field. Changes the
  *   autofill hint from "fill an existing password" to "generate and save a new
  *   one", which is what makes password managers offer to create a strong one.
  * @param revealLastTyped Shows the character just typed for a moment before it
  *   is masked, the way a phone keyboard does. On by default; turn it off where
  *   the screen is likely to be watched.
+ * @param imeAction What the keyboard's action key does, unless there is an
+ *   [imeChain].
+ * @param variant Whether it is drawn as an outline, a fill or neither.
+ * @param imeChain Its place in a form's order, so the action key goes on to the
+ *   next field.
  */
 @Composable
 fun PasswordField(
@@ -160,13 +175,28 @@ fun PasswordField(
  * masked text, not the key. [PasswordField] has neither cost and is right for a
  * password.
  *
+ * @param state What is typed in it.
+ * @param label What the field is for, over it.
+ * @param placeholder An example of what goes in it, or null for none.
+ * @param supporting A line under the field: what the value is for, or what it
+ *   has to be.
+ * @param errorMessage What is wrong with the value, in place of [supporting].
  * @param revealIcon The eye: shown plain while the secret can be read, and
  *   struck through while it is hidden. `Theme.icons.reveal` by default; `null`
  *   leaves the field with no toggle at all.
  * @param hideIcon An already-slashed eye to show while the secret is hidden,
  *   instead of drawing the slash across [revealIcon].
+ * @param revealLabel What a screen reader calls the reveal button while the
+ *   text is hidden.
+ * @param hideLabel What a screen reader calls the reveal button while the text
+ *   can be read.
  * @param revealLastTyped Shows the character just typed for a moment before it
  *   is masked. On by default, as [PasswordField]'s is.
+ * @param imeAction What the keyboard's action key does, unless there is an
+ *   [imeChain].
+ * @param variant Whether it is drawn as an outline, a fill or neither.
+ * @param imeChain Its place in a form's order, so the action key goes on to the
+ *   next field.
  */
 @Composable
 fun SecretField(
@@ -420,6 +450,12 @@ private const val WordJoiner = "\u2060"
  * afterwards, so the field never shows an invalid value and never has to show
  * an error for one.
  *
+ * @param state What is typed in it.
+ * @param label What the field is for, over it.
+ * @param placeholder An example of what goes in it, or null for none.
+ * @param supporting A line under the field: what the value is for, or what it
+ *   has to be.
+ * @param errorMessage What is wrong with the value, in place of [supporting].
  * @param allowDecimal Permits a single decimal point — the reader's own, `,` in
  *   German, or `.`. Intermediate states like `1.` are allowed through — a user
  *   typing `1.5` passes through one. Read the value with
@@ -429,6 +465,14 @@ private const val WordJoiner = "\u2060"
  * Turning either off — or lowering [maxLength] — while the field holds something
  * the new rules would not let in clears it, rather than leaving a text no edit
  * can get out of.
+ * @param maxLength The most characters it takes, a sign and a decimal point
+ *   among them. Null for no limit.
+ * @param leadingIcon A glyph at the start of the field, or null for none.
+ * @param imeAction What the keyboard's action key does, unless there is an
+ *   [imeChain].
+ * @param variant Whether it is drawn as an outline, a fill or neither.
+ * @param imeChain Its place in a form's order, so the action key goes on to the
+ *   next field.
  */
 @Composable
 fun NumberField(
@@ -502,6 +546,17 @@ fun NumberField(
  * The mask is display-only: the caller reads clean digits out of [state] and
  * never has to strip formatting back out.
  *
+ * @param state What is typed in it, as digits alone.
+ * @param label What the field is for, over it.
+ * @param placeholder An example of what goes in it, or null for none.
+ * @param supporting A line under the field: what the value is for, or what it
+ *   has to be.
+ * @param errorMessage What is wrong with the value, in place of [supporting].
+ * @param imeAction What the keyboard's action key does, unless there is an
+ *   [imeChain].
+ * @param variant Whether it is drawn as an outline, a fill or neither.
+ * @param imeChain Its place in a form's order, so the action key goes on to the
+ *   next field.
  * @param format How the digits are grouped and how many are taken. [PhoneFormat.None]
  *   — no grouping, up to fifteen digits — unless the app knows its readers'
  *   country: numbers are grouped differently everywhere, and a mask for the wrong
@@ -564,6 +619,18 @@ fun PhoneField(
  * Exists mostly to get the three platform details right in one place: the email
  * keyboard layout, the autofill content type, and *no* capitalisation — which
  * is the single most common cause of a rejected sign-in on a phone.
+ *
+ * @param state What is typed in it.
+ * @param label What the field is for, over it.
+ * @param placeholder An example of what goes in it, or null for none.
+ * @param supporting A line under the field: what the value is for, or what it
+ *   has to be.
+ * @param errorMessage What is wrong with the value, in place of [supporting].
+ * @param imeAction What the keyboard's action key does, unless there is an
+ *   [imeChain].
+ * @param variant Whether it is drawn as an outline, a fill or neither.
+ * @param imeChain Its place in a form's order, so the action key goes on to the
+ *   next field.
  */
 @Composable
 fun EmailField(
