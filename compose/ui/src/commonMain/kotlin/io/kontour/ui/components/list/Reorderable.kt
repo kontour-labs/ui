@@ -1,5 +1,7 @@
 package io.kontour.ui.components.list
 
+import io.kontour.ui.interaction.LocalRowField
+import io.kontour.ui.interaction.RowField
 import io.kontour.ui.motion.animateFloatAsState
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -214,7 +216,36 @@ class ReorderableState internal constructor(
 
     internal fun register(row: RowIndex) {
         rows += row
+        firstRow = minOf(firstRow, row.index)
     }
+
+    /** The first row's index, as far as any composed has shown: how many items are over the rows, once [atTop]. */
+    private var firstRow = Int.MAX_VALUE
+
+    /** Whether the list has been at its top, so that nothing over the rows it has composed is unknown. */
+    private var atTop = false
+
+    /** Waits for the list to be at its top, which most are from the start. */
+    internal suspend fun findTop() {
+        snapshotFlow { listState.layoutInfo.visibleItemsInfo.firstOrNull()?.index }.first { it == 0 }
+        atTop = true
+    }
+
+    /**
+     * How many items the list has over its first row: a header is not a place,
+     * and the row under one was read out as "2 of 6". Where the top is on the
+     * screen it says; otherwise it is as it was when it last was, or 0 for a
+     * list that opened further down and has not been there.
+     */
+    private fun before(): Int {
+        if (rows.isEmpty()) return 0
+        val shown = listState.layoutInfo.visibleItemsInfo
+        if (shown.firstOrNull()?.index == 0) shown.firstOrNull { isRow(it.index) }?.let { return it.index }
+        return if (atTop && firstRow != Int.MAX_VALUE) firstRow else 0
+    }
+
+    /** Where [row] is among the rows, from 0. */
+    internal fun placeOf(row: RowIndex): Int = (row.index - before()).coerceAtLeast(0)
 
     internal fun unregister(row: RowIndex) {
         rows -= row
@@ -485,8 +516,8 @@ class ReorderableState internal constructor(
         if (before < 0 || after > 0) listState.scrollBy(by.toFloat())
     }
 
-    /** How many rows a screen reader is told there are: [count], or where the caller gave none, the list's items. */
-    internal fun total(count: Int): Int = minOf(count, listState.layoutInfo.totalItemsCount)
+    /** How many rows a screen reader is told there are: [count], or where the caller gave none, the list's items; without a header's. */
+    internal fun total(count: Int): Int = minOf(count, listState.layoutInfo.totalItemsCount) - before()
 }
 
 /** How many frames a caller's list has to show a move, before it is taken not to want it. */
@@ -530,6 +561,7 @@ fun rememberReorderableState(
         )
     }
     val density = LocalDensity.current
+    LaunchedEffect(state) { state.findTop() }
     LaunchedEffect(state, density) { state.follow(edge = with(density) { AutoScrollEdge.toPx() }, maxSpeed = with(density) { AutoScrollMaxSpeed.toPx() }) }
     return state
 }
@@ -622,7 +654,8 @@ enum class ReorderHandleSide { Start, End }
  * ### From a keyboard
  *
  * Alt (Option on a Mac) with Up or Down moves the row a place while the focus
- * is anywhere in it, unless what has the focus uses those keys itself. With a
+ * is anywhere in it, unless that is in one of the library's text fields or what
+ * has it uses those keys itself. With a
  * [handleIcon] the grip is a Tab stop as well: Space or Enter picks the row up,
  * Up and Down move it, Home and End take it to the ends, Space or Enter puts it
  * down and Escape puts it back. Losing the focus puts it down.
@@ -642,7 +675,8 @@ enum class ReorderHandleSide { Start, End }
  *   not a `ReorderableItem` — a header, a footer, a "load more" — is never where
  *   a drag lands, so a row carried over one stays where it was.
  * @param itemCount How many rows there are, so that the last has no way to move
- *   down.
+ *   down. Counted as [index] is: with a header item above them it is one more,
+ *   and a screen reader is still told how many rows there are without it.
  * @param shape The row's own shape, for the shadow it casts while lifted.
  *   Null — the default — derives it from [index] and [itemCount], which is what
  *   decides a row's corners everywhere else here: a first row is rounded on top,
@@ -784,10 +818,11 @@ fun LazyItemScope.ReorderableItem(
     val host = LocalDragHost.current
     val words by rememberUpdatedState(Theme.strings)
     val currentCount by rememberUpdatedState(itemCount)
-    val place = { host?.position(row.index, state.total(currentCount)).orEmpty() }
+    val place = { host?.position(state.placeOf(row), state.total(currentCount)).orEmpty() }
     val go: (KeyStep) -> Unit = { step ->
         scope.launch { if (state.step(row, step, currentCount)) host?.announce(place()) }
     }
+    val field = remember { RowField() }
     val gripKeys = remember(state, row, host, scope) {
         object : GripKeys {
             override val held get() = state.holdsByKeys(row)
@@ -921,8 +956,9 @@ fun LazyItemScope.ReorderableItem(
                 }
             }
             // On the way back out from what has the focus, so a slider or a field
-            // that uses these keys has had them first.
-            .onKeyEvent { event -> enabled && movesRow(event, go) }
+            // that uses these keys has had them first. A field that doesn't still
+            // keeps them: see [RowField].
+            .onKeyEvent { event -> enabled && !field.hasFocus && movesRow(event, go) }
             // Always, handle or not.
             //
             // This used to be `if (handleIcon == null)`, and the reasoning was
@@ -1005,7 +1041,7 @@ fun LazyItemScope.ReorderableItem(
             ) {
                 // A row held to lift it: swipe actions inside wait out a held
                 // fingertip's wander before they take it for a swipe.
-                CompositionLocalProvider(LocalHeldToPickUp provides { enabled && !pointerImmediate() }) { content() }
+                CompositionLocalProvider(LocalHeldToPickUp provides { enabled && !pointerImmediate() }, LocalRowField provides field) { content() }
             }
             ReorderGripSlot(
                 icon = handleIcon,

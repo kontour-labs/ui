@@ -1,5 +1,6 @@
 package io.kontour.ui.components.text
 
+import io.kontour.ui.interaction.keepsRowStill
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -371,6 +372,7 @@ private fun HiddenInput(
                 .then(if (enabled) Modifier.pressGoesToTheEnd(state, requester, keyboard) else Modifier)
                 .fillMaxSize()
                 .browserInputInStep(state)
+                .keepsRowStill()
                 .focusRequester(requester)
                 .semantics {
                     if (label != null) contentDescription = label

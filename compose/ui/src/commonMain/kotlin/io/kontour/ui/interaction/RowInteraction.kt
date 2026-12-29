@@ -1,8 +1,13 @@
 package io.kontour.ui.interaction
 
 import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 
 /**
  * The interactions of the row a control is sitting in, when the row owns the tap.
@@ -69,3 +74,34 @@ internal val LocalRowEnabled = staticCompositionLocalOf { true }
  * `null` for a row that isn't a checkbox: a switch and a radio have no third state.
  */
 internal val LocalRowMixed = staticCompositionLocalOf<MutableState<Boolean>?> { null }
+
+/**
+ * Which text field in a row has the focus, for a row that Alt and an arrow move.
+ *
+ * Those keys go through the text by paragraphs on a Mac and do nothing in a
+ * field elsewhere, so away from a Mac they came out of the field unused and
+ * moved the row from under the typing. The field says it is there rather than
+ * taking the keys, which an app may have a use for.
+ */
+internal class RowField {
+    private var focused: Any? = null
+
+    /** Whether a field in the row has the focus. */
+    val hasFocus: Boolean get() = focused != null
+
+    fun report(field: Any, hasFocus: Boolean) {
+        if (hasFocus) focused = field else if (focused === field) focused = null
+    }
+}
+
+/** `null` where the control isn't in a row that keys move. */
+internal val LocalRowField = staticCompositionLocalOf<RowField?> { null }
+
+/** On a text field's own input: tells the row it is in that the focus is in it. See [RowField]. */
+@Composable
+internal fun Modifier.keepsRowStill(): Modifier {
+    val row = LocalRowField.current ?: return this
+    val field = remember { Any() }
+    DisposableEffect(row) { onDispose { row.report(field, hasFocus = false) } }
+    return onFocusChanged { row.report(field, it.hasFocus) }
+}

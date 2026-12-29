@@ -1,5 +1,6 @@
 package io.kontour.ui.components.selection
 
+import io.kontour.ui.interaction.keepsRowStill
 import io.kontour.ui.components.calendar.activates
 import androidx.compose.animation.core.AnimationState
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -622,6 +623,7 @@ private fun KnobEditor(
         state = state,
         modifier = Modifier
             .width(width)
+            .keepsRowStill()
             .focusRequester(focus)
             .onFocusChanged { now ->
                 if (focused && !now.isFocused) commit(fromKeys = false)
