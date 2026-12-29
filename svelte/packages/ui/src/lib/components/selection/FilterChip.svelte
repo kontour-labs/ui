@@ -10,6 +10,7 @@
 		selected?: boolean;
 		/** Hears each change the reader makes. */
 		onSelectedChange?: (selected: boolean) => void;
+		/** It stays as it is, and can't be pressed. */
 		disabled?: boolean;
 		/** Drawn before the label while it is chosen, which the chip makes room for: `theme.icons.check`. */
 		selectedIcon?: IconSource;

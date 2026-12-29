@@ -5,20 +5,25 @@
 
 	/** Everything that isn't named here (`aria-label`, `id`) goes on the group. The space between the swatches is its `gap`. */
 	export interface ColourSwatchPickerProps<T> extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'> {
+		/** What there is to choose from, in order. */
 		options: readonly T[];
 		/** The chosen one. One that isn't in `options`, or `undefined`, is none of them. `bind:value` keeps yours in step. */
 		value?: T;
+		/** Called with the new choice whenever the reader makes one. */
 		onValueChange?: (value: T) => void;
 		/** What an option looks like, or `null` for one that has no colour of its own: "match the system". */
 		swatchColour: (option: T) => Colour | null;
 		/** What it is called, since a colour alone says nothing to somebody who can't see it. */
 		swatchLabel: (option: T) => string;
+		/** None of them can be chosen. */
 		disabled?: boolean;
+		/** How large each swatch is. */
 		swatchSize?: Length;
 		/** The glyph on an option with no colour. */
 		automaticIcon?: IconSource;
 		/** Its name in a form, whose value is `optionValue`'s. */
 		name?: string;
+		/** A form can't be sent until one is chosen. */
 		required?: boolean;
 		/** What a form sends for an option. The option itself, as text, where it is left out. */
 		optionValue?: (option: T) => string;

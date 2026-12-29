@@ -26,6 +26,7 @@
 		onclick?: MouseEventHandler<HTMLElement>;
 		/** For a row with no `role`: where the choice is, which makes the row a link. */
 		href?: string;
+		/** The row and its control stay as they are. */
 		disabled?: boolean;
 		/** Where the row sits in a run of them, which gives it a ground and decides its corners. Left out, it has no ground. */
 		position?: GroupPosition;

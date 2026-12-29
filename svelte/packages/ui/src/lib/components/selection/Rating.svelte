@@ -15,6 +15,7 @@
 		'aria-label': string;
 		/** Shows a score and doesn't ask for one. */
 		readonly?: boolean;
+		/** No score can be given. */
 		disabled?: boolean;
 		/** How many marks. */
 		count?: number;
@@ -26,12 +27,15 @@
 		icon?: IconSource;
 		/** One that is. A solid star where it is left out. */
 		filledIcon?: IconSource;
+		/** How large each mark is. The theme's large icon where it is left out. */
 		markSize?: Length;
+		/** The marks' colours. Any left out is the theme's. */
 		colours?: Partial<RatingColours>;
 		/** How the score is said. "3 out of 5" where it is left out. */
 		stateDescription?: (value: number) => string;
 		/** Its name in a form. */
 		name?: string;
+		/** A form can't be sent until a score is given. */
 		required?: boolean;
 	}
 </script>

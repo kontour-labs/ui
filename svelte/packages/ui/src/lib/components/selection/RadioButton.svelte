@@ -4,6 +4,7 @@
 	export interface RadioButtonProps extends Omit<HTMLInputAttributes, 'checked' | 'type' | 'children' | 'disabled'> {
 		/** Whether this is the chosen one. Nothing inside a `SelectionRow` or a `RadioGroup`, which say. */
 		selected?: boolean;
+		/** It can't be chosen. */
 		disabled?: boolean;
 	}
 </script>

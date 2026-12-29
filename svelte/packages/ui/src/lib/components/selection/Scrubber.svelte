@@ -12,6 +12,7 @@
 		value?: number;
 		/** Called with the new value as the timeline moves under the finger, and after it is thrown. */
 		onValueChange?: (value: number) => void;
+		/** The playhead can't be moved. */
 		disabled?: boolean;
 		/** The values at its start and its end, as `[0, 1]`. */
 		valueRange?: ValueRange;
@@ -33,6 +34,7 @@
 		stateDescription?: (value: number) => string;
 		/** Called when it has come to rest: after a drag, a throw, a tap or a key. */
 		onValueChangeFinished?: () => void;
+		/** The scrubber's colours. Any left out is the theme's. */
 		colours?: Partial<ScrubberColours>;
 	}
 </script>

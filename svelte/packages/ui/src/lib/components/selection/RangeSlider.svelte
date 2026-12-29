@@ -12,6 +12,7 @@
 		value?: ValueRange;
 		/** Called with both ends as the reader changes either, many times in a drag. */
 		onValueChange?: (value: ValueRange) => void;
+		/** Neither thumb moves. */
 		disabled?: boolean;
 		/** The values at the start and the end of the track, as `[0, 1]`. */
 		valueRange?: ValueRange;
@@ -37,6 +38,7 @@
 		startName?: string;
 		/** What the end is called in a form. */
 		endName?: string;
+		/** The slider's colours. Any left out is the theme's. */
 		colours?: Partial<SliderColours>;
 	}
 </script>
