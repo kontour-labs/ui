@@ -234,6 +234,8 @@ class ReorderableState internal constructor(
      * verify. Until this was, the only way into a drag was the gesture, so the
      * lifted row could not be tested, photographed for the documentation, or
      * driven from a keyboard affordance an app wanted to add. Pair with [stop].
+     *
+     * @param index Which row to pick up, by its place in the list.
      */
     fun start(index: Int) {
         val item = itemAt(index)
@@ -253,6 +255,9 @@ class ReorderableState internal constructor(
      * point — and each one is reported through [onReorder] so the caller can
      * click. The row crossing another is the moment the user is waiting to
      * feel; the pickup and the drop are the ones they can already see.
+     *
+     * @param delta How far to move it, in pixels. Negative goes back towards
+     *   the start.
      */
     fun drag(delta: Float) {
         if (draggingIndex == null) return
@@ -491,6 +496,10 @@ private const val PlacedWithin = 10
  * Remembers a [ReorderableState] for the list in [listState]. [onMove] is
  * called each time the lifted row passes another, with where it was and where
  * it now is.
+ *
+ * @param listState The state of the `LazyColumn` the rows are in.
+ * @param onMove Called with where the row was and where it now is, each time it
+ *   passes another. Move the item in your list here.
  */
 @Composable
 fun rememberReorderableState(
@@ -625,12 +634,15 @@ enum class ReorderHandleSide { Start, End }
  * the [OverlayHost][io.kontour.ui.overlay.OverlayHost] the list is in. Give the
  * items keys: without one it is the content that moves, and the focus stays.
  *
+ * @param state The state its whole list shares.
  * @param index The row's index **in the `LazyColumn`**, which is also what
  *   `onMove` is given. In a list of rows and nothing else that is the row's
  *   index in the collection; with a header item above them it is one more, and
  *   `onMove` takes the header off both before it moves anything. An item that is
  *   not a `ReorderableItem` — a header, a footer, a "load more" — is never where
  *   a drag lands, so a row carried over one stays where it was.
+ * @param itemCount How many rows there are, so that the last has no way to move
+ *   down.
  * @param shape The row's own shape, for the shadow it casts while lifted.
  *   Null — the default — derives it from [index] and [itemCount], which is what
  *   decides a row's corners everywhere else here: a first row is rounded on top,
@@ -659,6 +671,9 @@ enum class ReorderHandleSide { Start, End }
  *   in it should never move one. [DragStart.Immediate] takes any pointer on its
  *   first movement up or down, a finger included, which then cannot scroll the
  *   list from the row. The handle picks up at once whatever this says.
+ * @param moveUpLabel What a screen reader calls moving the row up.
+ * @param moveDownLabel What a screen reader calls moving the row down.
+ * @param content The row.
  */
 @Composable
 fun LazyItemScope.ReorderableItem(

@@ -105,6 +105,12 @@ object IndexScrollerDefaults {
      * disabled grey for a label with nothing under it — except at high
      * contrast, where an empty label keeps the muted ink, because it can still
      * be pressed and has to be read.
+     *
+     * @param label A label with something under it.
+     * @param current The label of the section at the top of the list, which is
+     *   also drawn bold, so it is not told apart by colour alone.
+     * @param empty A label with nothing under it.
+     * @param disabled Every label, while the scroller is disabled.
      */
     @Composable
     @ReadOnlyComposable
