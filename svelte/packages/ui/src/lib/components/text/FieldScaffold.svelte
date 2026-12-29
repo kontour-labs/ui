@@ -25,6 +25,8 @@
 		trailing?: Snippet;
 		/** What is under the control, within the same outline. Given or not for good: one that comes and goes folds itself. */
 		inside?: Snippet;
+		/** No box round the control, which draws its own: a `CodeInput` has one for each character. */
+		bare?: boolean;
 		variant?: TextFieldVariant;
 		shape?: Shape;
 		colours?: Partial<TextFieldColours>;
@@ -53,6 +55,7 @@
 		trailingIcon,
 		trailing,
 		inside,
+		bare = false,
 		variant = 'outlined',
 		shape = 'field',
 		colours,
@@ -140,7 +143,9 @@ error under it.
 	{#if label}
 		<label class="label k-type-label-medium" for={control}><SlotContent content={label} /></label>
 	{/if}
-	<div
+	{#if bare}
+		{@render children()}
+	{:else}<div
 		class={['frame', inside ? 'holds' : row]}
 		style={styles({ 'border-radius': radiusValue(shape), 'corner-shape': cornerValue(shape) })}
 		{@attach focusesInput}
@@ -151,7 +156,7 @@ error under it.
 		{:else}
 			{@render parts()}
 		{/if}
-	</div>
+	</div>{/if}
 	<!--
 		Always there, and empty when there is nothing to say: a screen reader only
 		announces a change to a region it already knew about.

@@ -268,6 +268,184 @@ test.describe('PasswordField and SecretField', () => {
 	});
 });
 
+test.describe('CodeInput', () => {
+	const at = '/components/code-input';
+	const field = (page: Page) => page.getByLabel('Code from your messages');
+	/** Which boxes are lit, by their place. */
+	const lit = (page: Page) =>
+		page.locator('.stage .box').evaluateAll((boxes) => boxes.flatMap((it, i) => (it.hasAttribute('data-active') ? [i] : [])));
+
+	test('fills a box for each character, and lights the next', async ({ page }) => {
+		await open(page, at);
+		await page.locator('.stage .box').nth(3).click({ force: true });
+		await expect(field(page)).toBeFocused();
+		await expect.poll(() => lit(page)).toEqual([0]);
+		await page.keyboard.type('1x2 3');
+		await expect(field(page)).toHaveValue('123');
+		await expect.poll(() => lit(page)).toEqual([3]);
+		await page.keyboard.press('Backspace');
+		await expect(field(page)).toHaveValue('12');
+		await expect.poll(() => lit(page)).toEqual([2]);
+		await page.keyboard.type('34567');
+		await expect(field(page)).toHaveValue('123456');
+		await expect.poll(() => lit(page)).toEqual([5]);
+	});
+
+	test('a press goes to the end of what is typed, and a selection lights all it has', async ({ page }) => {
+		await open(page, at);
+		await field(page).pressSequentially('1234');
+		await page.locator('.stage .box').first().click({ force: true });
+		expect(await caret(field(page))).toBe(4);
+		await page.keyboard.press('ControlOrMeta+a');
+		await expect.poll(() => lit(page)).toEqual([0, 1, 2, 3]);
+		await page.keyboard.type('9');
+		await expect(field(page)).toHaveValue('9');
+	});
+
+	test('takes a paste however it is written, cut to length, and a whole one over another', async ({ page }) => {
+		await open(page, at);
+		await field(page).focus();
+		await paste(field(page), '123-456');
+		await expect(field(page)).toHaveValue('123456');
+		await paste(field(page), ' 654 32100 ');
+		await expect(field(page)).toHaveValue('654321');
+		await paste(field(page), 'no code');
+		await expect(field(page)).toHaveValue('654321');
+	});
+
+	test('says when it is complete, once each time', async ({ page }) => {
+		await open(page, at);
+		await field(page).pressSequentially('123456');
+		await expect(page.getByText('Complete: 123456', { exact: true })).toBeVisible();
+		await page.keyboard.type('7');
+		await page.keyboard.press('Backspace');
+		await page.keyboard.type('9');
+		await expect(page.getByText('Complete: 123456, 123459', { exact: true })).toBeVisible();
+		// As the browser fills one in from a message.
+		await field(page).fill('654 321');
+		await expect(page.getByText('Complete: 123456, 123459, 654321', { exact: true })).toBeVisible();
+	});
+
+	test('keeps letters as they are typed, where it takes them', async ({ page }) => {
+		await open(page, at);
+		await expect(field(page)).toHaveAttribute('inputmode', 'numeric');
+		await expect(field(page)).toHaveAttribute('autocomplete', 'one-time-code');
+		await page.getByLabel('Letters').check();
+		await expect(field(page)).toHaveAttribute('inputmode', 'text');
+		await field(page).pressSequentially('aB-3é');
+		await expect(field(page)).toHaveValue('aB3');
+		// And lets go of them when it doesn't.
+		await page.getByLabel('Letters').uncheck();
+		await expect(field(page)).toHaveValue('3');
+	});
+
+	test('hidden, it is not a password, and can’t be copied', async ({ page }) => {
+		await open(page, at);
+		const copies = () => field(page).evaluate((it) => it.dispatchEvent(new ClipboardEvent('copy', { bubbles: true, cancelable: true })));
+		expect(await copies()).toBe(true);
+		await page.getByLabel('Masked').check();
+		await expect(field(page)).toHaveAttribute('type', 'text');
+		expect(await field(page).evaluate((it) => getComputedStyle(it).getPropertyValue('-webkit-text-security'))).toBe('disc');
+		expect(await copies()).toBe(false);
+	});
+
+	test('an error outranks the focus, and leaves the box its ground', async ({ page }) => {
+		await open(page, at);
+		await page.getByLabel('Error').check();
+		await field(page).focus();
+		const edges = () =>
+			page.locator('.stage .box').evaluateAll((boxes) => new Set(boxes.map((it) => getComputedStyle(it, '::after').borderTopColor)).size);
+		const grounds = () => page.locator('.stage .box').evaluateAll((boxes) => new Set(boxes.map((it) => getComputedStyle(it).backgroundColor)).size);
+		await expect.poll(edges).toBe(1);
+		await expect.poll(grounds).toBe(2);
+	});
+
+	test('is sent by its form, and goes back when that is reset', async ({ page }) => {
+		await open(page, at);
+		await field(page).pressSequentially('1234');
+		expect(await sent(field(page))).toEqual([['code', '1234']]);
+		await field(page).evaluate((it: HTMLInputElement) => {
+			const form = document.createElement('form');
+			it.closest('.stage')!.append(form);
+			it.setAttribute('form', (form.id = 'again'));
+			form.reset();
+		});
+		await expect(field(page)).toHaveValue('');
+		await field(page).pressSequentially('5');
+		await expect(field(page)).toHaveValue('5');
+	});
+
+	test('is whole in the first HTML', async ({ browser }) => {
+		const context = await browser.newContext({ javaScriptEnabled: false });
+		const page = await context.newPage();
+		await page.goto('/specimen/codeinput');
+		await expect(page.getByLabel('Code')).toHaveValue('4821');
+		await expect(page.locator('.box')).toHaveCount(6);
+		await context.close();
+	});
+
+	test('keeps what was typed before the JavaScript arrived', async ({ page }) => {
+		let release = () => {};
+		const held = new Promise<void>((resolve) => (release = resolve));
+		await page.route('**/*.js', async (route) => {
+			await held;
+			await route.continue();
+		});
+		await page.goto(at, { waitUntil: 'commit' });
+		await field(page).fill('123-456');
+		release();
+		await page.locator('html[data-hydrated]').waitFor({ state: 'attached' });
+		await expect(field(page)).toHaveValue('123456');
+		await expect(page.getByText('Complete: 123456', { exact: true })).toBeVisible();
+	});
+
+	test('eight boxes fit a narrow phone, with text at 200%, and run from the left in Arabic', async ({ page }) => {
+		await page.setViewportSize({ width: 320, height: 640 });
+		await open(page, `${at}?dir=rtl`);
+		await choose(page, 'Length', '8');
+		await page.addStyleTag({ content: 'html { font-size: 200% }' });
+		await page.evaluate(() => (document.documentElement.dir = 'rtl'));
+		await field(page).pressSequentially('12345678');
+		const { boxes, room, letter } = await field(page).evaluate((input) => {
+			const style = getComputedStyle(input);
+			const canvas = document.createElement('canvas').getContext('2d')!;
+			canvas.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+			return {
+				boxes: [...input.parentElement!.querySelectorAll('.box')].map((it) => it.getBoundingClientRect()).map(({ left, right }) => ({ left, right })),
+				room: input.closest('.room')!.getBoundingClientRect().toJSON() as DOMRect,
+				letter: canvas.measureText('8').width,
+			};
+		});
+		expect(boxes).toHaveLength(8);
+		for (const [i, box] of boxes.entries()) {
+			expect(box.right - box.left).toBeGreaterThan(letter);
+			if (i > 0) expect(box.left).toBeGreaterThan(boxes[i - 1]!.right);
+		}
+		expect(boxes[0]!.left).toBeGreaterThanOrEqual(room.left - 0.5);
+		expect(boxes[7]!.right).toBeLessThanOrEqual(room.right + 0.5);
+	});
+
+	test('nothing scrolls its characters out of their boxes', async ({ page }) => {
+		await open(page, at);
+		await field(page).pressSequentially('123456');
+		for (const key of ['Home', 'End', 'ArrowLeft', 'End']) await page.keyboard.press(key);
+		expect(await field(page).evaluate((it) => it.scrollLeft)).toBe(0);
+		// Each letter is a box and the space after it further along, and the first in the middle of its own.
+		const off = await field(page).evaluate((it) => {
+			const style = getComputedStyle(it);
+			const canvas = document.createElement('canvas').getContext('2d')!;
+			canvas.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+			const letter = canvas.measureText('0').width;
+			const [first, second] = [...it.parentElement!.querySelectorAll('.box')].map((box) => box.getBoundingClientRect());
+			return [
+				Math.abs(letter + Number.parseFloat(style.letterSpacing) - (second!.left - first!.left)),
+				Math.abs(Number.parseFloat(style.paddingLeft) + letter / 2 - first!.width / 2),
+			];
+		});
+		for (const it of off) expect(it).toBeLessThan(0.2);
+	});
+});
+
 test.describe('SearchField', () => {
 	test('asks once the typing stops, and at once for Enter', async ({ page }) => {
 		await page.clock.install();

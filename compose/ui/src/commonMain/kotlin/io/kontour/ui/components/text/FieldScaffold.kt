@@ -136,6 +136,11 @@ internal fun FieldScaffold(
      * this is outside them, a control of its own. Null, the outline is the row.
      */
     below: (@Composable () -> Unit)? = null,
+    /**
+     * No box round [content], which draws its own: a [CodeInput] has one for each
+     * character. None of what goes in or on a frame is used then.
+     */
+    bare: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
     val motion = Theme.motion
@@ -320,7 +325,9 @@ internal fun FieldScaffold(
 
             trailing?.invoke()
         }
-        if (below == null) {
+        if (bare) {
+            Row(Modifier.fillMaxWidth(), content = content)
+        } else if (below == null) {
             FrameRow(
                 Modifier
                     .fillMaxWidth()
