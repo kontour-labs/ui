@@ -10,16 +10,25 @@
 		value?: string;
 		/** Called with the new text whenever the reader changes it. */
 		onValueChange?: (value: string) => void;
+		/** It can't be typed in, and a form leaves it out. */
 		disabled?: boolean;
+		/** What the field is for, over it. A string, because it is also the field's name. */
 		label?: string;
+		/** An example of what goes in it, which goes as soon as something is typed. */
 		placeholder?: string;
+		/** Help, under the field. */
 		supporting?: string;
+		/** What is wrong, in place of `supporting`. Giving one is what makes the field an error. */
 		errorMessage?: string;
 		/** How the digits are grouped, and how many it takes. As they are typed, up to fifteen, where it is left out. */
 		format?: PhoneFormat;
+		/** How the field is drawn: with an edge, a ground or neither. */
 		variant?: TextFieldVariant;
+		/** The box's corners. */
 		shape?: Shape;
+		/** The field's colours. Any left out is the variant's. */
 		colours?: Partial<TextFieldColours>;
+		/** The field's measurements. Any left out is the theme's. */
 		metrics?: Partial<TextFieldMetrics>;
 	}
 </script>
