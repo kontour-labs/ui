@@ -326,7 +326,6 @@ export interface Motion {
 	fast: number;
 	default: number;
 	slow: number;
-	deliberate: number;
 	standard: CubicBezier;
 	enter: CubicBezier;
 	exit: CubicBezier;
@@ -938,7 +937,6 @@ export const motion: Motion = {
 	fast: 150,
 	default: 220,
 	slow: 400,
-	deliberate: 600,
 	standard: [0.16, 1, 0.3, 1],
 	enter: [0.05, 0.7, 0.1, 1],
 	exit: [0.3, 0, 0.8, 0.15],

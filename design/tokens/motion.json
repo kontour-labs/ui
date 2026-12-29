@@ -4,8 +4,7 @@
     "instant": 0,
     "fast": 150,
     "default": 220,
-    "slow": 400,
-    "deliberate": 600
+    "slow": 400
   },
   "easings": {
     "standard": [0.16, 1, 0.3, 1],

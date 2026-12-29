@@ -2784,7 +2784,6 @@
         "fast: Int",
         "default: Int",
         "slow: Int",
-        "deliberate: Int",
         "standard: Easing",
         "enter: Easing",
         "exit: Easing",
@@ -5793,11 +5792,11 @@
         "inactive: Color = Palette.GreyHcInactive"
       ] },
       "isPageTransitionActive": { "kind": "composable", "in": "ui/motion", "params": [] },
+      "jetBrainsMonoFontFamily": { "kind": "composable", "in": "ui/theme", "params": [] },
       "joinSentences": { "kind": "function", "in": "ui/theme", "params": [
         "parts: List<String>",
         "separator: String"
       ] },
-      "jetBrainsMonoFontFamily": { "kind": "composable", "in": "ui/theme", "params": [] },
       "kontourColourScheme": { "kind": "function", "in": "ui/theme", "params": [
         "dark: Boolean",
         "contrast: ContrastLevel"

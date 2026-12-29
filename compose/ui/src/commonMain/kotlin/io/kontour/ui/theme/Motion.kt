@@ -59,11 +59,6 @@ data class Motion(
     val default: Int,
     /** Something that travels a long way, in milliseconds. */
     val slow: Int,
-    /**
-     * The longest time, in milliseconds, for an app to use: nothing in the
-     * library takes it.
-     */
-    val deliberate: Int,
     /** The house easing: a strong ease-out. `cubic-bezier(0.16, 1, 0.3, 1)`. */
     val standard: Easing,
     /** For elements entering the screen — decelerates into place. */
@@ -146,7 +141,6 @@ fun kontourMotion(reduceMotion: Boolean): Motion = Motion(
     fast = 150,
     default = 220,
     slow = 400,
-    deliberate = 600,
     standard = CubicBezierEasing(0.16f, 1f, 0.30f, 1f),
     enter = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f),
     exit = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f),
