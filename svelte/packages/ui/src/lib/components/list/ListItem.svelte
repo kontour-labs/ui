@@ -104,7 +104,9 @@ A row: what it is, and what comes before and after it.
 {#snippet words()}
 	{@render rail?.rail()}
 	{#if leading}
-		<span class="leading"><SlotContent content={leading} /></span>
+		<span class="leading">
+			{#if rail}<span class="own" {@attach rail.leading}><SlotContent content={leading} /></span>{:else}<SlotContent content={leading} />{/if}
+		</span>
 	{/if}
 	{#if label || overline || supporting}
 		<span class="words">
@@ -322,7 +324,15 @@ A row: what it is, and what comes before and after it.
 		& > .leading {
 			grid-area: 1 / 1 / -1;
 			align-self: center;
+			min-width: var(--_leading, 0px);
 			margin-inline-end: var(--k-spacing-md);
+			/* Times and numbers are read down the rows. */
+			font-variant-numeric: tabular-nums;
+		}
+		& > .leading > .own {
+			display: flex;
+			align-items: center;
+			min-width: 0;
 		}
 		& > .words {
 			display: contents;

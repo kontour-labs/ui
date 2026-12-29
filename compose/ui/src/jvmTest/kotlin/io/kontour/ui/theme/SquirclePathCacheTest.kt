@@ -1,5 +1,7 @@
 package io.kontour.ui.theme
 
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
@@ -35,7 +37,14 @@ import kotlin.test.assertSame
  * same object coming back is proof no work was redone. Counting rebuilds
  * directly would mean a hole in the shape's API for a test to look through.
  */
+@OptIn(InternalComposeUiApi::class)
 class SquirclePathCacheTest {
+
+    init {
+        // A composition does this, and there is none here: without it the class
+        // only passed after another that had one.
+        registerSkikoComposeImplementation()
+    }
 
     private val density = Density(1f)
 

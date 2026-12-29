@@ -115,6 +115,7 @@ import kotlinx.coroutines.flow.collectLatest
  *   are. They are as wide as they are tall until there is no room for that many,
  *   and then narrower.
  * @param supporting Guidance shown below the boxes. Replaced by [errorMessage].
+ * @param errorMessage What is wrong with the code, in place of [supporting].
  * @param masked Hides the characters, as a [SecretField] does, for a PIN that
  *   someone could look over a shoulder at.
  * @param allowLetters Takes the letters A to Z too, in either case and as they
@@ -122,6 +123,7 @@ import kotlinx.coroutines.flow.collectLatest
  * @param onComplete Called with the code each time the last box is filled,
  *   however it was: typed, pasted, filled in, or set in [state]. Not for a code
  *   the field starts with.
+ * @param variant Whether the boxes are drawn as an outline, a fill or neither.
  */
 @Composable
 fun CodeInput(

@@ -165,10 +165,11 @@ fun <T> BranchTimeline(
 ) {
     val shape = remember(items, key, parents, progress) { BranchShape.of(items, key, parents, progress) }
     val stops = branchStops(items, parents, content)
+    val leads = remember { LeadingColumn() }
     Column(modifier.fillMaxWidth()) {
         items.forEachIndexed { index, item ->
             androidx.compose.runtime.key(key(item)) {
-                BranchRow(shape, stops, index, enabled, progressMotion, colours, nodeSize, laneWidth, gutterWidth)
+                BranchRow(shape, stops, index, enabled, progressMotion, colours, nodeSize, laneWidth, gutterWidth, leads)
             }
         }
     }
@@ -295,6 +296,7 @@ private fun BranchRow(
     nodeSize: Dp,
     laneWidth: Dp,
     gutterWidth: Dp,
+    leads: LeadingColumn? = null,
 ) {
     RailListRow(
         stop = stops[index],
@@ -309,6 +311,7 @@ private fun BranchRow(
         disabledContainerColour = Color.Transparent,
         edged = false,
         gapBelow = 0.dp,
+        leads = leads,
     )
 }
 

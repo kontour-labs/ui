@@ -72,6 +72,11 @@ On `main`, and in the next release.
 
 ### Fixed
 
+- **Labels in a `TimelineList` and a `BranchTimeline` start in one line beside their times.**
+  Each row's `leading` was as wide as its own words, so the label after 08:12 and the one
+  after 08:29 were 3px apart. They are all as wide as the widest now, with digits of one
+  width. In a Compose `timelineList` or `branchTimeline`, inside a `LazyColumn`, only the
+  digits are: times with different numbers of digits still differ there.
 - **A `Pagination` keeps its width from page to page**, so its arrows stay under the
   pointer.
 - **A `Switch` dragged past its end waits for the finger to come back.** Its thumb moved

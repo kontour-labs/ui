@@ -118,6 +118,8 @@ test.describe('NavBar', () => {
 		await flag(page, 'Search in the bar');
 		expect((await box(named(page, 'Search stops'))).width).toBeCloseTo(320, 0);
 		await page.setViewportSize({ width: 390, height: 800 });
+		// The page about it is laid out again a frame later, and the bar goes with it.
+		await still(named(page, 'Plan'));
 		const [map, search, plan] = [await box(named(page, 'Map')), await box(named(page, 'Search stops')), await box(named(page, 'Plan'))];
 		expect(search.width).toBeLessThan(200);
 		expect(search.x - map.x - map.width).toBeCloseTo(plan.x - search.x - search.width, 0);

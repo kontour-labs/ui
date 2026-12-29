@@ -24,6 +24,7 @@
 		allowLetters?: boolean;
 		/** Called with the code each time the last box is filled, however it was: typed, pasted, filled in or set. Not for one it starts with. */
 		onComplete?: (value: string) => void;
+		/** How the boxes are drawn: with an edge, a ground or neither. */
 		variant?: TextFieldVariant;
 	}
 </script>

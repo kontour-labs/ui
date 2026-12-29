@@ -1,5 +1,7 @@
 package io.kontour.ui.components.list
 
+import io.kontour.ui.components.display.tabular
+import io.kontour.ui.foundation.LocalTextStyle
 import io.kontour.ui.overlay.contextMenuAction
 import io.kontour.ui.overlay.LocalContextMenuOpener
 import io.kontour.ui.theme.clipProxy
@@ -237,6 +239,8 @@ fun ListItem(
  * @param startPadding The space before the first region, where the row would
  *   otherwise have [ListItemDefaults.ContentInset].
  * @param labelModifier Wraps the label's region, when there is one.
+ * @param leadingModifier Wraps the leading region, when there is one, and gives its
+ *   words digits of one width: for rows whose times or numbers are read down.
  * @param edged Whether the row outlines itself at the contrast tier that asks
  *   for edges. Off for a row with no ground of its own to outline.
  * @param disabledContainerColour The ground while disabled.
@@ -257,6 +261,7 @@ internal fun ListItemImpl(
     slots: ListItemScope,
     startPadding: Dp = ListItemDefaults.ContentInset,
     labelModifier: Modifier = Modifier,
+    leadingModifier: Modifier? = null,
     edged: Boolean = true,
     disabledContainerColour: Color = Theme.colours.surfaceSunken.copy(alpha = 0.5f),
     /**
@@ -416,12 +421,18 @@ internal fun ListItemImpl(
                 val muted = if (enabled) colours.contentMuted else colours.contentDisabled
 
                 slots.leading?.let { leading ->
-                    Box(contentAlignment = Alignment.Center) {
+                    Box(leadingModifier ?: Modifier, contentAlignment = Alignment.Center) {
                         // Muted and `iconLarge`, which is what the old `leadingIcon`
                         // parameter did. Anything that is not a bare glyph — an avatar, a
                         // checkbox — sets its own colours and is unaffected.
                         ProvideContentColour(muted) {
-                            ContentSlot(iconSize = Theme.sizing.iconLarge, content = leading)
+                            if (leadingModifier == null) {
+                                ContentSlot(iconSize = Theme.sizing.iconLarge, content = leading)
+                            } else {
+                                ProvideTextStyle(LocalTextStyle.current.tabular()) {
+                                    ContentSlot(iconSize = Theme.sizing.iconLarge, content = leading)
+                                }
+                            }
                         }
                     }
                 }

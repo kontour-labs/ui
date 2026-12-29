@@ -1,4 +1,5 @@
 import { getContext, setContext, type Snippet } from 'svelte';
+import type { Attachment } from 'svelte/attachments';
 
 /** A timeline's rail, down the start of a `ListItem`. */
 export interface RowRail {
@@ -6,6 +7,8 @@ export interface RowRail {
 	readonly clear: boolean;
 	/** What is drawn: cells of the row's own grid, whose `label` line is the one that the label is on. */
 	readonly rail: Snippet;
+	/** For what is in its `leading`, which is as wide as the widest of the list's: `--_leading`. */
+	readonly leading?: Attachment<HTMLElement>;
 }
 
 const key = Symbol('kontour-row-rail');
