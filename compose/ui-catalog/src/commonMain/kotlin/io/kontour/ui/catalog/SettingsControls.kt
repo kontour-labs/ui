@@ -102,7 +102,6 @@ fun SettingToggle(
 fun DisplaySettingsControls(
     settings: CatalogSettings,
     systemDark: Boolean,
-    showFrameTimes: Boolean = false,
 ) {
     // Read here as well as at the theme, so a control the reader has not touched
     // shows what they are actually getting rather than what the host would
@@ -154,9 +153,6 @@ fun DisplaySettingsControls(
     ) { settings.highContrast = it }
     SettingToggle("Reduce motion", reduceMotion) { settings.reduceMotion = it }
     SettingToggle("Right to left", settings.rightToLeft) { settings.rightToLeft = it }
-    if (showFrameTimes) {
-        SettingToggle("Frame times", settings.frameTimes) { settings.frameTimes = it }
-    }
 
     Text(
         text = "Text size",
@@ -182,7 +178,15 @@ fun DisplaySettingsControls(
         onSelectedIndexChange = { settings.haptics = hapticsLevels[it] },
         modifier = Modifier.fillMaxWidth(),
     )
+}
 
+/**
+ * The conditions a build is tested under, on the Tools page rather than in the
+ * display settings: they are for whoever is building a screen, and there they
+ * pushed a reader's own settings down the panel.
+ */
+@Composable
+internal fun TestConditionsControls(settings: CatalogSettings) {
     Text(
         text = "Input modality",
         style = Theme.typography.labelMedium,
@@ -196,8 +200,6 @@ fun DisplaySettingsControls(
         modifier = Modifier.fillMaxWidth(),
     )
 
-    // Last: a tool for whoever is building the screen, not a setting a reader
-    // opened the panel for, so it does not push theirs further down.
     Text(
         text = "Pseudo-locale",
         style = Theme.typography.labelMedium,
@@ -209,6 +211,8 @@ fun DisplaySettingsControls(
         onSelectedIndexChange = { settings.pseudoLocale = pseudoLocales[it].second },
         modifier = Modifier.fillMaxWidth(),
     )
+
+    SettingToggle("Frame times", settings.frameTimes) { settings.frameTimes = it }
 }
 
 /**

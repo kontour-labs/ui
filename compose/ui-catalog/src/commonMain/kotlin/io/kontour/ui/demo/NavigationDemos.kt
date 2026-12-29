@@ -248,6 +248,8 @@ private val barMore = Knob.Flag("More")
 
 internal val NavBarDemo = ComponentDemo(
     slug = "nav-bar",
+    name = "NavBar",
+    summary = "Use a NavBar for the three to five main parts of an app on a phone.",
     knobs = listOf(barStyle, barLabels, barSearch, barSearchPlacement, barAction, barItemWidth, barMarker, barRounded, barDrag, barMore),
 ) {
     var here by remember { mutableStateOf("map") }
@@ -331,6 +333,8 @@ private val railFew = Knob.Flag("Fewer")
 
 internal val NavRailDemo = ComponentDemo(
     slug = "nav-rail",
+    name = "NavRail",
+    summary = "Use a NavRail on a window that's at least 600 dp wide.",
     knobs = listOf(railExpanded, railToggle, railTree, railAlignment, railDrag, railFew),
 ) {
     var here by remember { mutableStateOf("map") }
@@ -359,7 +363,11 @@ internal val NavRailDemo = ComponentDemo(
 
 private val modalSide = Knob.Choice("Side", SheetSide.entries.toList(), SheetSide.Start)
 
-internal val ModalNavRailDemo = ComponentDemo(slug = "modal-nav-rail", knobs = listOf(modalSide)) {
+internal val ModalNavRailDemo = ComponentDemo(
+    slug = "modal-nav-rail",
+    name = "ModalNavRail",
+    summary = "Use a ModalNavRail on a phone that has more destinations than a NavBar can hold.",
+    knobs = listOf(modalSide)) {
     var open by remember { mutableStateOf(false) }
     var here by remember { mutableStateOf("map") }
     var groupOpen by remember { mutableStateOf(true) }
@@ -378,7 +386,11 @@ internal val ModalNavRailDemo = ComponentDemo(slug = "modal-nav-rail", knobs = l
     }
 }
 
-internal val NavScopeDemo = ComponentDemo(slug = "nav-scope") {
+internal val NavScopeDemo = ComponentDemo(
+    slug = "nav-scope",
+    name = "NavScope",
+    summary = "A NavScope is where you list your destinations.",
+) {
     var here by remember { mutableStateOf("map") }
     var groupOpen by remember { mutableStateOf(false) }
     // One set of destinations, drawn by a bar and by a rail. The group is a menu
@@ -398,7 +410,11 @@ internal val NavScopeDemo = ComponentDemo(slug = "nav-scope") {
 private val searchPlacement =
     Knob.Choice("Panel", NavExpandPlacement.entries.toList(), NavExpandPlacement.AboveKeyboard)
 
-internal val NavSearchDemo = ComponentDemo(slug = "nav-search", knobs = listOf(searchPlacement)) {
+internal val NavSearchDemo = ComponentDemo(
+    slug = "nav-search",
+    name = "NavSearch",
+    summary = "Use a NavSearch in a NavBar or a NavRail, when search is one of the main things people do in your app.",
+    knobs = listOf(searchPlacement)) {
     var here by remember { mutableStateOf("map") }
     var railOpen by remember { mutableStateOf(false) }
     val search = rememberNavSearchState()
@@ -440,6 +456,8 @@ private val suiteExpandable = Knob.Flag("Rail expands", initial = true)
 
 internal val NavigationSuiteScaffoldDemo = ComponentDemo(
     slug = "navigation-suite-scaffold",
+    name = "NavigationSuiteScaffold",
+    summary = "Put a NavigationSuiteScaffold around your app and list your destinations once.",
     knobs = listOf(suiteType, suiteBarStyle, suiteExpandable),
 ) {
     val type = this[suiteType]
@@ -488,6 +506,8 @@ private val topBarOpen = Knob.Choice(
 
 internal val TopBarDemo = ComponentDemo(
     slug = "top-bar",
+    name = "TopBar",
+    summary = "Use a TopBar at the top of every screen.",
     knobs = listOf(topBarStyle, topBarBack, topBarOpen, topBarFade, topBarPictures),
 ) {
     val style = this[topBarStyle]
@@ -680,6 +700,8 @@ private val tabDrag = Knob.Choice("Drag the marker", NavMarkerDrag.entries.toLis
 
 internal val TabBarDemo = ComponentDemo(
     slug = "tab-bar",
+    name = "TabBar",
+    summary = "Use a TabBar for views of one thing, such as a stop's departures, arrivals and map.",
     knobs = listOf(tabDivider, tabScrollable, tabDrag),
 ) {
     var tab by remember { mutableStateOf(1) }
@@ -742,6 +764,8 @@ private val documentSplit = Knob.Flag("Split view")
 
 internal val DocumentTabsDemo = ComponentDemo(
     slug = "document-tabs",
+    name = "DocumentTabs",
+    summary = "Use DocumentTabs when people have several things open side by side, such as trips that they're comparing.",
     knobs = listOf(documentCloses, documentAdds, documentMiddleClick, documentSplit),
 ) {
     var next by remember { mutableIntStateOf(5) }
@@ -865,7 +889,11 @@ private fun DocumentPane(
     }
 }
 
-internal val BreadcrumbsDemo = ComponentDemo(slug = "breadcrumbs") {
+internal val BreadcrumbsDemo = ComponentDemo(
+    slug = "breadcrumbs",
+    name = "Breadcrumbs",
+    summary = "Use Breadcrumbs on a wide window, for content that's several levels deep.",
+) {
     // The last crumb has no `onClick`, which is what makes it the current page
     // rather than a link back to itself.
     Breadcrumbs(
@@ -887,7 +915,11 @@ internal val BreadcrumbsDemo = ComponentDemo(slug = "breadcrumbs") {
  */
 private val paginationJump = Knob.Flag("Jump")
 
-internal val PaginationDemo = ComponentDemo(slug = "pagination", knobs = listOf(paginationJump)) {
+internal val PaginationDemo = ComponentDemo(
+    slug = "pagination",
+    name = "Pagination",
+    summary = "Use Pagination when people might want a particular page of results, or need to come back to one.",
+    knobs = listOf(paginationJump)) {
     var page by remember { mutableStateOf(19) }
     val allowJump = this[paginationJump]
     Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.md)) {

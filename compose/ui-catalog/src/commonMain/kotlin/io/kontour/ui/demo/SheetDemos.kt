@@ -339,6 +339,8 @@ private fun DemoScope.RecentreButton(modifier: Modifier = Modifier) = IconButton
 
 internal val BottomSheetDemo = ComponentDemo(
     slug = "bottom-sheet",
+    name = "BottomSheet",
+    summary = "Use a BottomSheet for content that belongs with what's behind it, such as a list of stops over a map.",
     knobs = listOf(sheetPresentation, sheetEdgeMorph, sheetAlignment, sheetControlsAlignment, sheetControlsAtFull, sheetControlsStack, sheetControlsStay, sheetSearchBar, sheetNoFade, sheetScrollsInPlace, sheetHero),
 ) {
     val presentation = this[sheetPresentation]
@@ -589,6 +591,8 @@ private val sheetRecedes = Knob.Flag("Recede the page", initial = true)
 
 internal val ModalBottomSheetDemo = ComponentDemo(
     slug = "modal-bottom-sheet",
+    name = "ModalBottomSheet",
+    summary = "Use a ModalBottomSheet for a short task on a phone, such as adding a stop or choosing filters.",
     knobs = listOf(sheetOpen, sheetDismissible, sheetRecedes, sheetAlignment),
 ) {
     // Keyed on the knob, so toggling it *resets* the sheet rather than fighting
@@ -669,6 +673,8 @@ private val sheetSide = Knob.Choice("Side", SheetSide.entries.toList(), SheetSid
  */
 internal val SideSheetDemo = ComponentDemo(
     slug = "side-sheet",
+    name = "SideSheet",
+    summary = "Use a SideSheet on a wide window for something that people use along with the screen, such as filters for a list.",
     knobs = listOf(sheetSide),
 ) {
     var open by remember { mutableStateOf(true) }
@@ -709,6 +715,8 @@ private val RoomBesideTheRail = 104.dp
 
 internal val ModalSideSheetDemo = ComponentDemo(
     slug = "modal-side-sheet",
+    name = "ModalSideSheet",
+    summary = "Use a ModalSideSheet on a wide window for a longer task, such as a form or a set of filters.",
     knobs = listOf(sheetSide, sheetDismissible),
 ) {
     var open by remember { mutableStateOf(false) }
@@ -813,6 +821,8 @@ private val headerBack = Knob.Flag("Back button")
 
 internal val SheetHeaderDemo = ComponentDemo(
     slug = "sheet-header",
+    name = "SheetHeader",
+    summary = "Put a SheetHeader first in any sheet.",
     knobs = listOf(headerStyle, headerBack),
 ) {
     var open by remember { mutableStateOf(true) }
@@ -851,7 +861,11 @@ internal val SheetHeaderDemo = ComponentDemo(
     }
 }
 
-internal val DragHandleDemo = ComponentDemo(slug = "drag-handle") {
+internal val DragHandleDemo = ComponentDemo(
+    slug = "drag-handle",
+    name = "DragHandle",
+    summary = "Every BottomSheet and ModalBottomSheet has a DragHandle already.",
+) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,

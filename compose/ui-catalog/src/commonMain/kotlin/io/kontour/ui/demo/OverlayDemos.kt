@@ -132,7 +132,11 @@ private val overlayDismissible = Knob.Flag("Dismissible", initial = true)
  */
 private val dialogLongForm = Knob.Flag("Long form", initial = false)
 
-internal val DialogDemo = ComponentDemo(slug = "dialog", knobs = listOf(overlayDismissible, dialogLongForm)) {
+internal val DialogDemo = ComponentDemo(
+    slug = "dialog",
+    name = "Dialog",
+    summary = "Use a Dialog for a short task that has to be finished or cancelled first, such as renaming a trip.",
+    knobs = listOf(overlayDismissible, dialogLongForm)) {
     var open by remember { mutableStateOf(false) }
     val dismissible = this[overlayDismissible]
     val longForm = this[dialogLongForm]
@@ -175,6 +179,8 @@ private val alertNeutral = Knob.Flag("Third answer", initial = true)
 
 internal val AlertDialogDemo = ComponentDemo(
     slug = "alert-dialog",
+    name = "AlertDialog",
+    summary = "Use an AlertDialog to check before doing something that can't be undone, such as deleting a trip.",
     knobs = listOf(alertDestructive, alertNeutral, overlayDismissible),
 ) {
     var open by remember { mutableStateOf(false) }
@@ -226,6 +232,8 @@ private val popoverAlignment =
 
 internal val PopoverDemo = ComponentDemo(
     slug = "popover",
+    name = "Popover",
+    summary = "Use a Popover to show something about a control without covering the rest of the screen, such as what a route number means.",
     knobs = listOf(popoverSide, popoverAlignment),
 ) {
     var open by remember { mutableStateOf(false) }
@@ -274,6 +282,8 @@ private val menuActionFilled = Knob.Flag("Filled actions")
 
 internal val DropdownMenuDemo = ComponentDemo(
     slug = "dropdown-menu",
+    name = "DropdownMenu",
+    summary = "Use a DropdownMenu for a few actions that don't need a button each, such as sharing, copying and deleting a trip.",
     knobs = listOf(menuMatchAnchor, menuActionRow, menuActionFilled),
 ) {
     val actionRow = this[menuActionRow]
@@ -329,7 +339,11 @@ internal val DropdownMenuDemo = ComponentDemo(
     }
 }
 
-internal val ContextMenuAreaDemo = ComponentDemo(slug = "context-menu-area") {
+internal val ContextMenuAreaDemo = ComponentDemo(
+    slug = "context-menu-area",
+    name = "ContextMenuArea",
+    summary = "Put a ContextMenuArea around something that has actions, such as a row or a photo.",
+) {
     val report: () -> Unit = { echo("Report a problem") }
     val suggest: () -> Unit = { echo("Suggest a correction") }
     Stage {
@@ -377,7 +391,11 @@ internal val ContextMenuAreaDemo = ComponentDemo(slug = "context-menu-area") {
 /** The bubble, or a card for something to read off. */
 private val tooltipStyle = Knob.Choice("Style", TooltipStyle.entries.toList(), TooltipStyle.Plain)
 
-internal val TooltipDemo = ComponentDemo(slug = "tooltip", knobs = listOf(tooltipStyle)) {
+internal val TooltipDemo = ComponentDemo(
+    slug = "tooltip",
+    name = "Tooltip",
+    summary = "Use a tooltip to name a control that's only an icon.",
+    knobs = listOf(tooltipStyle)) {
     var open by remember { mutableStateOf(false) }
     val style = this[tooltipStyle]
     Stage {
@@ -450,6 +468,8 @@ private val coachmarkSkipTo = Knob.Choice("Skip to", coachmarkSkips.keys.toList(
 
 internal val CoachmarkDemo = ComponentDemo(
     slug = "coachmark",
+    name = "Modifier.coachmark",
+    summary = "Use a coach mark to introduce something that people haven't found, or a tour to show them around the first time.",
     knobs = listOf(coachmarkSide, coachmarkTransition, coachmarkTone, coachmarkSkippable, coachmarkSkipTo, coachmarkDismissible),
 ) {
     val side = this[coachmarkSide]
@@ -555,6 +575,8 @@ private val toastCountdown =
 
 internal val ToastDemo = ComponentDemo(
     slug = "toast",
+    name = "Toast",
+    summary = "Use a toast to confirm something that someone has just done, such as saving a trip.",
     knobs = listOf(toastPosition, toastAlignment, toastCountdown),
 ) {
     val toasts = rememberToastHostState()
@@ -618,7 +640,11 @@ internal val ToastDemo = ComponentDemo(
     }
 }
 
-internal val LoadingOverlayDemo = ComponentDemo(slug = "loading-overlay") {
+internal val LoadingOverlayDemo = ComponentDemo(
+    slug = "loading-overlay",
+    name = "LoadingOverlay",
+    summary = "Use a LoadingOverlay when nothing else can be done until something finishes, such as taking a payment.",
+) {
     var busy by remember { mutableStateOf(false) }
     Stage {
         Button(
@@ -632,6 +658,8 @@ internal val LoadingOverlayDemo = ComponentDemo(slug = "loading-overlay") {
 
 internal val CommandPaletteDemo = ComponentDemo(
     slug = "command-palette",
+    name = "CommandPalette",
+    summary = "Use a CommandPalette in an app with many actions, so that people who use a keyboard can run any of them by typing part of its name.",
     knobs = listOf(overlayDismissible),
 ) {
     var open by remember { mutableStateOf(false) }
@@ -698,6 +726,8 @@ private val hostBackdrop = Knob.Choice("Backdrop", BackdropStyle.entries.toList(
 
 internal val OverlayHostDemo = ComponentDemo(
     slug = "overlay-host",
+    name = "OverlayHost",
+    summary = "Every app needs one OverlayHost, at its root and inside KontourTheme.",
     knobs = listOf(hostScrim, hostBackdrop),
 ) {
     var open by remember { mutableStateOf(false) }

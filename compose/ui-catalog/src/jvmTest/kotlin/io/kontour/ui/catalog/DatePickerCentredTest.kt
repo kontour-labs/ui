@@ -15,7 +15,6 @@ import io.kontour.ui.demo.CalendarMonthDemo
 import io.kontour.ui.demo.ComponentDemo
 import io.kontour.ui.demo.DateRangePickerDemo
 import io.kontour.ui.demo.DatePickerDemo
-import io.kontour.ui.demo.DemoCard
 import io.kontour.ui.overlay.OverlayHost
 import io.kontour.ui.theme.KontourTheme
 import kotlin.math.abs

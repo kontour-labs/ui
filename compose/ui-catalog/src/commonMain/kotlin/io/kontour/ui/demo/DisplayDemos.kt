@@ -144,6 +144,8 @@ private val cardClickable = Knob.Flag("Clickable")
 
 internal val CardDemo = ComponentDemo(
     slug = "card",
+    name = "Card",
+    summary = "Use a Card to group things that belong together, such as a stop and its next departures.",
     knobs = listOf(cardVariant, cardClickable),
 ) {
     val clickable = this[cardClickable]
@@ -168,7 +170,11 @@ private val tagClickable = Knob.Flag("Clickable", initial = false)
 
 private val tagEnabled = Knob.Flag("Enabled", initial = true)
 
-internal val TagDemo = ComponentDemo(slug = "tag", knobs = listOf(tagTone, tagClickable, tagEnabled)) {
+internal val TagDemo = ComponentDemo(
+    slug = "tag",
+    name = "Tag",
+    summary = "Use a Tag to label something with a word or two, such as \"On time\" or a platform number.",
+    knobs = listOf(tagTone, tagClickable, tagEnabled)) {
     val tone = this[tagTone]
     val clickable = this[tagClickable]
     val enabled = this[tagEnabled]
@@ -215,6 +221,8 @@ private val tagGroupEnabled = Knob.Flag("Enabled", initial = true)
 
 internal val TagGroupDemo = ComponentDemo(
     slug = "tag-group",
+    name = "TagGroup",
+    summary = "Use a TagGroup for labels that belong to each other, such as a line and its last stop, or a version and its status.",
     knobs = listOf(tagGroupJoin, tagGroupFlow, tagGroupApart, tagGroupClickable, tagGroupEnabled),
 ) {
     val join = this[tagGroupJoin]
@@ -250,7 +258,11 @@ internal val TagGroupDemo = ComponentDemo(
     }
 }
 
-internal val BadgeDemo = ComponentDemo(slug = "badge") {
+internal val BadgeDemo = ComponentDemo(
+    slug = "badge",
+    name = "Badge",
+    summary = "Use a Badge to show that something is new, or how many are waiting.",
+) {
     var count by remember { mutableStateOf(3) }
     Row(
         horizontalArrangement = Arrangement.spacedBy(Theme.spacing.lg),
@@ -288,7 +300,11 @@ private val avatarDecorations = Knob.Choice(
 /** A ring round each avatar, in the accent. */
 private val avatarBorder = Knob.Flag("Border")
 
-internal val AvatarDemo = ComponentDemo(slug = "avatar", knobs = listOf(avatarSize, avatarDecorations, avatarBorder)) {
+internal val AvatarDemo = ComponentDemo(
+    slug = "avatar",
+    name = "Avatar",
+    summary = "Use an Avatar for a person.",
+    knobs = listOf(avatarSize, avatarDecorations, avatarBorder)) {
     val size = this[avatarSize]
     val decorated = this[avatarDecorations]
     val border = if (this[avatarBorder]) BorderStroke(Theme.sizing.borderWidthStrong, Theme.colours.accent.solid) else null
@@ -332,7 +348,9 @@ private val progressUneven = Knob.Flag("Uneven steps")
 private val progressGapless = Knob.Flag("No gap")
 
 internal val ProgressDemo = ComponentDemo(
-    slug = "progress",
+    slug = "linear-progress",
+    name = "LinearProgress",
+    summary = "Use a LinearProgress to show how much of something is done.",
     knobs = listOf(progressIndeterminate, progressWorking, progressMeasured, progressUneven, progressGapless),
 ) {
     val indeterminate = this[progressIndeterminate]
@@ -414,7 +432,11 @@ private val UploadTick = 250.milliseconds
 
 private val bannerTone = Knob.Choice("Tone", Tone.entries.toList(), Tone.Warning)
 
-internal val BannerDemo = ComponentDemo(slug = "banner", knobs = listOf(bannerTone)) {
+internal val BannerDemo = ComponentDemo(
+    slug = "banner",
+    name = "Banner",
+    summary = "Use a Banner for something people need to know about the screen they're on, such as a disruption or a lost connection.",
+    knobs = listOf(bannerTone)) {
     var shown by remember { mutableStateOf(true) }
     val tone = this[bannerTone]
     if (shown) {
@@ -439,7 +461,11 @@ internal val BannerDemo = ComponentDemo(slug = "banner", knobs = listOf(bannerTo
 
 private val calloutTone = Knob.Choice("Tone", Tone.entries.toList(), Tone.Info)
 
-internal val CalloutDemo = ComponentDemo(slug = "callout", knobs = listOf(calloutTone)) {
+internal val CalloutDemo = ComponentDemo(
+    slug = "callout",
+    name = "Callout",
+    summary = "Use a Callout for a tip or a condition that belongs to the text around it.",
+    knobs = listOf(calloutTone)) {
     Callout(Modifier.fillMaxWidth(), tone = this[calloutTone]) {
         +"Melbourne, Sydney and Canberra do not currently support journey planning."
     }
@@ -493,6 +519,8 @@ private val timelineGrouped = Knob.Flag("Stops between", initial = false)
 
 internal val TimelineDemo = ComponentDemo(
     slug = "timeline",
+    name = "Timeline",
+    summary = "Use a Timeline for events in order, such as the parts of a trip or the stages of an order.",
     knobs = listOf(
         timelineConnector, timelineLoading, timelineIcons, timelineGrouped, timelineAcross, timelineLabels, timelineEqualWidths,
         timelineProgress, timelineMotion, timelineReversed,
@@ -581,6 +609,8 @@ private val timelineListTimesFirst = Knob.Flag("Times first", initial = false)
 
 internal val TimelineListDemo = ComponentDemo(
     slug = "timeline-list",
+    name = "TimelineList",
+    summary = "Use a TimelineList for a trip's stops or a delivery's updates, when each one is something to open.",
     knobs = listOf(
         timelineListStyle, timelineListProgress, timelineMotion, timelineReversed, timelineListLoading, timelineListIcons,
         timelineListGroups, timelineListNodes, timelineListTimesFirst,
@@ -723,6 +753,8 @@ private val branchProgress = Knob.Choice("Progress", listOf("None", "Deployed", 
 
 internal val BranchTimelineDemo = ComponentDemo(
     slug = "branch-timeline",
+    name = "BranchTimeline",
+    summary = "Use a BranchTimeline for a history that splits and joins again, such as a repository's commits or the versions of a document.",
     knobs = listOf(
         branchHistory, branchFeatureLine, branchReleaseColour, branchTipLoading, branchRingMerges, branchIcons, branchProgress,
         timelineMotion,
@@ -777,7 +809,9 @@ internal val BranchTimelineDemo = ComponentDemo(
 private val redactionOn = Knob.Flag("Loading", initial = true)
 
 internal val RedactionDemo = ComponentDemo(
-    slug = "redaction",
+    slug = "redacted",
+    name = "Redacted",
+    summary = "Wrap a layout in Redacted to draw it as placeholders while its content loads.",
     knobs = listOf(redactionOn),
 ) {
     // The same rows either way. That is the whole demonstration: nothing here
@@ -799,7 +833,11 @@ internal val RedactionDemo = ComponentDemo(
     }
 }
 
-internal val SkeletonDemo = ComponentDemo(slug = "skeleton") {
+internal val SkeletonDemo = ComponentDemo(
+    slug = "skeleton",
+    name = "Skeleton",
+    summary = "Use a Skeleton while content loads, when you know what shape it will be.",
+) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(Theme.spacing.md),
@@ -825,6 +863,8 @@ private val stateKind = Knob.Choice("State", listOf("Empty", "Error", "Loading")
 
 internal val EmptyStateDemo = ComponentDemo(
     slug = "empty-state",
+    name = "EmptyState",
+    summary = "Use an EmptyState where a list or a screen would be, when there's nothing to show.",
     knobs = listOf(stateKind),
 ) {
     val picked = this[stateKind]
@@ -859,7 +899,11 @@ internal val EmptyStateDemo = ComponentDemo(
     }
 }
 
-internal val AccordionDemo = ComponentDemo(slug = "accordion") {
+internal val AccordionDemo = ComponentDemo(
+    slug = "accordion",
+    name = "Accordion",
+    summary = "Use an Accordion for detail that only some people need, such as the facilities at a station.",
+) {
     var open by remember { mutableStateOf(false) }
     Accordion(
         expanded = open,
@@ -903,6 +947,8 @@ private val CounterWarning: Duration = 450.milliseconds
 
 internal val AnimatedCounterDemo = ComponentDemo(
     slug = "animated-counter",
+    name = "AnimatedCounter",
+    summary = "Use an AnimatedCounter for a number that changes while someone is looking at it, such as the minutes until a bus or the price of a trip.",
     knobs = listOf(counterWarn, counterHaptic),
 ) {
     var minutes by remember { mutableStateOf(14) }
@@ -949,7 +995,9 @@ private val marqueeEndless = Knob.Flag("Endless", initial = false)
 private val marqueeTravel = Knob.Choice("Travel", MarqueeTravel.entries.toList())
 
 internal val MarqueeDemo = ComponentDemo(
-    slug = "modifier-marquee",
+    slug = "marquee",
+    name = "Modifier.marquee",
+    summary = "Use Modifier.marquee on a line of text that usually fits and sometimes doesn't, such as the name of a stop.",
     knobs = listOf(marqueeTravel, marqueeDraggable, marqueeEndless),
 ) {
     val travel = this[marqueeTravel]
@@ -979,7 +1027,11 @@ internal val MarqueeDemo = ComponentDemo(
 
 private val statTrend = Knob.Choice("Trend", StatTrend.entries.toList())
 
-internal val StatDemo = ComponentDemo(slug = "stat", knobs = listOf(statTrend)) {
+internal val StatDemo = ComponentDemo(
+    slug = "stat",
+    name = "Stat",
+    summary = "Use a Stat for a number that matters on its own, such as the time until the next departure.",
+    knobs = listOf(statTrend)) {
     val trend = this[statTrend]
     Row(horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xl)) {
         Stat {
@@ -1023,6 +1075,8 @@ private val carouselParallax = Knob.Flag("Parallax")
 
 internal val CarouselDemo = ComponentDemo(
     slug = "carousel",
+    name = "Carousel",
+    summary = "Use a Carousel for a set of things to look through one at a time, such as photos of a stop.",
     knobs = listOf(carouselStyle, carouselPeek, carouselParallax, indicatorStyle),
 ) {
     val carousel = rememberCarouselState { 4 }
@@ -1072,6 +1126,8 @@ private val indicatorOrientation = Knob.Choice(
 
 internal val PageIndicatorDemo = ComponentDemo(
     slug = "page-indicator",
+    name = "PageIndicator",
+    summary = "Use a PageIndicator under a Carousel to show how many pages there are and which one is current.",
     knobs = listOf(indicatorStyle, indicatorOrientation),
 ) {
     val carousel = rememberCarouselState { 5 }
@@ -1102,7 +1158,11 @@ private val stripShapes = listOf(1.5f, 0.75f, 1f, 0.25f, 16f / 9f, 3f, 0.8f, 4f 
 
 private val stripShaped = Knob.Flag("Photo shapes", initial = true)
 
-internal val ThumbnailStripDemo = ComponentDemo(slug = "thumbnail-strip", knobs = listOf(stripShaped)) {
+internal val ThumbnailStripDemo = ComponentDemo(
+    slug = "thumbnail-strip",
+    name = "ThumbnailStrip",
+    summary = "Use a ThumbnailStrip under a Carousel of many pictures.",
+    knobs = listOf(stripShaped)) {
     val shaped = this[stripShaped]
     val pages = rememberCarouselState { stripPhotos.size }
     val shape = { page: Int -> stripShapes[page % stripShapes.size] }
@@ -1133,6 +1193,8 @@ private val kvDividers = Knob.Flag("Dividers")
 
 internal val KeyValueListDemo = ComponentDemo(
     slug = "key-value-list",
+    name = "KeyValueList",
+    summary = "Use a KeyValueList for the details of something, such as a stop's operator, zone and facilities.",
     knobs = listOf(kvDividers),
 ) {
     KeyValueList(showDividers = this[kvDividers], modifier = Modifier.fillMaxWidth()) {
@@ -1174,7 +1236,11 @@ private val KbdKeys = listOf(
  */
 private val kbdIcons = Knob.Flag("Icons", initial = true)
 
-internal val KbdDemo = ComponentDemo(slug = "kbd", knobs = listOf(kbdIcons)) {
+internal val KbdDemo = ComponentDemo(
+    slug = "kbd",
+    name = "Kbd",
+    summary = "Use a Kbd to show a keyboard shortcut beside what it does.",
+    knobs = listOf(kbdIcons)) {
     val icons = this[kbdIcons]
     Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
         Row(
@@ -1219,7 +1285,11 @@ internal val KbdDemo = ComponentDemo(slug = "kbd", knobs = listOf(kbdIcons)) {
     }
 }
 
-internal val SpinnerDemo = ComponentDemo(slug = "spinner") {
+internal val SpinnerDemo = ComponentDemo(
+    slug = "spinner",
+    name = "Spinner",
+    summary = "Use a Spinner when something is happening and you can't tell how long it will take.",
+) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(Theme.spacing.lg),
         verticalAlignment = Alignment.CenterVertically,
@@ -1290,6 +1360,8 @@ private val gaugeFlatEnds = Knob.Flag("Flat ends")
 
 internal val GaugeDemo = ComponentDemo(
     slug = "gauge",
+    name = "Gauge",
+    summary = "Use a Gauge to show where a value sits in a range, on a round dial.",
     knobs = listOf(
         gaugeIndicator,
         gaugeTicks,
@@ -1409,6 +1481,8 @@ private val meterAnimated = Knob.Flag("Animated", initial = true)
 
 internal val MeterDemo = ComponentDemo(
     slug = "meter",
+    name = "Meter",
+    summary = "Use a Meter to show how full or how high something is, on a straight scale.",
     knobs = listOf(
         meterOrientation,
         meterContent,
@@ -1492,6 +1566,8 @@ private val bubbleTail = Knob.Flag("Tail", initial = true)
 
 internal val ChatBubbleDemo = ComponentDemo(
     slug = "chat-bubble",
+    name = "ChatBubble",
+    summary = "Use a ChatBubble for each message in a conversation.",
     knobs = listOf(bubbleSide, bubblePosition, bubbleTail),
 ) {
     val side = this[bubbleSide]
@@ -1532,7 +1608,11 @@ private val DemoCard = DragType<String>("demo-card")
  * app land in it too, where the platform lets them: the desktop, a browser, an
  * iPad or Android tablet beside another app.
  */
-internal val DropZoneDemo = ComponentDemo(slug = "drop-zone", knobs = listOf(zoneFull, zoneEnabled)) {
+internal val DropZoneDemo = ComponentDemo(
+    slug = "drop-zone",
+    name = "DropZone",
+    summary = "Use a DropZone as an area for uploads, or as a place to drag something to, such as a bin.",
+    knobs = listOf(zoneFull, zoneEnabled)) {
     val full = this[zoneFull]
     var cards by remember { mutableStateOf(listOf("Timetable", "Fares", "Signage")) }
     var archived by remember { mutableStateOf(emptyList<String>()) }

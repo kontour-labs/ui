@@ -75,6 +75,8 @@ private val fieldEnabled = Knob.Flag("Enabled", initial = true)
 
 internal val TextFieldDemo = ComponentDemo(
     slug = "text-field",
+    name = "TextField",
+    summary = "Use a TextField to ask for one line of text.",
     knobs = listOf(fieldVariant, fieldError, fieldReadOnly, fieldEnabled),
 ) {
     val state = rememberTextFieldState("Perth Station")
@@ -91,7 +93,11 @@ internal val TextFieldDemo = ComponentDemo(
     )
 }
 
-internal val SearchFieldDemo = ComponentDemo(slug = "search-field") {
+internal val SearchFieldDemo = ComponentDemo(
+    slug = "search-field",
+    name = "SearchField",
+    summary = "Use a SearchField to filter a list or search as someone types.",
+) {
     // The clear button only appears once there is something to clear, which is
     // the behaviour worth showing — so this starts with text in it.
     val state = rememberTextFieldState("Elizabeth Quay")
@@ -111,7 +117,11 @@ internal val SearchFieldDemo = ComponentDemo(slug = "search-field") {
  */
 private val areaCode = Knob.Flag("Code")
 
-internal val TextAreaDemo = ComponentDemo(slug = "text-area", knobs = listOf(areaCode)) {
+internal val TextAreaDemo = ComponentDemo(
+    slug = "text-area",
+    name = "TextArea",
+    summary = "Use a TextArea for a note, a description or anything else that takes more than one line.",
+    knobs = listOf(areaCode)) {
     val code = this[areaCode]
     val state = remember(code) {
         TextFieldState(
@@ -152,6 +162,8 @@ private val fileDrops = Knob.Flag("Takes drops", initial = true)
  */
 internal val FileFieldDemo = ComponentDemo(
     slug = "file-field",
+    name = "FileField",
+    summary = "Use a FileField to ask for a file in a form.",
     knobs = listOf(fileMultiple, fileImages, fileSamples, fileEnabled, fileDrops),
 ) {
     val multiple = this[fileMultiple]
@@ -212,7 +224,9 @@ private val passwordIsNew = Knob.Flag("Sign-up field")
 private val passwordRevealLast = Knob.Flag("Show last typed", initial = true)
 
 internal val SpecialisedFieldsDemo = ComponentDemo(
-    slug = "specialised-fields",
+    slug = "password-field",
+    name = "PasswordField",
+    summary = "Use a PasswordField for a password.",
     knobs = listOf(numberDecimal, numberNegative, passwordIsNew, passwordRevealLast),
 ) {
     Column(
@@ -300,7 +314,11 @@ private val offerOther = Knob.Flag("Offer Other")
  */
 private val drawnOptions = Knob.Flag("Option content")
 
-internal val SelectDemo = ComponentDemo(slug = "select", knobs = listOf(fieldVariant, offerOther, drawnOptions)) {
+internal val SelectDemo = ComponentDemo(
+    slug = "select",
+    name = "Select",
+    summary = "Use a Select when there are more than four or five options, or no room to show them.",
+    knobs = listOf(fieldVariant, offerOther, drawnOptions)) {
     var departure by remember { mutableStateOf(Departure.DepartAt) }
     var other by remember { mutableStateOf<String?>(null) }
     val drawn = this[drawnOptions]
@@ -346,6 +364,8 @@ private val wheelDrag = Knob.Flag("Drag to pick", initial = true)
 
 internal val WheelSelectDemo = ComponentDemo(
     slug = "wheel-select",
+    name = "WheelSelect",
+    summary = "Use a WheelSelect for values in order, such as a number of passengers or a duration, where people usually move only a few steps.",
     knobs = listOf(wheelDrag, wheelInfinite, fieldVariant),
 ) {
     var minutes by remember { mutableStateOf(15) }
@@ -366,7 +386,11 @@ internal val WheelSelectDemo = ComponentDemo(
     }
 }
 
-internal val MultiSelectDemo = ComponentDemo(slug = "multi-select", knobs = listOf(fieldVariant, offerOther)) {
+internal val MultiSelectDemo = ComponentDemo(
+    slug = "multi-select",
+    name = "MultiSelect",
+    summary = "Use a MultiSelect when people can choose more than one option and there's no room to show them all.",
+    knobs = listOf(fieldVariant, offerOther)) {
     var modes by remember { mutableStateOf(setOf(Mode.Bus, Mode.Train)) }
     var other by remember { mutableStateOf<String?>(null) }
     Box(Modifier.fillMaxWidth().height(MenuRoom)) {
@@ -397,7 +421,11 @@ private val operators = listOf(
     "Path Transit", "Transdev", "Airport Connect",
 )
 
-internal val ComboboxDemo = ComponentDemo(slug = "combobox", knobs = listOf(fieldVariant, drawnOptions)) {
+internal val ComboboxDemo = ComponentDemo(
+    slug = "combobox",
+    name = "Combobox",
+    summary = "Use a Combobox when a list is too long to read through, such as every station on a network.",
+    knobs = listOf(fieldVariant, drawnOptions)) {
     var operator by remember { mutableStateOf<String?>("Transperth") }
     Box(Modifier.fillMaxWidth().height(MenuRoom)) {
         Combobox(
@@ -422,7 +450,11 @@ internal val ComboboxDemo = ComponentDemo(slug = "combobox", knobs = listOf(fiel
     }
 }
 
-internal val ImeChainDemo = ComponentDemo(slug = "ime-chain") {
+internal val ImeChainDemo = ComponentDemo(
+    slug = "remember-ime-chain",
+    name = "rememberImeChain",
+    summary = "Use rememberImeChain in a form with more than one field.",
+) {
     val from = rememberTextFieldState("Perth Underground")
     val to = rememberTextFieldState()
     val chain = rememberImeChain("from", "to")

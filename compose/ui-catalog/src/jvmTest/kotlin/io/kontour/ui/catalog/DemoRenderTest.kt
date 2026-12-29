@@ -8,7 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.kontour.ui.demo.ComponentDemo
-import io.kontour.ui.demo.DemoCard
 import io.kontour.ui.demo.Knob
 import io.kontour.ui.demo.componentDemos
 import io.kontour.ui.demo.DemoContentForTest
@@ -42,10 +41,9 @@ import org.junit.experimental.categories.Category
  *
  * ### Both widths
  *
- * 390dp because that is where a demo's knob row wraps and where a component
- * that assumed a desktop stops fitting; 1440dp because the knob row switches
- * from selects to segmented controls above Compact and that branch would
- * otherwise never run in a test.
+ * 390dp because that is where a component that assumed a desktop stops fitting;
+ * 1440dp because that is where its page has the controls beside it, a branch
+ * that would otherwise never run in a test.
  */
 @Category(Slow::class)
 class DemoRenderTest {
@@ -85,11 +83,7 @@ class DemoRenderTest {
 
         for (demo in componentDemos.values.sortedBy { it.slug }) {
             for (knob in demo.knobs) {
-                val settings: List<Any?> = when (knob) {
-                    is Knob.Flag -> listOf(true, false)
-                    is Knob.Choice<*> -> knob.options
-                }
-                for (setting in settings) {
+                for (setting in knob.settings) {
                     val result = runCatching { drewInk(demo, 1440, knob to setting) }
                     val where = "${demo.slug} with ${knob.label}=$setting"
                     result.onFailure {
@@ -120,25 +114,18 @@ class DemoRenderTest {
                 KontourTheme {
                     // Both providers are load-bearing rather than ceremony.
                     //
-                    // `WindowSizeClassProvider`: `ChoiceKnob` asks the width
-                    // class whether to draw a segmented control or a select, and
-                    // the default with no provider is Compact — so without this
-                    // the 1440 pass would quietly re-test the 390 branch.
+                    // `WindowSizeClassProvider`: the adaptive components ask the
+                    // width class what to be, and the default with no provider
+                    // is Compact, so without this the 1440 pass would quietly
+                    // draw the 390 one again.
                     //
-                    // `OverlayHost`: a `Select` opens into one, and so do
-                    // `SplitButton` and `FabMenu`. The first run of this test
-                    // failed on every demo with a Choice knob for exactly that,
-                    // which is a fair description of what the site provides and
-                    // a bare harness does not.
+                    // `OverlayHost`: `SplitButton`, `FabMenu` and every sheet
+                    // open into one.
                     WindowSizeClassProvider(Modifier.fillMaxWidth()) {
                         OverlayHost(Modifier.fillMaxWidth()) {
                             Surface(Modifier.fillMaxWidth(), containerColour = Theme.colours.background) {
                                 Box(Modifier.padding(16.dp)) {
-                                    if (forced == null) {
-                                        DemoCard(demo)
-                                    } else {
-                                        DemoContentForTest(demo, mapOf(forced))
-                                    }
+                                    DemoContentForTest(demo, listOfNotNull(forced).toMap())
                                 }
                             }
                         }

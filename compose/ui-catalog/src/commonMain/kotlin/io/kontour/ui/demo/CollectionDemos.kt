@@ -119,6 +119,8 @@ private val listItemPosition = Knob.Choice("Position", GroupPosition.entries.toL
 
 internal val ListItemDemo = ComponentDemo(
     slug = "list-item",
+    name = "ListItem",
+    summary = "Use a ListItem for a row that shows one thing, such as a stop, and usually opens it.",
     knobs = listOf(listItemPosition),
 ) {
     var current by remember { mutableStateOf(1) }
@@ -144,7 +146,11 @@ internal val ListItemDemo = ComponentDemo(
     }
 }
 
-internal val ExpandingListItemDemo = ComponentDemo(slug = "expanding-list-item") {
+internal val ExpandingListItemDemo = ComponentDemo(
+    slug = "expanding-list-item",
+    name = "ExpandingListItem",
+    summary = "Use an ExpandingListItem when a row contains other rows, such as a station and its platforms.",
+) {
     var open by remember { mutableStateOf(false) }
     ExpandingListItem(
         expanded = open,
@@ -166,7 +172,11 @@ internal val ExpandingListItemDemo = ComponentDemo(slug = "expanding-list-item")
 /** Its question's glyph before the words, and the body lined up under the words. */
 private val disclosureIcon = Knob.Flag("Leading icon", initial = true)
 
-internal val DisclosureListItemDemo = ComponentDemo(slug = "disclosure-list-item", knobs = listOf(disclosureIcon)) {
+internal val DisclosureListItemDemo = ComponentDemo(
+    slug = "disclosure-list-item",
+    name = "DisclosureListItem",
+    summary = "Use a DisclosureListItem for detail that most people don't need, such as the answer to a question or a note on a trip.",
+    knobs = listOf(disclosureIcon)) {
     var first by remember { mutableStateOf(true) }
     var second by remember { mutableStateOf(false) }
     val icon = this[disclosureIcon]
@@ -209,7 +219,11 @@ private val splitPreset = Knob.Choice(
     name = { it.first },
 )
 
-internal val SplitListItemDemo = ComponentDemo(slug = "split-list-item", knobs = listOf(splitPreset)) {
+internal val SplitListItemDemo = ComponentDemo(
+    slug = "split-list-item",
+    name = "SplitListItem",
+    summary = "Use a SplitListItem to give a row a second action, such as a stop with a star that saves it.",
+    knobs = listOf(splitPreset)) {
     val split = this[splitPreset].second
     val square = split == ListItemSplit.AutoSquare || split == ListItemSplit.SquareAuto
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ListItemDefaults.Spacing)) {
@@ -284,6 +298,8 @@ private val sectionContent = Knob.Choice("Content", listOf("Rows", "Other"))
 
 internal val ListSectionDemo = ComponentDemo(
     slug = "list-section",
+    name = "ListSection",
+    summary = "Use a ListSection to give a group of rows a heading, such as \"Nearby\" or \"Appearance\".",
     knobs = listOf(sectionFooter, sectionContent),
 ) {
     var theme by remember { mutableStateOf(0) }
@@ -373,6 +389,8 @@ private val swipeTapConfirmation = Knob.Flag("Tick on tap", initial = true)
 
 internal val SwipeActionsDemo = ComponentDemo(
     slug = "swipe-actions",
+    name = "SwipeActions",
+    summary = "Use SwipeActions for things people do often to a row, such as removing it or saving it.",
     knobs = listOf(swipeActionCount, swipeConfirmation, swipeTapConfirmation),
 ) {
     val confirmation = this[swipeConfirmation]
@@ -516,6 +534,8 @@ private val reorderStart = Knob.Choice("Start", DragStart.entries.toList(), Drag
 
 internal val ReorderableItemDemo = ComponentDemo(
     slug = "reorderable-item",
+    name = "ReorderableItem",
+    summary = "Use a ReorderableItem around each row of a list that people can put in order, such as their favourite stops.",
     knobs = listOf(reorderHandles, reorderHandleSide, reorderStart),
 ) {
     // Read out here rather than inside `itemsIndexed`, where `this` is the
@@ -562,7 +582,11 @@ internal val ReorderableItemDemo = ComponentDemo(
 // the mouse, and a finger pulls either way.
 private val pullsWithMouse = Knob.Flag("Pulls with a mouse")
 
-internal val PullToRefreshDemo = ComponentDemo(slug = "pull-to-refresh", knobs = listOf(pullsWithMouse)) {
+internal val PullToRefreshDemo = ComponentDemo(
+    slug = "pull-to-refresh",
+    name = "PullToRefresh",
+    summary = "Use PullToRefresh around a list that can change while it's open, such as departures.",
+    knobs = listOf(pullsWithMouse)) {
     var refreshing by remember { mutableStateOf(false) }
     LaunchedEffect(refreshing) {
         if (refreshing) {
@@ -599,6 +623,8 @@ private val loadMoreState = Knob.Choice("Status", LoadMoreStatus.entries.toList(
 
 internal val LoadMoreDemo = ComponentDemo(
     slug = "load-more",
+    name = "LoadMore",
+    summary = "Put a LoadMore after the last row of a list that loads a page at a time.",
     knobs = listOf(loadMoreState),
 ) {
     val picked = this[loadMoreState]
@@ -621,7 +647,11 @@ internal val LoadMoreDemo = ComponentDemo(
 /** The scroller the bar is on: one of each kind foundation ships, and one that runs across. */
 private val scrollbarOn = Knob.Choice("Scroller", listOf("Column", "Lazy list", "Grid", "Row"))
 
-internal val ScrollbarDemo = ComponentDemo(slug = "scrollbar", knobs = listOf(scrollbarOn)) {
+internal val ScrollbarDemo = ComponentDemo(
+    slug = "scrollbar",
+    name = "Scrollbar",
+    summary = "Use Modifier.scrollbar on a long list, or on anything else that scrolls inside the screen.",
+    knobs = listOf(scrollbarOn)) {
     // `alwaysVisible`, because under touch the bar is up only while the content
     // moves — and on a touch device, or in a still render, it would be gone.
     val box = Modifier.fillMaxWidth().height(160.dp)
@@ -719,6 +749,8 @@ private val indexSparse = Knob.Flag("Sparse")
 
 internal val IndexScrollerDemo = ComponentDemo(
     slug = "index-scroller",
+    name = "IndexScroller",
+    summary = "Use an IndexScroller beside a long list in alphabetical order, such as stations or contacts.",
     knobs = listOf(indexScript, indexEnabled, indexSparse),
 ) {
     val script = this[indexScript]
@@ -750,7 +782,11 @@ internal val IndexScrollerDemo = ComponentDemo(
     }
 }
 
-internal val FadingEdgesDemo = ComponentDemo(slug = "modifier-fading-edges") {
+internal val FadingEdgesDemo = ComponentDemo(
+    slug = "fading-edges",
+    name = "Modifier.fadingEdges",
+    summary = "Use fadingEdges on a list or a row whose edge looks like the end of its content, such as a row of tags.",
+) {
     val scroll = rememberScrollState()
     Box(Modifier.fillMaxWidth().height(200.dp)) {
         Column(
@@ -811,6 +847,8 @@ private val tableFooter = Knob.Flag("Footer", initial = true)
 
 internal val TableDemo = ComponentDemo(
     slug = "table",
+    name = "Table",
+    summary = "Use a Table when people compare values down a column, such as the time and platform of each departure.",
     knobs = listOf(tableLines, tableSelection, tableStriped, tableOutlined, tablePinRoute, tableNarrowPinned, tableFooter),
 ) {
     var sort by remember { mutableStateOf<TableSort?>(null) }
@@ -881,6 +919,8 @@ private val DemoDoing = listOf(DemoTask(4, "Maps"))
  */
 internal val DragAndDropDemo = ComponentDemo(
     slug = "drag-and-drop",
+    name = "drag-and-drop",
+    summary = "TODO",
     knobs = listOf(dndHandles, dndLimit),
 ) {
     val handles = this[dndHandles]
@@ -1016,6 +1056,8 @@ private val fieldEnabled = Knob.Flag("Enabled", initial = true)
  */
 internal val TextFieldListItemDemo = ComponentDemo(
     slug = "text-field-list-item",
+    name = "TextFieldListItem",
+    summary = "Use a TextFieldListItem for a form that looks like a list, such as the name and note of a saved stop.",
     knobs = listOf(fieldLabels, fieldError, fieldEnabled),
 ) {
     val name = rememberTextFieldState("Perth Underground")

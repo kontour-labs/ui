@@ -14,7 +14,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 import io.kontour.ui.components.list.rememberScrollbarListState
 import io.kontour.ui.components.list.scrollbar
-import io.kontour.ui.demo.DemoCard
 import io.kontour.ui.demo.demoFamilies
 import io.kontour.ui.overlay.OverlayHost
 import kotlin.test.Test

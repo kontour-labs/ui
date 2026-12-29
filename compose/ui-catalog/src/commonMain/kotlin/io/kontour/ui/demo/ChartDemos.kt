@@ -132,6 +132,8 @@ private fun cohortsFor(seed: Int): List<Cohort> = ageGroups.flatMapIndexed { i, 
 
 internal val ChartDemo = ComponentDemo(
     slug = "chart",
+    name = "Chart",
+    summary = "Use a Chart to show how numbers change over time, or how they compare.",
     knobs = listOf(
         chartKind,
         chartStacking,

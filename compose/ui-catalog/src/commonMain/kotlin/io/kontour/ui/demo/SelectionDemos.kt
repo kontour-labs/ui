@@ -64,6 +64,8 @@ private val checkboxEnabled = Knob.Flag("Enabled", initial = true)
 
 internal val CheckboxDemo = ComponentDemo(
     slug = "checkbox",
+    name = "Checkbox",
+    summary = "Use a Checkbox for a choice that's part of a form, or for each item in a list where people can choose more than one.",
     knobs = listOf(checkboxEnabled),
 ) {
     // In a SelectionRow, the way a checkbox is nearly always used: the row's
@@ -89,6 +91,8 @@ private val triStateEnabled = Knob.Flag("Enabled", initial = true)
 
 internal val TriStateCheckboxDemo = ComponentDemo(
     slug = "tri-state-checkbox",
+    name = "TriStateCheckbox",
+    summary = "A TriStateCheckbox stands above a list of checkboxes and shows whether all, none or some of them are ticked.",
     knobs = listOf(triStateEnabled),
 ) {
     var state by remember { mutableStateOf(ToggleableState.Indeterminate) }
@@ -112,7 +116,11 @@ internal val TriStateCheckboxDemo = ComponentDemo(
     }
 }
 
-internal val RadioButtonDemo = ComponentDemo(slug = "radio-button") {
+internal val RadioButtonDemo = ComponentDemo(
+    slug = "radio-button",
+    name = "RadioButton",
+    summary = "A RadioButton marks one choice out of several.",
+) {
     var leaveNow by remember { mutableStateOf(true) }
     Column(Modifier.fillMaxWidth()) {
         listOf("Leave now" to true, "Leave later" to false).forEach { (label, value) ->
@@ -133,6 +141,8 @@ private val radioGroupEnabled = Knob.Flag("Enabled", initial = true)
 
 internal val RadioGroupDemo = ComponentDemo(
     slug = "radio-group",
+    name = "RadioGroup",
+    summary = "A RadioGroup shows a few choices, one on each row, and lets someone choose one of them.",
     knobs = listOf(radioGroupEnabled),
 ) {
     var mode by remember { mutableStateOf("Bus") }
@@ -157,6 +167,8 @@ private val switchEnabled = Knob.Flag("Enabled", initial = true)
 
 internal val SwitchDemo = ComponentDemo(
     slug = "switch",
+    name = "Switch",
+    summary = "Use a Switch for a setting that takes effect as soon as it's changed.",
     knobs = listOf(switchEnabled),
 ) {
     var live by remember { mutableStateOf(false) }
@@ -176,7 +188,11 @@ internal val SwitchDemo = ComponentDemo(
 /** Rows of a group, on a list row's ground with the corners that meet squared, or bare rows. */
 private val selectionRowGrouped = Knob.Flag("In a group", initial = true)
 
-internal val SelectionRowDemo = ComponentDemo(slug = "selection-row", knobs = listOf(selectionRowGrouped)) {
+internal val SelectionRowDemo = ComponentDemo(
+    slug = "selection-row",
+    name = "SelectionRow",
+    summary = "A SelectionRow gives a checkbox, a radio button or a switch its label.",
+    knobs = listOf(selectionRowGrouped)) {
     var delays by remember { mutableStateOf(true) }
     var live by remember { mutableStateOf(false) }
     var units by remember { mutableStateOf(0) }
@@ -238,7 +254,11 @@ private val chipCounts = Knob.Flag("Counts", initial = true)
 /** The counts' tone, neutral by default and any of the six. */
 private val chipTagTone = Knob.Choice("Count tone", Tone.entries.toList(), Tone.Neutral)
 
-internal val ChipDemo = ComponentDemo(slug = "chip", knobs = listOf(chipMorph, chipCounts, chipTagTone)) {
+internal val ChipDemo = ComponentDemo(
+    slug = "chip",
+    name = "Chip",
+    summary = "Chips are small controls that come in sets.",
+    knobs = listOf(chipMorph, chipCounts, chipTagTone)) {
     var buses by remember { mutableStateOf(true) }
     var trains by remember { mutableStateOf(false) }
     var cleared by remember { mutableStateOf(false) }
@@ -296,7 +316,11 @@ internal val ChipDemo = ComponentDemo(slug = "chip", knobs = listOf(chipMorph, c
 /** A glyph before each segment's words: `icons`, added in 0.5.5. */
 private val segmentedIcons = Knob.Flag("Icons")
 
-internal val SegmentedControlDemo = ComponentDemo(slug = "segmented-control", knobs = listOf(segmentedIcons)) {
+internal val SegmentedControlDemo = ComponentDemo(
+    slug = "segmented-control",
+    name = "SegmentedControl",
+    summary = "Use a SegmentedControl for two to four short options that people switch between often, such as the way they travel.",
+    knobs = listOf(segmentedIcons)) {
     var span by remember { mutableStateOf(1) }
     SegmentedControl(
         options = listOf("Day", "Week", "Month"),
@@ -338,6 +362,8 @@ private val sliderValueLabel = Knob.Flag("Value label", initial = true)
 
 internal val SliderDemo = ComponentDemo(
     slug = "slider",
+    name = "Slider",
+    summary = "Use a Slider when the approximate value matters more than the exact one, such as a walking speed or a volume.",
     knobs = listOf(sliderSteps, sliderTicks, sliderMinorTicks, sliderValueLabel, sliderEnabled),
 ) {
     val label = this[sliderValueLabel]
@@ -400,6 +426,8 @@ private val scrubberEnabled = Knob.Flag("Enabled", initial = true)
 
 internal val ScrubberDemo = ComponentDemo(
     slug = "scrubber",
+    name = "Scrubber",
+    summary = "A Scrubber moves through something that has parts, such as the legs of a trip.",
     knobs = listOf(scrubberShows, scrubberFine, scrubberFaster, scrubberSteps, scrubberTicks, scrubberEnabled),
 ) {
     // Minutes after 9am, across six hours.
@@ -469,6 +497,8 @@ private val rangeSliderValueLabel = Knob.Flag("Value label", initial = true)
 
 internal val RangeSliderDemo = ComponentDemo(
     slug = "range-slider",
+    name = "RangeSlider",
+    summary = "Use a RangeSlider for a range with a start and an end, such as the hours when someone can leave.",
     knobs = listOf(rangeSliderSteps, rangeSliderTicks, rangeSliderValueLabel, rangeSliderEnabled),
 ) {
     val label = this[rangeSliderValueLabel]
@@ -514,6 +544,8 @@ private val stepperEnabled = Knob.Flag("Enabled", initial = true)
 
 internal val StepperDemo = ComponentDemo(
     slug = "stepper",
+    name = "Stepper",
+    summary = "Use a Stepper for a small count that people change by one or two, such as the number of passengers.",
     knobs = listOf(stepperAnimate, stepperEnabled),
 ) {
     var adults by remember { mutableStateOf(2) }
@@ -549,6 +581,8 @@ private val ratingZero = Knob.Flag("Allow zero", initial = true)
 
 internal val RatingDemo = ComponentDemo(
     slug = "rating",
+    name = "Rating",
+    summary = "A Rating lets someone give a score, by pressing a star or dragging across them.",
     knobs = listOf(ratingHalf, ratingZero, ratingEnabled),
 ) {
     var score by remember { mutableStateOf(3f) }
@@ -572,7 +606,11 @@ private enum class Accent(val label: String, val seed: Color?) {
     Rose("Rose", Color(0xFFBE123C)),
 }
 
-internal val ColourSwatchPickerDemo = ComponentDemo(slug = "colour-swatch-picker") {
+internal val ColourSwatchPickerDemo = ComponentDemo(
+    slug = "colour-swatch-picker",
+    name = "ColourSwatchPicker",
+    summary = "Use a ColourSwatchPicker when people choose from a set of colours that you provide, such as the colour of a saved route.",
+) {
     var accent by remember { mutableStateOf(Accent.Anyways) }
     ColourSwatchPicker(
         value = accent,
@@ -596,6 +634,8 @@ private val pickerSwatches = Knob.Flag("Swatches", initial = true)
 
 internal val ColourPickerDemo = ComponentDemo(
     slug = "colour-picker",
+    name = "ColourPicker",
+    summary = "A ColourPicker lets someone choose any colour.",
     knobs = listOf(pickerMode, pickerFormat, pickerAlpha, pickerField, pickerSwatches),
 ) {
     var colour by remember { mutableStateOf(Color(0xFF1E88E5)) }
@@ -643,6 +683,8 @@ private val knobFill = Knob.Choice("Fill", listOf("Solid", "Gradient", "Bands"),
 
 internal val KnobDemo = ComponentDemo(
     slug = "knob",
+    name = "Knob",
+    summary = "A Knob sets a value by turning.",
     knobs = listOf(knobStepped, knobSweep, knobFill, knobEditable, knobEnabled),
 ) {
     val sweep = this[knobSweep]

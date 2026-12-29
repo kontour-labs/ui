@@ -116,7 +116,11 @@ private fun demoDecorations(on: Boolean, keep: Boolean): ((LocalDate) -> DayDeco
     }
 }
 
-internal val DatePickerDemo = ComponentDemo(slug = "date-picker", knobs = listOf(fares, keepColours)) {
+internal val DatePickerDemo = ComponentDemo(
+    slug = "date-picker",
+    name = "DatePicker",
+    summary = "Use a DatePicker when the calendar should always be visible.",
+    knobs = listOf(fares, keepColours)) {
     val decorationFor = demoDecorations(this[fares], this[keepColours])
     var depart by remember { mutableStateOf(LocalDate(2026, 6, 18)) }
     Column(
@@ -143,7 +147,11 @@ internal val DatePickerDemo = ComponentDemo(slug = "date-picker", knobs = listOf
     }
 }
 
-internal val DateRangePickerDemo = ComponentDemo(slug = "date-range-picker", knobs = listOf(fares, keepColours)) {
+internal val DateRangePickerDemo = ComponentDemo(
+    slug = "date-range-picker",
+    name = "DateRangePicker",
+    summary = "Use a DateRangePicker for days in a row, such as a holiday or a hotel stay.",
+    knobs = listOf(fares, keepColours)) {
     val decorationFor = demoDecorations(this[fares], this[keepColours])
     var range by remember {
         mutableStateOf<Pair<LocalDate, LocalDate?>>(
@@ -164,7 +172,11 @@ internal val DateRangePickerDemo = ComponentDemo(slug = "date-range-picker", kno
 
 private val mostFive = Knob.Flag("Up to 5")
 
-internal val MultiDatePickerDemo = ComponentDemo(slug = "multi-date-picker", knobs = listOf(fares, keepColours, mostFive)) {
+internal val MultiDatePickerDemo = ComponentDemo(
+    slug = "multi-date-picker",
+    name = "MultiDatePicker",
+    summary = "Use a MultiDatePicker when each day is a separate choice, such as the days someone could travel.",
+    knobs = listOf(fares, keepColours, mostFive)) {
     val decorationFor = demoDecorations(this[fares], this[keepColours])
     // Two neighbours, so the picture shows them as two days and not a stay.
     var suits by remember { mutableStateOf(setOf(LocalDate(2026, 6, 15), LocalDate(2026, 6, 16), LocalDate(2026, 6, 25))) }
@@ -180,7 +192,11 @@ internal val MultiDatePickerDemo = ComponentDemo(slug = "multi-date-picker", kno
     )
 }
 
-internal val CalendarMonthDemo = ComponentDemo(slug = "calendar-month") {
+internal val CalendarMonthDemo = ComponentDemo(
+    slug = "calendar-month",
+    name = "CalendarMonth",
+    summary = "Use a CalendarMonth when the pickers don't fit, for example to show three months side by side.",
+) {
     var picked by remember { mutableStateOf(LocalDate(2026, 6, 18)) }
     CalendarMonth(
         month = Today,
@@ -207,6 +223,8 @@ private val earliestTime = Knob.Choice(
 
 internal val TimePickerDemo = ComponentDemo(
     slug = "time-picker",
+    name = "TimePicker",
+    summary = "Use a TimePicker when the wheels should always be visible.",
     knobs = listOf(twelveHour, earliestTime),
 ) {
     var at by remember { mutableStateOf(LocalTime(8, 15)) }
@@ -222,7 +240,11 @@ internal val TimePickerDemo = ComponentDemo(
     }
 }
 
-internal val DateTimePickerDemo = ComponentDemo(slug = "date-time-picker", knobs = listOf(twelveHour, earliestTime)) {
+internal val DateTimePickerDemo = ComponentDemo(
+    slug = "date-time-picker",
+    name = "DateTimePicker",
+    summary = "Use a DateTimePicker when the day and the time are one value, such as when to leave.",
+    knobs = listOf(twelveHour, earliestTime)) {
     var leave by remember { mutableStateOf(LocalDateTime(LocalDate(2026, 6, 18), LocalTime(8, 15))) }
     // The clock is a convention, provided as an app would; see the time picker's.
     val formats = Theme.formats
@@ -252,7 +274,11 @@ internal val DateTimePickerDemo = ComponentDemo(slug = "date-time-picker", knobs
     }
 }
 
-internal val TimeFieldDemo = ComponentDemo(slug = "time-field") {
+internal val TimeFieldDemo = ComponentDemo(
+    slug = "time-field",
+    name = "TimeField",
+    summary = "Use a TimeField for a time in a form.",
+) {
     var leaveAt by remember { mutableStateOf(LocalTime(8, 15)) }
     var picking by remember { mutableStateOf(false) }
     TimeField(
@@ -280,7 +306,11 @@ private val dateFieldStyle = Knob.Choice("Style", DateStyle.entries.toList(), Da
 /** Whether a phone's sheet for several days ends in Done rather than a close: `FieldPicker`'s `done`. */
 private val severalDone = Knob.Flag("Done on a phone", initial = true)
 
-internal val DateFieldDemo = ComponentDemo(slug = "date-field", knobs = listOf(dateFieldEmpty, dateFieldStyle, severalDone)) {
+internal val DateFieldDemo = ComponentDemo(
+    slug = "date-field",
+    name = "DateField",
+    summary = "Use a DateField for a date in a form.",
+    knobs = listOf(dateFieldEmpty, dateFieldStyle, severalDone)) {
     val empty = this[dateFieldEmpty]
     val style = this[dateFieldStyle]
     var date by remember(empty) { mutableStateOf<LocalDate?>(if (empty) null else LocalDate(2026, 3, 14)) }
@@ -352,6 +382,8 @@ private val wheelInfinite = Knob.Flag("Wrap around", initial = true)
 
 internal val WheelPickerDemo = ComponentDemo(
     slug = "wheel-picker",
+    name = "WheelPicker",
+    summary = "Use a WheelPicker for values in order, where people usually move only a few steps.",
     knobs = listOf(wheelInfinite),
 ) {
     var index by remember { mutableStateOf(2) }
@@ -383,6 +415,8 @@ private val relativeAnimate = Knob.Flag("Animate", initial = true)
 
 internal val RelativeTimeTextDemo = ComponentDemo(
     slug = "relative-time-text",
+    name = "RelativeTimeText",
+    summary = "Use a RelativeTimeText for how long until something happens, or how long ago it did.",
     knobs = listOf(relativeAnimate),
 ) {
     // A duration until, not an instant: the component ticks it down itself, so
@@ -409,6 +443,8 @@ private val dateOrder = Knob.Choice("Date order", DateOrder.entries.toList())
 
 internal val LocaleFormatsDemo = ComponentDemo(
     slug = "locale-formats",
+    name = "LocaleFormats",
+    summary = "Use LocaleFormats for any date or number you show yourself, so that it matches the components.",
     knobs = listOf(pseudoLocale, hourCycle, dateOrder),
 ) {
     val mode = this[pseudoLocale]
@@ -488,6 +524,8 @@ private val trips = mapOf(
 
 internal val ActivityCalendarDemo = ComponentDemo(
     slug = "activity-calendar",
+    name = "ActivityCalendar",
+    summary = "Use an ActivityCalendar to show a pattern over a year, such as how often someone travelled.",
     knobs = listOf(activityLook, activityLevels, activityMonths, activityWeekdays, activityLegend, activityMarks),
 ) {
     val end = LocalDate(2026, 6, 5)
@@ -574,7 +612,11 @@ internal fun demoCalendarEvents(today: LocalDate): List<CalendarEvent> {
     )
 }
 
-internal val EventCalendarDemo = ComponentDemo(slug = "event-calendar", knobs = listOf(eventCalendarView, eventCalendarWeeks, eventCalendarDays, eventCalendarTimed, eventCalendarSwitcher, eventCalendarDayView)) {
+internal val EventCalendarDemo = ComponentDemo(
+    slug = "event-calendar",
+    name = "EventCalendar",
+    summary = "Use an EventCalendar to show what's on and when.",
+    knobs = listOf(eventCalendarView, eventCalendarWeeks, eventCalendarDays, eventCalendarTimed, eventCalendarSwitcher, eventCalendarDayView)) {
     val switcher = this[eventCalendarSwitcher]
     val views = if (this[eventCalendarDayView]) EventCalendarDefaults.Views else EventCalendarDefaults.Views - CalendarView.Day
     val today = LocalDate(2026, 10, 14)

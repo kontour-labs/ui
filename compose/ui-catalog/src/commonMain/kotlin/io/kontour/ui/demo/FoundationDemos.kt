@@ -44,7 +44,11 @@ import io.kontour.ui.theme.Tone
 
 // --- Foundation -----------------------------------------------------------
 
-internal val TextDemo = ComponentDemo(slug = "text") {
+internal val TextDemo = ComponentDemo(
+    slug = "text",
+    name = "Text",
+    summary = "Use Text for the words on a screen.",
+) {
     Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
         Text("displaySmall", style = Theme.typography.displaySmall)
         Text("titleMedium", style = Theme.typography.titleMedium)
@@ -121,7 +125,11 @@ internal val TextDemo = ComponentDemo(slug = "text") {
     }
 }
 
-internal val IconDemo = ComponentDemo(slug = "icon") {
+internal val IconDemo = ComponentDemo(
+    slug = "icon",
+    name = "Icon",
+    summary = "Use an Icon on its own or beside text.",
+) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(Theme.spacing.lg),
         verticalAlignment = Alignment.CenterVertically,
@@ -138,7 +146,11 @@ internal val IconDemo = ComponentDemo(slug = "icon") {
     }
 }
 
-internal val SurfaceDemo = ComponentDemo(slug = "surface") {
+internal val SurfaceDemo = ComponentDemo(
+    slug = "surface",
+    name = "Surface",
+    summary = "Use a Surface to build a component that the library doesn't have.",
+) {
     Row(horizontalArrangement = Arrangement.spacedBy(Theme.spacing.md)) {
         listOf(
             "surface" to Theme.colours.surface,
@@ -161,7 +173,11 @@ internal val SurfaceDemo = ComponentDemo(slug = "surface") {
     }
 }
 
-internal val DividerDemo = ComponentDemo(slug = "divider") {
+internal val DividerDemo = ComponentDemo(
+    slug = "horizontal-divider",
+    name = "HorizontalDivider",
+    summary = "Use a HorizontalDivider where space alone doesn't separate things well enough, such as between closely packed rows.",
+) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
         Text("Above", style = Theme.typography.bodyMedium)
         HorizontalDivider()
@@ -182,7 +198,11 @@ internal val DividerDemo = ComponentDemo(slug = "divider") {
 
 private val scrimDim = Knob.Flag("Dimmed", initial = true)
 
-internal val ScrimDemo = ComponentDemo(slug = "scrim", knobs = listOf(scrimDim)) {
+internal val ScrimDemo = ComponentDemo(
+    slug = "scrim",
+    name = "Scrim",
+    summary = "Use a Scrim behind a panel that you draw yourself.",
+    knobs = listOf(scrimDim)) {
     // `fraction` is a lambda rather than a Float: a sheet reads its own drag
     // offset through it every frame, so the dimming tracks the gesture without
     // the scrim recomposing.
@@ -213,7 +233,9 @@ internal val ScrimDemo = ComponentDemo(slug = "scrim", knobs = listOf(scrimDim))
 private val clearFocusEnabled = Knob.Flag("Clears focus on tap", initial = true)
 
 internal val ClearFocusOnTapDemo = ComponentDemo(
-    slug = "modifier-clear-focus-on-tap",
+    slug = "clear-focus-on-tap",
+    name = "Modifier.clearFocusOnTap",
+    summary = "You rarely need clearFocusOnTap, because OverlayHost and Scaffold already use it.",
     knobs = listOf(clearFocusEnabled),
 ) {
     val name = rememberTextFieldState()
@@ -244,6 +266,8 @@ private val selectableRegion = Knob.Flag("In a SelectableText", initial = true)
 
 internal val SelectableTextDemo = ComponentDemo(
     slug = "selectable-text",
+    name = "SelectableText",
+    summary = "Text can't be selected unless it's in a SelectableText.",
     knobs = listOf(selectableRegion),
 ) {
     // The same notice both ways: with the knob off a drag does nothing, which
@@ -267,7 +291,11 @@ internal val SelectableTextDemo = ComponentDemo(
     if (this[selectableRegion]) SelectableText { notice() } else notice()
 }
 
-internal val SelectionIndicatorDemo = ComponentDemo(slug = "selection-indicator") {
+internal val SelectionIndicatorDemo = ComponentDemo(
+    slug = "selection-indicator-box",
+    name = "SelectionIndicatorBox",
+    summary = "Use a SelectionIndicatorBox to build your own selector.",
+) {
     var selected by remember { mutableStateOf(0) }
     val tabs = listOf("Departures", "Route map", "Alerts")
     Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {

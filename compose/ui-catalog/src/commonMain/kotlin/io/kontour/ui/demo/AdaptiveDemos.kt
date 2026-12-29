@@ -122,7 +122,11 @@ private val paneShape = Knob.Choice("Scaffold", listOf("List and detail", "Main 
  */
 private val scaffoldFab = Knob.Choice("FAB", FabPosition.entries.toList(), FabPosition.End)
 
-internal val PageTransitionDemo = ComponentDemo(slug = "page-transition") {
+internal val PageTransitionDemo = ComponentDemo(
+    slug = "page-transition",
+    name = "PageTransition",
+    summary = "Use a PageTransition when part of your app changes from one view to another, such as from a list to the item that was opened.",
+) {
     var open by remember { mutableStateOf(false) }
     Box(
         Modifier
@@ -200,7 +204,11 @@ internal val PageTransitionDemo = ComponentDemo(slug = "page-transition") {
     }
 }
 
-internal val AspectRatioBoxDemo = ComponentDemo(slug = "aspect-ratio-box") {
+internal val AspectRatioBoxDemo = ComponentDemo(
+    slug = "aspect-ratio-box",
+    name = "AspectRatioBox",
+    summary = "Put a picture, a map or a video in an AspectRatioBox.",
+) {
     var loaded by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
         AspectRatioBox(
@@ -240,7 +248,11 @@ private val atmosphereIntensity = Knob.Choice(
     name = { if (it == 1f) "Default" else "×$it" },
 )
 
-internal val AtmosphereDemo = ComponentDemo(slug = "atmosphere", knobs = listOf(atmosphereIntensity)) {
+internal val AtmosphereDemo = ComponentDemo(
+    slug = "atmosphere",
+    name = "Modifier.atmosphere",
+    summary = "Use atmosphere behind the first thing people see, such as a welcome screen or the top of a landing page.",
+    knobs = listOf(atmosphereIntensity)) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -279,7 +291,11 @@ private val revealVariant = Knob.Choice("Reveal", RevealVariant.entries.toList()
  * brings them in again without scrolling away. The vignette needs a scroll of
  * its own to read from, so it gets a small scrolling box.
  */
-internal val ScrollEffectsDemo = ComponentDemo(slug = "scroll-effects", knobs = listOf(revealVariant)) {
+internal val ScrollEffectsDemo = ComponentDemo(
+    slug = "reveal-on-scroll",
+    name = "Modifier.revealOnScroll",
+    summary = "Use revealOnScroll on a page that tells a story, such as a landing page or an introduction.",
+    knobs = listOf(revealVariant)) {
     val variant = this[revealVariant]
     var plays by remember { mutableIntStateOf(0) }
     Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.md)) {
@@ -373,6 +389,8 @@ private val frameModality = Knob.Choice("Input", InputModality.entries.toList(),
  */
 internal val WindowSizeClassDemo = ComponentDemo(
     slug = "window-size-class",
+    name = "WindowSizeClass",
+    summary = "Use the window's size class to decide how many columns or panes to show.",
     knobs = listOf(frameModality),
 ) {
     val modality = this[frameModality]
@@ -412,7 +430,9 @@ internal val WindowSizeClassDemo = ComponentDemo(
 }
 
 internal val PaneScaffoldDemo = ComponentDemo(
-    slug = "pane-scaffold",
+    slug = "list-detail-pane-scaffold",
+    name = "ListDetailPaneScaffold",
+    summary = "Use a ListDetailPaneScaffold for a list whose items each open a page of details, such as stops, messages or settings.",
     knobs = listOf(paneShape, paneFocus, paneResizable),
 ) {
     if (this@ComponentDemo[paneShape] == "Main and supporting") {
@@ -459,7 +479,11 @@ internal val PaneScaffoldDemo = ComponentDemo(
     }
 }
 
-internal val ScaffoldDemo = ComponentDemo(slug = "scaffold", knobs = listOf(scaffoldFab)) {
+internal val ScaffoldDemo = ComponentDemo(
+    slug = "scaffold",
+    name = "Scaffold",
+    summary = "Use a Scaffold for each screen.",
+    knobs = listOf(scaffoldFab)) {
     val fabPosition = this[scaffoldFab]
     // Framed, so the bars can be watched staying put at every width while the
     // content between them reflows.
@@ -580,7 +604,9 @@ private val cursorsDisabled = Knob.Flag("Disabled")
  * honest: there is no pointer to change.
  */
 internal val PointerCursorDemo = ComponentDemo(
-    slug = "modifier-pointer-cursor",
+    slug = "pointer-cursor",
+    name = "Modifier.pointerCursor",
+    summary = "Use pointerCursor on something you build yourself, such as a splitter or a canvas.",
     knobs = listOf(cursorsDisabled),
 ) {
     val enabled = !this[cursorsDisabled]
@@ -622,7 +648,9 @@ private val transformScrollPans = Knob.Flag("Scroll pans")
  * everyone can make, so a zoom that matters can be made, and undone, without one.
  */
 internal val TransformGestureDemo = ComponentDemo(
-    slug = "modifier-transform-gesture",
+    slug = "transform-gesture",
+    name = "Modifier.transformGesture",
+    summary = "Use transformGesture for a map, a photo or a plan that people zoom into and turn.",
     knobs = listOf(transformMagnifies, transformRotates, transformPans, transformScrollPans),
 ) {
     val magnifies = this[transformMagnifies]

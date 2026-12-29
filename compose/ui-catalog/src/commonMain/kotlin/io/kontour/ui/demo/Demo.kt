@@ -1,76 +1,76 @@
 package io.kontour.ui.demo
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.kontour.ui.adaptive.WindowWidthClass
-import io.kontour.ui.adaptive.windowSizeClass
 import io.kontour.ui.catalog.LocalCatalogEcho
-import io.kontour.ui.components.display.Card
-import io.kontour.ui.components.display.CardVariant
-import io.kontour.ui.components.selection.SegmentedControl
-import io.kontour.ui.components.selection.SelectionRow
-import io.kontour.ui.components.selection.Switch
-import io.kontour.ui.components.text.Select
-import io.kontour.ui.foundation.HorizontalDivider
-import io.kontour.ui.foundation.Text
-import io.kontour.ui.theme.Theme
 
 /**
- * One hand-written, interactive demonstration of a component.
+ * One component's page: a live example, and a control for everything about it
+ * that can be changed.
  *
  * ### Why this is not `componentRegistry`
  *
  * That list is deliberately **stateless**, and has to be. `Checkbox`'s specimen
  * is `checked = false` with the change routed into an `onActivate` the contract
- * suite observes; `Slider`'s is `onValueChange = {}` outright. Seven assertions,
- * four sweeps and 148 screenshot goldens all depend on a specimen rendering the
- * same frame every time, so making those specimens respond would break the thing
- * they exist for.
+ * suite observes; `Slider`'s is `onValueChange = {}` outright. The contract
+ * suite, the sweeps and the screenshot goldens all depend on a specimen drawing
+ * the same frame every time, so making those respond would break the thing they
+ * exist for.
  *
- * The documentation site nevertheless mounted them and passed `{}` as the
- * callback, so a reader got a checkbox that could not be ticked and a slider
- * that could not be dragged. This is the other half: real hoisted state, written
- * by hand, for somebody who wants to press the thing.
+ * This is the other half: real state, written by hand, for somebody who wants
+ * to press the thing. One list answers "does this component keep its contract",
+ * and the other "what is this component like".
  *
- * Two lists, then, and that is the right number — one is the answer to "does
- * this component keep its contract", the other to "what is this component
- * like". Neither question is served by the other's specimen.
+ * ### What keeps it whole
  *
- * @param slug The page this belongs to — a file stem under the component pages.
- * @param knobs The controls above the demo. Empty where the variants are not
- *   the story: a component whose whole point is a gesture has nothing useful to
- *   put in a dropdown.
+ * `ComponentPagesTest` reads the parity manifest, which has every public
+ * component and its parameters. A component that no demo [covers] fails it, and
+ * so does a parameter that no knob names and nobody has given a reason for
+ * leaving out.
+ *
+ * @param slug The page's name in an address, the same as its page's on docs.kontour.io.
+ * @param name What the page is called: the component's own name.
+ * @param summary A sentence on what it is for.
+ * @param covers The public components this page shows. More than one where they
+ *   are one thing with two names, such as `Toolbar` and `VerticalToolbar`.
+ * @param knobs The controls beside the example.
+ * @param variations The knobs worth seeing every option of at once. Each is
+ *   drawn once per option under the example.
+ * @param tall True for an example that needs most of a phone's screen, such as
+ *   a calendar. It scrolls with its controls there, where a short one stays put
+ *   above them.
+ * @param code The call that draws the example, which the page writes out with
+ *   whatever the knobs have changed.
  */
 @Immutable
 class ComponentDemo(
     val slug: String,
+    val name: String,
+    val summary: String,
+    val covers: List<String> = listOf(name),
     val knobs: List<Knob<*>> = emptyList(),
+    val variations: List<Knob.Choice<*>> = emptyList(),
+    val tall: Boolean = false,
+    val code: (DemoScope.() -> Sample)? = null,
     val content: @Composable DemoScope.() -> Unit,
 )
 
 /**
  * What a demo is handed: its knob values, and somewhere to report a press.
  *
- * [echo] is the answer to the problem `LocalCatalogEcho` solves in the gallery —
- * a `Button` has no state to watch, so `onClick = {}` looks alive while doing
- * nothing, and this project has twice found a real defect hiding behind exactly
- * that. The gallery raises a toast. A documentation page cannot: a toast is
- * gone in four seconds and invisible in a screenshot, and the render sweep is
- * how these get reviewed. So the last action is written under the demo and
- * stays there.
+ * [echo] is the answer to the problem `LocalCatalogEcho` solves in the
+ * specimens. A `Button` has no state to watch, so `onClick = {}` looks alive
+ * while doing nothing, and this project has twice found a real defect hiding
+ * behind exactly that. The last action is written under the example and stays
+ * there: a toast is gone in four seconds and in no picture.
  */
 @Stable
 class DemoScope internal constructor(
@@ -87,18 +87,26 @@ class DemoScope internal constructor(
 }
 
 /**
- * One control above a demo.
- *
- * Two kinds cover the library, which is the whole design: a props framework that
- * can express every parameter of every component would be a bigger thing than
- * the components, and the parameters worth putting a knob on are nearly always
- * "which variant", "which size" and "is it disabled".
+ * One control beside an example.
  *
  * A knob is its own key. Declare it as a file-private top-level `val` and read
- * it back with `knobs[variant]` — there is no string to mistype and no map to
- * keep in step, and the compiler knows the type of what comes back.
+ * it back with `this[variant]`: there is no string to mistype, and the compiler
+ * knows the type of what comes back.
+ *
+ * @param label What the control is called on the page.
+ * @param initial Where the example starts.
+ * @param param The parameter it drives, as the component spells it. Null for a
+ *   knob that changes the example rather than one parameter, such as "Icon".
+ * @param default What the parameter is when nobody passes it. An argument the
+ *   knob has left there is not written in the code.
  */
-sealed class Knob<T>(val label: String, val initial: T) {
+sealed class Knob<T>(val label: String, val initial: T, val param: String?, val default: T) {
+
+    /** The value as Kotlin would write it. */
+    abstract fun written(value: T): String
+
+    /** Settings to try it at: every one it has, or both ends of a range. */
+    abstract val settings: List<T>
 
     /**
      * A choice between several values, usually an enum's `entries`.
@@ -112,10 +120,74 @@ sealed class Knob<T>(val label: String, val initial: T) {
         val options: List<T>,
         initial: T = options.first(),
         val name: (T) -> String = { it.toString() },
-    ) : Knob<T>(label, initial)
+        param: String? = null,
+        default: T = initial,
+        private val write: (T) -> String = ::written,
+    ) : Knob<T>(label, initial, param, default) {
+        override fun written(value: T): String = write(value)
+        override val settings: List<T> get() = options
+    }
 
-    /** On or off — `enabled`, `loading`, `selected`. */
-    class Flag(label: String, initial: Boolean = false) : Knob<Boolean>(label, initial)
+    /** On or off: `enabled`, `loading`, `selected`. */
+    class Flag(
+        label: String,
+        initial: Boolean = false,
+        param: String? = null,
+        default: Boolean = initial,
+    ) : Knob<Boolean>(label, initial, param, default) {
+        override fun written(value: Boolean): String = value.toString()
+        override val settings: List<Boolean> get() = listOf(true, false)
+    }
+
+    /** A whole number, on a stepper. */
+    class Count(
+        label: String,
+        initial: Int,
+        val range: IntRange,
+        param: String? = null,
+        default: Int = initial,
+        val step: Int = 1,
+    ) : Knob<Int>(label, initial, param, default) {
+        override fun written(value: Int): String = value.toString()
+        override val settings: List<Int> get() = listOf(range.first, range.last)
+    }
+
+    /** A length, on a slider that moves in steps of [step]. */
+    class Size(
+        label: String,
+        initial: Dp,
+        val range: ClosedRange<Dp>,
+        param: String? = null,
+        default: Dp = initial,
+        val step: Dp = 1.dp,
+    ) : Knob<Dp>(label, initial, param, default) {
+        override fun written(value: Dp): String = "${tidy(value.value)}.dp"
+        override val settings: List<Dp> get() = listOf(range.start, range.endInclusive)
+    }
+
+    /** Any other number, such as an angle or a share of the width. */
+    class Amount(
+        label: String,
+        initial: Float,
+        val range: ClosedFloatingPointRange<Float>,
+        param: String? = null,
+        default: Float = initial,
+        val step: Float = 0.05f,
+    ) : Knob<Float>(label, initial, param, default) {
+        override fun written(value: Float): String = "${tidy(value)}f"
+        override val settings: List<Float> get() = listOf(range.start, range.endInclusive)
+    }
+
+    /** Words, in a text field. Null is nothing passed, which an empty field means. */
+    class Words(
+        label: String,
+        initial: String = "",
+        param: String? = null,
+        default: String = "",
+    ) : Knob<String>(label, initial, param, default) {
+        override fun written(value: String): String = quoted(value)
+        override val settings: List<String> get() = listOf("Perth Underground", "")
+    }
 }
 
 /** What every knob is set to, right now. */
@@ -129,6 +201,14 @@ class Knobs internal constructor(
     internal fun set(knob: Knob<*>, value: Any?) {
         values.getValue(knob).value = value
     }
+
+    /** True when any knob has been moved from where the example starts. */
+    internal val changed: Boolean get() = values.any { (knob, state) -> state.value != knob.initial }
+
+    internal fun reset() = values.forEach { (knob, state) -> state.value = knob.initial }
+
+    /** The same settings with one knob held at [value], for drawing every option of it. */
+    internal fun holding(knob: Knob<*>, value: Any?): Knobs = Knobs(values + (knob to mutableStateOf(value)))
 }
 
 @Composable
@@ -137,53 +217,16 @@ fun rememberKnobs(knobs: List<Knob<*>>): Knobs = remember(knobs) {
 }
 
 /**
- * A demo, with its controls above it.
- *
- * Public so the site and the gallery draw the same thing rather than two things
- * that are supposed to look alike.
- */
-@Composable
-fun DemoCard(demo: ComponentDemo, modifier: Modifier = Modifier) {
-    val knobs = rememberKnobs(demo.knobs)
-    val lastAction = remember(demo) { mutableStateOf<String?>(null) }
-    val scope = remember(knobs, lastAction) { DemoScope(knobs, lastAction) }
-
-    Card(variant = CardVariant.Outlined, modifier = modifier.fillMaxWidth()) {
-        if (demo.knobs.isNotEmpty()) {
-            KnobRow(demo.knobs, knobs)
-            // A rule between the controls and the thing they control.
-            //
-            // Without it `Switch`'s card is an "Enabled" switch above a "Show
-            // live vehicles" switch and the two read as one list of settings —
-            // which is the one reading that makes the demo unintelligible,
-            // since half of it is the demo and half is the apparatus.
-            HorizontalDivider(Modifier.padding(top = Theme.spacing.md))
-        }
-        Column(Modifier.fillMaxWidth().padding(top = Theme.spacing.md)) {
-            demo.content(scope)
-        }
-        lastAction.value?.let { action ->
-            Text(
-                text = action,
-                style = Theme.typography.mono,
-                colour = Theme.colours.contentMuted,
-                modifier = Modifier.padding(top = Theme.spacing.md),
-            )
-        }
-    }
-}
-
-/**
  * A demo's content with some knobs pinned, for a test that sweeps them.
  *
- * The card is skipped deliberately: a sweep over every setting of every knob is
- * asking whether the *component* draws in that state, and rendering the knob row
+ * The page round it is skipped deliberately: a sweep over every setting of every knob is
+ * asking whether the *component* draws in that state, and rendering the controls
  * seventy times over would make every one of those renders pass on the strength
  * of the controls alone.
  */
 @Composable
 internal fun DemoContentForTest(demo: ComponentDemo, overrides: Map<Knob<*>, Any?>) {
-    // The echo goes where `DemoCard`'s goes.
+    // The echo goes where the page's goes.
     //
     // It used to land in a `mutableStateOf(null)` that nothing read, which made
     // a demo whose whole response is `echo("Saved")` look *dead* to
@@ -220,86 +263,3 @@ private class EchoingState(private val onEcho: (String) -> Unit) : MutableState<
     override fun component1(): String? = value
     override fun component2(): (String?) -> Unit = { value = it }
 }
-
-/**
- * The controls, wrapped.
- *
- * `FlowRow` rather than `Row` for the reason `ShowcaseLayout`'s KDoc sets out at
- * length: a `Row` gives the first child everything it asks for and leaves the
- * rest slivers, and a `Switch` measured at zero width used to throw from inside
- * draw. Four knobs will not fit across a phone, and wrapping is the honest fix.
- */
-@Composable
-private fun KnobRow(knobs: List<Knob<*>>, values: Knobs) {
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Theme.spacing.md),
-        verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
-    ) {
-        knobs.forEach { knob ->
-            when (knob) {
-                is Knob.Flag -> FlagKnob(knob, values)
-                is Knob.Choice<*> -> ChoiceKnob(knob, values)
-            }
-        }
-    }
-}
-
-@Composable
-private fun FlagKnob(knob: Knob.Flag, values: Knobs) {
-    val checked = values[knob]
-    SelectionRow(
-        selected = checked,
-        onSelectedChange = { values.set(knob, it) },
-        role = Role.Switch,
-        modifier = Modifier.widthIn(max = KnobWidth),
-    ) {
-        +knob.label
-        trailing { Switch(checked = checked, onCheckedChange = null) }
-    }
-}
-
-/**
- * A short choice is a segmented control; a long one is a select.
- *
- * The threshold is about where a segmented control stops being readable rather
- * than about a number of options in the abstract — seven `ButtonVariant`s side
- * by side are seven unreadable slivers even on a desktop. On a phone everything
- * becomes a select, because the widest control that fits is one row.
- */
-@Composable
-private fun <T> ChoiceKnob(knob: Knob.Choice<T>, values: Knobs) {
-    val selected = values[knob]
-    val labels = remember(knob) { knob.options.map(knob.name) }
-    val compact = windowSizeClass.width == WindowWidthClass.Compact
-
-    Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.xxs)) {
-        Text(
-            text = knob.label,
-            style = Theme.typography.labelSmall,
-            colour = Theme.colours.contentMuted,
-        )
-        if (labels.size <= SegmentedLimit && !compact) {
-            SegmentedControl(
-                options = labels,
-                selectedIndex = knob.options.indexOf(selected).coerceAtLeast(0),
-                onSelectedIndexChange = { values.set(knob, knob.options[it]) },
-            )
-        } else {
-            // By position, so an option that is `null` — "Off" — is chosen
-            // rather than read by `Select` as nothing chosen yet.
-            Select(
-                value = knob.options.indexOf(selected).coerceAtLeast(0),
-                options = knob.options.indices.toList(),
-                onValueChange = { values.set(knob, knob.options[it]) },
-                optionLabel = { labels[it] },
-                modifier = Modifier.widthIn(max = KnobWidth),
-            )
-        }
-    }
-}
-
-/** Beyond this a segmented control's options stop being readable. */
-private const val SegmentedLimit = 4
-
-private val KnobWidth = 260.dp
