@@ -40,6 +40,7 @@ interface Inner {
 }
 let inside: (state: ReorderableState) => Inner;
 
+/** What a `ReorderableState` is given. */
 export interface ReorderableStateOptions {
 	/** A row has reached another's place: move the item at `from` to `to` in your own list. It happens during the drag, and not at the end of it. */
 	onMove: (from: number, to: number) => void;

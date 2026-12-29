@@ -3,6 +3,7 @@
 	import type { HTMLAttributes } from 'svelte/elements';
 	import type { Colour } from '../theme/css.ts';
 
+	/** Where along a `Scaffold`'s foot its floating button is. */
 	export type FabPosition = 'start' | 'centre' | 'end';
 
 	/** How much of each edge of a scaffold is taken, in pixels: by a bar, or by what the system keeps, whichever is more. */

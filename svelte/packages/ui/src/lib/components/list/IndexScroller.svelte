@@ -3,6 +3,7 @@
 	import type { Colour } from '../../theme/css.ts';
 	import type { IndexAlphabet, IndexSection } from './index-alphabet.ts';
 
+	/** The colours an `IndexScroller` is drawn in. */
 	export interface IndexScrollerColours {
 		/** A label with something under it, and a dot. */
 		label: Colour;

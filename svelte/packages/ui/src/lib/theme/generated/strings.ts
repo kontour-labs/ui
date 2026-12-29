@@ -3,8 +3,10 @@
 import type { Quantity } from '../quantity.ts';
 import { joinSentences } from '../sentences.ts';
 
+/** A way of writing a colour down. */
 export type ColourFormat = 'hex' | 'rgb' | 'hsv' | 'hsl';
 
+/** One of the numbers a colour is made of, in whichever way it is written. */
 export type ColourChannel = 'red' | 'green' | 'blue' | 'hue' | 'saturation' | 'value' | 'lightness' | 'alpha';
 
 /** Every word the library says that the app did not give it. */
@@ -381,6 +383,7 @@ export interface Strings {
 	quadrupleSpeedScrubbing: string;
 }
 
+/** `Strings` in English, the ones it starts with. */
 export const englishStrings: Strings = {
 	dismiss: 'Dismiss',
 	close: 'Close',

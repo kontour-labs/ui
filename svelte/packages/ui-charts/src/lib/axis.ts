@@ -26,6 +26,7 @@ export interface AxisSpec {
 	timeZone?: string;
 }
 
+/** What every kind of axis can be given. */
 export interface AxisOptions {
 	/** What the axis measures: "Riders", "Temperature (°C)". Drawn along it, and said first in what a screen reader hears of it. */
 	title?: string;
@@ -37,6 +38,7 @@ export interface AxisOptions {
 	showLabels?: boolean;
 }
 
+/** What `ChartAxis.number` can be given. */
 export interface NumberAxisOptions extends AxisOptions {
 	/** What it spans. The data's, out to the nearest round steps, where it is left out, and to zero for bars and areas, whose length is the value. */
 	domain?: readonly [low: number, high: number];
@@ -48,6 +50,7 @@ export interface NumberAxisOptions extends AxisOptions {
 	includeZero?: boolean;
 }
 
+/** What `ChartAxis.date` can be given. */
 export interface DateAxisOptions extends AxisOptions {
 	/** The first and the last day it spans: the data's, where it is left out. */
 	domain?: readonly [first: LocalDate, last: LocalDate];
@@ -57,6 +60,7 @@ export interface DateAxisOptions extends AxisOptions {
 	tickCount?: number;
 }
 
+/** What `ChartAxis.instant` can be given. */
 export interface InstantAxisOptions extends AxisOptions {
 	/**
 	 * Whose clock the ticks are read off, by its IANA name: `'Australia/Perth'`. The
@@ -72,6 +76,7 @@ export interface InstantAxisOptions extends AxisOptions {
 	tickCount?: number;
 }
 
+/** What `ChartAxis.category` can be given. */
 export interface CategoryAxisOptions<C> extends AxisOptions {
 	/** The bands, in order: the values the marks use, as they first appear, where it is left out. Given, it also says which appear at all. */
 	categories?: readonly C[];

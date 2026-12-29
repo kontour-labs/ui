@@ -66,6 +66,7 @@ export function takesHold(element: HTMLElement, { host, handle, disabled, start,
 	};
 }
 
+/** What something that can be dragged is given. */
 export interface DragSourceOptions<T> {
 	/** What kind of thing it is. Only a target of the same type takes it. */
 	type: DragType<T>;

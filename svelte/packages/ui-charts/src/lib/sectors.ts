@@ -10,6 +10,7 @@ export interface Sector {
 	style?: SeriesStyle;
 }
 
+/** What the sectors of a `SectorChart` are made from. */
 export interface SectorOptions<T> {
 	/** How much of the whole each is. One of zero or less draws nothing, and is said as 0%. */
 	value: (item: T) => number;

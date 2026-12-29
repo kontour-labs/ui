@@ -11,6 +11,7 @@ import { registerStep, TourStep, type CoachmarkTour, type StepPlace, type StepWo
 import { useOverlayHost } from './overlay-host-state.svelte.ts';
 import type { OverlayQueue } from './overlay-queue.svelte.ts';
 
+/** What a `coachmarkStep` can be given: one step of a tour. */
 export interface CoachmarkStepOptions {
 	/** Which of the tour's steps this is. */
 	id: string;
@@ -69,6 +70,7 @@ function stepOn(tour: CoachmarkTour, element: HTMLElement, words: StepWords, pla
 	});
 }
 
+/** What a `coachmark` can be given: a tip on one thing, that comes when its turn does. */
 export interface CoachmarkOptions {
 	/** Its own in the queue, by which it is remembered as dismissed. */
 	id: string;

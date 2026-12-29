@@ -660,31 +660,31 @@ val LocalColourScheme = staticCompositionLocalOf<ColourScheme> { error(NOT_IN_TH
  */
 internal val LocalThemeFade = staticCompositionLocalOf<ThemeFadeState?> { null }
 
-/** @see LocalColourScheme */
+/** The type scale in use; read through [Theme.typography]. */
 val LocalTypography = staticCompositionLocalOf<Typography> { error(NOT_IN_THEME) }
 
-/** @see LocalColourScheme */
+/** The corner shapes in use; read through [Theme.shapes]. */
 val LocalShapes = staticCompositionLocalOf<Shapes> { error(NOT_IN_THEME) }
 
-/** @see LocalColourScheme */
+/** The spacing scale in use; read through [Theme.spacing]. */
 val LocalSpacing = staticCompositionLocalOf<Spacing> { error(NOT_IN_THEME) }
 
-/** @see LocalColourScheme */
+/** The shadows in use; read through [Theme.elevation]. */
 val LocalElevation = staticCompositionLocalOf<Elevation> { error(NOT_IN_THEME) }
 
-/** @see LocalColourScheme */
+/** The durations, easings and springs in use; read through [Theme.motion]. */
 val LocalMotion = staticCompositionLocalOf<Motion> { error(NOT_IN_THEME) }
 
-/** @see LocalColourScheme */
+/** The shared measurements in use; read through [Theme.sizing]. */
 val LocalSizing = staticCompositionLocalOf<Sizing> { error(NOT_IN_THEME) }
 
-/** @see Theme.componentDefaults */
+/** The component geometry a brand adjusts, as it is in use; read through [Theme.componentDefaults]. */
 val LocalComponentDefaults = staticCompositionLocalOf<ComponentDefaults> { error(NOT_IN_THEME) }
 
-/** @see LocalColourScheme */
+/** The words the library says on its own, in use; read through [Theme.strings]. */
 val LocalStrings = staticCompositionLocalOf<Strings> { error(NOT_IN_THEME) }
 
-/** @see Theme.icons */
+/** The glyphs the library draws on its own, in use; read through [Theme.icons]. */
 val LocalSystemIcons = staticCompositionLocalOf<SystemIcons> { error(NOT_IN_THEME) }
 
 /**

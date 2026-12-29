@@ -29,6 +29,7 @@ export type CoachmarkTransition = 'morph' | 'fade';
  */
 export type CoachmarkSkip = (from: string, steps: readonly string[]) => string | null;
 
+/** The ways out of a tour partway that most want. */
 export const CoachmarkSkip = {
 	/** On to the last step, whose Done is the tour's own way out. */
 	toLast: ((_from, steps) => steps.at(-1) ?? null) as CoachmarkSkip,
@@ -38,6 +39,7 @@ export const CoachmarkSkip = {
 	to: (step: string): CoachmarkSkip => () => step,
 };
 
+/** What a tour of coachmarks can be given. */
 export interface CoachmarkTourOptions {
 	/** How it goes from one step to the next. `morph` where it is left out. */
 	transition?: CoachmarkTransition;

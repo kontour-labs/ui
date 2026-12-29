@@ -3,6 +3,7 @@ import { clamp } from '../../interaction/clamp.ts';
 import './fading-edges.css';
 import { watchesContent } from './watches-content.ts';
 
+/** What `fadingEdges` can be given. */
 export interface FadingEdgesOptions {
 	/** Which way it scrolls. */
 	orientation?: 'vertical' | 'horizontal';

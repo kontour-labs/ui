@@ -455,6 +455,7 @@ export const Palette = {
 	RedHcPale: '#ffd9d9'
 } as const;
 
+/** The built-in light scheme. */
 export const lightColours: ColourScheme = {
 	background: '#ffffff',
 	surface: '#ffffff',
@@ -522,6 +523,7 @@ export const lightColours: ColourScheme = {
 	inactive: '#7c7c7c'
 };
 
+/** The built-in dark scheme. */
 export const darkColours: ColourScheme = {
 	background: '#121212',
 	surface: '#221e29',
@@ -589,6 +591,7 @@ export const darkColours: ColourScheme = {
 	inactive: '#847c8d'
 };
 
+/** The built-in high contrast light scheme. */
 export const highContrastLightColours: ColourScheme = {
 	background: '#ffffff',
 	surface: '#ffffff',
@@ -656,6 +659,7 @@ export const highContrastLightColours: ColourScheme = {
 	inactive: '#6b6b6b'
 };
 
+/** The built-in high contrast dark scheme. */
 export const highContrastDarkColours: ColourScheme = {
 	background: '#000000',
 	surface: '#201b2a',

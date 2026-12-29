@@ -14,6 +14,7 @@ export interface TakesOutside {
 /** The two halves of a state that only this folder may use. */
 let inside: (state: DropTargetState<never>) => TakesOutside & { target: Target };
 
+/** What somewhere to drop things is given. */
 export interface DropTargetOptions<T> {
 	/** What it takes from inside the app. Nothing, where it is left out. */
 	type?: DragType<T>;

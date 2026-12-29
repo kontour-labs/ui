@@ -1,3 +1,4 @@
+/** What a question asked through a `ConfirmHost` can be given, besides its title. */
 export interface ConfirmOptions {
 	/** What will happen. */
 	message?: string;

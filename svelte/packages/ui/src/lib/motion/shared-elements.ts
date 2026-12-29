@@ -120,6 +120,7 @@ const mark =
  */
 export const sharedElement = (key: string): Attachment<HTMLElement> => mark(key, 'element');
 
+/** What `sharedBounds` can be given. */
 export interface SharedBoundsOptions {
 	/** The corners to keep it within on the way, with room for its shadow. For one that grows to much more than it was, whose contents would otherwise be seen outside it. */
 	clip?: Shape;

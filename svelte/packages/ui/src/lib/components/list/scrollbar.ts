@@ -5,6 +5,7 @@ import { hidesNativeBar, isIndexed, onScrollbarChange, underTouch } from './scro
 import './scrollbar.css';
 import { saysItScrolled, watchesContent } from './watches-content.ts';
 
+/** What a `scrollbar` can be given. */
 export interface ScrollbarOptions {
 	/** Which way it scrolls. */
 	orientation?: 'vertical' | 'horizontal';

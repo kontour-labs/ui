@@ -18,6 +18,7 @@ export interface IconData {
  */
 // Whatever props the component has, none is given to it, so what they are does not matter.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
+/** What a component takes for an icon: a component that draws one, as Tabler's are, or an `IconData`. */
 export type IconSource = Component<any, any, any> | IconData;
 
 export function isIconData(icon: IconSource): icon is IconData {

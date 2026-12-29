@@ -25,6 +25,7 @@ export interface IndexedItems<T> {
 	sections: IndexSection[];
 }
 
+/** What `indexedBy` can be told of the list around the groups. */
 export interface IndexedByOptions {
 	/** Items the list shows before the first group, such as a search field, which every index is counted past. */
 	leadingItems?: number;

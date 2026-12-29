@@ -6,6 +6,7 @@
 	import type { DialColours } from './dial.ts';
 	import type { GaugeIndicator, GaugeTickPlacement, LineCap } from './gauge.ts';
 
+	/** Which way a `Meter` runs. */
 	export type MeterOrientation = 'horizontal' | 'vertical';
 
 	/** Where what is written goes: over the whole of the scale, or beside the value, and along with it. */

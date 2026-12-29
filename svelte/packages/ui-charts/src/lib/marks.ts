@@ -102,6 +102,7 @@ export interface RangeOptions<T, X, Y> extends MarkOptions<T> {
  * series stand side by side, and a reader hears each as its range.
  */
 export function bar<T, X, Y>(items: readonly T[], options: BarOptions<T, X, Y>): ChartMark<X, Y>;
+/** A bar for each item, from its `yStart` to its `yEnd`. */
 export function bar<T, X, Y>(items: readonly T[], options: RangeOptions<T, X, Y>): ChartMark<X, Y>;
 export function bar<T, X, Y>(items: readonly T[], options: BarOptions<T, X, Y> | RangeOptions<T, X, Y>): ChartMark<X, Y> {
 	// Side by side: a range isn't a part of a whole.
@@ -199,6 +200,7 @@ export interface SampleBoxOptions<T, X, Y> extends MarkOptions<T> {
  * its `samples`, or from five numbers worked out already.
  */
 export function box<T, X, Y>(items: readonly T[], options: SampleBoxOptions<T, X, Y>): ChartMark<X, Y>;
+/** A box plot at each item, from five numbers worked out already. */
 export function box<T, X, Y>(items: readonly T[], options: BoxOptions<T, X, Y>): ChartMark<X, Y>;
 export function box<T, X, Y>(items: readonly T[], options: SampleBoxOptions<T, X, Y> | BoxOptions<T, X, Y>): ChartMark<X, Y> {
 	return (to) => {

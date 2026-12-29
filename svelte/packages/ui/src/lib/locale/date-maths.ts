@@ -34,10 +34,13 @@ export const firstOfMonth = ({ year, month }: LocalDate): LocalDate => ({ year, 
 /** Under nothing where `a` is first, over it where `b` is, for a sort or a range. */
 export const compareDates = (a: LocalDate, b: LocalDate): number => a.year - b.year || a.month - b.month || a.day - b.day;
 
+/** Whether both are there, and are the same day. */
 export const sameDate = (a: LocalDate | null | undefined, b: LocalDate | null | undefined): boolean => a != null && b != null && compareDates(a, b) === 0;
 
+/** Whether they are in the same month of the same year. */
 export const sameMonth = (a: LocalDate, b: LocalDate): boolean => a.year === b.year && a.month === b.month;
 
+/** Which day of the week a date is. */
 export const dayOfWeek = (date: LocalDate): DayOfWeek => weekdayOf(date);
 
 const padded = (value: number, length: number) => String(value).padStart(length, '0');

@@ -31,6 +31,7 @@ export type TimelineListStyle = 'plain' | 'grouped';
  */
 export type TimelineNodeAlignment = 'firstLine' | 'centre';
 
+/** The colours a `Timeline` is drawn in. */
 export interface TimelineColours {
 	/** A stop's node, unless it has its own. */
 	node: Colour;
@@ -40,6 +41,7 @@ export interface TimelineColours {
 	progress: Colour;
 }
 
+/** The colours a `BranchTimeline` is drawn in. */
 export interface BranchTimelineColours {
 	/** What the lanes take in turn as branches open. */
 	lanes: readonly Colour[];

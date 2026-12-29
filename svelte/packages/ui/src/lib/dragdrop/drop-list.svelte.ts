@@ -23,6 +23,7 @@ export interface DropEvent<T> {
 	fromList: DropListState<T> | null;
 }
 
+/** What a list that things are dragged into and out of is given. */
 export interface DropListOptions<T> {
 	/** What kind of thing is in it. Lists of one type give to each other. */
 	type: DragType<T>;

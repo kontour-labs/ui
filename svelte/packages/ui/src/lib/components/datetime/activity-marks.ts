@@ -11,6 +11,7 @@ export type ActivityLegend = 'none' | 'steps' | 'gradient';
  */
 export type ActivityLevels = 'quantiles' | readonly number[];
 
+/** The colours an `ActivityCalendar` is drawn in. */
 export interface ActivityCalendarColours {
 	/** The shades, the empty one first. Blended from `empty` to `full` where it is left out, and as many of them as a number says. */
 	levels: number | readonly Colour[];

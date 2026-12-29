@@ -22,6 +22,7 @@ export interface FormProblems {
 	form?: string;
 }
 
+/** What a form's submission can be given. */
 export interface FormSubmissionOptions {
 	/** Its name, on a page with several forms: the action gives it back as `form`. */
 	name?: string;

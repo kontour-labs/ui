@@ -18,6 +18,7 @@ export interface HapticCapability {
 	readonly details?: readonly string[];
 }
 
+/** How a rumble feels. */
 export interface RumbleOptions {
 	/** How strong, 0 to 1. */
 	intensity?: number;
