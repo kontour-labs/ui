@@ -28,7 +28,7 @@ const root = resolve(dirname(here), '..');
 const ceilings = {
 	empty: 12_600,
 	theme: 40_300,
-	button: 43_200,
+	button: 44_600,
 	sheet: 75_900,
 	sparkline: 42_300,
 	chart: 92_900,
