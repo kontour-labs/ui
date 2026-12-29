@@ -3,6 +3,7 @@
 	import type { HTMLAttributes } from 'svelte/elements';
 
 	export interface WindowSizeClassProviderProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+		/** What lays itself out by the size of this box and not of the window. */
 		children: Snippet;
 	}
 </script>

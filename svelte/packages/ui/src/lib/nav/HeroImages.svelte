@@ -7,6 +7,7 @@
 		pageCount: number;
 		/** Which is showing, from 0. */
 		page?: number;
+		/** Called with the picture now showing, from 0, as the reader swipes to it. */
 		onPageChange?: (page: number) => void;
 		/** The picture for each page. It is stretched over the bar: crop it with `object-fit: cover`. */
 		children: Snippet<[page: number]>;

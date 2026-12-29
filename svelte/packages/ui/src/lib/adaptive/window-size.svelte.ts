@@ -4,6 +4,7 @@ import { hasRoomBeside, hasRoomForTwoPanes, phoneSize, sameClass, WindowSizeClas
 
 /** The size around a component. `current` changes only when the class does. */
 export interface WindowSize {
+	/** The class its width and its height are in now. */
 	readonly current: WindowSizeClass;
 	/**
 	 * Whether `current` has been measured. It hasn't on the server, nor while the
@@ -77,6 +78,7 @@ const precise = new MediaQuery('(hover: hover) and (pointer: fine)', false);
 
 /** What a layout needs to choose its shape. */
 export interface WindowAdaptiveInfo {
+	/** How large it is, in the classes that a layout is chosen by. */
 	readonly size: WindowSizeClass;
 	/** Room beside the content for a rail. */
 	readonly hasRoomBeside: boolean;

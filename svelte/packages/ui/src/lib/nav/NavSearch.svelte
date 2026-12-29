@@ -9,9 +9,11 @@
 	export interface NavSearchProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'results'> {
 		/** `new NavSearchState()`. Give the same one to a bar's and a rail's. */
 		state: State;
+		/** It can't be typed in, and doesn't open. */
 		disabled?: boolean;
 		/** Whether it is typed in where it is, rather than opening. Where there is room for words, unless you say. */
 		editInPlace?: boolean;
+		/** Where it opens, when it isn't typed in where it is: over the keyboard at the foot of the window, or at its top. */
 		placement?: NavExpandPlacement;
 		/** What it searches, "Search stops". It is the search's name too. */
 		placeholder?: string;
@@ -19,6 +21,7 @@
 		searchIcon?: IconSource | null;
 		/** The pill's. */
 		containerColour?: Colour;
+		/** The pill's words and glyph. */
 		contentColour?: Colour;
 		/** Called when the typing has stopped for a moment. */
 		onQuery?: (query: string) => void;

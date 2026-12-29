@@ -17,6 +17,7 @@
 		scrollable?: boolean;
 		/** The element a `scrollable` bar scrolls in, to bind: read or set its `scrollLeft`. */
 		scroller?: HTMLElement;
+		/** What is behind the tabs. Nothing where it is left out. */
 		containerColour?: Colour;
 		/** The colour of the pill behind the chosen tab. */
 		indicatorColour?: Colour;

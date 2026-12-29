@@ -15,14 +15,17 @@
 		 * page that is open says it is.
 		 */
 		href?: (page: number) => string;
+		/** No page can be chosen. */
 		disabled?: boolean;
 		/** How many pages to show either side of this one. Fewer are shown where they don't fit. */
 		window?: number;
 		/** The arrow back. The theme's chevron, pointing back by the reading direction, where it is left out. */
 		previousIcon?: IconSource;
+		/** The glyph of the button on to the next page. */
 		nextIcon?: IconSource;
 		/** What a screen reader calls the arrow back. `theme.strings.previousPage` where it is left out. */
 		previousLabel?: string;
+		/** What a screen reader calls that button. "Next page" where it is left out. */
 		nextLabel?: string;
 		/** Whether a gap opens a field to type a page into. For many pages, where the next numbers are a long way from most. */
 		allowJump?: boolean;
