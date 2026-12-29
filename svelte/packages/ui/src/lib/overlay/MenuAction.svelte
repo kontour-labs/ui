@@ -7,11 +7,13 @@
 			Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'> {
 		/** A word, under the icon. */
 		label: string;
+		/** The glyph over its word. */
 		icon: IconSource;
 		/** What a press does, once the menu has closed. */
 		onclick?: MouseEventHandler<HTMLElement>;
 		/** Where a press goes, which makes it a link. */
 		href?: string;
+		/** It stays where it is, and can't be pressed. */
 		disabled?: boolean;
 		/** Drawn in the danger colour, for what can't be undone. */
 		destructive?: boolean;

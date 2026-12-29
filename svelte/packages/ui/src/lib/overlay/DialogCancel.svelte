@@ -5,6 +5,7 @@
 	export interface DialogCancelProps extends Omit<HTMLButtonAttributes, 'children' | 'disabled'> {
 		/** "Cancel", in the theme's words, where it is left out. */
 		children?: Snippet;
+		/** It can't be pressed. Seldom right, for the way out. */
 		disabled?: boolean;
 	}
 </script>

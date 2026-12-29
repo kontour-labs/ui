@@ -5,6 +5,7 @@
 	import type { SheetPartPin } from './sheet-parts.svelte.ts';
 
 	export interface SheetPartProps extends HTMLAttributes<HTMLDivElement> {
+		/** What is pinned. */
 		children: Snippet;
 		/** The smallest size it is for. Below it, it is off the bottom of the sheet, and out of reach of the keyboard and a screen reader. Always there, where this is left out. */
 		from?: SheetDetent;

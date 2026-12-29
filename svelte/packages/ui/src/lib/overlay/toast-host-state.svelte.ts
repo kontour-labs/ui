@@ -23,10 +23,13 @@ export type ToastCountdown = 'none' | 'wipe' | 'bar';
 
 /** What `show` takes besides the message. */
 export interface ToastOptions {
+	/** What kind of news it is, by its colour. Neutral where it is left out. */
 	tone?: Tone;
+	/** A glyph before the message. None where it is left out, whatever the tone. */
 	icon?: IconSource;
 	/** The words on its button. What it does should be possible somewhere else too, because this one goes away. */
 	actionLabel?: string;
+	/** What its button does. The toast goes away after it. */
 	onAction?: () => void;
 	/**
 	 * How long it stays, in milliseconds: 2,500, or 5,000 where there is an action

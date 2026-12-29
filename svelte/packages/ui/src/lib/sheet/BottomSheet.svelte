@@ -20,15 +20,19 @@
 	}
 
 	export interface SheetLook {
+		/** Whether it floats clear of the window's edges or is flush with them. */
 		presentation?: SheetPresentation;
 		/** `null` for one that floats all the way up. */
 		edgeMorph?: SheetEdgeMorph | null;
 		/** Where it is along the bottom of a window wider than it. */
 		alignment?: OverlayAlignment;
+		/** Its corners. Where it is left out, they follow how it is presented. */
 		shape?: Shape;
 		/** Its shape once it is flush with the edges. */
 		expandedShape?: Shape;
+		/** Its ground. */
 		containerColour?: Colour;
+		/** The colour of its words. The one that reads best on its ground, where it is left out. */
 		contentColour?: Colour;
 		/** Whether the reader may send it away. One that may not gives a little and comes back. */
 		dismissible?: boolean;
@@ -51,6 +55,7 @@
 		 * the pinned parts and the home indicator.
 		 */
 		children: Snippet;
+		/** Where it stops, and where it is now. */
 		state: SheetState;
 		/** Whether drawing a list up, or scrolling it with a wheel or a trackpad, moves the sheet before it scrolls. False scrolls it where it is, over a map. */
 		scrollExpands?: boolean;

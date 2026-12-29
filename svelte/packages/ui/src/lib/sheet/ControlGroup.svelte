@@ -3,6 +3,7 @@
 	import type { HTMLAttributes } from 'svelte/elements';
 
 	export interface ControlGroupProps extends HTMLAttributes<HTMLDivElement> {
+		/** The buttons, drawn as one control. */
 		children: Snippet;
 	}
 </script>

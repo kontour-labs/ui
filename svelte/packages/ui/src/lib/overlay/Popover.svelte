@@ -15,11 +15,15 @@
 		onDismissRequest?: () => void;
 		/** A heading at the top of the panel. A string names the popover too: give a snippet's an `aria-label` beside it. */
 		title?: Slot;
+		/** Which side of its anchor it opens on. Another, where there is no room. */
 		side?: OverlaySide;
+		/** How it lines up with its anchor along that side. */
 		alignment?: OverlayAlignment;
 		/** `dimmed` for one holding a form worth keeping from a stray press. */
 		scrim?: ScrimStyle;
+		/** Whether an arrow points at what it belongs to. */
 		showArrow?: boolean;
+		/** How wide it gets before its words wrap. */
 		maxWidth?: Length;
 		/** Whether scrolling the page closes it. Not where it is dimmed, unless this says so. */
 		dismissOnScroll?: boolean;

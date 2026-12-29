@@ -39,6 +39,7 @@ export const CoachmarkSkip = {
 };
 
 export interface CoachmarkTourOptions {
+	/** How it goes from one step to the next. `morph` where it is left out. */
 	transition?: CoachmarkTransition;
 	/**
 	 * Whether a press on the dimmed page, or Escape, ends the tour. The reader asked for
@@ -47,6 +48,7 @@ export interface CoachmarkTourOptions {
 	dismissible?: boolean;
 	/** Whether its marks offer Skip, which goes where `skipTo` says. */
 	showSkip?: boolean;
+	/** Where Skip goes. On to the last step where it is left out. */
 	skipTo?: CoachmarkSkip;
 	/**
 	 * Takes the reader to where a step is, told each as the tour comes to it. A step is
