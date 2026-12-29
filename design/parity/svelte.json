@@ -208,7 +208,8 @@
         "colours?: Partial<BranchTimelineColours>",
         "nodeSize?: Length = 12",
         "laneWidth?: Length = 20",
-        "gutterWidth?: Length = 28"
+        "gutterWidth?: Length = 28",
+        "nodeAlignment?: TimelineNodeAlignment = 'firstLine'"
       ], "extends": ["Omit<HTMLOlAttributes, 'children' | 'reversed' | 'start' | 'type'>"] },
       "BranchTimelineColours": { "kind": "interface", "in": "components/display", "properties": [
         "lanes: readonly Colour[]",

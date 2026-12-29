@@ -718,6 +718,12 @@ public final class io/kontour/ui/components/display/AvatarDecorationScope {
 	public static synthetic fun status-ek8zF_U$default (Lio/kontour/ui/components/display/AvatarDecorationScope;JLjava/lang/String;Lio/kontour/ui/components/display/AvatarCorner;ILjava/lang/Object;)V
 }
 
+public final class io/kontour/ui/components/display/AvatarDefaults {
+	public static final field $stable I
+	public static final field INSTANCE Lio/kontour/ui/components/display/AvatarDefaults;
+	public static final field MaxCount I
+}
+
 public final class io/kontour/ui/components/display/AvatarGroupDefaults {
 	public static final field $stable I
 	public static final field INSTANCE Lio/kontour/ui/components/display/AvatarGroupDefaults;
@@ -819,9 +825,9 @@ public final class io/kontour/ui/components/display/BranchTimelineDefaults {
 }
 
 public final class io/kontour/ui/components/display/BranchTimelineKt {
-	public static final fun BranchTimeline-jXF2sa8 (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLio/kontour/ui/components/display/BranchProgress;Lio/kontour/ui/components/display/TimelineMotion;Lio/kontour/ui/components/display/BranchTimelineColours;FFFLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
-	public static final fun branchTimeline-lsOF108 (Landroidx/compose/foundation/lazy/LazyListScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ZLio/kontour/ui/components/display/BranchProgress;Lio/kontour/ui/components/display/TimelineMotion;Lio/kontour/ui/components/display/BranchTimelineColours;FFFLkotlin/jvm/functions/Function2;)V
-	public static synthetic fun branchTimeline-lsOF108$default (Landroidx/compose/foundation/lazy/LazyListScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ZLio/kontour/ui/components/display/BranchProgress;Lio/kontour/ui/components/display/TimelineMotion;Lio/kontour/ui/components/display/BranchTimelineColours;FFFLkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+	public static final fun BranchTimeline-F1UTTn8 (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLio/kontour/ui/components/display/BranchProgress;Lio/kontour/ui/components/display/TimelineMotion;Lio/kontour/ui/components/display/BranchTimelineColours;FFFLio/kontour/ui/components/display/TimelineNodeAlignment;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
+	public static final fun branchTimeline-A3py1U0 (Landroidx/compose/foundation/lazy/LazyListScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ZLio/kontour/ui/components/display/BranchProgress;Lio/kontour/ui/components/display/TimelineMotion;Lio/kontour/ui/components/display/BranchTimelineColours;FFFLio/kontour/ui/components/display/TimelineNodeAlignment;Lkotlin/jvm/functions/Function2;)V
+	public static synthetic fun branchTimeline-A3py1U0$default (Landroidx/compose/foundation/lazy/LazyListScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ZLio/kontour/ui/components/display/BranchProgress;Lio/kontour/ui/components/display/TimelineMotion;Lio/kontour/ui/components/display/BranchTimelineColours;FFFLio/kontour/ui/components/display/TimelineNodeAlignment;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
 }
 
 public final class io/kontour/ui/components/display/BranchTimelineScope : io/kontour/ui/components/display/TimelineRowScope {
@@ -1189,6 +1195,7 @@ public final class io/kontour/ui/components/display/SkeletonTextDefaults {
 	public static final field LastLineFraction F
 	public static final field Lines I
 	public final fun getLineHeight-D9Ej5fM ()F
+	public final fun getLineSpacing-D9Ej5fM ()F
 }
 
 public final class io/kontour/ui/components/display/SpinnerDefaults {
@@ -1202,6 +1209,7 @@ public final class io/kontour/ui/components/display/SpinnerDefaults {
 	public final fun getBreatheDuration-UwyO8pc ()J
 	public final fun getOpeningSweep ()F
 	public final fun getRotationDuration-UwyO8pc ()J
+	public final fun strokeWidth-5rwHm24 (F)F
 }
 
 public final class io/kontour/ui/components/display/SpinnerKt {
@@ -1978,6 +1986,7 @@ public final class io/kontour/ui/components/selection/StepperDefaults {
 	public static final field $stable I
 	public static final field INSTANCE Lio/kontour/ui/components/selection/StepperDefaults;
 	public final fun getMinWidth-D9Ej5fM ()F
+	public final fun getValueRange ()Lkotlin/ranges/IntRange;
 	public final fun getValueWidth-D9Ej5fM ()F
 }
 
@@ -2101,6 +2110,12 @@ public final class io/kontour/ui/components/table/TableState {
 
 public final class io/kontour/ui/components/table/TableState$Companion {
 	public final fun getSaver ()Landroidx/compose/runtime/saveable/Saver;
+}
+
+public final class io/kontour/ui/components/text/CardMaskDefaults {
+	public static final field $stable I
+	public static final field INSTANCE Lio/kontour/ui/components/text/CardMaskDefaults;
+	public final fun getGroups ()Ljava/util/List;
 }
 
 public final class io/kontour/ui/components/text/CodeInputDefaults {
@@ -4360,6 +4375,12 @@ public final class io/kontour/ui/sheet/SheetDetent$Companion {
 	public final fun parts-0680j_4 (F)Lio/kontour/ui/sheet/SheetDetent;
 	public static synthetic fun parts-0680j_4$default (Lio/kontour/ui/sheet/SheetDetent$Companion;FILjava/lang/Object;)Lio/kontour/ui/sheet/SheetDetent;
 	public final fun peek-0680j_4 (F)Lio/kontour/ui/sheet/SheetDetent;
+}
+
+public final class io/kontour/ui/sheet/SheetDetentDefaults {
+	public static final field $stable I
+	public static final field INSTANCE Lio/kontour/ui/sheet/SheetDetentDefaults;
+	public final fun getPartsHeight-D9Ej5fM ()F
 }
 
 public final class io/kontour/ui/sheet/SheetEdgeMorph {

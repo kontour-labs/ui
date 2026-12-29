@@ -1716,6 +1716,8 @@ private val branchNodeSize = Knob.Size("Node size", 12.dp, 6.dp..24.dp, param = 
 private val branchLaneWidth =
     Knob.Size("Lane width", 28.dp, 12.dp..48.dp, param = "laneWidth", default = 20.dp, step = 4.dp)
 private val branchGutter = Knob.Size("Gutter width", 28.dp, 20.dp..64.dp, param = "gutterWidth", step = 4.dp)
+private val branchNodes =
+    Knob.Choice("Nodes", TimelineNodeAlignment.entries.toList(), param = "nodeAlignment")
 private val branchEnabled = Knob.Flag("Enabled", initial = true, param = "enabled")
 
 internal val BranchTimelineDemo = ComponentDemo(
@@ -1734,6 +1736,7 @@ internal val BranchTimelineDemo = ComponentDemo(
         branchNodeSize,
         branchLaneWidth,
         branchGutter,
+        branchNodes,
         branchEnabled,
     ),
     needs = mapOf(
@@ -1762,7 +1765,10 @@ internal val BranchTimelineDemo = ComponentDemo(
             "items = commits",
             "key = { it.sha }",
             "parents = { it.parents }",
-            *listOfNotNull(progress).toTypedArray(),
+            *listOfNotNull(
+                progress,
+                "nodeAlignment = ${written(this[branchNodes])}".takeIf { this[branchNodes] != TimelineNodeAlignment.FirstLine },
+            ).toTypedArray(),
             body = "commit ->\n$row {\n    +commit.message\n    supporting { +commit.author }\n}",
         )
     },
@@ -1795,6 +1801,7 @@ internal val BranchTimelineDemo = ComponentDemo(
         nodeSize = this[branchNodeSize],
         laneWidth = this[branchLaneWidth],
         gutterWidth = this[branchGutter],
+        nodeAlignment = this[branchNodes],
     ) { commit ->
         item(
             filled = if (ringMerges) filledByDefault else true,

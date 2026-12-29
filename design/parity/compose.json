@@ -149,7 +149,7 @@
         "value: Int",
         "contentDescription: String? = null",
         "at: AvatarCorner = AvatarCorner.TopEnd",
-        "max: Int = 99"
+        "max: Int = AvatarDefaults.MaxCount"
       ] },
       "AvatarDecorationScope.custom": { "kind": "function", "in": "ui/components/display", "params": [
         "at: AvatarCorner",
@@ -166,6 +166,9 @@
         "colour: Color",
         "contentDescription: String?",
         "at: AvatarCorner = AvatarCorner.BottomEnd"
+      ] },
+      "AvatarDefaults": { "kind": "object", "in": "ui/components/display", "properties": [
+        "MaxCount: Int = 99"
       ] },
       "AvatarGroup": { "kind": "composable", "in": "ui/components/display", "params": [
         "names: List<String>",
@@ -284,6 +287,7 @@
         "nodeSize: Dp = TimelineDefaults.NodeSize",
         "laneWidth: Dp = BranchTimelineDefaults.LaneWidth",
         "gutterWidth: Dp = TimelineDefaults.GutterWidth",
+        "nodeAlignment: TimelineNodeAlignment = TimelineNodeAlignment.FirstLine",
         "content: BranchTimelineScope.(item: T) -> Unit"
       ] },
       "BranchTimelineColours": { "kind": "class", "in": "ui/components/display", "params": [
@@ -488,6 +492,9 @@
       ] },
       "CardDefaults.shadow": { "kind": "composable", "in": "ui/components/display", "params": [
         "variant: CardVariant"
+      ] },
+      "CardMaskDefaults": { "kind": "object", "in": "ui/components/text", "properties": [
+        "Groups: List<Int>"
       ] },
       "CardVariant": { "kind": "enum", "in": "ui/components/display", "entries": ["Elevated", "Outlined", "Filled"] },
       "Carousel": { "kind": "composable", "in": "ui/components/display", "params": [
@@ -1988,6 +1995,7 @@
         "nodeSize: Dp = TimelineDefaults.NodeSize",
         "laneWidth: Dp = BranchTimelineDefaults.LaneWidth",
         "gutterWidth: Dp = TimelineDefaults.GutterWidth",
+        "nodeAlignment: TimelineNodeAlignment = TimelineNodeAlignment.FirstLine",
         "content: BranchTimelineScope.(item: T) -> Unit"
       ] },
       "LazyListScope.dragItems": { "kind": "function", "in": "ui/dragdrop", "params": [
@@ -4128,10 +4136,13 @@
         "height: Dp"
       ] },
       "SheetDetent.parts": { "kind": "function", "in": "ui/sheet", "params": [
-        "fallback: Dp = 96.dp"
+        "fallback: Dp = SheetDetentDefaults.PartsHeight"
       ] },
       "SheetDetent.peek": { "kind": "function", "in": "ui/sheet", "params": [
         "fallback: Dp"
+      ] },
+      "SheetDetentDefaults": { "kind": "object", "in": "ui/sheet", "properties": [
+        "PartsHeight: Dp = 96.dp"
       ] },
       "SheetEdgeMorph": { "kind": "class", "in": "ui/sheet", "params": [
         "from: SheetDetent? = null",
@@ -4233,12 +4244,13 @@
         "modifier: Modifier = Modifier",
         "lines: Int = SkeletonTextDefaults.Lines",
         "lineHeight: Dp = SkeletonTextDefaults.LineHeight",
-        "verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(8.dp)",
+        "verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(SkeletonTextDefaults.LineSpacing)",
         "lastLineFraction: Float = SkeletonTextDefaults.LastLineFraction"
       ] },
       "SkeletonTextDefaults": { "kind": "object", "in": "ui/components/display", "properties": [
         "Lines: Int = 3",
         "LineHeight: Dp = 12.dp",
+        "LineSpacing: Dp = 8.dp",
         "LastLineFraction: Float = 0.6f"
       ] },
       "Slider": { "kind": "composable", "in": "ui/components/selection", "params": [
@@ -4306,7 +4318,7 @@
         "modifier: Modifier = Modifier",
         "size: Dp = Theme.sizing.iconMedium",
         "colour: Color = LocalContentColour.current",
-        "strokeWidth: Dp = (size.value / 9f).dp.coerceAtLeast(1.5.dp)",
+        "strokeWidth: Dp = SpinnerDefaults.strokeWidth(size)",
         "contentDescription: String? = null",
         "initialAngle: Float = SpinnerDefaults.InitialAngle",
         "initialSweep: Float? = null"
@@ -4320,6 +4332,9 @@
         "InitialAngle: Float = 0f",
         "OpeningPhase: Float = 0.5f",
         "OpeningSweep: Float"
+      ] },
+      "SpinnerDefaults.strokeWidth": { "kind": "function", "in": "ui/components/display", "params": [
+        "size: Dp"
       ] },
       "SplitButton": { "kind": "composable", "in": "ui/components/action", "params": [
         "onClick: () -> Unit",
@@ -4480,7 +4495,7 @@
         "contentDescription: String",
         "modifier: Modifier = Modifier",
         "enabled: Boolean = true",
-        "valueRange: IntRange = 0..99",
+        "valueRange: IntRange = StepperDefaults.ValueRange",
         "step: Int = 1",
         "size: ButtonSize = ButtonSize.Medium",
         "valueWidth: Dp = StepperDefaults.ValueWidth",
@@ -4493,6 +4508,7 @@
         "interactionSource: MutableInteractionSource? = null"
       ] },
       "StepperDefaults": { "kind": "object", "in": "ui/components/selection", "properties": [
+        "ValueRange: IntRange = 0..99",
         "ValueWidth: Dp = 40.dp",
         "MinWidth: Dp = 144.dp"
       ] },
@@ -5684,7 +5700,7 @@
         "scheme: ColourScheme"
       ] },
       "cardMask": { "kind": "function", "in": "ui/components/text", "params": [
-        "groups: List<Int> = listOf(4, 4, 4, 4)"
+        "groups: List<Int> = CardMaskDefaults.Groups"
       ] },
       "closeEnclosingSheet": { "kind": "composable", "in": "ui/sheet", "params": [] },
       "collapseProgress": { "kind": "function", "in": "ui/nav", "params": [

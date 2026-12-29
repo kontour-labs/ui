@@ -59,8 +59,14 @@ On `main`, and in the next release.
   say "twice the usual": `CodeInputDefaults.Length`, `BadgeDefaults.Max`,
   `AvatarGroupDefaults.Max`, `MarqueeDefaults.Iterations`, `SearchFieldDefaults.Debounce`,
   `FadingEdgesDefaults.FadeLength`, `EdgeVignetteDefaults.Height`,
-  `RelativeTimeTextDefaults.ImminentThreshold`, and `SkeletonTextDefaults`' `Lines`,
-  `LineHeight` and `LastLineFraction`.
+  `RelativeTimeTextDefaults.ImminentThreshold`, `SpinnerDefaults.strokeWidth`,
+  `AvatarDefaults.MaxCount`, `StepperDefaults.ValueRange`, `CardMaskDefaults.Groups`,
+  `SheetDetentDefaults.PartsHeight`, and `SkeletonTextDefaults`' `Lines`, `LineHeight`,
+  `LineSpacing` and `LastLineFraction`.
+- **`BranchTimeline` takes a `nodeAlignment`**, as `TimelineList` does: `Centre` puts each
+  node in the middle of its row, level with what is at the row's start.
+- **Every parameter of a function in the Svelte packages is described**, where an editor
+  shows it.
 - **`joinSentences`** joins sentences into one announcement, with no second full stop after
   one that has its own. It is what `Strings.sentences` is made of, for an app that
   translates that itself.
@@ -82,6 +88,19 @@ On `main`, and in the next release.
 
 ### Fixed
 
+- **A screen reader can read through a date picker's month.** This is Svelte only. The
+  calendar keeps weeks drawn above and below the ones on screen, and a screen reader was
+  told of them all: "20 rows". In TalkBack, going on from the weekdays' names went to a
+  week two months back, and took the calendar with it. Now it is told of the weeks on
+  screen.
+- **`Carousel` no longer cuts off what its pages draw above and below themselves**, such as
+  a card's shadow or its focus ring. This is Svelte only. At the sides pages still go out
+  of sight at the carousel's edge: give it a `contentPadding` for room there.
+- **`CommandPalette` stops clear of the foot of a short window**, as it does of its sides.
+  With a phone's keyboard up, a long list came down to touch it.
+- **A `HorizontalTimeline` and a tooltip that scroll show a scrollbar.** This is Compose
+  only: Svelte's did already. For a mouse, the timeline is a little taller where it
+  scrolls, so that the bar isn't over its words.
 - **A chart's `region` uses its style's `pattern` and `line`.** It took only the colour.
   A pattern hatches the region in its own colour, and a line is an edge round it. A
   `symbol` still does nothing, because a region has no points.

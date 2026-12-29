@@ -3,15 +3,22 @@ package io.kontour.ui.overlay
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.kontour.ui.input.InputModality
+import io.kontour.ui.input.LocalInputModality
 import io.kontour.ui.theme.KontourTheme
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -63,6 +70,38 @@ class TooltipWholeTest {
             side = OverlaySide.Top,
         )
         assertTrue(bubble.bottom <= anchor.top, "a tooltip that fits above did not open above: $bubble, anchor $anchor")
+    }
+
+    /** Where no side has the room it scrolls, and shows a mouse that it does. */
+    @Test
+    fun aTooltipThatScrollsHasABar() = runComposeUiTest {
+        var bubble = Rect.Zero
+        setContent {
+            KontourTheme {
+                CompositionLocalProvider(LocalInputModality provides InputModality.Mouse) {
+                    Box(Modifier.size(200.dp, 90.dp)) {
+                        OverlayHost(Modifier.fillMaxSize()) {
+                            TooltipOverlay(
+                                visible = true,
+                                anchor = { Rect(90f, 0f, 110f, 10f) },
+                                content = { +Paragraph },
+                                modifier = Modifier.onGloballyPositioned { bubble = it.boundsInRoot() },
+                                side = OverlaySide.Bottom,
+                                alignment = OverlayAlignment.Centre,
+                                onDismissRequest = {},
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        val pixels = onRoot().captureToImage().toPixelMap()
+        // Between the words and the edge there is nothing else to be light on the bubble's dark.
+        val thumb = (bubble.right.toInt() - 9 until bubble.right.toInt() - 2).maxOf { x ->
+            (bubble.top.toInt() + 2 until bubble.bottom.toInt() - 2).count { y -> pixels[x, y].luminance() > 0.2f }
+        }
+        assertTrue(thumb >= 10, "there is no thumb down the end of the bubble at $bubble: ${thumb}px of one")
     }
 
     /**
