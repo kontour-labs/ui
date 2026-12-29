@@ -66,6 +66,7 @@ export class RangeDrag {
 				return !disabled() && !!start && !!end && !sameDate(start, end) && (sameDate(day, start) || sameDate(day, end));
 			},
 			begin: (day, grabbed, felt, x, y) => this.#begin(day, grabbed, felt, x, y),
+			held: () => this.#options.feedback.perform('longPress'),
 			move: (x, y) => this.#move(x, y),
 			lifted: () => this.#lifted(),
 			end: () => this.#end(),

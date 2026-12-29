@@ -227,6 +227,30 @@ test.describe('A range', () => {
 		expect(await inRange(page)).toEqual(['2026-06-09', '2026-06-21']);
 	});
 
+	test('held at either end it is felt, and tapped there it isn’t', async ({ page }) => {
+		await page.addInitScript(() => {
+			const played: unknown[] = [];
+			Object.assign(window, { played });
+			Object.defineProperty(navigator, 'vibrate', { configurable: true, value: (pattern: unknown) => played.push(pattern) > 0 });
+		});
+		const played = () => page.evaluate(() => (window as unknown as { played: unknown[] }).played.length);
+		await open(page, '/components/date-range-picker');
+		const at = await middle(day(page, '2026-06-21'));
+		await finger(page, 'pointerdown', at);
+		await expect.poll(played).toBe(1);
+		// Away and back, so that it is the same range.
+		await finger(page, 'pointermove', await middle(day(page, '2026-06-19')));
+		await finger(page, 'pointermove', at);
+		await finger(page, 'pointerup', at);
+		expect(await inRange(page)).toEqual(['2026-06-09', '2026-06-21']);
+		await page.waitForTimeout(200);
+		const before = await played();
+		await finger(page, 'pointerdown', at);
+		await finger(page, 'pointerup', at);
+		await page.waitForTimeout(400);
+		expect(await played()).toBe(before);
+	});
+
 	test('runs on into the next month at the foot', async ({ page }) => {
 		await open(page, '/components/date-range-picker');
 		await page.mouse.move(...(await middle(day(page, '2026-06-23'))));
