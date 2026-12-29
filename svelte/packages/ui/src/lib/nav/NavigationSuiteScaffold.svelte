@@ -16,9 +16,13 @@
 		state?: State;
 		/** The one for the window's width where it is left out. */
 		type?: NavigationSuiteType;
+		/** Whether the bar floats clear of the window's edges or is flush with them. */
 		barStyle?: NavBarStyle;
+		/** The bar's corners. Its style's own where it is left out. */
 		barShape?: Shape;
+		/** Whether every destination in the bar is as wide as the next, or each as wide as its words. */
 		barItemWidth?: NavBarItemWidth;
+		/** What the mark behind the bar's current destination is round: the whole of it, or its glyph. */
 		barMarker?: NavBarMarker;
 		/** Whether the marker can be dragged, in the bar and in the rail. */
 		markerDrag?: NavMarkerDrag;
@@ -28,8 +32,11 @@
 		railExpandable?: boolean;
 		/** In pixels. */
 		railExpandedWidth?: number;
+		/** Whether the page fades out as it goes under a floating bar. */
 		barFadeUnder?: boolean;
+		/** The ground behind the page and its navigation. */
 		containerColour?: Colour;
+		/** The colours of the bar and the rail alike. Any left out is the theme's. */
 		colours?: Partial<NavColours>;
 		/** After how many destinations the bar's search goes. At the end where it is left out. */
 		searchIndex?: number;

@@ -14,6 +14,7 @@ export type PluralCategory = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other';
  * to ask: in Polish 2, 5 and 22 take three forms between them.
  */
 export interface Quantity {
+	/** The number itself, in the unit it was made with. */
 	readonly value: number;
 	/** The number as this reader writes it: `1,234` in English, `1.234` in German. */
 	readonly formatted: string;

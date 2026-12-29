@@ -9,6 +9,7 @@
 		contentAlignment?: string;
 		/** Takes its width from its height, for a box whose height is what the layout decides. */
 		matchHeightConstraintsFirst?: boolean;
+		/** What fills it. */
 		children?: Snippet;
 	}
 </script>

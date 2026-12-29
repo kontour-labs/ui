@@ -73,7 +73,9 @@ export interface DragSourceOptions<T> {
 	payload: T;
 	/** What it is called, to a screen reader: "Fares". */
 	label: string;
+	/** It can't be picked up. */
 	disabled?: boolean;
+	/** What starts a drag. At once with a mouse, and by holding with a finger, where it is left out. */
 	start?: DragStart;
 }
 

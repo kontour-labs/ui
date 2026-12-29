@@ -16,7 +16,9 @@
 		href?: string;
 		/** Whether `href` is the page itself, or also everything under it. */
 		match?: CurrentMatch;
+		/** Called when it is pressed. */
 		onclick?: MouseEventHandler<HTMLElement>;
+		/** It stays in the row, and can't be chosen. */
 		disabled?: boolean;
 		/** How many are waiting behind it, beside the label. */
 		badge?: number;

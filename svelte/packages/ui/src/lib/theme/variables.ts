@@ -37,13 +37,21 @@ export type ThemeColours = SomeColours | { light: SomeColours; dark: SomeColours
 
 /** The parts of the theme an app can change. Whatever is left out stays as it is. */
 export interface ThemeTokens {
+	/** Colours over the theme's own, one for light and dark alike or one of each. */
 	colours?: ThemeColours;
+	/** Any part of any type style: a font, a size, a weight. */
 	typography?: Partial<Record<TypeStyleName, Partial<TypeStyle>>>;
+	/** Corner radii by name, which everything drawn with that shape follows. */
 	shapes?: Partial<Shapes>;
+	/** Steps of the spacing scale, in pixels. */
 	spacing?: Partial<Spacing>;
+	/** The theme's shadows, by name. */
 	elevation?: Partial<Elevation>;
+	/** Durations, easings and springs. */
 	motion?: Partial<Motion>;
+	/** Measurements that components share: the least touch target, the icon sizes, the width of a border. */
 	sizing?: Partial<Sizing>;
+	/** Single components' own measurements, such as how wide an open rail is. */
 	componentDefaults?: Partial<ComponentDefaults>;
 }
 

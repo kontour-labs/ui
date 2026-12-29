@@ -3,6 +3,7 @@
 	import type { HTMLAttributes } from 'svelte/elements';
 
 	export interface NavSectionProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title'> {
+		/** What the destinations under it have in common. */
 		title: string;
 		/** The destinations it is the title of. */
 		children: Snippet;

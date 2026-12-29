@@ -5,6 +5,7 @@
 	export interface DialogNeutralProps extends Omit<HTMLButtonAttributes, 'children' | 'disabled'> {
 		/** What it does: "Don't save". */
 		children: Snippet;
+		/** It can't be pressed. */
 		disabled?: boolean;
 	}
 </script>

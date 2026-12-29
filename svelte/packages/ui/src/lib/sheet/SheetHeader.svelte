@@ -22,14 +22,19 @@
 		supporting?: Slot;
 		/** What comes before the title: an `<Icon>` or an `<Avatar>`. */
 		leading?: Slot;
+		/** How large the title is, and where it sits. */
 		headerStyle?: SheetHeaderStyle;
 		/** What the close button does. The sheet it is in is closed where this is left out, if it can be. `null` for no button. */
 		onClose?: (() => void) | null;
+		/** What a screen reader calls the close button. "Close" where it is left out. */
 		closeLabel?: string;
+		/** The close button's glyph. */
 		closeIcon?: IconSource;
 		/** Shows a back button first, for a sheet that has gone a step in and comes back without closing. */
 		onBack?: () => void;
+		/** What a screen reader calls the back button. "Back" where it is left out. */
 		backLabel?: string;
+		/** The back button's glyph. The theme's, which points the way the reader reads, where it is left out. */
 		backIcon?: IconSource;
 		/** Something else to lead with, in the back button's place. */
 		navigation?: Snippet;

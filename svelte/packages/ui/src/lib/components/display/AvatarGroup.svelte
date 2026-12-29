@@ -4,7 +4,9 @@
 	import type { AvatarSize } from './avatar.ts';
 
 	export interface AvatarGroupProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
+		/** Everyone in it. The first `max` are drawn, and the rest are a number. */
 		names: readonly string[];
+		/** How large each avatar is. */
 		size?: AvatarSize | Length;
 		/** The most to show. The rest are a count at the end. */
 		max?: number;

@@ -5,6 +5,7 @@
 	export interface DatePickerProps extends CalendarPickerProps {
 		/** The day chosen, or `null` for none yet. `bind:value` keeps yours in step. */
 		value?: LocalDate | null;
+		/** Called with the new day whenever the reader chooses one. */
 		onValueChange?: (value: LocalDate) => void;
 		/** The name a form sends the date under, as `2026-06-18`. */
 		name?: string;

@@ -17,7 +17,9 @@
 		value?: string;
 		/** Called with the new text whenever the reader changes it. */
 		onValueChange?: (value: string) => void;
+		/** It can't be typed in, and a form leaves it out. */
 		disabled?: boolean;
+		/** It can be read, selected and copied, and not changed. */
 		readonly?: boolean;
 		/** What the value is, at the start of the row, with the value at its end. Without one the field starts where a row's words do. */
 		label?: string;
@@ -27,6 +29,7 @@
 		supporting?: string;
 		/** What is wrong, in place of `supporting`. Giving one is what makes the row an error. */
 		errorMessage?: string;
+		/** A glyph before the text. */
 		leadingIcon?: IconSource;
 		/** After the field: a unit, or a button that clears it. */
 		trailing?: Slot;
@@ -36,7 +39,9 @@
 		inputTransformation?: InputTransformation | readonly InputTransformation[];
 		/** Shows the text with more in it than it holds, as on a `TextField`. */
 		outputTransformation?: OutputTransformation;
+		/** The corners of a row by itself, and the outer ones of a group. Those between two rows are squarer. */
 		shape?: Shape;
+		/** Its ground. */
 		containerColour?: Colour;
 	}
 </script>

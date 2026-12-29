@@ -16,11 +16,15 @@
 		width?: Length;
 		/** Its corners as they are at the end, rounded on the side that faces the page. Turned round at the start. */
 		shape?: Shape;
+		/** Its ground. */
 		containerColour?: Colour;
+		/** The colour of its words. */
 		contentColour?: Colour;
 		/** Shows a back button above the content, for a sheet that was come to from another. */
 		onBack?: () => void;
+		/** What a screen reader calls the back button. "Back" where it is left out. */
 		backLabel?: string;
+		/** The back button's glyph. The theme's, which points the way the reader reads, where it is left out. */
 		backIcon?: IconSource;
 		/** What a screen reader calls it. */
 		paneTitle?: string;

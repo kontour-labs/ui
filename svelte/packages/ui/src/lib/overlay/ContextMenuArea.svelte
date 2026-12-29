@@ -5,6 +5,7 @@
 	export interface ContextMenuAreaProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
 		/** The menu's rows, as a `DropdownMenu` has. */
 		menu: Snippet;
+		/** Opens no menu, and leaves a right click to the browser's own. */
 		disabled?: boolean;
 		/** What the menu is about. */
 		children: Snippet;

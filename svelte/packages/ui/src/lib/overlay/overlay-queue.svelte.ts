@@ -3,6 +3,7 @@ import { useOverlayHost } from './overlay-host-state.svelte.ts';
 
 /** One thing that wants the reader's attention, and when it may have it. */
 export interface OverlayRequest {
+	/** Its own among the requests, by which it is remembered as dismissed. */
 	id: string;
 	/** The highest goes first: a forced update before a welcome, before a request for a review. */
 	priority: number;
@@ -102,7 +103,7 @@ export class OverlayQueue {
  *
  * `sessionCount` is how many times the app has been opened, for `minSessions`.
  */
-export function useOverlayQueue({ sessionCount = 0 }: { sessionCount?: number } = {}): OverlayQueue {
+export function useOverlayQueue({ sessionCount = 0 }: { /** How many times the app has been opened, for `minSessions`. */ sessionCount?: number } = {}): OverlayQueue {
 	const host = useOverlayHost();
 	return new OverlayQueue(
 		() => sessionCount,

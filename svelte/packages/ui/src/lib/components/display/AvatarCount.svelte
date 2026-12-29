@@ -3,9 +3,11 @@
 	import type { AvatarCorner } from './avatar.ts';
 
 	export interface AvatarCountProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
+		/** The number in it. */
 		value: number;
 		/** What a screen reader says after the name: "3 new" where it is left out. */
 		'aria-label'?: string;
+		/** Which corner of the avatar it is on. */
 		at?: AvatarCorner;
 		/** The most it shows. More than this is "99+". */
 		max?: number;

@@ -28,6 +28,7 @@ export const scales = (style: BackdropStyle): boolean => style === 'scale' || st
 export interface OverlayEntry {
 	/** Which one it is. Showing another with the same key replaces it. */
 	key: unknown;
+	/** What it is over, and what is over it: a dialog is above a sheet, whichever opened first. */
 	layer: OverlayLayer;
 	/** `dimmed` where it is left out. */
 	scrim?: ScrimStyle;

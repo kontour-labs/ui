@@ -14,16 +14,21 @@ import type { OverlayQueue } from './overlay-queue.svelte.ts';
 export interface CoachmarkStepOptions {
 	/** Which of the tour's steps this is. */
 	id: string;
+	/** What the step is about, in a few words. */
 	title: string;
+	/** The tip itself, under the title. */
 	message: string;
+	/** A glyph before the title. */
 	icon?: IconSource;
 	/** Which way its bubble would rather be. The other, where there is no room. */
 	side?: OverlaySide;
+	/** How its bubble lines up with the control along that side. */
 	alignment?: OverlayAlignment;
 	/** How far the light reaches past the control, in pixels, so that it is seen to be about it. */
 	padding?: number;
 	/** The corner of the light. */
 	shape?: Shape;
+	/** The colour of its bubble. The accent where it is left out. */
 	tone?: Tone;
 	/** Off, the tour goes past it. */
 	enabled?: boolean;
@@ -67,11 +72,17 @@ function stepOn(tour: CoachmarkTour, element: HTMLElement, words: StepWords, pla
 export interface CoachmarkOptions {
 	/** Its own in the queue, by which it is remembered as dismissed. */
 	id: string;
+	/** What the tip is about, in a few words. */
 	title: string;
+	/** The tip itself, under the title. */
 	message: string;
+	/** A glyph before the title. */
 	icon?: IconSource;
+	/** Which side of the control it is on. Another, where there is no room. */
 	side?: OverlaySide;
+	/** How it lines up with the control along that side. */
 	alignment?: OverlayAlignment;
+	/** The colour of its card. The accent where it is left out. */
 	tone?: Tone;
 	/** The highest in the queue goes first. */
 	priority?: number;
@@ -81,6 +92,7 @@ export interface CoachmarkOptions {
 	prerequisites?: readonly string[];
 	/** The button that closes it. "Got it", where it is left out. */
 	dismissLabel?: string;
+	/** Off, it isn't shown, and doesn't hold up what is behind it in the queue. */
 	enabled?: boolean;
 }
 

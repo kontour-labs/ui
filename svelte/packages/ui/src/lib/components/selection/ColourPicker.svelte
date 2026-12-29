@@ -9,11 +9,15 @@
 		colour?: string;
 		/** Called with each colour on the way, many times in a drag. */
 		onColourChange?: (colour: string) => void;
+		/** The colour can't be changed. */
 		disabled?: boolean;
+		/** A square to drag in, or a grid of colours to choose from. */
 		mode?: ColourPickerMode;
 		/** Giving this is what shows the switch between the two modes. */
 		onModeChange?: (mode: ColourPickerMode) => void;
+		/** Whether how see-through the colour is can be chosen too. */
 		showAlphaSlider?: boolean;
+		/** Whether the colour can be typed, as a hex code or in numbers. */
 		showValueField?: boolean;
 		/** How the field writes it. */
 		format?: ColourFormat;

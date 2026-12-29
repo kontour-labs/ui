@@ -6,7 +6,9 @@ export interface RatingColours {
 	filled: Colour;
 	/** The rest. */
 	empty: Colour;
+	/** The marks up to the score while it is disabled. */
 	filledDisabled: Colour;
+	/** The rest while it is disabled. */
 	emptyDisabled: Colour;
 }
 

@@ -4,10 +4,13 @@
 	import type { Colour, Length, Shadow, Shape } from '../../theme/css.ts';
 
 	export interface ToolbarProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
+		/** The tools, side by side. */
 		children: Snippet;
 		/** The buttons' corner and the `contentPadding` together where it is left out, which keeps the two curves parallel. */
 		shape?: Shape;
+		/** The bar's ground. */
 		containerColour?: Colour;
+		/** How far the bar is lifted off the page. */
 		shadow?: Shadow;
 		/** The ring of space between the edge and the first control. The theme's `toolbarPadding` where it is left out. */
 		contentPadding?: Length;

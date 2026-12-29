@@ -10,7 +10,9 @@ import type { TextFieldColours, TextFieldMetrics, TextFieldVariant } from './tex
  * control in it.
  */
 export interface ChoiceFieldProps<T> extends Omit<HTMLButtonAttributes, 'children' | 'value' | 'type' | 'disabled' | 'name'> {
+	/** What there is to choose from, in order. */
 	options: readonly T[];
+	/** It doesn't open, and a form leaves it out. */
 	disabled?: boolean;
 	/** What is being chosen, over the field. A string, because it is also the field's name. */
 	label?: string;
@@ -20,9 +22,13 @@ export interface ChoiceFieldProps<T> extends Omit<HTMLButtonAttributes, 'childre
 	supporting?: string;
 	/** What is wrong, in place of `supporting`. Giving one is what makes the field an error. */
 	errorMessage?: string;
+	/** A glyph before the value. */
 	leadingIcon?: IconSource;
+	/** How the field is drawn: with an edge, a ground or neither. */
 	variant?: TextFieldVariant;
+	/** The field's colours. Any left out is the variant's. */
 	colours?: Partial<TextFieldColours>;
+	/** The field's measurements. Any left out is the theme's. */
 	metrics?: Partial<TextFieldMetrics>;
 	/** Opens and closes it from elsewhere. */
 	state?: SelectState;
@@ -42,6 +48,7 @@ export interface SelectFieldProps<T> extends ChoiceFieldProps<T> {
 	chevron?: IconSource;
 	/** Draws an option in the list, in place of its words. It is still found, and read out, by `optionLabel`. */
 	optionContent?: Snippet<[T]>;
+	/** A form can't be sent until something is chosen. */
 	required?: boolean;
 }
 

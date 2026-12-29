@@ -12,6 +12,7 @@
 	export type LoadMoreStatus = 'idle' | 'loading' | 'error' | 'end';
 
 	export interface LoadMoreProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+		/** What it is doing: waiting to be seen, loading, failed or finished. */
 		status: LoadMoreStatus;
 		/** Asks for the next page. Called each time it is on screen and idle, so give it `loading` straight away. */
 		onLoadMore: () => void;
@@ -19,8 +20,11 @@
 		disabled?: boolean;
 		/** What the button does after a failure: `onLoadMore`, where it is left out. */
 		onRetry?: () => void;
+		/** What a screen reader hears while it loads. The theme's words where it is left out. */
 		loadingLabel?: string;
+		/** What it says after a failure. The theme's words where it is left out. */
 		errorMessage?: string;
+		/** The words on the button after a failure. "Retry" where it is left out. */
 		retryLabel?: string;
 		/** What it says when there is no more, which a reader who can't see the list needs. */
 		endLabel?: string;

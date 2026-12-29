@@ -3,7 +3,9 @@
 	import type { PseudoLocale } from './pseudo.ts';
 
 	export interface PseudoLocalisedProps {
+		/** What is shown in the made-up language. */
 		children: Snippet;
+		/** Which made-up language: accented, right to left, or with tall letters. */
 		mode: PseudoLocale;
 	}
 </script>

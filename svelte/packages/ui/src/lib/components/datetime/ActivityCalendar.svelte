@@ -26,15 +26,21 @@
 		today?: LocalDate;
 		/** What to draw on a day besides its shade: nothing, one mark or several. */
 		marksFor?: (date: LocalDate, count: number) => readonly ActivityMark[] | undefined;
+		/** How the counts become shades: by groups of one size, or from the numbers given. */
 		levels?: ActivityLevels;
+		/** Its shades and its words. Any left out is the theme's. */
 		colours?: Partial<ActivityCalendarColours>;
 		/** How large a day is. As the width allows, between 20 and 28 pixels, where it is left out. */
 		cellSize?: Length;
+		/** The room between one day and the next. */
 		cellGap?: Length;
+		/** A day's corners. Slightly rounded where it is left out. */
 		cellShape?: Shape;
+		/** The names of the months, along the top. */
 		showMonthLabels?: boolean;
 		/** Monday, Wednesday and Friday, down the side. */
 		showWeekdayLabels?: boolean;
+		/** How it says what the shades mean: a square of each, a blended bar, or nothing. */
 		legend?: ActivityLegend;
 		/** Writes the dates and the names. The theme's, where it is left out. */
 		formats?: LocaleFormats;

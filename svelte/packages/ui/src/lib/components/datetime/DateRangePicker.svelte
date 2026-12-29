@@ -11,6 +11,7 @@
 		onRangeChange?: (start: LocalDate, end: LocalDate | null) => void;
 		/** The names a form sends them under, as `2026-06-18`. */
 		startName?: string;
+		/** The name a form sends the last day under. */
 		endName?: string;
 	}
 </script>

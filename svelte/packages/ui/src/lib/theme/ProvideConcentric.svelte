@@ -3,6 +3,7 @@
 	import type { Length, Shape } from './css.ts';
 
 	export interface ProvideConcentricProps {
+		/** What takes its corners from this one's. */
 		children?: Snippet;
 		/** The container's own shape. */
 		shape: Shape;

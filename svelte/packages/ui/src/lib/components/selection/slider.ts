@@ -7,19 +7,25 @@ import type { ValueRange } from './value-range.ts';
 export interface SliderColours {
 	/** The part of the track that is covered. */
 	indicator: Colour;
+	/** The rest of the track. */
 	track: Colour;
 	/** The indicator's own, unless it is given. */
 	thumb: Colour;
 	/** The line round the thumb, which keeps it apart from the track. */
 	thumbRing: Colour;
+	/** A small tick the indicator hasn't reached. */
 	tick: Colour;
 	/** A small tick the indicator has covered. */
 	tickOnIndicator: Colour;
+	/** The covered part of the track while it is disabled. */
 	indicatorDisabled: Colour;
+	/** The rest of the track while it is disabled. */
 	trackDisabled: Colour;
+	/** The thumb while it is disabled. */
 	thumbDisabled: Colour;
 	/** The ground of the value over the thumb. */
 	valueLabel: Colour;
+	/** The words of the value over the thumb. */
 	valueLabelContent: Colour;
 }
 

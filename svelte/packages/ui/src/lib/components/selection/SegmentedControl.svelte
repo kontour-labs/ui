@@ -3,11 +3,13 @@
 	import type { IconSource } from '../../foundation/index.ts';
 
 	export interface SegmentedControlProps<T> extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'> {
+		/** What there is to choose from, in order. */
 		options: readonly T[];
 		/** The chosen one. One that isn't in `options`, or `undefined`, is none of them. `bind:value` keeps yours in step. */
 		value?: T;
 		/** Hears each change the reader makes, a drag's as it passes from one to the next. */
 		onValueChange?: (value: T) => void;
+		/** None of them can be chosen. */
 		disabled?: boolean;
 		/** What each is called. The option itself, as text, where it is left out. */
 		optionLabel?: (option: T) => string;
@@ -15,6 +17,7 @@
 		optionIcon?: (option: T) => IconSource | undefined;
 		/** Its name in a form, whose value is `optionValue`'s. */
 		name?: string;
+		/** A form can't be sent until one is chosen. */
 		required?: boolean;
 		/** What a form sends for an option. The option itself, as text, where it is left out. */
 		optionValue?: (option: T) => string;

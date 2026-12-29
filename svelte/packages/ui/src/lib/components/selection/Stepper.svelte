@@ -12,19 +12,25 @@
 		onValueChange?: (value: number) => void;
 		/** What is being counted: "Adults". */
 		'aria-label': string;
+		/** Neither button can be pressed. */
 		disabled?: boolean;
 		/** The least and the most it goes to. */
 		valueRange?: ValueRange;
 		/** How much each press changes it by. */
 		step?: number;
+		/** How large the buttons are. */
 		size?: ButtonSize;
 		/** The least room the number has. It has room for the longest it can reach anyway, so the buttons never move. */
 		valueWidth?: Length;
 		/** How the number is written. A whole number as the theme's locale has it, where it is left out. */
 		format?: (value: number) => string;
+		/** The glyph of the button that takes away. */
 		decrementIcon?: IconSource;
+		/** The glyph of the button that adds. */
 		incrementIcon?: IconSource;
+		/** What a screen reader calls the button that takes away. "Decrease" where it is left out. */
 		decrementLabel?: string;
+		/** What a screen reader calls the button that adds. "Increase" where it is left out. */
 		incrementLabel?: string;
 		/** Rolls the digits from one number to the next. */
 		animateValue?: boolean;

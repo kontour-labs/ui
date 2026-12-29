@@ -11,10 +11,13 @@
 		visible?: boolean;
 		/** The reader wants it gone, or has pressed a row. Given, it is what sets `visible`. Left out, a bound `visible` is set for you. */
 		onDismissRequest?: () => void;
+		/** Which side of its anchor it opens on. Another, where there is no room. */
 		side?: OverlaySide;
+		/** Which edge of its anchor it lines up with along that side. */
 		alignment?: OverlayAlignment;
 		/** Whether it is at least as wide as what it belongs to, as a list of choices under a field is. */
 		matchAnchorWidth?: boolean;
+		/** What is behind it: nothing seen but a press outside closes it, a dimmed page, or a page that can still be used. */
 		scrim?: ScrimStyle;
 	}
 </script>

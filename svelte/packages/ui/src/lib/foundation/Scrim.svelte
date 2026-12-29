@@ -9,6 +9,7 @@
 		onDismissRequest: (() => void) | null;
 		/** What a screen reader calls the press. Without it there is only "button". */
 		dismissLabel?: string;
+		/** What it dims with. The theme's scrim where it is left out. */
 		colour?: Colour;
 		/** A wheel turned over it, for what should get out of a scroll's way. */
 		onScrollRequest?: () => void;

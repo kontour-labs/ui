@@ -12,6 +12,7 @@
 		until: number;
 		/** One of the theme's type styles. The surrounding one where it is left out. */
 		textStyle?: TypeStyleName;
+		/** What it is written in. The colour of the words round it, where it is left out. */
 		colour?: Colour;
 		/** Nearer than this, in milliseconds, it says "now". A bus that is 20 seconds away is here. */
 		imminentThreshold?: number;

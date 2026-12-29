@@ -4,6 +4,7 @@
 	import type { FloatingControlPlacement } from './controls-room.svelte.ts';
 
 	export interface FloatingControlProps extends HTMLAttributes<HTMLDivElement> {
+		/** The control itself. */
 		children: Snippet;
 		/** Where it goes once the sheet is at the top of the screen. Off it, with the sheet, where this is left out. */
 		atFullHeight?: FloatingControlPlacement;

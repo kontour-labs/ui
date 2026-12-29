@@ -7,6 +7,7 @@
 		main: Snippet;
 		/** What helps with it: filters, a legend, what is related. It is drawn until it has gone, so draw from something that is still there as it goes. */
 		supporting: Snippet;
+		/** Whether the supporting pane is showing, beside the main one or over it. */
 		supportingVisible?: boolean;
 		/** The reader has sent it away, where it is a sheet. Set `supportingVisible`. */
 		onDismissSupporting?: () => void;

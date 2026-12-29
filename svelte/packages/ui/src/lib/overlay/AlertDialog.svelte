@@ -19,6 +19,7 @@
 		cancelLabel?: string | null;
 		/** A third way out, "Don't save" beside "Save" and "Cancel". It is there once `onNeutral` is given too. */
 		neutralLabel?: string;
+		/** They took the third way out. Close the dialog here. */
 		onNeutral?: () => void;
 		/** Draws the confirm in the danger tone, for what can't be undone. */
 		destructive?: boolean;

@@ -23,6 +23,7 @@
 		icon?: IconSource;
 		/** What is drawn instead while it is `selected`: the filled one of the pair. */
 		selectedIcon?: IconSource;
+		/** It stays where it is, and can't be gone to. */
 		disabled?: boolean;
 		/** On the glyph's corner: a `Badge`. */
 		badge?: Snippet;

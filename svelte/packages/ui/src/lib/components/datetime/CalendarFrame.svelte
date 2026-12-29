@@ -26,6 +26,7 @@
 		showDecorationLine?: boolean;
 		/** The arrow back a month. The theme's chevron where it is left out, and none for `null`. */
 		previousIcon?: IconSource | null;
+		/** The arrow on a month. The theme's chevron where it is left out, and none for `null`. */
 		nextIcon?: IconSource | null;
 		/** The button back to `today`, which then flashes it. The theme's where it is left out, and none for `null`. */
 		todayIcon?: IconSource | null;

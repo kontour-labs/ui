@@ -45,6 +45,7 @@ interface MarkOptions<T> {
 }
 
 export interface LineOptions<T, X, Y> extends MarkOptions<T> {
+	/** Where the point is across. */
 	x: Read<T, X>;
 	/** `null` for a value that is missing, which leaves a gap in the line. */
 	y: Read<T, Y | Gap>;
@@ -60,7 +61,9 @@ export function line<T, X, Y>(items: readonly T[], { interpolation = 'linear', s
 }
 
 export interface AreaOptions<T, X, Y> extends MarkOptions<T> {
+	/** Where the point is across. */
 	x: Read<T, X>;
+	/** How high it is. `null` for a value that is missing. */
 	y: Read<T, Y | Gap>;
 	/** How several series share a place. */
 	stacking?: ChartStacking;
@@ -74,13 +77,16 @@ export function area<T, X, Y>(items: readonly T[], { stacking = 'none', interpol
 }
 
 export interface BarOptions<T, X, Y> extends MarkOptions<T> {
+	/** Which place the bar is at, or where it goes to from zero on a chart whose bars run across. */
 	x: Read<T, X>;
+	/** Where the bar goes to from zero, or which place it is at on a chart whose bars run across. */
 	y: Read<T, Y | Gap>;
 	/** How the bars of several series at one place share it. */
 	stacking?: ChartStacking;
 }
 
 export interface RangeOptions<T, X, Y> extends MarkOptions<T> {
+	/** Which place the range is at. */
 	x: Read<T, X>;
 	/** One end of the range. Which is the higher doesn't matter. */
 	yStart: Read<T, Y | Gap>;
@@ -104,7 +110,9 @@ export function bar<T, X, Y>(items: readonly T[], options: BarOptions<T, X, Y> |
 }
 
 export interface PointOptions<T, X, Y> extends MarkOptions<T> {
+	/** Where the symbol is across. */
 	x: Read<T, X>;
+	/** How high it is. `null` for one that is missing. */
 	y: Read<T, Y | Gap>;
 	/** The symbol of every series of this mark. Each has its own, a circle unless patterns are on, where it is left out. */
 	symbol?: PointSymbol;
@@ -116,9 +124,13 @@ export function point<T, X, Y>(items: readonly T[], options: PointOptions<T, X, 
 }
 
 export interface RectangleOptions<T, X, Y> extends MarkOptions<T> {
+	/** One side of it. Which is the lower doesn't matter. */
 	xStart: Read<T, X>;
+	/** The other side. */
 	xEnd: Read<T, X>;
+	/** Its top or its bottom. */
 	yStart: Read<T, Y>;
+	/** The other of the two. */
 	yEnd: Read<T, Y>;
 }
 
@@ -158,11 +170,15 @@ export function stem<T, X, Y>(items: readonly T[], options: RangeOptions<T, X, Y
 }
 
 export interface BoxOptions<T, X, Y> extends MarkOptions<T> {
+	/** Which place the box is at. */
 	x: Read<T, X>;
 	/** The end of the lower whisker. */
 	low: Read<T, Y>;
+	/** The bottom of the box, which a quarter of the values are under. */
 	lowerQuartile: Read<T, Y>;
+	/** The line across the box, which half the values are under. */
 	median: Read<T, Y>;
+	/** The top of the box, which a quarter of the values are over. */
 	upperQuartile: Read<T, Y>;
 	/** The end of the upper whisker. */
 	high: Read<T, Y>;
@@ -171,6 +187,7 @@ export interface BoxOptions<T, X, Y> extends MarkOptions<T> {
 }
 
 export interface SampleBoxOptions<T, X, Y> extends MarkOptions<T> {
+	/** Which place the box is at. */
 	x: Read<T, X>;
 	/** Every value there. The five numbers are worked out from them, with whiskers to the furthest within one and a half box lengths of the box. */
 	samples: Read<T, readonly Y[]>;
@@ -220,7 +237,9 @@ export function box<T, X, Y>(items: readonly T[], options: SampleBoxOptions<T, X
 }
 
 export interface CellOptions<T, X, Y> {
+	/** Which column the cell is in. */
 	x: Read<T, X>;
+	/** Which row the cell is in. */
 	y: Read<T, Y>;
 	/** What it is shaded by. `null` leaves it empty. */
 	value: Read<T, number | Gap>;
@@ -250,6 +269,7 @@ export interface RuleOptions<X, Y> {
 	label?: string;
 	/** What the pin of a rule up the plot shows in place of the label, which is still what a screen reader hears. */
 	icon?: IconSource;
+	/** How the line is drawn, over the theme's own look for one. */
 	style?: SeriesStyle;
 	/** The status colour of its line and its pin. */
 	tone?: Tone;
@@ -272,10 +292,13 @@ export interface RegionOptions<X, Y> {
 	xStart?: X;
 	/** Where it ends across, or the edge of the plot. */
 	xEnd?: X;
+	/** Where it starts up, or the edge of the plot. */
 	yStart?: Y;
+	/** Where it ends up, or the edge of the plot. */
 	yEnd?: Y;
 	/** Inside its top corner. A screen reader hears it and its span. */
 	label?: string;
+	/** How it is filled, over the theme's own look for one. */
 	style?: SeriesStyle;
 }
 

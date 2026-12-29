@@ -6,6 +6,7 @@
 	import type { Tone } from '../theme/tone.ts';
 
 	export interface SpanProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
+		/** The words it styles, inside a `Text`. */
 		children?: Snippet;
 		/** The colour words of a tone are written in, which can be read on the page and on the tone's own ground. */
 		tone?: Tone;

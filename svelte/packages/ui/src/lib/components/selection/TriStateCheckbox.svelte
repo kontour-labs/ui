@@ -5,6 +5,7 @@
 	export interface TriStateCheckboxProps extends Omit<HTMLInputAttributes, 'checked' | 'type' | 'children' | 'disabled'> {
 		/** `'indeterminate'` is some of them: a list with only part of it chosen. */
 		state: ToggleableState;
+		/** It stays as it is, and can't be pressed. */
 		disabled?: boolean;
 	}
 </script>

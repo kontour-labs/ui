@@ -8,6 +8,7 @@
 	export type TextOverflow = 'clip' | 'ellipsis' | 'visible';
 
 	export interface TextProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
+		/** The words. */
 		children?: Snippet;
 		/**
 		 * The element. A `span` unless the words are something more: a heading is
@@ -19,6 +20,7 @@
 		textStyle?: TypeStyleName;
 		/** The colour. The surrounding one where it is left out, which is what makes text legible on any `Surface`. */
 		colour?: Colour;
+		/** What becomes of words past `maxLines`: cut off, cut off with an ellipsis, or shown anyway. */
 		overflow?: TextOverflow;
 		/** The most lines to show. More are cut off as `overflow` says. */
 		maxLines?: number;

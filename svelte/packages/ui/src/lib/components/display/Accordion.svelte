@@ -17,6 +17,7 @@
 		supporting?: Slot;
 		/** What comes first: usually an `<Icon>`. */
 		leading?: Slot;
+		/** It stays as it is, open or closed. */
 		disabled?: boolean;
 		/** What turns over as it opens, or `null` for nothing. */
 		chevron?: IconSource | null;

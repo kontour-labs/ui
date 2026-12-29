@@ -4,6 +4,7 @@
 	import type { OverlayHostState as State } from './overlay-host-state.svelte.ts';
 
 	export interface OverlayHostProps extends HTMLAttributes<HTMLDivElement> {
+		/** The app, which every menu, dialog, sheet and toast is drawn over. */
 		children: Snippet;
 		/** The stack it draws. Give one only to reach it from outside the host. */
 		state?: State;

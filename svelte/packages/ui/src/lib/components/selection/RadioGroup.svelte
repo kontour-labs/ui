@@ -6,16 +6,19 @@
 	export type RadioOption = Pick<SelectionRowProps, 'label' | 'supporting' | 'overline' | 'leading'>;
 
 	export interface RadioGroupProps<T> extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'role'> {
+		/** What there is to choose from, in order. */
 		options: readonly T[];
 		/** The chosen one, or `undefined` for none yet. `bind:value` keeps yours in step. */
 		value?: T;
 		/** Hears each change the reader makes. */
 		onValueChange?: (value: T) => void;
+		/** None of them can be chosen. */
 		disabled?: boolean;
 		/** What each option's row says. The option itself, as text, where it is left out. */
 		option?: (option: T) => RadioOption;
 		/** Its name in a form, whose value is `optionValue`'s. */
 		name?: string;
+		/** A form can't be sent until one is chosen. */
 		required?: boolean;
 		/** What a form sends for an option. The option itself, as text, where it is left out. */
 		optionValue?: (option: T) => string;

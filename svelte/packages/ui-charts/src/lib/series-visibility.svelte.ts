@@ -20,7 +20,7 @@ import { seriesKey, type ChartSeries } from './series.ts';
 export class ChartSeriesVisibilityState {
 	#hidden = $state.raw<readonly ChartSeries[]>([]);
 
-	constructor({ initialHidden = [] }: { initialHidden?: Iterable<ChartSeries> } = {}) {
+	constructor({ initialHidden = [] }: { /** The series that are hidden to begin with. None where it is left out. */ initialHidden?: Iterable<ChartSeries> } = {}) {
 		this.#hidden = [...initialHidden];
 	}
 

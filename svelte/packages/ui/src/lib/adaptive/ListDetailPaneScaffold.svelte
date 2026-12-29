@@ -10,6 +10,7 @@
 		focus: PaneFocus;
 		/** Called to go back from the detail to the list, where there is one pane. Clear the choice. */
 		onBack: () => void;
+		/** The pane that is chosen from, which is the first page where there is room for one. */
 		list: Snippet;
 		/** What is chosen, or something that says to choose where nothing is. */
 		detail: Snippet;

@@ -7,9 +7,11 @@
 		progress: number | null;
 		/** What is under way. A bar has no words of its own, so say it here or beside it. */
 		'aria-label'?: string;
+		/** The part that is done, or that goes along. */
 		colour?: Colour;
 		/** What the bar runs along. `outline`, and stronger in high contrast, where it is left out. */
 		trackColour?: Colour;
+		/** How thick the bar is. */
 		height?: Length;
 	}
 </script>

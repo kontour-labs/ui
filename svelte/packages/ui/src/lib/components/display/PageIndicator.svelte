@@ -13,6 +13,7 @@
 
 	/** What the dots show: a carousel's state, or an object of your own. */
 	export interface PageIndicatorState {
+		/** How many pages there are. */
 		readonly pageCount: number;
 		/** The page it is on, from 0. */
 		readonly currentPage: number;
@@ -25,7 +26,9 @@
 	}
 
 	export interface PageIndicatorProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+		/** What it follows, such as a `CarouselState`. */
 		state: PageIndicatorState;
+		/** The dots are greyed, and can't be pressed. */
 		disabled?: boolean;
 		/**
 		 * Asked for a page, from 0, by a press, a key or a finger drawn along the
@@ -33,10 +36,13 @@
 		 * them: whatever they are for should say its own page.
 		 */
 		onPageClick?: (page: number) => void;
+		/** How the current page is marked, and what goes from one dot to the next. */
 		indicatorStyle?: PageIndicatorStyle;
+		/** Whether the dots are in a row or a column. */
 		orientation?: 'horizontal' | 'vertical';
 		/** The current page. */
 		activeColour?: Colour;
+		/** Every page but the current one. */
 		inactiveColour?: Colour;
 		/** What a page is called. "Page 2 of 5" where it is left out. The first page is 0. */
 		pageDescription?: (page: number, count: number) => string;
@@ -44,7 +50,9 @@
 		previousIcon?: IconSource;
 		/** The glyph of a button that goes on a page. */
 		nextIcon?: IconSource;
+		/** What a screen reader calls the button back a page. */
 		previousLabel?: string;
+		/** What a screen reader calls the button on a page. */
 		nextLabel?: string;
 	}
 </script>

@@ -14,14 +14,21 @@
 		files?: readonly PickedFile[];
 		/** Called with the new list whenever the reader adds a file or takes one away. */
 		onFilesChange?: (files: readonly PickedFile[]) => void;
+		/** No file can be added or taken away, and a form leaves it out. */
 		disabled?: boolean;
+		/** What the field is for, over it. A string, because it is also the field's name. */
 		label?: string;
 		/** What it says while it is empty. "Choose a file", where it is left out. */
 		placeholder?: string;
+		/** Help, under the field. */
 		supporting?: string;
+		/** What is wrong, in place of `supporting`. Giving one is what makes the field an error. */
 		errorMessage?: string;
+		/** A glyph before the text. */
 		leadingIcon?: IconSource;
+		/** The glyph of the button that opens the file chooser. */
 		attachIcon?: IconSource;
+		/** The glyph of the button that takes a file away. */
 		removeIcon?: IconSource;
 		/** What it takes, whether chosen or dropped. */
 		types?: FileTypes;
@@ -31,7 +38,9 @@
 		sizeLabel?: (bytes: number) => string;
 		/** Whether files can be dropped on it as well. */
 		acceptsDrops?: boolean;
+		/** The field's colours. Any left out is the variant's. */
 		colours?: Partial<TextFieldColours>;
+		/** The field's measurements. Any left out is the theme's. */
 		metrics?: Partial<TextFieldMetrics>;
 	}
 </script>

@@ -3,6 +3,7 @@
 	import type { Slot } from '../foundation/slot.ts';
 
 	export interface MenuSectionHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'title'> {
+		/** What the items under it have in common. */
 		title: Slot;
 	}
 </script>

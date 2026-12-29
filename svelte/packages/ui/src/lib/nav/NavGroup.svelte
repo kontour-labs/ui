@@ -10,10 +10,13 @@
 		children: Snippet;
 		/** Whether it is open, in a rail with room to open it in place. `bind:expanded` keeps yours in step. Anywhere else it is a menu, which sees to itself. */
 		expanded?: boolean;
+		/** Called as it opens and closes. */
 		onExpandedChange?: (expanded: boolean) => void;
 		/** Which one it is, for the marker, which it carries while the current destination is out of sight in it. The `label` where it is left out. */
 		key?: string;
+		/** The glyph before its name. */
 		icon?: IconSource;
+		/** It doesn't open. */
 		disabled?: boolean;
 		/** On the glyph's corner: a `Badge`. */
 		badge?: Snippet;

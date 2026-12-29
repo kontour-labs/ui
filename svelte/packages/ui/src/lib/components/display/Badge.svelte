@@ -7,7 +7,9 @@
 		count?: number;
 		/** The most it shows. More than this is "9+". */
 		max?: number;
+		/** Its ground. The theme's danger colour where it is left out. */
 		containerColour?: Colour;
+		/** The colour of what is written in it. */
 		contentColour?: Colour;
 		/** What a screen reader hears: "3 new" where it is left out. Say what of: "3 unread messages". */
 		'aria-label'?: string;

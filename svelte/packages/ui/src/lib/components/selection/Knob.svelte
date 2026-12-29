@@ -15,6 +15,7 @@
 		value?: number;
 		/** Called with the new value as the reader turns it, many times in a drag. */
 		onValueChange?: (value: number) => void;
+		/** It doesn't turn. */
 		disabled?: boolean;
 		/** The values at its start and its end, as `[0, 1]`. */
 		valueRange?: ValueRange;
@@ -26,6 +27,7 @@
 		sweepAngle?: number;
 		/** How thick its arc is, in pixels. */
 		thickness?: number;
+		/** The dial's colours. Any left out is the theme's. */
 		colours?: Partial<DialColours>;
 		/** What a value is in words, "24 km/h", for a screen reader. Without it a knob is read as a percentage. */
 		stateDescription?: (value: number) => string;

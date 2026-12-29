@@ -11,6 +11,7 @@
 		value?: string;
 		/** Called with the new text at once. A search belongs in `onQuery`, which waits. */
 		onValueChange?: (value: string) => void;
+		/** It can't be typed in, and a form leaves it out. */
 		disabled?: boolean;
 		/** What it searches, "Search stops". It is the field's name too, as there is no label. */
 		placeholder?: string;
@@ -18,7 +19,9 @@
 		searchIcon?: IconSource | null;
 		/** The clear button's, which is there while there is something to clear. `null` for no button. */
 		clearIcon?: IconSource | null;
+		/** What a screen reader calls the clear button. */
 		clearLabel?: string;
+		/** Help, under the field. */
 		supporting?: string;
 		/** How long the typing has to stop for before `onQuery` is called, in milliseconds. */
 		debounce?: number;
@@ -26,9 +29,13 @@
 		onQuery?: (query: string) => void;
 		/** Called at once when Enter, or the keyboard's Search, is pressed. */
 		onSearch?: (query: string) => void;
+		/** How the field is drawn: with an edge, a ground or neither. */
 		variant?: TextFieldVariant;
+		/** The box's corners. */
 		shape?: Shape;
+		/** The field's colours. Any left out is the variant's. */
 		colours?: Partial<TextFieldColours>;
+		/** The field's measurements. Any left out is the theme's. */
 		metrics?: Partial<TextFieldMetrics>;
 	}
 </script>

@@ -8,6 +8,7 @@ import { saysItScrolled, watchesContent } from './watches-content.ts';
 export interface ScrollbarOptions {
 	/** Which way it scrolls. */
 	orientation?: 'vertical' | 'horizontal';
+	/** What the thumb is drawn in. */
 	colour?: Colour;
 	/** How thick the thumb is with a mouse. Under a finger it is the theme's `scrollbarTouchThickness`. */
 	thickness?: Length;

@@ -8,6 +8,7 @@
 		value?: LocalTime;
 		/** Hears every row a wheel passes, which is what to show. What should happen once is `onValueChangeFinished`'s. */
 		onValueChange?: (value: LocalTime) => void;
+		/** The wheels don't turn, and a form leaves it out. */
 		disabled?: boolean;
 		/** How many minutes apart the minutes are. Five makes sixty rows into twelve. */
 		minuteStep?: number;
