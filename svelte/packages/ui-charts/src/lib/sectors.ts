@@ -2,8 +2,11 @@ import type { ChartSeries, SeriesStyle } from './series.ts';
 
 /** One part of a `SectorChart`'s whole. */
 export interface Sector {
+	/** What it is, which gives it its colour and its name in the legend. */
 	series: ChartSeries;
+	/** How much of the whole it is, in units of your own. */
 	value: number;
+	/** How it is drawn, over its series' own look. */
 	style?: SeriesStyle;
 }
 
@@ -12,6 +15,7 @@ export interface SectorOptions<T> {
 	value: (item: T) => number;
 	/** What each is, which gives it its colour. */
 	series: (item: T) => ChartSeries;
+	/** How every sector is drawn, over its series' own look. */
 	style?: SeriesStyle;
 }
 

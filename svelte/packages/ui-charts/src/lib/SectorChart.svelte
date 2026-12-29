@@ -26,6 +26,7 @@
 		'aria-label'?: string;
 		/** The theme's, where any is left out. */
 		colours?: Partial<ChartColours>;
+		/** Where the legend is. At the end where it is left out, or under the chart where that has no room. */
 		legendPosition?: ChartLegendPosition;
 		/** Whether its parts are named beside it. */
 		showLegend?: boolean;

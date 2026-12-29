@@ -58,7 +58,7 @@ export class ChartRangeSelectionState<X = unknown, Y = unknown> {
 		dragOf = (state) => state.#marked.drag;
 	}
 
-	constructor({ mode = 'across' }: { mode?: ChartRangeMode } = {}) {
+	constructor({ mode = 'across' }: { /** Whether a range is a stretch across or a box. A stretch where it is left out. */ mode?: ChartRangeMode } = {}) {
 		this.mode = mode;
 	}
 

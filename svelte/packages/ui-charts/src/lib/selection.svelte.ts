@@ -20,7 +20,7 @@ import type { ChartSeries } from './series.ts';
 export class ChartSelectionState<X = unknown> {
 	#x = $state.raw<X | null>(null);
 
-	constructor({ initialX = null }: { initialX?: X | null } = {}) {
+	constructor({ initialX = null }: { /** The place that is selected to begin with. None where it is left out. */ initialX?: X | null } = {}) {
 		this.#x = initialX;
 	}
 
@@ -63,6 +63,7 @@ export interface ChartSelection<X> {
 
 /** One series' value at the selected place. */
 export interface ChartSelectedValue {
+	/** Which series the value is of. */
 	series: ChartSeries;
 	/** In the units of the axis it is measured along. */
 	value: number;
