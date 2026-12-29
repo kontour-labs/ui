@@ -15,6 +15,40 @@ from the version the app is on.
 
 ---
 
+## 0.6.2 to 0.6.3
+
+**`Motion.deliberate` is gone.** Nothing in the library used it. Write the time you want, or
+use `slow`, which is 400 milliseconds:
+
+```kotlin
+// Before
+tween(Theme.motion.deliberate)
+
+// After
+tween(600)
+```
+
+In Svelte it was a variable:
+
+```css
+/* Before */
+transition: opacity var(--k-motion-duration-deliberate);
+
+/* After */
+transition: opacity 600ms;
+```
+
+A `Motion` you build yourself has one argument fewer.
+
+**Check:**
+
+- `CommandPalette`: commands that already give a `group` now have headings. A group whose
+  commands aren't next to each other has one in each place.
+- A `TriStateCheckbox` in a `SelectionRow`: while it is half ticked, a press on the row asks
+  for `true`.
+
+---
+
 ## 0.6.1 to 0.6.2
 
 **Compile the app again.** Every call that names its arguments compiles as it is. An app in

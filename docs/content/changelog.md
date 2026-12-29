@@ -28,6 +28,18 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 On `main`, and in the next release.
 
+### Breaking
+
+- **`Motion.deliberate` is gone**, and Svelte's `--k-motion-duration-deliberate` with it.
+  It was 600 milliseconds that no component used. If you did, write the number, or use
+  `slow`, which is 400.
+
+### Added
+
+- **`joinSentences`** joins sentences into one announcement, with no second full stop after
+  one that has its own. It is what `Strings.sentences` is made of, for an app that
+  translates that itself.
+
 ### Changed
 
 - **`CommandPalette` shows its commands' groups.** Commands next to each other with the
@@ -45,6 +57,14 @@ On `main`, and in the next release.
 - **A chart's `region` uses its style's `pattern` and `line`.** It took only the colour.
   A pattern hatches the region in its own colour, and a line is an edge round it. A
   `symbol` still does nothing, because a region has no points.
+- **A chart's `region` or `rule` at a category the axis hasn't got is left out.** The region
+  covered the whole chart, and a screen reader was told of both. One given a number that is
+  `NaN`, such as the average of nothing, is left out too.
+- **A half-ticked `TriStateCheckbox` in a `SelectionRow` is announced as one.** The row said
+  "not ticked" over it. Pressing the row then asks for `true`, whatever its `selected` is.
+- **A screen reader no longer hears two full stops** where a tooltip's title, a statistic's
+  label or a chart's name ends in one of its own. A translated `sentenceSeparator` is the
+  same. If you wrote a `sentences` of your own, make it of `joinSentences`.
 - **`ActivityCalendar` no longer crashes with small days.** This is Compose only. With a
   `cellSize` under 9dp it threw `Cannot coerce value to an empty range`, whether or not
   its days had marks.
