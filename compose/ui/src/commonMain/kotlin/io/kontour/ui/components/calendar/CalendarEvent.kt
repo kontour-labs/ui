@@ -120,7 +120,27 @@ class CalendarEvent(
         }
     }
 
-    /** This event with some of its fields changed — a moved one, say. */
+    /**
+     * This event with some of its fields changed — a moved one, say.
+     *
+     * @param id What the event is known by across changes. Leave it out to
+     *   change this event rather than make another.
+     * @param title What it is called.
+     * @param start When it starts.
+     * @param end When it ends, which is not before [start].
+     * @param allDay Whether it is a day or days rather than a time: drawn as a
+     *   bar across them, above the hours.
+     * @param tone Its colour.
+     * @param location Where it is: read out, and shown under the title where
+     *   there is room.
+     * @param supporting A line more about it, for an `eventContent` of your own
+     *   to show.
+     * @param editable Whether it can be moved, made longer or deleted, where
+     *   the calendar lets any be.
+     * @param icon A glyph before its title, where there is room for both.
+     * @param pattern Hatching over its colour, as a second cue beside it: a
+     *   tentative meeting among the confirmed ones.
+     */
     fun copy(
         id: Any = this.id,
         title: String = this.title,
