@@ -12,29 +12,47 @@ export interface Strings {
 	dismiss: string;
 	/** A close *control*, where what it closes is the surface around it. */
 	close: string;
+	/** A back button, in a bar or a sheet. */
 	back: string;
+	/** The way out of a dialog's question. */
 	cancel: string;
+	/** A confirmation's answer where the app gives none of its own. */
 	confirm: string;
 	/** Acknowledges a coach mark. Deliberately warmer than "Dismiss". */
 	gotIt: string;
 	/** Ends a tour of coach marks, on its last step: the way out after "Next". */
 	done: string;
+	/** What a drag handle does to a sheet that can be taller, for a screen reader. */
 	expandSheet: string;
+	/** What a drag handle does to a sheet that is as tall as it goes, for a screen reader. */
 	collapseSheet: string;
 	/** A menu's dismiss affordance, for assistive technology. */
 	closeMenu: string;
+	/** What a screen reader hears while something loads. */
 	loading: string;
+	/** What a screen reader hears while the end of a list loads. */
 	loadingMore: string;
+	/** The end of a list that couldn't load. */
 	loadMoreFailed: string;
+	/** The button that tries again after a failure. */
 	retry: string;
+	/** What pulling a list down says while it refreshes. */
 	refreshing: string;
+	/** What it says until it has been pulled far enough. */
 	pullToRefresh: string;
+	/** What it says once letting go will refresh. */
 	releaseToRefresh: string;
+	/** The state of something that is open: an accordion, a group in a rail. */
 	expanded: string;
+	/** The state of something that is closed: an accordion, a group in a rail. */
 	collapsed: string;
+	/** What a screen reader calls a carousel's arrow back. */
 	previous: string;
+	/** A carousel's arrow on, for a screen reader, and a tour's button to its next step. */
 	next: string;
+	/** What a screen reader calls a pagination's arrow back. */
 	previousPage: string;
+	/** What a screen reader calls a pagination's arrow on. */
 	nextPage: string;
 	/** The ellipsis in a pagination row, when it can be tapped to jump. */
 	goToPage: string;
@@ -46,11 +64,17 @@ export interface Strings {
 	itemOfCount: (position: Quantity, count: Quantity) => string;
 	/** A page indicator's position: "Page 2 of 5". `page` counts from one. */
 	pageOfCount: (page: Quantity, count: Quantity) => string;
+	/** A screen reader's way to move a row up a list. */
 	moveUp: string;
+	/** A screen reader's way to move a row down a list. */
 	moveDown: string;
+	/** What a screen reader calls a stepper's "less". */
 	decrease: string;
+	/** What a screen reader calls a stepper's "more". */
 	increase: string;
+	/** The lower thumb of a range slider, and the first day of a range of dates. */
 	rangeStart: string;
+	/** The upper thumb of a range slider, and the last day of a range of dates. */
 	rangeEnd: string;
 	/** A day inside a chosen range of dates, between its start and its end. */
 	inRange: string;
@@ -82,21 +106,35 @@ export interface Strings {
 	tourPosition: (position: Quantity, count: Quantity) => string;
 	/** Separate sentences joined into one announcement — a tooltip's title and its message, a statistic's label and value. "Perth. 12 services". */
 	sentences: (parts: readonly string[]) => string;
+	/** What a search field says until something is typed. */
 	search: string;
+	/** What a screen reader calls the button that empties a search field. */
 	clearSearch: string;
+	/** What a select or a date field says until something is chosen. */
 	select: string;
+	/** What a list of choices says when nothing matches what is typed. */
 	noMatches: string;
+	/** What a screen reader calls the eye on a password field while the password is hidden. */
 	showPassword: string;
+	/** What a screen reader calls the eye on a password field while the password is shown. */
 	hidePassword: string;
+	/** What a command palette's field says until something is typed. */
 	commandPalettePlaceholder: string;
+	/** What a command palette says when nothing matches. */
 	noMatchingCommands: string;
+	/** Copies the selected text, in a text field's menu. */
 	copy: string;
+	/** Cuts the selected text, in a text field's menu. */
 	cut: string;
+	/** Pastes at the cursor, in a text field's menu. */
 	paste: string;
+	/** Selects all the text, in a text field's menu. */
 	selectAll: string;
 	/** The saturation-and-value square. */
 	colourArea: string;
+	/** A colour picker's slider of hues. */
 	colourHue: string;
+	/** A colour picker's slider of how opaque the colour is. */
 	colourOpacity: string;
 	/** The notation the colour is written in — hex, RGB, HSV, HSL. */
 	colourFormat: string;
@@ -108,16 +146,23 @@ export interface Strings {
 	colourChannelName: (channel: ColourChannel) => string;
 	/** The colour picker's two modes: the continuous square and the swatches. */
 	colourSpectrum: string;
+	/** A colour picker's tab of colours to choose from. */
 	colourPalette: string;
 	/** A date and time picker's name for its time, on the row that opens the wheels: "Time */
 	time: string;
+	/** The hours of a time picker. */
 	hour: string;
+	/** The minutes of a time picker. */
 	minute: string;
 	/** The morning-or-afternoon wheel of a 12-hour time picker. */
 	dayPeriod: string;
+	/** The months of a date picker, and the month view of a calendar. */
 	month: string;
+	/** The years of a date picker, and the year view of a calendar. */
 	year: string;
+	/** What a screen reader calls a calendar's arrow back. */
 	previousMonth: string;
+	/** What a screen reader calls a calendar's arrow on. */
 	nextMonth: string;
 	/** Moves a calendar back to the month with today in it. */
 	returnToToday: string;
@@ -125,9 +170,13 @@ export interface Strings {
 	chooseMonthAndYear: string;
 	/** The divider between two panes a person can drag. */
 	resizePanes: string;
+	/** What a screen reader calls the modal rail as it opens. */
 	navigation: string;
+	/** What a screen reader calls the press outside that closes the modal rail. */
 	closeNavigation: string;
+	/** What a screen reader calls the button that widens a rail. */
 	expandNavigation: string;
+	/** What a screen reader calls the button that narrows a rail. */
 	collapseNavigation: string;
 	/** A sorted column's header, sorted smallest first. */
 	sortedAscending: string;
