@@ -1073,6 +1073,9 @@ class SheetState internal constructor(
      * appears at its detent and fades up; closing, it fades where it rests and
      * then goes. A drag is untouched — the sheet follows the reader's own finger
      * either way, and the setting is about movement nobody's hand is making.
+     *
+     * @param detent Where to go. One that the sheet doesn't have, or isn't
+     *   allowed, is ignored.
      */
     suspend fun animateTo(detent: SheetDetent) {
         backFrom = Float.NaN
@@ -1146,7 +1149,13 @@ class SheetState internal constructor(
         if (anchoredState.anchors.positionOf(detent).isNaN()) restAtNearest() else move(detent)
     }
 
-    /** Jumps to [detent] with no animation. For restoring state, not for interaction. */
+    /**
+     * Jumps to [detent] with no animation. For restoring state, not for
+     * interaction.
+     *
+     * @param detent Where to go. One that the sheet doesn't have, or isn't
+     *   allowed, is ignored.
+     */
     suspend fun snapTo(detent: SheetDetent) {
         backFrom = Float.NaN
         if (detent !in allowedDetents) return
@@ -1271,6 +1280,10 @@ class SheetState internal constructor(
      * 0.5.13: Anyways moved its sheets under back with a `graphicsLayer`
      * translation of its own, so the sheet never moved and its corners stayed
      * square while it slid away from the top of the screen.
+     *
+     * @param towards Where the gesture is taking the sheet.
+     * @param progress How far through the gesture is, from 0 to 1.
+     * @param travel How much of the way a whole gesture takes it, from 0 to 1.
      */
     suspend fun followBack(
         towards: SheetDetent,
@@ -2459,6 +2472,7 @@ class SheetState internal constructor(
  *
  * @param detents Where the sheet may rest. Order matters: [SheetState.expand]
  *   goes to the last, [SheetState.partialExpand] to the first visible one.
+ * @param initialDetent Where the sheet starts.
  * @param confirmDetentChange Which of [detents] the sheet may rest at. Return
  *   false and that detent gets no anchor, so there is nothing there for a drag
  *   to reach — the sheet meets the end of its travel rather than following the
