@@ -72,7 +72,7 @@ import io.kontour.ui.theme.Theme
  *   single press wait to be sure. Null for nothing.
  * @param pressScale How far it shrinks under a press. `1f` for anything large —
  *   a card, a whole row — where the surface moving reads as a flinch.
- * @param showsPress Whether a press shows: the wash, the shrink and the hover
+ * @param showPress Whether a press shows: the wash, the shrink and the hover
  *   wash. Off for something drawn whose press would be a flinch rather than an
  *   answer — a picture that opens, a card that closes, one carriage of a train
  *   on a diagram — where what it opens is the answer. Everything else stays:
@@ -102,7 +102,7 @@ fun Modifier.pressable(
     onLongClickLabel: String? = null,
     onDoubleClick: (() -> Unit)? = null,
     pressScale: Float = IndicationDefaults.PressScale,
-    showsPress: Boolean = true,
+    showPress: Boolean = true,
     minimumTouchTarget: Boolean = true,
     selected: Boolean? = null,
     interactionSource: MutableInteractionSource? = null,
@@ -121,7 +121,7 @@ fun Modifier.pressable(
         .pointerCursor(enabled = enabled)
         .combinedClickable(
             interactionSource = interactions,
-            indication = if (showsPress) kontourIndication(shape, pressScale) else null,
+            indication = if (showPress) kontourIndication(shape, pressScale) else null,
             enabled = enabled,
             onClickLabel = onClickLabel,
             role = role,

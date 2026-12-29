@@ -171,7 +171,6 @@
 	--k-motion-duration-fast: 150ms;
 	--k-motion-duration-default: 220ms;
 	--k-motion-duration-slow: 400ms;
-	--k-motion-duration-deliberate: 600ms;
 	--k-motion-easing-standard: cubic-bezier(0.16, 1, 0.3, 1);
 	--k-motion-easing-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
 	--k-motion-easing-exit: cubic-bezier(0.3, 0, 0.8, 0.15);

@@ -22,6 +22,8 @@ export function differentiateWithoutColour(): () => boolean {
  * ```ts
  * provideDifferentiateWithoutColour(() => settings.patterns);
  * ```
+ *
+ * @param asked Whether the reader wants more than colour. A function, so that it can change.
  */
 export function provideDifferentiateWithoutColour(asked: () => boolean): void {
 	setContext(key, asked);

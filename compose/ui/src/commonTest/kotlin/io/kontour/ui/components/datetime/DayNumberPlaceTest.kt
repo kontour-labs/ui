@@ -37,7 +37,7 @@ class DayNumberPlaceTest {
                     CalendarMonth(
                         month = dotted,
                         isSelected = { false },
-                        onSelectedChange = {},
+                        onDayClick = {},
                         decorationFor = {
                             when (it) {
                                 dotted -> DayDecoration(dots = listOf(Color.Red))

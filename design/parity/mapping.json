@@ -195,6 +195,9 @@
     { "compose": "windowInsets", "svelte": null, "why": "`env(safe-area-inset-*)` in the stylesheet." }
   ],
   "components": {
+    "ActivityMark": [
+      { "compose": "contentDescription", "svelte": "contentDescription", "why": "An object handed to the calendar, and not an element with attributes." }
+    ],
     "Carousel": [
       { "compose": "style", "svelte": "carouselStyle", "why": "`style` is HTML's inline CSS." }
     ],
@@ -326,9 +329,6 @@
     ],
     "MultiSelect": [
       { "compose": "optionEnabled", "svelte": "optionDisabled", "why": "The same." }
-    ],
-    "rememberSelectState": [
-      { "compose": "initialExpanded", "svelte": "expanded", "why": "`new SelectState({ expanded: true })`, which there is no later value to tell it from." }
     ],
     "FabMenu": [
       { "compose": "expandedContentDescription", "svelte": "expandedLabel", "why": "What the `aria-label` is while it is open. An attribute has only the one value." },

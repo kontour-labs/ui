@@ -155,7 +155,7 @@ import kotlinx.datetime.toLocalDateTime
  * From the keyboard the grid is one stop, with a cursor the arrows move: a day
  * in a month, a slot of [snap] in a day or a week. Its day is the state's
  * [EventCalendarState.date], so it pages past the period's ends. Enter opens
- * the day — [onDateClick], or its day view, as a press on it does — or presses the time —
+ * the day — [onDayClick], or its day view, as a press on it does — or presses the time —
  * [onTimeClick], or else [onCreateRequest] for an hour. Tab goes on to the
  * events of the cursor's day.
  *
@@ -166,7 +166,7 @@ import kotlinx.datetime.toLocalDateTime
  *   across the hours: by default the system's, kept to the minute. Null for a
  *   calendar that is not about the present — no today, no line.
  * @param onEventClick An event pressed. Null: events are not buttons.
- * @param onDateClick A day pressed in the month view — anywhere in its box, its
+ * @param onDayClick A day pressed in the month view — anywhere in its box, its
  *   number included, away from its events — or Enter on it, instead of opening
  *   its day view: to make an event there, say, or to open the day yourself.
  *   Null: a pressed day opens its day view.
@@ -238,7 +238,7 @@ fun EventCalendar(
     enabled: Boolean = true,
     now: LocalDateTime? = EventCalendarDefaults.currentDateTime(),
     onEventClick: ((CalendarEvent) -> Unit)? = null,
-    onDateClick: ((LocalDate) -> Unit)? = null,
+    onDayClick: ((LocalDate) -> Unit)? = null,
     onTimeClick: ((LocalDateTime) -> Unit)? = null,
     onCreateRequest: ((start: LocalDateTime, end: LocalDateTime) -> Unit)? = null,
     onEventMove: ((event: CalendarEvent, start: LocalDateTime, end: LocalDateTime) -> Unit)? = null,
@@ -292,7 +292,7 @@ fun EventCalendar(
     // Today pointed at whenever it is gone back to: the header's button, or the app's own call.
     val todayFlash = rememberTodayFlash()
     val scope = remember(
-        state, shown, enabled, onEventClick, onDateClick, onTimeClick, hourHeight, formats, eventContent, pager, edit,
+        state, shown, enabled, onEventClick, onDayClick, onTimeClick, hourHeight, formats, eventContent, pager, edit,
         onCreateRequest, onEventMove, onEventResize, onEventDelete, announcer, touch, strings, cursorInteractions,
         cursorShown, menus, eventMenu, emptyMenu, style, showTimedEvents, todayFlash,
         // Not the scope's, but read through it: `edit.stepMinutes` is set above.
@@ -304,7 +304,7 @@ fun EventCalendar(
             enabled = enabled,
             now = { currentNow.value },
             onEventClick = onEventClick,
-            onDateClick = onDateClick,
+            onDayClick = onDayClick,
             onTimeClick = onTimeClick,
             hourHeight = hourHeight,
             formats = formats,
@@ -400,7 +400,7 @@ internal class CalendarScope(
      */
     val now: () -> LocalDateTime?,
     val onEventClick: ((CalendarEvent) -> Unit)?,
-    val onDateClick: ((LocalDate) -> Unit)?,
+    val onDayClick: ((LocalDate) -> Unit)?,
     val onTimeClick: ((LocalDateTime) -> Unit)?,
     val hourHeight: Dp,
     val formats: LocaleFormats,
@@ -465,13 +465,13 @@ internal class CalendarScope(
 
     /**
      * A day of the month opened, however it was: its number, anywhere else in
-     * its box, or Enter on it — [onDateClick] where there is one, its day view
+     * its box, or Enter on it — [onDayClick] where there is one, its day view
      * where there is not. One rule for all of it: the number opened the day
-     * and the rest of the box called [onDateClick], so the same day opened on
+     * and the rest of the box called [onDayClick], so the same day opened on
      * one tap and not on the next.
      */
     fun openDay(date: LocalDate) {
-        val click = onDateClick
+        val click = onDayClick
         if (click != null) click(date) else state.show(date, CalendarView.Day)
     }
 

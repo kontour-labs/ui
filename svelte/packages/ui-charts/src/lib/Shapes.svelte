@@ -6,10 +6,10 @@
 </script>
 
 <!-- By their order, and not by a key: one frame's shapes are the last one's, moved. -->
-{#each shapes as { d, fill, pattern, stroke, strokeWidth, dash, opacity, cut }, index (index)}
+{#each shapes as { d, fill, pattern, ink, stroke, strokeWidth, dash, opacity, cut }, index (index)}
 	<path
 		{d}
-		style:fill={pattern ? `url(#${tileId(uid, pattern)})` : (fill ?? 'none')}
+		style:fill={pattern ? `url(#${tileId(uid, pattern, ink)})` : (fill ?? 'none')}
 		style:stroke
 		style:stroke-width={strokeWidth}
 		stroke-dasharray={dash}

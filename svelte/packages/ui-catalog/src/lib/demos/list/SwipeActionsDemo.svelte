@@ -14,12 +14,12 @@
 	let said = $state('');
 
 	const leading: SwipeAction[] = [
-		{ label: 'Favourite', icon: IconStar, background: 'success.solid', onAction: () => (said = 'Favourited') },
+		{ label: 'Favourite', icon: IconStar, containerColour: 'success.solid', onAction: () => (said = 'Favourited') },
 	];
 	const trailing: SwipeAction[] = [
-		{ label: 'Remove', icon: IconTrash, background: 'danger.solid', onAction: () => (said = 'Removed') },
-		{ label: 'Archive', icon: IconArchive, background: 'warning.solid', onAction: () => (said = 'Archived') },
-		{ label: 'Pin', icon: IconPin, background: 'accent.solid', onAction: () => (said = 'Pinned') },
+		{ label: 'Remove', icon: IconTrash, containerColour: 'danger.solid', onAction: () => (said = 'Removed') },
+		{ label: 'Archive', icon: IconArchive, containerColour: 'warning.solid', onAction: () => (said = 'Archived') },
+		{ label: 'Pin', icon: IconPin, containerColour: 'accent.solid', onAction: () => (said = 'Pinned') },
 	];
 	const end = $derived(trailing.slice(0, Number(values['Actions'])));
 	const ticks = $derived({

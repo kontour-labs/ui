@@ -15,7 +15,7 @@
 		/** The glyph that shows behind the row as it moves aside. */
 		icon: IconSource;
 		/** The button's ground. */
-		background?: Colour;
+		containerColour?: Colour;
 		/** Whether the row stays put, and offers to be dismissed by nobody. */
 		disabled?: boolean;
 		/** Where the row is, for one that is opened or closed by something other than a finger. */
@@ -32,7 +32,7 @@
 <script lang="ts">
 	import SwipeActions from './SwipeActions.svelte';
 
-	let { onDismissRequest, label, icon, background = 'danger.solid', fullSwipeConfirmation = true, ...rest }: SwipeToDismissProps = $props();
+	let { onDismissRequest, label, icon, containerColour = 'danger.solid', fullSwipeConfirmation = true, ...rest }: SwipeToDismissProps = $props();
 </script>
 
 <!--
@@ -48,4 +48,4 @@ edge.
 
 It is quick to do by accident, so offer to undo it, in a toast.
 -->
-<SwipeActions {...rest} {fullSwipeConfirmation} end={[{ label, icon, background, onAction: onDismissRequest }]} />
+<SwipeActions {...rest} {fullSwipeConfirmation} end={[{ label, icon, containerColour, onAction: onDismissRequest }]} />

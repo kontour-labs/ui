@@ -12,6 +12,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import io.kontour.ui.components.display.BranchTimeline
+import io.kontour.ui.components.display.BranchTimelineDefaults
 import io.kontour.ui.components.display.ConnectorStyle
 import io.kontour.ui.components.display.TimelineList
 import io.kontour.ui.components.display.TimelineDefaults
@@ -186,6 +188,45 @@ class TimelineListRailTest {
                         "$style at $fontScale: node $i is centred at ${node.centre()}, and its time at $expected",
                     )
                 }
+            }
+        }
+    }
+
+    /** A history's nodes too, in whichever lane each is. */
+    @Test
+    fun aHistorysNodesCanBeCentred() {
+        val commits = listOf("m" to listOf("b", "f"), "f" to listOf("a"), "b" to listOf("a"), "a" to emptyList())
+        for (alignment in TimelineNodeAlignment.entries) {
+            val rows = arrayOfNulls<Rect>(commits.size)
+            lateinit var image: BufferedImage
+            Scene(width = 360, height = 700) {
+                Box(Modifier.fillMaxSize().background(Color.White)) {
+                    RecordRail()
+                    BranchTimeline(
+                        items = commits,
+                        key = { it.first },
+                        parents = { it.second },
+                        colours = BranchTimelineDefaults.colours(lanes = listOf(Color.Black)),
+                        nodeAlignment = alignment,
+                    ) { commit ->
+                        val row = commits.indexOf(commit)
+                        item(connector = ConnectorStyle.None, filled = true) {
+                            leading { Text("08:0$row", Modifier.reportBounds { rows[row] = it }) }
+                            +"Commit"
+                            supporting { +"By someone" }
+                        }
+                    }
+                }
+            }.use { image = it.frames(6) }
+            // The first lane's, which is every one but the branch's own.
+            val nodes = inkRuns(image, railX(image, LayoutDirection.Ltr)).filter { it.last - it.first + 1 >= NodePx - Antialias }
+            assertTrue(nodes.size == 3, "$alignment: expected three nodes, found $nodes")
+            nodes.zip(listOf(0, 2, 3)).forEach { (node, row) ->
+                val off = abs(node.centre() - rows[row]!!.center.y)
+                assertTrue(
+                    if (alignment == TimelineNodeAlignment.Centre) off <= 1.5f else off > 4f,
+                    "$alignment: node $row is ${off}px from the middle of its row",
+                )
             }
         }
     }

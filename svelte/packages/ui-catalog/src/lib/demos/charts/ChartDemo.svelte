@@ -18,6 +18,7 @@
 		flag('Animated', true),
 		flag('Donut', true),
 		flag('References', true),
+		flag('Region hatched'),
 		flag('Legend hides series', true),
 		flag('Mark a range'),
 		// A box is a measure both ways, so it is the points' alone. Every other chart here is across months.
@@ -136,7 +137,7 @@
 			stacks && stacking === 'normalised' ? [rule({ y: 0.5, label: 'Half' })] : kind === 'areas' && stacking === 'centred' ? [] : [rule({ y: 700, label: 'Capacity' })];
 		// A holiday shaded, and three events, the last two near enough that one pin stands on the other.
 		const events = [
-			region({ xStart: 'Apr', xEnd: 'May', label: 'Holidays' }),
+			region({ xStart: 'Apr', xEnd: 'May', label: 'Holidays', style: values['Region hatched'] ? { line: 'dashed', pattern: 'diagonal' } : undefined }),
 			rule({ x: 'Feb', label: 'Launch' }),
 			rule({ x: 'Jun', label: 'v1.2' }),
 			rule({ x: 'Jul', label: 'Outage', icon: IconAlertTriangle, tone: 'warning' }),

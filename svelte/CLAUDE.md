@@ -40,6 +40,7 @@ Compose shape is written in Svelte.
 | `probes/` | Seven tiny apps that exist to be weighed, as `compose/probes` are |
 | `scripts/api-manifest.mjs` | Writes the public API to `design/parity/svelte.json` |
 | `scripts/sizes.mjs` | What each of the probes weighs, against a ceiling. The packages have to be built |
+| `scripts/styles.mjs` | Whether each export, alone in an app, brings the shared stylesheets it uses. The packages have to be built |
 | `scripts/release.mjs`, `try-release.mjs` | The packages as npm gets them, and a new app with them installed: [`releasing.md`](../docs/building/releasing.md#npm) |
 
 ```sh
@@ -73,6 +74,8 @@ node scripts/beside-compose.mjs switch 'chip*'
 - `<script lang="ts" module>` exports `XProps`, each prop with a line saying what
   it is for. The instance script takes them with `$props()` and their defaults.
 - A `@component` comment with an example follows, which an editor shows on hover.
+- **Each parameter of a public function, method or constructor has a `@param name …`
+  line** in the comment over it, for the same reason. `api-manifest.mjs` fails without.
 - **`class` and `style` go on the outermost element**; every other attribute goes
   on the control itself.
 - **What varies is a private variable, `--_name`**, set by a rule for each variant
@@ -90,7 +93,8 @@ node scripts/beside-compose.mjs switch 'chip*'
   [`haptics-policy.md`](../docs/building/haptics-policy.md) says which
   control says what, and that a button, a row and a menu item say nothing.
 - **A tone's colours** are `--k-tone-solid`, `-container`, `-ink` and the rest, on
-  any element with `data-k-tone`. They come with `theme/tone.ts`.
+  any element with `data-k-tone`. Import `theme/tone.css` in
+  the file that writes it.
 - **CSS moves whatever only goes from one state to another.** For what a finger
   lets go of, or what is sent elsewhere on the way, there is `SpringValue` in
   `theme/spring-value.ts`, with `useMotion()` for the theme's springs.
@@ -104,6 +108,9 @@ node scripts/beside-compose.mjs switch 'chip*'
 
 ## Traps
 
+- **An import of a type brings no stylesheet**, and nor does one of something unused: a build
+  drops both. A file that writes a shared class, `data-k-tone` or the like imports the CSS
+  itself. The catalog has everything, so only `scripts/styles.mjs` sees it missing.
 - **A `light-dark()` in a variable may be worked out where it is declared.** Vite 8
   rewrites it for older browsers, and then a dark theme inside a light one keeps
   the light colours. So `tokens.css` declares the colours again on every
@@ -229,6 +236,10 @@ node scripts/beside-compose.mjs switch 'chip*'
   `scroll-snap-type` is back. `display/carousel-motion.ts` waits half a second first.
 - **A wheel in Playwright is a mouse's**, a notch at a time, except in WebKit on a Mac. And
   Firefox keeps a wheel on what it last scrolled for a second and a half.
+- **A scroller with `pointer-events: none` is scrolled through what is in it, mostly.** An
+  iPhone only counts what is painted, so `Carousel` has a clear gradient behind its pages,
+  and WebKit on Linux needs the scroller itself to take presses. No test here has an
+  iPhone's finger: try it in the simulator, on a page with nothing in the middle.
 - **An attachment that reads state as it sets up runs again whenever that changes.** Wrap
   the setup in `untrack`. A `$effect` that calls a callback needs the same, or what the
   callback reads runs it again.

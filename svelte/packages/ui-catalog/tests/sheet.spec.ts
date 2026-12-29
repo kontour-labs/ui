@@ -576,3 +576,69 @@ test.describe('by a finger', () => {
 		await expect(dialog).toBeVisible();
 	});
 });
+
+test.describe('what is in one', () => {
+	const row = (page: Page, name: string) => page.locator('.reorderable', { hasText: name });
+	const held = (page: Page) => page.locator('.reorderable[data-held]');
+	const from = async (page: Page, part: string) => {
+		const at = (await row(page, 'Leederville').locator(part).last().boundingBox())!;
+		return [at.x + at.width / 2, at.y + at.height / 2] as const;
+	};
+	const still = async (page: Page) => {
+		let was = NaN;
+		await expect.poll(async () => Math.abs(was - (was = (await sheet(page).boundingBox())!.y))).toBeLessThan(0.1);
+		return was;
+	};
+
+	for (const [part, where] of [
+		['its grip', '.reach'],
+		['the row', '.card'],
+	] as const)
+		test(`a mouse that carries a row by ${part} leaves the sheet where it is`, async ({ page }) => {
+			await open(page, '/sheeted');
+			const was = await still(page);
+			const [x, y] = await from(page, where);
+			await page.mouse.move(x, y);
+			await page.mouse.down();
+			await page.mouse.move(x, y - 60, { steps: 12 });
+			await expect(held(page)).toHaveCount(1);
+			expect((await sheet(page).boundingBox())!.y).toBe(was);
+			await page.mouse.up();
+			await expect(page.locator('.reorderable').first()).toContainText('Leederville');
+			expect(await still(page)).toBe(was);
+		});
+
+	test('a row that waits to be held is carried once it has been, and is the sheet’s before', async ({ page }) => {
+		await open(page, '/sheeted?hold');
+		const was = await still(page);
+		const [x, y] = await from(page, '.card');
+		await page.mouse.move(x, y);
+		await page.mouse.down();
+		await expect(held(page)).toHaveCount(1);
+		await page.mouse.move(x, y - 60, { steps: 12 });
+		expect((await sheet(page).boundingBox())!.y).toBe(was);
+		await page.mouse.up();
+		await expect(held(page)).toHaveCount(0);
+
+		await page.mouse.move(x, y);
+		await page.mouse.down();
+		await page.mouse.move(x, y - 60, { steps: 12 });
+		await expect(held(page)).toHaveCount(0);
+		expect((await sheet(page).boundingBox())!.y).toBeLessThan(was - 20);
+		await page.mouse.up();
+	});
+
+	test('a pinned part takes the place of another in one go', async ({ page }) => {
+		await open(page, '/sheeted');
+		const [home, search] = [sheet(page).getByText('Home', { exact: true }), sheet(page).getByText('Search', { exact: true })];
+		await expect(home).toBeVisible();
+		for (const [comes, goes] of [
+			[search, home],
+			[home, search],
+		] as const) {
+			await page.getByRole('button', { name: 'Swap' }).click();
+			await expect(comes).toBeVisible();
+			await expect(goes).toHaveCount(0);
+		}
+	});
+});

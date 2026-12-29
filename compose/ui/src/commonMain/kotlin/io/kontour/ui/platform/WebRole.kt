@@ -43,13 +43,16 @@ internal expect fun Modifier.webRole(role: WebRole, state: ToggleableState): Mod
  * radio button or a tab. Nothing for any other role, whose name a browser
  * already has right or has no better one for.
  */
-internal fun Modifier.webRole(role: Role, on: Boolean): Modifier = when (role) {
-    Role.Checkbox -> webRole(WebRole.Checkbox, on)
-    Role.Switch -> webRole(WebRole.Switch, on)
-    Role.RadioButton -> webRole(WebRole.Radio, on)
-    Role.Tab -> webRole(WebRole.Tab, on)
+internal fun Modifier.webRole(role: Role, state: ToggleableState): Modifier = when (role) {
+    Role.Checkbox -> webRole(WebRole.Checkbox, state)
+    Role.Switch -> webRole(WebRole.Switch, state)
+    Role.RadioButton -> webRole(WebRole.Radio, state)
+    Role.Tab -> webRole(WebRole.Tab, state)
     else -> this
 }
+
+/** The same, for one that is on or off, chosen or not. */
+internal fun Modifier.webRole(role: Role, on: Boolean): Modifier = webRole(role, ToggleableState(on))
 
 /** [webRole] for a control that is on or off, chosen or not. */
 internal fun Modifier.webRole(role: WebRole, on: Boolean): Modifier =

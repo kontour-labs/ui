@@ -15,8 +15,10 @@ export interface DayDrag {
 	accepts(day: LocalDate): boolean;
 	/** Whether a press on it takes hold of it at once: the start or the end of a range. */
 	grabs?(day: LocalDate): boolean;
-	/** `felt` where a finger has to be told that it draws now, and no longer scrolls. */
+	/** `felt` where a finger has to be told that it draws now, and no longer scrolls. One that took hold of an end is told by `held`. */
 	begin(day: LocalDate, grabbed: boolean, felt: boolean, x: number, y: number): void;
+	/** A finger that took hold of an end has kept it still as long as a hold: until then it may only be tapping it. */
+	held?(): void;
 	move(x: number, y: number): void;
 	/** Let go, rather than taken away by the browser. */
 	lifted?(): void;
@@ -79,15 +81,22 @@ export const dayDrag =
 			window.addEventListener('pointerup', up);
 			window.addEventListener('pointercancel', up);
 			const finger = event.pointerType !== 'mouse';
-			if (grabbed) start(true, finger, fromX, fromY);
-			else if (finger) holding = setTimeout(() => start(false, true, fromX, fromY), holdMillis);
+			if (grabbed) {
+				start(true, false, fromX, fromY);
+				if (finger) holding = setTimeout(() => drag.held?.(), holdMillis);
+			} else if (finger) holding = setTimeout(() => start(false, true, fromX, fromY), holdMillis);
 		};
 		const move = (event: PointerEvent) => {
 			if (event.pointerId !== pointer) return;
-			if (live) return drag.move(event.clientX, event.clientY);
 			const [dx, dy] = [event.clientX - fromX, event.clientY - fromY];
 			const finger = event.pointerType !== 'mouse';
-			if (Math.hypot(dx, dy) <= (finger ? holdSlop : dragSlop)) return;
+			const still = Math.hypot(dx, dy) <= (finger ? holdSlop : dragSlop);
+			if (live) {
+				// Carried off, the days it passes are what is felt.
+				if (!still) clearTimeout(holding);
+				return drag.move(event.clientX, event.clientY);
+			}
+			if (still) return;
 			// Up and down is the page's.
 			if (finger && Math.abs(dx) <= Math.abs(dy) * acrossSlope) return finish();
 			start(false, false, fromX, fromY);

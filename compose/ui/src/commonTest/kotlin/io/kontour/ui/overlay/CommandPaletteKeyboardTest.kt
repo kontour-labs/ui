@@ -20,6 +20,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
+import io.kontour.ui.foundation.GroupPosition
 import io.kontour.ui.theme.KontourTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -211,5 +212,65 @@ class CommandPaletteKeyboardTest {
         fixture.query.edit { insert(length, "zzz") }
         waitForIdle()
         onAllNodesWithContentDescription("No matching commands").assertCountEquals(1)
+    }
+
+    /** A heading over each group, the arrows straight past it, and none once something is typed. */
+    @Test
+    fun groupsAreHeadedUntilSomethingIsTyped() = runComposeUiTest {
+        val fixture = Fixture()
+        fun command(id: String, group: String?) = Command(id, "Go $id", onAction = { fixture.ran += id }, group = group)
+        val commands = listOf(command("a", "Trips"), command("b", "Trips"), command("c", "Stops"), command("d", null))
+        setContent {
+            KontourTheme {
+                OverlayHost(Modifier.fillMaxSize()) {
+                    CommandPalette(
+                        visible = fixture.visible,
+                        onDismissRequest = { fixture.visible = false },
+                        query = fixture.query,
+                        commands = commands,
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        val headings = SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)
+        onAllNodes(headings).assertCountEquals(2)
+        onNodeWithText("Go a").performKeyInput {
+            pressKey(Key.DirectionDown)
+            pressKey(Key.DirectionDown)
+        }
+        waitForIdle()
+        onNodeWithContentDescription("Go c, 3 of 4, Stops").assertExists()
+
+        fixture.query.edit { insert(0, "Go") }
+        waitForIdle()
+        onAllNodes(headings).assertCountEquals(0)
+        fixture.query.edit { replace(0, length, "") }
+        waitForIdle()
+        onNodeWithText("Go a").performKeyInput {
+            pressKey(Key.DirectionDown)
+            pressKey(Key.DirectionDown)
+            pressKey(Key.Enter)
+        }
+        waitForIdle()
+        assertEquals(listOf("c"), fixture.ran)
+    }
+
+    @Test
+    fun onlyCommandsBesideEachOtherWithTheSameGroupAreOne() {
+        val commands = listOf("Trips", "Trips", "", null, "Stops", "Trips")
+            .mapIndexed { index, group -> Command("$index", "$index", onAction = {}, group = group) }
+        assertEquals(
+            listOf(
+                GroupPosition.First to "Trips",
+                GroupPosition.Last to "Trips",
+                GroupPosition.First to null,
+                GroupPosition.Last to null,
+                GroupPosition.Only to "Stops",
+                GroupPosition.Only to "Trips",
+            ),
+            commandPlaces(commands, grouped = true).map { it.position to it.group },
+        )
+        assertEquals(setOf(null), commandPlaces(commands, grouped = false).map { it.group }.toSet())
     }
 }

@@ -118,6 +118,9 @@ export class SelectionIndicatorState {
  * `key` is which item it is. A new one means that the selection moved, and the
  * marker travels; the same one somewhere else means that the page changed shape,
  * and the marker is simply there.
+ *
+ * @param key Which item this is. It has to stay the same for as long as it is that item, so not its place in the list.
+ * @param selected Whether this is the item to mark.
  */
 export function selectionIndicatorItem(key: string | number, selected: boolean): Record<string, string | undefined> {
 	return { 'data-k-indicator-item': String(key), 'data-k-indicator-selected': selected ? '' : undefined };

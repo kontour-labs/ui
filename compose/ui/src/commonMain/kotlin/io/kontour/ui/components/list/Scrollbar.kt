@@ -640,7 +640,7 @@ fun Modifier.scrollbar(
  */
 @Composable
 @ReadOnlyComposable
-private fun scrollbarTakesAPointer(): Boolean = when (LocalInputModality.current) {
+internal fun scrollbarTakesAPointer(): Boolean = when (LocalInputModality.current) {
     InputModality.Mouse, InputModality.Keyboard -> true
     InputModality.Touch, InputModality.Stylus -> false
 }

@@ -92,7 +92,11 @@ export class CarouselState {
 		return clamp(this.#position, 0, Math.max(0, this.pageCount - 1));
 	}
 
-	/** Goes to a page at once, or to the nearest there is. */
+	/**
+	 * Goes to a page at once, or to the nearest there is.
+	 *
+	 * @param page The page to go to, from 0.
+	 */
 	scrollToPage(page: number): Promise<void> {
 		return this.#go(page, false);
 	}
@@ -100,6 +104,8 @@ export class CarouselState {
 	/**
 	 * Slides to a page, as a dot or an arrow does, and answers when it is there or
 	 * something else has taken it. At once under reduced motion.
+	 *
+	 * @param page The page to go to, from 0.
 	 */
 	animateScrollToPage(page: number): Promise<void> {
 		return this.#go(page, true);

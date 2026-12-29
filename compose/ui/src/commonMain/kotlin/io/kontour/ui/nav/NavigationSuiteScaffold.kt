@@ -56,14 +56,14 @@ enum class NavigationSuiteType {
  * Hoisted, so a top bar's menu button can open the modal rail.
  */
 @Stable
-class NavigationSuiteState internal constructor(railExpanded: Boolean) {
+class NavigationSuiteState internal constructor(initialRailExpanded: Boolean) {
 
     /** Whether the [NavigationSuiteType.ModalRail] is showing. */
     var modalVisible: Boolean by mutableStateOf(false)
         private set
 
     /** Whether the [NavigationSuiteType.Rail] is expanded, when it may be. */
-    var railExpanded: Boolean by mutableStateOf(railExpanded)
+    var railExpanded: Boolean by mutableStateOf(initialRailExpanded)
         private set
 
     fun showModal() {
@@ -92,13 +92,13 @@ class NavigationSuiteState internal constructor(railExpanded: Boolean) {
 }
 
 /**
- * Remembers a [NavigationSuiteState], its rail starting at [railExpanded].
+ * Remembers a [NavigationSuiteState], its rail starting at [initialRailExpanded].
  *
- * @param railExpanded Whether the rail starts wide, with its labels showing.
+ * @param initialRailExpanded Whether the rail starts wide, with its labels showing.
  */
 @Composable
-fun rememberNavigationSuiteState(railExpanded: Boolean = false): NavigationSuiteState =
-    rememberSaveable(saver = NavigationSuiteState.Saver) { NavigationSuiteState(railExpanded) }
+fun rememberNavigationSuiteState(initialRailExpanded: Boolean = false): NavigationSuiteState =
+    rememberSaveable(saver = NavigationSuiteState.Saver) { NavigationSuiteState(initialRailExpanded) }
 
 /**
  * Puts the app's destinations wherever the window has room for them.

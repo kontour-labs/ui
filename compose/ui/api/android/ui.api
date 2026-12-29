@@ -88,7 +88,7 @@ public final class io/kontour/ui/adaptive/PaneScaffoldDefaults {
 
 public final class io/kontour/ui/adaptive/PaneScaffoldKt {
 	public static final fun ListDetailPaneScaffold (Lio/kontour/ui/adaptive/PaneFocus;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Landroidx/compose/ui/Modifier;ZFZZLandroidx/compose/runtime/Composer;II)V
-	public static final fun SupportingPaneScaffold (Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function0;ZFZZLandroidx/compose/runtime/Composer;II)V
+	public static final fun SupportingPaneScaffold (Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function0;ZFZZLjava/lang/String;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class io/kontour/ui/adaptive/ScaffoldDefaults {
@@ -358,15 +358,15 @@ public final class io/kontour/ui/components/action/TextButtonKt {
 public final class io/kontour/ui/components/action/ToolbarDefaults {
 	public static final field $stable I
 	public static final field INSTANCE Lio/kontour/ui/components/action/ToolbarDefaults;
-	public final fun getContentPadding (Landroidx/compose/runtime/Composer;I)F
+	public final fun getContentPadding (Landroidx/compose/runtime/Composer;I)Landroidx/compose/foundation/layout/PaddingValues;
 	public final fun getDividerLength-D9Ej5fM ()F
 	public final fun getShape (Landroidx/compose/runtime/Composer;I)Landroidx/compose/foundation/shape/CornerBasedShape;
 }
 
 public final class io/kontour/ui/components/action/ToolbarKt {
-	public static final fun Toolbar-Gdeddnk (Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/Shape;JLio/kontour/ui/theme/Shadow;FLandroidx/compose/foundation/layout/Arrangement$Horizontal;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Toolbar-TgFrcIs (Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/Shape;JLio/kontour/ui/theme/Shadow;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/layout/Arrangement$Horizontal;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 	public static final fun ToolbarDivider (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
-	public static final fun VerticalToolbar-Gdeddnk (Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/Shape;JLio/kontour/ui/theme/Shadow;FLandroidx/compose/foundation/layout/Arrangement$Vertical;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun VerticalToolbar-TgFrcIs (Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/Shape;JLio/kontour/ui/theme/Shadow;Landroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/layout/Arrangement$Vertical;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class io/kontour/ui/components/calendar/CalendarDaysStyle : java/lang/Enum {
@@ -558,8 +558,8 @@ public final class io/kontour/ui/components/datetime/ActivityMark {
 	public static synthetic fun copy-qmt5iL0$default (Lio/kontour/ui/components/datetime/ActivityMark;Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;JJJJJLjava/lang/String;ILjava/lang/Object;)Lio/kontour/ui/components/datetime/ActivityMark;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getContentColour-0d7_KjU ()J
+	public final fun getContentDescription ()Ljava/lang/String;
 	public final fun getCorner-0d7_KjU ()J
-	public final fun getDescription ()Ljava/lang/String;
 	public final fun getDot-0d7_KjU ()J
 	public final fun getFill-0d7_KjU ()J
 	public final fun getIcon ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -650,6 +650,12 @@ public final class io/kontour/ui/components/datetime/RangePosition : java/lang/E
 	public static fun values ()[Lio/kontour/ui/components/datetime/RangePosition;
 }
 
+public final class io/kontour/ui/components/datetime/RelativeTimeTextDefaults {
+	public static final field $stable I
+	public static final field INSTANCE Lio/kontour/ui/components/datetime/RelativeTimeTextDefaults;
+	public final fun getImminentThreshold-UwyO8pc ()J
+}
+
 public final class io/kontour/ui/components/datetime/RelativeTimeTextKt {
 	public static final fun RelativeTimeText-PPKxWXk (JLandroidx/compose/ui/Modifier;Landroidx/compose/ui/text/TextStyle;JJZZLandroidx/compose/runtime/Composer;II)V
 }
@@ -712,6 +718,18 @@ public final class io/kontour/ui/components/display/AvatarDecorationScope {
 	public static synthetic fun status-ek8zF_U$default (Lio/kontour/ui/components/display/AvatarDecorationScope;JLjava/lang/String;Lio/kontour/ui/components/display/AvatarCorner;ILjava/lang/Object;)V
 }
 
+public final class io/kontour/ui/components/display/AvatarDefaults {
+	public static final field $stable I
+	public static final field INSTANCE Lio/kontour/ui/components/display/AvatarDefaults;
+	public static final field MaxCount I
+}
+
+public final class io/kontour/ui/components/display/AvatarGroupDefaults {
+	public static final field $stable I
+	public static final field INSTANCE Lio/kontour/ui/components/display/AvatarGroupDefaults;
+	public static final field Max I
+}
+
 public final class io/kontour/ui/components/display/AvatarKt {
 	public static final fun Avatar-oXYx2C0 (Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/ui/graphics/painter/Painter;Landroidx/compose/ui/graphics/vector/ImageVector;FLjava/lang/String;Landroidx/compose/foundation/BorderStroke;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 	public static final fun AvatarGroup-vqUOL-0 (Ljava/util/List;Landroidx/compose/ui/Modifier;FILjava/lang/String;Landroidx/compose/runtime/Composer;II)V
@@ -743,6 +761,7 @@ public final class io/kontour/ui/components/display/AvatarSize$Companion {
 public final class io/kontour/ui/components/display/BadgeDefaults {
 	public static final field $stable I
 	public static final field INSTANCE Lio/kontour/ui/components/display/BadgeDefaults;
+	public static final field Max I
 	public static final field Overhang F
 }
 
@@ -806,9 +825,9 @@ public final class io/kontour/ui/components/display/BranchTimelineDefaults {
 }
 
 public final class io/kontour/ui/components/display/BranchTimelineKt {
-	public static final fun BranchTimeline-jXF2sa8 (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLio/kontour/ui/components/display/BranchProgress;Lio/kontour/ui/components/display/TimelineMotion;Lio/kontour/ui/components/display/BranchTimelineColours;FFFLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
-	public static final fun branchTimeline-lsOF108 (Landroidx/compose/foundation/lazy/LazyListScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ZLio/kontour/ui/components/display/BranchProgress;Lio/kontour/ui/components/display/TimelineMotion;Lio/kontour/ui/components/display/BranchTimelineColours;FFFLkotlin/jvm/functions/Function2;)V
-	public static synthetic fun branchTimeline-lsOF108$default (Landroidx/compose/foundation/lazy/LazyListScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ZLio/kontour/ui/components/display/BranchProgress;Lio/kontour/ui/components/display/TimelineMotion;Lio/kontour/ui/components/display/BranchTimelineColours;FFFLkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+	public static final fun BranchTimeline-F1UTTn8 (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLio/kontour/ui/components/display/BranchProgress;Lio/kontour/ui/components/display/TimelineMotion;Lio/kontour/ui/components/display/BranchTimelineColours;FFFLio/kontour/ui/components/display/TimelineNodeAlignment;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
+	public static final fun branchTimeline-A3py1U0 (Landroidx/compose/foundation/lazy/LazyListScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ZLio/kontour/ui/components/display/BranchProgress;Lio/kontour/ui/components/display/TimelineMotion;Lio/kontour/ui/components/display/BranchTimelineColours;FFFLio/kontour/ui/components/display/TimelineNodeAlignment;Lkotlin/jvm/functions/Function2;)V
+	public static synthetic fun branchTimeline-A3py1U0$default (Landroidx/compose/foundation/lazy/LazyListScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ZLio/kontour/ui/components/display/BranchProgress;Lio/kontour/ui/components/display/TimelineMotion;Lio/kontour/ui/components/display/BranchTimelineColours;FFFLio/kontour/ui/components/display/TimelineNodeAlignment;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
 }
 
 public final class io/kontour/ui/components/display/BranchTimelineScope : io/kontour/ui/components/display/TimelineRowScope {
@@ -1170,6 +1189,15 @@ public final class io/kontour/ui/components/display/SkeletonKt {
 	public static final fun SkeletonText-TN_CM5M (Landroidx/compose/ui/Modifier;IFLandroidx/compose/foundation/layout/Arrangement$Vertical;FLandroidx/compose/runtime/Composer;II)V
 }
 
+public final class io/kontour/ui/components/display/SkeletonTextDefaults {
+	public static final field $stable I
+	public static final field INSTANCE Lio/kontour/ui/components/display/SkeletonTextDefaults;
+	public static final field LastLineFraction F
+	public static final field Lines I
+	public final fun getLineHeight-D9Ej5fM ()F
+	public final fun getLineSpacing-D9Ej5fM ()F
+}
+
 public final class io/kontour/ui/components/display/SpinnerDefaults {
 	public static final field $stable I
 	public static final field INSTANCE Lio/kontour/ui/components/display/SpinnerDefaults;
@@ -1181,6 +1209,7 @@ public final class io/kontour/ui/components/display/SpinnerDefaults {
 	public final fun getBreatheDuration-UwyO8pc ()J
 	public final fun getOpeningSweep ()F
 	public final fun getRotationDuration-UwyO8pc ()J
+	public final fun strokeWidth-5rwHm24 (F)F
 }
 
 public final class io/kontour/ui/components/display/SpinnerKt {
@@ -1385,6 +1414,12 @@ public final class io/kontour/ui/components/list/DisclosureListItemKt {
 
 public final class io/kontour/ui/components/list/ExpandingListItemKt {
 	public static final fun ExpandingListItem-k3FuEkE (ZLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLio/kontour/ui/foundation/GroupPosition;Landroidx/compose/ui/graphics/vector/ImageVector;FLjava/lang/String;Ljava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;III)V
+}
+
+public final class io/kontour/ui/components/list/FadingEdgesDefaults {
+	public static final field $stable I
+	public static final field INSTANCE Lio/kontour/ui/components/list/FadingEdgesDefaults;
+	public final fun getFadeLength-D9Ej5fM ()F
 }
 
 public final class io/kontour/ui/components/list/FadingEdgesKt {
@@ -1632,7 +1667,7 @@ public final class io/kontour/ui/components/list/SwipeAction {
 	public static final field $stable I
 	public synthetic fun <init> (Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Lkotlin/jvm/functions/Function0;JZLjava/lang/Boolean;Ljava/lang/Boolean;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Lkotlin/jvm/functions/Function0;JZLjava/lang/Boolean;Ljava/lang/Boolean;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun getBackground-0d7_KjU ()J
+	public final fun getContainerColour-0d7_KjU ()J
 	public final fun getFullSwipe ()Z
 	public final fun getFullSwipeConfirmation ()Ljava/lang/Boolean;
 	public final fun getIcon ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -1777,7 +1812,7 @@ public final class io/kontour/ui/components/selection/KnobKt {
 
 public final class io/kontour/ui/components/selection/RadioButtonKt {
 	public static final fun RadioButton (ZLkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZLjava/lang/String;Landroidx/compose/foundation/interaction/MutableInteractionSource;Landroidx/compose/runtime/Composer;II)V
-	public static final fun RadioGroup (Ljava/util/List;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun RadioGroup (Ljava/lang/Object;Ljava/util/List;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class io/kontour/ui/components/selection/RangeSliderKt {
@@ -1951,6 +1986,7 @@ public final class io/kontour/ui/components/selection/StepperDefaults {
 	public static final field $stable I
 	public static final field INSTANCE Lio/kontour/ui/components/selection/StepperDefaults;
 	public final fun getMinWidth-D9Ej5fM ()F
+	public final fun getValueRange ()Lkotlin/ranges/IntRange;
 	public final fun getValueWidth-D9Ej5fM ()F
 }
 
@@ -2000,7 +2036,7 @@ public final class io/kontour/ui/components/table/TableColours {
 	public final fun getHeaderContent-0d7_KjU ()J
 	public final fun getHeaderLine-0d7_KjU ()J
 	public final fun getLines-0d7_KjU ()J
-	public final fun getSelected-0d7_KjU ()J
+	public final fun getSelectedContainer-0d7_KjU ()J
 	public final fun getSelectedContent-0d7_KjU ()J
 	public final fun getStripe-0d7_KjU ()J
 	public fun hashCode ()I
@@ -2076,8 +2112,20 @@ public final class io/kontour/ui/components/table/TableState$Companion {
 	public final fun getSaver ()Landroidx/compose/runtime/saveable/Saver;
 }
 
+public final class io/kontour/ui/components/text/CardMaskDefaults {
+	public static final field $stable I
+	public static final field INSTANCE Lio/kontour/ui/components/text/CardMaskDefaults;
+	public final fun getGroups ()Ljava/util/List;
+}
+
+public final class io/kontour/ui/components/text/CodeInputDefaults {
+	public static final field $stable I
+	public static final field INSTANCE Lio/kontour/ui/components/text/CodeInputDefaults;
+	public static final field Length I
+}
+
 public final class io/kontour/ui/components/text/CodeInputKt {
-	public static final fun CodeInput (Landroidx/compose/foundation/text/input/TextFieldState;Landroidx/compose/ui/Modifier;ZILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLkotlin/jvm/functions/Function1;Lio/kontour/ui/components/text/TextFieldVariant;Landroidx/compose/foundation/interaction/MutableInteractionSource;Landroidx/compose/runtime/Composer;III)V
+	public static final fun CodeInput (Landroidx/compose/foundation/text/input/TextFieldState;Landroidx/compose/ui/Modifier;ZILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLkotlin/jvm/functions/Function1;Lio/kontour/ui/components/text/TextFieldVariant;Landroidx/compose/ui/graphics/Shape;Lio/kontour/ui/components/text/TextFieldColours;Lio/kontour/ui/components/text/TextFieldMetrics;Landroidx/compose/foundation/interaction/MutableInteractionSource;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class io/kontour/ui/components/text/FileFieldDefaults {
@@ -2130,6 +2178,12 @@ public final class io/kontour/ui/components/text/PhoneFormat {
 public final class io/kontour/ui/components/text/PhoneFormat$Companion {
 	public final fun getAustralianMobile ()Lio/kontour/ui/components/text/PhoneFormat;
 	public final fun getNone ()Lio/kontour/ui/components/text/PhoneFormat;
+}
+
+public final class io/kontour/ui/components/text/SearchFieldDefaults {
+	public static final field $stable I
+	public static final field INSTANCE Lio/kontour/ui/components/text/SearchFieldDefaults;
+	public final fun getDebounce-UwyO8pc ()J
 }
 
 public final class io/kontour/ui/components/text/SearchFieldKt {
@@ -3353,9 +3407,16 @@ public final class io/kontour/ui/motion/BackStyleKt {
 	public static final fun getLocalBackStyle ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 }
 
+public final class io/kontour/ui/motion/EdgeVignetteDefaults {
+	public static final field $stable I
+	public static final field INSTANCE Lio/kontour/ui/motion/EdgeVignetteDefaults;
+	public final fun getHeight-D9Ej5fM ()F
+}
+
 public final class io/kontour/ui/motion/MarqueeDefaults {
 	public static final field $stable I
 	public static final field INSTANCE Lio/kontour/ui/motion/MarqueeDefaults;
+	public static final field Iterations I
 	public final fun getGap (Landroidx/compose/runtime/Composer;I)F
 	public final fun getPause-UwyO8pc ()J
 	public final fun getVelocity-D9Ej5fM ()F
@@ -4316,6 +4377,12 @@ public final class io/kontour/ui/sheet/SheetDetent$Companion {
 	public final fun peek-0680j_4 (F)Lio/kontour/ui/sheet/SheetDetent;
 }
 
+public final class io/kontour/ui/sheet/SheetDetentDefaults {
+	public static final field $stable I
+	public static final field INSTANCE Lio/kontour/ui/sheet/SheetDetentDefaults;
+	public final fun getPartsHeight-D9Ej5fM ()F
+}
+
 public final class io/kontour/ui/sheet/SheetEdgeMorph {
 	public static final field $stable I
 	public static final field Companion Lio/kontour/ui/sheet/SheetEdgeMorph$Companion;
@@ -4736,26 +4803,24 @@ public final class io/kontour/ui/theme/LerpCornerSize : androidx/compose/foundat
 
 public final class io/kontour/ui/theme/Motion {
 	public static final field $stable I
-	public fun <init> (IIIIILandroidx/compose/animation/core/Easing;Landroidx/compose/animation/core/Easing;Landroidx/compose/animation/core/Easing;Landroidx/compose/animation/core/Easing;Lio/kontour/ui/theme/SpringToken;Lio/kontour/ui/theme/SpringToken;Lio/kontour/ui/theme/SpringToken;Lio/kontour/ui/theme/SpringToken;Z)V
+	public fun <init> (IIIILandroidx/compose/animation/core/Easing;Landroidx/compose/animation/core/Easing;Landroidx/compose/animation/core/Easing;Landroidx/compose/animation/core/Easing;Lio/kontour/ui/theme/SpringToken;Lio/kontour/ui/theme/SpringToken;Lio/kontour/ui/theme/SpringToken;Lio/kontour/ui/theme/SpringToken;Z)V
 	public final fun component1 ()I
 	public final fun component10 ()Lio/kontour/ui/theme/SpringToken;
 	public final fun component11 ()Lio/kontour/ui/theme/SpringToken;
 	public final fun component12 ()Lio/kontour/ui/theme/SpringToken;
-	public final fun component13 ()Lio/kontour/ui/theme/SpringToken;
-	public final fun component14 ()Z
+	public final fun component13 ()Z
 	public final fun component2 ()I
 	public final fun component3 ()I
 	public final fun component4 ()I
-	public final fun component5 ()I
+	public final fun component5 ()Landroidx/compose/animation/core/Easing;
 	public final fun component6 ()Landroidx/compose/animation/core/Easing;
 	public final fun component7 ()Landroidx/compose/animation/core/Easing;
 	public final fun component8 ()Landroidx/compose/animation/core/Easing;
-	public final fun component9 ()Landroidx/compose/animation/core/Easing;
-	public final fun copy (IIIIILandroidx/compose/animation/core/Easing;Landroidx/compose/animation/core/Easing;Landroidx/compose/animation/core/Easing;Landroidx/compose/animation/core/Easing;Lio/kontour/ui/theme/SpringToken;Lio/kontour/ui/theme/SpringToken;Lio/kontour/ui/theme/SpringToken;Lio/kontour/ui/theme/SpringToken;Z)Lio/kontour/ui/theme/Motion;
-	public static synthetic fun copy$default (Lio/kontour/ui/theme/Motion;IIIIILandroidx/compose/animation/core/Easing;Landroidx/compose/animation/core/Easing;Landroidx/compose/animation/core/Easing;Landroidx/compose/animation/core/Easing;Lio/kontour/ui/theme/SpringToken;Lio/kontour/ui/theme/SpringToken;Lio/kontour/ui/theme/SpringToken;Lio/kontour/ui/theme/SpringToken;ZILjava/lang/Object;)Lio/kontour/ui/theme/Motion;
+	public final fun component9 ()Lio/kontour/ui/theme/SpringToken;
+	public final fun copy (IIIILandroidx/compose/animation/core/Easing;Landroidx/compose/animation/core/Easing;Landroidx/compose/animation/core/Easing;Landroidx/compose/animation/core/Easing;Lio/kontour/ui/theme/SpringToken;Lio/kontour/ui/theme/SpringToken;Lio/kontour/ui/theme/SpringToken;Lio/kontour/ui/theme/SpringToken;Z)Lio/kontour/ui/theme/Motion;
+	public static synthetic fun copy$default (Lio/kontour/ui/theme/Motion;IIIILandroidx/compose/animation/core/Easing;Landroidx/compose/animation/core/Easing;Landroidx/compose/animation/core/Easing;Landroidx/compose/animation/core/Easing;Lio/kontour/ui/theme/SpringToken;Lio/kontour/ui/theme/SpringToken;Lio/kontour/ui/theme/SpringToken;Lio/kontour/ui/theme/SpringToken;ZILjava/lang/Object;)Lio/kontour/ui/theme/Motion;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getDefault ()I
-	public final fun getDeliberate ()I
 	public final fun getEmphasized ()Landroidx/compose/animation/core/Easing;
 	public final fun getEnter ()Landroidx/compose/animation/core/Easing;
 	public final fun getExit ()Landroidx/compose/animation/core/Easing;
@@ -5534,6 +5599,7 @@ public final class io/kontour/ui/theme/Strings$Companion {
 }
 
 public final class io/kontour/ui/theme/StringsKt {
+	public static final fun joinSentences (Ljava/util/List;Ljava/lang/String;)Ljava/lang/String;
 	public static final fun phrase (Lio/kontour/ui/theme/StringLookup;Ljava/lang/String;Lio/kontour/ui/locale/Quantity;[Ljava/lang/String;)Ljava/lang/String;
 }
 

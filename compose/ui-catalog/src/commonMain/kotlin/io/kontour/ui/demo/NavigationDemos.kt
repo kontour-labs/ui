@@ -794,8 +794,8 @@ internal val NavSearchDemo = ComponentDemo(
                 placement = placement,
                 placeholder = placeholder.ifBlank { Theme.strings.search },
                 searchIcon = if (icon) Theme.icons.search else null,
-                containerColour = container.or(NavExpandingSlotDefaults.containerColour()),
-                contentColour = contentColour,
+                containerColour = container.or(Color.Unspecified),
+                contentColour = this[navContentColour].or(Color.Unspecified),
                 onSearch = { echo("Search: $it") },
                 results = if (results) {
                     {

@@ -122,7 +122,7 @@ data class TableSort(val column: Any, val direction: SortDirection = SortDirecti
  * @param headerContent The column titles.
  * @param content The cells.
  * @param stripe Every other row, when striped.
- * @param selected A selected row.
+ * @param selectedContainer A selected row.
  * @param selectedContent A selected row's cells.
  * @param lines The rules between rows and columns.
  * @param headerLine The rules under the header and over the footer.
@@ -134,7 +134,7 @@ data class TableColours(
     val headerContent: Color,
     val content: Color,
     val stripe: Color,
-    val selected: Color,
+    val selectedContainer: Color,
     val selectedContent: Color,
     val lines: Color,
     val headerLine: Color,
@@ -151,7 +151,7 @@ object TableDefaults {
      * @param headerContent The column titles.
      * @param content The cells.
      * @param stripe Every other row, when striped.
-     * @param selected A selected row.
+     * @param selectedContainer A selected row.
      * @param selectedContent A selected row's cells.
      * @param lines The rules between rows and columns.
      * @param headerLine The rules under the header and over the footer.
@@ -164,12 +164,12 @@ object TableDefaults {
         headerContent: Color = Theme.colours.contentMuted,
         content: Color = Theme.colours.content,
         stripe: Color = Theme.colours.surfaceSunken,
-        selected: Color = Theme.colours.accent.container,
+        selectedContainer: Color = Theme.colours.accent.container,
         selectedContent: Color = Theme.colours.accent.onContainer,
         lines: Color = Theme.colours.outlineSubtle,
         headerLine: Color = Theme.colours.outline,
     ): TableColours = TableColours(
-        container, header, headerContent, content, stripe, selected, selectedContent, lines, headerLine,
+        container, header, headerContent, content, stripe, selectedContainer, selectedContent, lines, headerLine,
     )
 
     /**

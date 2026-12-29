@@ -15,6 +15,7 @@ import { planBelt, sideMargin, type BeltPlan } from './controls-belt.ts';
  */
 export type FloatingControlKind = 'ridesOff' | 'top' | 'bottom' | 'beside';
 
+/** Where a sheet's floating control is, and what it does as the sheet moves: a kind alone, or one with its options. */
 export type FloatingControlPlacement =
 	| FloatingControlKind
 	| { kind: 'ridesOff' | 'bottom' }

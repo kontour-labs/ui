@@ -10,7 +10,11 @@ export type BackStyle = 'predictive' | 'swipe';
 
 const key = Symbol('kontour-back-style');
 
-/** Chooses the style for everything inside. A function, so that it can change. */
+/**
+ * Chooses the style for everything inside. A function, so that it can change.
+ *
+ * @param style The style that going from page to page has.
+ */
 export function provideBackStyle(style: () => BackStyle): void {
 	setContext(key, style);
 }

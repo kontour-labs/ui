@@ -75,6 +75,10 @@ Search over things to do: typed at, and run with Enter.
 Up and down move along the list and round its ends, Enter runs what is highlighted,
 and Escape closes it. What opens it, ⌘K or a button, is the app's.
 
+With nothing typed, commands next to each other with the same `group` are drawn as one,
+under its name. Once something is typed there are no headings: the closest come first,
+whichever group they are in.
+
 It runs something and closes, and has no value: for choosing one, there is `Combobox`.
 -->
 <Overlay {visible} layer="dialog" {dismissible} dismissLabel={theme.strings.dismiss} onDismiss={dismiss}>

@@ -85,9 +85,9 @@ class SwipeActionClipTest {
                         .padding(vertical = Inset.dp),
                 ) {
                     SwipeActions(
-                        start = listOf(SwipeAction(label = "Pin", icon = Tabler.Outline.Pin, onAction = {}, background = Pin)),
+                        start = listOf(SwipeAction(label = "Pin", icon = Tabler.Outline.Pin, onAction = {}, containerColour = Pin)),
                         end = listOf(
-                            SwipeAction(label = "Archive", icon = Tabler.Outline.Archive, onAction = {}, background = Archive),
+                            SwipeAction(label = "Archive", icon = Tabler.Outline.Archive, onAction = {}, containerColour = Archive),
                         ),
                         state = rememberSwipeActionsState(initialValue = to),
                         modifier = Modifier.fillMaxWidth(),
@@ -177,7 +177,7 @@ class SwipeActionClipTest {
                             ) {
                                 SwipeActions(
                                     end = listOf(
-                                        SwipeAction(label = "Archive", icon = Tabler.Outline.Archive, onAction = {}, background = Archive),
+                                        SwipeAction(label = "Archive", icon = Tabler.Outline.Archive, onAction = {}, containerColour = Archive),
                                     ),
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {

@@ -74,6 +74,13 @@
 
 	const position = (date: LocalDate): RangePosition => (range ? rangePosition(date, range[0], range[1]) : 'none');
 
+	/**
+	 * Whether a screen reader is told of a week: one on screen, or with the focus in it.
+	 * The rest are drawn for the scrolling alone. TalkBack counted them all, and went from
+	 * the weekdays to the furthest one above, taking the calendar back with it.
+	 */
+	const told = (at: number, days: readonly LocalDate[]) => (at >= weeks.first && at < weeks.first + weeksInView) || days.some((it) => sameDate(it, focused));
+
 	/** The one day Tab stops at: the one it was on, or what someone would be looking for, or the first there is. */
 	const stop = $derived.by(() => {
 		if (focused) return focused;
@@ -197,7 +204,7 @@ quieter. Not exported.
 		{@attach drag?.attach}
 	>
 		{#each drawn as { at, week, days } (week)}
-			<div class="week" role="row" style:top="calc(var(--_row) * {at - base})">
+			<div class="week" role="row" aria-hidden={told(at, days) ? undefined : true} style:top="calc(var(--_row) * {at - base})">
 				{#each days as date, column (column)}
 					{const selected = $derived(isSelected(date))}
 					<DayCell

@@ -233,7 +233,7 @@ test.describe('SupportingPaneScaffold', () => {
 	test('is a sheet where there isn’t', async ({ page }) => {
 		await page.setViewportSize(narrow);
 		await open(page, supporting);
-		await expect(page.getByRole('dialog').getByRole('heading', { name: 'Conditions' })).toBeVisible();
+		await expect(page.getByRole('dialog', { name: 'Conditions' }).getByRole('heading', { name: 'Conditions' })).toBeVisible();
 		// As it is laid out, since the page behind a sheet is drawn smaller.
 		expect(await main(page).evaluate((it: HTMLElement) => it.offsetWidth - it.parentElement!.offsetWidth)).toBe(0);
 		await page.keyboard.press('Escape');

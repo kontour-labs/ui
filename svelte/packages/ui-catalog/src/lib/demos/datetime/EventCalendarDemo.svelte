@@ -55,7 +55,7 @@
 		daysStyle={values['Days'] === 'Condensed' ? 'condensed' : 'hours'}
 		showTimedEvents={values['Timed events'] === true}
 		onEventClick={(event) => (said = `Pressed ${event.title}`)}
-		onDateClick={(date) => {
+		onDayClick={(date) => {
 			said = `Pressed ${date.day}/${date.month}`;
 			calendar.show(date, 'day');
 		}}

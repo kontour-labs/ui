@@ -24,6 +24,9 @@ export class PickedFile {
 	readonly file: File | undefined;
 	readonly #read: () => Promise<Uint8Array>;
 
+	/**
+	 * @param source The browser's own file, or the parts of one from somewhere else.
+	 */
 	constructor(source: File | PickedFileParts) {
 		this.name = source.name;
 		this.size = source.size;
@@ -63,7 +66,11 @@ export class FileTypes {
 	/** Any file at all. */
 	static readonly any = new FileTypes([]);
 
-	/** An extension may leave its dot out. A type is anything with a slash in it. */
+	/**
+	 * An extension may leave its dot out. A type is anything with a slash in it.
+	 *
+	 * @param mimeOrExtension Media types, such as `image/png`, and extensions, such as `.pdf`.
+	 */
 	static of(...mimeOrExtension: string[]): FileTypes {
 		const patterns = mimeOrExtension.map((it) => it.trim().toLowerCase()).filter(Boolean);
 		return new FileTypes(patterns.map((it) => (it.includes('/') || it.startsWith('.') ? it : `.${it}`)));
@@ -76,8 +83,16 @@ export class FileTypes {
 		this.patterns = patterns;
 	}
 
-	/** Whether a file of this name and type is one of these. */
+	/**
+	 * Whether a file of this name and type is one of these.
+	 *
+	 * @param name The file's name, whose extension says what it is where `mimeType` doesn't.
+	 * @param mimeType The file's media type, or `null` where that isn't known.
+	 */
 	accepts(name: string, mimeType?: string | null): boolean;
+	/**
+	 * @param file The file to check.
+	 */
 	accepts(file: PickedFile): boolean;
 	accepts(file: string | PickedFile, mimeType?: string | null): boolean {
 		if (typeof file !== 'string') return this.accepts(file.name, file.mimeType);

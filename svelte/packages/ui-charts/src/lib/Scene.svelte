@@ -11,6 +11,7 @@
 	const insets = $derived(insetsOf(frame));
 	const box = $derived(`${frame.plot.left} ${frame.plot.top} ${frame.plot.right - frame.plot.left} ${frame.plot.bottom - frame.plot.top}`);
 	const patterns = $derived(scene.marks.flatMap((it) => it.pattern ?? []));
+	const inked = $derived(scene.behind.flatMap(({ pattern, ink }) => (pattern && ink ? [{ pattern, ink }] : [])));
 	/** A symbol on the plot's edge is whole. */
 	const room = pointSize;
 </script>
@@ -31,7 +32,7 @@
 		style:height="calc(100% - {insets.top + insets.bottom}px)"
 	>
 		{#if name === 'under'}
-			<Tiles {patterns} ink={colours.patternInk} {uid} />
+			<Tiles {patterns} ink={colours.patternInk} {inked} {uid} />
 			<defs>
 				<clipPath id="{uid}-plot">
 					<rect x={frame.plot.left - room} y={frame.plot.top - room} width={frame.plot.right - frame.plot.left + room * 2} height={frame.plot.bottom - frame.plot.top + room * 2} />
@@ -53,9 +54,9 @@
 
 <div class="scene" aria-hidden="true">
 	{@render layer('under')}
-	{#each scene.written as { words, x, y, alignX, alignY, style, of, opacity, on }, index (index)}
+	{#each scene.written as { words, x, y, alignX, alignY, style, of, opacity, on, backed }, index (index)}
 		<span
-			class={[`words ${of} ${style === 'title' ? 'k-type-label-medium' : 'k-type-label-small'}`, { cell: on !== undefined }]}
+			class={[`words ${of} ${style === 'title' ? 'k-type-label-medium' : 'k-type-label-small'}`, { cell: on !== undefined, backed }]}
 			style:left={placedX(frame, x)}
 			style:top={placedY(frame, y)}
 			style:translate="{-alignX * 100}% {-alignY * 100}%"
@@ -63,7 +64,7 @@
 			style:opacity
 			style:--_on={on}
 			style:color={on === undefined ? colours.label : undefined}
-			style:--_ground={of === 'rule' ? colours.ground : undefined}>{words.text}</span
+			style:--_ground={backed ? colours.ground : undefined}>{words.text}</span
 		>
 	{/each}
 	{#each scene.pins as { words, icon, colour, left, top, width, height, stem }, index (index)}
@@ -104,7 +105,7 @@
 		text-overflow: ellipsis;
 	}
 	/* On the ground, to be read over whatever it couldn't miss. */
-	.rule::before {
+	.backed::before {
 		content: '';
 		position: absolute;
 		z-index: -1;
@@ -113,7 +114,7 @@
 		background-color: var(--_ground);
 		opacity: 0.85;
 	}
-	.rule {
+	.backed {
 		isolation: isolate;
 		overflow: visible;
 	}

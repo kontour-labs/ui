@@ -49,7 +49,11 @@ const dimmed = (away: number, inOverlay: boolean) => (inOverlay ? `opacity:${1 -
 /** The page beneath it, `away` of the way from where it rests. */
 export const pageUnder = (away: number, sign: number, inOverlay: boolean): string => `${under(away, sign)};${dimmed(away, inOverlay)}`;
 
-/** The movements of pages, in `style` or the one in force. Call it as the component is set up. */
+/**
+ * The movements of pages, in `style` or the one in force. Call it as the component is set up.
+ *
+ * @param style The style to use whatever is in force.
+ */
 export function usePageMotion(style?: BackStyle): PageMotion {
 	const motion = useMotion();
 	const transitions = useTransitions();

@@ -11,6 +11,7 @@ export type TableLines = 'none' | 'rows' | 'grid';
 /** Whether rows are picked, and how many at once. `'multiple'` has a column of checkboxes. */
 export type TableSelection = 'none' | 'single' | 'multiple';
 
+/** Which way a column is sorted. */
 export type SortDirection = 'ascending' | 'descending';
 
 /** Which column a table is sorted by, and which way. */
@@ -54,6 +55,7 @@ export interface TableColumn<T> {
 	footer?: Slot;
 }
 
+/** The colours a `Table` is drawn in. */
 export interface TableColours {
 	/** Behind the rows. */
 	container: Colour;
@@ -66,7 +68,7 @@ export interface TableColours {
 	/** Behind every second row of a striped table. */
 	stripe: Colour;
 	/** Behind a row that is picked. */
-	selected: Colour;
+	selectedContainer: Colour;
 	/** The words of a row that is picked. */
 	selectedContent: Colour;
 	/** The rules between the rows, and between the columns. */

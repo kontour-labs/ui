@@ -53,3 +53,6 @@ export function concentricContainer(shape: Shape, padding: Length): Record<strin
 
 /** `calc()` won't add a length to a bare zero. */
 const zero = (length: string) => (length === '0' ? '0px' : length);
+
+/** Whether a padding is the same all round, and not `8px 16px`. */
+export const isEven = (padding: Length) => typeof padding === 'number' || padding.includes('(') || !/\s/.test(padding.trim());

@@ -16,12 +16,19 @@ export function chartStrings(): () => ChartStrings {
  * ```ts
  * provideChartStrings(() => ({ lineChart: m.line_chart(), noData: m.no_data() }));
  * ```
+ *
+ * @param strings The words to use in place of the English. A function, so that they can change with the language.
  */
 export function provideChartStrings(strings: () => Partial<ChartStrings>): void {
 	setContext(key, () => ({ ...englishChartStrings, ...strings() }));
 }
 
-/** Every word in these strings, and every phrase once it is filled in, for trying a layout in a language that doesn't exist. */
+/**
+ * Every word in these strings, and every phrase once it is filled in, for trying a layout in a language that doesn't exist.
+ *
+ * @param strings The words to change.
+ * @param mode How the words are changed: accents and extra length, right to left, or tall letters.
+ */
 export function pseudoLocalisedChartStrings(strings: ChartStrings, mode: PseudoLocale): ChartStrings {
 	const words = Object.entries(strings).map(([name, value]: [string, string | ((...given: never[]) => string)]) => [
 		name,

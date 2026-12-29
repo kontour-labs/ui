@@ -29,7 +29,11 @@ export const drawerExpansion: NavExpansion = { expanded: true, progress: 1, onSu
  */
 export const useNavExpansion = (): NavExpansion => getContext<NavExpansion | undefined>(key) ?? onThePage;
 
-/** Says how much there is, for a navigation surface of your own. Give it getters, where it changes. */
+/**
+ * Says how much there is, for a navigation surface of your own. Give it getters, where it changes.
+ *
+ * @param expansion How much room there is on your surface, for what is inside to read.
+ */
 export function provideNavExpansion(expansion: NavExpansion): void {
 	setContext(key, expansion);
 }

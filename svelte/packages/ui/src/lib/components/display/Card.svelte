@@ -40,7 +40,7 @@
 	import { isNamedByContent, provideNamedByContent } from '../../a11y/named-by-content.ts';
 	import { contentColour } from '../../foundation/surface-colours.ts';
 	import { press } from '../../interaction/press.ts';
-	import { concentricContainer } from '../../theme/concentric.ts';
+	import { concentricContainer, isEven } from '../../theme/concentric.ts';
 	import { colourValue, cornerValue, lengthValue, radiusValue, shadowValue, styles } from '../../theme/css.ts';
 
 	const id = $props.id();
@@ -67,7 +67,7 @@
 	const interactive = $derived(onclick !== undefined || href !== undefined);
 	const ground = $derived(containerColour ?? (variant === 'filled' ? 'surfaceSunken' : 'surface'));
 	// Four paddings that differ are parallel to no corner.
-	const even = $derived(typeof contentPadding === 'number' || contentPadding.includes('(') || !/\s/.test(contentPadding.trim()));
+	const even = $derived(isEven(contentPadding));
 
 	// A plain card in a row that is named by what it says is still named by it.
 	const inside = isNamedByContent();

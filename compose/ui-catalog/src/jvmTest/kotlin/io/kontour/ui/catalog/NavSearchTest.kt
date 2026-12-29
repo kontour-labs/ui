@@ -37,6 +37,9 @@ import io.kontour.ui.theme.KontourTheme
 import io.kontour.ui.theme.lightColourScheme
 import java.awt.image.BufferedImage
 import kotlin.math.abs
+import androidx.compose.ui.graphics.isSpecified
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -199,6 +202,40 @@ class NavSearchTest {
                 "— there is nowhere to type in one that narrow, which is what the " +
                 "panel exists for",
         )
+    }
+
+    /** In place it is the field, whose colours were the field's own whatever it was given. */
+    @Test
+    fun inPlaceItTakesTheColoursItIsGiven() {
+        val given = Color(0xFF204060)
+        fun ground(colour: Color): Int {
+            var found = 0
+            runComposeUiTest {
+                setContent {
+                    KontourTheme(darkTheme = false, reduceMotion = true) {
+                        Box(Modifier.fillMaxSize().testTag("page")) {
+                            NavSearch(
+                                state = rememberNavSearchState(),
+                                modifier = Modifier.testTag("field"),
+                                editInPlace = true,
+                                containerColour = colour,
+                                contentColour = if (colour.isSpecified) Color.White else colour,
+                            )
+                        }
+                    }
+                }
+                val bounds = onNodeWithTag("field").fetchSemanticsNode().boundsInRoot
+                val pixels = onNodeWithTag("page").captureToImage().toPixelMap()
+                found = checkNotNull(pixels.commonestInside(bounds))
+                val white = (bounds.top.toInt() + 6 until bounds.bottom.toInt() - 6).any { y ->
+                    (bounds.left.toInt() + 6 until bounds.left.toInt() + 100).any { x -> pixels[x, y] == Color.White }
+                }
+                assertEquals(colour.isSpecified, white, "the glyph and the placeholder are in the content colour")
+            }
+            return found
+        }
+        assertEquals(0x204060, ground(given))
+        assertNotEquals(0x204060, ground(Color.Unspecified))
     }
 
     /** What a [NavSearch] came out as in a rail at one of its two widths. */

@@ -540,6 +540,8 @@ jobs:
         run: npm run build -w @kontour-labs/haptics -w @kontour-labs/ui -w @kontour-labs/ui-charts -w @kontour-labs/ui-kit
       - name: Weigh an app on them
         run: node scripts/sizes.mjs
+      - name: Check each part brings its own styles
+        run: node scripts/styles.mjs
       - id: passed
         if: needs.changes.result == 'success'
         run: echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > ../passed.txt

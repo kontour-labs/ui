@@ -52,7 +52,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.kontour.ui.a11y.highContrast
 import io.kontour.ui.components.list.ListItemScope
+import io.kontour.ui.components.list.ScrollbarDefaults
 import io.kontour.ui.components.list.listItemSlots
+import io.kontour.ui.components.list.scrollbar
+import io.kontour.ui.components.list.scrollbarTakesAPointer
 import io.kontour.ui.foundation.ContentScope
 import io.kontour.ui.foundation.ContentSlot
 import io.kontour.ui.foundation.ProvideContentColour
@@ -806,6 +809,8 @@ fun HorizontalTimeline(
     content: @Composable () -> Unit,
 ) {
     val labelGap = Theme.spacing.xs
+    // A bar for a mouse is taken hold of, so it has a strip of its own below the words.
+    val barRoom = if (scrollbarTakesAPointer()) ScrollbarDefaults.HoveredThickness + Theme.spacing.xxs * 2 else 0.dp
     val registry = remember { TimelineRegistry() }
     CompositionLocalProvider(
         LocalTimelineContext provides TimelineContext(Orientation.Horizontal, progress, progressMotion, progressReversed, colours, registry),
@@ -815,7 +820,10 @@ fun HorizontalTimeline(
             Layout(
                 content = content,
                 // Read in item order, whichever side of the rail each label is on.
-                modifier = Modifier.horizontalScroll(scrollState, flingBehavior = ScrollDefaults.flingBehavior()).semantics { isTraversalGroup = true },
+                modifier = Modifier
+                    .scrollbar(scrollState, Orientation.Horizontal)
+                    .horizontalScroll(scrollState, flingBehavior = ScrollDefaults.flingBehavior())
+                    .semantics { isTraversalGroup = true },
             ) { measurables, outer ->
                 val items = acrossItems(measurables)
                 items.forEachIndexed { index, item -> item.slot?.let { if (it.index != index) it.index = index } }
@@ -887,7 +895,10 @@ fun HorizontalTimeline(
                 val underHeight = items.indices.filter { !above(it) }.maxOfOrNull { labels[it]?.height ?: 0 }
                 val railTop = if (overHeight != null) overHeight + gap else 0
                 val width = maxOf(x[items.size], items.indices.maxOfOrNull { x[it] + widths[it] } ?: 0)
-                layout(inset + width, railTop + maxBand + if (underHeight != null) gap + underHeight else 0) {
+                val tall = railTop + maxBand + if (underHeight != null) gap + underHeight else 0
+                val room = if (viewport in 1 until inset + width) barRoom.roundToPx() else 0
+                // Out of the height it is given, never past it.
+                layout(inset + width, maxOf(tall, minOf(tall + room, height))) {
                     items.indices.forEach { i ->
                         // Every node on one line, whatever size each one is.
                         bands[i]?.let { it.placeRelative(inset + x[i], railTop + (maxBand - it.height) / 2) }

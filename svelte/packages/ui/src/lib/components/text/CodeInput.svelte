@@ -1,6 +1,7 @@
 <script lang="ts" module>
 	import type { HTMLInputAttributes } from 'svelte/elements';
-	import type { TextFieldVariant } from './text-field.ts';
+	import type { Shape } from '../../theme/css.ts';
+	import type { TextFieldColours, TextFieldMetrics, TextFieldVariant } from './text-field.ts';
 
 	/** `class` and `style` go on the whole field, and everything else that isn't named here on its `<input>`. */
 	export interface CodeInputProps
@@ -26,6 +27,12 @@
 		onComplete?: (value: string) => void;
 		/** How the boxes are drawn: with an edge, a ground or neither. */
 		variant?: TextFieldVariant;
+		/** The corners of each box. */
+		shape?: Shape;
+		/** The boxes' and the text's colours. Any left out is the variant's. */
+		colours?: Partial<TextFieldColours>;
+		/** The boxes' measurements. Any left out is the theme's. */
+		metrics?: Partial<TextFieldMetrics>;
 	}
 </script>
 
@@ -51,6 +58,9 @@
 		allowLetters = false,
 		onComplete,
 		variant = 'outlined',
+		shape = 'field',
+		colours,
+		metrics,
 		id = uid,
 		oninput,
 		class: className,
@@ -171,6 +181,9 @@ for a password a `PasswordField`.
 	{errorMessage}
 	{disabled}
 	{variant}
+	{shape}
+	{colours}
+	{metrics}
 	bare
 	class={className}
 	{style}
@@ -206,7 +219,7 @@ for a password a `PasswordField`.
 						class="box"
 						data-active={at >= lit.from && at < lit.to ? '' : undefined}
 						data-selected={lit.selected && at >= lit.from && at < lit.to ? '' : undefined}
-						style={styles({ 'border-radius': radiusValue('field'), 'corner-shape': cornerValue('field') })}
+						style={styles({ 'border-radius': radiusValue(shape), 'corner-shape': cornerValue(shape) })}
 					></div>
 				{/each}
 			</div>

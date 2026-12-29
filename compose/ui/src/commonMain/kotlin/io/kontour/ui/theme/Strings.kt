@@ -194,9 +194,10 @@ data class Strings(
         { position, count -> "${position.formatted} / ${count.formatted}" },
     /**
      * Separate sentences joined into one announcement — a tooltip's title and its
-     * message, a statistic's label and value. "Perth. 12 services".
+     * message, a statistic's label and value. "Perth. 12 services". A part that
+     * already ends its own sentence, "Perth!", is not given a second full stop.
      */
-    val sentences: (List<String>) -> String = { parts -> parts.joinToString(". ") },
+    val sentences: (List<String>) -> String = { parts -> joinSentences(parts, ". ") },
 
     // Fields and pickers
     /** What a search field says until something is typed. */
@@ -711,7 +712,7 @@ data class Strings(
         peopleCount = { count -> lookup.phrase("peopleCount", count, count.formatted) ?: fallback.peopleCount(count) },
         unknownInitials = lookup.text("unknownInitials") ?: fallback.unknownInitials,
         tourPosition = { position, count -> lookup.phrase("tourPosition", count, position.formatted, count.formatted) ?: fallback.tourPosition(position, count) },
-        sentences = lookup.text("sentenceSeparator")?.let { separator -> { parts: List<String> -> parts.joinToString(separator) } } ?: fallback.sentences,
+        sentences = lookup.text("sentenceSeparator")?.let { separator -> { parts: List<String> -> joinSentences(parts, separator) } } ?: fallback.sentences,
         search = lookup.text("search") ?: fallback.search,
         clearSearch = lookup.text("clearSearch") ?: fallback.clearSearch,
         select = lookup.text("select") ?: fallback.select,
@@ -932,6 +933,44 @@ internal fun fillArguments(template: String, arguments: Array<out String>): Stri
                 append(char)
                 index++
             }
+        }
+    }
+}
+
+/** What a sentence can already end with, in any of the scripts an app may be in. */
+private const val SentenceEnds = ".!?\u2026\u3002\uFF61\uFF01\uFF1F\u061F\u06D4\u0964\u0965\u0589\u17D4\u104B\u1362"
+
+/**
+ * What can come after that and still be the end of it: a quotation mark, a bracket,
+ * and the marks nobody sees that keep words of another direction to themselves.
+ */
+private const val SentenceClosers = "\"'\u201D\u2019\u00BB\u203A)]}\u300D\u300F\uFF09\u3011\u300B\u3009\u200E\u200F\u202C\u2069"
+
+/**
+ * [parts] with [separator] between them, but for its full stop after a part that has
+ * one of its own: a tooltip's title is an app's words, and "Saved.. 3 stops" is read
+ * out as it is written. The space after it stays.
+ *
+ * What [Strings.sentences] is made of, and public for an app that writes that itself.
+ *
+ * ```kotlin
+ * joinSentences(listOf("Saved.", "3 stops"), ". ") // "Saved. 3 stops"
+ * ```
+ *
+ * @param parts The sentences, in order, each with a full stop of its own or without.
+ * @param separator What goes between two of them, `". "` in English and `"。"` in
+ *   Japanese.
+ */
+fun joinSentences(parts: List<String>, separator: String): String = buildString {
+    val space = separator.substring(separator.trimEnd().length)
+    parts.forEachIndexed { index, part ->
+        val ended = part.trimEnd()
+        val end = ended.lastOrNull { it !in SentenceClosers && !it.isWhitespace() }
+        when {
+            index == parts.lastIndex -> append(part)
+            // "Saved.3" is one word where the separator has no space of its own.
+            end != null && end in SentenceEnds -> append(ended).append(if (space.isEmpty() && end in ".!?") " " else space)
+            else -> append(part).append(separator)
         }
     }
 }

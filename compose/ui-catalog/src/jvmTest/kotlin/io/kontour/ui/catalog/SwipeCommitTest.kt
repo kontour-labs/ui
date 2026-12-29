@@ -562,7 +562,7 @@ class SwipeCommitTest {
                             label = "Remove",
                             icon = Tabler.Outline.Trash,
                             onAction = { ran = "Remove" },
-                            background = Outer,
+                            containerColour = Outer,
                         )
                     ),
                     modifier = Modifier
@@ -646,7 +646,7 @@ class SwipeCommitTest {
         Scene(width = Width, height = Height) {
             Box(Modifier.fillMaxSize().background(Color.White)) {
                 SwipeActions(
-                    end = listOf(SwipeAction(label = "Remove", icon = Tabler.Outline.Trash, onAction = {}, background = Outer)),
+                    end = listOf(SwipeAction(label = "Remove", icon = Tabler.Outline.Trash, onAction = {}, containerColour = Outer)),
                     modifier = Modifier.fillMaxWidth().height(RowHeight.dp).reportBounds { bounds = it },
                 ) {
                     Box(Modifier.fillMaxSize().background(Content))
@@ -825,7 +825,7 @@ class SwipeCommitTest {
                 label = "Remove",
                 icon = Tabler.Outline.Trash,
                 onAction = { onRun("Remove") },
-                background = Outer,
+                containerColour = Outer,
                 fullSwipe = optIn == OptIn.OuterOnly,
                 fullSwipeConfirmation = outerFullSwipeConfirmation,
                 tapConfirmation = outerTapConfirmation,
@@ -834,7 +834,7 @@ class SwipeCommitTest {
                 label = "Archive",
                 icon = Tabler.Outline.Archive,
                 onAction = { onRun("Archive") },
-                background = Inner,
+                containerColour = Inner,
                 fullSwipe = optIn == OptIn.InnerOnly,
             ),
         )

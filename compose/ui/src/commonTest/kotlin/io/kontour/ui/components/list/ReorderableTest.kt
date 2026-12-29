@@ -2,14 +2,17 @@ package io.kontour.ui.components.list
 
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -35,8 +38,10 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
@@ -50,6 +55,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.kontour.icons.tabler.Tabler
 import io.kontour.icons.tabler.outline.GripVertical
+import io.kontour.ui.components.text.TextField
 import io.kontour.ui.interaction.FeedbackDispatcher
 import io.kontour.ui.interaction.FeedbackIntent
 import io.kontour.ui.interaction.LocalFeedback
@@ -533,6 +539,46 @@ class ReorderableTest {
         assertEquals("BCDEFA", probe.order.joinToString(""))
         keys(listOf(Key.MoveHome, Key.DirectionUp))
         assertEquals("ABCDEF", probe.order.joinToString(""))
+    }
+
+    /** A header is not a place: the first row under it is 1, and it isn't counted among them. */
+    @Test
+    fun aHeaderIsNotCountedAsARow() = runComposeUiTest {
+        keyed(others = true)
+        onNodeWithTag("in A").requestFocus()
+        keys(listOf(Key.DirectionDown), alt = true)
+        assertEquals("2 of 6", said())
+        keys(listOf(Key.DirectionUp), alt = true)
+        assertEquals("1 of 6", said())
+    }
+
+    /** Nor once it has been scrolled away. */
+    @Test
+    fun aHeaderOffTheScreenIsNotCountedEither() = runComposeUiTest {
+        keyed(tall = 160.dp, others = true, count = 10)
+        grip("A").requestFocus()
+        keys(listOf(Key.Spacebar, Key.MoveEnd))
+        assertEquals("10 of 10", said())
+        keys(listOf(Key.DirectionUp))
+        assertEquals("9 of 10", said())
+    }
+
+    /** Alt and an arrow are the text's on a Mac, and nobody typing means the row anywhere. */
+    @Test
+    fun altAndAnArrowInATextFieldLeaveTheRowWhereItIs() = runComposeUiTest {
+        val probe = keyed(grips = false) { name ->
+            Row {
+                TextField(rememberTextFieldState(), Modifier.width(120.dp).testTag("field $name"))
+                Box(Modifier.size(24.dp).testTag("in $name").focusable())
+            }
+        }
+        onNode(hasSetTextAction() and hasAnyAncestor(hasTestTag("field B"))).requestFocus()
+        keys(listOf(Key.DirectionUp, Key.DirectionDown), alt = true)
+        assertEquals(emptyList(), probe.moves)
+        // Out of the field, they are the row's again.
+        onNodeWithTag("in B").requestFocus()
+        keys(listOf(Key.DirectionUp), alt = true)
+        assertEquals(listOf(1 to 0), probe.moves)
     }
 
     /** Ten rows, two and a bit of them on the screen, and a header and a footer that are not. */

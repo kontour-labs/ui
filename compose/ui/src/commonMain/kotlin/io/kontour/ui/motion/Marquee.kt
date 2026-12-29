@@ -45,6 +45,9 @@ import kotlin.time.Duration.Companion.milliseconds
 /** Timing for [Modifier.marquee]. */
 object MarqueeDefaults {
 
+    /** How many times it passes before it rests. */
+    const val Iterations: Int = 3
+
     /**
      * How long it waits before setting off, and between passes. Back and forth,
      * it waits this long at each end.
@@ -194,7 +197,7 @@ enum class MarqueeTravel {
  */
 @Composable
 fun Modifier.marquee(
-    iterations: Int = 3,
+    iterations: Int = MarqueeDefaults.Iterations,
     pause: Duration = MarqueeDefaults.Pause,
     velocity: Dp = MarqueeDefaults.Velocity,
     gap: Dp = MarqueeDefaults.Gap,

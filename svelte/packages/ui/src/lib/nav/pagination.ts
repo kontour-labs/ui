@@ -12,6 +12,10 @@ const pages = (from: number, to: number): PaginationSlot[] => Array.from({ lengt
  * A range that fits is shown whole, and one that doesn't has as many places on
  * every page of it: near an end there is one gap and not two, and more pages
  * beside that end. A gap never stands for one page alone.
+ *
+ * @param page The page the reader is on, counted from 0.
+ * @param pageCount How many pages there are.
+ * @param window How many pages to show on each side of the current one.
  */
 export function paginationSlots(page: number, pageCount: number, window = 1): PaginationSlot[] {
 	if (pageCount <= 0) return [];

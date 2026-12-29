@@ -721,20 +721,20 @@ internal val SwipeActionsDemo = ComponentDemo(
             label = "Remove",
             icon = Tabler.Outline.Trash,
             onAction = { echo("Removed") },
-            background = Theme.colours.danger.solid,
+            containerColour = Theme.colours.danger.solid,
             fullSwipe = true,
         ),
         SwipeAction(
             label = "Archive",
             icon = Tabler.Outline.Archive,
             onAction = { echo("Archived") },
-            background = Theme.colours.warning.solid,
+            containerColour = Theme.colours.warning.solid,
         ),
         SwipeAction(
             label = "Pin",
             icon = Tabler.Outline.Pin,
             onAction = { echo("Pinned") },
-            background = Theme.colours.accent.solid,
+            containerColour = Theme.colours.accent.solid,
         ),
     ).take(this[swipeActionCount])
     val leading = if (this[swipeStart]) {
@@ -743,7 +743,7 @@ internal val SwipeActionsDemo = ComponentDemo(
                 label = "Favourite",
                 icon = Tabler.Outline.Star,
                 onAction = { echo("Favourited") },
-                background = Theme.colours.success.solid,
+                containerColour = Theme.colours.success.solid,
             ),
         )
     } else {
@@ -820,7 +820,7 @@ internal val SwipeActionsDemo = ComponentDemo(
                 label = "Remove",
                 icon = Tabler.Outline.Trash,
                 enabled = enabled,
-                background = dismissColour,
+                containerColour = dismissColour,
                 fullSwipeConfirmation = confirmation,
                 shape = shapeOf(GroupPosition.Middle),
                 actionShape = actionShape,

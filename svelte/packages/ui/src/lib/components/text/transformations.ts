@@ -82,6 +82,10 @@ export class MaskTransformation implements OutputTransformation {
 	readonly #groups: readonly number[];
 	readonly #separator: string;
 
+	/**
+	 * @param groups How many characters are in each group, in order.
+	 * @param separator What is drawn between groups.
+	 */
 	constructor(groups: readonly number[], separator = ' ') {
 		this.#groups = groups;
 		this.#separator = separator;
@@ -112,6 +116,10 @@ export class PhoneFormat {
 	/** The most digits the field takes. */
 	readonly maxDigits: number;
 
+	/**
+	 * @param groups How many digits are in each group, in order. Empty for none.
+	 * @param maxDigits The most digits the field takes. As many as the groups hold, where it is left out.
+	 */
 	constructor(groups: readonly number[], maxDigits: number = groups.reduce((sum, it) => sum + it, 0)) {
 		this.groups = groups;
 		this.maxDigits = maxDigits;
@@ -121,12 +129,18 @@ export class PhoneFormat {
 /**
  * A phone number in `format`'s groups. There is no default, because a mask for
  * the wrong country is worse than none.
+ *
+ * @param format How the number's digits are grouped.
  */
 export function phoneMask(format: PhoneFormat): OutputTransformation {
 	return new MaskTransformation(format.groups);
 }
 
-/** A payment card's number: `1234 5678 9012 3456`, or `[4, 6, 5]` for an American Express card's. */
+/**
+ * A payment card's number: `1234 5678 9012 3456`, or `[4, 6, 5]` for an American Express card's.
+ *
+ * @param groups How many digits are in each group, in order.
+ */
 export function cardMask(groups: readonly number[] = [4, 4, 4, 4]): OutputTransformation {
 	return new MaskTransformation(groups);
 }

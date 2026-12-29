@@ -4,6 +4,7 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
@@ -71,8 +72,9 @@ import io.kontour.ui.theme.outset
  *
  * @param containerColour The bar's fill.
  * @param shadow How far it is lifted off the content under it.
- * @param contentPadding The ring of space between the edge and the first
- *   control.
+ * @param contentPadding The space between the edge and the first control. One that
+ *   is the same all round is a ring, which keeps the corners of what is inside
+ *   parallel to the bar's, and one that is not leaves them their own.
  * @param arrangement How the controls are spaced along the bar.
  * @param content The controls, from the start to the end.
  */
@@ -82,11 +84,11 @@ fun Toolbar(
     shape: Shape = ToolbarDefaults.Shape,
     containerColour: Color = Theme.colours.surface,
     shadow: Shadow = Theme.elevation.medium,
-    contentPadding: Dp = ToolbarDefaults.ContentPadding,
+    contentPadding: PaddingValues = ToolbarDefaults.ContentPadding,
     arrangement: Arrangement.Horizontal = Arrangement.spacedBy(Theme.spacing.xxs),
     content: @Composable RowScope.() -> Unit,
 ) {
-    ToolbarSurface(modifier, shape, containerColour, shadow, contentPadding, Orientation.Horizontal) {
+    ToolbarSurface(modifier, shape, containerColour, shadow, Orientation.Horizontal) {
         Row(
             modifier = Modifier
                 .padding(contentPadding)
@@ -130,8 +132,9 @@ fun Toolbar(
  *
  * @param containerColour The bar's fill.
  * @param shadow How far it is lifted off the content under it.
- * @param contentPadding The ring of space between the edge and the first
- *   control.
+ * @param contentPadding The space between the edge and the first control. One that
+ *   is the same all round is a ring, which keeps the corners of what is inside
+ *   parallel to the bar's, and one that is not leaves them their own.
  * @param arrangement How the controls are spaced along the bar.
  * @param content The controls, from the top to the bottom.
  */
@@ -141,11 +144,11 @@ fun VerticalToolbar(
     shape: Shape = ToolbarDefaults.Shape,
     containerColour: Color = Theme.colours.surface,
     shadow: Shadow = Theme.elevation.medium,
-    contentPadding: Dp = ToolbarDefaults.ContentPadding,
+    contentPadding: PaddingValues = ToolbarDefaults.ContentPadding,
     arrangement: Arrangement.Vertical = Arrangement.spacedBy(Theme.spacing.xxs),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    ToolbarSurface(modifier, shape, containerColour, shadow, contentPadding, Orientation.Vertical) {
+    ToolbarSurface(modifier, shape, containerColour, shadow, Orientation.Vertical) {
         Column(
             modifier = Modifier
                 .padding(contentPadding)
@@ -181,7 +184,6 @@ private fun ToolbarSurface(
     shape: Shape,
     containerColour: Color,
     shadow: Shadow,
-    contentPadding: Dp,
     orientation: Orientation,
     content: @Composable () -> Unit,
 ) {
@@ -250,8 +252,8 @@ object ToolbarDefaults {
      * [Shape] is this much larger than a child's corner, by construction. See
      * [Shape] for why that stopped being free.
      */
-    val ContentPadding: Dp
-        @Composable @ReadOnlyComposable get() = Theme.componentDefaults.toolbarPadding
+    val ContentPadding: PaddingValues
+        @Composable @ReadOnlyComposable get() = PaddingValues(Theme.componentDefaults.toolbarPadding)
 
     /**
      * A child's shape, grown by the ring of space around it.
@@ -288,7 +290,7 @@ object ToolbarDefaults {
     val Shape: CornerBasedShape
         @Composable get() {
             val control = Theme.shapes.control
-            val padding = ContentPadding
+            val padding = Theme.componentDefaults.toolbarPadding
             // Remembered: every read of this property built another shape, and a
             // toolbar reads it on each recomposition. See `SquirclePaths`.
             return remember(control, padding) { control.outset(padding) }

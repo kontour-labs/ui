@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -67,6 +68,27 @@ class CodeInputTest {
         assertEquals("123456", after("12345678", "5678"), "a paste too long is cut short")
         assertEquals("654321", after("123456654-321", "654-321"), "a whole code takes the place of what is there")
         assertEquals("12345", after("12345", ""), "taking characters out is never refused")
+    }
+
+    @Test
+    fun itsBoxesTakeColoursAndMeasurements() = runComposeUiTest {
+        setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f)) {
+                KontourTheme {
+                    CodeInput(
+                        state = TextFieldState(""),
+                        length = 4,
+                        shape = RectangleShape,
+                        colours = TextFieldDefaults.colours(TextFieldVariant.Filled, container = Color.Red),
+                        metrics = TextFieldDefaults.metrics().copy(minHeight = 70.dp),
+                    )
+                }
+            }
+        }
+        val drawn = input.captureToImage()
+        assertEquals(70, drawn.height)
+        assertEquals(Color.Red, drawn.toPixelMap()[35, 35])
+        assertEquals(Color.Red, drawn.toPixelMap()[3, 3], "a square corner was asked for")
     }
 
     @Test

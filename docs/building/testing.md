@@ -314,9 +314,9 @@ everything that is not a slot — where a **builder** counts as a slot, because
 `ListItemScope.() -> Unit` is the trailing lambda a caller writes their content
 in even though it carries no `@Composable`.
 
-It also refuses four parameter names outright, each with the reason:
-`supportingText`, `headline`, `isEnabled`, `onDismiss` — and the rest of the
-nineteen rules in [`contributing.md`](contributing.md#the-shape-of-a-component):
+It also refuses some parameter names outright, each with the reason:
+`supportingText`, `headline`, `background`, `description`, `onDismiss` and a
+few more — and the rest of the twenty-three rules in [`contributing.md`](contributing.md#the-shape-of-a-component):
 no English in a default or an announcement, no default a caller cannot write,
 time as a `Duration`, `show<Part>` for a switch, `initial<What>` for a starting
 value, no two KDoc blocks in a row, a KDoc on everything a caller holds or
@@ -1510,8 +1510,13 @@ npm run check                       # types, in the library and the catalog
 npm run test:unit                   # contrast, group corners, variable names
 npm run build -w @kontour-labs/ui   # the package, and whether its exports resolve
 node scripts/sizes.mjs              # what an app on the built packages weighs
+node scripts/styles.mjs             # whether each export brings its own styles
 scripts/browsers.sh                 # everything below, in three browsers
 ```
+
+`styles.mjs` makes one build with an entry for each export, and fails where one uses a class,
+an attribute or a variable whose stylesheet it doesn't bring. A `Banner` had no colours in
+any app without a `Callout` until 0.6.3, and the catalog, which has both, never showed it.
 
 `sizes.mjs` builds the seven tiny apps in `svelte/probes`, as `compose/probes` does for
 the other library, and each has a ceiling. The theme's is what every app pays. The

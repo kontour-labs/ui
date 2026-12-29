@@ -65,8 +65,8 @@
 	data-showing={showing ? '' : undefined}
 	data-room={room}
 	aria-describedby={describedby}
-	style:--_ground={colourValue(action.background)}
-	style:--_ink={contentColour(action.background)}
+	style:--_ground={colourValue(action.containerColour)}
+	style:--_ink={contentColour(action.containerColour)}
 	style:--_radius={radiusValue(shape)}
 	style:--_corner={cornerValue(shape)}
 	style:--_along="{along}px"

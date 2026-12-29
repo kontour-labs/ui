@@ -330,7 +330,7 @@ class NarrowGestureTest {
                                 label = "Delete",
                                 icon = Tabler.Outline.Trash,
                                 onAction = { state.fired = true },
-                                background = Color.Red,
+                                containerColour = Color.Red,
                                 fullSwipe = true,
                             ),
                         ),

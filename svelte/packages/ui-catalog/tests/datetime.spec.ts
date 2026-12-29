@@ -57,6 +57,24 @@ test.describe('ActivityCalendar', () => {
 		await expect(day(page, '2026-05-29')).toBeFocused();
 	});
 
+	test('in a small cell, a ring with no room for a middle is not drawn', async ({ page }) => {
+		await open(page, at);
+		await choose(page, 'Marks', 'Rings');
+		const drawn = () => grid(page).locator('.day:has(.ring)').last().locator('.ring').evaluateAll((rings) => rings.map((ring) => parseFloat(getComputedStyle(ring).borderTopWidth) > 0));
+		await expect.poll(drawn).toEqual([true, true]);
+		await choose(page, 'Cell size', '8');
+		await expect.poll(drawn).toEqual([true, false]);
+	});
+
+	test('a day is the size it is given, however small beside the weekdays\' names', async ({ page }) => {
+		await open(page, at);
+		for (const size of [8, 12]) {
+			await choose(page, 'Cell size', String(size));
+			await expect.poll(async () => (await box(day(page, '2026-06-05'))).width).toBeCloseTo(size, 1);
+			expect((await box(day(page, '2026-06-05'))).height).toBeCloseTo(size, 1);
+		}
+	});
+
 	test('fits its width, with a day never under 20 pixels, and opens at the latest week', async ({ page }) => {
 		await page.setViewportSize(phone);
 		await open(page, at);

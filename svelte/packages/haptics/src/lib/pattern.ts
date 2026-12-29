@@ -43,6 +43,9 @@ export class HapticPattern {
 	/** Each primitive and when it starts, in the order they do. */
 	readonly events: readonly (HapticPrimitive & { readonly at: number })[];
 
+	/**
+	 * @param steps What to play and when. An `after` is counted from the step before it here.
+	 */
 	constructor(steps: readonly HapticPatternStep[]) {
 		if (steps.length > HapticPattern.maxEvents) {
 			throw new RangeError(`A pattern holds at most ${HapticPattern.maxEvents} steps, not ${steps.length}`);

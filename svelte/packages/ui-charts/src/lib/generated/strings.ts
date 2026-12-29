@@ -88,6 +88,7 @@ export interface ChartStrings {
 	endRangeHere: string;
 }
 
+/** `ChartStrings` in English, the ones it starts with. */
 export const englishChartStrings: ChartStrings = {
 	lineChart: 'Line chart',
 	areaChart: 'Area chart',

@@ -490,15 +490,22 @@ internal class ChartRecorder<X : Any, Y : Any>(
     }
 
     override fun region(xStart: X?, xEnd: X?, yStart: Y?, yEnd: Y?, label: String?, style: SeriesStyle?) {
-        fun across(value: X?) = value?.let { xOf(it) }?.takeUnless { it.isNaN() }
-        fun up(value: Y?) = value?.let { yOf(it) }?.takeUnless { it.isNaN() }
-        regions += Region(across(xStart), across(xEnd), up(yStart), up(yEnd), label, style)
+        val (left, right) = listOf(xStart, xEnd).map { end -> end?.let { xOf(it) } }
+        val (foot, top) = listOf(yStart, yEnd).map { end -> end?.let { yOf(it) } }
+        // An end that was given and is nowhere is not one left out, which runs to
+        // the edge: a region from a category the axis hasn't got shaded all of it.
+        if (listOf(left, right, foot, top).any { it?.isNaN() == true }) return
+        regions += Region(left, right, foot, top, label, style)
     }
 
     override fun rule(x: X?, y: Y?, label: String?, icon: ImageVector?, style: SeriesStyle?, tone: Tone?) {
+        val across = x?.let { xOf(it) }
+        val up = y?.let { yOf(it) }
+        // Nowhere on the axis, as a region's end can be.
+        if (across?.isNaN() == true || up?.isNaN() == true) return
         rules += Rule(
-            x = x?.let { xOf(it) }?.takeUnless { it.isNaN() },
-            y = y?.let { yOf(it) }?.takeUnless { it.isNaN() },
+            x = across,
+            y = up,
             label = label,
             style = style,
             icon = icon,

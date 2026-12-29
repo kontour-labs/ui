@@ -5,6 +5,8 @@
  * that of the text round it: in Arabic it reads `3+`. The marks put round it
  * draw nothing. In markup `<bdi>` does the same; this is for a string, such as
  * one going into an `aria-label` or a phrase of the app's.
+ *
+ * @param text The text to keep in its own direction.
  */
 export function bidiIsolated(text: string): string {
 	return `\u2068${text}\u2069`;

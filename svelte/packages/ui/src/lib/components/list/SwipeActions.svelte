@@ -460,8 +460,8 @@ A row that is swiped sideways to uncover what can be done to it.
 
 ```svelte
 <SwipeActions
-	start={[{ label: 'Favourite', icon: IconStar, background: 'success.solid', onAction: favourite }]}
-	end={[{ label: 'Remove', icon: IconTrash, background: 'danger.solid', onAction: remove }]}
+	start={[{ label: 'Favourite', icon: IconStar, containerColour: 'success.solid', onAction: favourite }]}
+	end={[{ label: 'Remove', icon: IconTrash, containerColour: 'danger.solid', onAction: remove }]}
 >
 	<ListItem label="Perth Busport" onclick={open} />
 </SwipeActions>

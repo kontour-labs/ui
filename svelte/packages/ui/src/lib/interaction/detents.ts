@@ -57,6 +57,8 @@ export class DetentTicker {
 	/**
 	 * Which detent the drag is on now. The first after a `reset` says nothing: a
 	 * drag that starts on a detent hasn't crossed one.
+	 *
+	 * @param index Which detent the gesture is on.
 	 */
 	at(index: number): void {
 		const last = (this.#last ??= index);
@@ -111,7 +113,11 @@ export class HoldFeedback {
 		this.#held = this.#feedback.sustain(this.#intent);
 	}
 
-	/** How far through the hold is, 0 to 1. */
+	/**
+	 * How far through the hold is, 0 to 1.
+	 *
+	 * @param fraction How far through it is, from 0 to 1.
+	 */
 	update(fraction: number): void {
 		this.#held?.update(clamp(fraction));
 	}

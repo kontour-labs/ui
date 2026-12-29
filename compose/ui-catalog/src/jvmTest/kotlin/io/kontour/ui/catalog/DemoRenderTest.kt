@@ -302,7 +302,6 @@ class DemoRenderTest {
             "nav-bar/Drag the marker" to "as it is dragged",
             "nav-rail/Drag the marker" to "as it is dragged",
             "nav-rail/Opens at the chosen one" to "with one chosen from the end of the list",
-            "nav-search/Content colour" to "with something typed",
             "navigation-suite-scaffold/Drag the marker" to "as it is dragged",
             "pagination/Jump" to "as the dots are pressed",
             "pagination/Jump label" to "as the dots are pressed",

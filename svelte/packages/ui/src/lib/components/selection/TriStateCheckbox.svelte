@@ -27,6 +27,13 @@
 	let mounted = $state(false);
 	onMount(() => (mounted = true));
 
+	// The row has the input, and is told of the state it hasn't got.
+	$effect(() => {
+		if (!row) return;
+		row.mixed = current === 'indeterminate';
+		return () => (row.mixed = false);
+	});
+
 	// Half ticked is only a property, which HTML has no way to write.
 	$effect(() => {
 		if (input) input.indeterminate = current === 'indeterminate';
@@ -54,6 +61,15 @@ A checkbox for several things at once: all of them, none of them, or some.
 ```
 
 It only ever shows `state`: what a press does is for `onclick` to say.
+
+With a label it goes in a `SelectionRow`, which a screen reader then hears as half
+ticked. The row is pressed instead of the box, and has the `onSelectedChange`:
+
+```svelte
+<SelectionRow role="checkbox" label="Every line" selected={state === 'on'} onSelectedChange={chooseEvery}>
+	{#snippet leading()}<TriStateCheckbox {state} />{/snippet}
+</SelectionRow>
+```
 -->
 {#if row}
 	<CheckBoxFrame class={className} {style} indeterminate={current === 'indeterminate'} />

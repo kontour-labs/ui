@@ -2,6 +2,7 @@
 	import type { HTMLAttributes } from 'svelte/elements';
 	import type { Tone } from '../../theme/tone.ts';
 	import type { EventPresentation } from './calendar-event.ts';
+	import '../../theme/tone.css';
 
 	interface Props extends HTMLAttributes<HTMLSpanElement> {
 		tone: Tone;

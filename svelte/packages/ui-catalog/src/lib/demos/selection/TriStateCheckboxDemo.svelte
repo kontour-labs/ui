@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	import { flag } from '../../knobs.ts';
 
-	export const knobs = [flag('Disabled')];
+	export const knobs = [flag('In a row'), flag('Disabled')];
 </script>
 
 <script lang="ts">
@@ -25,7 +25,13 @@
 </script>
 
 <div style="width: min(360px, 100%)">
-	<label><TriStateCheckbox state={all} onclick={toggleAll} {disabled} /> Every line</label>
+	{#if values['In a row']}
+		<SelectionRow role="checkbox" label="Every line" selected={all === 'on'} onSelectedChange={toggleAll} {disabled}>
+			{#snippet leading()}<TriStateCheckbox state={all} />{/snippet}
+		</SelectionRow>
+	{:else}
+		<label><TriStateCheckbox state={all} onclick={toggleAll} {disabled} /> Every line</label>
+	{/if}
 	{#each lines as line (line.name)}
 		<SelectionRow role="checkbox" label={line.name} bind:selected={line.on} {disabled}>
 			{#snippet leading()}<Checkbox />{/snippet}

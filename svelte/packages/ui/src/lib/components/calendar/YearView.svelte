@@ -4,6 +4,7 @@
 	import { dayOfWeek, daysInMonth } from '../../locale/date-maths.ts';
 	import type { LocalDate } from '../../locale/date-time.ts';
 	import '../../interaction/press.css';
+	import '../../theme/tone.css';
 	import { press } from '../../interaction/press.ts';
 	import type { Tone } from '../../theme/tone.ts';
 	import { useCalendar } from './calendar-scope.svelte.ts';

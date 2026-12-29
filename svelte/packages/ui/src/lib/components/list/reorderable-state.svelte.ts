@@ -40,6 +40,7 @@ interface Inner {
 }
 let inside: (state: ReorderableState) => Inner;
 
+/** What a `ReorderableState` is given. */
 export interface ReorderableStateOptions {
 	/** A row has reached another's place: move the item at `from` to `to` in your own list. It happens during the drag, and not at the end of it. */
 	onMove: (from: number, to: number) => void;
@@ -135,7 +136,11 @@ export class ReorderableState {
 		return this.#dragging;
 	}
 
-	/** Picks up the row at `index`. A `ReorderableItem` does this by itself. */
+	/**
+	 * Picks up the row at `index`. A `ReorderableItem` does this by itself.
+	 *
+	 * @param index Which row to pick up, by its place in the list.
+	 */
 	start(index: number): void {
 		this.stop();
 		this.#dragging = index;
@@ -155,7 +160,11 @@ export class ReorderableState {
 		this.#settle();
 	}
 
-	/** Moves it by so many pixels down the window. */
+	/**
+	 * Moves it by so many pixels down the window.
+	 *
+	 * @param delta How far to move it, in pixels. Negative goes back towards the start.
+	 */
 	drag(delta: number): void {
 		if (!this.#held) return;
 		this.#held.top += delta;

@@ -57,8 +57,8 @@ class MultiDatePickerTest {
         setContent {
             KontourTheme(reduceMotion = true) {
                 MultiDatePicker(
-                    values = chosen,
-                    onValuesChange = { chosen = it },
+                    value = chosen,
+                    onValueChange = { chosen = it },
                     today = LocalDate(2026, 12, 11),
                     isDateSelectable = isDateSelectable,
                     maxSelected = maxSelected,
@@ -170,8 +170,8 @@ class MultiDatePickerTest {
         setContent {
             KontourTheme(reduceMotion = true) {
                 Column {
-                    MultiDateField(values = setOf(monday), onClick = {}, label = "One day", modifier = Modifier.width(220.dp))
-                    MultiDateField(values = days, onClick = {}, label = "Days that suit", modifier = Modifier.width(220.dp))
+                    MultiDateField(value = setOf(monday), onClick = {}, label = "One day", modifier = Modifier.width(220.dp))
+                    MultiDateField(value = days, onClick = {}, label = "Days that suit", modifier = Modifier.width(220.dp))
                 }
             }
         }
@@ -192,7 +192,7 @@ class MultiDatePickerTest {
                     OverlayHost(Modifier.size(400.dp, 800.dp)) {
                         var days by remember { mutableStateOf(emptySet<LocalDate>()) }
                         FieldPicker(visible = open, onDismissRequest = { open = false }, title = "Days that suit", done = true) {
-                            MultiDatePicker(values = days, onValuesChange = { days = it }, today = LocalDate(2026, 12, 11))
+                            MultiDatePicker(value = days, onValueChange = { days = it }, today = LocalDate(2026, 12, 11))
                         }
                     }
                 }

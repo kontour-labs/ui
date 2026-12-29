@@ -68,7 +68,7 @@ class DaysStylesTest {
                             state = probe.state,
                             events = events,
                             now = null,
-                            onDateClick = { probe.dates += it },
+                            onDayClick = { probe.dates += it },
                             onEventMove = { _, start, end -> probe.moves += start to end },
                             daysStyle = style,
                             modifier = Modifier.size(900.dp, 800.dp),

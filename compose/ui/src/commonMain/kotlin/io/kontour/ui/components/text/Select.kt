@@ -1,5 +1,6 @@
 package io.kontour.ui.components.text
 
+import io.kontour.ui.interaction.keepsRowStill
 import io.kontour.ui.locale.ListStyle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -725,7 +726,7 @@ fun <T> Combobox(
                 ) {
                     BasicTextField(
                         state = query,
-                        modifier = Modifier.fillMaxWidth().focusRequester(requester),
+                        modifier = Modifier.fillMaxWidth().keepsRowStill().focusRequester(requester),
                         textStyle = Theme.typography.bodyMedium.merge(color = colours.content),
                         lineLimits = TextFieldLineLimits.SingleLine,
                         cursorBrush = SolidColor(colours.cursor),

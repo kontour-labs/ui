@@ -12,6 +12,8 @@ export interface SelectionRowContext {
 	readonly input: HTMLInputElement | undefined;
 	/** The row itself, where a press lands. */
 	readonly element: HTMLElement | undefined;
+	/** Whether the `TriStateCheckbox` in it is half ticked, which it tells the row: the row's input is what a screen reader hears. */
+	mixed: boolean;
 }
 
 const key = Symbol('kontour-selection-row');

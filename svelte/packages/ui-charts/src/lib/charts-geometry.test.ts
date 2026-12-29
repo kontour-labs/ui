@@ -9,6 +9,9 @@ import { englishChartStrings } from './generated/strings.ts';
 import { collapsed, interpolate, sampleAt } from './interpolate.ts';
 import { bar, line, onEndAxis, point, rectangle, region, rule, type ChartMark } from './marks.ts';
 import { ChartRecorder } from './model.ts';
+import { drawChart } from './draw.ts';
+import { drawnColours } from './looks.ts';
+import type { SeriesStyle } from './series.ts';
 import { decimate } from './paths.ts';
 import { encodePlace, nearestPlace, placeExtent, selectionAt, takenIn, totalAt } from './places.ts';
 import { groupPlaces, resolveChart, sameChart, type ResolvedChart } from './resolve.ts';
@@ -142,6 +145,41 @@ describe('an axis down the end edge', () => {
 
 describe('what is beside the data', () => {
 	const rides = line([[1, 10], [9, 40]], { x: ([x]) => x!, y: ([, y]) => y! }) as never;
+
+	test('a region is hatched and edged in its own colour, as its style says', () => {
+		const drawn = (style?: SeriesStyle, patterns = false) => {
+			const it = chart([rides, region({ xStart: 1, xEnd: 2, style }) as never]);
+			const colours = drawnColours(undefined, ['blue']);
+			const frame = layOutFrame(it, { width: 300, height: 200, measure: (text: string) => ({ width: text.length * 6, height: 12 }), gap: 4, rtl: false, writeCells: false } as never);
+			const scene = drawChart(frame, it, { colours, patterns, highContrast: false, lineWidth: 2, hairline: 1, corner: 2, obstacles: (() => ({})) as never });
+			const wash = scene.behind.findIndex(({ fill, opacity }) => fill !== undefined && opacity === 0.12);
+			return scene.behind.slice(wash).filter(({ d }) => d === scene.behind[wash]!.d);
+		};
+		expect(drawn()).toHaveLength(1);
+		expect(drawn({ symbol: 'square' })).toHaveLength(1);
+		expect(drawn({ colour: 'red', pattern: 'diagonal' })[1]).toMatchObject({ pattern: 'diagonal', ink: 'red' });
+		expect(drawn({ colour: 'red', line: 'dashed' })[1]).toMatchObject({ stroke: 'red', dash: expect.any(String) });
+		expect(drawn({ line: 'solid' }, true)).toHaveLength(2);
+	});
+
+	test('a rule or a region at a category the axis has not got is not there', () => {
+		const lines = ['Fremantle', 'Mandurah', 'Yanchep'];
+		const it = chart(
+			[
+				bar(lines, { x: (it) => it, y: (it) => it.length }),
+				region({ xStart: 'Airport', xEnd: 'Airport', label: 'Closed' }),
+				region({ xStart: 'Mandurah', xEnd: 'Airport', label: 'Half closed' }),
+				rule({ x: 'Airport', label: 'Works' }),
+				rule({ y: NaN, label: 'Average' }),
+				region({ xStart: 'Mandurah', label: 'Late' }),
+				rule({ x: 'Yanchep', label: 'New' }),
+			] as never,
+			ChartAxis.category<string>({ categories: lines }) as ChartAxis<unknown>,
+		);
+		expect(it.regions).toMatchObject([{ label: 'Late', xStart: 1, xEnd: undefined }]);
+		expect(it.rules.map(({ label }) => label)).toEqual(['New']);
+		expect(summary(it)).not.toMatch(/Closed|Half closed|Works|Average/);
+	});
 
 	test('a region widens the axis, and is said with its span', () => {
 		const it = chart([rides, region({ yStart: 50, yEnd: 80, label: 'Busy' }) as never]);

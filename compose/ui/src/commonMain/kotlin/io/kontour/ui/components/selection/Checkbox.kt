@@ -10,6 +10,8 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -26,6 +28,7 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.kontour.ui.interaction.LocalRowEnabled
+import io.kontour.ui.interaction.LocalRowMixed
 import io.kontour.ui.interaction.rememberToggleFeedback
 import io.kontour.ui.a11y.minimumTouchTarget
 import io.kontour.ui.foundation.drawCheckMark
@@ -87,6 +90,20 @@ fun Checkbox(
  * Clicking an indeterminate checkbox should select everything, not clear it;
  * that is the caller's decision, and the common wrong answer.
  *
+ * With a label it goes in a [SelectionRow], which a screen reader then hears as
+ * partly ticked:
+ *
+ * ```kotlin
+ * SelectionRow(
+ *     selected = state == ToggleableState.On,
+ *     onSelectedChange = { all -> viewModel.chooseEvery(all) },
+ *     role = Role.Checkbox,
+ * ) {
+ *     +"Every line"
+ *     leading { TriStateCheckbox(state, onClick = null) }
+ * }
+ * ```
+ *
  * @param state Whether it is on, off or indeterminate, for a list with only
  *   part of it chosen.
  * @param onClick Called when it is pressed. Null for one that only shows its
@@ -113,6 +130,13 @@ fun TriStateCheckbox(
     // corner is a circle — a radio button. It was its own `SquircleShape(6.dp)`
     // from then until 0.5.2, which no theme could square.
     val shape = Theme.shapes.mark
+
+    // A row says its own state over this one's, so it is told of the one it hasn't got.
+    val rowMixed = LocalRowMixed.current.takeIf { onClick == null }
+    if (rowMixed != null) {
+        SideEffect { rowMixed.value = state == ToggleableState.Indeterminate }
+        DisposableEffect(rowMixed) { onDispose { rowMixed.value = false } }
+    }
 
     val selected = state != ToggleableState.Off
     // Drawn disabled when its row is, too. See `LocalRowEnabled`.

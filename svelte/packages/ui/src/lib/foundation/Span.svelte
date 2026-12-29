@@ -22,6 +22,7 @@
 <script lang="ts">
 	import { colourValue, styles, typeClass } from '../theme/css.ts';
 	import '../theme/tone.ts';
+	import '../theme/tone.css';
 
 	let { children, tone, colour, gradient, textStyle, class: className, style, ...rest }: SpanProps = $props();
 </script>

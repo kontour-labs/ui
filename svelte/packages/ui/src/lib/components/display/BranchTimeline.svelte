@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import type { HTMLOlAttributes } from 'svelte/elements';
 	import type { Length } from '../../theme/css.ts';
-	import type { BranchProgress, BranchTimelineColours, TimelineMotion } from './timeline.ts';
+	import type { BranchProgress, BranchTimelineColours, TimelineMotion, TimelineNodeAlignment } from './timeline.ts';
 
 	export interface BranchTimelineProps<T> extends Omit<HTMLOlAttributes, 'children' | 'reversed' | 'start' | 'type'> {
 		/** The commits, newest first, each above its parents. */
@@ -27,6 +27,8 @@
 		laneWidth?: Length;
 		/** The column that the first lane is in. */
 		gutterWidth?: Length;
+		/** Whether each node is on its label's first line, or in the middle of its row, level with what is in `leading`. Its lines and its spinner go with it. */
+		nodeAlignment?: TimelineNodeAlignment;
 	}
 </script>
 
@@ -49,6 +51,7 @@
 		nodeSize = 12,
 		laneWidth = 20,
 		gutterWidth = 28,
+		nodeAlignment = 'firstLine',
 		...rest
 	}: BranchTimelineProps<T> = $props();
 
@@ -90,7 +93,7 @@ It works out the lanes from the commits it is given, so give it the whole of wha
 -->
 <TimelineRows {...rest} lanes={shape.graph.width} {nodeSize} {gutterWidth} {laneWidth} {way}>
 	{#each items as item, index (key(item))}
-		<BranchTimelineCommit id={key(item)} {index} merge={new Set(from[index]).size > 1} {disabled} {stops} {railAt}>
+		<BranchTimelineCommit id={key(item)} {index} merge={new Set(from[index]).size > 1} {disabled} {nodeAlignment} {stops} {railAt}>
 			{@render children(item)}
 		</BranchTimelineCommit>
 	{/each}

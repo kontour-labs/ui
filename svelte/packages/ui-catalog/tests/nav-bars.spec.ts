@@ -366,6 +366,32 @@ test.describe('NavSearch', () => {
 		await expect(side.getByRole('button', { name: 'Search' })).toHaveCount(0);
 	});
 
+	test('takes the colours it is given, as a pill and as the field in a rail', async ({ page }) => {
+		await open(page, at);
+		const side = page.getByRole('navigation', { name: 'Sidebar' });
+		await side.getByRole('button', { name: 'Expand navigation' }).click();
+		const frame = side.locator('.frame').filter({ has: page.getByRole('searchbox') });
+		const drawn = (of: Locator) => of.evaluate((it) => [getComputedStyle(it).backgroundColor, getComputedStyle(it).color]);
+		const own = await drawn(frame);
+		await page.getByRole('switch', { name: 'Own colours' }).click();
+		const given = await page.evaluate(() => {
+			const probe = document.body.appendChild(document.createElement('i'));
+			probe.style.cssText = 'background: var(--k-colour-info-container); color: var(--k-colour-info-on-container)';
+			const style = getComputedStyle(probe);
+			const found = [style.backgroundColor, style.color];
+			probe.remove();
+			return found;
+		});
+		expect(given).not.toEqual(own);
+		await expect.poll(() => drawn(frame)).toEqual(given);
+		await expect.poll(() => drawn(pill(page))).toEqual(given);
+		await expect(frame.locator('.glyph').first()).toHaveCSS('color', given[1]!);
+		// Focused too, when the field's own ground would be the accent's.
+		await side.getByRole('searchbox').focus();
+		await still(frame);
+		expect((await drawn(frame))[0]).toBe(given[0]);
+	});
+
 	test('the field is where it was told, and whole in its window', async ({ page }) => {
 		await open(page, at);
 		await pill(page).click();

@@ -13,8 +13,8 @@
 		]),
 	);
 	const marksFor = ({ month, day }: LocalDate): ActivityMark[] => {
-		if (month === 6 && day === 1) return [{ corner: 'warning.solid', description: 'Public holiday' }];
-		if (month === 5 && day === 26) return [{ dot: 'info.solid', description: 'Trip' }];
+		if (month === 6 && day === 1) return [{ corner: 'warning.solid', contentDescription: 'Public holiday' }];
+		if (month === 5 && day === 26) return [{ dot: 'info.solid', contentDescription: 'Trip' }];
 		return [];
 	};
 </script>

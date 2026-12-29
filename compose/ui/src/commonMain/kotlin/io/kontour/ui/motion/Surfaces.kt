@@ -114,6 +114,12 @@ private fun buildAtmosphere(
     )
 }
 
+/** What [edgeVignette] takes by default. */
+object EdgeVignetteDefaults {
+    /** How far in from each edge it reaches. */
+    val Height: Dp = 80.dp
+}
+
 /**
  * Fades the content out against the top and bottom edges of a scrolling page.
  *
@@ -135,7 +141,7 @@ private fun buildAtmosphere(
 fun Modifier.edgeVignette(
     topFade: Float,
     bottomFade: Float,
-    height: Dp = 80.dp,
+    height: Dp = EdgeVignetteDefaults.Height,
     colour: Color = Theme.colours.background,
 ): Modifier {
     val heightPx = with(androidx.compose.ui.platform.LocalDensity.current) { height.toPx() }

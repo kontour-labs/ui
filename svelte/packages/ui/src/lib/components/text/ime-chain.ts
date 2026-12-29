@@ -29,12 +29,19 @@ export class ImeChain {
 	readonly #fields = new Map<string, HTMLElement>();
 	readonly #steps = new Map<string, ImeChainStep>();
 
+	/**
+	 * @param ids A name for each field, in the order that Next goes through them.
+	 */
 	constructor(ids: readonly string[], options: { /** What Done does on the last field. It sends the form where it is left out. */ onSubmit?: () => void } = {}) {
 		this.#ids = ids;
 		this.#onSubmit = options.onSubmit;
 	}
 
-	/** The step for `id`, which has to be one of those the chain was made with. */
+	/**
+	 * The step for `id`, which has to be one of those the chain was made with.
+	 *
+	 * @param id The field's name in the chain.
+	 */
 	get(id: string): ImeChainStep {
 		const at = this.#ids.indexOf(id);
 		if (at < 0) throw new Error(`No field '${id}' in this ImeChain. It has: ${this.#ids.join(', ')}`);

@@ -431,6 +431,8 @@ sealed interface PaginationSlot {
      * @property index Which page, counted from 0.
      */
     data class Page(val index: Int) : PaginationSlot
+
+    /** Pages left out, drawn as an ellipsis. */
     data object Gap : PaginationSlot
 }
 

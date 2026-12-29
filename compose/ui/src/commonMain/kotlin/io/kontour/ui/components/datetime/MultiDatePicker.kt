@@ -29,8 +29,8 @@ import kotlinx.datetime.LocalDate
  * var suits by remember { mutableStateOf(emptySet<LocalDate>()) }
  *
  * MultiDatePicker(
- *     values = suits,
- *     onValuesChange = { suits = it },
+ *     value = suits,
+ *     onValueChange = { suits = it },
  *     today = today,
  *     // Nothing past, and not a day the workshop is closed.
  *     isDateSelectable = { it >= today && it.dayOfWeek != DayOfWeek.SUNDAY },
@@ -58,8 +58,8 @@ import kotlinx.datetime.LocalDate
  *
  * It is its weeks tall, as a [DatePicker] is: put it somewhere that scrolls.
  *
- * @param values The days chosen, in any order.
- * @param onValuesChange Receives the whole set after each tap.
+ * @param value The days chosen, in any order.
+ * @param onValueChange Receives the whole set after each tap.
  * @param isDateSelectable Whether a day can be chosen. A day that can't stays
  *   on screen, greyed, and is announced as unavailable, so the shape of the
  *   month still reads. A chosen day can always be tapped to clear it.
@@ -71,8 +71,8 @@ import kotlinx.datetime.LocalDate
  */
 @Composable
 fun MultiDatePicker(
-    values: Set<LocalDate>,
-    onValuesChange: (Set<LocalDate>) -> Unit,
+    value: Set<LocalDate>,
+    onValueChange: (Set<LocalDate>) -> Unit,
     modifier: Modifier = Modifier,
     /**
      * Whether a day can be chosen or cleared. Disabled, every day is drawn the
@@ -99,7 +99,7 @@ fun MultiDatePicker(
     chooserIcon: ImageVector? = null,
     /** Which month is showing, for moving the picker from outside it. */
     navigation: CalendarNavigationState = rememberCalendarNavigationState(
-        values.minOrNull() ?: today ?: remember { DatePickerDefaults.currentDate() }
+        value.minOrNull() ?: today ?: remember { DatePickerDefaults.currentDate() }
     ),
     /** How dates are written. */
     formats: LocaleFormats = Theme.formats,
@@ -107,7 +107,7 @@ fun MultiDatePicker(
     firstDayOfWeek: DayOfWeek = formats.conventions.firstDayOfWeek,
 ) {
     require(maxSelected == null || maxSelected > 0) { "maxSelected is the most days that can be chosen: at least one, or null" }
-    val full = maxSelected != null && values.size >= maxSelected
+    val full = maxSelected != null && value.size >= maxSelected
     val strings = Theme.strings
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
         CalendarFrame(
@@ -131,23 +131,23 @@ fun MultiDatePicker(
                 // stuck in the set. A day not chosen stops taking them once the
                 // set is full, and is greyed and announced as unavailable then,
                 // as any day that can't be chosen is.
-                isDateSelectable = { it in values || (!full && isDateSelectable(it)) },
+                isDateSelectable = { it in value || (!full && isDateSelectable(it)) },
                 today = today,
                 decorationFor = decorationFor,
                 lined = showDecorationLine,
-                isSelected = { it in values },
+                isSelected = { it in value },
                 // No range: every chosen day is drawn as a lone one.
                 rangePositionOf = null,
-                onTap = { tapped -> onValuesChange(if (tapped in values) values - tapped else values + tapped) },
+                onTap = { tapped -> onValueChange(if (tapped in value) value - tapped else value + tapped) },
                 drag = null,
             )
         }
         // What is chosen, and why no more can be, in prose rather than inside
         // the grid, as a range's length is.
-        val chosen = if (values.isEmpty()) {
+        val chosen = if (value.isEmpty()) {
             strings.noDaysChosen
         } else {
-            strings.daysChosen(formats.quantity(values.size), writeDays(values.sorted(), formats))
+            strings.daysChosen(formats.quantity(value.size), writeDays(value.sorted(), formats))
         }
         // The limit on a line of its own rather than joined on with ". ", which
         // is English's way of ending a sentence and not every language's. A
@@ -169,11 +169,11 @@ fun MultiDatePicker(
  * The chosen days, shown as a tappable field, as [DateField] is for one day.
  *
  * ```
- * MultiDateField(values = suits, onClick = { picking = true }, label = "Days that suit")
+ * MultiDateField(value = suits, onClick = { picking = true }, label = "Days that suit")
  *
  * FieldPicker(visible = picking, onDismissRequest = { picking = false }, title = "Days that suit", done = true) {
  *     // Several taps, so the picker stays open until Done.
- *     MultiDatePicker(values = suits, onValuesChange = { suits = it }, today = today)
+ *     MultiDatePicker(value = suits, onValueChange = { suits = it }, today = today)
  * }
  * ```
  *
@@ -185,7 +185,7 @@ fun MultiDatePicker(
  * because choosing several days takes several taps. Give the [FieldPicker]
  * `done = true` so a phone's sheet has a Done button as well as its close.
  *
- * @param values The days chosen; empty shows [placeholder].
+ * @param value The days chosen; empty shows [placeholder].
  * @param onClick Called when the field is pressed, to open the picker.
  * @param label What is written over the field, and what a screen reader calls
  *   it.
@@ -197,7 +197,7 @@ fun MultiDatePicker(
  */
 @Composable
 fun MultiDateField(
-    values: Set<LocalDate>,
+    value: Set<LocalDate>,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -209,7 +209,7 @@ fun MultiDateField(
     interactionSource: MutableInteractionSource? = null,
 ) {
     val strings = Theme.strings
-    val sorted = remember(values) { values.sorted() }
+    val sorted = remember(value) { value.sorted() }
     val shortened = remember(sorted, formats, strings) { shortenedDays(sorted, formats, strings) }
     PickerField(
         text = shortened.firstOrNull(),

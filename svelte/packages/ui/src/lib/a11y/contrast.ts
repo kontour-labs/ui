@@ -42,6 +42,9 @@ function luminance([red, green, blue]: Channels): number {
  * A translucent `foreground` is blended over `background` first, because the
  * blend is what the eye sees. `background` is taken to be opaque: if it is not,
  * blend it over its own ground before calling.
+ *
+ * @param foreground The colour drawn on top: the text or the glyph.
+ * @param background The colour behind it, which has to be opaque.
  */
 export function contrastRatio(foreground: string, background: string): number {
 	const ground = channels(background);
@@ -53,7 +56,13 @@ export function contrastRatio(foreground: string, background: string): number {
 	return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
-/** Whether `foreground` on `background` clears `threshold`: body text's, unless another is given. */
+/**
+ * Whether `foreground` on `background` clears `threshold`: body text's, unless another is given.
+ *
+ * @param foreground The colour drawn on top: the text or the glyph.
+ * @param background The opaque colour behind it.
+ * @param threshold The ratio to reach: one of `ContrastThreshold`'s, usually.
+ */
 export function meetsContrast(foreground: string, background: string, threshold: number = ContrastThreshold.BodyText): boolean {
 	return contrastRatio(foreground, background) >= threshold;
 }
@@ -64,6 +73,10 @@ export function meetsContrast(foreground: string, background: string, threshold:
  * For a colour the design system does not control, such as a route's straight
  * out of a timetable or an accent somebody picked, where the label has to stay
  * legible whatever arrives.
+ *
+ * @param background The colour the words or the glyph will sit on.
+ * @param light The one of the pair to use on a dark ground, and where the two read equally well.
+ * @param dark The one of the pair to use on a light ground.
  */
 export function contentColourFor(background: string, light = '#ffffff', dark = '#121212'): string {
 	return contrastRatio(light, background) >= contrastRatio(dark, background) ? light : dark;

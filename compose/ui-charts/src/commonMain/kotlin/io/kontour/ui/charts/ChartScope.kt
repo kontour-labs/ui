@@ -357,7 +357,8 @@ interface ChartScope<X : Any, Y : Any> {
      *
      * On a [normalised][ChartStacking.Normalised] chart the value axis is
      * shares, and so is a rule along it: `rule(y = 0.5)` is the halfway line.
-     * One past the end of an axis is not drawn.
+     * One past the end of an axis is not drawn or said, and neither is one at a
+     * category the axis hasn't got.
      *
      * ```kotlin
      * rule(x = peakBoostAt, label = "Peak boost, 24.6 psi", icon = Tabler.Outline.Bolt)
@@ -397,7 +398,8 @@ interface ChartScope<X : Any, Y : Any> {
      *
      * Drawn behind every mark, in the selection's colour unless [style] gives
      * one, with its [label] inside its top corner. On a category axis it covers
-     * the whole of each category it names. Like a rule it is a reference, not
+     * the whole of each category it names, and one that names a category the axis
+     * hasn't got is not drawn or said. Like a rule it is a reference, not
      * data: a reader hears its label and its span after the chart's summary.
      * Along a [normalised][ChartStacking.Normalised] chart's value axis its
      * ends are shares, as a [rule]'s are, and it is cut to the axis.
@@ -407,8 +409,9 @@ interface ChartScope<X : Any, Y : Any> {
      * @param yStart Where it starts up, or null for the plot's edge.
      * @param yEnd Where it ends up, or null for the plot's edge.
      * @param label What it marks, "Forecast", or null for no label.
-     * @param style The colour it is shaded in, which is all that a region takes
-     *   from a style, or null for the selection's colour.
+     * @param style What it is shaded with: its colour, its pattern as hatching
+     *   in that colour, and its line as an edge round it. A region has no points,
+     *   so a symbol does nothing. Null for a plain wash of the selection's colour.
      */
     fun region(
         xStart: X? = null,

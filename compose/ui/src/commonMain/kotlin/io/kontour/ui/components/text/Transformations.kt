@@ -141,13 +141,19 @@ class MaskTransformation(
 fun phoneMask(format: PhoneFormat): OutputTransformation =
     MaskTransformation(groups = format.groups)
 
+/** What [cardMask] takes by default. */
+object CardMaskDefaults {
+    /** Four fours, as most cards are printed. */
+    val Groups: List<Int> = listOf(4, 4, 4, 4)
+}
+
 /**
  * A payment card number in [groups]: `1234 5678 9012 3456` by default, and
  * `listOf(4, 6, 5)` for an American Express card's `3782 822463 10005`.
  *
  * @param groups How many digits are in each group, in order.
  */
-fun cardMask(groups: List<Int> = listOf(4, 4, 4, 4)): OutputTransformation = MaskTransformation(groups = groups)
+fun cardMask(groups: List<Int> = CardMaskDefaults.Groups): OutputTransformation = MaskTransformation(groups = groups)
 
 /**
  * How a [PhoneField] groups the digits it is typed, and how many it takes.

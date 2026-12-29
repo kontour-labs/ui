@@ -117,14 +117,22 @@ export class ToastHostState {
 	#clears = $state(0);
 	#nextId = 0;
 
-	/** Shows one, in front of any there are, and answers its id for `dismiss`. */
+	/**
+	 * Shows one, in front of any there are, and answers its id for `dismiss`.
+	 *
+	 * @param message What happened.
+	 */
 	show(message: string, { tone = 'neutral', icon, actionLabel, onAction, duration, dismissible = true }: ToastOptions = {}): number {
 		const toast = new Toast(this.#nextId++, message, { tone, icon, actionLabel, onAction, duration, dismissible });
 		this.#toasts = [...this.#toasts, toast];
 		return toast.id;
 	}
 
-	/** Sends one on its way. The others get no more time for it: that is for the reader's own hand. */
+	/**
+	 * Sends one on its way. The others get no more time for it: that is for the reader's own hand.
+	 *
+	 * @param id What `show` answered for it.
+	 */
 	dismiss(id: number): void {
 		const toast = this.#toasts.find((each) => each.id === id);
 		if (toast) toast.showing = false;

@@ -46,6 +46,25 @@ test.describe('The weeks', () => {
 		await context.close();
 	});
 
+	test('a screen reader is told of the weeks on screen, and not of those drawn past them', async ({ page }) => {
+		// A month is gone to at once, and is not still on its way when the weeks are scrolled.
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await open(page, '/components/date-picker');
+		const rows = page.getByRole('grid').getByRole('row');
+		// And the weekdays.
+		await expect(rows).toHaveCount(7);
+		await expect(rows.nth(1).getByRole('gridcell').first()).toHaveAttribute('data-date', '2026-06-01');
+		await page.getByRole('button', { name: 'Next month' }).click();
+		await expect.poll(() => first(page)).toBe('2026-06-29');
+		await expect(rows).toHaveCount(7);
+		await expect(rows.nth(1).getByRole('gridcell').first()).toHaveAttribute('data-date', '2026-06-29');
+		// Nor is what has the focus taken from it, scrolled out of sight.
+		await day(page, '2026-07-15').focus();
+		await weeks(page).evaluate((it) => it.scrollBy({ top: 40 * 5, behavior: 'instant' }));
+		await expect(rows).toHaveCount(8);
+		await expect(rows.getByRole('gridcell', { name: /15 July/ })).toBeFocused();
+	});
+
 	test('the arrows scroll a month and the header follows', async ({ page }) => {
 		await open(page, '/components/date-picker');
 		await page.getByRole('button', { name: 'Next month' }).click();
@@ -225,6 +244,30 @@ test.describe('A range', () => {
 		await finger(page, 'pointermove', at);
 		await finger(page, 'pointerup', at);
 		expect(await inRange(page)).toEqual(['2026-06-09', '2026-06-21']);
+	});
+
+	test('held at either end it is felt, and tapped there it isn’t', async ({ page }) => {
+		await page.addInitScript(() => {
+			const played: unknown[] = [];
+			Object.assign(window, { played });
+			Object.defineProperty(navigator, 'vibrate', { configurable: true, value: (pattern: unknown) => played.push(pattern) > 0 });
+		});
+		const played = () => page.evaluate(() => (window as unknown as { played: unknown[] }).played.length);
+		await open(page, '/components/date-range-picker');
+		const at = await middle(day(page, '2026-06-21'));
+		await finger(page, 'pointerdown', at);
+		await expect.poll(played).toBe(1);
+		// Away and back, so that it is the same range.
+		await finger(page, 'pointermove', await middle(day(page, '2026-06-19')));
+		await finger(page, 'pointermove', at);
+		await finger(page, 'pointerup', at);
+		expect(await inRange(page)).toEqual(['2026-06-09', '2026-06-21']);
+		await page.waitForTimeout(200);
+		const before = await played();
+		await finger(page, 'pointerdown', at);
+		await finger(page, 'pointerup', at);
+		await page.waitForTimeout(400);
+		expect(await played()).toBe(before);
 	});
 
 	test('runs on into the next month at the foot', async ({ page }) => {

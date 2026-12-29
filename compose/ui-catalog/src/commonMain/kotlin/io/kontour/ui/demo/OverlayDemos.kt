@@ -1102,8 +1102,8 @@ internal val CommandPaletteDemo = ComponentDemo(
             "onDismissRequest = { open = false }",
             "commands = commands",
             before = "val commands = listOf(\n" +
-                "    Command(\"plan\", \"Plan a trip\", onAction = { planTrip() }, shortcut = \"P\"),\n" +
-                "    Command(\"saved\", \"Saved trips\", onAction = { openSaved() }),\n" +
+                "    Command(\"plan\", \"Plan a trip\", onAction = { planTrip() }, shortcut = \"P\", group = \"Trips\"),\n" +
+                "    Command(\"saved\", \"Saved trips\", onAction = { openSaved() }, group = \"Trips\"),\n" +
                 ")",
         )
     },
@@ -1123,10 +1123,10 @@ internal val CommandPaletteDemo = ComponentDemo(
     // nothing and whose scrim is inert is one there is no way out of.
     val commands = remember {
         listOf(
-            Command("plan", "Plan a trip", onAction = { open = false; echo("Plan a trip") }, shortcut = "P"),
-            Command("saved", "Saved trips", onAction = { open = false; echo("Saved trips") }, keywords = listOf("favourites")),
-            Command("settings", "Settings", onAction = { open = false; echo("Settings") }, keywords = listOf("prefs")),
-            Command("offline", "Download for offline", onAction = {}, enabled = false),
+            Command("plan", "Plan a trip", onAction = { open = false; echo("Plan a trip") }, shortcut = "P", group = "Trips"),
+            Command("saved", "Saved trips", onAction = { open = false; echo("Saved trips") }, keywords = listOf("favourites"), group = "Trips"),
+            Command("settings", "Settings", onAction = { open = false; echo("Settings") }, keywords = listOf("prefs"), group = "App"),
+            Command("offline", "Download for offline", onAction = {}, enabled = false, group = "App"),
         )
     }
     Stage(height = 440.dp) {

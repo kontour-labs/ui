@@ -307,7 +307,7 @@ the table is on, or `colours.container` if you gave one. On a picture, give one.
 			'--_header-content': colourValue(colours?.headerContent),
 			'--_content': colourValue(colours?.content),
 			'--_stripe': colourValue(colours?.stripe),
-			'--_selected': colourValue(colours?.selected),
+			'--_selected': colourValue(colours?.selectedContainer),
 			'--_selected-content': colourValue(colours?.selectedContent),
 			'--_lines': colourValue(colours?.lines),
 			'--_header-line': colourValue(colours?.headerLine),

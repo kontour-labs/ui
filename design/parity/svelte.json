@@ -55,7 +55,7 @@
         "outline?: Colour",
         "fill?: Colour",
         "contentColour?: Colour",
-        "description?: string"
+        "contentDescription?: string"
       ] },
       "AlertDialog": { "kind": "component", "in": "overlay", "params": [
         "title?: Slot",
@@ -208,7 +208,8 @@
         "colours?: Partial<BranchTimelineColours>",
         "nodeSize?: Length = 12",
         "laneWidth?: Length = 20",
-        "gutterWidth?: Length = 28"
+        "gutterWidth?: Length = 28",
+        "nodeAlignment?: TimelineNodeAlignment = 'firstLine'"
       ], "extends": ["Omit<HTMLOlAttributes, 'children' | 'reversed' | 'start' | 'type'>"] },
       "BranchTimelineColours": { "kind": "interface", "in": "components/display", "properties": [
         "lanes: readonly Colour[]",
@@ -288,7 +289,7 @@
       "CalendarMonth": { "kind": "component", "in": "components/datetime", "params": [
         "month: LocalDate",
         "isSelected: (date: LocalDate) => boolean",
-        "onSelectedChange: (date: LocalDate) => void",
+        "onDayClick: (date: LocalDate) => void",
         "disabled?: boolean = false",
         "isDateSelectable?: (date: LocalDate) => boolean = () => true",
         "onDragSelect?: (from: LocalDate, to: LocalDate) => void",
@@ -492,7 +493,10 @@
         "masked?: boolean = false",
         "allowLetters?: boolean = false",
         "onComplete?: (value: string) => void",
-        "variant?: TextFieldVariant = 'outlined'"
+        "variant?: TextFieldVariant = 'outlined'",
+        "shape?: Shape = 'field'",
+        "colours?: Partial<TextFieldColours>",
+        "metrics?: Partial<TextFieldMetrics>"
       ], "extends": ["Omit<HTMLInputAttributes, 'children' | 'value' | 'size' | 'disabled' | 'placeholder' | 'type' | 'maxlength'>"] },
       "Colour": { "kind": "type", "in": "theme", "properties": [
         "Colour: ColourName | (string & {})"
@@ -1002,7 +1006,7 @@
         "disabled?: boolean = false",
         "now?: LocalDateTime | null",
         "onEventClick?: (event: CalendarEvent) => void",
-        "onDateClick?: (date: LocalDate) => void",
+        "onDayClick?: (date: LocalDate) => void",
         "onTimeClick?: (time: LocalDateTime) => void",
         "onCreateRequest?: (start: LocalDateTime, end: LocalDateTime) => void",
         "onEventMove?: (event: CalendarEvent, start: LocalDateTime, end: LocalDateTime) => void",
@@ -1747,7 +1751,7 @@
         "supporting?: string",
         "errorMessage?: string",
         "name?: string",
-        "values?: readonly LocalDate[] = []",
+        "value?: readonly LocalDate[] = []",
         "placeholder?: string = theme.strings.select",
         "formats?: LocaleFormats = theme.formats"
       ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'value' | 'type' | 'disabled' | 'name'>"] },
@@ -1764,8 +1768,8 @@
         "navigation?: CalendarNavigationState",
         "formats?: LocaleFormats = theme.formats",
         "firstDayOfWeek?: DayOfWeek",
-        "values?: readonly LocalDate[] = []",
-        "onValuesChange?: (values: LocalDate[]) => void",
+        "value?: readonly LocalDate[] = []",
+        "onValueChange?: (value: LocalDate[]) => void",
         "maxSelected?: number | null = null",
         "name?: string"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children'>"] },
@@ -1897,13 +1901,13 @@
         "placeholder?: string = theme.strings.search",
         "searchIcon?: IconSource | null = theme.icons.search",
         "containerColour?: Colour",
-        "contentColour?: Colour = 'content'",
+        "contentColour?: Colour",
         "onQuery?: (query: string) => void",
         "onSearch?: (query: string) => void",
         "results?: Snippet"
       ], "extends": ["Omit<HTMLAttributes<HTMLElement>, 'children' | 'results'>"] },
       "NavSearchState": { "kind": "class", "in": "nav", "params": [
-        "text?: string = ''"
+        "initialText?: string = ''"
       ], "properties": [
         "text: unknown",
         "expanded: boolean"
@@ -1948,7 +1952,7 @@
         "action?: Snippet"
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
       "NavigationSuiteState": { "kind": "class", "in": "nav", "params": [
-        "railExpanded?: boolean = false"
+        "initialRailExpanded?: boolean = false"
       ], "properties": [
         "modalVisible: boolean",
         "railExpanded: boolean"
@@ -2636,7 +2640,7 @@
         "valueContent?: Snippet<[T]>"
       ], "extends": ["Omit<HTMLButtonAttributes, 'children' | 'value' | 'type' | 'disabled' | 'name'>"] },
       "SelectState": { "kind": "class", "in": "components/text", "params": [
-        "expanded?: boolean = false"
+        "initialExpanded?: boolean = false"
       ], "properties": [
         "expanded: boolean"
       ] },
@@ -2853,12 +2857,12 @@
         "trend?: Slot",
         "trendDirection?: StatTrend = 'neutral'",
         "announcement?: string",
-        "alignment?: 'start' | 'center' | 'end' = 'start'"
+        "alignment?: 'start' | 'centre' | 'end' = 'start'"
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
       "StatTrend": { "kind": "enum", "in": "components/display", "entries": ["positive", "negative", "neutral"] },
       "StateSwitcher": { "kind": "component", "in": "components/display", "params": [
         "target: T",
-        "contentAlignment?: `${'top' | 'bottom'}${Edge}` | `center${Edge}` | 'center' = 'topCenter'",
+        "contentAlignment?: `${'top' | 'bottom'}${Edge}` | `centre${Edge}` | 'centre' = 'topCentre'",
         "children: Snippet<[T]>"
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
       "StepProgress": { "kind": "component", "in": "components/display", "params": [
@@ -3092,7 +3096,8 @@
         "twoPane?: boolean",
         "supportingWeight?: number = 0.32",
         "resizable?: boolean = false",
-        "showDivider?: boolean = true"
+        "showDivider?: boolean = true",
+        "paneTitle?: string"
       ], "extends": ["Omit<HTMLAttributes<HTMLDivElement>, 'children'>"] },
       "Surface": { "kind": "component", "in": "foundation", "params": [
         "children?: Snippet",
@@ -3111,7 +3116,7 @@
         "label: string",
         "icon: IconSource",
         "onAction: () => void",
-        "background: Colour",
+        "containerColour: Colour",
         "fullSwipe?: boolean",
         "fullSwipeConfirmation?: boolean",
         "tapConfirmation?: boolean"
@@ -3144,7 +3149,7 @@
         "onDismissRequest: () => void",
         "label: string",
         "icon: IconSource",
-        "background?: Colour = 'danger.solid'",
+        "containerColour?: Colour = 'danger.solid'",
         "disabled?: boolean",
         "state?: SwipeActionsState",
         "shape?: Shape",
@@ -3219,7 +3224,7 @@
         "headerContent: Colour",
         "content: Colour",
         "stripe: Colour",
-        "selected: Colour",
+        "selectedContainer: Colour",
         "selectedContent: Colour",
         "lines: Colour",
         "headerLine: Colour"
@@ -3888,6 +3893,10 @@
         "month: number",
         "day: number"
       ] },
+      "joinSentences": { "kind": "function", "in": "theme", "params": [
+        "parts: readonly string[]",
+        "separator: string"
+      ] },
       "lightColours": { "kind": "value", "in": "theme/generated" },
       "listPositions": { "kind": "function", "in": "foundation", "params": [
         "count: number"
@@ -3944,7 +3953,7 @@
         "onlongpress?: () => void",
         "longPressLabel?: string",
         "pressScale?: number = 0.97",
-        "showsPress?: boolean = true",
+        "showPress?: boolean = true",
         "minimumTouchTarget?: boolean = true"
       ] },
       "provideBackStyle": { "kind": "function", "in": "motion", "params": [

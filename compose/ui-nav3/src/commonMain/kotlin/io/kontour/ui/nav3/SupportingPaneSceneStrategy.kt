@@ -85,11 +85,20 @@ fun <T : Any> rememberSupportingPaneSceneStrategy(
 /** Marks an entry as the main content of a main-and-supporting pair. */
 fun mainPane(): Map<String, Any> = mapOf(MainPaneKey to MainPaneRole)
 
-/** Marks an entry as the pane that supports the nearest [mainPane] below it. */
-fun supportingPane(): Map<String, Any> = mapOf(SupportingPaneKey to SupportingPaneRole)
+/**
+ * Marks an entry as the pane that supports the nearest [mainPane] below it.
+ *
+ * @param paneTitle What a screen reader calls the pane as it opens in a sheet,
+ *   where there is no room for two: "Filters". Without one the sheet has no name.
+ */
+fun supportingPane(paneTitle: String? = null): Map<String, Any> = buildMap {
+    put(SupportingPaneKey, SupportingPaneRole)
+    if (paneTitle != null) put(SupportingPaneTitleKey, paneTitle)
+}
 
 internal const val MainPaneKey = "io.kontour.ui.nav3.mainPane"
 internal const val SupportingPaneKey = "io.kontour.ui.nav3.supportingPane"
+internal const val SupportingPaneTitleKey = "io.kontour.ui.nav3.supportingPaneTitle"
 
 internal object MainPaneRole
 internal object SupportingPaneRole
@@ -289,6 +298,7 @@ internal class SupportingSheetScene<T : Any>(
             visible = handle.wanted,
             onDismissRequest = onBack,
             state = state,
+            paneTitle = supporting.metadata[SupportingPaneTitleKey] as? String,
         ) {
             // `pageBack()` closes the sheet, through the sheet's own back.
             CompositionLocalProvider(LocalPageBack provides rememberPageBack(enabled = true, fallback = onBack)) {

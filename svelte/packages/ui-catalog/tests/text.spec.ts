@@ -289,6 +289,16 @@ test.describe('CodeInput', () => {
 	const lit = (page: Page) =>
 		page.locator('.stage .box').evaluateAll((boxes) => boxes.flatMap((it, i) => (it.hasAttribute('data-active') ? [i] : [])));
 
+	test('its boxes take a shape, colours and measurements', async ({ page }) => {
+		await open(page, '/given');
+		const boxes = page.locator('main .box');
+		await expect(boxes).toHaveCount(4);
+		await expect(boxes.first()).toHaveCSS('background-color', 'rgb(1, 2, 3)');
+		expect(await boxes.first().evaluate((it) => getComputedStyle(it, '::after').borderTopColor)).toBe('rgb(4, 5, 6)');
+		expect(await boxes.first().evaluate((it) => parseFloat(getComputedStyle(it).borderTopLeftRadius))).toBeLessThan(6);
+		expect(await boxes.first().boundingBox()).toMatchObject({ width: 70, height: 70 });
+	});
+
 	test('fills a box for each character, and lights the next', async ({ page }) => {
 		await open(page, at);
 		await page.locator('.stage .box').nth(3).click({ force: true });

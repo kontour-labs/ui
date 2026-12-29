@@ -8,7 +8,11 @@ import type { WindowWidthClass } from '../adaptive/window-size-class.ts';
  */
 export type NavigationSuiteType = 'bar' | 'rail' | 'expandedRail' | 'modalRail';
 
-/** The one for a window this wide. */
+/**
+ * The one for a window this wide.
+ *
+ * @param width The class of the window's width.
+ */
 export function navigationSuiteTypeFor(width: WindowWidthClass): NavigationSuiteType {
 	if (width === 'compact') return 'bar';
 	return width === 'medium' ? 'rail' : 'expandedRail';
@@ -19,8 +23,8 @@ export class NavigationSuiteState {
 	#modalVisible = $state(false);
 	#railExpanded = $state(false);
 
-	constructor({ railExpanded = false }: { /** Whether the rail starts open, in a scaffold whose rail is `railExpandable`. */ railExpanded?: boolean } = {}) {
-		this.#railExpanded = railExpanded;
+	constructor({ initialRailExpanded = false }: { /** Whether the rail starts open, in a scaffold whose rail is `railExpandable`. */ initialRailExpanded?: boolean } = {}) {
+		this.#railExpanded = initialRailExpanded;
 	}
 
 	get modalVisible(): boolean {

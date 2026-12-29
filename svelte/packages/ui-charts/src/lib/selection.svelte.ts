@@ -29,7 +29,11 @@ export class ChartSelectionState<X = unknown> {
 		return this.#x;
 	}
 
-	/** Selects a place. One between two of the chart's selects the nearer. */
+	/**
+	 * Selects a place. One between two of the chart's selects the nearer.
+	 *
+	 * @param x The place to select.
+	 */
 	select(x: X): void {
 		this.#x = x;
 	}

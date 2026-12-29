@@ -221,6 +221,21 @@ internal fun rememberSkeletonSweep(duration: Duration = SkeletonSweep): State<Fl
         label = "skeletonSweep",
     )
 
+/** What a [SkeletonText] takes by default. */
+object SkeletonTextDefaults {
+    /** How many lines are drawn. */
+    const val Lines: Int = 3
+
+    /** How tall each bar is. */
+    val LineHeight: Dp = 12.dp
+
+    /** The room between two bars. */
+    val LineSpacing: Dp = 8.dp
+
+    /** How much of the width the last line has. */
+    const val LastLineFraction: Float = 0.6f
+}
+
 /**
  * Skeleton lines standing in for a paragraph.
  *
@@ -237,10 +252,10 @@ internal fun rememberSkeletonSweep(duration: Duration = SkeletonSweep): State<Fl
 @Composable
 fun SkeletonText(
     modifier: Modifier = Modifier,
-    lines: Int = 3,
-    lineHeight: Dp = 12.dp,
-    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(8.dp),
-    lastLineFraction: Float = 0.6f,
+    lines: Int = SkeletonTextDefaults.Lines,
+    lineHeight: Dp = SkeletonTextDefaults.LineHeight,
+    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(SkeletonTextDefaults.LineSpacing),
+    lastLineFraction: Float = SkeletonTextDefaults.LastLineFraction,
 ) {
     Column(
         modifier.clearAndSetSemantics { },

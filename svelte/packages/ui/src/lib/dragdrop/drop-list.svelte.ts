@@ -23,6 +23,7 @@ export interface DropEvent<T> {
 	fromList: DropListState<T> | null;
 }
 
+/** What a list that things are dragged into and out of is given. */
 export interface DropListOptions<T> {
 	/** What kind of thing is in it. Lists of one type give to each other. */
 	type: DragType<T>;
@@ -364,6 +365,8 @@ export const shapeOf = <T>(target: ListTarget<T>): Shape => target.options.previ
  * Makes an element the place a `DropListState`'s items are in, and are dropped in.
  * It scrolls as a drag comes near its ends. Give it a height that isn't its
  * items', so that an empty one can still be dropped on.
+ *
+ * @param state The list's own state, which has what it takes and what it does with it.
  */
 export function dropList<T>(state: DropListState<T>, options: { /** Nothing can be dropped in it. */ disabled?: boolean } = {}): Attachment<HTMLElement> {
 	return joinsList(state, options, enclosingDragHost);

@@ -11,6 +11,7 @@ import { registerStep, TourStep, type CoachmarkTour, type StepPlace, type StepWo
 import { useOverlayHost } from './overlay-host-state.svelte.ts';
 import type { OverlayQueue } from './overlay-queue.svelte.ts';
 
+/** What a `coachmarkStep` can be given: one step of a tour. */
 export interface CoachmarkStepOptions {
 	/** Which of the tour's steps this is. */
 	id: string;
@@ -41,6 +42,8 @@ export interface CoachmarkStepOptions {
  * ```svelte
  * <IconButton icon={IconRoute} aria-label="Plan a trip" {@attach coachmarkStep(tour, { id: 'plan', title: 'Plan a trip', message: 'From here to anywhere on the network.' })} />
  * ```
+ *
+ * @param tour The tour it is a step of.
  */
 export function coachmarkStep(
 	tour: CoachmarkTour,
@@ -69,6 +72,7 @@ function stepOn(tour: CoachmarkTour, element: HTMLElement, words: StepWords, pla
 	});
 }
 
+/** What a `coachmark` can be given: a tip on one thing, that comes when its turn does. */
 export interface CoachmarkOptions {
 	/** Its own in the queue, by which it is remembered as dismissed. */
 	id: string;
@@ -111,6 +115,8 @@ export interface CoachmarkOptions {
  * It waits for the control to be in view, and goes with its button, Escape, a
  * press anywhere or a scroll, each of which is remembered as the reader being finished
  * with it. For several in a row that the reader asks for, there is `CoachmarkTour`.
+ *
+ * @param queue Decides when its turn comes, and remembers that it has been dismissed.
  */
 export function coachmark(
 	queue: OverlayQueue,

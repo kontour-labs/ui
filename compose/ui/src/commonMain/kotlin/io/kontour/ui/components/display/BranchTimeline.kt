@@ -146,6 +146,9 @@ class BranchTimelineScope internal constructor(merge: Boolean) : TimelineRowScop
  *   default lane: widen it for a history that uses them off its first lane.
  * @param gutterWidth The column the first lane runs down; the text starts half
  *   of one past the last lane.
+ * @param nodeAlignment Whether each node sits on its label's first line or in the
+ *   middle of its row, level with what is in `leading`. Its lines and its spinner
+ *   go with it.
  * @param content Declares each commit's row, with one [BranchTimelineScope.item].
  */
 @Composable
@@ -161,6 +164,7 @@ fun <T> BranchTimeline(
     nodeSize: Dp = TimelineDefaults.NodeSize,
     laneWidth: Dp = BranchTimelineDefaults.LaneWidth,
     gutterWidth: Dp = TimelineDefaults.GutterWidth,
+    nodeAlignment: TimelineNodeAlignment = TimelineNodeAlignment.FirstLine,
     content: BranchTimelineScope.(item: T) -> Unit,
 ) {
     val shape = remember(items, key, parents, progress) { BranchShape.of(items, key, parents, progress) }
@@ -169,7 +173,7 @@ fun <T> BranchTimeline(
     Column(modifier.fillMaxWidth()) {
         items.forEachIndexed { index, item ->
             androidx.compose.runtime.key(key(item)) {
-                BranchRow(shape, stops, index, enabled, progressMotion, colours, nodeSize, laneWidth, gutterWidth, leads)
+                BranchRow(shape, stops, index, enabled, progressMotion, colours, nodeSize, laneWidth, gutterWidth, nodeAlignment, leads)
             }
         }
     }
@@ -206,6 +210,9 @@ fun <T> BranchTimeline(
  * @param laneWidth The distance from one lane to the next.
  * @param gutterWidth The column the first lane runs down; the text starts half
  *   of one past the last lane.
+ * @param nodeAlignment Whether each node sits on its label's first line or in the
+ *   middle of its row, level with what is in `leading`. Its lines and its spinner
+ *   go with it.
  * @param content Declares each commit's row, with one
  *   `BranchTimelineScope.item`.
  */
@@ -220,6 +227,7 @@ fun <T> LazyListScope.branchTimeline(
     nodeSize: Dp = TimelineDefaults.NodeSize,
     laneWidth: Dp = BranchTimelineDefaults.LaneWidth,
     gutterWidth: Dp = TimelineDefaults.GutterWidth,
+    nodeAlignment: TimelineNodeAlignment = TimelineNodeAlignment.FirstLine,
     content: BranchTimelineScope.(item: T) -> Unit,
 ) {
     val shape = BranchShape.of(items, key, parents, progress)
@@ -230,7 +238,7 @@ fun <T> LazyListScope.branchTimeline(
             Box(placedAsTheListChanges()) {
                 BranchRow(
                     shape, stops, index, enabled, progressMotion, colours ?: BranchTimelineDefaults.colours(),
-                    nodeSize, laneWidth, gutterWidth,
+                    nodeSize, laneWidth, gutterWidth, nodeAlignment,
                 )
             }
         }
@@ -296,6 +304,7 @@ private fun BranchRow(
     nodeSize: Dp,
     laneWidth: Dp,
     gutterWidth: Dp,
+    nodeAlignment: TimelineNodeAlignment,
     leads: LeadingColumn? = null,
 ) {
     RailListRow(
@@ -311,6 +320,7 @@ private fun BranchRow(
         disabledContainerColour = Color.Transparent,
         edged = false,
         gapBelow = 0.dp,
+        nodeAlignment = nodeAlignment,
         leads = leads,
     )
 }

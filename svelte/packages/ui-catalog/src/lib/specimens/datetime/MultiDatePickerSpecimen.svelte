@@ -7,8 +7,8 @@
 </script>
 
 <MultiDatePicker
-	values={[day(18), day(19), day(24)]}
-	onValuesChange={() => onactivate?.()}
+	value={[day(18), day(19), day(24)]}
+	onValueChange={() => onactivate?.()}
 	today={day(12)}
 	{disabled}
 	style="max-width: 256px; {style}"

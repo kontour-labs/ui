@@ -95,6 +95,38 @@ test.describe('Timeline', () => {
 		await expect(listIn(page).locator('.k-rail-bunch > g')).toHaveCount(3);
 	});
 
+	for (const query of ['', '?style=plain', '?centred'])
+		test(`a row is no taller for a big node${query && `, ${query}`}`, async ({ page }) => {
+			await page.goto(`/tight${query}`);
+			expect(await page.locator('main li').evaluateAll((all) => all.map((it) => it.getBoundingClientRect().height))).toEqual(Array(6).fill(36));
+		});
+
+	test('a history’s nodes can be in the middle of their rows, and its lines meet them there', async ({ page }) => {
+		for (const [query, centred] of [['?history', false], ['?history&centred', true]] as const) {
+			await page.goto(`/tight${query}`);
+			const rows = await page.locator('main li').evaluateAll((all) =>
+				all.map((it) => {
+					const box = (of: Element) => of.getBoundingClientRect();
+					const [row, node] = [box(it), box(it.querySelector('.k-rail-node')!)];
+					const reach = (side: string) => [...it.querySelectorAll(`.k-rail-cell.${side}`)].map((leg) => box(leg));
+					return {
+						off: node.top + node.height / 2 - row.top - row.height / 2,
+						above: reach('above').map((leg) => node.top - leg.bottom),
+						below: reach('below').map((leg) => leg.top - node.bottom),
+						ends: [...reach('above').map((leg) => leg.top - row.top), ...reach('below').map((leg) => leg.bottom - row.bottom)],
+					};
+				}),
+			);
+			expect(rows).toHaveLength(4);
+			for (const { off, above, below, ends } of rows) {
+				if (centred) expect(off).toBeCloseTo(0, 0);
+				else expect(off).toBeLessThan(-4);
+				for (const gap of [...above, ...below]) expect(gap).toBeCloseTo(2, 0);
+				for (const end of ends) expect(end).toBeCloseTo(0, 0);
+			}
+		}
+	});
+
 	test('a node with an icon is big enough for it', async ({ page }) => {
 		await open(page, '/components/timeline');
 		await flip(page, 'Icons');

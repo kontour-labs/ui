@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.dp
 import io.kontour.ui.components.action.Button
 import io.kontour.ui.components.action.ButtonSize
 import io.kontour.ui.components.action.ButtonVariant
+import io.kontour.ui.components.list.ScrollbarDefaults
+import io.kontour.ui.components.list.scrollbar
 import io.kontour.ui.foundation.ContentScope
 import io.kontour.ui.foundation.RowContentScopeImpl
 import io.kontour.ui.foundation.Icon
@@ -505,7 +507,13 @@ private fun TooltipBubble(content: @Composable ContentScope.() -> Unit, modifier
             Modifier
                 .then(
                     if (overflows) {
-                        Modifier.verticalScroll(scroll, flingBehavior = ScrollDefaults.flingBehavior())
+                        Modifier
+                            .scrollbar(
+                                scroll,
+                                colour = if (card) Theme.colours.outlineStrong else Theme.colours.onSurfaceInverse,
+                                cornerInset = ScrollbarDefaults.cornerInset(Theme.shapes.container),
+                            )
+                            .verticalScroll(scroll, flingBehavior = ScrollDefaults.flingBehavior())
                     } else {
                         Modifier.layout { measurable, constraints ->
                             val placeable = measurable.measure(constraints.copy(maxHeight = Constraints.Infinity))

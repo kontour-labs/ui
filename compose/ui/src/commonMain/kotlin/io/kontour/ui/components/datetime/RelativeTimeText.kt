@@ -32,6 +32,12 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
+/** What a [RelativeTimeText] takes by default. */
+object RelativeTimeTextDefaults {
+    /** How close the moment is when the text says "now". */
+    val ImminentThreshold: Duration = 30.seconds
+}
+
 /**
  * A countdown that keeps itself current — "in 4 min", "now", "2 min ago".
  *
@@ -74,7 +80,7 @@ fun RelativeTimeText(
     modifier: Modifier = Modifier,
     style: TextStyle = LocalTextStyle.current,
     colour: Color = Color.Unspecified,
-    imminentThreshold: Duration = 30.seconds,
+    imminentThreshold: Duration = RelativeTimeTextDefaults.ImminentThreshold,
     announce: Boolean = true,
     animateValue: Boolean = false,
 ) = CountingDown(until, modifier, style, colour, imminentThreshold, announce, animateValue, clock = SystemClock)

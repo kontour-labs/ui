@@ -28,6 +28,138 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 On `main`, and in the next release.
 
+Nothing yet.
+
+---
+
+## 0.6.3 — 29 December 2026
+
+**Fixes, and names that follow the library's own rules.** Ten names have changed, so an app
+may have some to change too: [Migrating](migrating.md#062-to-063) has them in a table. The
+fixes are to calendars, charts, sheets, timelines, the command palette and what a screen
+reader hears. A Svelte app gets back the tone colours it lost in a production build. A
+Compose app has to be compiled again.
+
+### Breaking
+
+- **`Motion.deliberate` is gone**, and Svelte's `--k-motion-duration-deliberate` with it.
+  It was 600 milliseconds that no component used. If you did, write the number, or use
+  `slow`, which is 400.
+- **Ten names that didn't fit the rest of the library have changed**, in both libraries
+  unless it says otherwise. [Migrating](migrating.md) has them in a table, with the code
+  before and after:
+  - `SwipeAction` and `SwipeToDismiss` take a `containerColour`, not a `background`.
+  - `EventCalendar`'s `onDateClick` and `CalendarMonth`'s `onSelectedChange` are
+    `onDayClick`, as on `ActivityCalendar`.
+  - `MultiDatePicker` and `MultiDateField` have a `value`, not `values`, and the picker an
+    `onValueChange`, as `MultiSelect` has.
+  - A starting value says so: `initialRailExpanded`, and in Svelte
+    `new SelectState({ initialExpanded })`.
+  - `ActivityMark`'s `description` is `contentDescription`, and so is each decoration's of
+    a Compose `Avatar`.
+  - `pressable`'s `showsPress` is `showPress`.
+  - A table's `selected` colour is `selectedContainer`, beside `selectedContent`.
+  - `Stat` and `StateSwitcher` say `centre`, not `center`. This is Svelte only.
+  - `RadioGroup` takes its `value` before its `options`. This is Compose only.
+  - `Toolbar` and `VerticalToolbar` take a `PaddingValues` for their `contentPadding`. This
+    is Compose only. Svelte's can differ from side to side now too: `"4px 12px"`.
+
+### Added
+
+- **`CodeInput` takes a `shape`, `colours` and `metrics`**, as every other field does.
+- **Defaults that were only written into a signature have names**, in Compose, so an app can
+  say "twice the usual": `CodeInputDefaults.Length`, `BadgeDefaults.Max`,
+  `AvatarGroupDefaults.Max`, `MarqueeDefaults.Iterations`, `SearchFieldDefaults.Debounce`,
+  `FadingEdgesDefaults.FadeLength`, `EdgeVignetteDefaults.Height`,
+  `RelativeTimeTextDefaults.ImminentThreshold`, `SpinnerDefaults.strokeWidth`,
+  `AvatarDefaults.MaxCount`, `StepperDefaults.ValueRange`, `CardMaskDefaults.Groups`,
+  `SheetDetentDefaults.PartsHeight`, and `SkeletonTextDefaults`' `Lines`, `LineHeight`,
+  `LineSpacing` and `LastLineFraction`.
+- **`BranchTimeline` takes a `nodeAlignment`**, as `TimelineList` does: `Centre` puts each
+  node in the middle of its row, level with what is at the row's start.
+- **Every parameter of a function in the Svelte packages is described**, where an editor
+  shows it.
+- **`joinSentences`** joins sentences into one announcement, with no second full stop after
+  one that has its own. It is what `Strings.sentences` is made of, for an app that
+  translates that itself.
+- **`SupportingPaneScaffold` takes a `paneTitle`**, which a screen reader reads out as the
+  supporting pane opens in a sheet. The sheet had no name, and no way to give it one. For
+  Navigation 3 it is `supportingPane(paneTitle = "Filters")`.
+
+### Changed
+
+- **`CommandPalette` shows its commands' groups.** Commands next to each other with the
+  same `group` are drawn as one, under its name. `group` was there before and did
+  nothing, so check the order of your commands if you already give it: the palette keeps
+  the order it is given, and a group in two places has two headings. Once something is
+  typed there are no headings, and the closest commands come first as before.
+- **`NavSearch`'s colours reach the field where it is typed in place**, as in an open
+  rail. `containerColour` and `contentColour` coloured only the pill. Left out, both look
+  as they did. In Compose their defaults are now `Color.Unspecified`. `contentColour` now
+  also colours the pill's glyph and its placeholder, which stayed grey whatever you gave.
+
+### Fixed
+
+- **A tone's colours are there in a production build.** This is Svelte only. A `Banner`,
+  `Tag`, `TagGroupItem`, `ChipTag`, toast, `Span` with a `tone` or an `EventCalendar`'s
+  events had none, unless the app also had a `Callout` or a coachmark. In development they
+  were right. If you import `theme/tone.css` yourself to get round it, you can stop.
+- **`IndexScroller`, and the seam between two panes, show the keyboard's focus** in an app
+  that has no button. This is Svelte only, and for the same reason.
+- **A screen reader can read through a date picker's month.** This is Svelte only. The
+  calendar keeps weeks drawn above and below the ones on screen, and a screen reader was
+  told of them all: "20 rows". In TalkBack, going on from the weekdays' names went to a
+  week two months back, and took the calendar with it. Now it is told of the weeks on
+  screen.
+- **`Carousel` no longer cuts off what its pages draw above and below themselves**, such as
+  a card's shadow or its focus ring. This is Svelte only. At the sides pages still go out
+  of sight at the carousel's edge: give it a `contentPadding` for room there.
+- **`CommandPalette` stops clear of the foot of a short window**, as it does of its sides.
+  With a phone's keyboard up, a long list came down to touch it.
+- **A `HorizontalTimeline` and a tooltip that scroll show a scrollbar.** This is Compose
+  only: Svelte's did already. For a mouse, the timeline is a little taller where it
+  scrolls, so that the bar isn't over its words.
+- **A chart's `region` uses its style's `pattern` and `line`.** It took only the colour.
+  A pattern hatches the region in its own colour, and a line is an edge round it. A
+  `symbol` still does nothing, because a region has no points.
+- **A chart's `region` or `rule` at a category the axis hasn't got is left out.** The region
+  covered the whole chart, and a screen reader was told of both. One given a number that is
+  `NaN`, such as the average of nothing, is left out too.
+- **A half-ticked `TriStateCheckbox` in a `SelectionRow` is announced as one.** The row said
+  "not ticked" over it. Pressing the row then asks for `true`, whatever its `selected` is.
+- **A screen reader no longer hears two full stops** where a tooltip's title, a statistic's
+  label or a chart's name ends in one of its own. A translated `sentenceSeparator` is the
+  same. If you wrote a `sentences` of your own, make it of `joinSentences`.
+- **`ContextMenuArea` has a "More options" button for a screen reader.** This is Svelte
+  only: Compose had the action already. A screen reader can neither right-click nor hold,
+  and wasn't told that there was a menu.
+- **A row moved in a list with a header is read out by its place among the rows.** This is
+  Compose only. The first row under a header was "2 of 7", and is "1 of 6". `itemCount`
+  is counted as `index` is, header and all.
+- **Alt with an arrow in a text field leaves the row it is in where it is.** This is
+  Compose only. Away from a Mac, a field in a `ReorderableItem` let the keys go on to the
+  row, which moved from under the typing.
+- **A tap on an end of a `DateRangePicker`'s range no longer feels like a hold.** The tap
+  starts a new range, and played the long press as the finger landed. Now an end has to
+  be held to be felt.
+- **A mouse that carries a row in a sheet leaves the sheet where it is.** This is Svelte
+  only. A `ReorderableItem` dragged by the row itself, and anything else that is picked
+  up with a mouse, took the sheet along with it.
+- **A pinned `SheetPart` can take the place of another in one go.** This is Svelte only.
+  With one in an `{#if}` and one in its `{:else}`, neither was drawn after a change.
+- **A `TimelineRow` or `TimelineGroupRow` is no taller for a big node.** This is Svelte
+  only, in Chromium. A short row with an icon or several nodes in it was up to 11px too
+  tall.
+- **`ActivityCalendar` no longer crashes with small days.** This is Compose only. With a
+  `cellSize` under 9dp it threw `Cannot coerce value to an empty range`, whether or not
+  its days had marks.
+- **`ActivityCalendar`'s days keep the size they are given beside the weekdays' names.**
+  This is Svelte only. Under about 12px the names made each day larger than its
+  `cellSize`, and the days overlapped.
+- **A mark's ring that has no room in a small day isn't drawn**, in both libraries. At 8
+  pixels the first of two rings is drawn and the second isn't. In Svelte the second was a
+  blob to one side. Its `contentDescription` is still said.
+
 ---
 
 ## 0.6.2 — 29 December 2026

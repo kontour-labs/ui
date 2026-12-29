@@ -75,7 +75,7 @@
         "outline: Color = Color.Unspecified",
         "fill: Color = Color.Unspecified",
         "contentColour: Color = Color.Unspecified",
-        "description: String? = null"
+        "contentDescription: String? = null"
       ] },
       "AlertDialog": { "kind": "composable", "in": "ui/overlay", "params": [
         "visible: Boolean",
@@ -147,32 +147,38 @@
       "AvatarDecorationScope": { "kind": "class", "in": "ui/components/display" },
       "AvatarDecorationScope.count": { "kind": "function", "in": "ui/components/display", "params": [
         "value: Int",
-        "description: String? = null",
+        "contentDescription: String? = null",
         "at: AvatarCorner = AvatarCorner.TopEnd",
-        "max: Int = 99"
+        "max: Int = AvatarDefaults.MaxCount"
       ] },
       "AvatarDecorationScope.custom": { "kind": "function", "in": "ui/components/display", "params": [
         "at: AvatarCorner",
-        "description: String? = null",
+        "contentDescription: String? = null",
         "content: @Composable () -> Unit"
       ] },
       "AvatarDecorationScope.icon": { "kind": "function", "in": "ui/components/display", "params": [
         "icon: ImageVector",
-        "description: String?",
+        "contentDescription: String?",
         "at: AvatarCorner = AvatarCorner.BottomEnd",
         "containerColour: Color = Color.Unspecified"
       ] },
       "AvatarDecorationScope.status": { "kind": "function", "in": "ui/components/display", "params": [
         "colour: Color",
-        "description: String?",
+        "contentDescription: String?",
         "at: AvatarCorner = AvatarCorner.BottomEnd"
+      ] },
+      "AvatarDefaults": { "kind": "object", "in": "ui/components/display", "properties": [
+        "MaxCount: Int = 99"
       ] },
       "AvatarGroup": { "kind": "composable", "in": "ui/components/display", "params": [
         "names: List<String>",
         "modifier: Modifier = Modifier",
         "size: AvatarSize = AvatarSize.Small",
-        "max: Int = 4",
+        "max: Int = AvatarGroupDefaults.Max",
         "contentDescription: String? = null"
+      ] },
+      "AvatarGroupDefaults": { "kind": "object", "in": "ui/components/display", "properties": [
+        "Max: Int = 4"
       ] },
       "AvatarSize": { "kind": "class", "in": "ui/components/display", "params": [
         "diameter: Dp"
@@ -192,12 +198,13 @@
       "Badge": { "kind": "composable", "in": "ui/components/display", "params": [
         "modifier: Modifier = Modifier",
         "count: Int? = null",
-        "max: Int = 9",
+        "max: Int = BadgeDefaults.Max",
         "containerColour: Color = Theme.colours.danger.solid",
         "contentColour: Color = Theme.colours.danger.onSolid",
         "contentDescription: String? = null"
       ] },
       "BadgeDefaults": { "kind": "object", "in": "ui/components/display", "properties": [
+        "Max: Int = 9",
         "Overhang: Float = 0.5f"
       ] },
       "BadgedBox": { "kind": "composable", "in": "ui/components/display", "params": [
@@ -280,6 +287,7 @@
         "nodeSize: Dp = TimelineDefaults.NodeSize",
         "laneWidth: Dp = BranchTimelineDefaults.LaneWidth",
         "gutterWidth: Dp = TimelineDefaults.GutterWidth",
+        "nodeAlignment: TimelineNodeAlignment = TimelineNodeAlignment.FirstLine",
         "content: BranchTimelineScope.(item: T) -> Unit"
       ] },
       "BranchTimelineColours": { "kind": "class", "in": "ui/components/display", "params": [
@@ -419,7 +427,7 @@
       "CalendarMonth": { "kind": "composable", "in": "ui/components/datetime", "params": [
         "month: LocalDate",
         "isSelected: (LocalDate) -> Boolean",
-        "onSelectedChange: (LocalDate) -> Unit",
+        "onDayClick: (LocalDate) -> Unit",
         "modifier: Modifier = Modifier",
         "enabled: Boolean = true",
         "isDateSelectable: (LocalDate) -> Boolean = { true }",
@@ -484,6 +492,9 @@
       ] },
       "CardDefaults.shadow": { "kind": "composable", "in": "ui/components/display", "params": [
         "variant: CardVariant"
+      ] },
+      "CardMaskDefaults": { "kind": "object", "in": "ui/components/text", "properties": [
+        "Groups: List<Int>"
       ] },
       "CardVariant": { "kind": "enum", "in": "ui/components/display", "entries": ["Elevated", "Outlined", "Filled"] },
       "Carousel": { "kind": "composable", "in": "ui/components/display", "params": [
@@ -646,7 +657,7 @@
         "state: TextFieldState",
         "modifier: Modifier = Modifier",
         "enabled: Boolean = true",
-        "length: Int = 6",
+        "length: Int = CodeInputDefaults.Length",
         "label: String? = null",
         "supporting: String? = null",
         "errorMessage: String? = null",
@@ -654,7 +665,13 @@
         "allowLetters: Boolean = false",
         "onComplete: ((String) -> Unit)? = null",
         "variant: TextFieldVariant = TextFieldVariant.Outlined",
+        "shape: Shape = Theme.shapes.field",
+        "colours: TextFieldColours = TextFieldDefaults.colours(variant)",
+        "metrics: TextFieldMetrics = TextFieldDefaults.metrics()",
         "interactionSource: MutableInteractionSource? = null"
+      ] },
+      "CodeInputDefaults": { "kind": "object", "in": "ui/components/text", "properties": [
+        "Length: Int = 6"
       ] },
       "Color.invisible": { "kind": "function", "in": "ui/theme", "params": [] },
       "Color.toHex": { "kind": "function", "in": "ui/foundation", "params": [
@@ -1186,6 +1203,9 @@
         "hasText: Boolean"
       ] },
       "DroppedData.readText": { "kind": "function", "in": "ui/dragdrop", "params": [] },
+      "EdgeVignetteDefaults": { "kind": "object", "in": "ui/motion", "properties": [
+        "Height: Dp = 80.dp"
+      ] },
       "Elevation": { "kind": "class", "in": "ui/theme", "params": [
         "flat: Shadow = Shadow.None",
         "low: Shadow",
@@ -1228,7 +1248,7 @@
         "enabled: Boolean = true",
         "now: LocalDateTime? = EventCalendarDefaults.currentDateTime()",
         "onEventClick: ((CalendarEvent) -> Unit)? = null",
-        "onDateClick: ((LocalDate) -> Unit)? = null",
+        "onDayClick: ((LocalDate) -> Unit)? = null",
         "onTimeClick: ((LocalDateTime) -> Unit)? = null",
         "onCreateRequest: ((start: LocalDateTime, end: LocalDateTime) -> Unit)? = null",
         "onEventMove: ((event: CalendarEvent, start: LocalDateTime, end: LocalDateTime) -> Unit)? = null",
@@ -1380,6 +1400,9 @@
       "FabSize": { "kind": "enum", "in": "ui/components/action", "properties": [
         "height: Dp"
       ], "entries": ["Small", "Medium", "Large"] },
+      "FadingEdgesDefaults": { "kind": "object", "in": "ui/components/list", "properties": [
+        "FadeLength: Dp = 24.dp"
+      ] },
       "Feedback": { "kind": "value", "in": "ui/interaction", "properties": [
         "Feedback: FeedbackDispatcher"
       ] },
@@ -1972,6 +1995,7 @@
         "nodeSize: Dp = TimelineDefaults.NodeSize",
         "laneWidth: Dp = BranchTimelineDefaults.LaneWidth",
         "gutterWidth: Dp = TimelineDefaults.GutterWidth",
+        "nodeAlignment: TimelineNodeAlignment = TimelineNodeAlignment.FirstLine",
         "content: BranchTimelineScope.(item: T) -> Unit"
       ] },
       "LazyListScope.dragItems": { "kind": "function", "in": "ui/dragdrop", "params": [
@@ -2380,6 +2404,7 @@
         "conventions: DateTimeConventions"
       ] },
       "MarqueeDefaults": { "kind": "object", "in": "ui/motion", "properties": [
+        "Iterations: Int = 3",
         "Pause: Duration = 1600.milliseconds",
         "Velocity: Dp = 40.dp",
         "Gap: Dp"
@@ -2626,7 +2651,7 @@
       "Modifier.edgeVignette": { "kind": "composable", "in": "ui/motion", "params": [
         "topFade: Float",
         "bottomFade: Float",
-        "height: Dp = 80.dp",
+        "height: Dp = EdgeVignetteDefaults.Height",
         "colour: Color = Theme.colours.background"
       ] },
       "Modifier.elevation": { "kind": "function", "in": "ui/foundation", "params": [
@@ -2636,7 +2661,7 @@
       "Modifier.fadingEdges": { "kind": "composable", "in": "ui/components/list", "params": [
         "state: ScrollableState",
         "orientation: Orientation = Orientation.Vertical",
-        "fadeLength: Dp = 24.dp"
+        "fadeLength: Dp = FadingEdgesDefaults.FadeLength"
       ] },
       "Modifier.fillPattern": { "kind": "composable", "in": "ui/foundation", "params": [
         "pattern: FillPattern",
@@ -2657,7 +2682,7 @@
         "onChanged: (TransformGestureValue) -> Unit"
       ] },
       "Modifier.marquee": { "kind": "composable", "in": "ui/motion", "params": [
-        "iterations: Int = 3",
+        "iterations: Int = MarqueeDefaults.Iterations",
         "pause: Duration = MarqueeDefaults.Pause",
         "velocity: Dp = MarqueeDefaults.Velocity",
         "gap: Dp = MarqueeDefaults.Gap",
@@ -2695,7 +2720,7 @@
         "onLongClickLabel: String? = null",
         "onDoubleClick: (() -> Unit)? = null",
         "pressScale: Float = IndicationDefaults.PressScale",
-        "showsPress: Boolean = true",
+        "showPress: Boolean = true",
         "minimumTouchTarget: Boolean = true",
         "selected: Boolean? = null",
         "interactionSource: MutableInteractionSource? = null"
@@ -2784,7 +2809,6 @@
         "fast: Int",
         "default: Int",
         "slow: Int",
-        "deliberate: Int",
         "standard: Easing",
         "enter: Easing",
         "exit: Easing",
@@ -2812,7 +2836,7 @@
       "Motion.tweenSlow": { "kind": "function", "in": "ui/theme", "params": [] },
       "MotionAxis": { "kind": "enum", "in": "ui/motion", "entries": ["X", "Y", "Z"] },
       "MultiDateField": { "kind": "composable", "in": "ui/components/datetime", "params": [
-        "values: Set<LocalDate>",
+        "value: Set<LocalDate>",
         "onClick: () -> Unit",
         "modifier: Modifier = Modifier",
         "enabled: Boolean = true",
@@ -2824,8 +2848,8 @@
         "interactionSource: MutableInteractionSource? = null"
       ] },
       "MultiDatePicker": { "kind": "composable", "in": "ui/components/datetime", "params": [
-        "values: Set<LocalDate>",
-        "onValuesChange: (Set<LocalDate>) -> Unit",
+        "value: Set<LocalDate>",
+        "onValueChange: (Set<LocalDate>) -> Unit",
         "modifier: Modifier = Modifier",
         "enabled: Boolean = true",
         "today: LocalDate? = null",
@@ -2837,7 +2861,7 @@
         "nextIcon: ImageVector? = Theme.icons.chevronForward",
         "todayIcon: ImageVector? = Theme.icons.today",
         "chooserIcon: ImageVector? = null",
-        "navigation: CalendarNavigationState = rememberCalendarNavigationState( values.minOrNull() ?: today ?: remember { DatePickerDefaults.currentDate() } )",
+        "navigation: CalendarNavigationState = rememberCalendarNavigationState( value.minOrNull() ?: today ?: remember { DatePickerDefaults.currentDate() } )",
         "formats: LocaleFormats = Theme.formats",
         "firstDayOfWeek: DayOfWeek = formats.conventions.firstDayOfWeek"
       ] },
@@ -3034,8 +3058,8 @@
         "placement: NavExpandPlacement = NavExpandPlacement.AboveKeyboard",
         "placeholder: String = Theme.strings.search",
         "searchIcon: ImageVector? = Theme.icons.search",
-        "containerColour: Color = NavExpandingSlotDefaults.containerColour()",
-        "contentColour: Color = Theme.colours.content",
+        "containerColour: Color = Color.Unspecified",
+        "contentColour: Color = Color.Unspecified",
         "onQuery: ((String) -> Unit)? = null",
         "onSearch: ((String) -> Unit)? = null",
         "windowInsets: WindowInsets = WindowInsets.allEdges",
@@ -3535,8 +3559,8 @@
         "interactionSource: MutableInteractionSource? = null"
       ] },
       "RadioGroup": { "kind": "composable", "in": "ui/components/selection", "params": [
-        "options: List<T>",
         "value: T?",
+        "options: List<T>",
         "onValueChange: (T) -> Unit",
         "modifier: Modifier = Modifier",
         "enabled: Boolean = true",
@@ -3616,9 +3640,12 @@
         "modifier: Modifier = Modifier",
         "style: TextStyle = LocalTextStyle.current",
         "colour: Color = Color.Unspecified",
-        "imminentThreshold: Duration = 30.seconds",
+        "imminentThreshold: Duration = RelativeTimeTextDefaults.ImminentThreshold",
         "announce: Boolean = true",
         "animateValue: Boolean = false"
+      ] },
+      "RelativeTimeTextDefaults": { "kind": "object", "in": "ui/components/datetime", "properties": [
+        "ImminentThreshold: Duration = 30.seconds"
       ] },
       "RelativeUnit": { "kind": "enum", "in": "ui/locale", "entries": ["Second", "Minute", "Hour", "Day", "Week", "Month", "Year"] },
       "ReorderHandleSide": { "kind": "enum", "in": "ui/components/list", "entries": ["Start", "End"] },
@@ -3919,7 +3946,7 @@
         "clearIcon: ImageVector? = Theme.icons.close",
         "clearLabel: String = Theme.strings.clearSearch",
         "supporting: String? = null",
-        "debounce: Duration = 250.milliseconds",
+        "debounce: Duration = SearchFieldDefaults.Debounce",
         "onQuery: ((String) -> Unit)? = null",
         "onSearch: ((String) -> Unit)? = null",
         "variant: TextFieldVariant = TextFieldVariant.Filled",
@@ -3927,6 +3954,9 @@
         "colours: TextFieldColours = TextFieldDefaults.colours(variant)",
         "metrics: TextFieldMetrics = TextFieldDefaults.metrics()",
         "interactionSource: MutableInteractionSource? = null"
+      ] },
+      "SearchFieldDefaults": { "kind": "object", "in": "ui/components/text", "properties": [
+        "Debounce: Duration = 250.milliseconds"
       ] },
       "SecretField": { "kind": "composable", "in": "ui/components/text", "params": [
         "state: TextFieldState",
@@ -4106,10 +4136,13 @@
         "height: Dp"
       ] },
       "SheetDetent.parts": { "kind": "function", "in": "ui/sheet", "params": [
-        "fallback: Dp = 96.dp"
+        "fallback: Dp = SheetDetentDefaults.PartsHeight"
       ] },
       "SheetDetent.peek": { "kind": "function", "in": "ui/sheet", "params": [
         "fallback: Dp"
+      ] },
+      "SheetDetentDefaults": { "kind": "object", "in": "ui/sheet", "properties": [
+        "PartsHeight: Dp = 96.dp"
       ] },
       "SheetEdgeMorph": { "kind": "class", "in": "ui/sheet", "params": [
         "from: SheetDetent? = null",
@@ -4209,10 +4242,16 @@
       ] },
       "SkeletonText": { "kind": "composable", "in": "ui/components/display", "params": [
         "modifier: Modifier = Modifier",
-        "lines: Int = 3",
-        "lineHeight: Dp = 12.dp",
-        "verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(8.dp)",
-        "lastLineFraction: Float = 0.6f"
+        "lines: Int = SkeletonTextDefaults.Lines",
+        "lineHeight: Dp = SkeletonTextDefaults.LineHeight",
+        "verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(SkeletonTextDefaults.LineSpacing)",
+        "lastLineFraction: Float = SkeletonTextDefaults.LastLineFraction"
+      ] },
+      "SkeletonTextDefaults": { "kind": "object", "in": "ui/components/display", "properties": [
+        "Lines: Int = 3",
+        "LineHeight: Dp = 12.dp",
+        "LineSpacing: Dp = 8.dp",
+        "LastLineFraction: Float = 0.6f"
       ] },
       "Slider": { "kind": "composable", "in": "ui/components/selection", "params": [
         "value: Float",
@@ -4279,7 +4318,7 @@
         "modifier: Modifier = Modifier",
         "size: Dp = Theme.sizing.iconMedium",
         "colour: Color = LocalContentColour.current",
-        "strokeWidth: Dp = (size.value / 9f).dp.coerceAtLeast(1.5.dp)",
+        "strokeWidth: Dp = SpinnerDefaults.strokeWidth(size)",
         "contentDescription: String? = null",
         "initialAngle: Float = SpinnerDefaults.InitialAngle",
         "initialSweep: Float? = null"
@@ -4293,6 +4332,9 @@
         "InitialAngle: Float = 0f",
         "OpeningPhase: Float = 0.5f",
         "OpeningSweep: Float"
+      ] },
+      "SpinnerDefaults.strokeWidth": { "kind": "function", "in": "ui/components/display", "params": [
+        "size: Dp"
       ] },
       "SplitButton": { "kind": "composable", "in": "ui/components/action", "params": [
         "onClick: () -> Unit",
@@ -4453,7 +4495,7 @@
         "contentDescription: String",
         "modifier: Modifier = Modifier",
         "enabled: Boolean = true",
-        "valueRange: IntRange = 0..99",
+        "valueRange: IntRange = StepperDefaults.ValueRange",
         "step: Int = 1",
         "size: ButtonSize = ButtonSize.Medium",
         "valueWidth: Dp = StepperDefaults.ValueWidth",
@@ -4466,6 +4508,7 @@
         "interactionSource: MutableInteractionSource? = null"
       ] },
       "StepperDefaults": { "kind": "object", "in": "ui/components/selection", "properties": [
+        "ValueRange: IntRange = 0..99",
         "ValueWidth: Dp = 40.dp",
         "MinWidth: Dp = 144.dp"
       ] },
@@ -4531,7 +4574,7 @@
         "peopleCount: (count: Quantity) -> String = { count -> count.select(one = \"${count.formatted} person\", other = \"${count.formatted} people\") }",
         "unknownInitials: String = \"?\"",
         "tourPosition: (position: Quantity, count: Quantity) -> String = { position, count -> \"${position.formatted} / ${count.formatted}\" }",
-        "sentences: (List<String>) -> String = { parts -> parts.joinToString(\". \") }",
+        "sentences: (List<String>) -> String = { parts -> joinSentences(parts, \". \") }",
         "search: String = \"Search\"",
         "clearSearch: String = \"Clear search\"",
         "select: String = \"Select…\"",
@@ -4692,7 +4735,8 @@
         "twoPane: Boolean = LocalWindowSizeClass.current.width.hasRoomForTwoPanes",
         "supportingWeight: Float = PaneScaffoldDefaults.SupportingWeight",
         "resizable: Boolean = false",
-        "showDivider: Boolean = true"
+        "showDivider: Boolean = true",
+        "paneTitle: String? = null"
       ] },
       "Surface": { "kind": "composable", "in": "ui/foundation", "params": [
         "modifier: Modifier = Modifier",
@@ -4720,7 +4764,7 @@
         "label: String",
         "icon: ImageVector",
         "onAction: () -> Unit",
-        "background: Color",
+        "containerColour: Color",
         "fullSwipe: Boolean = true",
         "fullSwipeConfirmation: Boolean? = null",
         "tapConfirmation: Boolean? = null"
@@ -4763,7 +4807,7 @@
         "icon: ImageVector",
         "modifier: Modifier = Modifier",
         "enabled: Boolean = true",
-        "background: Color = Theme.colours.danger.solid",
+        "containerColour: Color = Theme.colours.danger.solid",
         "state: SwipeActionsState = rememberSwipeActionsState()",
         "shape: Shape = Theme.shapes.container",
         "actionShape: Shape = ListItemDefaults.Shape",
@@ -4916,7 +4960,7 @@
         "headerContent: Color",
         "content: Color",
         "stripe: Color",
-        "selected: Color",
+        "selectedContainer: Color",
         "selectedContent: Color",
         "lines: Color",
         "headerLine: Color"
@@ -4934,7 +4978,7 @@
         "headerContent: Color = Theme.colours.contentMuted",
         "content: Color = Theme.colours.content",
         "stripe: Color = Theme.colours.surfaceSunken",
-        "selected: Color = Theme.colours.accent.container",
+        "selectedContainer: Color = Theme.colours.accent.container",
         "selectedContent: Color = Theme.colours.accent.onContainer",
         "lines: Color = Theme.colours.outlineSubtle",
         "headerLine: Color = Theme.colours.outline"
@@ -5432,12 +5476,12 @@
         "shape: Shape = ToolbarDefaults.Shape",
         "containerColour: Color = Theme.colours.surface",
         "shadow: Shadow = Theme.elevation.medium",
-        "contentPadding: Dp = ToolbarDefaults.ContentPadding",
+        "contentPadding: PaddingValues = ToolbarDefaults.ContentPadding",
         "arrangement: Arrangement.Horizontal = Arrangement.spacedBy(Theme.spacing.xxs)",
         "content: @Composable RowScope.() -> Unit"
       ] },
       "ToolbarDefaults": { "kind": "object", "in": "ui/components/action", "properties": [
-        "ContentPadding: Dp",
+        "ContentPadding: PaddingValues",
         "Shape: CornerBasedShape",
         "DividerLength: Dp = 20.dp"
       ] },
@@ -5554,7 +5598,7 @@
         "shape: Shape = ToolbarDefaults.Shape",
         "containerColour: Color = Theme.colours.surface",
         "shadow: Shadow = Theme.elevation.medium",
-        "contentPadding: Dp = ToolbarDefaults.ContentPadding",
+        "contentPadding: PaddingValues = ToolbarDefaults.ContentPadding",
         "arrangement: Arrangement.Vertical = Arrangement.spacedBy(Theme.spacing.xxs)",
         "content: @Composable ColumnScope.() -> Unit"
       ] },
@@ -5656,7 +5700,7 @@
         "scheme: ColourScheme"
       ] },
       "cardMask": { "kind": "function", "in": "ui/components/text", "params": [
-        "groups: List<Int> = listOf(4, 4, 4, 4)"
+        "groups: List<Int> = CardMaskDefaults.Groups"
       ] },
       "closeEnclosingSheet": { "kind": "composable", "in": "ui/sheet", "params": [] },
       "collapseProgress": { "kind": "function", "in": "ui/nav", "params": [
@@ -5794,6 +5838,10 @@
       ] },
       "isPageTransitionActive": { "kind": "composable", "in": "ui/motion", "params": [] },
       "jetBrainsMonoFontFamily": { "kind": "composable", "in": "ui/theme", "params": [] },
+      "joinSentences": { "kind": "function", "in": "ui/theme", "params": [
+        "parts: List<String>",
+        "separator: String"
+      ] },
       "kontourColourScheme": { "kind": "function", "in": "ui/theme", "params": [
         "dark: Boolean",
         "contrast: ContrastLevel"
@@ -5964,7 +6012,7 @@
       ] },
       "rememberNavSearchState": { "kind": "composable", "in": "ui/nav", "params": [] },
       "rememberNavigationSuiteState": { "kind": "composable", "in": "ui/nav", "params": [
-        "railExpanded: Boolean = false"
+        "initialRailExpanded: Boolean = false"
       ] },
       "rememberOverlayHostState": { "kind": "composable", "in": "ui/overlay", "params": [] },
       "rememberOverlayQueue": { "kind": "composable", "in": "ui/overlay", "params": [
@@ -6457,7 +6505,9 @@
         "resizable: Boolean = false",
         "showDivider: Boolean = true"
       ] },
-      "supportingPane": { "kind": "function", "in": "ui/nav3", "params": [] }
+      "supportingPane": { "kind": "function", "in": "ui/nav3", "params": [
+        "paneTitle: String? = null"
+      ] }
     },
     "haptics": {
       "HapticCapability": { "kind": "class", "in": "haptics", "params": [

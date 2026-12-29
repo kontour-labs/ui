@@ -1,6 +1,8 @@
 package io.kontour.ui.components.calendar
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
@@ -15,7 +17,14 @@ import kotlin.test.assertTrue
  * An event cut off by the edge of the view is square on that side, and rounded
  * where it really ends: a bar at its start or end, a block at its top or foot.
  */
+@OptIn(InternalComposeUiApi::class)
 class CutShapeTest {
+
+    init {
+        // A composition does this, and there is none here: without it the class
+        // passes only after another that has one.
+        registerSkikoComposeImplementation()
+    }
 
     private fun rounded(shape: androidx.compose.ui.graphics.Shape, direction: LayoutDirection = LayoutDirection.Ltr) =
         when (val outline = shape.createOutline(Size(100f, 20f), direction, Density(1f))) {

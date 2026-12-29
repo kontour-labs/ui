@@ -1270,7 +1270,7 @@ val componentRegistry: List<ComponentSpec> = buildList {
                 events = remember { demoCalendarEvents(today) },
                 now = LocalDateTime(2026, 10, 14, 11, 20),
                 enabled = enabled,
-                onDateClick = { onActivate() },
+                onDayClick = { onActivate() },
                 // A size of its own: a calendar fills whatever it is given,
                 // and a specimen is given nothing.
                 modifier = modifier.width(260.dp).height(480.dp),
@@ -1310,8 +1310,8 @@ val componentRegistry: List<ComponentSpec> = buildList {
                 today = end,
                 marksFor = { date, _ ->
                     when (date) {
-                        holiday -> listOf(ActivityMark(corner = warning, description = "Public holiday"))
-                        end.minus(DatePeriod(days = 10)) -> listOf(ActivityMark(dot = info, description = "Trip"))
+                        holiday -> listOf(ActivityMark(corner = warning, contentDescription = "Public holiday"))
+                        end.minus(DatePeriod(days = 10)) -> listOf(ActivityMark(dot = info, contentDescription = "Trip"))
                         else -> emptyList()
                     }
                 },
@@ -3045,7 +3045,7 @@ val componentRegistry: List<ComponentSpec> = buildList {
             CalendarMonth(
                 month = SpecimenMonth,
                 isSelected = { it == SpecimenDate },
-                onSelectedChange = { onActivate() },
+                onDayClick = { onActivate() },
                 today = SpecimenToday,
                 // A narrow phone's worth of width. Unbounded, a calendar takes
                 // `CalendarMonthDefaults.MaxWidth` — 308dp, which is correct and
@@ -3120,8 +3120,8 @@ val componentRegistry: List<ComponentSpec> = buildList {
             // Two neighbours and one apart, so the picture shows chosen
             // neighbours as two circles rather than a band.
             MultiDatePicker(
-                values = setOf(SpecimenDate, LocalDate(2026, 6, 19), LocalDate(2026, 6, 24)),
-                onValuesChange = { onActivate() },
+                value = setOf(SpecimenDate, LocalDate(2026, 6, 19), LocalDate(2026, 6, 24)),
+                onValueChange = { onActivate() },
                 today = SpecimenToday,
                 modifier = modifier.widthIn(max = SpecimenGridWidth),
                 enabled = enabled,

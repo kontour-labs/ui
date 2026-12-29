@@ -748,7 +748,18 @@ MAX_SILENT_FOCUS_TRAPS = 0
 # been a private constant of the modal's and is now `SheetState.followBack`'s
 # default, where an app can read it. A fact about how a sheet answers back
 # rather than a dial a brand turns.
-MAX_DEFAULTS_LITERALS = 111
+#
+# **122**, raised 2026-12-29 for 0.6.3: eleven numbers that were written straight
+# into signatures, as the ones that took this to 99 were. A code's six boxes, a
+# badge's 9, a group's four avatars, a marquee's three passes, a search's 250ms,
+# how far two fades reach, the half minute that is "now", and a skeleton
+# paragraph's lines. The same numbers, now where an app can read them.
+#
+# **132**, raised again the same day: the six that were left, found by the rule in
+# `checkApiConventions` that now refuses a number in a function's default. A
+# spinner's ninth and its 1.5dp, an avatar's 99, a stepper's 0 to 99, a card's four
+# fours, a skeleton paragraph's 8dp and a sheet's 96dp until it is measured.
+MAX_DEFAULTS_LITERALS = 132
 
 # Every field on `ComponentDefaults` is read by something.
 #

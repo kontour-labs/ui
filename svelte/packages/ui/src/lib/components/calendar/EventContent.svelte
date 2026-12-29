@@ -13,6 +13,7 @@
 	import Icon from '../../foundation/Icon.svelte';
 	import { useTheme } from '../../theme/context.svelte.ts';
 	import './event-calendar.css';
+	import '../../theme/tone.css';
 	import { eventTimes } from './event-words.ts';
 	import { directionOf } from './words-direction.ts';
 

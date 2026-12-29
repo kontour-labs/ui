@@ -221,7 +221,7 @@ private fun ChatRow(
                 label = if (chat.pinned) "Unpin" else "Pin",
                 icon = if (chat.pinned) Tabler.Outline.PinnedOff else Tabler.Outline.Pin,
                 onAction = onPin,
-                background = Theme.colours.accent.solid,
+                containerColour = Theme.colours.accent.solid,
             ),
         ),
         end = listOf(
@@ -229,7 +229,7 @@ private fun ChatRow(
                 label = "Archive",
                 icon = Tabler.Outline.Archive,
                 onAction = onArchive,
-                background = Theme.colours.warning.solid,
+                containerColour = Theme.colours.warning.solid,
             ),
         ),
         shape = position.shape(ListItemDefaults.Shape, ListItemDefaults.InnerCorner, Orientation.Vertical),

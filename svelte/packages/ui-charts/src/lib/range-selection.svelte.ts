@@ -84,7 +84,14 @@ export class ChartRangeSelectionState<X = unknown, Y = unknown> {
 		return this.xStart === null;
 	}
 
-	/** Marks from one place to another across, and for a box from one value to another up. Give each pair in order. */
+	/**
+	 * Marks from one place to another across, and for a box from one value to another up. Give each pair in order.
+	 *
+	 * @param xStart Where the range starts across.
+	 * @param xEnd Where the range ends across.
+	 * @param yStart Where a box starts up. `null` for a stretch across.
+	 * @param yEnd Where a box ends up. `null` for a stretch across.
+	 */
 	select(xStart: X, xEnd: X, yStart: Y | null = null, yEnd: Y | null = null): void {
 		this.#marked = { xStart, xEnd, yStart, yEnd };
 	}

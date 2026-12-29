@@ -8,6 +8,7 @@ import { useOverlayHost } from './overlay-host-state.svelte.ts';
 import { hoverDelay, isOver } from './tooltip-parts.ts';
 import TooltipOverlay from './TooltipOverlay.svelte';
 
+/** What a `tooltip` can be given, besides its words. */
 export interface TooltipOptions {
 	/** Which side of the control it is on. Another, where there is no room. */
 	side?: OverlaySide;
@@ -35,6 +36,8 @@ export interface TooltipOptions {
  *
  * On a link, a picture or a field, holding a finger is the browser's own, and
  * opens the browser's menu and not this.
+ *
+ * @param content What it says.
  */
 export function tooltip(content: Slot, { side = 'top', alignment = 'centre', enabled = true }: TooltipOptions = {}): Attachment<HTMLElement> {
 	return (element) => {

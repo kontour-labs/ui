@@ -26,7 +26,7 @@
 		onlongpress: values['Long press'] ? () => (said = 'Pinned') : undefined,
 		longPressLabel: 'Pin',
 		pressScale: Number(values['Press scale']),
-		showsPress: values['Shows its press'] === true,
+		showPress: values['Shows its press'] === true,
 	})}
 >
 	{#if values['Small']}

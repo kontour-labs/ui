@@ -230,6 +230,39 @@ class CalendarWeekScrollTest {
         assertEquals(LocalDate(2026, 6, 1), navigation.visibleMonth, "moving the range's end scrolled the weeks")
     }
 
+    /** A tap on a range's end starts a new range, so it isn't felt as a hold. Kept still, it is one. */
+    @Test
+    fun aRangesEndIsFeltWhenItIsHeldAndNotWhenItIsTapped() = runComposeUiTest {
+        val picked = Picked()
+        val felt = mutableListOf<FeedbackIntent>()
+        picker(LocalDate(2026, 6, 1), picked, start = LocalDate(2026, 6, 10), end = LocalDate(2026, 6, 12), felt = felt)
+        val end = centre(LocalDate(2026, 6, 12))
+        onRoot().performTouchInput { down(end) }
+        mainClock.advanceTimeBy(100)
+        assertEquals(emptyList(), felt, "felt as it was pressed")
+        mainClock.advanceTimeBy(300)
+        waitForIdle()
+        assertEquals(listOf(FeedbackIntent.LongPress), felt, "the hold")
+        onRoot().performTouchInput { up() }
+        waitForIdle()
+
+        // Let go where it was, it has started a new range. A tap ends that on the
+        // 16th, and another is a tap on an end.
+        repeat(2) {
+            felt.clear()
+            val tapped = centre(LocalDate(2026, 6, 16))
+            onRoot().performTouchInput {
+                down(tapped)
+                up()
+            }
+            waitForIdle()
+        }
+        mainClock.advanceTimeBy(500)
+        assertTrue(FeedbackIntent.LongPress !in felt, "a tap felt like a hold: $felt")
+        assertEquals(LocalDate(2026, 6, 16), picked.start)
+        assertNull(picked.end)
+    }
+
     /** A mouse draws a range as soon as it moves, and carried to the bottom it runs on into the next month. */
     @Test
     fun aMouseCarriedToTheBottomRunsTheRangeIntoTheNextMonth() = runComposeUiTest {

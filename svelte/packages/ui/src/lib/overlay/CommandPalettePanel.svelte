@@ -12,7 +12,7 @@
 	import { enclosingTheme, useTheme } from '../theme/context.svelte.ts';
 	import { lengthValue, styles } from '../theme/css.ts';
 	import { componentDefaults } from '../theme/generated/tokens.ts';
-	import { commandsFor, type Command } from './command-matching.ts';
+	import { commandRuns, commandsFor, type Command } from './command-matching.ts';
 	import type { CommandPaletteProps } from './CommandPalette.svelte';
 	import { layerInsets, panelShadow } from './dialog-parts.svelte.ts';
 	import { enclosingShown } from './overlay-host-state.svelte.ts';
@@ -49,6 +49,7 @@
 	provideGroup();
 
 	const found = $derived(commandsFor(commands, query, matches, similarity));
+	const runs = $derived(commandRuns(found, !query.trim()));
 	// Back to the top at every key: what is typed changes the list, and the top is
 	// where the reader is looking.
 	let arrowed = $derived.by((): number | undefined => {
@@ -159,7 +160,7 @@
 			<div
 				bind:this={list}
 				id="{uid}-list"
-				class="list k-group"
+				class="list"
 				role="listbox"
 				aria-label={placeholder}
 				style:max-height={lengthValue(maxHeight)}
@@ -167,23 +168,31 @@
 				{@attach fadingEdges()}
 				{@attach scrollbar()}
 			>
-				{#each found as command, at (command.id)}
-					<ListItem
-						id="{uid}-{at}"
-						role="option"
-						tabindex={-1}
-						label={command.label}
-						leading={command.icon && glyph}
-						trailing={command.shortcut ? keys : undefined}
-						{...command.shortcut ? { 'aria-description': command.shortcut } : {}}
-						selected={at === highlighted}
-						disabled={command.disabled}
-						shape="var(--_inner)"
-						style="flex: none"
-						onclick={() => run(command)}
-					/>
-					{#snippet glyph()}<Icon icon={command.icon!} />{/snippet}
-					{#snippet keys()}<Kbd colour={command.disabled ? 'contentDisabled' : 'contentMuted'}>{command.shortcut}</Kbd>{/snippet}
+				{#each runs as { group, commands } (commands[0]!.command.id)}
+					{const heading = $derived(`${uid}-over-${commands[0]!.at}`)}
+					<div class="run" role={group ? 'group' : 'none'} aria-labelledby={group && heading}>
+						{#if group}<div id={heading} class="heading k-type-label-medium" role="presentation">{group}</div>{/if}
+						<div class="rows k-group" role="none">
+							{#each commands as { command, at } (command.id)}
+								<ListItem
+									id="{uid}-{at}"
+									role="option"
+									tabindex={-1}
+									label={command.label}
+									leading={command.icon && glyph}
+									trailing={command.shortcut ? keys : undefined}
+									{...command.shortcut ? { 'aria-description': command.shortcut } : {}}
+									selected={at === highlighted}
+									disabled={command.disabled}
+									shape="var(--_inner)"
+									style="flex: none"
+									onclick={() => run(command)}
+								/>
+								{#snippet glyph()}<Icon icon={command.icon!} />{/snippet}
+								{#snippet keys()}<Kbd colour={command.disabled ? 'contentDisabled' : 'contentMuted'}>{command.shortcut}</Kbd>{/snippet}
+							{/each}
+						</div>
+					</div>
 				{/each}
 			</div>
 		{:else}
@@ -204,19 +213,43 @@
 		align-items: flex-start;
 		justify-content: center;
 		box-sizing: border-box;
-		padding: calc(var(--_top) + var(--_down)) calc(var(--k-spacing-md) + var(--_right)) var(--_bottom) calc(var(--k-spacing-md) + var(--_left));
+		padding: calc(var(--_top) + var(--_down)) calc(var(--k-spacing-md) + var(--_right)) calc(var(--k-spacing-md) + var(--_bottom)) calc(var(--k-spacing-md) + var(--_left));
 		transform-origin: center;
 	}
 	.list {
 		display: flex;
 		flex: 0 1 auto;
 		flex-direction: column;
-		gap: var(--k-list-item-spacing);
 		min-height: 0;
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		/* A row brought into view stands clear of the fade. */
 		scroll-padding-block: 24px;
+	}
+	.run {
+		flex: none;
+	}
+	.rows {
+		display: flex;
+		flex-direction: column;
+		gap: var(--k-list-item-spacing);
+	}
+	.run + .run {
+		margin-top: calc(var(--k-list-item-spacing) + var(--_gap));
+	}
+	.heading {
+		padding-block: var(--k-spacing-xs);
+		padding-inline: var(--k-spacing-md) var(--k-spacing-xs);
+		color: var(--k-colour-content-muted);
+		overflow-wrap: break-word;
+		text-box: var(--k-text-box, trim-both text);
+	}
+	.run + .run > .heading {
+		padding-top: calc(var(--k-spacing-md) - var(--_gap));
+	}
+	/* The first of a group is brought into view with its name. */
+	.heading + .rows > :global(:first-child) {
+		scroll-margin-top: calc(var(--k-type-label-medium-size) * var(--k-type-label-medium-line-height) + var(--k-spacing-xs) * 2);
 	}
 	.none {
 		flex: none;

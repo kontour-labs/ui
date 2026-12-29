@@ -1,5 +1,6 @@
 package io.kontour.ui.components.text
 
+import io.kontour.ui.interaction.keepsRowStill
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.animation.AnimatedVisibility
@@ -447,6 +448,7 @@ internal fun TextFieldImpl(
                         .onPlaced { aim.input = it }
                         // One of several lines scrolls by a wheel, in a sheet too.
                         .ownsSheetWheel()
+                        .keepsRowStill()
                         .then(if (routed) Modifier.tapPlacesCaret(state, browser, requester) else Modifier)
                         .browserText(browser)
                         // Compose 1.13's element in a browser, kept holding the

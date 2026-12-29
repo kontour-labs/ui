@@ -57,6 +57,24 @@ test('typing finds, by a word that isn’t shown too, and puts the highlight bac
 	await expect(palette(page)).toBeVisible();
 });
 
+test('commands of a group are under its name, until something is typed', async ({ page }) => {
+	const groups = palette(page).getByRole('group');
+	await expect(groups).toHaveCount(2);
+	await expect(palette(page).getByRole('group', { name: 'Trips' }).getByRole('option')).toHaveText([/Plan a trip/, /Saved trips/]);
+	await expect(palette(page).getByRole('group', { name: 'App' }).getByRole('option')).toHaveCount(2);
+	// Each group has corners of its own.
+	const corners = await rows(page).evaluateAll((them) => them.map((it) => getComputedStyle(it.closest('.k-group-row')!)).map((it) => [parseFloat(it.borderTopLeftRadius) > 5, parseFloat(it.borderBottomLeftRadius) > 5]));
+	expect(corners).toEqual([[true, false], [false, true], [true, false], [false, true]]);
+	// The arrows go through the commands, and not by way of the names.
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('ArrowDown');
+	expect(await active(page)).toBe('Settings');
+	await page.keyboard.type('trip');
+	await expect(rows(page)).toHaveCount(2);
+	await expect(groups).toHaveCount(0);
+	await expect(palette(page).getByText('Trips', { exact: true })).toHaveCount(0);
+});
+
 test('Escape closes it at once, with words in the field too, and nothing is run', async ({ page }) => {
 	await page.keyboard.type('trip');
 	await page.keyboard.press('Escape');
@@ -110,6 +128,11 @@ test('a long list scrolls, and follows the arrows clear of its fade', async ({ p
 	await expect.poll(inside).toBe(true);
 	await page.keyboard.type('stop 1');
 	await expect.poll(() => list.evaluate((it) => it.scrollTop)).toBe(0);
+});
+
+test('stops clear of the foot of a short window', async ({ page }) => {
+	await page.setViewportSize({ width: 360, height: 320 });
+	await expect.poll(async () => { const box = (await palette(page).boundingBox())!; return Math.round(box.y + box.height); }).toBe(304);
 });
 
 test('stands clear of a phone’s sides, and stops at its width in a window', async ({ page }) => {

@@ -75,7 +75,7 @@ class KeyboardFocusRingTest {
         CalendarMonth(
             month = LocalDate(2026, 6, 1),
             isSelected = { false },
-            onSelectedChange = {},
+            onDayClick = {},
         )
     }
 
@@ -90,13 +90,13 @@ class KeyboardFocusRingTest {
     }
 
     /**
-     * `pressable(showsPress = false)` drops the press's wash and shrink, and
+     * `pressable(showPress = false)` drops the press's wash and shrink, and
      * the focus ring is not part of either: a quiet tile still says where the
-     * keyboard is. Added with `showsPress` for 0.5.13.
+     * keyboard is. Added with `showPress` for 0.5.13.
      */
     @Test
     fun aQuietPressableStillShowsWhereTheKeyboardIs() = ringAppears({ onNodeWithText("Claisebrook") }) {
-        Box(Modifier.pressable(onClick = {}, showsPress = false).padding(12.dp)) { Text("Claisebrook") }
+        Box(Modifier.pressable(onClick = {}, showPress = false).padding(12.dp)) { Text("Claisebrook") }
     }
 
     /**

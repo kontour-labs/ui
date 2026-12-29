@@ -27,6 +27,11 @@
 //   - A choice is a union of strings, `'primary' | 'secondary'`.
 //   - A function's or constructor's settings, where it takes an object of them,
 //     are a parameter called `options`, and each is listed as a parameter.
+//   - A parameter is described by a `@param name …` line in the comment over its
+//     function, method or constructor, or over any overload of it. A public one
+//     without fails both a plain run and `--write`, since an editor has nothing to
+//     show for it. `options` needs none, its members having comments of their own,
+//     and nor do the parameters of a function that is an interface's property.
 //   - What a class has because it `implements` an interface of the library's is
 //     listed there and not again, as an override isn't in Compose's manifest.
 
@@ -76,10 +81,31 @@ class Module {
 		return oneLine(this.source.slice(node.start, node.end));
 	}
 
+	/** What the comment over [node] is over: the `const`, for a name one declares. */
+	statement(node) {
+		if (node.type !== 'VariableDeclarator') return node;
+		return this.moduleBody.find((each) => each.start <= node.start && each.end >= node.end) ?? node;
+	}
+
+	/** The whole of the comment written over [node], without its stars. */
+	written(node) {
+		const before = this.source.slice(0, node.start).match(/\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*(?:export\s+(?:default\s+)?)?(?:readonly\s+)?$/);
+		return before?.[1].replace(/^\s*\*? ?/gm, '').trim();
+	}
+
+	/** What the `@param` lines of the comment over [node] say, by the parameter's name. */
+	described(node) {
+		const said = new Map();
+		for (const tag of (this.written(node) ?? '').split(/^(?=@\w)/m)) {
+			const [, name, text] = /^@param\s+(\w+)\s+([\s\S]+)$/.exec(tag) ?? [];
+			if (name) said.set(name, text.replace(/\s+/g, ' ').trim());
+		}
+		return said;
+	}
+
 	/** The first sentence of the comment written over [node], as plain words. */
 	comment(node) {
-		const before = this.source.slice(0, node.start).match(/\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*(?:export\s+(?:default\s+)?)?(?:readonly\s+)?$/);
-		const text = before?.[1].replace(/^\s*\*? ?/gm, '').trim().split(/\n\s*\n/)[0]?.replace(/\s+/g, ' ');
+		const text = this.written(node)?.split(/^@param\s/m)[0].trim().split(/\n\s*\n/)[0]?.replace(/\s+/g, ' ');
 		if (!text) return undefined;
 		return (/^.*?[.!?](?=\s+[A-Z*`[]|$)/.exec(text)?.[0] ?? text).replace(/\*\*([^*]+)\*\*/g, '$1');
 	}
@@ -290,33 +316,51 @@ function choices(module, node) {
 	}
 }
 
-function parameters(module, params) {
+/** Given for [docs] where only the class itself can call it, and nobody has to be told. */
+const nobody = new Map();
+
+/** `file: function(param)` for each public parameter that nothing describes. */
+const undescribed = new Set();
+
+/**
+ * The parameters of the function [name], and what [docs] has to say of each.
+ * [docs] is by the parameter's name, from the comments over the function.
+ */
+function parameters(module, params, name, docs) {
 	return params.flatMap((param) => {
 		let node = param.type === 'TSParameterProperty' ? param.parameter : param;
 		let fallback = null;
 		if (node.type === 'AssignmentPattern') [node, fallback] = [node.left, module.text(node.right)];
-		const name = node.type === 'RestElement' ? node.argument.name : node.name;
+		const own = node.type === 'RestElement' ? node.argument.name : node.name;
 		const type = node.typeAnnotation?.typeAnnotation;
 		// Destructured in the brackets, or taken whole and called `options`: either
 		// way its members are the settings a caller writes.
-		if (type && (name === 'options' || node.type === 'ObjectPattern')) {
+		if (type && (own === 'options' || node.type === 'ObjectPattern')) {
 			const defaults = node.type === 'ObjectPattern' ? destructured(module, node) : new Map();
 			return members(module, type).props.map((p) => written(p, defaults.get(p.name)));
 		}
+		const doc = docs.get(own);
+		// One taken apart in its brackets, `({ event, resolve }) =>`, has no name to describe, and its type is another library's.
+		if (!doc && own && docs !== nobody) undescribed.add(`${relative(root, module.path)}: ${name}(${own})`);
 		// `light = '#ffffff'` needs no annotation: TypeScript takes the type from the default.
 		const inferred = !node.typeAnnotation && param.right?.type === 'Literal' && typeof param.right.value;
-		return [written({ name, optional: !!node.optional || fallback !== null, type: inferred || module.annotation(node.typeAnnotation) }, fallback)];
+		return [written({ name: own, doc, optional: !!node.optional || fallback !== null, type: inferred || module.annotation(node.typeAnnotation) }, fallback)];
 	});
 }
 
 /** What each written prop is, by how it was written. Only `reference` reads it. */
 const details = new Map();
 
+/** The same for each method of a class, by the method's name, since two may take a parameter written alike. */
+const methodDetails = new Map();
+
 const written = (prop, fallback) => {
 	const text = asWritten(prop, fallback);
 	details.set(text, { name: prop.name, optional: !!prop.optional, type: prop.type, default: fallback ?? null, doc: prop.doc ?? details.get(text)?.doc ?? null });
 	return text;
 };
+
+const rowsOf = (params) => params?.map((param) => details.get(param)).filter(Boolean);
 
 const asWritten = (prop, fallback) =>
 	`${/^\w+$/.test(prop.name) ? prop.name : `'${prop.name}'`}${prop.optional ? '?' : ''}: ${prop.type}` +
@@ -353,7 +397,7 @@ function component(module, name) {
 	};
 }
 
-function klass(module, node) {
+function klass(module, node, name) {
 	const constructor = node.body.body.find((m) => m.type === 'MethodDefinition' && m.kind === 'constructor');
 	const promised = new Set(
 		(node.implements ?? []).flatMap((parent) => {
@@ -367,24 +411,34 @@ function klass(module, node) {
 		if (value?.type === 'Identifier') value = module.follow({ local: value.name })?.[1]?.init;
 		return value?.type === 'Literal' ? ` = ${value.raw}` : '';
 	};
+	const hidden = (m) => ['private', 'protected'].includes(m.accessibility);
 	const visible = node.body.body.filter(
 		(m) =>
 			m.key &&
 			!promised.has(named(m.key)) &&
 			m.key.type !== 'PrivateIdentifier' &&
-			!['private', 'protected'].includes(m.accessibility) &&
+			!hidden(m) &&
 			m.kind !== 'constructor' &&
 			m.kind !== 'set'
 	);
+	const functions = visible.filter((m) => m.type === 'MethodDefinition' && m.kind === 'method');
+	const methods = functions.map((m) => {
+		details.clear();
+		// Overloads are methods of one name, and what is said over one of them counts for all.
+		const forms = functions.filter((other) => named(other.key) === named(m.key) && !!other.static === !!m.static);
+		const docs = new Map(forms.flatMap((it) => [...module.described(it)]));
+		const params = parameters(module, m.value.params, `${name}.${named(m.key)}`, docs);
+		methodDetails.set(named(m.key), rowsOf(params));
+		return [named(m.key), params];
+	});
+	details.clear();
 	return {
 		kind: 'class',
-		params: constructor ? parameters(module, constructor.value.params) : [],
+		params: constructor ? parameters(module, constructor.value.params, name, hidden(constructor) ? nobody : module.described(constructor)) : [],
 		properties: visible
 			.filter((m) => m.type === 'PropertyDefinition' || m.kind === 'get')
 			.map((m) => `${named(m.key)}: ${module.annotation(m.typeAnnotation ?? m.value?.returnType)}${constant(m)}`),
-		methods: visible
-			.filter((m) => m.type === 'MethodDefinition' && m.kind === 'method')
-			.map((m) => [named(m.key), parameters(module, m.value.params)])
+		methods
 	};
 }
 
@@ -393,13 +447,15 @@ function describe(module, node, name) {
 	switch (node?.type) {
 		case 'FunctionDeclaration':
 		case 'TSDeclareFunction': {
-			const params = (module.overloads.get(name) ?? [node]).flatMap((it) => parameters(module, it.params));
+			const forms = module.overloads.get(name) ?? [node];
+			const docs = new Map(forms.flatMap((it) => [...module.described(it)]));
+			const params = forms.flatMap((it) => parameters(module, it.params, name, docs));
 			// A parameter that two of them take is written once, as Compose's manifest does.
 			const nameOf = (param) => param.split(/[?:]/)[0];
 			return { kind: 'function', params: params.filter((it, at) => params.findIndex((other) => nameOf(other) === nameOf(it)) === at) };
 		}
 		case 'ClassDeclaration':
-			return klass(module, node);
+			return klass(module, node, name);
 		case 'TSInterfaceDeclaration': {
 			const { props, inherited } = members(module, node);
 			return { kind: 'interface', properties: props.map((p) => written(p)), ...(inherited.length ? { extends: inherited } : {}) };
@@ -416,7 +472,7 @@ function describe(module, node, name) {
 			let init = node.init;
 			while (init && ['TSAsExpression', 'TSSatisfiesExpression'].includes(init.type)) init = init.expression;
 			if (init && ['ArrowFunctionExpression', 'FunctionExpression'].includes(init.type)) {
-				return { kind: 'function', params: parameters(module, init.params) };
+				return { kind: 'function', params: parameters(module, init.params, name, module.described(module.statement(node))) };
 			}
 			// One with a type written on it is that type's, whose members are listed there.
 			if (init?.type === 'ObjectExpression' && !node.id.typeAnnotation) {
@@ -480,6 +536,7 @@ function render() {
 /**
  * Every public name of the packages, for the site's tables:
  * `{ Button: { kind, package, about, params: [{ name, type, default, doc }], entries } }`.
+ * A class has the names of its `methods`, and in `methodParams` what each of them takes.
  */
 function reference() {
 	const library = new Library();
@@ -489,16 +546,17 @@ function reference() {
 		if (!existsSync(join(lib, 'index.ts'))) continue;
 		for (const [exported, module, node] of library.module(join(lib, 'index.ts')).resolved()) {
 			details.clear();
+			methodDetails.clear();
 			const entry = describe(module, node, exported);
-			const table = (rows) => rows?.map((row) => details.get(row)).filter(Boolean);
-			const about = node && module.comment(node.type === 'VariableDeclarator' ? (module.moduleBody.find((each) => each.start <= node.start && each.end >= node.end) ?? node) : node);
+			const about = node && module.comment(module.statement(node));
 			found[exported] = {
 				kind: entry.kind,
 				package: name,
 				about: about ?? null,
-				params: table(entry.params ?? (entry.kind === 'interface' ? entry.properties : [])) ?? [],
+				params: rowsOf(entry.params ?? (entry.kind === 'interface' ? entry.properties : [])) ?? [],
 				entries: entry.entries ?? null,
-				methods: (entry.methods ?? []).map(([method]) => method)
+				methods: (entry.methods ?? []).map(([method]) => method),
+				methodParams: Object.fromEntries(methodDetails)
 			};
 		}
 	}
@@ -510,6 +568,12 @@ export { Library, describe, reference, render };
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
 	try {
 		const expected = render();
+		if (undescribed.size) {
+			console.error('These parameters of public functions have no description for an editor to show:');
+			for (const each of [...undescribed].sort()) console.error(`  ${each}`);
+			console.error('\nWrite a `@param name …` line for each, in the comment over the function.');
+			process.exit(1);
+		}
 		if (process.argv.includes('--write')) {
 			mkdirSync(dirname(manifest), { recursive: true });
 			writeFileSync(manifest, expected);

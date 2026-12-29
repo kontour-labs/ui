@@ -29,7 +29,11 @@ export function usePageBack(): PageBack {
 	return getContext<PageBack | undefined>(key) ?? nowhere;
 }
 
-/** Says how to go back from the pages inside, for a host of an app's own. A function, so that it can change. */
+/**
+ * Says how to go back from the pages inside, for a host of an app's own. A function, so that it can change.
+ *
+ * @param back Answers with what goes back, or with `undefined` where there is nowhere to go back to.
+ */
 export function providePageBack(back: () => (() => void) | undefined): void {
 	setContext<PageBack>(key, {
 		get current() {

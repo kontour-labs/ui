@@ -19,6 +19,8 @@
 		resizable?: boolean;
 		/** The line between them, where it can't be moved. */
 		showDivider?: boolean;
+		/** What a screen reader calls the supporting pane, where it is a sheet: "Filters". Without one the sheet has no name, so give it one unless there is always room for two panes. */
+		paneTitle?: string;
 	}
 </script>
 
@@ -44,6 +46,7 @@
 		supportingWeight = 0.32,
 		resizable = false,
 		showDivider = true,
+		paneTitle,
 		class: className,
 		style,
 		...rest
@@ -103,7 +106,7 @@ What the screen is about, with something that helps beside it: filters, a legend
 what is related. Where there isn't room for both it is a sheet over the main pane.
 
 ```svelte
-<SupportingPaneScaffold supportingVisible={filtersOpen} onDismissSupporting={() => (filtersOpen = false)}>
+<SupportingPaneScaffold supportingVisible={filtersOpen} onDismissSupporting={() => (filtersOpen = false)} paneTitle="Filters">
 	{#snippet main()}<Departures />{/snippet}
 	{#snippet supporting()}<Filters />{/snippet}
 </SupportingPaneScaffold>
@@ -139,7 +142,7 @@ by itself. For a list and what is chosen in it, `ListDetailPaneScaffold`.
 	{/if}
 </div>
 {#if one && opened}
-	<ModalBottomSheet visible={supportingVisible} onDismissRequest={onDismissSupporting}>
+	<ModalBottomSheet visible={supportingVisible} onDismissRequest={onDismissSupporting} {paneTitle}>
 		{@render supporting()}
 	</ModalBottomSheet>
 {/if}

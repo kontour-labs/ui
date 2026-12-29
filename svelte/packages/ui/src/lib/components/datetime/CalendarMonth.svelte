@@ -10,7 +10,7 @@
 		/** Which days are chosen. A question and not a value, since one calendar shows a day and another a dozen. */
 		isSelected: (date: LocalDate) => boolean;
 		/** Called with the day that was pressed. */
-		onSelectedChange: (date: LocalDate) => void;
+		onDayClick: (date: LocalDate) => void;
 		/** No day can be chosen. */
 		disabled?: boolean;
 		/** Whether a day can be chosen. One that can't stays where it is, greyed. */
@@ -54,7 +54,7 @@
 	let {
 		month,
 		isSelected,
-		onSelectedChange,
+		onDayClick,
 		disabled = false,
 		isDateSelectable = () => true,
 		onDragSelect,
@@ -106,7 +106,7 @@
 		const date = dayOf(event.target);
 		if (!date) return;
 		if (!isSelected(date)) feedback.tap();
-		onSelectedChange(date);
+		onDayClick(date);
 	}
 	function keydown(event: KeyboardEvent) {
 		const from = dayOf(event.target);
@@ -131,7 +131,7 @@ shows three at once, or has its own way of going between them. A `DatePicker` is
 what most forms want.
 
 ```svelte
-<CalendarMonth month={june} isSelected={(date) => sameDate(date, picked)} onSelectedChange={(date) => (picked = date)} {today} />
+<CalendarMonth month={june} isSelected={(date) => sameDate(date, picked)} onDayClick={(date) => (picked = date)} {today} />
 ```
 
 It is as many weeks tall as its month. With the keyboard it is one stop, and the

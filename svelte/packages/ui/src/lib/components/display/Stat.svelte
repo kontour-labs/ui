@@ -22,7 +22,7 @@
 		 */
 		announcement?: string;
 		/** Which side its lines are lined up on. */
-		alignment?: 'start' | 'center' | 'end';
+		alignment?: 'start' | 'centre' | 'end';
 	}
 </script>
 
@@ -88,7 +88,7 @@ One figure and what it is of.
 		min-width: 0;
 	}
 
-	.stat[data-alignment='center'] {
+	.stat[data-alignment='centre'] {
 		align-items: center;
 		text-align: center;
 	}

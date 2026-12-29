@@ -1,7 +1,7 @@
 <script lang="ts" module>
-	import { choice } from '../../knobs.ts';
+	import { choice, flag } from '../../knobs.ts';
 
-	export const knobs = [choice('Panel', ['aboveKeyboard', 'top'])];
+	export const knobs = [choice('Panel', ['aboveKeyboard', 'top']), flag('Own colours')];
 </script>
 
 <script lang="ts">
@@ -13,6 +13,7 @@
 	let { values }: { values: KnobValues } = $props();
 	let here = $state('map');
 	let railOpen = $state(false);
+	const colours = $derived(values['Own colours'] ? ({ containerColour: 'info.container', contentColour: 'info.onContainer' } as const) : {});
 	const search = new NavSearchState();
 	// In an app the one is instead of the other, and would share this. Here both would open at once.
 	const beside = new NavSearchState();
@@ -23,7 +24,7 @@
 {#snippet results()}
 	{#each found as stop (stop)}<ListItem label={stop} onclick={() => search.collapse(true)} />{/each}
 {/snippet}
-{#snippet field()}<NavSearch state={beside} placement={values['Panel'] as NavExpandPlacement} />{/snippet}
+{#snippet field()}<NavSearch {...colours} state={beside} placement={values['Panel'] as NavExpandPlacement} />{/snippet}
 
 <!-- The same search in a bar, where it is a pill, and in a rail, where it is one until the rail is wide enough to type in. -->
 <div class="demo">
@@ -32,7 +33,7 @@
 			<NavBar>
 				<Destinations bind:here to={2} />
 				<NavSlot weight={1}>
-					<NavSearch state={search} placement={values['Panel'] as NavExpandPlacement} results={found.length ? results : undefined} />
+					<NavSearch {...colours} state={search} placement={values['Panel'] as NavExpandPlacement} results={found.length ? results : undefined} />
 				</NavSlot>
 			</NavBar>
 		</div>

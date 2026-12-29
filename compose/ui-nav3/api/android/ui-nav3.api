@@ -17,6 +17,7 @@ public final class io/kontour/ui/nav3/PageTransitionStrategyKt {
 public final class io/kontour/ui/nav3/SupportingPaneSceneStrategyKt {
 	public static final fun mainPane ()Ljava/util/Map;
 	public static final fun rememberSupportingPaneSceneStrategy (ZFZZLandroidx/compose/runtime/Composer;II)Landroidx/navigation3/scene/SceneStrategy;
-	public static final fun supportingPane ()Ljava/util/Map;
+	public static final fun supportingPane (Ljava/lang/String;)Ljava/util/Map;
+	public static synthetic fun supportingPane$default (Ljava/lang/String;ILjava/lang/Object;)Ljava/util/Map;
 }
 

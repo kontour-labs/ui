@@ -4,6 +4,7 @@ import io.kontour.ui.theme.trailingCornersOnly
 import io.kontour.ui.theme.topCornersOnly
 import io.kontour.ui.theme.leadingCornersOnly
 import io.kontour.ui.theme.bottomCornersOnly
+import io.kontour.ui.foundation.FillPattern
 import io.kontour.ui.foundation.PatternBrushes
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.CornerSize
@@ -271,6 +272,9 @@ private const val NoCorner = 0.01f
 /** How strongly a region is washed in its colour: a ground to read marks over, not a mark. */
 private const val RegionOpacity = 0.12f
 
+/** How strongly its hatching is drawn, over that: plain to see, and lighter than a gridline is dark. */
+private const val RegionPatternOpacity = 0.35f
+
 /** How strongly a band is filled: lighter than an area, which is a value, where a band is a range. */
 private const val BandOpacity = 0.22f
 
@@ -417,9 +421,19 @@ internal fun DrawScope.drawChart(
         val path = config.singleShape()
         addShape(path, rect, config.corners.all)
         drawPath(path, colour, alpha = RegionOpacity)
-        // At the high tier its edge is drawn too, so it is a shape and not
-        // only a tint.
-        if (config.patterns) drawPath(path, colour, style = Stroke(config.hairline))
+        // Hatched in its own colour: a series' ink is the ground's, to cut into a
+        // solid fill, and couldn't be seen on a wash.
+        region.style?.pattern
+            ?.let { config.tiles.brush(it, colour.copy(alpha = colour.alpha * RegionPatternOpacity), this, config.patternWeight) }
+            ?.let { drawPath(path, it) }
+        // An edge where its style has a line. And at the high tier either way,
+        // so it is a shape and not only a tint.
+        val line = region.style?.line
+        if (line != null) {
+            drawPath(path, colour, style = Stroke(config.hairline * 1.5f, pathEffect = config.ruleEffect(line)))
+        } else if (config.patterns) {
+            drawPath(path, colour, style = Stroke(config.hairline))
+        }
     }
 
     // Rules' lines under the marks they are a reference for, so a point on a
@@ -577,6 +591,12 @@ internal fun DrawScope.drawChart(
         val goal = regionSpots(regionRect(target, settledMapper.up(target.onEnd), settled), w, h)
         val choice = goal.indexOfFirst { data?.hit(Rect(it, Size(w, h))) != true }.coerceAtLeast(0)
         val at = regionSpots(regionRect(region, m.up(region.onEnd), chart), w, h)[choice]
+        // On the ground where it is hatched, as a rule's is over its line.
+        if (region.style?.pattern.let { it != null && it != FillPattern.Solid }) {
+            val backing = config.singleShape()
+            addShape(backing, Rect(at.x - inset / 2, at.y, at.x + w + inset / 2, at.y + h), config.corners.all)
+            drawPath(backing, colours.ground, alpha = 0.85f)
+        }
         drawText(label, colours.label, at)
     }
     chart.rules.forEachIndexed { index, rule ->

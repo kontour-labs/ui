@@ -19,6 +19,7 @@
 	import Words from '../../foundation/Words.svelte';
 	import { useTheme } from '../../theme/context.svelte.ts';
 	import { toneIcon } from '../../theme/tone.ts';
+	import '../../theme/tone.css';
 
 	const theme = useTheme();
 

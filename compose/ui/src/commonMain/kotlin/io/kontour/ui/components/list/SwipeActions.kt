@@ -132,7 +132,7 @@ class SwipeAction(
      */
     val onAction: () -> Unit,
     /** The button's ground, which picks the colour of what is on it. */
-    val background: Color,
+    val containerColour: Color,
     /**
      * Whether swiping clear past the reveal commits this action.
      *
@@ -1842,12 +1842,12 @@ private fun SwipeActionButton(
     reduceMotion: Boolean,
     onClick: () -> Unit,
 ) {
-    val content = contentColourFor(action.background)
+    val content = contentColourFor(action.containerColour)
     val interactions = remember { MutableInteractionSource() }
     Surface(
         modifier = Modifier.fillMaxSize(),
         shape = shape,
-        containerColour = action.background,
+        containerColour = action.containerColour,
         contentColour = content,
         contentAlignment = Alignment.Center,
     ) {
@@ -2155,7 +2155,7 @@ private const val TickEndY: Float = 0.3f
  *   list here.
  * @param label What dismissing is called, on the button and to a screen reader.
  * @param icon The glyph on the button, over its label.
- * @param background The button's ground, which picks the colour of what is on
+ * @param containerColour The button's ground, which picks the colour of what is on
  *   it.
  * @param state Where the row is, for one that is opened or closed by something
  *   other than a finger.
@@ -2172,7 +2172,7 @@ fun SwipeToDismiss(
     icon: ImageVector,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    background: Color = Theme.colours.danger.solid,
+    containerColour: Color = Theme.colours.danger.solid,
     state: SwipeActionsState = rememberSwipeActionsState(),
     shape: Shape = Theme.shapes.container,
     actionShape: Shape = ListItemDefaults.Shape,
@@ -2186,7 +2186,7 @@ fun SwipeToDismiss(
                 label = label,
                 icon = icon,
                 onAction = onDismissRequest,
-                background = background,
+                containerColour = containerColour,
                 fullSwipe = true,
             )
         ),

@@ -31,7 +31,11 @@ export class RecordingHaptics implements Haptics {
 	#records: HapticRecord[] = [];
 	#nextRumble = 0;
 
-	/** `capability` is what it says it can do: everything, unless told otherwise. */
+	/**
+	 * `capability` is what it says it can do: everything, unless told otherwise.
+	 *
+	 * @param capability What it answers for `capability`, for a test of what is done on a poorer device.
+	 */
 	constructor(capability: HapticCapability = { richness: 'rich', honoursStrength: true, rumble: 'continuous', details: ['recording'] }) {
 		this.capability = capability;
 	}

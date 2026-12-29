@@ -10,6 +10,7 @@
 		flag('Icons'),
 		choice('Progress', ['None', 'Deployed', 'Deploying the tip']),
 		choice('Motion', ['band', 'arrow', 'arrows']),
+		choice('Nodes', ['firstLine', 'centre']),
 	];
 
 	interface Commit {
@@ -50,7 +51,7 @@
 </script>
 
 <script lang="ts">
-	import { BranchTimeline, TimelineRow, type ConnectorStyle, type TimelineMotion } from '@kontour-labs/ui';
+	import { BranchTimeline, TimelineRow, type ConnectorStyle, type TimelineMotion, type TimelineNodeAlignment } from '@kontour-labs/ui';
 	import { IconGitMerge, IconRocket } from '@tabler/icons-svelte-runes';
 	import type { KnobValues } from '../../knobs.ts';
 
@@ -74,6 +75,7 @@
 	laneWidth={icons ? 'calc(20px + var(--k-spacing-sm))' : undefined}
 	{progress}
 	progressMotion={values['Motion'] as TimelineMotion}
+	nodeAlignment={values['Nodes'] as TimelineNodeAlignment}
 >
 	{#snippet children(commit)}
 		{let building = $derived(values['Tip loading'] === true && commit === tip)}

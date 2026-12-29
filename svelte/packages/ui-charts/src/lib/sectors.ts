@@ -10,6 +10,7 @@ export interface Sector {
 	style?: SeriesStyle;
 }
 
+/** What the sectors of a `SectorChart` are made from. */
 export interface SectorOptions<T> {
 	/** How much of the whole each is. One of zero or less draws nothing, and is said as 0%. */
 	value: (item: T) => number;
@@ -19,6 +20,10 @@ export interface SectorOptions<T> {
 	style?: SeriesStyle;
 }
 
-/** A sector for each item, for a `SectorChart`: its share is its value over the sum of every value in the chart. */
+/**
+ * A sector for each item, for a `SectorChart`: its share is its value over the sum of every value in the chart.
+ *
+ * @param items The parts of the whole.
+ */
 export const sectors = <T>(items: readonly T[], { value, series, style }: SectorOptions<T>): Sector[] =>
 	items.map((item) => ({ series: series(item), value: value(item), style }));

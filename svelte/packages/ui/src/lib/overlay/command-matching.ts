@@ -13,7 +13,11 @@ export interface Command {
 	icon?: IconSource;
 	/** The keys that run it without the palette, `'⌘P'`. It is drawn, and read out after the label. Hearing them is the app's. */
 	shortcut?: string;
-	/** What it belongs with, for an app that sorts its commands by it. The palette doesn't draw it. */
+	/**
+	 * What it belongs with, "Trips": a heading over it and the commands of the same group
+	 * next to it, while nothing is typed. The palette keeps the order it is given, so list
+	 * a group's commands together.
+	 */
 	group?: string;
 	/** Words that find it without being shown: "prefs" for Settings. The reader's word for something is often not the one on the screen. */
 	keywords?: readonly string[];
@@ -25,6 +29,10 @@ export interface Command {
  * Whether `query` is somewhere in the command's label or in one of its keywords,
  * with case and accents folded as `formats`' language folds them: "cafe" finds
  * "Café". English's folding where none are given. An empty query finds everything.
+ *
+ * @param command The command to try.
+ * @param query What was typed.
+ * @param formats The language whose letters are treated as the same with and without their accents.
  */
 export function commandMatches(command: Command, query: string, formats: LocaleFormats = englishFormats()): boolean {
 	const needle = formats.foldForSearch(query.trim());
@@ -40,6 +48,10 @@ export function commandMatches(command: Command, query: string, formats: LocaleF
  * starts with it; the label has it inside a word; a keyword has it inside a word.
  * Within a tier, the more of the text the query covers the closer, so "sav" puts
  * "Save" before "Save as…".
+ *
+ * @param command The command to try.
+ * @param query What was typed.
+ * @param formats The language whose letters are treated as the same with and without their accents.
  */
 export function commandSimilarity(command: Command, query: string, formats: LocaleFormats = englishFormats()): number {
 	const needle = formats.foldForSearch(query.trim());
@@ -64,6 +76,25 @@ function startsAWord(text: string, needle: string): boolean {
 		if (!/[\p{L}\p{Nd}]/u.test(text[at - 1]!)) return true;
 	}
 	return false;
+}
+
+/** Commands next to each other with the same group, and the name over them if they have one. */
+export interface CommandRun {
+	group: string | undefined;
+	/** Each with its place in the whole list, from 0. */
+	commands: { command: Command; at: number }[];
+}
+
+/** The list as its groups, or all of it as one where it isn't `grouped`. Those with no group join the ones with none beside them, and not the group before. */
+export function commandRuns(commands: readonly Command[], grouped: boolean): CommandRun[] {
+	const runs: CommandRun[] = [];
+	commands.forEach((command, at) => {
+		const group = (grouped && command.group?.trim() && command.group) || undefined;
+		const last = runs.at(-1);
+		if (last && last.group === group) last.commands.push({ command, at });
+		else runs.push({ group, commands: [{ command, at }] });
+	});
+	return runs;
 }
 
 /** What a palette lists for what is typed: the closest first, those as close as each other in their own order, and all of them for nothing. */

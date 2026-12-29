@@ -62,8 +62,9 @@ finger, or Shift+F10 and the menu key while the focus is in it.
 </ContextMenuArea>
 ```
 
-Nobody is told that it is there, and some have no way to it, so nothing should be
-only here.
+A screen reader finds a "More options" button after what is in it, since it can
+neither right-click nor hold. Nobody else is told that it is there, so nothing
+should be only here.
 -->
 <div
 	role="presentation"
@@ -80,6 +81,9 @@ only here.
 	{@attach held}
 >
 	{@render children()}
+	{#if !disabled}
+		<span class="said"><button type="button" tabindex="-1" aria-haspopup="menu" onclick={() => show()}>{theme.strings.moreOptions}</button></span>
+	{/if}
 </div>
 <MenuOverlay visible={open} anchor={() => anchor} ondismiss={() => (open = false)} aria-label={theme.strings.moreOptions} children={menu} />
 
@@ -90,5 +94,13 @@ only here.
 			user-select: none;
 			-webkit-user-select: none;
 		}
+	}
+	.said {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 </style>

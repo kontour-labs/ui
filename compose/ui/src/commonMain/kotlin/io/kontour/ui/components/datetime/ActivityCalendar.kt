@@ -172,7 +172,7 @@ data class ActivityCalendarColours(
  * sit in a row and shrink to fit, two icons sit side by side a little smaller,
  * and three or more show the first and how many more. [text] is drawn only on a
  * day with no icon. A second outline sits inside the first, the first [fill] is
- * the cell's, and every [description] is said, joined as a list.
+ * the cell's, and every [contentDescription] is said, joined as a list.
  *
  * @param icon A glyph in the middle of the cell, about three fifths its size.
  * @param text A few characters in the middle of the cell — a count, a letter —
@@ -183,7 +183,7 @@ data class ActivityCalendarColours(
  * @param fill The cell's colour in place of its shade.
  * @param contentColour The icon's or text's colour. Unspecified picks whichever
  *   of light and dark reads better on the cell.
- * @param description What the mark means, in words: said after the day's count
+ * @param contentDescription What the mark means, in words: said after the day's count
  *   in its tooltip and to a screen reader, since a corner or an icon is not.
  */
 @Immutable
@@ -195,7 +195,7 @@ data class ActivityMark(
     val outline: Color = Color.Unspecified,
     val fill: Color = Color.Unspecified,
     val contentColour: Color = Color.Unspecified,
-    val description: String? = null,
+    val contentDescription: String? = null,
 )
 
 /** What an [ActivityCalendar] shows under its grid to say what the shades mean. */
@@ -688,10 +688,17 @@ fun ActivityCalendar(
                                 val focusRing = grown(focusWidth.toPx() / 2f + OneDp.toPx())
                                 val hoverRing = grown(hairline.toPx() / 2f)
                                 val markStroke = markRingWidth.toPx()
+                                // A ring [by] inside the cell, or null in a cell too small for
+                                // one [stroke] wide to have a middle. An overview's cells can
+                                // be: at 8dp the second mark's ring was a size below nothing,
+                                // which a corner can't be, and the calendar threw.
+                                fun ringInset(by: Float, stroke: Float): Outline? {
+                                    val side = size - by * 2
+                                    if (side <= stroke) return null
+                                    return cellShape.createOutline(Size(side, side), layoutDirection, this)
+                                }
                                 val todayInset = OneDp.toPx() * 1.5f
-                                val todayRing = cellShape.createOutline(
-                                    Size(size - todayInset * 2, size - todayInset * 2), layoutDirection, this,
-                                )
+                                val todayRing = ringInset(todayInset, hairline.toPx())
                                 val months = if (showMonthLabels) {
                                     val layouts = Month.entries.associateWith {
                                         measurer.measure(formats.monthName(it, NameWidth.Abbreviated), labelStyle)
@@ -719,7 +726,8 @@ fun ActivityCalendar(
                                             close()
                                         }
                                     }
-                                fun fitted(text: String, room: Float): TextLayoutResult {
+                                fun fitted(text: String, room: Float): TextLayoutResult? {
+                                    if (room <= 0f) return null
                                     val natural = measurer.measure(text, labelStyle, maxLines = 1, softWrap = false)
                                     return if (natural.size.width <= room || natural.size.width == 0) {
                                         natural
@@ -739,13 +747,10 @@ fun ActivityCalendar(
                                     ?.associateWith { (text, beside) ->
                                         fitted(text, if (beside) size / 2f - padding else size - padding * 2)
                                     }.orEmpty()
-                                fun ringInset(by: Float) = cellShape.createOutline(
-                                    Size(size - by * 2, size - by * 2), layoutDirection, this,
-                                )
                                 val markRings = listOf(
                                     MarkRingInset.toPx(),
                                     MarkRingInset.toPx() + markStroke + OneDp.toPx(),
-                                ).map { it to ringInset(it) }
+                                ).map { it to ringInset(it, markStroke) }
 
                                 onDrawBehind {
                                     months.forEach { (column, text) ->
@@ -776,7 +781,8 @@ fun ActivityCalendar(
                                             }
                                         }
                                     }
-                                    fun ringAt(date: LocalDate?, shape: Outline, grow: Float, colour: Color, stroke: Float) {
+                                    fun ringAt(date: LocalDate?, shape: Outline?, grow: Float, colour: Color, stroke: Float) {
+                                        if (shape == null) return
                                         val (column, row) = date?.let { grid.cellOf(it) } ?: return
                                         translate(leftOf(column) - grow, band + row * step - grow) {
                                             drawOutline(shape, colour, style = Stroke(stroke))
@@ -999,7 +1005,7 @@ internal fun combineMarks(
             else -> marks.firstNotNullOfOrNull { it.text }
         },
         contentColour = marks.firstOrNull { it.contentColour.isSpecified }?.contentColour ?: Color.Unspecified,
-        description = marks.mapNotNull { it.description }.takeIf { it.isNotEmpty() }?.let(joined),
+        description = marks.mapNotNull { it.contentDescription }.takeIf { it.isNotEmpty() }?.let(joined),
     )
 }
 
@@ -1011,7 +1017,7 @@ private fun DrawScope.drawMarks(
     rtl: Boolean,
     cell: Path,
     dogEars: List<Path>,
-    rings: List<Pair<Float, Outline>>,
+    rings: List<Pair<Float, Outline?>>,
     painters: List<VectorPainter>,
     text: TextLayoutResult?,
     ringStroke: Float,
@@ -1031,7 +1037,7 @@ private fun DrawScope.drawMarks(
     }
     mark.outlines.forEachIndexed { k, colour ->
         val (inset, ring) = rings[k]
-        translate(inset, inset) { drawOutline(ring, colour, style = Stroke(ringStroke)) }
+        if (ring != null) translate(inset, inset) { drawOutline(ring, colour, style = Stroke(ringStroke)) }
     }
     val content = mark.contentColour.takeIf { it.isSpecified } ?: contentColourFor(ground)
     fun icon(painter: VectorPainter, side: Float, centreX: Float) {

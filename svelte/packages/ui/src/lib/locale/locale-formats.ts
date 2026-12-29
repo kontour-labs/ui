@@ -271,6 +271,8 @@ const made = new Map<string, LocaleFormats>();
  * The formats for a locale, by its language tag: `'de-DE'`, `'en-AU-u-hc-h23'`.
  * What `KontourTheme` makes for its own, and the same object each time. A tag
  * that can't be read gets the library's own locale, `en-AU`.
+ *
+ * @param locale The language and region to write for.
  */
 export function localeFormats(locale: string): LocaleFormats {
 	const tag = usableTag(locale) ?? defaultLocale;
@@ -290,6 +292,8 @@ let pinned: Locale | undefined;
  * The library's own English, whatever machine it is on: a 24-hour clock, the day
  * first and weeks from Monday, unless told otherwise. What a test or a picture
  * should pin itself to.
+ *
+ * @param conventions What to change of the clock, the order of a date and the first day of the week. The rest stays the library's own.
  */
 export function englishFormats(conventions: Conventions = {}): LocaleFormats {
 	pinned ??= localeOf(defaultLocale, true);

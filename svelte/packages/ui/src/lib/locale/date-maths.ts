@@ -8,7 +8,12 @@ import { utc, type DayOfWeek, type LocalDate, type LocalTime } from './date-time
 const day = 86_400_000;
 const fromUtc = (at: Date): LocalDate => ({ year: at.getUTCFullYear(), month: at.getUTCMonth() + 1, day: at.getUTCDate() });
 
-/** The date this many days on, or back. */
+/**
+ * The date this many days on, or back.
+ *
+ * @param date The day to count from.
+ * @param days How many days to move by. Negative goes back.
+ */
 export function plusDays(date: LocalDate, days: number): LocalDate {
 	return fromUtc(new Date(utc(date).getTime() + days * day));
 }
@@ -31,13 +36,30 @@ export const daysUntil = (from: LocalDate, to: LocalDate): number => Math.round(
 
 export const firstOfMonth = ({ year, month }: LocalDate): LocalDate => ({ year, month, day: 1 });
 
-/** Under nothing where `a` is first, over it where `b` is, for a sort or a range. */
+/**
+ * Under nothing where `a` is first, over it where `b` is, for a sort or a range.
+ *
+ * @param a The date to compare, first where the answer is under nothing.
+ * @param b The date to compare it with, first where the answer is over nothing.
+ */
 export const compareDates = (a: LocalDate, b: LocalDate): number => a.year - b.year || a.month - b.month || a.day - b.day;
 
+/**
+ * Whether both are there, and are the same day.
+ *
+ * @param a One of the two. Nothing, where there is no date yet.
+ * @param b The other, which may be nothing too. Two nothings are not the same day.
+ */
 export const sameDate = (a: LocalDate | null | undefined, b: LocalDate | null | undefined): boolean => a != null && b != null && compareDates(a, b) === 0;
 
+/** Whether they are in the same month of the same year. */
 export const sameMonth = (a: LocalDate, b: LocalDate): boolean => a.year === b.year && a.month === b.month;
 
+/**
+ * Which day of the week a date is.
+ *
+ * @param date The date to look up.
+ */
 export const dayOfWeek = (date: LocalDate): DayOfWeek => weekdayOf(date);
 
 const padded = (value: number, length: number) => String(value).padStart(length, '0');
@@ -48,7 +70,11 @@ export const isoDate = ({ year, month, day: on }: LocalDate): string => `${padde
 /** `14:05`. */
 export const isoTime = ({ hour, minute }: LocalTime): string => `${padded(hour, 2)}:${padded(minute, 2)}`;
 
-/** Reads `2026-06-05`. Nothing for what isn't a date there is. */
+/**
+ * Reads `2026-06-05`. Nothing for what isn't a date there is.
+ *
+ * @param text A year, a month and a day in figures, with nothing before or after them.
+ */
 export function parseIsoDate(text: string): LocalDate | undefined {
 	const [, year, month, on] = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text)?.map(Number) ?? [];
 	if (!month || !on || month > 12 || on > daysInMonth({ year: year!, month })) return undefined;

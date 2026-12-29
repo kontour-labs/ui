@@ -31,7 +31,7 @@ class SwipeActionsArityTest {
             label = "Action $index",
             icon = SystemIcons.Default.close,
             onAction = {},
-            background = Color.Red,
+            containerColour = Color.Red,
         )
     }
 

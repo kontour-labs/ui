@@ -33,6 +33,9 @@ const key = Symbol('kontour-current-page');
  * SvelteKit app. Functions, so that they can change. `pending` is where the app is
  * going while the page there loads, so that a marker dragged to a destination
  * waits on it rather than going back.
+ *
+ * @param url The address of the page that is open.
+ * @param pending The address of the page that is loading, or `undefined` while none is.
  */
 export function provideCurrentPage(url: () => PageUrl, pending: () => PageUrl | undefined = () => undefined): void {
 	setContext<CurrentPage>(key, {
@@ -49,7 +52,13 @@ export const enclosingCurrentPage = (): CurrentPage | undefined => getContext<Cu
 
 const bare = (path: string) => (path.length > 1 ? path.replace(/\/+$/, '') : path);
 
-/** Whether `href` is where the app is. The root is only ever itself, or it would be the section of everything. */
+/**
+ * Whether `href` is where the app is. The root is only ever itself, or it would be the section of everything.
+ *
+ * @param href The link's address, which can be relative to the page's.
+ * @param current The address of the page that is open.
+ * @param match Whether a page under the link's counts as well, as it does unless this is `page`.
+ */
 export function isCurrentPage(href: string, current: PageUrl, match: CurrentMatch = 'section'): boolean {
 	const link = new URL(href, current.href);
 	if (link.origin !== current.origin) return false;

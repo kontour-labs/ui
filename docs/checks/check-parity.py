@@ -45,6 +45,8 @@ EXEMPTIONS = "design/parity/exemptions.json"
 REGISTRY = "svelte/packages/ui-catalog/src/lib/demos"
 KINDS = ("platform", "idiom", "pending")
 TYPES = ("class", "interface", "object", "enum")
+# CSS's own words, passed on as they are.
+AMERICAN = {"AspectRatioBox.contentAlignment"}
 
 
 # --- Reading ---------------------------------------------------------------
@@ -332,8 +334,23 @@ class Comparison:
                 self.declaration(name)
         self.svelte_only()
         self.demonstrated()
+        self.spelling()
         self.stale()
         return self.problems
+
+    def spelling(self) -> None:
+        """The API's English is British. A choice in a string is part of it: `alignment="centre"`.
+
+        Only here, because Compose's names are checked with its signatures, and a
+        name of its own that Svelte spells differently is a difference already.
+        """
+        for name, it in self.svelte.items():
+            for param in [*(p for each in it.params.values() for p in each), *it.properties.values(), *map(Param, it.entries)]:
+                if f"{name}.{param.name}" in AMERICAN:
+                    continue
+                words = [param.name, *re.findall(r"['\"`]([\w-]+)['\"`]", f"{param.type} {param.default or ''}")]
+                if wrong := next((w for w in words if re.search(r"[Cc]enter|[Cc]olor|[Gg]ray", w)), None):
+                    self.problems.append(f"{name}.{param.name} says `{wrong}`. The API is in British English: `centre`, `colour`, `grey`.")
 
     def declaration(self, name: str) -> None:
         ours = self.compose[name]
@@ -653,6 +670,7 @@ def self_test() -> int:
         "a name listed twice": (lambda c, s, m, e, d: e["pending"]["2"]["names"].append("Card"), "listed twice"),
         "a mapping of nothing": (lambda c, s, m, e, d: m["parameters"].append({"compose": "onTap", "svelte": "ontap", "why": "a DOM event"}), "takes a `onTap`"),
         "a component's mapping of nothing": (lambda c, s, m, e, d: m["components"].update(Button=[{"compose": "tone", "svelte": None, "why": "not needed here"}]), "it takes no `tone`"),
+        "an American spelling": (lambda c, s, m, e, d: ui(s)["Button"]["params"].append("align?: 'start' | 'center'"), "says `center`"),
         "a component without a demo": (lambda c, s, m, e, d: d.discard("Row"), "Row has no demo"),
         "a demo of nothing": (lambda c, s, m, e, d: d.add("Knob"), "demo of `Knob`"),
     }

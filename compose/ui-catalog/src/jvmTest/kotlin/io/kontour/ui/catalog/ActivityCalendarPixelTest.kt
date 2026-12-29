@@ -1,5 +1,6 @@
 package io.kontour.ui.catalog
 
+import androidx.compose.ui.unit.Dp
 import io.kontour.ui.locale.LocaleFormats
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -24,6 +25,7 @@ import kotlinx.datetime.minus
 import java.awt.image.BufferedImage
 import kotlin.math.abs
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
@@ -187,10 +189,24 @@ class ActivityCalendarPixelTest {
         return (bounds.left.toInt() until bounds.right.toInt()).map { it to y }
     }
 
+    /** A cell of 8dp has room for one ring and not for a second, which used to throw. */
+    @Test
+    fun aSecondRingWithNoRoomIsNotDrawn() {
+        val marks = { _: LocalDate, _: Int -> listOf(ActivityMark(outline = Ring), ActivityMark(outline = Dot)) }
+        fun drawn(cell: Dp): Pair<Boolean, Boolean> {
+            val (image, _) = render(LayoutDirection.Ltr, selected = null, marksFor = marks, cellSize = cell)
+            fun has(colour: Color) = (0 until image.width).any { x -> (0 until image.height).any { y -> image.near(x, y, colour) } }
+            return has(Ring) to has(Dot)
+        }
+        assertEquals(true to true, drawn(20.dp))
+        assertEquals(true to false, drawn(8.dp))
+    }
+
     private fun render(
         direction: LayoutDirection,
         selected: LocalDate?,
         legend: ActivityLegend = ActivityLegend.None,
+        cellSize: Dp = 12.dp,
         marksFor: ((LocalDate, Int) -> List<ActivityMark>)? = null,
     ): Pair<BufferedImage, Rect> {
         var bounds = Rect.Zero
@@ -205,7 +221,7 @@ class ActivityCalendarPixelTest {
                         selected = selected,
                         marksFor = marksFor,
                         colours = colours,
-                        cellSize = 12.dp,
+                        cellSize = cellSize,
                         showMonthLabels = false,
                         showWeekdayLabels = false,
                         legend = legend,

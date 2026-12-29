@@ -4,6 +4,7 @@ import { clamp } from '../interaction/clamp.ts';
 import { DetentTicker } from '../interaction/detents.ts';
 import './tab-swipe.css';
 
+/** What `tabSwipe` is given. */
 export interface TabSwipeOptions {
 	/** Which tab is open, from 0. */
 	selectedIndex: number;

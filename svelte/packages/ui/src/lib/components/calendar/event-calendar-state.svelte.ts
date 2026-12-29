@@ -63,12 +63,19 @@ export class EventCalendarState {
 		return this.#inner.visibleDates;
 	}
 
-	/** Shows a view, about the same day. Three days, or several weeks, start at the day, or its week. */
+	/**
+	 * Shows a view, about the same day. Three days, or several weeks, start at the day, or its week.
+	 *
+	 * @param view The view to change to.
+	 */
 	show(view: CalendarView): void;
 	/**
 	 * Shows a date, in a view or in the one there is. A view the calendar doesn't
 	 * offer is shown as the nearest it does: a day as three days or a week, a month
 	 * as a week.
+	 *
+	 * @param date The day to go to: the period on screen becomes the one it is in.
+	 * @param view The view to show it in, which stays as it is unless given.
 	 */
 	show(date: LocalDate, view?: CalendarView): void;
 	show(date: LocalDate | CalendarView, view?: CalendarView): void {
@@ -79,11 +86,19 @@ export class EventCalendarState {
 	showToday(): void {
 		this.#inner.showToday();
 	}
-	/** Shows this many weeks side by side in the week view, from 1 to 6, starting with the one `date` is in. */
+	/**
+	 * Shows this many weeks side by side in the week view, from 1 to 6, starting with the one `date` is in.
+	 *
+	 * @param count How many weeks, from 1 to 6. Anything else throws.
+	 */
 	showWeeks(count: number): void {
 		this.#inner.showWeeks(count);
 	}
-	/** Goes on by so many days, weeks, months or years, whichever the view shows, or back. A month keeps the day where it has it. */
+	/**
+	 * Goes on by so many days, weeks, months or years, whichever the view shows, or back. A month keeps the day where it has it.
+	 *
+	 * @param periods How many days, weeks, months or years to move by. Negative goes back.
+	 */
 	step(periods: number): void {
 		this.#inner.step(periods);
 	}

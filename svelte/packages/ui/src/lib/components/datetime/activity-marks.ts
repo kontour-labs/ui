@@ -11,6 +11,7 @@ export type ActivityLegend = 'none' | 'steps' | 'gradient';
  */
 export type ActivityLevels = 'quantiles' | readonly number[];
 
+/** The colours an `ActivityCalendar` is drawn in. */
 export interface ActivityCalendarColours {
 	/** The shades, the empty one first. Blended from `empty` to `full` where it is left out, and as many of them as a number says. */
 	levels: number | readonly Colour[];
@@ -48,7 +49,7 @@ export interface ActivityMark {
 	/** The icon's and the text's. Whichever of light and dark reads on the cell, where it is left out. */
 	contentColour?: Colour;
 	/** What it means, for the tooltip and a screen reader. */
-	description?: string;
+	contentDescription?: string;
 }
 
 /** A day's marks as its cell draws them, and the words for them. */
@@ -68,7 +69,7 @@ export function combineMarks(marks: readonly ActivityMark[], joined: (items: str
 	if (!marks.length) return undefined;
 	const all = <Key extends keyof ActivityMark>(key: Key) => marks.map((mark) => mark[key]).filter((value) => value !== undefined) as NonNullable<ActivityMark[Key]>[];
 	const icons = all('icon');
-	const descriptions = all('description');
+	const descriptions = all('contentDescription');
 	return {
 		corners: all('corner').slice(0, 4),
 		dots: all('dot').slice(0, 4),

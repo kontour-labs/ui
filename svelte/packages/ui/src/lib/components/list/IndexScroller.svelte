@@ -3,6 +3,7 @@
 	import type { Colour } from '../../theme/css.ts';
 	import type { IndexAlphabet, IndexSection } from './index-alphabet.ts';
 
+	/** The colours an `IndexScroller` is drawn in. */
 	export interface IndexScrollerColours {
 		/** A label with something under it, and a dot. */
 		label: Colour;
@@ -42,6 +43,7 @@
 	import { hasIndex } from './scrollbar-parts.ts';
 	import { watchesContent } from './watches-content.ts';
 	import { spokenName, talkBackTurn, turnedByTalkBack } from '../../interaction/spoken-name.ts';
+	import '../../interaction/press.css';
 
 	const theme = useTheme();
 	const ticker = new DetentTicker();

@@ -1,5 +1,6 @@
 package io.kontour.ui.components.datetime
 
+import kotlinx.coroutines.delay
 import io.kontour.ui.interaction.rememberLongPressFeedback
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -151,7 +152,7 @@ internal fun ScrollingWeeks(
                                 travelling = false,
                                 flash = if (date == today) todayFlash else null,
                                 capTravel = { Offset.Zero },
-                                onSelectedChange = onTap,
+                                onDayClick = onTap,
                                 roundStart = column == 0,
                                 roundEnd = column == Columns - 1,
                                 quiet = !date.inMonth(navigation.visibleMonth),
@@ -361,7 +362,8 @@ internal fun rememberWeekScroll(formats: LocaleFormats, opensOn: LocalDate): Wee
  * - **A finger** scrolls the weeks when it drags up or down, so a range is
  *   drawn by setting off across from a day, by holding the day still for a
  *   moment first, felt as a long press is, or by pressing a range's start or
- *   end, which picks that end up at once with the other as the anchor. Let go
+ *   end, which picks that end up at once with the other as the anchor, and is
+ *   felt once it has been held as long. Let go
  *   without having moved, that was a tap, and starts a new range on that day.
  * - **A mouse or a pen** does not scroll by dragging, so a drag from a day draws
  *   a range from it as soon as it has moved.
@@ -407,8 +409,8 @@ internal class WeekDrag(private val ticker: DetentTicker, private val held: () -
 
     /**
      * A range starts from [from] at [at]. [felt] plays the long press's haptic:
-     * for a finger, whose hold, or whose press on an end, gave no other sign
-     * that the drag would now draw rather than scroll. Raised 2026-12-04 for
+     * for a finger, whose hold gave no other sign that the drag would now draw
+     * rather than scroll. An end's press waits for [feelHold]. Raised 2026-12-04 for
      * 0.5.7, from a phone: *"there needs to be haptics"*.
      */
     fun begin(from: LocalDate, at: LocalDate, endPickedUp: Boolean, felt: Boolean = false) {
@@ -422,6 +424,15 @@ internal class WeekDrag(private val ticker: DetentTicker, private val held: () -
         ticker.at(at.toEpochDays().toInt())
         // An end picked up is the range as it was, which nobody has to be told.
         if (!endPickedUp) report()
+    }
+
+    /**
+     * A finger that picked up an end is holding it still. Not as it is pressed:
+     * that may yet be a tap, which starts a new range, and a tap that feels like
+     * a hold says something else has happened. 2026-12-29 for 0.6.3.
+     */
+    fun feelHold() {
+        if (live && grabbed) held()
     }
 
     /** The press is at [at]; [dayAt] says which day is under it, and the rows laid out where the head's week is now. */
@@ -579,7 +590,8 @@ internal fun Modifier.weekDragInput(drag: WeekDrag, weeks: WeekScroll): Modifier
             day == start -> end
             else -> start
         }
-        drag.begin(anchor, day, endPickedUp = pickedUp, felt = finger && !across)
+        drag.begin(anchor, day, endPickedUp = pickedUp, felt = finger && !across && !pickedUp)
+        val holding = if (finger && pickedUp) scope.launch { delay(RangeHoldMillis); drag.feelHold() } else null
         // Off across, the range reaches where the finger already is.
         if (across) drag.move(currentEvent.changes.firstOrNull { it.id == down.id }?.position ?: down.position, weeks)
         // The weeks scroll under a press in the band at the top or the bottom,
@@ -611,10 +623,13 @@ internal fun Modifier.weekDragInput(drag: WeekDrag, weeks: WeekScroll): Modifier
                     drag.lifted()
                     break
                 }
+                // Carried off, the days it passes are what is felt.
+                if ((change.position - down.position).getDistance() > slop) holding?.cancel()
                 drag.move(change.position, weeks)
                 scrollsAtEdge()
             }
         } finally {
+            holding?.cancel()
             edge?.cancel()
             drag.end()
         }

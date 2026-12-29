@@ -88,7 +88,7 @@ module's 391 declarations. The 130 indented ones it could not see are every
 method on every builder scope, so the gate reported no problems for as long as
 the drift stayed inside a shorthand.
 
-Nineteen rules, and each one is there because it caught something real:
+Twenty-three rules, and each one is there because it caught something real:
 
 | | |
 |---|---|
@@ -107,7 +107,11 @@ Nineteen rules, and each one is there because it caught something real:
 | No `…Millis: Long` or `Int` | time is a `Duration` |
 | A Boolean that switches a part is `show<Part>` | `legend = false` reads as passing the legend |
 | No two KDoc blocks in a row | the first documents nothing, and a component's own page goes blank |
-| A starting value is `initial<What>` | a bare `initial` says it is a starting value and not of what |
+| A starting value is `initial<What>` | a bare `initial` says it is a starting value and not of what, and a bare `<what>` reads as though it could be passed again |
+| `value` comes before `options` | what is picked, then what it is picked from: `RadioGroup` had them the other way round |
+| A component's `contentPadding` is `PaddingValues` | a `Dp` can't differ from side to side, and `Card`'s could |
+| A number in a function's default has a name | `max: Int = 9` is one an app can't read or build on. It goes on the Defaults object; 0, 1 and a number in `theme/` are let be |
+| No `shows<Part>` | a second spelling of `show<Part>` |
 | Every state holder, `remember*`, `*Defaults` and `*Colours` has a KDoc | 51 of them reached the reference as a bare name |
 | A lambda parameter never takes its function's parameter's name | renaming `selected` to `value` left `value == value` behind, and every radio option drew selected |
 | Tabler is imported only by `SystemIcons.kt` and `Kbd.kt` | a glyph named in a component is one the app cannot replace; it belongs in `Theme.icons` |
@@ -141,11 +145,13 @@ first.
 | `onClose` / `onDismissSupporting` | A close *control* was pressed. What it closes is something else — `SheetHeader`'s button closes the sheet, not the header — and `null` means "no button", not "not dismissible" | |
 | `enabled` | This component's own state | `isEnabled` |
 | `windowInsets` | What this component keeps its content clear of | `contentWindowInsets` |
-| `containerColour` / `contentColour` | A surface's fill, and what is drawn on it | `colour` on a surface, `backgroundColour` |
+| `containerColour` / `contentColour` | A surface's fill, and what is drawn on it | `colour` on a surface, `background`, `backgroundColour` |
 | `colour` | The one ink of a mark — `Text`, a divider, a spinner | |
 | `show<Part>` | A switch that draws a part or leaves it out | the bare part, `has<Part>` |
 | `initial<X>` | A remembered state's starting value | `initially<X>`, a bare `initial` |
-| `on<Item>Click` | A press on one of several items — a page dot, a day | `on<Item>Select` |
+| `on<Item>Click` | A press on one of several items — a page dot, a day | `on<Item>Select`, `onDateClick` |
+| `contentDescription` | What a screen reader says for something drawn | `description` |
+| `value` / `onValueChange` | What a control holds, one thing or a set of them | `values` / `onValuesChange` |
 | `selectedIndex` / `value` | Which one is picked, by position or by value | `selected` for either |
 | `Tone` | What a status surface is saying — `Banner`, `Tag`, a toast | a tone enum per component |
 

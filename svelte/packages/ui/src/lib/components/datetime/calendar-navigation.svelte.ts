@@ -16,7 +16,11 @@ import { currentDate } from './current-date.ts';
 export class CalendarNavigationState {
 	#visibleMonth: LocalDate = $state.raw(undefined!);
 
-	/** Opens on the month `initialDate` is in. */
+	/**
+	 * Opens on the month `initialDate` is in.
+	 *
+	 * @param initialDate Any day in the month to open on.
+	 */
 	constructor(initialDate: LocalDate) {
 		this.#visibleMonth = firstOfMonth(initialDate);
 	}
@@ -26,12 +30,20 @@ export class CalendarNavigationState {
 		return this.#visibleMonth;
 	}
 
-	/** Goes this many months on, or back. */
+	/**
+	 * Goes this many months on, or back.
+	 *
+	 * @param months How many months to move by. Negative goes back.
+	 */
 	step(months: number): void {
 		this.#visibleMonth = plusMonths(this.#visibleMonth, months);
 	}
 
-	/** Goes to the month `date` is in, with its first week at the top, from wherever in it the weeks have been scrolled to. */
+	/**
+	 * Goes to the month `date` is in, with its first week at the top, from wherever in it the weeks have been scrolled to.
+	 *
+	 * @param date Any day in the month to go to.
+	 */
 	jumpTo(date: LocalDate): void {
 		this.#visibleMonth = firstOfMonth(date);
 	}

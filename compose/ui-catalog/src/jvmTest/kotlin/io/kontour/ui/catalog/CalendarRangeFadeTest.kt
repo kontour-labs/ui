@@ -57,7 +57,7 @@ class CalendarRangeFadeTest {
                         // 24–30, 31. The two ranges below are three rows apart.
                         month = LocalDate(2026, 8, 1),
                         isSelected = { false },
-                        onSelectedChange = {},
+                        onDayClick = {},
                         modifier = Modifier.padding(20.dp),
                         rangePositionOf = { date ->
                             when (date.day) {
