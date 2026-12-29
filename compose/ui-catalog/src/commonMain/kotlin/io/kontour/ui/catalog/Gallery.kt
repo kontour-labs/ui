@@ -6,11 +6,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -225,9 +229,15 @@ internal fun Gallery(state: GalleryState, settings: CatalogSettings, onSettings:
         ) { _ -> pages() }
     }
 
-    val root: @Composable (String, @Composable (PaddingValues) -> Unit) -> Unit = { title, content ->
+    // The window's edges a page reaches. The rail has kept clear of the leading
+    // one already, and a list with its detail beside it ends before the other:
+    // on a phone held sideways, a camera would be stepped round twice.
+    val edges = WindowInsetsSides.Vertical + if (compact) WindowInsetsSides.Horizontal else WindowInsetsSides.End
+    val listEdges = if (twoPane) WindowInsetsSides.Vertical else edges
+    val root: @Composable (String, WindowInsetsSides, @Composable (PaddingValues) -> Unit) -> Unit = { title, sides, content ->
         PlacePage(
             title = title.takeIf { compact },
+            edges = sides,
             navigation = { MarkButton(onClick = state::openAbout) },
             actions = settingsButton,
             content = content,
@@ -238,6 +248,7 @@ internal fun Gallery(state: GalleryState, settings: CatalogSettings, onSettings:
     val opened: @Composable (String, @Composable (PaddingValues) -> Unit) -> Unit = { title, content ->
         PlacePage(
             title = title.takeUnless { twoPane },
+            edges = edges,
             onBack = pageBack(),
             actions = if (compact) settingsButton else null,
             content = content,
@@ -253,7 +264,7 @@ internal fun Gallery(state: GalleryState, settings: CatalogSettings, onSettings:
             entry(Place.Components, metadata = listPane {
                 PanePlaceholder(Place.Components.icon, "${componentDemos.size} components", "Pick one from the list, or search for it.")
             }) {
-                root("Components") { padding ->
+                root("Components", listEdges) { padding ->
                     ComponentList(
                         state = state,
                         selected = (backStack.lastOrNull { it is ComponentRoute } as? ComponentRoute)?.slug,
@@ -266,12 +277,12 @@ internal fun Gallery(state: GalleryState, settings: CatalogSettings, onSettings:
                 val demo = componentDemos.getValue(route.slug)
                 opened(demo.name) { padding -> ComponentPage(demo, showTitle = twoPane, contentPadding = padding) }
             }
-            entry(Place.Apps) { root("Apps") { padding -> AppsPage(Modifier.padding(padding.top())) } }
-            entry(Place.Theme) { root("Theme") { padding -> ThemePage(settings, padding) } }
+            entry(Place.Apps) { root("Apps", edges) { padding -> AppsPage(Modifier.padding(padding.top())) } }
+            entry(Place.Theme) { root("Theme", edges) { padding -> ThemePage(settings, padding) } }
             entry(Place.Tools, metadata = listPane {
                 PanePlaceholder(Place.Tools.icon, "Tools", "Pick one from the list.")
             }) {
-                root("Tools") { padding ->
+                root("Tools", listEdges) { padding ->
                     ToolList(
                         selected = (backStack.lastOrNull { it is ToolRoute } as? ToolRoute)?.tool,
                         onOpen = { state.open(Place.Tools, ToolRoute(it)) },
@@ -283,7 +294,7 @@ internal fun Gallery(state: GalleryState, settings: CatalogSettings, onSettings:
                 opened(route.tool.title) { padding -> ToolPage(route.tool, settings, padding) }
             }
             entry<AboutRoute>(metadata = if (compact) coversNavigation() else emptyMap()) {
-                PlacePage(title = "About", onBack = pageBack(), actions = if (compact) settingsButton else null) { padding ->
+                PlacePage(title = "About", edges = edges, onBack = pageBack(), actions = if (compact) settingsButton else null) { padding ->
                     Box(Modifier.fillMaxSize().pageScroll(flingBehavior = ScrollDefaults.flingBehavior()).padding(padding)) {
                         AboutShowcase()
                     }
@@ -303,7 +314,7 @@ internal enum class Tool(val title: String, val summary: String, val icon: Image
 
 /**
  * One page of the gallery: a bar with its name, on a window with no list beside
- * it, and room kept from the system's edges.
+ * it, and room kept from the system's edges it reaches: [edges].
  *
  * [content] is given what to keep clear of. The pages that scroll take it
  * inside their scroller, so they pass under a floating navigation bar.
@@ -311,6 +322,7 @@ internal enum class Tool(val title: String, val summary: String, val icon: Image
 @Composable
 private fun PlacePage(
     title: String?,
+    edges: WindowInsetsSides,
     navigation: (@Composable () -> Unit)? = null,
     onBack: (() -> Unit)? = null,
     actions: (@Composable () -> Unit)? = null,
@@ -327,6 +339,7 @@ private fun PlacePage(
                 ) { +title }
             }
         },
+        windowInsets = WindowInsets.safeDrawing.only(edges),
     ) { padding ->
         val direction = LocalLayoutDirection.current
         Box(
@@ -550,6 +563,9 @@ private val RowGap: Dp @Composable get() = ListItemDefaults.Spacing
 private val ReadingWidth = 720.dp
 
 /** A component's name with a place to break before each capital, so a long one wraps between words. */
-private fun String.breakable(): String = replace(BeforeACapital, "$1\u200B$2")
+private fun String.breakable(): String = if (length < LongName) this else replace(BeforeACapital, "$1\u200B$2")
+
+/** Longer than this and a name may not fit the list beside a page. */
+private const val LongName = 24
 
 private val BeforeACapital = Regex("([a-z])([A-Z])")
