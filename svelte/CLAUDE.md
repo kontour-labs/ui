@@ -231,6 +231,10 @@ node scripts/beside-compose.mjs switch 'chip*'
   `scroll-snap-type` is back. `display/carousel-motion.ts` waits half a second first.
 - **A wheel in Playwright is a mouse's**, a notch at a time, except in WebKit on a Mac. And
   Firefox keeps a wheel on what it last scrolled for a second and a half.
+- **A scroller with `pointer-events: none` is scrolled through what is in it, mostly.** An
+  iPhone only counts what is painted, so `Carousel` has a clear gradient behind its pages,
+  and WebKit on Linux needs the scroller itself to take presses. No test here has an
+  iPhone's finger: try it in the simulator, on a page with nothing in the middle.
 - **An attachment that reads state as it sets up runs again whenever that changes.** Wrap
   the setup in `untrack`. A `$effect` that calls a callback needs the same, or what the
   callback reads runs it again.

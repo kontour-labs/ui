@@ -425,3 +425,31 @@ test.describe('ThumbnailStrip', () => {
 		await expect(current(page)).toHaveAccessibleName('Page 2 of 40');
 	});
 });
+
+test('what a page draws above and below itself is not cut off, and nothing there is covered', async ({ page }) => {
+	await open(page, '/carousels');
+	const seen = await page.evaluate(() => {
+		const [carousel, scroller] = [document.querySelector('.carousel')!, document.querySelector('.carousel > .scroller')!];
+		const [frame, clip] = [carousel.getBoundingClientRect(), scroller.getBoundingClientRect()];
+		const photo = document.querySelector('[data-photo="0"]')!.getBoundingClientRect();
+		const under = document.elementFromPoint(frame.left + 20, frame.bottom + 10);
+		// The room is not for what holds the carousel to scroll to.
+		const holder = carousel.parentElement!;
+		holder.style.overflow = 'auto';
+		const scrolls = holder.scrollHeight - holder.clientHeight;
+		holder.style.overflow = '';
+		return { above: frame.top - clip.top, below: clip.bottom - frame.bottom, photo: [photo.top - frame.top, photo.height, frame.height], covers: scroller.contains(under), scrolls };
+	});
+	expect(seen).toEqual({ above: 30, below: 30, photo: [0, 120, 120], covers: false, scrolls: 0 });
+});
+
+test('a mouse on the padding turns the pages too', async ({ page }) => {
+	await open(page, '/carousels?padding=40');
+	const { left, y, width } = await middle(frame(page));
+	await page.mouse.move(left + width - 10, y);
+	await page.mouse.down();
+	for (let i = 1; i <= 12; i++) await page.mouse.move(left + width - 10 - i * 20, y);
+	await page.waitForTimeout(150);
+	await page.mouse.up();
+	await expect(at(page)).toHaveText('1');
+});

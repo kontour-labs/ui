@@ -193,8 +193,11 @@ with `onPageClick`, or a `ThumbnailStrip`.
 	}
 
 	.carousel {
+		--_room: 30px;
 		position: relative;
 		display: grid;
+		/* The room the scroller has above and below is not for the page to scroll to. */
+		contain: layout;
 		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 		box-sizing: border-box;
 		width: 100%;
@@ -217,7 +220,14 @@ with `onPageClick`, or a `ThumbnailStrip`.
 		position: relative;
 		box-sizing: border-box;
 		min-width: 0;
-		padding-block: var(--_top) var(--_bottom);
+		/*
+		 * What scrolls sideways cuts off above and below too, where a card's shadow and
+		 * its focus ring go. The same room as Compose's rows give them, over what is
+		 * there, whose presses it leaves alone.
+		 */
+		margin-block: calc(-1 * var(--_room));
+		padding-block: calc(var(--_top) + var(--_room)) calc(var(--_bottom) + var(--_room));
+		pointer-events: none;
 		padding-inline: var(--_start) var(--_end);
 		scroll-padding-inline: var(--_start) var(--_end);
 		overflow: auto hidden;
@@ -244,7 +254,11 @@ with `onPageClick`, or a `ThumbnailStrip`.
 		user-select: auto;
 		-webkit-user-select: auto;
 	}
-	.scroller:focus-visible {
+	/* WebKit on Linux gives a wheel only to a scroller that takes presses itself. */
+	.scroller:has(> .strip:hover) {
+		pointer-events: auto;
+	}
+	.carousel:has(> .scroller:focus-visible) {
 		outline: var(--k-sizing-focus-ring-width) solid var(--k-colour-focus-ring);
 		outline-offset: var(--k-sizing-focus-ring-offset);
 	}
@@ -252,9 +266,24 @@ with `onPageClick`, or a `ThumbnailStrip`.
 	.strip {
 		--_pitch: calc(100cqi + var(--_gap));
 		position: relative;
+		isolation: isolate;
 		display: flex;
 		width: calc(100cqi + var(--_steps) * var(--_pitch));
 		height: 100%;
+		pointer-events: auto;
+	}
+	/*
+	 * A finger on the padding turns the pages too, and on a page with nothing there.
+	 * An iPhone passes a finger through to what is under a scroller like this one
+	 * wherever nothing is painted, and a clear gradient counts as paint.
+	 */
+	.strip::before {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		background: linear-gradient(transparent, transparent);
+		inset-block: calc(-1 * var(--_top)) calc(-1 * var(--_bottom));
+		inset-inline: calc(-1 * var(--_start)) calc(-1 * var(--_end));
 	}
 
 	.page {
