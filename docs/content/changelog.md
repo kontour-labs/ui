@@ -39,6 +39,9 @@ On `main`, and in the next release.
 - **`joinSentences`** joins sentences into one announcement, with no second full stop after
   one that has its own. It is what `Strings.sentences` is made of, for an app that
   translates that itself.
+- **`SupportingPaneScaffold` takes a `paneTitle`**, which a screen reader reads out as the
+  supporting pane opens in a sheet. The sheet had no name, and no way to give it one. For
+  Navigation 3 it is `supportingPane(paneTitle = "Filters")`.
 
 ### Changed
 
@@ -65,6 +68,18 @@ On `main`, and in the next release.
 - **A screen reader no longer hears two full stops** where a tooltip's title, a statistic's
   label or a chart's name ends in one of its own. A translated `sentenceSeparator` is the
   same. If you wrote a `sentences` of your own, make it of `joinSentences`.
+- **`ContextMenuArea` has a "More options" button for a screen reader.** This is Svelte
+  only: Compose had the action already. A screen reader can neither right-click nor hold,
+  and wasn't told that there was a menu.
+- **A row moved in a list with a header is read out by its place among the rows.** This is
+  Compose only. The first row under a header was "2 of 7", and is "1 of 6". `itemCount`
+  is counted as `index` is, header and all.
+- **Alt with an arrow in a text field leaves the row it is in where it is.** This is
+  Compose only. Away from a Mac, a field in a `ReorderableItem` let the keys go on to the
+  row, which moved from under the typing.
+- **A tap on an end of a `DateRangePicker`'s range no longer feels like a hold.** The tap
+  starts a new range, and played the long press as the finger landed. Now an end has to
+  be held to be felt.
 - **`ActivityCalendar` no longer crashes with small days.** This is Compose only. With a
   `cellSize` under 9dp it threw `Cannot coerce value to an empty range`, whether or not
   its days had marks.
