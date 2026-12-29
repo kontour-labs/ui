@@ -2,6 +2,8 @@ package io.kontour.ui.components.display
 
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
@@ -27,7 +29,14 @@ import kotlin.test.assertTrue
  * sender's side, so a bubble with a tail reaches that edge and one without stops
  * the tail's width short of it.
  */
+@OptIn(InternalComposeUiApi::class)
 class ChatBubbleTest {
+
+    init {
+        // A composition does this, and there is none here: without it the class
+        // passes only after another that has one.
+        registerSkikoComposeImplementation()
+    }
 
     private val density = Density(2f)
     private val size = Size(300f, 80f)

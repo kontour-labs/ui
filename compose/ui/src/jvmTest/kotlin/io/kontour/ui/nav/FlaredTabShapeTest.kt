@@ -1,5 +1,7 @@
 package io.kontour.ui.nav
 
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
@@ -24,7 +26,14 @@ import kotlin.test.assertTrue
  * body's side and the ground, hollowed so it meets both without a step. The
  * same either way round.
  */
+@OptIn(InternalComposeUiApi::class)
 class FlaredTabShapeTest {
+
+    init {
+        // A composition does this, and there is none here: without it the class
+        // passes only after another that has one.
+        registerSkikoComposeImplementation()
+    }
 
     private val density = Density(1f)
     private val shape = FlaredTabShape(

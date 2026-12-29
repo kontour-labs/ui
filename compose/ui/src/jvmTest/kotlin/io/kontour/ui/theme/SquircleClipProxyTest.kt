@@ -2,6 +2,8 @@ package io.kontour.ui.theme
 
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.unit.Density
@@ -23,7 +25,14 @@ import kotlin.test.fail
  * bottom, 40dp tall, drew 20dp corners and clipped its content at 24 — cutting
  * into what sat inside the squircle's edge.
  */
+@OptIn(InternalComposeUiApi::class)
 class SquircleClipProxyTest {
+
+    init {
+        // A composition does this, and there is none here: without it the class
+        // passes only after another that has one.
+        registerSkikoComposeImplementation()
+    }
 
     private val density = Density(1f)
 

@@ -2,6 +2,8 @@ package io.kontour.ui.theme
 
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
@@ -26,7 +28,14 @@ import kotlin.test.assertTrue
  * batch. A scale that has to stay evenly stepped, and a squircle that has to
  * actually be a squircle, are both claims a golden cannot make on its own.
  */
+@OptIn(InternalComposeUiApi::class)
 class ShapeScaleTest {
+
+    init {
+        // A composition does this, and there is none here: without it the class
+        // passes only after another that has one.
+        registerSkikoComposeImplementation()
+    }
 
     private val density = Density(1f)
     private val shapes = Shapes()
