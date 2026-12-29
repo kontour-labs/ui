@@ -1,5 +1,5 @@
-import { tick } from 'svelte';
-import { crosses, type Box } from '../../dragdrop/drag-maths.ts';
+import { tick, untrack } from 'svelte';
+import { crosses, type Box, type KeyStep } from '../../dragdrop/drag-maths.ts';
 import { EdgeScroll, ScrollRegion } from '../../dragdrop/scroll-region.ts';
 import { focusAgain } from '../../input/input-kind.ts';
 import { DetentTicker } from '../../interaction/detents.ts';
@@ -21,8 +21,20 @@ export interface ReorderRow {
 /** What only `ReorderableItem` may do with a state. */
 interface Inner {
 	register(row: ReorderRow): () => void;
-	/** Moves a row by a button. */
-	move(from: number, to: number): Promise<void>;
+	/** Moves a row a place, or as far as it goes, for a key or a button. Says whether it went anywhere. */
+	step(row: ReorderRow, step: KeyStep, count: number): Promise<boolean>;
+	/** The row a keyboard has picked up by its grip. It is in its place, and only looks held. */
+	readonly keyed: ReorderRow | undefined;
+	/** Picks a row up from a keyboard, where nothing else has one. */
+	pickUp(row: ReorderRow): boolean;
+	/** Puts it down, if it is that one that is held. */
+	putDown(row: ReorderRow): boolean;
+	/** Puts it down where it was picked up. */
+	putBack(row: ReorderRow): Promise<boolean>;
+	/** How many rows there are, for one that may not have been told. */
+	total(count: number): number;
+	/** Rows are being moved about in the page, which takes the focus from what is in them for a moment. */
+	readonly travelling: boolean;
 	/** Whether it has gone anywhere since it was picked up. */
 	readonly crossed: boolean;
 }
@@ -48,6 +60,8 @@ export class ReorderableState {
 	readonly #rows = new Set<ReorderRow>();
 	#dragging = $state<number | null>(null);
 	#held: { row: ReorderRow; top: number; size: number; region: ScrollRegion } | undefined;
+	#keyed = $state.raw<{ row: ReorderRow; from: number }>();
+	#travelling = false;
 	/** Where each row is in what scrolls, until something moves it. */
 	#places: Map<ReorderRow, { start: number; size: number }> | undefined;
 	#crossings = 0;
@@ -67,10 +81,45 @@ export class ReorderableState {
 					row.shift.stop();
 					state.#rows.delete(row);
 					state.#places = undefined;
-					if (state.#held?.row === row) state.stop();
+					if (state.#held?.row === row || untrack(() => state.#keyed)?.row === row) state.stop();
 				};
 			},
-			move: (from, to) => state.#travel(() => state.#options.onMove(from, to)),
+			async step(row, step, count) {
+				// Not while a pointer has a row, this one or another.
+				if (state.#dragging !== null && state.#keyed?.row !== row) return false;
+				const from = row.index();
+				const last = this.total(count) - 1;
+				const to = step === 'back' ? from - 1 : step === 'forward' ? from + 1 : step === 'first' ? 0 : last;
+				if (to === from || to < 0 || to > last) return false;
+				await state.#carry(row, to);
+				return row.index() !== from;
+			},
+			get keyed() {
+				return state.#keyed?.row;
+			},
+			pickUp(row) {
+				if (state.#dragging !== null) return false;
+				state.#dragging = row.index();
+				state.#keyed = { row, from: row.index() };
+				return true;
+			},
+			putDown(row) {
+				if (state.#keyed?.row !== row) return false;
+				state.stop();
+				return true;
+			},
+			async putBack(row) {
+				if (state.#keyed?.row !== row) return false;
+				const { from } = state.#keyed;
+				// Not if the list has changed under it so that its place has gone.
+				if (row.index() !== from && from < this.total(Number.MAX_SAFE_INTEGER)) await state.#carry(row, from);
+				state.stop();
+				return true;
+			},
+			total: (count) => (count < Number.MAX_SAFE_INTEGER ? count : Math.max(-1, ...[...state.#rows].map((row) => row.index())) + 1),
+			get travelling() {
+				return state.#travelling;
+			},
 			get crossed() {
 				return state.#crossings > 0;
 			},
@@ -118,6 +167,7 @@ export class ReorderableState {
 	stop(): void {
 		const held = this.#held;
 		this.#held = undefined;
+		this.#keyed = undefined;
 		this.#dragging = null;
 		if (!held) return;
 		this.#edges.stop();
@@ -168,8 +218,23 @@ export class ReorderableState {
 		});
 	}
 
+	/** Moves a row for a key or a button, and scrolls no further than it takes to see all of it. */
+	async #carry(row: ReorderRow, to: number): Promise<void> {
+		await this.#travel(() => this.#options.onMove(row.index(), to), row);
+		if (this.#keyed?.row === row) this.#dragging = row.index();
+	}
+
 	/** Has the app move rows about, and each spring from where it was to where it is now. */
-	async #travel(change: () => void): Promise<void> {
+	async #travel(change: () => void, shows?: ReorderRow): Promise<void> {
+		this.#travelling = true;
+		try {
+			await this.#travels(change, shows);
+		} finally {
+			this.#travelling = false;
+		}
+	}
+
+	async #travels(change: () => void, shows: ReorderRow | undefined): Promise<void> {
 		const before = new Map([...this.#measure()].map(([row, { start }]) => [row, start + row.shift.value]));
 		const focused = document.activeElement;
 		const had = [...this.#rows].some((row) => row.element.contains(focused));
@@ -178,6 +243,14 @@ export class ReorderableState {
 		this.#places = undefined;
 		const held = this.#held;
 		const places = this.#measure();
+		if (shows?.element.isConnected) {
+			// Where it will be, and not where it is drawn on its way there.
+			const { element } = shows;
+			const drawn = element.style.translate;
+			element.style.translate = '';
+			element.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+			element.style.translate = drawn;
+		}
 		for (const [row, { start }] of places) {
 			const was = before.get(row);
 			if (row === held?.row) {

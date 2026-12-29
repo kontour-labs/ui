@@ -593,6 +593,147 @@ test.describe('ReorderableItem', () => {
 		await expect(page.locator('.list').getByRole('button')).toHaveCount(0);
 	});
 
+	const pickUp = (page: Page, name: string) => page.getByRole('button', { name: `Pick up ${name}`, exact: true });
+
+	test('a grip picks its row up from the keyboard, and the arrows move it', async ({ page }) => {
+		await open(page, rows);
+		const grip = pickUp(page, first);
+		await grip.focus();
+		await page.keyboard.press('ArrowDown');
+		await expect(held(page)).toHaveCount(0);
+		expect((await order(page))[0]).toBe(first);
+
+		await page.keyboard.press('Space');
+		await expect(held(page)).toContainText(first);
+		await expect(said(page)).toHaveText('Picked up, 1 of 8');
+		await page.keyboard.press('ArrowUp');
+		await page.keyboard.press('ArrowLeft');
+		expect((await order(page))[0]).toBe(first);
+		await page.keyboard.press('ArrowDown');
+		await expect.poll(async () => (await order(page)).slice(0, 3)).toEqual(['Elizabeth Quay', first, 'Canning Bridge']);
+		await expect(said(page)).toHaveText('2 of 8');
+		await expect(grip).toBeFocused();
+		await expect(held(page)).toContainText(first);
+
+		await page.keyboard.press('End');
+		await expect.poll(async () => (await order(page)).at(-1)).toBe(first);
+		await expect(said(page)).toHaveText('8 of 8');
+		await page.keyboard.press('Home');
+		await expect.poll(async () => (await order(page))[0]).toBe(first);
+		await page.keyboard.press('Enter');
+		await expect(held(page)).toHaveCount(0);
+		await expect(said(page)).toHaveText('Put down, 1 of 8');
+		await expect(grip).toBeFocused();
+	});
+
+	test('Escape puts it back where it was, and is nothing else’s', async ({ page }) => {
+		await open(page, rows);
+		const before = await order(page);
+		await pickUp(page, 'Elizabeth Quay').focus();
+		await page.evaluate(() => {
+			(window as unknown as { heard: string[] }).heard = [];
+			window.addEventListener('keydown', ({ key }) => (window as unknown as { heard: string[] }).heard.push(key));
+		});
+		await page.keyboard.press('Enter');
+		await page.keyboard.press('ArrowDown');
+		await page.keyboard.press('ArrowDown');
+		await expect.poll(async () => (await order(page)).indexOf('Elizabeth Quay')).toBe(3);
+		await page.keyboard.press('Escape');
+		await expect.poll(() => order(page)).toEqual(before);
+		await expect(held(page)).toHaveCount(0);
+		await expect(said(page)).toHaveText('Put back, 2 of 8');
+		await expect(pickUp(page, 'Elizabeth Quay')).toBeFocused();
+		expect(await page.evaluate(() => (window as unknown as { heard: string[] }).heard)).toEqual(['Enter']);
+	});
+
+	test('one held by a key is put down as the focus goes, or its grip does', async ({ page }) => {
+		await open(page, rows);
+		await pickUp(page, first).focus();
+		await page.keyboard.press('Space');
+		await page.keyboard.press('ArrowDown');
+		await expect(said(page)).toHaveText('2 of 8');
+		await page.keyboard.press('Tab');
+		await expect(held(page)).toHaveCount(0);
+		await expect(said(page)).toHaveText('Put down, 2 of 8');
+		expect((await order(page))[1]).toBe(first);
+		for (const knob of ['Drag handles', 'Disabled']) {
+			await pickUp(page, first).focus();
+			await page.keyboard.press('Space');
+			await expect(held(page)).toHaveCount(1);
+			const it = page.getByRole('switch', { name: knob, exact: true });
+			await it.evaluate((it) => (it as HTMLElement).click());
+			await expect(held(page)).toHaveCount(0);
+			await expect(pickUp(page, first)).toHaveCount(0);
+			await it.click();
+		}
+	});
+
+	test('Alt and an arrow move the row the focus is in, but not from a field', async ({ page }) => {
+		await open(page, rows);
+		await flag(page, 'Drag handles');
+		await row(page, first)
+			.locator('.card')
+			.evaluate((it) => it.insertAdjacentHTML('beforeend', '<button>Own</button><input type="checkbox" aria-label="Tick"><input aria-label="Words"><input type="range" aria-label="Range">'));
+		for (const [at, name] of ['Own', 'Tick'].entries()) {
+			const own = page.locator('.list').getByRole(at ? 'checkbox' : 'button', { name, exact: true });
+			await own.focus();
+			await page.keyboard.press('Alt+ArrowDown');
+			await expect.poll(async () => (await order(page))[at + 1]).toBe(first);
+			await expect(own).toBeFocused();
+			await expect(said(page)).toHaveText(`${at + 2} of 8`);
+		}
+		await expect(held(page)).toHaveCount(0);
+		for (const name of ['Words', 'Range']) {
+			await page.getByLabel(name, { exact: true }).focus();
+			await page.keyboard.press('Alt+ArrowDown');
+		}
+		await page.locator('.list').getByRole('button', { name: 'Own', exact: true }).focus();
+		await page.keyboard.press('ArrowDown');
+		expect((await order(page))[2]).toBe(first);
+		await page.keyboard.press('Alt+ArrowUp');
+		await expect.poll(async () => (await order(page))[1]).toBe(first);
+	});
+
+	test('the list scrolls to show all of a row that a key moves', async ({ page }) => {
+		await open(page, rows);
+		await pickUp(page, first).focus();
+		await page.keyboard.press('Space');
+		const shown = () =>
+			row(page, first).evaluate((it) => {
+				const [own, list] = [it.getBoundingClientRect(), it.closest('.list')!.getBoundingClientRect()];
+				return own.top >= list.top - 1 && own.bottom <= list.bottom + 1;
+			});
+		for (let to = 1; to < 8; to++) {
+			await page.keyboard.press('ArrowDown');
+			await expect.poll(async () => (await order(page)).indexOf(first)).toBe(to);
+			await expect.poll(shown).toBe(true);
+		}
+		await page.keyboard.press('Home');
+		await expect.poll(async () => (await order(page))[0]).toBe(first);
+		await expect.poll(shown).toBe(true);
+	});
+
+	test('a row moved by a key slides, and doesn’t with less motion', async ({ page }) => {
+		for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+			await page.emulateMedia({ reducedMotion });
+			await open(page, rows);
+			await pickUp(page, first).focus();
+			await page.keyboard.press('Space');
+			const shifted = page.evaluate(
+				() =>
+					new Promise<number>((resolve) => {
+						const row = document.querySelector<HTMLElement>('.reorderable[data-held]')!;
+						let most = 0;
+						new MutationObserver(() => (most = Math.max(most, Math.abs(parseFloat(row.style.translate.split(' ')[1] ?? '0'))))).observe(row, { attributeFilter: ['style'] });
+						setTimeout(() => resolve(most), 600);
+					}),
+			);
+			await page.keyboard.press('ArrowDown');
+			if (reducedMotion === 'reduce') expect(await shifted).toBe(0);
+			else expect(await shifted).toBeGreaterThan(20);
+		}
+	});
+
 	test('a row can be swiped as well, and goes one way or the other', async ({ page }) => {
 		await open(page, rows);
 		await flag(page, 'Swipes too');
