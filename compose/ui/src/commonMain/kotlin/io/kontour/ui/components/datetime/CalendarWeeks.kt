@@ -420,7 +420,8 @@ internal class WeekDrag(private val ticker: DetentTicker, private val held: () -
         live = true
         ticker.reset()
         ticker.at(at.toEpochDays().toInt())
-        report()
+        // An end picked up is the range as it was, which nobody has to be told.
+        if (!endPickedUp) report()
     }
 
     /** The press is at [at]; [dayAt] says which day is under it, and the rows laid out where the head's week is now. */

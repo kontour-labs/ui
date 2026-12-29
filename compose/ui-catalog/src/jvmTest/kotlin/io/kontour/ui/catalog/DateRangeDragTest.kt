@@ -52,6 +52,7 @@ class DateRangeDragTest {
         for (pointer in listOf(PointerType.Touch, PointerType.Mouse)) for (day in listOf(10, 14)) {
             val picked = pickByDragging(from = day, to = day, pointer, LocalDate(2026, 8, 10), LocalDate(2026, 8, 14))
             assertEquals(LocalDate(2026, 8, day) to null, picked, "$pointer on the $day")
+            assertEquals(1, told, "$pointer on the $day: the range it already was is not news")
         }
     }
 
@@ -60,6 +61,9 @@ class DateRangeDragTest {
         val picked = pickByDragging(from = 14, to = 18, PointerType.Touch, LocalDate(2026, 8, 10), LocalDate(2026, 8, 14))
         assertEquals(LocalDate(2026, 8, 10) to LocalDate(2026, 8, 18), picked)
     }
+
+    /** How many times the last [pickByDragging] was told of a range. */
+    private var told = 0
 
     /**
      * Drags from one day of August 2026 to another and returns what came back.
@@ -75,6 +79,7 @@ class DateRangeDragTest {
         first: LocalDate? = null,
         last: LocalDate? = null,
     ): Pair<LocalDate?, LocalDate?> {
+        told = 0
         var start by mutableStateOf(first)
         var end by mutableStateOf(last)
         var bounds = Rect.Zero
@@ -84,7 +89,7 @@ class DateRangeDragTest {
                 DateRangePicker(
                     start = start,
                     end = end,
-                    onRangeChange = { s, e -> start = s; end = e },
+                    onRangeChange = { s, e -> start = s; end = e; told++ },
                     // Which month is shown follows `start ?: today`, and there
                     // is no start yet. Without this the picker opens on its own
                     // fallback month and the arithmetic below is about the

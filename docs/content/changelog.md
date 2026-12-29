@@ -68,7 +68,7 @@ On `main`, and in the next release.
   nothing you could see before: the tap was taken for a drag of that end that went nowhere.
   Dragging an end still moves it.
 - **Escape clears a `SearchField` that has something in it**, and goes to whatever is round
-  the field once it is empty.
+  the field once it is empty. A `NavSearch` in a bar still shuts and keeps its words.
 
 ### Fixed
 

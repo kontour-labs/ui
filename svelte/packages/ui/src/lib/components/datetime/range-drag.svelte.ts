@@ -96,7 +96,8 @@ export class RangeDrag {
 		this.live = true;
 		this.#ticker.reset();
 		this.#ticker.at(daysUntil(epoch, day));
-		this.#report();
+		// An end picked up is the range as it was, which nobody has to be told.
+		if (!grabbed) this.#report();
 	}
 
 	#move(x: number, y: number): void {

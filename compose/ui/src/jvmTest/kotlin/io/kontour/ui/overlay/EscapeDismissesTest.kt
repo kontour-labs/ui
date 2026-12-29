@@ -34,6 +34,10 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import io.kontour.ui.components.text.SearchField
+import io.kontour.ui.nav.NavBar
+import io.kontour.ui.nav.NavSearch
+import io.kontour.ui.nav.NavSearchState
+import io.kontour.ui.nav.rememberNavSearchState
 import io.kontour.ui.foundation.Text
 import io.kontour.ui.sheet.ModalBottomSheet
 import io.kontour.ui.theme.KontourTheme
@@ -285,6 +289,30 @@ class EscapeDismissesTest {
         field.performKeyInput { pressKey(Key.Escape) }
         waitForIdle()
         assertEquals(1, dismissals, "with nothing to clear, Escape did not close the dialog")
+    }
+
+    /** A bar's search says what was looked for once it is shut, so Escape shuts it with the words still in it. */
+    @Test
+    fun escapeShutsABarsSearchAndKeepsItsWords() = runComposeUiTest {
+        lateinit var search: NavSearchState
+        setContent {
+            KontourTheme(darkTheme = false, reduceMotion = true) {
+                OverlayHost(Modifier.fillMaxSize()) {
+                    search = rememberNavSearchState()
+                    NavBar { slot(weight = 1f) { NavSearch(search) } }
+                }
+            }
+        }
+        runOnIdle { search.expand() }
+        waitForIdle()
+        runOnIdle { search.text.edit { append("quay") } }
+        val field = onNode(hasSetTextAction())
+        field.requestFocus()
+        waitForIdle()
+        field.performKeyInput { pressKey(Key.Escape) }
+        waitForIdle()
+        assertEquals(false, search.expanded, "Escape did not shut the search")
+        assertEquals("quay", search.text.text.toString(), "Escape threw away what was looked for")
     }
 
     @Test

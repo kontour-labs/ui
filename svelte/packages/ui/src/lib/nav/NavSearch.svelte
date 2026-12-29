@@ -76,6 +76,12 @@
 	function focus() {
 		document.getElementById(`${id}-field`)?.focus({ preventScroll: true });
 	}
+	// It shuts with what was looked for still in it, which the pill then says, where a field on a page would be cleared.
+	const shuts = (event: KeyboardEvent) => {
+		if (event.key !== 'Escape' || event.isComposing) return;
+		event.preventDefault();
+		search.collapse();
+	};
 	const expandedChange = (expanded: boolean) => {
 		if (!expanded) return search.collapse();
 		// Within the press, which is the only time a phone will bring its keyboard up.
@@ -161,7 +167,7 @@ Closed, it says what was last looked for.
 		{/if}
 		{#snippet expandedContent()}
 			{#if placement === 'aboveKeyboard'}{@render found()}{/if}
-			<SearchField id="{id}-field" bind:value={search.text} {placeholder} {searchIcon} {onQuery} {onSearch} shape="field" />
+			<SearchField id="{id}-field" bind:value={search.text} {placeholder} {searchIcon} {onQuery} {onSearch} shape="field" onkeydown={shuts} />
 			{#if placement === 'top'}{@render found()}{/if}
 		{/snippet}
 	</NavMorphSlot>

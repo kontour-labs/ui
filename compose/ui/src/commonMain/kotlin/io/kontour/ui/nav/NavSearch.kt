@@ -25,6 +25,11 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
@@ -230,6 +235,14 @@ fun NavSearch(
                     modifier = Modifier
                         .fillMaxWidth()
                         .focusRequester(focus)
+                        // It shuts with what was looked for still in it, which the pill then
+                        // says, where a field on a page would be cleared.
+                        .onPreviewKeyEvent { event ->
+                            val shuts = event.type == KeyEventType.KeyDown && event.key == Key.Escape &&
+                                state.text.composition == null
+                            if (shuts) state.collapse()
+                            shuts
+                        }
                         .onPlaced { morph?.target = it },
                     placeholder = placeholder,
                     searchIcon = searchIcon,
