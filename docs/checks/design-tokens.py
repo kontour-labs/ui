@@ -808,14 +808,18 @@ def strings_ts(strings: dict, name: str, const: str, kotlin: Kotlin, cls: str, q
             table = ", ".join(f"{camel(n)}: {quote(w)}" for n, w in phrase["names"].items())
             body = f"({{ {table} }})[{params[0][0]}]"
         elif "separator" in phrase:
-            body = f"{params[0][0]}.join({quote(phrase['separator'])})"
+            body = f"joinSentences({params[0][0]}, {quote(phrase['separator'])})"
         else:
             body = said(phrase)
             for variant in reversed(phrase.get("variants", [])):
                 condition = re.sub(r"^(\w+) = (\d+)$", r"\1.value === \2", variant["when"])
                 body = f"{condition} ? {said(variant)} : {body}"
         values.append(f"\t{field}: ({', '.join(n for n, _ in params)}) => {body}")
-    out = [f"// {GENERATED}\n", f"import type {{ Quantity }} from '{quantity}';\n"]
+    joins = any("separator" in phrases[f] for f in fields if f in phrases)
+    imports = f"import type {{ Quantity }} from '{quantity}';\n"
+    if joins:
+        imports += "import { joinSentences } from '../sentences.ts';\n"
+    out = [f"// {GENERATED}\n", imports]
     out += [f"export type {n} = {' | '.join(quote(e) for e in entries)};\n" for n, entries in enums.items()]
     out.append(f"/** {about} */\nexport interface {name} {{\n" + "\n".join(declared) + "\n}\n")
     out.append(f"export const {const}: {name} = {{\n" + ",\n".join(values) + "\n};\n")

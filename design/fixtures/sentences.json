@@ -1,0 +1,16 @@
+{
+  "$comment": "Sentences joined into one announcement. A part that ends its own sentence isn't given the separator's full stop as well.",
+  "cases": [
+    { "parts": ["Perth", "12 services"], "separator": ". ", "said": "Perth. 12 services" },
+    { "parts": ["Saved.", "3 stops"], "separator": ". ", "said": "Saved. 3 stops" },
+    { "parts": ["Saved!", "Really?", "Yes…", "Done."], "separator": ". ", "said": "Saved! Really? Yes… Done." },
+    { "parts": ["Saved. ", "3 stops"], "separator": ". ", "said": "Saved. 3 stops" },
+    { "parts": ["v1.2", "New"], "separator": ". ", "said": "v1.2. New" },
+    { "parts": ["Alex", ""], "separator": ". ", "said": "Alex. " },
+    { "parts": ["Alex Jr.", ""], "separator": ". ", "said": "Alex Jr. " },
+    { "parts": ["Only one"], "separator": ". ", "said": "Only one" },
+    { "parts": [], "separator": ". ", "said": "" },
+    { "parts": ["保存しました。", "3件"], "separator": "。", "said": "保存しました。3件" },
+    { "parts": ["保存しました", "3件"], "separator": "。", "said": "保存しました。3件" }
+  ]
+}

@@ -3888,6 +3888,10 @@
         "month: number",
         "day: number"
       ] },
+      "joinSentences": { "kind": "function", "in": "theme", "params": [
+        "parts: readonly string[]",
+        "separator: string"
+      ] },
       "lightColours": { "kind": "value", "in": "theme/generated" },
       "listPositions": { "kind": "function", "in": "foundation", "params": [
         "count: number"

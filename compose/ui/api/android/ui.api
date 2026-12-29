@@ -5532,6 +5532,7 @@ public final class io/kontour/ui/theme/Strings$Companion {
 	public final fun from (Lio/kontour/ui/theme/StringLookup;Lio/kontour/ui/theme/Strings;)Lio/kontour/ui/theme/Strings;
 	public static synthetic fun from$default (Lio/kontour/ui/theme/Strings$Companion;Lio/kontour/ui/theme/StringLookup;Lio/kontour/ui/theme/Strings;ILjava/lang/Object;)Lio/kontour/ui/theme/Strings;
 }
+	public static final fun joinSentences (Ljava/util/List;Ljava/lang/String;)Ljava/lang/String;
 
 public final class io/kontour/ui/theme/StringsKt {
 	public static final fun phrase (Lio/kontour/ui/theme/StringLookup;Ljava/lang/String;Lio/kontour/ui/locale/Quantity;[Ljava/lang/String;)Ljava/lang/String;
