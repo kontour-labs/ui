@@ -72,10 +72,16 @@ import io.kontour.ui.theme.animateComponentColour
  * touch target expands to the platform minimum around it. That is why a toolbar
  * of 20dp icons is still usable with a thumb.
  *
+ * @param onClick Called when it is pressed.
+ * @param icon The glyph it shows.
  * @param contentDescription **Required and non-null.** There is no visible text
  *   to fall back on, so an icon button without a description is a control a
  *   screen-reader user simply cannot identify. If the icon is genuinely
  *   decorative, it is not a button.
+ * @param variant Chosen by how important the action is. The default draws
+ *   nothing round the icon until it is hovered or pressed.
+ * @param size The size of the box and of the icon in it. The touch target is
+ *   never under the platform's minimum.
  * @param rotation Degrees to rotate the icon, animated.
  *
  *   Deliberately *not* `Modifier.rotate()` at the call site, for two reasons.
@@ -166,6 +172,15 @@ fun IconButton(
  * can see. A star that announces itself as a switch describes a widget that is
  * not on screen.
  *
+ * @param checked Whether it is on.
+ * @param onCheckedChange Called with the new state when it is pressed. Null for
+ *   one that only shows its state.
+ * @param icon The glyph while it is off, and while it is on too unless there is
+ *   a [checkedIcon].
+ * @param contentDescription What a screen reader calls it. It says whether it
+ *   is on by itself, so the name is the same either way.
+ * @param size The size of the box and of the icon in it. The touch target is
+ *   never under the platform's minimum.
  * @param stateDescription Overrides the announced state. Defaults to the
  *   platform's own ticked/unticked wording; pass something specific where that is
  *   ambiguous ("Showing live vehicles" / "Hiding live vehicles").

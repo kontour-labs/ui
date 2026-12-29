@@ -82,9 +82,14 @@ import io.kontour.ui.theme.animateComponentColour
  *   this trip to Perth" read aloud. Leave it `null` and the label is the name,
  *   which is nearly always right; there was no way to give one but a
  *   `semantics` modifier of your own.
+ * @param variant Chosen by how important the action is, not by how it should
+ *   look.
+ * @param size Its height, padding and type, chosen by how dense its
+ *   surroundings are.
  * @param loading Shows a spinner in place of the content and blocks input.
  * @param loadingLabel What a screen reader announces while [loading]. Defaults
  *   to "Loading"; pass something specific where you can ("Planning your trip").
+ * @param content The label, and an icon beside it if it has one: `+"Save"`.
  */
 @Composable
 fun Button(

@@ -110,6 +110,13 @@ class FabMenuScope internal constructor() {
      * a map is the least identifiable control in any interface. It names the
      * button for a screen reader whichever layout is in use, and it is drawn
      * beside the button wherever there is room for it.
+     *
+     * @param icon The glyph in the button.
+     * @param label What the action is called, on screen where there is room and
+     *   to a screen reader always.
+     * @param enabled Whether this one can be pressed.
+     * @param onClick Called when it is pressed. It should close the menu as
+     *   well as doing its work.
      */
     fun item(
         icon: ImageVector,
@@ -219,14 +226,26 @@ object FabMenuDefaults {
  *
  * @param expanded Whether the menu is open. Hoisted, so the caller can close it
  *   from an item's own `onClick` — which every item should do.
+ * @param onExpandedChange Called with whether the menu should be open, when the
+ *   button is pressed or the reader taps outside.
  * @param icon The resting icon. Rotates 45° as the menu opens, which turns a
  *   plus into a cross; pass [expandedIcon] when the resting icon is something a
  *   rotation does not usefully transform.
+ * @param contentDescription What a screen reader calls the button while the
+ *   menu is closed.
+ * @param size How large the button itself is. The items have [itemSize].
+ * @param layout Whether the items open in a column, a row or an arc.
  * @param expandedIcon Shown instead of [icon] while open. Suppresses the
  *   rotation, since a deliberate second icon arriving on its side is a bug
  *   rather than a flourish.
  * @param itemSize Items are one size down from the anchor by default. A menu of
  *   buttons the same size as the button they came out of has no anchor in it.
+ * @param expandedContentDescription What a screen reader calls the button while
+ *   the menu is open, when pressing it closes it.
+ * @param containerColour The button's fill.
+ * @param contentColour The button's icon.
+ * @param itemContainerColour The fill of the items.
+ * @param itemContentColour The items' icons.
  * @param itemBorder The hairline that keeps a light item off a light page — see
  *   [FabMenuDefaults.itemBorder]. Null on a menu that only ever floats over
  *   photography or a map, where the shadow already does the work.
@@ -239,6 +258,8 @@ object FabMenuDefaults {
  * @param scrim [ScrimStyle.Transparent] by default — taps outside close the menu
  *   but nothing dims, so the FAB does not grey out under its own menu. Pass
  *   [ScrimStyle.Dimmed] where the actions deserve the whole screen's attention.
+ * @param content Declares the actions, nearest the button first, with one
+ *   [FabMenuScope.item] each.
  */
 @Composable
 fun FabMenu(

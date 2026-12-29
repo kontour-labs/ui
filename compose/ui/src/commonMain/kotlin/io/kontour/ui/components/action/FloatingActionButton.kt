@@ -76,6 +76,13 @@ enum class FabSize(internal val container: Dp, internal val icon: Dp) {
  * If the action needs a label to be understood, use [ExtendedFloatingActionButton]
  * rather than hoping the icon carries it.
  *
+ * @param onClick Called when it is pressed.
+ * @param icon The glyph it shows.
+ * @param contentDescription What a screen reader calls it, as there is no label
+ *   to read.
+ * @param size How large it is, and its icon with it.
+ * @param containerColour Its fill.
+ * @param contentColour Its icon and its spinner.
  * @param border A hairline round the edge. Null for the default near-black FAB,
  *   where there is nothing to tell apart. It exists for the *light* one: in the
  *   light scheme `background`, `surface` and `surfaceRaised` are all white, so a
@@ -156,9 +163,16 @@ fun FloatingActionButton(
  * [FabMenu] is the case that forced it: its anchor rotates a plus into a cross,
  * and rotating the button instead only works while the button is round.
  *
+ * @param onClick Called when it is pressed.
  * @param contentDescription Announced by a screen reader, and set on the button
  *   rather than on whatever is inside it — the slot's own content should pass
  *   `null`, or the control is named twice.
+ * @param size How large it is. What is inside is sized by you.
+ * @param containerColour Its fill.
+ * @param contentColour The colour what is inside takes unless it sets its own.
+ * @param border A line round it, for a light one: on a white page, a white
+ *   circle has only its shadow to be seen by.
+ * @param content What goes in the middle, in place of an icon.
  */
 @Composable
 fun FloatingActionButton(
@@ -234,7 +248,9 @@ fun FloatingActionButton(
  */
 @Composable
 fun ExtendedFloatingActionButton(
+    /** Called when it is pressed. */
     onClick: () -> Unit,
+    /** The glyph before the label, which stays when the label goes. */
     icon: ImageVector,
     contentDescription: String,
     modifier: Modifier = Modifier,
@@ -243,7 +259,9 @@ fun ExtendedFloatingActionButton(
     loading: Boolean = false,
     /** What a screen reader announces while [loading]. */
     loadingLabel: String = Theme.strings.loading,
+    /** Whether the label is out. */
     expanded: Boolean = true,
+    /** How tall it is, and the size of its icon. */
     size: FabSize = FabSize.Medium,
     /**
      * `pill`, and it is what makes the collapse a morph rather than a resize.
@@ -261,10 +279,14 @@ fun ExtendedFloatingActionButton(
      * capsule while the label is out, a circle the moment the box is square.
      */
     shape: Shape = Theme.shapes.pill,
+    /** Its fill. */
     containerColour: Color = Theme.colours.primary,
+    /** Its icon and its label. */
     contentColour: Color = Theme.colours.onPrimary,
+    /** A line round it, for a light one on a light page. */
     border: BorderStroke? = null,
     interactionSource: MutableInteractionSource? = null,
+    /** The label, on one line. */
     content: @Composable RowContentScope.() -> Unit,
 ) {
     val interactions = interactionSource ?: remember { MutableInteractionSource() }
@@ -389,6 +411,8 @@ object FloatingActionButtonDefaults {
      * can take the movement that makes a small control feel alive, and a 72dp one
      * cannot. A FAB is a single closed shape rather than a row of type, which is
      * why even the large one is worth more than the 3% a wide button gets.
+     *
+     * @param size The button's size: the smaller it is, the further it shrinks.
      */
     @Composable
     @ReadOnlyComposable
