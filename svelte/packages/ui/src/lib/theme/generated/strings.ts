@@ -171,6 +171,12 @@ export interface Strings {
 	dragCancelled: (item: string) => string;
 	/** Said as a carried thing is let go over a target that will not take it. */
 	dragRefused: (target: string) => string;
+	/** Said as the grip of a reorderable row takes hold of it from a keyboard: where the row is, "3 of 5", from `itemOfCount`. Each move after it says the place alone. */
+	rowPickedUp: (position: string) => string;
+	/** Said as a row picked up from a keyboard is put down: where it is now. */
+	rowPutDown: (position: string) => string;
+	/** Said as Escape puts such a row back: where it is again. */
+	rowPutBack: (position: string) => string;
 	/** A file field's prompt while it is empty: "Choose file…". */
 	chooseFile: string;
 	/** And for a field that takes several. */
@@ -432,6 +438,9 @@ export const englishStrings: Strings = {
 	dragDropped: (item, target) => `${item} dropped in ${target}`,
 	dragCancelled: (item) => `${item} put back`,
 	dragRefused: (target) => `${target} can't take this`,
+	rowPickedUp: (position) => `Picked up, ${position}`,
+	rowPutDown: (position) => `Put down, ${position}`,
+	rowPutBack: (position) => `Put back, ${position}`,
 	chooseFile: 'Choose file…',
 	chooseFiles: 'Choose files…',
 	noFileChosen: 'No file chosen',

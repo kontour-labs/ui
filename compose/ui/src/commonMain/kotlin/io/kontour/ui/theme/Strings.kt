@@ -315,6 +315,16 @@ data class Strings(
     val dragCancelled: (item: String) -> String = { item -> "$item put back" },
     /** Said as a carried thing is let go over a target that will not take it. */
     val dragRefused: (target: String) -> String = { target -> "$target can't take this" },
+    /**
+     * Said as the grip of a reorderable row takes hold of it from a keyboard:
+     * where the row is, "3 of 5", from [itemOfCount]. Each move after it says
+     * the place alone.
+     */
+    val rowPickedUp: (position: String) -> String = { position -> "Picked up, $position" },
+    /** Said as a row picked up from a keyboard is put down: where it is now. */
+    val rowPutDown: (position: String) -> String = { position -> "Put down, $position" },
+    /** Said as Escape puts such a row back: where it is again. */
+    val rowPutBack: (position: String) -> String = { position -> "Put back, $position" },
 
     // Files.
     /** A file field's prompt while it is empty: "Choose file…". */
@@ -706,6 +716,9 @@ data class Strings(
         dragDropped = { item, target -> lookup.phrase("dragDropped", null, item, target) ?: fallback.dragDropped(item, target) },
         dragCancelled = { item -> lookup.phrase("dragCancelled", null, item) ?: fallback.dragCancelled(item) },
         dragRefused = { target -> lookup.phrase("dragRefused", null, target) ?: fallback.dragRefused(target) },
+        rowPickedUp = { position -> lookup.phrase("rowPickedUp", null, position) ?: fallback.rowPickedUp(position) },
+        rowPutDown = { position -> lookup.phrase("rowPutDown", null, position) ?: fallback.rowPutDown(position) },
+        rowPutBack = { position -> lookup.phrase("rowPutBack", null, position) ?: fallback.rowPutBack(position) },
         chooseFile = lookup.text("chooseFile") ?: fallback.chooseFile,
         chooseFiles = lookup.text("chooseFiles") ?: fallback.chooseFiles,
         noFileChosen = lookup.text("noFileChosen") ?: fallback.noFileChosen,
@@ -972,6 +985,9 @@ internal fun Strings.mapped(transform: (String) -> String): Strings = Strings(
     dragDropped = { a0, a1 -> transform(dragDropped(a0, a1)) },
     dragCancelled = { a0 -> transform(dragCancelled(a0)) },
     dragRefused = { a0 -> transform(dragRefused(a0)) },
+    rowPickedUp = { a0 -> transform(rowPickedUp(a0)) },
+    rowPutDown = { a0 -> transform(rowPutDown(a0)) },
+    rowPutBack = { a0 -> transform(rowPutBack(a0)) },
     chooseFile = transform(chooseFile),
     chooseFiles = transform(chooseFiles),
     noFileChosen = transform(noFileChosen),
