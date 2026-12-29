@@ -206,8 +206,12 @@ class SettingsPanelHeightTest {
          * `Standard` sat 6dp from its neighbour and Input modality's `Keyboard`
          * 3dp, and both now stack rather than crowd; at 200% Text size's `Auto`
          * joins them. Nothing moved at 100%.
+         *
+         * The rebuilt showcase keeps Input modality, the pseudo-locale and frame
+         * times on its Tools page, for whoever is testing a build, which took
+         * them off this panel.
          */
-        val Ceilings = listOf(1f to 911, 1.3f to 1137, 2f to 1561)
+        val Ceilings = listOf(1f to 652, 1.3f to 771, 2f to 1036)
 
         /**
          * How much taller the panel is at the popover's width than at the sheet's.
@@ -216,9 +220,9 @@ class SettingsPanelHeightTest {
          * four content boxes of 32dp against the 44dp a single line occupies,
          * plus the track's padding either way — 96dp a control.
          *
-         * Three of them since a segment keeps its label padding: at this
-         * harness's 244dp track a label has to clear 8dp more than it did.
+         * One of them, Haptics, since the showcase's rebuild took Input modality
+         * and the pseudo-locale to the Tools page.
          */
-        const val NarrowGrowth = 288
+        const val NarrowGrowth = 96
     }
 }

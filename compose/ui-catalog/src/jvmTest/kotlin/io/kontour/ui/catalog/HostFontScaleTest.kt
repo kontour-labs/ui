@@ -46,7 +46,10 @@ class HostFontScaleTest {
     private val height = 6000
 
     /**
-     * How many pixels of the gallery are not its background, at [fontScale].
+     * How many dark pixels the gallery draws, at [fontScale]: its words and icons.
+     *
+     * Dark rather than "not the background", because it opens on a list of
+     * components now, whose rows fill most of the canvas at any scale.
      *
      * The settings are pinned the way `CatalogScreenshotTest` pins them and for
      * the same reason — a render that depends on the machine's appearance
@@ -73,11 +76,11 @@ class HostFontScaleTest {
             scene.close()
         }
         val bitmap = Bitmap.makeFromImage(image)
-        val background = bitmap.getColor(2, height - 2)
         var inked = 0
         for (y in 0 until height) {
             for (x in 0 until width) {
-                if (bitmap.getColor(x, y) != background) inked++
+                val colour = bitmap.getColor(x, y)
+                if ((colour shr 8 and 0xFF) < DarkerThan) inked++
             }
         }
         return inked
@@ -110,6 +113,9 @@ class HostFontScaleTest {
     }
 
     private companion object {
+        /** Under this much green a pixel is ink: darker than any ground in the light scheme. */
+        const val DarkerThan = 128
+
         /**
          * How much more ink 130% type must draw than 100%.
          *

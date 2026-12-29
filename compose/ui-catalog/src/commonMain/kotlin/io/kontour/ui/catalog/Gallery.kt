@@ -71,6 +71,7 @@ import io.kontour.ui.foundation.Text
 import io.kontour.ui.interaction.pressable
 import io.kontour.ui.motion.ScrollDefaults
 import io.kontour.ui.motion.pageBack
+import io.kontour.ui.nav.NavBarItemWidth
 import io.kontour.ui.nav.NavigationSuiteScaffold
 import io.kontour.ui.nav.NavigationSuiteType
 import io.kontour.ui.nav.TopBar
@@ -215,6 +216,8 @@ internal fun Gallery(state: GalleryState, settings: CatalogSettings, onSettings:
             // and the list of components beside it is one already.
             type = if (compact) NavigationSuiteType.Bar else NavigationSuiteType.Rail,
             showLabels = true,
+            // As wide as its name: an equal quarter of a phone cuts "Components" short.
+            barItemWidth = NavBarItemWidth.Natural,
             // For its names, which a narrow rail has no room for.
             railExpandable = true,
             header = { MarkButton(onClick = state::openAbout) },
