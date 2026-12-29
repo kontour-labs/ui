@@ -112,20 +112,23 @@ private fun <T> ChoiceControl(knob: Knob.Choice<T>, values: Knobs, missing: Stri
 
 @Composable
 private fun CountControl(knob: Knob.Count, values: Knobs, missing: String?) {
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Label(knob.label, missing, Modifier.weight(1f))
-        Stepper(
-            value = values[knob],
-            onValueChange = { values.set(knob, it) },
-            contentDescription = knob.label,
-            valueRange = knob.range,
-            step = knob.step,
-            enabled = missing == null,
-        )
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Label(knob.label, null, Modifier.weight(1f), enabled = missing == null)
+            Stepper(
+                value = values[knob],
+                onValueChange = { values.set(knob, it) },
+                contentDescription = knob.label,
+                valueRange = knob.range,
+                step = knob.step,
+                enabled = missing == null,
+            )
+        }
+        // Under the row rather than under the name, which the stepper leaves too narrow for it.
+        missing?.let { Missing(it) }
     }
 }
 
@@ -181,11 +184,16 @@ private fun WordsControl(knob: Knob.Words, values: Knobs, missing: String?) {
 
 /** A control's name, and under it what it needs before it does anything. */
 @Composable
-private fun Label(label: String, missing: String?, modifier: Modifier = Modifier) {
+private fun Label(label: String, missing: String?, modifier: Modifier = Modifier, enabled: Boolean = missing == null) {
     Column(modifier) {
-        Text(label, colour = if (missing == null) Theme.colours.content else Theme.colours.contentMuted)
-        missing?.let { Text(it, style = Theme.typography.bodySmall, colour = Theme.colours.contentMuted) }
+        Text(label, colour = if (enabled) Theme.colours.content else Theme.colours.contentDisabled)
+        missing?.let { Missing(it) }
     }
+}
+
+@Composable
+private fun Missing(words: String) {
+    Text(words, style = Theme.typography.bodySmall, colour = Theme.colours.contentMuted)
 }
 
 /**

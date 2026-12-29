@@ -1342,9 +1342,9 @@ internal val TabBarDemo = ComponentDemo(
         Sample(
             "TabBar",
             *listOfNotNull("actions = { OverflowMenu() }".takeIf { this[tabActions] }).toTypedArray(),
-            body = "Tab(selected = tab == 0, onClick = { tab = 0 }, key = 0) { +\"Departures\" }\n" +
-                "Tab(selected = tab == 1, onClick = { tab = 1 }, key = 1) { +\"Route map\" }\n" +
-                "Tab(${last.joinToString()}) { +\"Alerts\" }",
+            body = "Tab(selected = tab == 0, onClick = { tab = 0 }, key = 0) { +\"Times\" }\n" +
+                "Tab(selected = tab == 1, onClick = { tab = 1 }, key = 1) { +\"Map\" }\n" +
+                "Tab(${last.joinToString()}) { +\"News\" }",
             without = setOf("enabled"),
         )
     },
@@ -1373,14 +1373,14 @@ internal val TabBarDemo = ComponentDemo(
             null
         },
     ) {
-        Tab(selected = tab == 0, onClick = { tab = 0 }, key = 0) { +"Departures" }
-        Tab(selected = tab == 1, onClick = { tab = 1 }, key = 1) { +"Route map" }
+        Tab(selected = tab == 0, onClick = { tab = 0 }, key = 0) { +"Times" }
+        Tab(selected = tab == 1, onClick = { tab = 1 }, key = 1) { +"Map" }
         if (scrollable) {
             Tab(selected = tab == 3, onClick = { tab = 3 }, key = 3) { +"Timetable" }
             Tab(selected = tab == 4, onClick = { tab = 4 }, key = 4) { +"Accessibility" }
             Tab(selected = tab == 5, onClick = { tab = 5 }, key = 5) { +"Fares and passes" }
         }
-        Tab(selected = tab == 2, onClick = { tab = 2 }, key = 2, enabled = enabled, badge = badge) { +"Alerts" }
+        Tab(selected = tab == 2, onClick = { tab = 2 }, key = 2, enabled = enabled, badge = badge) { +"News" }
     }
 }
 

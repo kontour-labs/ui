@@ -205,6 +205,9 @@ class Need<T> internal constructor(internal val knob: Knob<T>, internal val any:
     internal val words: String = when {
         any == listOf(true) -> "Needs ${knob.label}"
         any == listOf(false) -> "Needs ${knob.label} off"
+        // Told by what is left out where that is the shorter list.
+        knob is Knob.Choice<T> && any.size * 2 > knob.options.size ->
+            "Not with ${knob.label}: ${(knob.options - any.toSet()).joinToString(" or ") { knob.name(it) }}"
         knob is Knob.Choice<T> -> "Needs ${knob.label}: ${any.joinToString(" or ") { knob.name(it) }}"
         else -> "Needs ${knob.label}: ${any.joinToString(" or ")}"
     }

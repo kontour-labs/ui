@@ -160,7 +160,7 @@ private val chartHover = Knob.Choice(
     ChartHoverSelection.ExceptWhileDragging,
     name = {
         when (it) {
-            ChartHoverSelection.ExceptWhileDragging -> "Selects, not while dragging a range"
+            ChartHoverSelection.ExceptWhileDragging -> "Selects, unless dragging"
             ChartHoverSelection.Always -> "Selects, even while dragging a range"
             ChartHoverSelection.Never -> "Selects nothing"
         }

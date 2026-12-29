@@ -944,7 +944,7 @@ private val dndHandles = Knob.Flag("Drag handles", initial = true)
 private val dndLimit = Knob.Flag("Doing takes two")
 
 // Short words: a lane is half a phone wide, and a long one breaks mid-word.
-private val DemoTodo = listOf(DemoTask(1, "Fares"), DemoTask(2, "Stops"), DemoTask(3, "Signage"))
+private val DemoTodo = listOf(DemoTask(1, "Fares"), DemoTask(2, "Stops"), DemoTask(3, "Signs"))
 private val DemoDoing = listOf(DemoTask(4, "Maps"))
 
 /**
