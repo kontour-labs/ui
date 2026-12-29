@@ -63,6 +63,30 @@ class ChartReferencesTest {
         assertEquals(listOf("710 to 770"), table.rows[2].cells)
     }
 
+    /**
+     * Taken for an end left out, which runs to the edge, a category the axis hasn't got
+     * shaded the whole chart, and a rule at one was said with nowhere to be.
+     */
+    @Test
+    fun aRuleOrARegionAtACategoryTheAxisHasNotGotIsNotThere() {
+        val lines = listOf("Fremantle", "Mandurah", "Yanchep")
+        val resolved = chart(ChartAxis.category(categories = lines), ChartAxis.number()) {
+            bar(lines, x = { it }, y = { it.length })
+            region(xStart = "Airport", xEnd = "Airport", label = "Closed")
+            region(xStart = "Mandurah", xEnd = "Airport", label = "Half closed")
+            rule(x = "Airport", label = "Works")
+            rule(y = Double.NaN, label = "Average")
+            region(xStart = "Mandurah", label = "Late")
+            rule(x = "Yanchep", label = "New")
+        }
+        assertEquals(listOf<String?>("Late"), resolved.regions.map { it.label })
+        assertEquals(1.0, resolved.regions.single().xStart)
+        assertEquals(null, resolved.regions.single().xEnd)
+        assertEquals(listOf<String?>("New"), resolved.rules.map { it.label })
+        val said = summary(resolved)
+        for (gone in listOf("Closed", "Half closed", "Works", "Average")) assertTrue(gone !in said, "$gone is said: $said")
+    }
+
     @Test
     fun aRegionWidensTheAxisAndIsSaidWithItsSpan() {
         val resolved = chart(ChartAxis.number(), ChartAxis.number()) {

@@ -162,6 +162,25 @@ describe('what is beside the data', () => {
 		expect(drawn({ line: 'solid' }, true)).toHaveLength(2);
 	});
 
+	test('a rule or a region at a category the axis has not got is not there', () => {
+		const lines = ['Fremantle', 'Mandurah', 'Yanchep'];
+		const it = chart(
+			[
+				bar(lines, { x: (it) => it, y: (it) => it.length }),
+				region({ xStart: 'Airport', xEnd: 'Airport', label: 'Closed' }),
+				region({ xStart: 'Mandurah', xEnd: 'Airport', label: 'Half closed' }),
+				rule({ x: 'Airport', label: 'Works' }),
+				rule({ y: NaN, label: 'Average' }),
+				region({ xStart: 'Mandurah', label: 'Late' }),
+				rule({ x: 'Yanchep', label: 'New' }),
+			] as never,
+			ChartAxis.category<string>({ categories: lines }) as ChartAxis<unknown>,
+		);
+		expect(it.regions).toMatchObject([{ label: 'Late', xStart: 1, xEnd: undefined }]);
+		expect(it.rules.map(({ label }) => label)).toEqual(['New']);
+		expect(summary(it)).not.toMatch(/Closed|Half closed|Works|Average/);
+	});
+
 	test('a region widens the axis, and is said with its span', () => {
 		const it = chart([rides, region({ yStart: 50, yEnd: 80, label: 'Busy' }) as never]);
 		expect(it.y.high).toBeGreaterThanOrEqual(80);

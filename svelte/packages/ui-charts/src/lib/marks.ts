@@ -278,12 +278,14 @@ export interface RuleOptions<X, Y> {
 /**
  * A line right across the plot at `y`, or right up it at `x`. A reference and not
  * data: it is in no legend. On a normalised chart the value axis is shares, so
- * `rule({ y: 0.5 })` is the halfway line.
+ * `rule({ y: 0.5 })` is the halfway line. One past the end of an axis, or at a
+ * category the axis hasn't got, isn't drawn or said.
  */
 export function rule<X = never, Y = never>(options: RuleOptions<X, Y>): ChartMark<X, Y> {
 	return (to) => {
 		const { x, y, ...rest } = options;
-		to.rule({ ...rest, x: given(to.x(x)), y: given(to.y(y)) });
+		const at = { x: place(x, to.x(x)), y: place(y, to.y(y)) };
+		if (!isNowhere(at)) to.rule({ ...rest, ...at });
 	};
 }
 
@@ -305,12 +307,14 @@ export interface RegionOptions<X, Y> {
 /**
  * A shaded span of the plot, behind every mark: a fortnight of holidays, the
  * forecast after today, a comfortable range. An end left out runs to the edge, and
- * on a category axis it takes in the whole of each category it names.
+ * on a category axis it takes in the whole of each category it names. One that names
+ * a category the axis hasn't got isn't drawn or said.
  */
 export function region<X = never, Y = never>(options: RegionOptions<X, Y>): ChartMark<X, Y> {
 	return (to) => {
 		const { xStart, xEnd, yStart, yEnd, label, style } = options;
-		to.region({ xStart: given(to.x(xStart)), xEnd: given(to.x(xEnd)), yStart: given(to.y(yStart)), yEnd: given(to.y(yEnd)), label, style });
+		const ends = { xStart: place(xStart, to.x(xStart)), xEnd: place(xEnd, to.x(xEnd)), yStart: place(yStart, to.y(yStart)), yEnd: place(yEnd, to.y(yEnd)) };
+		if (!isNowhere(ends)) to.region({ ...ends, label, style });
 	};
 }
 
@@ -329,7 +333,11 @@ export function onEndAxis<X, Y>(marks: readonly ChartMark<X, Y>[]): ChartMark<X,
 	return (to) => to.onEndAxis(() => marks.forEach((mark) => mark(to)));
 }
 
-const given = (value: number) => (Number.isNaN(value) ? undefined : value);
+/** Nothing for an end that was left out, which runs to the edge of the plot. */
+const place = (given: unknown, at: number) => (given === undefined || given === null ? undefined : at);
+
+/** Whether any of these was given and is nowhere: a category the axis hasn't got. Taken for one left out, it shaded the whole plot. */
+const isNowhere = (places: Record<string, number | undefined>) => Object.values(places).some(Number.isNaN);
 
 const markOf = (kind: MarkKind, runs: Mark['runs'], { style }: { style?: SeriesStyle }, rest: Partial<Mark> = {}): Mark => ({
 	kind,
