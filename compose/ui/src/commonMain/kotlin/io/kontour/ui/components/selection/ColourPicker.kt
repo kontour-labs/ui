@@ -143,11 +143,17 @@ enum class ColourPickerMode {
  * a channel step and not to the bit, so comparing floats would make the picker
  * adopt its own output forever — taking the hue back out of every black.
  *
+ * @param colour The colour chosen.
+ * @param onColourChange Called with each colour on the way, many times in a
+ *   drag.
+ * @param mode Whether the colour is picked from a smooth area or from a grid of
+ *   squares.
  * @param onModeChange Non-null puts a switch between [ColourPickerMode.Spectrum]
  *   and [ColourPickerMode.Palette] at the top. Null shows [mode] and no switch.
  * @param showAlphaSlider Adds an opacity track, over a chequerboard so a
  *   half-transparent colour can be told from the surface behind it.
  * @param showValueField Shows the colour written out, and lets it be typed.
+ * @param format How the field writes the colour.
  * @param onFormatChange Non-null lets the reader change notation, which swaps
  *   which inputs are shown. Null pins [format].
  * @param swatches Offered under the spectrum, and the whole of

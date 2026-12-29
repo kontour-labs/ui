@@ -165,6 +165,11 @@ object NavRailDefaults {
  *   each drag begins, so a window that grows or shrinks changes it.
  * @param collapsedWidth The rail at its narrowest. Its icons are centred in it
  *   at any width from 72dp, and stay where they are as it grows.
+ * @param expandedWidth How wide it is with its labels showing.
+ * @param expandLabel What a screen reader calls the button while the rail is
+ *   narrow.
+ * @param collapseLabel What a screen reader calls the button while the rail is
+ *   wide.
  * @param header Above the destinations, at their leading edge: a logo, an
  *   account. A column, laid out as one. Anything in it narrower than a glyph
  *   box, [NavRailDefaults.GlyphSize] — an `IconButton`, a search pill — is
@@ -174,6 +179,7 @@ object NavRailDefaults {
  *   the gesture bar, and the cutout on the leading side, which a landscape
  *   phone puts exactly where the rail is. The rail is wider by what it clears
  *   on its sides, so its icons have the whole of [collapsedWidth].
+ * @param content The destinations, in order, with one [NavScope.item] each.
  */
 @Composable
 fun NavRail(
@@ -320,8 +326,13 @@ fun NavRail(
  * [ModalSideSheet], so it stacks with dialogs, dims the page and closes on back
  * or by being dragged towards its edge.
  *
+ * @param visible Whether it is open.
+ * @param onDismissRequest Called when the reader wants it gone, by a press
+ *   outside, by back or by dragging it away.
  * @param side The leading edge by default, where every platform puts primary
  *   navigation.
+ * @param width How wide it is.
+ * @param revealSelected Whether it scrolls to show the selected destination.
  * @param dismissOnItemClick Whether choosing a destination closes the rail. It
  *   calls the destination's `onClick` first and closes a frame later, so the new
  *   page is composed behind a panel that has not started moving: the expensive
@@ -330,6 +341,13 @@ fun NavRail(
  *   each destination.
  * @param markerDrag Whether the marker can be dragged up and down the rail; see
  *   [NavRail]'s. Across it is still the sheet's, which closes.
+ * @param dismissLabel What a screen reader calls the press outside that closes
+ *   it.
+ * @param paneTitle What a screen reader calls the rail as it opens.
+ * @param windowInsets What its contents keep clear of.
+ * @param header What goes above the destinations.
+ * @param footer What goes below the destinations.
+ * @param content The destinations, in order, with one [NavScope.item] each.
  */
 @Composable
 fun ModalNavRail(

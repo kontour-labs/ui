@@ -80,6 +80,7 @@ internal val LocalConcentricContainer = compositionLocalOf<ConcentricContainer?>
  * @param shape The corner this container draws. Usually its own `shape`
  *   parameter, so that a caller who overrides it moves the children with it.
  * @param padding The space between this container's edge and its content.
+ * @param content What can nest in it, by reading its corner.
  */
 @Composable
 fun ProvideConcentric(
@@ -98,6 +99,10 @@ fun ProvideConcentric(
  *
  * Publishes nothing unless all four sides agree — see the parent overload for
  * why an uneven ring has no concentric answer to give.
+ *
+ * @param padding The gap between its edge and its content. Uneven sides publish
+ *   nothing.
+ * @param content What can nest in it, by reading its corner.
  */
 @Composable
 fun ProvideConcentric(

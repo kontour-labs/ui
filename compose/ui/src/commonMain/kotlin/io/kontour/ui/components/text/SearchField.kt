@@ -17,6 +17,11 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.ui.text.input.KeyboardType
@@ -53,13 +58,29 @@ import kotlin.time.Duration.Companion.milliseconds
  * with a small scale rather than fading — at 16dp a cross-fade is barely
  * perceptible.
  *
+ * Escape clears it too, as the button does. With nothing to clear it is left for
+ * whatever the field is in, so in a dialog a second Escape closes the dialog.
+ *
  * The field is named by its [placeholder], which says what it searches, and by
  * `Strings.search` without one: a search field shows no label, and with nothing
  * to name it a screen reader announced an unnamed edit box.
  *
+ * @param state What is typed in it.
+ * @param placeholder What it searches, "Search stops", which is also what a
+ *   screen reader calls it.
+ * @param searchIcon The glyph at the start, or null for none.
+ * @param clearIcon The clear button's glyph, there while there is something to
+ *   clear. Null for no button.
+ * @param clearLabel What a screen reader calls the clear button.
+ * @param supporting A line under the field, or null for none.
+ * @param debounce How long the typing has to stop for before [onQuery] is
+ *   called.
+ * @param onQuery Called when the text has settled, and first with what the
+ *   field starts with.
  * @param onSearch Called when the user submits from the keyboard. Fires
  *   immediately, bypassing the debounce, because an explicit submit should not
  *   wait.
+ * @param variant Whether it is drawn as an outline, a fill or neither.
  */
 @OptIn(FlowPreview::class)
 @Composable
@@ -102,7 +123,13 @@ fun SearchField(
 
     TextFieldImpl(
         state = state,
-        modifier = modifier,
+        modifier = modifier.onKeyEvent { event ->
+            // While an input method is at work, Escape calls off its word.
+            val clears = event.type == KeyEventType.KeyDown && event.key == Key.Escape && enabled &&
+                state.composition == null && state.text.isNotEmpty()
+            if (clears) state.clearText()
+            clears
+        },
         enabled = enabled,
         readOnly = false,
         label = null,

@@ -113,8 +113,15 @@ import kotlinx.coroutines.channels.Channel
  * )
  * ```
  *
+ * @param items What there is to choose from, in order.
+ * @param selectedIndex Which of [items] is chosen, from 0.
+ * @param onSelectedIndexChange Called with every row the wheel passes, which is
+ *   what to show.
+ * @param itemLabel What a row says, and what a screen reader says for it.
  * @param visibleItems How many rows are shown. Odd numbers only — the selection
  *   sits in the middle row, which needs an equal number above and below.
+ * @param itemHeight How tall a row is, at the least: larger type makes it
+ *   taller.
  * @param infinite Whether the drum wraps: past December comes January, and there
  *   is no end to reach.
  *

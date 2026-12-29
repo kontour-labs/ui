@@ -28,19 +28,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import io.kontour.ui.a11y.highContrast
-import io.kontour.ui.interaction.FeedbackIntent
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,7 +71,6 @@ import io.kontour.ui.foundation.Text
 import io.kontour.ui.input.insetFocusRing
 import io.kontour.ui.input.pointerCursor
 import io.kontour.ui.interaction.rememberDetentTicker
-import io.kontour.ui.interaction.rememberHoldFeedback
 import io.kontour.ui.interaction.rememberTapFeedback
 import io.kontour.ui.theme.Theme
 import io.kontour.ui.theme.invisible
@@ -225,11 +219,14 @@ object CalendarMonthDefaults {
  * to know which one it is in.
  *
  * @param month Any date within the month to show; only its year and month matter.
+ * @param isSelected Which days are chosen.
+ * @param onSelectedChange Called with a day when it is pressed.
  * @param enabled Whether any day can be chosen. Disabled, every day is shown
  *   the way an unselectable one is, and a drag selects nothing.
  * @param isDateSelectable Days for which this returns false are shown but not
  *   selectable — greyed rather than hidden, so the calendar keeps its shape and
  *   the user can see *why* a date is unavailable.
+ * @param today The day to ring as today, or null for none.
  * @param decorationFor What to draw on a day besides its number — dots, a few
  *   characters, an icon, a colour of its own: see [DayDecoration]. Null for a
  *   day drawn as usual.
@@ -241,6 +238,7 @@ object CalendarMonthDefaults {
  * @param rangePositionOf Where a day sits in a selected range. Days in the
  *   middle get a square fill so the run reads as continuous; the ends get the
  *   rounded cap.
+ * @param formats How dates are written.
  */
 @Composable
 fun CalendarMonth(
@@ -295,27 +293,23 @@ fun CalendarMonth(
         weekFormats.conventions.columnOf(firstOfMonth.dayOfWeek)
     }
 
-    // The drag this month draws from. A date picker holds one over its pager, so
-    // that a drag outlives the month it started in — see `CalendarDragState`. A
-    // month on its own, handed `onDragSelect`, holds its own.
+    // A drag is only there for a month handed `onDragSelect`: see `CalendarDragState`.
     // A disabled month is one whose every day is unselectable, which is already
     // drawn and already refused — so `enabled` goes through that and nothing new.
     val selectable: (LocalDate) -> Boolean = if (enabled) isDateSelectable else NoDateSelectable
-    val host = LocalCalendarDrag.current
-    val own = if (host == null && onDragSelect != null) rememberCalendarDrag() else null
-    val drag = host ?: own
+    val drag = if (onDragSelect != null) rememberCalendarDrag() else null
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    if (own != null) {
+    if (drag != null) {
         SideEffect {
-            own.onSelect = onDragSelect
-            own.isSelectable = selectable
-            own.geometry = {
-                GridGeometry.of(firstOfMonth, weekFormats, Offset.Zero, own.width / Columns, own.rowHeight, rtl)
+            drag.onSelect = onDragSelect
+            drag.isSelectable = selectable
+            drag.geometry = {
+                GridGeometry.of(firstOfMonth, weekFormats, Offset.Zero, drag.width / Columns, drag.rowHeight, rtl)
             }
         }
         // A caller paging a month on its own while a finger is down: the drag
         // carries on in the new month from where the finger is.
-        LaunchedEffect(own, firstOfMonth) { own.track() }
+        LaunchedEffect(drag, firstOfMonth) { drag.track() }
     }
 
     /**
@@ -330,28 +324,6 @@ fun CalendarMonth(
      */
     val live = drag != null && drag.live && drag.month == firstOfMonth
     val todayFlash = LocalTodayFlash.current
-    val paging = live && drag.onStep != null
-    val motion = Theme.motion
-
-    /**
-     * The rings round the month's first and last days, while a finger is down.
-     *
-     * The other half of dragging across a border, beside the header's arrows
-     * pressed with a second finger: *"as you drag it towards the start or end of a
-     * month, a small arrow next to the first/last day pointing to the
-     * previous/next month appears. When you drag over that arrow for enough
-     * time … it switches to the corresponding month, and the drag continues."*
-     * Then, having used it: *"make it part of the first/last day's box … it
-     * should fade in as you get closer … when the user is close vertically as
-     * well"* — so it is a ring round the day, and how near the finger is sets how
-     * much of each shows, in the draw pass. This only fades the pair out when the
-     * finger lifts.
-     */
-    val rings by animateFloatAsState(
-        if (paging && drag.pressed) 1f else 0f,
-        motion.tweenFast(),
-        label = "edgeRings",
-    )
 
     // One measurement for the whole month, not forty-two.
     //
@@ -382,19 +354,12 @@ fun CalendarMonth(
         }
         val rowHeight = maxOf(minOf(cellSize, MaxRowHeight), numberLine) + if (lined) decorationLine else 0.dp
         val colours = Theme.colours
-        // The dwell arrow's ring: a line and a half, thickening with the tier.
-        val arrowStroke = Theme.sizing.lines(1.5f)
-        val arrowCap = Theme.shapes.lineCap
-    // On the range's cap the ring is faded at the standard tier and solid at the enhanced one.
-    val capRingAlpha = if (highContrast()) 1f else CapRingAlpha
         val insetPx = with(LocalDensity.current) { CalendarMonthDefaults.CellInset.toPx() }
         Column(Modifier.fillMaxWidth()) {
         WeekdayInitials(weekFormats, enabled)
 
         val cells = leadingBlanks + daysInMonth
-        // At least as many weeks as the picker round it asks for — six, so every
-        // month is the same height. See `LocalCalendarRows`.
-        val rows = maxOf((cells + 6) / 7, LocalCalendarRows.current)
+        val rows = (cells + 6) / 7
 
         // The weeks. The hit test is derived from the grid rather than from each
         // cell's reported bounds: the columns are seven equal weights and every
@@ -403,15 +368,11 @@ fun CalendarMonth(
         Column(
             Modifier
                 .fillMaxWidth()
-                .then(if (own != null) Modifier.calendarDragInput(own) else Modifier)
-                // Where the weeks start under the weekday initials, for a drag
-                // held above the pager. Relative to this month's own box, which
-                // the pager's slide does not move.
-                // And how tall its rows really are: see `GridGeometry.rowHeight`.
+                .then(if (drag != null) Modifier.calendarDragInput(drag) else Modifier)
+                // How tall the rows really are: see `GridGeometry.rowHeight`.
                 .then(
                     if (drag != null) {
                         Modifier.onGloballyPositioned {
-                            if (host != null) host.gridTop = it.positionInParent().y
                             drag.rowHeight = it.size.height.toFloat() / rows
                         }
                     } else {
@@ -440,41 +401,6 @@ fun CalendarMonth(
                         inset = insetPx,
                         rtl = rtl,
                     )
-                }
-                .drawWithContent {
-                    drawContent()
-                    val state = drag ?: return@drawWithContent
-                    if (rings <= 0f) return@drawWithContent
-                    val cell = size.width / Columns
-                    val rowHeight = size.height / rows
-                    val halfCell = minOf(cell, rowHeight) / 2f
-                    val first = leadingBlanks
-                    val last = leadingBlanks + daysInMonth - 1
-                    for (edgeDay in DwellEdge.entries) {
-                        val index = if (edgeDay == DwellEdge.Previous) first else last
-                        val column = index % Columns + 0.5f
-                        val row = index / Columns + 0.5f
-                        // In full while its dwell runs, however far past the finger is.
-                        val near = if (state.edge == edgeDay) 1f else ringPresence(distance(state.finger, Offset(column, row)))
-                        val presence = near * rings
-                        if (presence <= 0f) continue
-                        val date = LocalDate(month.year, month.month, index - leadingBlanks + 1)
-                        // On its own day's fill: the cap's ink when the day is an
-                        // end of the range, the page's otherwise.
-                        val onCap = date == state.head || date == state.anchor
-                        drawEdgeArrow(
-                            day = Offset((if (rtl) Columns - column else column) * cell, row * rowHeight),
-                            halfCell = halfCell,
-                            pointsLeft = (edgeDay == DwellEdge.Previous) != rtl,
-                            progress = if (state.edge == edgeDay) state.dwell.value else 0f,
-                            alpha = presence,
-                            ring = if (onCap) colours.onPrimary.copy(alpha = capRingAlpha) else colours.outlineStrong,
-                            fill = if (onCap) colours.onPrimary else colours.primary,
-                            chevron = if (onCap) colours.onPrimary else colours.content,
-                            stroke = arrowStroke.toPx(),
-                            cap = arrowCap,
-                        )
-                    }
                 },
         ) {
         for (row in 0 until rows) {
@@ -570,22 +496,17 @@ internal fun WeekdayInitials(weekFormats: LocaleFormats, enabled: Boolean) {
 }
 
 /**
- * The drag a month or a picker holds: the state, and the three things it reports
- * to the hand — a day crossed, a faint rumble while a month is being held for,
- * and the month paged.
+ * The drag a month holds: the state, and what it reports to the hand, a day crossed.
  *
  * A day is a detent in the strictest sense — the selection snaps to one and rests
  * there — so it goes through the same guard and shared rate floor as `Slider`,
- * `WheelPicker` and the rest. A month paged mid-drag is a threshold passed: what
- * the drag is choosing from has just changed under the finger.
+ * `WheelPicker` and the rest.
  */
 @Composable
 internal fun rememberCalendarDrag(): CalendarDragState {
     val scope = rememberCoroutineScope()
     val days = rememberDetentTicker()
-    val pages = rememberDetentTicker(FeedbackIntent.DragThreshold)
-    val hold = rememberHoldFeedback()
-    val drag = remember(scope, days, pages, hold) { CalendarDragState(scope, days, pages, hold) }
+    val drag = remember(scope, days) { CalendarDragState(scope, days) }
     val motion = Theme.motion
     SideEffect { drag.motion = motion }
     return drag
@@ -593,23 +514,8 @@ internal fun rememberCalendarDrag(): CalendarDragState {
 
 private fun LocalDate.sameMonth(first: LocalDate): Boolean = year == first.year && month == first.month
 
-/**
- * The fewest weeks a month draws, blank ones at the end making up the rest.
- *
- * A date picker sets six, which every month fits. Months are four, five or six
- * weeks, so a picker that drew each as tall as it was changed height by a week
- * when it paged — and in a scrolling page, a picker changing height under the
- * header is the page moving. Reported from a phone as a date picker that
- * "randomly scrolls up sometimes when changing month". A month on its own, a
- * `CalendarMonth` a caller lays out, is as tall as its weeks.
- */
-internal val LocalCalendarRows = staticCompositionLocalOf { 0 }
-
 /** How strong today's flash is at its brightest: enough to find the day, not to read as a selection. */
 internal const val TodayFlashAlpha: Float = 0.45f
-
-/** The arrow's ring on a cap, faint against the cap's ink until the dwell fills it. */
-private const val CapRingAlpha: Float = 0.4f
 
 @Composable
 internal fun DayCell(

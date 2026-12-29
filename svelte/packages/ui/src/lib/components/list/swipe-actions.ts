@@ -7,6 +7,7 @@ import type { Colour } from '../../theme/css.ts';
 export interface SwipeAction {
 	/** What it is called, on the button and to a screen reader. */
 	label: string;
+	/** Its glyph. */
 	icon: IconSource;
 	/** What it does. */
 	onAction: () => void;

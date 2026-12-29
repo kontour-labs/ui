@@ -7,9 +7,13 @@
 
 	/** How much of each edge of a scaffold is taken, in pixels: by a bar, or by what the system keeps, whichever is more. */
 	export interface ScaffoldPadding {
+		/** What the top bar takes, or a notch where that is more. */
 		readonly top: number;
+		/** What the bottom bar takes, or the home indicator where that is more. */
 		readonly bottom: number;
+		/** What the system keeps at the start edge, on a phone turned on its side. */
 		readonly start: number;
+		/** The same at the end edge. */
 		readonly end: number;
 	}
 
@@ -20,8 +24,11 @@
 		bottomBar?: Snippet;
 		/** Over the content, clear of the bottom bar. */
 		floatingActionButton?: Snippet;
+		/** Which end of the page the floating button is at, or the middle. */
 		fabPosition?: FabPosition;
+		/** The page's ground. */
 		containerColour?: Colour;
+		/** The colour of its words. */
 		contentColour?: Colour;
 		/** Whether a press on nothing lets go of a field, and puts a phone's keyboard away. */
 		clearFocusOnTap?: boolean;

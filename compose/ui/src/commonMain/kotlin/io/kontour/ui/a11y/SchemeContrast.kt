@@ -11,6 +11,11 @@ import io.kontour.ui.theme.ContrastLevel
  * [pair] reads the way a reviewer would say it — `"contentMuted on surface"` —
  * because the point of a failure is to name the token to change, and a token
  * name is what a palette is edited by.
+ *
+ * @property pair The two tokens as a reviewer would say them, `contentMuted on
+ *   surface`, to name the one to change.
+ * @property ratio The contrast the two have, as the first number of `4.5:1`.
+ * @property required The contrast they need at the tier that was checked.
  */
 @Immutable
 data class ContrastFailure(
@@ -62,6 +67,10 @@ data class ContrastFailure(
  * is text; adding a role means adding it here. That was true when this was a
  * test and it is still true now that it is API — worth saying twice, because
  * "it is public so it must be complete" is the reasonable wrong assumption.
+ *
+ * @param scheme The colours to check.
+ * @param tier How strict to be: the ratios of [ContrastLevel.Standard], or the
+ *   higher ones of [ContrastLevel.High].
  */
 fun contrastFailures(scheme: ColourScheme, tier: ContrastLevel): List<ContrastFailure> {
     val bodyText = when (tier) {

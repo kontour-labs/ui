@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -85,6 +88,32 @@ class PaginationJumpTest {
             pages
         }
         assertEquals(shown[0], shown[1], "a 360dp row shows ${shown[0]} pages without jump and ${shown[1]} with it")
+    }
+
+    /**
+     * The last arrow is in one place on every page of a range, so it can be
+     * pressed again and again: at a phone's touch targets, where the row has
+     * to be at its shortest, and with room for more.
+     */
+    @Test
+    fun theRowIsAsWideOnEveryPage() {
+        for (width in listOf(320.dp, 360.dp, 420.dp, 600.dp)) runComposeUiTest {
+            var page by mutableStateOf(0)
+            setContent {
+                KontourTheme(reduceMotion = true) {
+                    CompositionLocalProvider(LocalSizing provides Sizing(minTouchTarget = 48.dp)) {
+                        Box(Modifier.width(width)) { Pagination(value = page, pageCount = 40, onValueChange = { page = it }) }
+                    }
+                }
+            }
+            val ends = (0 until 40).map {
+                page = it
+                waitForIdle()
+                onAllNodesWithContentDescription("Next page")[0].getBoundsInRoot().right.value
+            }
+            assertTrue(ends.max() - ends.min() <= 1f, "in ${width}, the last arrow ends anywhere from ${ends.min()} to ${ends.max()}")
+            assertTrue(ends.max() <= width.value + 0.5f, "in ${width}, the row runs to ${ends.max()}")
+        }
     }
 
     /**

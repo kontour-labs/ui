@@ -19,6 +19,7 @@ import { crossfade, useTransitions } from './transitions.ts';
  * Under reduced motion both are a crossfade.
  */
 export interface PageMotion {
+	/** Which feel these movements have. */
 	readonly style: BackStyle;
 	/** A new page, on top of this one. */
 	push(): ContentTransform;

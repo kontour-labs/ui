@@ -64,10 +64,15 @@ export interface ChartStrings {
 	boxOutliers: (values: string) => string;
 	/** A `ChartDataTable`'s column of the low ends of boxes' whiskers; the rest of a box's columns likewise. */
 	lowColumn: string;
+	/** A `ChartDataTable`'s column of the values that boxes start at. */
 	lowerQuartileColumn: string;
+	/** Its column of the lines across boxes. */
 	medianColumn: string;
+	/** Its column of the values that boxes end at. */
 	upperQuartileColumn: string;
+	/** Its column of the high ends of boxes' whiskers. */
 	highColumn: string;
+	/** Its column of the values beyond boxes' whiskers. */
 	outliersColumn: string;
 	/** A column of one of a series' numbers, where a series has several: "Route 950, Median". */
 	seriesColumn: (series: string, column: string) => string;

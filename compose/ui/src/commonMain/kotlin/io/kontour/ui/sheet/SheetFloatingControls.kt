@@ -138,6 +138,9 @@ class FloatingControlPlacement private constructor(
          * [Top], which scrolls with the sheet's content once it is in, or with
          * [scrolls] false, stays in the top of the sheet while the content
          * scrolls under it.
+         *
+         * @param scrolls Whether it goes up out of sight with the sheet's
+         *   content.
          */
         fun top(scrolls: Boolean = true): FloatingControlPlacement =
             if (scrolls) Top else FloatingControlPlacement(Kind.Top, null, scrolls = false)
@@ -212,6 +215,8 @@ interface FloatingControlsScope : RowScope {
      * wherever it is drawn. A screen reader finds the controls where it always
      * found them, which a control moving across the screen as a sheet is
      * dragged would otherwise take from it.
+     *
+     * @param placement Where it goes.
      */
     fun Modifier.atFullHeight(placement: FloatingControlPlacement): Modifier
 }
@@ -246,6 +251,7 @@ internal class FloatingControlsScopeImpl(
  *
  * @param horizontalArrangement Between the controls, a small gap by default.
  * @param verticalAlignment Where a short control sits against a tall one.
+ * @param content The controls.
  */
 @Composable
 fun FloatingControlsScope.ControlGroup(

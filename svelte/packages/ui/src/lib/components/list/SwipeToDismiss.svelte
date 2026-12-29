@@ -12,6 +12,7 @@
 		onDismissRequest: () => void;
 		/** What that is called, on the button and to a screen reader. */
 		label: string;
+		/** The glyph that shows behind the row as it moves aside. */
 		icon: IconSource;
 		/** The button's ground. */
 		background?: Colour;

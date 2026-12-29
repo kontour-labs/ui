@@ -1,5 +1,6 @@
 package io.kontour.ui.catalog
 
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -128,6 +129,33 @@ class NavBarLayoutTest {
             "without labels the action's centre is at ${action.center.y} and the " +
                 "row's is at ${middle.center.y} — nothing should have moved",
         )
+    }
+
+    /**
+     * Beside a search the cells are as wide as the widest needs, and what it
+     * needs is its name clear of the marker's round corners. Sized by the name
+     * and the padding alone, the widest name was the one cut short.
+     */
+    @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
+    @Test
+    fun aSearchLeavesEachNameItsRoom() = androidx.compose.ui.test.v2.runComposeUiTest {
+        setContent {
+            io.kontour.ui.theme.KontourTheme(reduceMotion = true) {
+                Box(Modifier.width(PhoneWidth)) {
+                    NavBar(showLabels = true) {
+                        items()
+                        slot(weight = 1f) { Box(Modifier.fillMaxWidth().height(40.dp).testTag(SearchTag)) }
+                    }
+                }
+            }
+        }
+        for (name in listOf("Nearby", "Routes", "Saved")) {
+            val laidOut = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            onNodeWithText(name, useUnmergedTree = true).fetchSemanticsNode()
+                .config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!(laidOut)
+            assertTrue(!laidOut.single().isLineEllipsized(0), "$name is cut short")
+        }
+        assertTrue(onNodeWithTag(SearchTag).fetchSemanticsNode().size.width > 40, "the search has no room left")
     }
 
     @Test

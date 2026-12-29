@@ -29,6 +29,8 @@ import kotlin.time.Duration.Companion.milliseconds
  *
  * Compared by identity: two types with the same name are two types. Declare
  * each once, at the top level, beside what it carries.
+ *
+ * @property name What it is called in a log, for whoever is debugging.
  */
 @Immutable
 class DragType<T : Any>(val name: String) {
@@ -165,6 +167,7 @@ class DropTargetState<T : Any> internal constructor(
  * Box(Modifier.dropTarget(bin)) { … }
  * ```
  *
+ * @param type What it takes. Anything carried as another type passes it by.
  * @param label What the target is called, for the move a screen reader offers —
  *   "Move to Archive" — and for what is announced as something comes over it.
  * @param onDrop Called once, with the payload, when one is let go over this.
@@ -211,6 +214,10 @@ internal val LocalExternalDropProbe = staticCompositionLocalOf<((DropTargetState
  * )
  * DropZone(upload) { +"Drop files here" }
  * ```
+ *
+ * @param label What a screen reader calls the place.
+ * @param external Which drags from outside the app it takes, and what to do
+ *   with them.
  */
 @Composable
 fun rememberDropTargetState(label: String, external: ExternalDrops): DropTargetState<Nothing> =
@@ -225,6 +232,10 @@ internal val OutsideOnly = DragType<Nothing>("outside")
  * Inside another target, the innermost takes the drop; in an overlay — a sheet,
  * a dialog — it outranks the page under it, and the page behind a dimmed modal
  * takes nothing.
+ *
+ * @param state What it takes and what it does with it, from
+ *   [rememberDropTargetState].
+ * @param enabled Whether it takes anything.
  */
 fun Modifier.dropTarget(state: DropTargetState<*>, enabled: Boolean = true): Modifier =
     this.registersDropTarget(state.target, enabled)
@@ -240,8 +251,12 @@ fun Modifier.dropTarget(state: DropTargetState<*>, enabled: Boolean = true): Mod
  * Needs an [io.kontour.ui.overlay.OverlayHost] above it, which draws the thing
  * being carried: without one this does nothing, and says so once in the log.
  *
+ * @param type What kind of thing it is. Only a target of the same type takes
+ *   it.
+ * @param payload What the target is given when it is dropped.
  * @param label What the carried thing is called, for what is announced as it
  *   is picked up and put down.
+ * @param enabled Whether it can be picked up.
  * @param start How a press becomes a pick-up. See [DragStart].
  * @param interactionSource Told of the press, as a clickable's is.
  */

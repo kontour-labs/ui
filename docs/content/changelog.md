@@ -30,6 +30,78 @@ On `main`, and in the next release.
 
 ---
 
+## 0.6.2 — 29 December 2026
+
+**A Code Input, and rows reordered from the keyboard.** Both libraries also line up a
+timeline's labels, start a new date range from a tap on an old one's end, and have Escape
+clear a search before it closes anything. A Svelte app has nothing to change. A Compose
+app has to be compiled again.
+
+### Breaking
+
+- **An app built with the Compose library has to be compiled again**, because of these. A
+  call that names its arguments compiles as it is:
+  - `TimelineList` and `timelineList` have a new parameter, `nodeAlignment`, defaulted.
+  - `SystemIcons` has a new parameter, `notification`, defaulted and last.
+  - `Strings` has three more, `rowPickedUp`, `rowPutDown` and `rowPutBack`, in the middle
+    of its list. [Migrating](migrating.md) has what each says.
+
+### Added
+
+- **`CodeInput`**, in both libraries: a one-time code or a PIN, with a box for each
+  character. It is one text field with the boxes drawn, so a paste, a backspace, a screen
+  reader and the code a phone offers from a message work as they do in any field. `length`
+  is how many boxes there are, six unless you say; `masked` hides the characters;
+  `allowLetters` takes A to Z as well as digits; and `onComplete` is called each time the
+  last box is filled. Spaces and dashes are dropped from what is pasted, and the boxes
+  narrow to fit a small phone.
+- **`ReorderableItem` can be reordered from a keyboard**, in both libraries. Alt (Option on
+  a Mac) with Up or Down moves the row the focus is in by a place. With a `handleIcon`, the
+  grip is a Tab stop: Space or Enter picks the row up, Up, Down, Home and End move it,
+  Space or Enter puts it down and Escape puts it back. A row with nothing in it that takes
+  the focus needs a `handleIcon`. Inside an `OverlayHost` each move is read out, "3 of 8",
+  and so are a screen reader's Move up and Move down, which now also keep the row in view.
+- **`TimelineList` can put its nodes in the middle of their rows.** `nodeAlignment` is
+  `FirstLine` (`firstLine` in Svelte) as it was, beside the label, or `Centre` (`centre`),
+  level with what is in the row's `leading`. A time there is centred on the whole row, so
+  with a supporting line under the label it sat lower than its dot. The legs, the progress
+  and a loading stop's spinner go with the node. `timelineList` in a `LazyColumn` has it too.
+- **A bell in the icon sets**, `notification` in `SystemIcons` and in Svelte's `icons`.
+
+### Changed
+
+- **A held stack of toasts is a bell and a number**, in a pill no bigger than it has to be,
+  where it was "3 notifications" in one as wide as the words. A screen reader still hears
+  the words.
+- **Tapping either end of a finished range starts a new one** in `DateRangePicker`. It did
+  nothing you could see before: the tap was taken for a drag of that end that went nowhere.
+  Dragging an end still moves it.
+- **Escape clears a `SearchField` that has something in it**, and goes to whatever is round
+  the field once it is empty. A `NavSearch` in a bar still shuts and keeps its words.
+
+### Fixed
+
+- **Labels in a `TimelineList` and a `BranchTimeline` start in one line beside their times.**
+  Each row's `leading` was as wide as its own words, so the label after 08:12 and the one
+  after 08:29 were 3px apart. They are all as wide as the widest now, with digits of one
+  width. In a Compose `timelineList` or `branchTimeline`, inside a `LazyColumn`, only the
+  digits are: times with different numbers of digits still differ there.
+- **A `Pagination` keeps its width from page to page**, so its arrows stay under the
+  pointer.
+- **A `Switch` dragged past its end waits for the finger to come back.** Its thumb moved
+  from the first pixel of the way back, with the finger still well outside it.
+- **A `Rating`'s stars fill their `markSize`.** They were always an icon's medium size, so
+  a larger rating was small stars a long way apart.
+- **A `RangeSlider`'s focus ring is round the thumb that has the focus**, not the whole
+  slider.
+- **A `NavBar`'s names have room beside a search.** The widest was cut short, in both libraries.
+- **A Svelte field with an error stays red while it has the focus**, as it does in Compose.
+  Its edge and label went the focus's colour, just as the reader came to put it right.
+- **Escape no longer goes back a page in Compose** in an app with no `OverlayHost`, or from
+  a swipe-back container. It dismisses what is open, and nothing else.
+
+---
+
 ## 0.6.1 — 26 December 2026
 
 **Haptics on an iPhone's web, and Kotlin 2.5.0.** Both libraries can now be felt in Safari on

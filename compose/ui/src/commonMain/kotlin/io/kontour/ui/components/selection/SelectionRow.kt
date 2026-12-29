@@ -79,6 +79,7 @@ import io.kontour.ui.a11y.LocalNamedByContent
  * rather than one of its own — but not its `onClick`, since being `toggleable`
  * or `selectable` by role is the whole reason it is a separate component.
  *
+ * @param selected Whether it is chosen.
  * @param onSelectedChange What the row should now be, not that it was pressed.
  *   `null` makes the row non-interactive while still announcing its state — for
  *   a row whose press is handled by a parent, the same as [Checkbox] and
@@ -95,6 +96,8 @@ import io.kontour.ui.a11y.LocalNamedByContent
  *   list row: a [io.kontour.ui.components.list.ListItem]'s sunken ground, with
  *   the corners that meet a neighbour squared, so it sits among a group's other
  *   rows as one of them. Null, the default, is a bare row with no ground.
+ * @param content The label, with a bare `+`, and the control in `trailing` or
+ *   `leading`.
  */
 @Composable
 fun SelectionRow(
@@ -212,6 +215,8 @@ fun SelectionRow(
  *   changed here, announced as plain text.
  * @param position See the other [SelectionRow]: given one, a list row among a
  *   group's others; null, a bare row.
+ * @param content The label, with a bare `+`, and what it is set to in
+ *   `trailing`.
  */
 @Composable
 fun SelectionRow(

@@ -152,10 +152,16 @@ test.describe('the legs', () => {
 		});
 	});
 
-	for (const style of ['plain', 'grouped']) {
-		test(`${style} rows have half of each leg, and the halves meet`, async ({ page }) => {
+	for (const [style, nodes] of [
+		['plain', 'firstLine'],
+		['grouped', 'firstLine'],
+		['plain', 'centre'],
+		['grouped', 'centre'],
+	] as const) {
+		test(`${style} rows have half of each leg, and the halves meet, with nodes at the ${nodes}`, async ({ page }) => {
 			await open(page, '/components/timeline-list');
 			await choose(page, 'Style', style);
+			await choose(page, 'Nodes', nodes);
 			const stops = await railOf(listIn(page));
 			stops.forEach(({ node, legs }, at) => {
 				const above = legs.find((leg) => leg.seams === 'start')!;
@@ -191,6 +197,69 @@ test.describe('TimelineList', () => {
 			);
 			for (const by of apart) expect(Math.abs(by)).toBeLessThan(1);
 		}
+	});
+
+	for (const style of ['plain', 'grouped']) {
+		test(`a centred node in ${style} rows is level with their leading, whatever lines they have`, async ({ page }) => {
+			await open(page, '/components/timeline-list');
+			await choose(page, 'Style', style);
+			await choose(page, 'Nodes', 'centre');
+			await flip(page, 'Times first');
+			await flip(page, 'Loading');
+			const list = listIn(page);
+			// Lines of every number, a label that wraps, and text at twice its size.
+			for (const [width, zoom] of [
+				['', ''],
+				['210px', ''],
+				['', '200%'],
+			] as const) {
+				await list.evaluate((it, { width, zoom }) => {
+					it.style.width = width;
+					document.documentElement.style.fontSize = zoom;
+				}, { width, zoom });
+				const rows = await list.locator('> li').evaluateAll((rows) =>
+					rows.map((row) => {
+						const middle = (it: Element) => {
+							const { top, height } = it.getBoundingClientRect();
+							return top + height / 2;
+						};
+						return { row: middle(row), node: middle(row.querySelector('.k-rail-node')!), time: middle(row.querySelector('.leading')!) };
+					}),
+				);
+				expect(rows).toHaveLength(4);
+				for (const { row, node, time } of rows) {
+					expect(Math.abs(node - row)).toBeLessThan(0.6);
+					expect(Math.abs(node - time)).toBeLessThan(0.6);
+				}
+			}
+		});
+	}
+
+	test('its labels start in one line, whatever width their times are', async ({ page }) => {
+		await open(page, '/components/timeline-list');
+		await flip(page, 'Times first');
+		const list = listIn(page);
+		const read = () =>
+			list.locator('> li').evaluateAll((rows) =>
+				rows.map((row) => ({ label: row.querySelector('.label')!.getBoundingClientRect().left, time: row.querySelector('.own')!.getBoundingClientRect().width })),
+			);
+		const apart = (starts: number[]) => Math.max(...starts) - Math.min(...starts);
+		// Digits of one width, which needs no script.
+		const rows = await read();
+		expect(rows).toHaveLength(4);
+		expect(apart(rows.map((row) => row.time))).toBeLessThan(0.1);
+		expect(apart(rows.map((row) => row.label))).toBeLessThan(0.1);
+
+		// And times that are wider than others.
+		const write = (words: string) => list.locator('.own').nth(2).evaluate((own, words) => {
+			const text = document.createTreeWalker(own, NodeFilter.SHOW_TEXT).nextNode()!;
+			text.textContent = words;
+		}, words);
+		await write('10:21 am');
+		await expect.poll(async () => (await read())[0]!.label).toBeGreaterThan(rows[0]!.label + 5);
+		expect(apart((await read()).map((row) => row.label))).toBeLessThan(0.1);
+		await write('08:21');
+		await expect.poll(async () => (await read())[0]!.label).toBeCloseTo(rows[0]!.label, 0);
 	});
 
 	test('its rows are pressed as any others are', async ({ page }) => {

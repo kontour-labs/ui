@@ -18,6 +18,7 @@ gives it one or the card round it.
 		overline?: Slot;
 		/** What comes first: usually an `<Icon>`. */
 		leading?: Slot;
+		/** It doesn't open or close. */
 		disabled?: boolean;
 		/** What turns over as it opens, or `null` for nothing, which is only for a row whose words say that it opens. */
 		chevron?: IconSource | null;

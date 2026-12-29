@@ -19,10 +19,13 @@
 		children: Snippet;
 		/** Bind it, or close it from `onDismissRequest`. */
 		visible?: boolean;
+		/** Which side of the control it is on. Another, where there is no room. */
 		side?: OverlaySide;
+		/** How it lines up with the control along that side. */
 		alignment?: OverlayAlignment;
 		/** The reader wants it gone. Given, it is what sets `visible`. Left out, a bound `visible` is set for you. */
 		onDismissRequest?: () => void;
+		/** A few words on a dark ground, or a card with room for more. */
 		tooltipStyle?: TooltipStyle;
 	}
 </script>

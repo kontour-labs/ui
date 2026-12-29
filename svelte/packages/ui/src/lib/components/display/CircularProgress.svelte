@@ -9,9 +9,11 @@
 		'aria-label'?: string;
 		/** The square it is drawn in. */
 		size?: Length;
+		/** The part that is done, or that goes round. */
 		colour?: Colour;
 		/** The rest of the ring. `outline`, and stronger in high contrast, where it is left out. */
 		trackColour?: Colour;
+		/** How thick the ring is. */
 		strokeWidth?: Length;
 	}
 </script>

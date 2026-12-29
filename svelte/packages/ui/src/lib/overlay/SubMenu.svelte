@@ -11,6 +11,7 @@
 		leading?: Slot;
 		/** A glyph before the label, for one that needs no more than that. */
 		leadingIcon?: IconSource;
+		/** It stays in the menu, and doesn't open. */
 		disabled?: boolean;
 		/** The rows of its own menu. */
 		children: Snippet;

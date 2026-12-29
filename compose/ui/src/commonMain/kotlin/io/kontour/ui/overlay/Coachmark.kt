@@ -153,6 +153,9 @@ fun interface CoachmarkSkip {
     /**
      * The step to go to from [from], one of [steps] in the tour's order, or
      * null to end the tour there and then.
+     *
+     * @param from The step that is showing.
+     * @param steps Every step of the tour, in order.
      */
     fun target(from: String, steps: List<String>): String?
 
@@ -173,6 +176,8 @@ fun interface CoachmarkSkip {
         /**
          * On to [step]. Offered only on the steps before it: from [step] and
          * any step after it there is nothing to skip.
+         *
+         * @param step The id of the step to skip to.
          */
         fun to(step: String): CoachmarkSkip = SkipToStep(step)
     }
@@ -325,6 +330,8 @@ class CoachmarkTour internal constructor(internal val order: List<String>) {
      * On to [step], past the ones between, for an app that drives the tour
      * itself. Forwards only, as Skip is: nothing for the step showing, one
      * before it, or an id the tour does not have.
+     *
+     * @param step The id of the step to go to.
      */
     fun skipTo(step: String) {
         if (!isRunning) return
@@ -423,6 +430,7 @@ class CoachmarkTour internal constructor(internal val order: List<String>) {
  * a step whose control is not on screen is waited for and then passed over
  * rather than pointing at a rectangle that is not there.
  *
+ * @param steps The ids of the steps, in the order they are shown.
  * @param transition How it goes from one step to the next.
  * @param dismissible Whether a tap on the dim round the step, Back or Escape
  *   ends the tour. Not by default: a tour is something the reader asked for and
@@ -475,14 +483,22 @@ fun rememberCoachmarkTour(
  * what lets a tour be declared at the controls it is about rather than in a list
  * somewhere else that has to name them all again.
  *
+ * @param tour The tour it is a step of, from [rememberCoachmarkTour].
  * @param id Matches one of the ids given to [rememberCoachmarkTour]. An id no
  *   step uses is passed over.
+ * @param title What the step is about, in a few words.
+ * @param message What the reader should know.
+ * @param icon A glyph beside the title, or null for none.
+ * @param alignment How the bubble lines up with the control along that side.
  * @param padding How far the lit area reaches past the control. A little, so the
  *   hole reads as being *about* the control rather than as a window near it.
  * @param side Which way the bubble prefers to sit. Flipped automatically when
  *   there is no room.
+ * @param shape The shape of the light round the control.
  * @param tone The bubble's colour: the accent by default, any [Tone] the step
  *   is better said in.
+ * @param enabled Whether the step is in the tour now. The tour goes past one
+ *   that is not.
  */
 @Composable
 fun Modifier.coachmarkStep(
@@ -524,7 +540,11 @@ fun Modifier.coachmarkStep(
  * screens, for a step that belongs to none of them. A tour of this one step is
  * a modal of its own, with "Got it" to close it.
  *
+ * @param tour The tour it is a step of, from [rememberCoachmarkTour].
  * @param id Matches one of the ids given to [rememberCoachmarkTour].
+ * @param title What the step is about, in a few words.
+ * @param message What the reader should know.
+ * @param icon A glyph beside the title, or null for none.
  * @param tone The card's colour: the accent by default.
  */
 @Composable

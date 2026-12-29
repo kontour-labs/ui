@@ -10,6 +10,7 @@
 	import type { ThemeTokens } from './variables.ts';
 
 	export interface KontourThemeProps extends ThemeTokens {
+		/** What is drawn in this theme, usually the whole app. */
 		children?: Snippet;
 		/**
 		 * Dark, or light. Left out, the reader's device decides, in CSS: the page

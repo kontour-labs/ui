@@ -34,20 +34,31 @@ export type ButtonSize = 'xSmall' | 'small' | 'medium' | 'large' | 'xLarge';
 
 /** A button's colours. Any left out is the variant's own. */
 export interface ButtonColours {
+	/** The ground. */
 	container: Colour;
+	/** The words and the glyphs. */
 	content: Colour;
+	/** The line round it. */
 	border: Colour;
+	/** The ground while it can't be pressed. */
 	containerDisabled: Colour;
+	/** The words and the glyphs while it can't be pressed. */
 	contentDisabled: Colour;
+	/** The line round it while it can't be pressed. */
 	borderDisabled: Colour;
 }
 
 /** A button's measurements. Any left out is the size's own. */
 export interface ButtonMetrics {
+	/** The least it is tall, which larger text can take it past. */
 	height: Length;
+	/** The room at each side of the words. */
 	horizontalPadding: Length;
+	/** How large its glyphs are. */
 	iconSize: Length;
+	/** The room between a glyph and the words. */
 	gap: Length;
+	/** The type style of its words. */
 	textStyle: TypeStyleName;
 }
 

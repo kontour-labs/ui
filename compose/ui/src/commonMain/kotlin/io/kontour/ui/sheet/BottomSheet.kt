@@ -303,6 +303,8 @@ object BottomSheetDefaults {
      * window behind it, and iOS `remember`s a KVC lookup — neither is legal in a
      * read-only composable, and the annotation is a promise about what the body
      * does rather than a hint.
+     *
+     * @param presentation Whether the sheet floats or meets the window's edges.
      */
     @Composable
     fun shapeFor(presentation: SheetPresentation): Shape = when (presentation) {
@@ -405,6 +407,7 @@ object BottomSheetDefaults {
  */
 @Composable
 fun BottomSheet(
+    /** Where the sheet rests and where it is now, from [rememberSheetState]. */
     state: SheetState,
     modifier: Modifier = Modifier,
     /**
@@ -489,7 +492,9 @@ fun BottomSheet(
      * corner-based shapes; otherwise it changes over at the end of the morph.
      */
     expandedShape: Shape = BottomSheetDefaults.shapeFor(SheetPresentation.Edge),
+    /** The sheet's ground. */
     containerColour: Color = Theme.colours.surfaceRaised,
+    /** The colour for text and icons on it. */
     contentColour: Color = Theme.colours.content,
     /**
      * Whether the user may put this sheet away by dragging it down.
@@ -510,6 +515,9 @@ fun BottomSheet(
      * plain sheet, so here it is the drag and nothing else.
      */
     dismissible: Boolean = true,
+    /**
+     * What a screen reader calls the sheet as it opens, or null for nothing.
+     */
     paneTitle: String? = null,
     /**
      * Whether the sheet answers a drag.
@@ -558,6 +566,7 @@ fun BottomSheet(
      * then all that stands over the rows.
      */
     fadeUnder: Boolean = true,
+    /** The grab bar at its top, or null for none. */
     dragHandle: (@Composable () -> Unit)? = { DragHandle(state = state) },
     /**
      * Whether the handle floats over the content rather than sitting in a band
@@ -1235,9 +1244,18 @@ private val OverlayAlignment.asArrangement: Arrangement.Horizontal
  */
 @Composable
 fun ModalBottomSheet(
+    /** Whether it is open. */
     visible: Boolean,
+    /**
+     * Called when the reader has sent it away, by a press outside, by back or
+     * by a drag.
+     */
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
+    /**
+     * Where the sheet rests and where it is now, for one with more sizes than
+     * open and closed.
+     */
     state: SheetState = rememberSheetState(
         detents = listOf(SheetDetent.Hidden, SheetDetent.Expanded),
         initialDetent = SheetDetent.Hidden,
@@ -1260,7 +1278,9 @@ fun ModalBottomSheet(
     shape: Shape = BottomSheetDefaults.shapeFor(presentation),
     /** See [BottomSheet]: what [shape] becomes once [edgeMorph] completes. */
     expandedShape: Shape = BottomSheetDefaults.shapeFor(SheetPresentation.Edge),
+    /** The sheet's ground. */
     containerColour: Color = Theme.colours.surfaceRaised,
+    /** The colour for text and icons on it. */
     contentColour: Color = Theme.colours.content,
     /**
      * What sits between the sheet and the screen behind it, as a
@@ -1286,7 +1306,11 @@ fun ModalBottomSheet(
      * close button that contradicts it.
      */
     dismissible: Boolean = true,
+    /** What a screen reader calls the press outside that closes it. */
     dismissLabel: String = Theme.strings.close,
+    /**
+     * What a screen reader calls the sheet as it opens, or null for nothing.
+     */
     paneTitle: String? = null,
     /** See [BottomSheet]. `false` removes the gesture and the handle with it. */
     draggable: Boolean = true,
@@ -1311,6 +1335,7 @@ fun ModalBottomSheet(
      * lower. Read when the sheet opens.
      */
     recedes: Boolean = true,
+    /** The grab bar at its top, or null for none. */
     dragHandle: (@Composable () -> Unit)? = { DragHandle(state = state) },
     /** See [BottomSheet]. Added for 0.5.12. */
     dragHandleFloats: Boolean = false,
@@ -2412,6 +2437,12 @@ interface SheetContentScope : ColumnScope {
      * What [from] does decide is whether an unpinned part is in the **assistive
      * tree**: off the bottom of the window it cannot be seen or tapped, and it is
      * not read out either. A pinned part is always on the sheet, and always is.
+     *
+     * @param from The smallest size of the sheet that the part belongs to. Null
+     *   for every size.
+     * @param pin Whether it scrolls with the content or keeps to the top or the
+     *   foot of the sheet.
+     * @param content The part, in a column.
      */
     @Composable
     fun part(
@@ -2463,6 +2494,8 @@ interface SheetContentScope : ColumnScope {
  * A modifier that takes the state rather than one of [SheetContentScope]'s:
  * the scope is a layout scope, and its members cannot be reached from inside
  * the `Box` such a button sits in.
+ *
+ * @param state The state of the sheet it is in.
  */
 fun Modifier.atVisibleFoot(state: SheetState): Modifier = graphicsLayer {
     // In the layer, so the sheet's movement redraws it and lays nothing out.

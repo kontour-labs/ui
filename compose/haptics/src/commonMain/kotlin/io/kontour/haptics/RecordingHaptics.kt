@@ -72,19 +72,44 @@ class RecordingHaptics(
 
 /** One thing a [RecordingHaptics] was asked to do. */
 sealed interface HapticRecord {
-    /** [Haptics.play] with an effect. */
+    /**
+     * [Haptics.play] with an effect.
+     *
+     * @property effect What was played.
+     */
     data class Played(val effect: HapticEffect) : HapticRecord
 
-    /** [Haptics.play] with a pattern. */
+    /**
+     * [Haptics.play] with a pattern.
+     *
+     * @property pattern What was played.
+     */
     data class PatternPlayed(val pattern: HapticPattern) : HapticRecord
 
-    /** [Haptics.startRumble]; [id] tells one rumble's records from another's. */
+    /**
+     * [Haptics.startRumble]; [id] tells one rumble's records from another's.
+     *
+     * @property id Which rumble it is.
+     * @property intensity How strong it started, from 0 to 1.
+     * @property sharpness How buzzy it started, from 0 to 1.
+     */
     data class RumbleStarted(val id: Int, val intensity: Float, val sharpness: Float) : HapticRecord
 
-    /** [Rumble.update] on the rumble [id]. */
+    /**
+     * [Rumble.update] on the rumble [id].
+     *
+     * @property id Which rumble it is.
+     * @property intensity How strong it became, from 0 to 1.
+     * @property sharpness How buzzy it became, from 0 to 1.
+     */
     data class RumbleUpdated(val id: Int, val intensity: Float, val sharpness: Float) : HapticRecord
 
-    /** [Rumble.stop] on the rumble [id] — once, however many times it was called. */
+    /**
+     * [Rumble.stop] on the rumble [id] — once, however many times it was
+     * called.
+     *
+     * @property id Which rumble it is.
+     */
     data class RumbleStopped(val id: Int) : HapticRecord
 
     /** [Haptics.cancel]. */

@@ -151,6 +151,39 @@ class SwitchDragTest {
     }
 
     /**
+     * A finger well past the end has to come back level with the thumb before it
+     * moves the thumb.
+     *
+     * The end used to forget how far past it the finger went, so one that
+     * overshot by two tracks and came back by half of one turned the switch
+     * straight back over, with the finger still outside it.
+     */
+    @Test
+    fun comingBackFromPastTheEndMovesNothingUntilTheFingerIsLevel() {
+        for (still in listOf(false, true)) runComposeUiTest {
+            var checked by mutableStateOf(false)
+            setContent {
+                KontourTheme(reduceMotion = still) {
+                    Switch(checked = checked, onCheckedChange = { checked = it }, modifier = Modifier.testTag("switch"))
+                }
+            }
+            onNodeWithTag("switch").performTouchInput {
+                down(Offset(width * 0.2f, height / 2f))
+                repeat(15) { moveBy(Offset(width * 0.2f, 0f)) }
+                repeat(5) { moveBy(Offset(width * -0.2f, 0f)) }
+            }
+            waitForIdle()
+            assertTrue(checked, "still past the end, a finger coming back turned it off (reduceMotion = $still)")
+            onNodeWithTag("switch").performTouchInput {
+                repeat(12) { moveBy(Offset(width * -0.2f, 0f)) }
+                up()
+            }
+            waitForIdle()
+            assertEquals(false, checked, "back past the middle it should be off (reduceMotion = $still)")
+        }
+    }
+
+    /**
      * And inside a row, which is where most switches actually are.
      *
      * A `SelectionRow` hands its switch `onCheckedChange = null` and keeps the

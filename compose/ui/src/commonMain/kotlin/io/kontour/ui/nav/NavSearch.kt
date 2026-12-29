@@ -25,6 +25,11 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
@@ -110,9 +115,19 @@ fun rememberNavSearchState(): NavSearchState {
  * knows nothing about searching — a filter, an account switcher or a "where
  * to?" prompt is the same shape.
  *
+ * @param state What is typed and whether the search is open, from
+ *   `rememberNavSearchState`.
  * @param editInPlace Whether this is a live field rather than a pill that opens
  *   one. Follows the surrounding surface's width by default.
  * @param placement Where the panel goes when there is not room to edit in place.
+ * @param placeholder What it searches, "Search stops", shown until something is
+ *   typed.
+ * @param containerColour The ground of the closed control.
+ * @param contentColour The colour of the closed control's words and glyph.
+ * @param onQuery Called with what is typed once the typing has stopped for a
+ *   moment.
+ * @param onSearch Called with what is typed when the keyboard's Search, or
+ *   Enter, is pressed.
  * @param windowInsets What the open panel keeps clear of; see [NavExpandingSlot].
  * @param interactionSource Hoisted, to observe the pill's press and hover.
  * @param results Shown with the field: above it over a keyboard, below it at the
@@ -220,6 +235,14 @@ fun NavSearch(
                     modifier = Modifier
                         .fillMaxWidth()
                         .focusRequester(focus)
+                        // It shuts with what was looked for still in it, which the pill then
+                        // says, where a field on a page would be cleared.
+                        .onPreviewKeyEvent { event ->
+                            val shuts = event.type == KeyEventType.KeyDown && event.key == Key.Escape &&
+                                state.text.composition == null
+                            if (shuts) state.collapse()
+                            shuts
+                        }
                         .onPlaced { morph?.target = it },
                     placeholder = placeholder,
                     searchIcon = searchIcon,

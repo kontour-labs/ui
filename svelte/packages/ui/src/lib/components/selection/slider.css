@@ -57,7 +57,7 @@
 }
 
 /* The ring goes round the control, as Compose's does: the thumb is under a finger or moving. */
-:where(.k-slider:has(.k-slider-input:focus-visible:not([data-k-press-focus]))) {
+:where(.k-slider:not(.two):has(.k-slider-input:focus-visible:not([data-k-press-focus]))) {
 	border-radius: var(--k-shape-small);
 	corner-shape: var(--k-corner-shape);
 	outline: var(--k-sizing-focus-ring-width) solid var(--k-colour-focus-ring);
@@ -155,6 +155,13 @@
 	text-box: var(--k-text-box, trim-both text);
 }
 
+/* Of two thumbs it goes round the one that a key would move. */
+:where(.k-slider.two:has(.k-slider-input[data-which='0']:focus-visible:not([data-k-press-focus])) .k-slider-thumb[data-which='0']),
+:where(.k-slider.two:has(.k-slider-input[data-which='1']:focus-visible:not([data-k-press-focus])) .k-slider-thumb[data-which='1']) {
+	outline: var(--k-sizing-focus-ring-width) solid var(--k-colour-focus-ring);
+	outline-offset: var(--k-sizing-focus-ring-offset);
+}
+
 /*
  * Two inputs can't both be over everything, so each is a finger's room round its
  * own thumb, which is where a screen reader's finger looks for it. Which of the
@@ -185,5 +192,8 @@
 		height: 50%;
 		margin: 0;
 		pointer-events: auto !important;
+	}
+	:where(.k-slider.two) .k-slider-input:focus-visible {
+		outline: var(--k-sizing-focus-ring-width) solid var(--k-colour-focus-ring);
 	}
 }

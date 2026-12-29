@@ -1,32 +1,59 @@
 package io.kontour.ui.components.list
 
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.kontour.icons.tabler.Tabler
+import io.kontour.icons.tabler.outline.GripVertical
+import io.kontour.ui.interaction.FeedbackDispatcher
+import io.kontour.ui.interaction.FeedbackIntent
+import io.kontour.ui.interaction.LocalFeedback
+import io.kontour.ui.overlay.OverlayHost
 import io.kontour.ui.theme.KontourTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,7 +61,8 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * A reorderable list's drag: where it may land, and that it always ends.
+ * A reorderable list's drag: where it may land, and that it always ends. And
+ * the same from a keyboard.
  */
 @OptIn(ExperimentalTestApi::class)
 class ReorderableTest {
@@ -43,6 +71,11 @@ class ReorderableTest {
         val order = mutableStateListOf("A", "B", "C")
         val moves = mutableListOf<Pair<Int, Int>>()
         var enabled by mutableStateOf(true)
+        var grips by mutableStateOf(false)
+
+        /** Whether the app does as it is asked. */
+        var takes = true
+        lateinit var list: LazyListState
         lateinit var reorder: ReorderableState
     }
 
@@ -283,5 +316,332 @@ class ReorderableTest {
         waitForIdle()
         assertEquals(listOf(2 to 1), probe.moves)
         assertEquals(listOf("B", "A", "C"), probe.order.toList())
+    }
+
+    /**
+     * Six rows in a window [tall] high, each with a button and a grip, between
+     * a header and a footer where [others]. Indices count the header.
+     */
+    private fun ComposeUiTest.keyed(
+        tall: Dp = 600.dp,
+        others: Boolean = false,
+        count: Int = 6,
+        grips: Boolean = true,
+        reduceMotion: Boolean = true,
+        feedback: FeedbackDispatcher? = null,
+        inRow: @Composable (String) -> Unit = { Box(Modifier.size(24.dp).testTag("in $it").focusable()) },
+    ): Probe {
+        val probe = Probe()
+        probe.order.clear()
+        probe.order.addAll((0 until count).map { ('A' + it).toString() })
+        probe.grips = grips
+        val before = if (others) 1 else 0
+        setContent {
+            KontourTheme(reduceMotion = reduceMotion) {
+                CompositionLocalProvider(LocalFeedback provides (feedback ?: LocalFeedback.current)) { OverlayHost {
+                    val list = rememberLazyListState()
+                    probe.list = list
+                    probe.reorder = rememberReorderableState(list) { from, to ->
+                        probe.moves += from to to
+                        if (probe.takes) probe.order.add(to - before, probe.order.removeAt(from - before))
+                    }
+                    LazyColumn(Modifier.fillMaxWidth().height(tall), state = list) {
+                        if (others) item(key = "header") { Box(Modifier.fillMaxWidth().height(72.dp)) }
+                        itemsIndexed(probe.order, key = { _, it -> it }) { index, name ->
+                            ReorderableItem(
+                                state = probe.reorder,
+                                index = index + before,
+                                enabled = probe.enabled,
+                                itemCount = probe.order.size + before,
+                                handleIcon = if (probe.grips) Tabler.Outline.GripVertical else null,
+                            ) {
+                                Box(Modifier.fillMaxWidth().height(72.dp).testTag(name)) { inRow(name) }
+                            }
+                        }
+                        if (others) item(key = "footer") { Box(Modifier.fillMaxWidth().height(72.dp)) }
+                    }
+                } }
+            }
+        }
+        waitForIdle()
+        return probe
+    }
+
+    private fun ComposeUiTest.keys(keys: List<Key>, alt: Boolean = false) {
+        for (key in keys) {
+            onRoot().performKeyInput { if (alt) withKeyDown(Key.AltLeft) { pressKey(key) } else pressKey(key) }
+            waitForIdle()
+        }
+    }
+
+    /** The grip of the row [name]: the one beside it. */
+    private fun ComposeUiTest.grip(name: String): SemanticsNodeInteraction {
+        val row = onNodeWithTag(name).fetchSemanticsNode().boundsInRoot
+        return onNode(
+            hasContentDescription("Pick up") and
+                SemanticsMatcher("beside $name") { it.boundsInRoot.center.y in row.top..row.bottom },
+        )
+    }
+
+    private fun ComposeUiTest.said(): String =
+        onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)).fetchSemanticsNodes()
+            .firstNotNullOfOrNull { it.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString() }.orEmpty()
+
+    @Test
+    fun altAndAnArrowMoveTheRowTheFocusIsIn() = runComposeUiTest {
+        val probe = keyed(grips = false)
+        onNodeWithTag("in B").requestFocus()
+        keys(listOf(Key.DirectionDown), alt = true)
+        assertEquals("ACBDEF", probe.order.joinToString(""))
+        assertEquals("3 of 6", said())
+        onNodeWithTag("in B").assertIsFocused()
+        keys(listOf(Key.DirectionUp, Key.DirectionUp, Key.DirectionUp), alt = true)
+        assertEquals("BACDEF", probe.order.joinToString(""))
+        assertEquals("1 of 6", said())
+        assertEquals(listOf(1 to 2, 2 to 1, 1 to 0), probe.moves, "a place at a time, and not past the end")
+        onNodeWithTag("in B").assertIsFocused()
+        assertNull(probe.reorder.draggingIndex)
+    }
+
+    /** Pressed again before the list has shown the first, each is made from where the last left the row. */
+    @Test
+    fun keysPressedTogetherEachMoveTheSameRow() = runComposeUiTest {
+        val probe = keyed()
+        onNodeWithTag("in A").requestFocus()
+        onRoot().performKeyInput { withKeyDown(Key.AltLeft) { repeat(3) { pressKey(Key.DirectionDown) } } }
+        waitForIdle()
+        assertEquals("BCDAEF", probe.order.joinToString(""))
+    }
+
+    @Test
+    fun aKeyThatWhatIsInTheRowUsesIsItsOwn() = runComposeUiTest {
+        var heard = 0
+        val probe = keyed(inRow = { Box(Modifier.size(24.dp).testTag("in $it").onKeyEvent { heard++; true }.focusable()) })
+        onNodeWithTag("in B").requestFocus()
+        keys(listOf(Key.DirectionDown), alt = true)
+        assertTrue(heard > 0)
+        assertEquals(emptyList(), probe.moves)
+    }
+
+    @Test
+    fun aPlainArrowMovesNothingUntilTheGripIsPickedUp() = runComposeUiTest {
+        val probe = keyed()
+        grip("B").requestFocus()
+        keys(listOf(Key.DirectionLeft, Key.MoveEnd))
+        assertEquals(emptyList(), probe.moves)
+    }
+
+    @Test
+    fun aGripPicksTheRowUpAndTheArrowsMoveIt() = runComposeUiTest {
+        val probe = keyed()
+        val grip = grip("B")
+        grip.requestFocus()
+        keys(listOf(Key.Spacebar))
+        assertEquals(1, probe.reorder.draggingIndex)
+        assertEquals("Picked up, 2 of 6", said())
+        keys(listOf(Key.DirectionDown))
+        assertEquals("ACBDEF", probe.order.joinToString(""))
+        assertEquals(2, probe.reorder.draggingIndex)
+        assertEquals("3 of 6", said())
+        keys(listOf(Key.DirectionLeft, Key.DirectionRight))
+        assertEquals(2, probe.reorder.draggingIndex, "an arrow across took the focus from it")
+        keys(listOf(Key.MoveEnd))
+        assertEquals("ACDEFB", probe.order.joinToString(""))
+        keys(listOf(Key.DirectionDown))
+        assertEquals("6 of 6", said())
+        keys(listOf(Key.MoveHome))
+        assertEquals("BACDEF", probe.order.joinToString(""))
+        grip("B").assertIsFocused()
+        keys(listOf(Key.Enter))
+        assertNull(probe.reorder.draggingIndex)
+        assertEquals("Put down, 1 of 6", said())
+        assertTrue(probe.moves.all { (from, to) -> from in 0..5 && to in 0..5 && from != to })
+    }
+
+    @Test
+    fun escapePutsTheRowBackAndStopsThere() = runComposeUiTest {
+        val probe = keyed()
+        grip("B").requestFocus()
+        keys(listOf(Key.Enter, Key.DirectionDown, Key.DirectionDown))
+        assertEquals("ACDBEF", probe.order.joinToString(""))
+        keys(listOf(Key.Escape))
+        assertEquals("ABCDEF", probe.order.joinToString(""))
+        assertEquals("Put back, 2 of 6", said())
+        assertNull(probe.reorder.draggingIndex)
+        grip("B").assertIsFocused()
+    }
+
+    @Test
+    fun aKeyHeldDownPicksUpOnce() = runComposeUiTest {
+        val probe = keyed()
+        grip("B").requestFocus()
+        onRoot().performKeyInput {
+            keyDown(Key.Spacebar)
+            advanceEventTime(2_000)
+            keyUp(Key.Spacebar)
+        }
+        waitForIdle()
+        assertEquals(1, probe.reorder.draggingIndex)
+    }
+
+    @Test
+    fun losingTheFocusPutsTheRowDown() = runComposeUiTest {
+        val probe = keyed()
+        grip("B").requestFocus()
+        keys(listOf(Key.Spacebar, Key.DirectionDown))
+        onNodeWithTag("in A").requestFocus()
+        waitForIdle()
+        assertNull(probe.reorder.draggingIndex)
+        assertEquals("ACBDEF", probe.order.joinToString(""))
+        assertEquals("Put down, 3 of 6", said())
+    }
+
+    @Test
+    fun aRowWhoseGripGoesOrIsDisabledIsPutDown() = runComposeUiTest {
+        val probe = keyed()
+        for (change in listOf<(Boolean) -> Unit>({ probe.grips = it }, { probe.enabled = it })) {
+            grip("B").requestFocus()
+            keys(listOf(Key.Spacebar))
+            assertEquals(1, probe.reorder.draggingIndex)
+            runOnIdle { change(false) }
+            waitForIdle()
+            assertNull(probe.reorder.draggingIndex)
+            runOnIdle { change(true) }
+            waitForIdle()
+        }
+    }
+
+    @Test
+    fun aDisabledRowHasNoKeys() = runComposeUiTest {
+        val probe = keyed()
+        probe.enabled = false
+        waitForIdle()
+        onAllNodes(hasContentDescription("Pick up")).assertCountEquals(0)
+        onNodeWithTag("in B").requestFocus()
+        keys(listOf(Key.DirectionDown), alt = true)
+        assertEquals(emptyList(), probe.moves)
+    }
+
+    @Test
+    fun noKeyTakesARowPastAHeaderOrAFooter() = runComposeUiTest {
+        val probe = keyed(others = true)
+        onNodeWithTag("in A").requestFocus()
+        keys(listOf(Key.DirectionUp), alt = true)
+        assertEquals(emptyList(), probe.moves)
+        grip("A").requestFocus()
+        keys(listOf(Key.Spacebar, Key.MoveEnd, Key.DirectionDown))
+        assertEquals("BCDEFA", probe.order.joinToString(""))
+        keys(listOf(Key.MoveHome, Key.DirectionUp))
+        assertEquals("ABCDEF", probe.order.joinToString(""))
+    }
+
+    /** Ten rows, two and a bit of them on the screen, and a header and a footer that are not. */
+    @Test
+    fun theListScrollsToKeepTheRowInView() = runComposeUiTest {
+        val probe = keyed(tall = 160.dp, others = true, count = 10)
+        fun inView() {
+            val row = onNodeWithTag("A").fetchSemanticsNode()
+            // Held, it is drawn a fiftieth larger, which may well be cut off.
+            assertTrue(row.boundsInRoot.height >= row.size.height, "the row is cut off: ${row.boundsInRoot}")
+        }
+        grip("A").requestFocus()
+        keys(listOf(Key.Spacebar))
+        repeat(4) {
+            keys(listOf(Key.DirectionDown))
+            assertEquals(it + 1, probe.order.indexOf("A"))
+            inView()
+        }
+        keys(listOf(Key.MoveEnd))
+        assertEquals(9, probe.order.indexOf("A"))
+        inView()
+        keys(listOf(Key.DirectionUp))
+        assertEquals(8, probe.order.indexOf("A"))
+        inView()
+        keys(listOf(Key.MoveHome))
+        assertEquals("ABCDEFGHIJ", probe.order.joinToString(""))
+        inView()
+        grip("A").assertIsFocused()
+        keys(listOf(Key.DirectionDown, Key.DirectionDown, Key.Escape))
+        assertEquals("ABCDEFGHIJ", probe.order.joinToString(""))
+        inView()
+        assertTrue(probe.moves.all { (from, to) -> from in 1..10 && to in 1..10 }, "${probe.moves}")
+    }
+
+    /** An app that doesn't want a move is left with the row where it was, still held. */
+    @Test
+    fun aMoveTheAppDeclinesLeavesTheRowHeldWhereItIs() = runComposeUiTest {
+        val probe = keyed()
+        probe.takes = false
+        grip("B").requestFocus()
+        keys(listOf(Key.Spacebar, Key.DirectionDown, Key.MoveEnd))
+        assertEquals(1, probe.reorder.draggingIndex)
+        assertEquals("Picked up, 2 of 6", said())
+        keys(listOf(Key.Enter))
+        assertNull(probe.reorder.draggingIndex)
+    }
+
+    /** The row held by a key goes to its new place as the others go to theirs. */
+    @Test
+    fun aRowMovedByAKeySlides() = runComposeUiTest {
+        keyed(reduceMotion = false)
+        grip("A").requestFocus()
+        keys(listOf(Key.Spacebar))
+        val from = onNodeWithTag("A").fetchSemanticsNode().positionInRoot.y
+        mainClock.autoAdvance = false
+        onRoot().performKeyInput { pressKey(Key.DirectionDown) }
+        val seen = (1..60).map {
+            mainClock.advanceTimeByFrame()
+            onNodeWithTag("A").fetchSemanticsNode().positionInRoot.y
+        }
+        val to = seen.last()
+        assertTrue(to > from + 60 * density.density, "it went nowhere: $from to $to")
+        assertTrue(seen.any { it > from + 4 && it < to - 4 }, "it jumped: $seen")
+        mainClock.autoAdvance = true
+    }
+
+    /** Named all the time, and in a screen reader's way only while the focus is on it: the row has the moves. */
+    @Test
+    fun aGripIsOutOfAScreenReadersWayUntilItHasTheFocus() = runComposeUiTest {
+        keyed()
+        val hidden = SemanticsMatcher.keyIsDefined(SemanticsProperties.HideFromAccessibility)
+        grip("B").assert(hidden)
+        grip("B").requestFocus()
+        waitForIdle()
+        grip("B").assert(!hidden).assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+        grip("C").assert(hidden)
+    }
+
+    @Test
+    fun aScreenReadersMoveIsReadOut() = runComposeUiTest {
+        val probe = keyed()
+        runOnIdle { movesOf("B").first { it.label == "Move down" }.action() }
+        waitForIdle()
+        assertEquals("ACBDEF", probe.order.joinToString(""))
+        assertEquals("3 of 6", said())
+    }
+
+    /** The haptics policy's: a key carries nothing under a finger. */
+    @Test
+    fun aRowMovedByAKeyIsSilent() = runComposeUiTest {
+        val felt = mutableListOf<FeedbackIntent>()
+        val probe = keyed(feedback = { felt += it })
+        grip("B").requestFocus()
+        keys(listOf(Key.Spacebar, Key.DirectionDown, Key.MoveEnd, Key.Enter))
+        keys(listOf(Key.DirectionUp), alt = true)
+        assertEquals("ACDEBF", probe.order.joinToString(""))
+        assertEquals(emptyList(), felt)
+    }
+
+    @Test
+    fun aGripWithTheFocusFromAKeyHasARing() = runComposeUiTest {
+        keyed()
+        val before = grip("B").captureToImage().toPixelMap()
+        // Tab from a row's own control, which is before its grip.
+        onNodeWithTag("in B").requestFocus()
+        keys(listOf(Key.Tab))
+        grip("B").assertIsFocused()
+        val after = grip("B").captureToImage().toPixelMap()
+        val changed = (0 until after.height).sumOf { y -> (0 until after.width).count { x -> after[x, y] != before[x, y] } }
+        assertTrue(changed > 100, "only $changed pixels say where the focus is")
     }
 }

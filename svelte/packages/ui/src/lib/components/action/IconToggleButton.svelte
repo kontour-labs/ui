@@ -7,13 +7,16 @@
 	export interface IconToggleButtonProps extends Omit<HTMLInputAttributes, 'checked' | 'children' | 'disabled' | 'size' | 'type'> {
 		/** Whether it is on. Bind it, or hear of it from `onCheckedChange`. */
 		checked?: boolean;
+		/** Called with the new state whenever the reader changes it. */
 		onCheckedChange?: (checked: boolean) => void;
+		/** The glyph while it is off, and while it is on too unless there is a `checkedIcon`. */
 		icon: IconSource;
 		/**
 		 * What it is: "Favourite". It can't change with the state, or it is two
 		 * controls to anyone finding it by name.
 		 */
 		'aria-label': string;
+		/** It stays as it is, and can't be pressed. */
 		disabled?: boolean;
 		/**
 		 * Drawn in place of `icon` while it is on: a filled star for an outlined one.
@@ -26,7 +29,9 @@
 		 * `checkedIcon` is used instead where there is one.
 		 */
 		strikethrough?: boolean;
+		/** How large it is, and its glyph with it. */
 		size?: ButtonSize;
+		/** Its corners. Round where it is left out. */
 		shape?: Shape;
 		/** Says more of the state than on or off do: "Showing live vehicles". */
 		stateDescription?: string;

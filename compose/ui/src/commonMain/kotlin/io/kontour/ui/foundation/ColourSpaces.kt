@@ -73,7 +73,11 @@ fun Color.toHsv(): Hsv {
     )
 }
 
-/** The colour these three describe, at [alpha]. */
+/**
+ * The colour these three describe, at [alpha].
+ *
+ * @param alpha How opaque it is, from 0 to 1.
+ */
 fun Hsv.toColour(alpha: Float = 1f): Color {
     val s = saturation.coerceIn(0f, 1f)
     val v = value.coerceIn(0f, 1f)
@@ -103,7 +107,11 @@ fun Color.toHsl(): Hsl {
     )
 }
 
-/** The colour these three describe, at [alpha]. */
+/**
+ * The colour these three describe, at [alpha].
+ *
+ * @param alpha How opaque it is, from 0 to 1.
+ */
 fun Hsl.toColour(alpha: Float = 1f): Color {
     val s = saturation.coerceIn(0f, 1f)
     val l = lightness.coerceIn(0f, 1f)
@@ -120,6 +128,9 @@ fun Hsl.toColour(alpha: Float = 1f): Color {
  * tool, every CSS file and every hex a user has ever typed puts alpha at the
  * end. This is the one a person reads and writes, so it is the one they already
  * know. [colourFromHex] accepts both lengths and the three-digit shorthands.
+ *
+ * @param includeAlpha Whether to write how opaque it is as well, as two more
+ *   digits at the end.
  */
 fun Color.toHex(includeAlpha: Boolean = false): String {
     val rgb = convert(ColorSpaces.Srgb)
@@ -140,6 +151,8 @@ fun Color.toHex(includeAlpha: Boolean = false): String {
  * error to report, it is a colour that is not finished. A parse that threw would
  * have to be wrapped in a try at every call site, and one that returned black
  * would repaint the picker on the way to every colour beginning with a 0.
+ *
+ * @param text What was typed.
  */
 fun colourFromHex(text: String): Color? {
     val digits = text.trim().removePrefix("#")

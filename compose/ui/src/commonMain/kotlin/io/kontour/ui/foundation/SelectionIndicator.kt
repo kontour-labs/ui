@@ -82,8 +82,16 @@ sealed interface IndicatorSizing {
      * label sitting hard against its edge — no vertical padding at all, which
      * reads as a pill that is too small for what it is marking rather than as
      * one that is snug.
+     *
+     * @property horizontal How far in it is from the start and the end.
+     * @property vertical How far in it is from the top and the foot.
      */
     data class Inset(val horizontal: Dp, val vertical: Dp) : IndicatorSizing {
+        /**
+         * The same inset on every side.
+         *
+         * @param by How far in it is from each edge.
+         */
         constructor(by: Dp) : this(by, by)
     }
 
@@ -91,6 +99,8 @@ sealed interface IndicatorSizing {
      * A fixed size, placed against the item's box. The nav bar's pill behind an
      * icon.
      *
+     * @param width How wide the marker is.
+     * @param height How tall the marker is.
      * @param verticalBias Where in the item's height it sits: `0.5` centred,
      *   `0f` against the top. A destination that is an icon and nothing else is
      *   centred, and a destination with a label underneath is not — the marker
@@ -107,6 +117,10 @@ sealed interface IndicatorSizing {
      * A bar of [thickness] pinned to [edge], spanning the item's other axis.
      *
      * The tab bar's underline, and the rail and drawer's leading-edge marker.
+     *
+     * @property edge Which side of the item the bar is on.
+     * @property thickness How thick the bar is.
+     * @property inset How far short of each end of the item the bar stops.
      */
     data class Edge(
         val edge: IndicatorEdge,
@@ -358,6 +372,12 @@ internal val LocalSelectionIndicator = staticCompositionLocalOf<SelectionIndicat
  * The indicator is drawn behind the content, reports **zero size** so it cannot
  * influence the group's measurement, and is cleared from the semantics tree — it
  * is decoration. Selection is carried by each item's own `selectable(selected =)`.
+ *
+ * @param state Which item is marked and where the marker has got to. Its own is
+ *   nearly always right.
+ * @param sizing How the marker is sized and placed against the item it marks.
+ * @param indicator The marker, stretched to the size that [sizing] says.
+ * @param content The items, each with [selectionIndicatorItem] on it.
  */
 @Composable
 fun SelectionIndicatorBox(
@@ -751,6 +771,7 @@ fun SelectionIndicatorBox(
  *   selection moved and the indicator travels; the same key with a new rect means
  *   the world resized and it snaps. Caller-supplied and stable; never a
  *   composition-order counter.
+ * @param selected Whether this is the item to mark.
  */
 @Composable
 fun Modifier.selectionIndicatorItem(key: Any, selected: Boolean): Modifier {

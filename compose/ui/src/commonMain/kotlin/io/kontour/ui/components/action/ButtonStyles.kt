@@ -68,7 +68,18 @@ enum class ButtonSize {
     XLarge,
 }
 
-/** Resolved colours for one button variant, in one state. */
+/**
+ * Resolved colours for one button variant, in one state.
+ *
+ * @property container The fill.
+ * @property content The label and the icons.
+ * @property border The line round the edge, or null for none.
+ * @property containerDisabled The fill while the button is disabled.
+ * @property contentDisabled The label and the icons while the button is
+ *   disabled.
+ * @property borderDisabled The line round the edge while the button is
+ *   disabled, or null for none.
+ */
 @Immutable
 data class ButtonColours(
     val container: Color,
@@ -78,12 +89,36 @@ data class ButtonColours(
     val contentDisabled: Color,
     val borderDisabled: Color?,
 ) {
+    /**
+     * The fill for a button in this state.
+     *
+     * @param enabled Whether the button can be pressed.
+     */
     fun container(enabled: Boolean): Color = if (enabled) container else containerDisabled
+    /**
+     * The colour of the label and the icons in this state.
+     *
+     * @param enabled Whether the button can be pressed.
+     */
     fun content(enabled: Boolean): Color = if (enabled) content else contentDisabled
+    /**
+     * The line round the edge in this state, or null for none.
+     *
+     * @param enabled Whether the button can be pressed.
+     */
     fun border(enabled: Boolean): Color? = if (enabled) border else borderDisabled
 }
 
-/** Resolved metrics for one button size. */
+/**
+ * Resolved metrics for one button size.
+ *
+ * @property height How tall the button is, at the least.
+ * @property horizontalPadding The room between each end and what is in it.
+ * @property iconSize The size of an icon in it, and of the spinner while it
+ *   loads.
+ * @property gap The room between an icon and the label.
+ * @property textStyle The label's type.
+ */
 @Immutable
 data class ButtonMetrics(
     val height: Dp,
@@ -137,6 +172,16 @@ object ButtonDefaults {
      * A colour left [Color.Unspecified] is the variant's own, so an override
      * changes one thing and keeps the variant's disabled state and its
      * high-contrast edge. A border passed as null draws none.
+     *
+     * @param variant The variant to start from.
+     * @param container The fill.
+     * @param content The label and the icons.
+     * @param border The line round the edge, or null for none.
+     * @param containerDisabled The fill while the button is disabled.
+     * @param contentDisabled The label and the icons while the button is
+     *   disabled.
+     * @param borderDisabled The line round the edge while the button is
+     *   disabled, or null for none.
      */
     @Composable
     @ReadOnlyComposable
@@ -271,6 +316,11 @@ object ButtonDefaults {
         }
     }
 
+    /**
+     * The height, padding, icon size and type for [size].
+     *
+     * @param size The size to measure.
+     */
     @Composable
     @ReadOnlyComposable
     fun metrics(size: ButtonSize): ButtonMetrics {
@@ -352,6 +402,12 @@ object ButtonDefaults {
      * the movement that makes the switch and the checkbox feel alive — they are
      * small controls, which is most of why they can afford it — and leaves the
      * large ones where they were.
+     *
+     * @param variant The button's variant. A ghost with a label keeps its size,
+     *   whatever its [size].
+     * @param size The button's size: the smaller it is, the further it shrinks.
+     * @param iconOnly Whether the button is only a glyph, which shrinks even
+     *   with nothing drawn round it.
      */
     @Composable
     @ReadOnlyComposable

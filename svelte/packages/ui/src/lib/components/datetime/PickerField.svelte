@@ -3,6 +3,7 @@
 
 	/** What a `DateField`, a `TimeField` and a `DateTimeField` take, but for their value. */
 	export interface PickerFieldBaseProps extends Omit<HTMLButtonAttributes, 'children' | 'value' | 'type' | 'disabled' | 'name'> {
+		/** Nothing opens from it, and a form leaves it out. */
 		disabled?: boolean;
 		/** Over the field, and what a screen reader calls it. One without a label needs an `aria-label`. */
 		label?: string;

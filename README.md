@@ -7,7 +7,7 @@ There are two libraries, with the same components under the same names:
   app that uses Jetpack Compose.
 - Svelte, for SvelteKit. The components are HTML elements that render on the server.
 
-<!--counts-->180 public components<!--/counts-->, each with a live demo:
+<!--counts-->181 public components<!--/counts-->, each with a live demo:
 [docs.kontour.io/ui](https://docs.kontour.io/ui/).
 
 A list row in Compose:
@@ -59,7 +59,7 @@ In a multiplatform project, add the library to `commonMain`. In an Android app, 
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("io.kontour:ui:0.6.1")
+            implementation("io.kontour:ui:0.6.2")
         }
     }
 }

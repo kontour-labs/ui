@@ -7,9 +7,11 @@
 		label?: string;
 		/** The theme's `dividerThickness` where it is left out, which is thicker at high contrast. */
 		thickness?: Length;
+		/** What it is drawn in. The theme's outline where it is left out. */
 		colour?: Colour;
 		/** How far in from the leading edge it starts, to line up with text rather than with the container. */
 		startIndent?: Length;
+		/** How far short of the end edge it stops. */
 		endIndent?: Length;
 	}
 </script>

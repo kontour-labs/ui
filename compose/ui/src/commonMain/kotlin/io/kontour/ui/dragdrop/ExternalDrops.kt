@@ -17,6 +17,11 @@ import io.kontour.ui.files.PickedFile
  * media types of what is offered where the platform says. A browser and Android
  * name the files' types while they are dragged; a desktop says only that there
  * are files.
+ *
+ * @property hasFiles Whether there are files in it.
+ * @property hasText Whether there is text in it.
+ * @property mimeTypes The media types of what is offered, and empty where the
+ *   platform doesn't say.
  */
 @Immutable
 class ExternalDragInfo(
@@ -30,6 +35,9 @@ class ExternalDragInfo(
 /**
  * What a drag from outside the app put down: [files], read on demand as a
  * picker's are, and text where there was some.
+ *
+ * @property files The files that were dropped, none of them read yet.
+ * @param text Reads the text that was dropped, or null where there was none.
  */
 @Stable
 class DroppedData(
@@ -77,6 +85,11 @@ class ExternalDrops(
          * platform names is turned away before it is let go if none would do;
          * what is let go is checked again, and only matching files reach
          * [onDrop] — never an empty list.
+         *
+         * @param types Which files it takes.
+         * @param onDrop Called once, when they are let go: the files that match
+         *   and, for a list, the position they were let go at where the
+         *   platform says.
          */
         fun files(
             types: FileTypes = FileTypes.Any,

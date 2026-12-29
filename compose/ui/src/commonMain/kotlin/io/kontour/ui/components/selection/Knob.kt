@@ -161,15 +161,23 @@ import kotlin.math.roundToInt
  * number the reader has not seen, so give such a knob the range it shows, `0f..100f`,
  * or `editable = false`.
  *
+ * @param value Where it is turned to.
+ * @param onValueChange Called with the new value as the reader turns it, many
+ *   times in a drag.
+ * @param valueRange The values at the start and the end of the arc.
  * @param steps How many values between the two ends it stops at, as for [Slider].
  *   Zero turns smoothly. Each stop gets a tick mark outside the track.
+ * @param size Its width and its height.
  * @param sweepAngle How far round the scale goes, in degrees, centred on the gap
  *   at the bottom.
  * @param thickness The track's width.
  * @param colours The fill along the track is `indicator`, a [ScaleColours] — one
  *   colour, a gradient, or bands at values in the knob's own units; the face is
  *   `thumb` ringed in `thumbRing`, and the notch on it is `needle`.
+ * @param contentDescription What it sets, for a screen reader.
  * @param stateDescription What a screen reader says for the value, from it.
+ * @param onValueChangeFinished Called when the reader lets go and it has
+ *   stopped, or after a key: the time to save it.
  * @param editable Whether a tap on the face opens the value for typing, where
  *   [content] shows a figure. See "Typing a value" above.
  * @param content The readout, centred on the face: `+"40"` is the figure,
@@ -679,6 +687,14 @@ object KnobDefaults {
      * Named for the [DialColours] fields they fill, as `GaugeDefaults.colours`'
      * are: the [thumb] is the knob's face, [thumbRing] its rim, and the [needle]
      * the notch cut into it.
+     *
+     * @param indicator The fill's colours along the scale: one colour, a
+     *   gradient, or bands at values in the knob's own units.
+     * @param track The arc behind the fill.
+     * @param tick The tick marks.
+     * @param thumb The knob's face.
+     * @param thumbRing The rim round the face.
+     * @param needle The notch cut into the face, which points at the value.
      */
     @Composable
     @ReadOnlyComposable

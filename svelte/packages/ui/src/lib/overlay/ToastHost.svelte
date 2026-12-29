@@ -7,6 +7,7 @@
 	export interface ToastHostProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
 		/** What raises them: `new ToastHostState()`, the same one for as long as the host is there. */
 		state: ToastHostState;
+		/** Which edge of the window they come in from, and stack at. */
 		position?: ToastPosition;
 		/** Where along that edge. On a wide window a corner is where people look for a notification. On a phone it changes nothing. */
 		alignment?: OverlayAlignment;
@@ -14,7 +15,9 @@
 		maxVisible?: number;
 		/** Puts a close button on the front one. For toasts that stay, or with an action worth reading twice. */
 		showDismiss?: boolean;
+		/** The glyph of the button that takes one away. */
 		dismissIcon?: IconSource;
+		/** What a screen reader calls that button. "Dismiss" where it is left out. */
 		dismissLabel?: string;
 		/** Whether the front one shows the time it has left, and how. */
 		countdown?: ToastCountdown;

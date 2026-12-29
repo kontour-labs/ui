@@ -79,6 +79,19 @@ class ListGroupScope @PublishedApi internal constructor() {
      *
      * No `modifier`, like every shorthand in the library — a row that needs one
      * has outgrown this, and [ListItem] is one line away through [item].
+     *
+     * @param label The row's words.
+     * @param enabled Whether the row can be pressed.
+     * @param supporting A second line under the label, or null for none.
+     * @param overline A small line over the label, or null for none.
+     * @param icon A glyph at the start of the row, or null for none.
+     * @param selected Whether it is the current row, in a list that picks one.
+     * @param role What a screen reader calls the row, where it has an
+     *   [onClick].
+     * @param trailing What goes at the end of the row: a value, a switch. Null
+     *   for nothing.
+     * @param onClick Called when the row is pressed. Null for a row that only
+     *   says something.
      */
     fun item(
         label: String,
@@ -112,6 +125,14 @@ class ListGroupScope @PublishedApi internal constructor() {
      * One settings row — an icon, a label and the value it is currently set to —
      * as a [SelectionRow] that opens the choice: pressed, it goes to where the
      * value is picked.
+     *
+     * @param label What the setting is called.
+     * @param value What it is set to, at the end of the row. Null for nothing.
+     * @param supporting A second line under the label, or null for none.
+     * @param icon A glyph at the start of the row, or null for none.
+     * @param enabled Whether the row can be pressed.
+     * @param onClick Called when the row is pressed, to go to where the value
+     *   is picked.
      */
     fun setting(
         label: String,
@@ -155,6 +176,21 @@ class ListGroupScope @PublishedApi internal constructor() {
      * can be remembered, and a field whose text lived in the builder would lose
      * it as the list scrolled.
      *
+     * @param state What is typed in it, made with `rememberTextFieldState`
+     *   before the group.
+     * @param enabled Whether it can be typed in.
+     * @param label What the field is called, at the start of the row. Null
+     *   gives the field the whole row.
+     * @param placeholder What it says while it is empty.
+     * @param supporting A line under the row: what the value is for, or what it
+     *   has to be.
+     * @param errorMessage What is wrong with the value, in place of
+     *   [supporting].
+     * @param icon A glyph at the start of the row, or null for none.
+     * @param keyboardType Which on-screen keyboard it asks for.
+     * @param imeAction What the keyboard's action key does.
+     * @param imeChain Its place in a form's order, so the action key goes on to
+     *   the next field.
      * @param trailing After the field: a unit, a clear button.
      */
     fun field(
@@ -235,6 +271,9 @@ class ListGroupScope @PublishedApi internal constructor() {
      *     }
      * }
      * ```
+     *
+     * @param content Draws the row, given its place in the group for its
+     *   corners.
      */
     fun item(content: @Composable (GroupPosition) -> Unit) {
         rows += content
@@ -258,6 +297,7 @@ class ListGroupScope @PublishedApi internal constructor() {
  *
  *   The default is the hairline that makes a group read as one object; widen it
  *   and the rows read as separate cards.
+ * @param content Declares the rows, in order.
  */
 @Composable
 inline fun ListGroup(
@@ -311,6 +351,12 @@ internal fun ListGroupRows(scope: ListGroupScope, modifier: Modifier, spacing: D
  * is for and the wrong one for a list of thousands. A group of thousands of rows
  * with rounded ends is not a thing anyone wants to look at, so the constraint and
  * the design agree.
+ *
+ * @param items What the rows are made from, in order.
+ * @param key What an item is known by when the list changes, so its row keeps
+ *   its state. Null goes by position.
+ * @param content Declares an item's rows, usually with one
+ *   [ListGroupScope.item].
  */
 fun <T> LazyListScope.listGroup(
     items: List<T>,
@@ -379,12 +425,19 @@ fun <T> LazyListScope.listGroup(
  * [indexedBy] counts for an [IndexScroller] — a header and then the rows — so a
  * section per group, without a footer, is where the rail's letters land.
  *
+ * @param items What the rows are made from, in order. With none, the section
+ *   draws nothing.
  * @param key A stable key for each row, as `LazyColumn`'s `items` takes, and of
  *   a type it takes: on Android, one a `Bundle` can hold.
  * @param sectionKey A key for the section's header and footer, for a section
  *   that comes and goes — a "Pinned" that empties — to animate as one. Any value
  *   whose `toString()` is unique to the section: the header's and footer's keys
  *   are strings made from it, which cannot collide with a row's.
+ * @param title What the group is, as a heading over it.
+ * @param supporting A line under the title.
+ * @param footer A line under the rows: what the setting does, where
+ *   [supporting] says what the group is.
+ * @param action What goes at the end of the title's row: a small button.
  * @param spacing The gap between the rows, and under the header. Defaults to
  *   `ListItemDefaults.Spacing`, the hairline [ListGroup] uses.
  * @param content One row: the item, and where it sits in the group.

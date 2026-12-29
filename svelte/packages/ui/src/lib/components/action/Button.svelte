@@ -11,16 +11,21 @@
 		children: Snippet;
 		/** Where it goes, which makes it a link: it opens in a new tab and works before JavaScript has loaded. */
 		href?: string;
+		/** It can't be pressed, and a link goes nowhere. */
 		disabled?: boolean;
 		/** Chosen by how important the action is, not by how it should look. */
 		variant?: ButtonVariant;
+		/** How tall it is, and how large its words are. */
 		size?: ButtonSize;
 		/** Shows a spinner in place of the label, at the same width, and does nothing when it is pressed. */
 		loading?: boolean;
 		/** What a screen reader hears while it is `loading`. Say what is happening where you can: "Planning your trip". */
 		loadingLabel?: string;
+		/** Its corners. */
 		shape?: Shape;
+		/** Its own colours. Any left out is the variant's. */
 		colours?: Partial<ButtonColours>;
+		/** Its own measurements. Any left out is the size's. */
 		metrics?: Partial<ButtonMetrics>;
 	}
 </script>

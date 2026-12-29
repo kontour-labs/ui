@@ -608,6 +608,9 @@ object EventCalendarDefaults {
      * The calendar's header: the period's title, back and on, today, and the
      * view switcher. On a narrow window the switcher takes a row of its own.
      *
+     * @param state The calendar this is the header of, which it reads and
+     *   moves.
+     * @param modifier Changes the header's size or position from outside.
      * @param views The views the switcher offers, in its order — of those the
      *   calendar offers, its `views`. One view, or none, and there is no
      *   switcher.
@@ -641,6 +644,10 @@ object EventCalendarDefaults {
     /**
      * What an event shows inside its box, bar or line: its title, and its time
      * where the shape has room for one.
+     *
+     * @param event The event to show.
+     * @param presentation What the event is drawn as and how much room it has,
+     *   which decides how much is shown.
      */
     @Composable
     fun EventContent(event: CalendarEvent, presentation: EventPresentation) {

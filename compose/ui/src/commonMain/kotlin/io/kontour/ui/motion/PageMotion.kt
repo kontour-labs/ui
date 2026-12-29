@@ -166,6 +166,9 @@ class PageMotion internal constructor(
 /**
  * The [PageMotion] for [style], from the theme's motion, the density and the
  * layout direction here.
+ *
+ * @param style How a page leaves: with the back gesture's own feel on this
+ *   platform, unless given.
  */
 @Composable
 fun rememberPageMotion(style: BackStyle = LocalBackStyle.current): PageMotion {
@@ -199,6 +202,7 @@ fun rememberPageMotion(style: BackStyle = LocalBackStyle.current): PageMotion {
  * by a button is the shared axis, with nothing to draw. Nothing at all under
  * reduced motion, and nothing while the page is at rest.
  *
+ * @param motion The motion the pages move with, from [rememberPageMotion].
  * @param scope The `AnimatedVisibilityScope` the page is in — what
  *   `AnimatedContent`'s content lambda receives.
  * @param isPop Whether the change under way goes back. Read while the

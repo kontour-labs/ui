@@ -23,6 +23,7 @@
 		thickness?: number;
 		/** How its arc and its ticks end. The theme's `lineCap` where it is left out. */
 		cap?: LineCap;
+		/** The dial's colours. Any left out is the theme's. */
 		colours?: Partial<DialColours>;
 		/** What points at the value, beside the fill. */
 		indicator?: GaugeIndicator;
@@ -36,6 +37,7 @@
 		minorTicks?: number;
 		/** What each long tick says. */
 		tickLabel?: (value: number) => string;
+		/** Which side of the arc the ticks are on. */
 		tickPlacement?: GaugeTickPlacement;
 		/** A capsule behind what is written in the middle, for a gauge whose needle or picture is under it. */
 		showContentBackground?: boolean;

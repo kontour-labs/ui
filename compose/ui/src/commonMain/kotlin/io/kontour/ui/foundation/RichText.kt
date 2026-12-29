@@ -96,6 +96,7 @@ import io.kontour.ui.theme.Typography
  *
  * @param styles How each verb is drawn. [RichTextDefaults.styles] takes them from
  *   the theme.
+ * @param build Appends the words, with a bare `+` for plain ones.
  */
 @Composable
 fun richText(
@@ -134,6 +135,8 @@ fun richText(
  * The parse is remembered against [source], so a recomposition does not read the
  * string again, and the result is value-equal between compositions.
  *
+ * @param source The string, with its emphasis in it.
+ * @param styles How each kind of emphasis is drawn.
  * @param onLinkClick Called with the address when a link is followed. Null, the
  *   default, opens it with the platform's `UriHandler`.
  */
@@ -174,22 +177,49 @@ class RichTextScope internal constructor(
         builder.append(this)
     }
 
-    /** [text] in the theme's bold weight. */
+    /**
+     * [text] in the theme's bold weight.
+     *
+     * @param text The words to append.
+     */
     fun bold(text: String) = bold { +text }
 
-    /** Whatever [content] appends, in the theme's bold weight. */
+    /**
+     * Whatever [content] appends, in the theme's bold weight.
+     *
+     * @param content Appends the words, some of which can have emphasis of
+     *   their own.
+     */
     fun bold(content: RichTextScope.() -> Unit) = styled(styles.bold, content)
 
-    /** [text] in italic. */
+    /**
+     * [text] in italic.
+     *
+     * @param text The words to append.
+     */
     fun italic(text: String) = italic { +text }
 
-    /** Whatever [content] appends, in italic. */
+    /**
+     * Whatever [content] appends, in italic.
+     *
+     * @param content Appends the words, some of which can have emphasis of
+     *   their own.
+     */
     fun italic(content: RichTextScope.() -> Unit) = styled(styles.italic, content)
 
-    /** [text] struck through: a price that no longer applies, a cancelled stop. */
+    /**
+     * [text] struck through: a price that no longer applies, a cancelled stop.
+     *
+     * @param text The words to append.
+     */
     fun strikethrough(text: String) = strikethrough { +text }
 
-    /** Whatever [content] appends, struck through. */
+    /**
+     * Whatever [content] appends, struck through.
+     *
+     * @param content Appends the words, some of which can have emphasis of
+     *   their own.
+     */
     fun strikethrough(content: RichTextScope.() -> Unit) = styled(styles.strikethrough, content)
 
     /**
@@ -199,10 +229,17 @@ class RichTextScope internal constructor(
      * [LinkDefaults] underlines every link — so an underlined word that does
      * nothing when pressed is one a reader will try to press. For a word that
      * matters, [bold] or [highlight] say so without that promise.
+     *
+     * @param text The words to append.
      */
     fun underline(text: String) = underline { +text }
 
-    /** Whatever [content] appends, underlined. See [underline]. */
+    /**
+     * Whatever [content] appends, underlined. See [underline].
+     *
+     * @param content Appends the words, some of which can have emphasis of
+     *   their own.
+     */
     fun underline(content: RichTextScope.() -> Unit) =
         styled(SpanStyle(textDecoration = TextDecoration.Underline), content)
 
@@ -213,10 +250,21 @@ class RichTextScope internal constructor(
      * warning container, a marker's yellow, unless [colour] says otherwise. That
      * tint is one the text colours are held legible on, which is not true of an
      * arbitrary [colour]: choose one against the ink that will be drawn on it.
+     *
+     * @param text The words to append.
+     * @param colour What goes behind the words. Unspecified takes the theme's
+     *   marker yellow.
      */
     fun highlight(text: String, colour: Color = Color.Unspecified) = highlight(colour) { +text }
 
-    /** Whatever [content] appends, marked. See [highlight]. */
+    /**
+     * Whatever [content] appends, marked. See [highlight].
+     *
+     * @param colour What goes behind the words. Unspecified takes the theme's
+     *   marker yellow.
+     * @param content Appends the words, some of which can have emphasis of
+     *   their own.
+     */
     fun highlight(colour: Color = Color.Unspecified, content: RichTextScope.() -> Unit) =
         styled(SpanStyle(background = colour.takeOrElse { colours.warning.container }), content)
 
@@ -232,10 +280,20 @@ class RichTextScope internal constructor(
      * business, not a span's, so a role much larger than the text around it sits
      * in a line spaced for the smaller text: for a size that big, give it a line —
      * or a [Text] — of its own.
+     *
+     * @param style The role to set them in, from the theme's `typography`.
+     * @param text The words to append.
      */
     fun style(style: TextStyle, text: String) = style(style) { +text }
 
-    /** Whatever [content] appends, in one of the type scale's roles. See [style]. */
+    /**
+     * Whatever [content] appends, in one of the type scale's roles. See
+     * [style].
+     *
+     * @param style The role to set them in, from the theme's `typography`.
+     * @param content Appends the words, some of which can have emphasis of
+     *   their own.
+     */
     fun style(style: TextStyle, content: RichTextScope.() -> Unit) = styled(style.toSpanStyle(), content)
 
     /**
@@ -246,10 +304,21 @@ class RichTextScope internal constructor(
      * light or dark or at high contrast. For a colour that means something —
      * success, a warning, the accent — [tone] is the one to reach for, because
      * its colours are held to 4.5:1 in every scheme.
+     *
+     * @param colour The words' colour, which nothing checks against what is
+     *   behind them.
+     * @param text The words to append.
      */
     fun colour(colour: Color, text: String) = colour(colour) { +text }
 
-    /** Whatever [content] appends, in [colour]. See [colour]. */
+    /**
+     * Whatever [content] appends, in [colour]. See [colour].
+     *
+     * @param colour The words' colour, which nothing checks against what is
+     *   behind them.
+     * @param content Appends the words, some of which can have emphasis of
+     *   their own.
+     */
     fun colour(colour: Color, content: RichTextScope.() -> Unit) = styled(SpanStyle(color = colour), content)
 
     /**
@@ -268,20 +337,44 @@ class RichTextScope internal constructor(
      *
      * Drawn by this library's [Text]. Anything else that draws the string shows
      * the brush the way Compose sizes it.
+     *
+     * @param brush The gradient, which starts and ends where the words do.
+     * @param text The words to append.
      */
     fun gradient(brush: Brush, text: String) = gradient(brush) { +text }
 
-    /** Whatever [content] appends, filled with [brush]. See [gradient]. */
+    /**
+     * Whatever [content] appends, filled with [brush]. See [gradient].
+     *
+     * @param brush The gradient, which starts and ends where the words do.
+     * @param content Appends the words, some of which can have emphasis of
+     *   their own.
+     */
     fun gradient(brush: Brush, content: RichTextScope.() -> Unit) {
         builder.withAnnotation(SpanGradients.Tag, "") {
             builder.withStyle(SpanStyle(brush = brush)) { content() }
         }
     }
 
-    /** [text] filled with a gradient running through [colours], start to end. See [gradient]. */
+    /**
+     * [text] filled with a gradient running through [colours], start to end.
+     * See [gradient].
+     *
+     * @param colours The colours to blend through, from the start of the words
+     *   to their end.
+     * @param text The words to append.
+     */
     fun gradient(colours: List<Color>, text: String) = gradient(Brush.horizontalGradient(colours), text)
 
-    /** Whatever [content] appends, filled with a gradient running through [colours]. See [gradient]. */
+    /**
+     * Whatever [content] appends, filled with a gradient running through
+     * [colours]. See [gradient].
+     *
+     * @param colours The colours to blend through, from the start of the words
+     *   to their end.
+     * @param content Appends the words, some of which can have emphasis of
+     *   their own.
+     */
     fun gradient(colours: List<Color>, content: RichTextScope.() -> Unit) =
         gradient(Brush.horizontalGradient(colours), content)
 
@@ -290,6 +383,8 @@ class RichTextScope internal constructor(
      *
      * No content form: code is a literal, and a bold word inside one is a
      * different thing that the page should say in words.
+     *
+     * @param text The code to append, just as it is.
      */
     fun code(text: String) {
         builder.withStyle(styles.code) { append(text) }
@@ -299,10 +394,19 @@ class RichTextScope internal constructor(
      * [text] in [tone]'s own text colour — the one a [Tag][io.kontour.ui.components.display.Tag]
      * of that tone is lettered in, which is held to 4.5:1 against its tint and
      * the page.
+     *
+     * @param tone What the words mean, which decides their colour.
+     * @param text The words to append.
      */
     fun tone(tone: Tone, text: String) = tone(tone) { +text }
 
-    /** Whatever [content] appends, in [tone]'s own text colour. */
+    /**
+     * Whatever [content] appends, in [tone]'s own text colour.
+     *
+     * @param tone What the words mean, which decides their colour.
+     * @param content Appends the words, some of which can have emphasis of
+     *   their own.
+     */
     fun tone(tone: Tone, content: RichTextScope.() -> Unit) =
         styled(SpanStyle(color = colours.toneInk(tone)), content)
 
@@ -317,6 +421,7 @@ class RichTextScope internal constructor(
      * line at [size] — the text's own size, by default — so it grows with the
      * reader's font scale as the words do.
      *
+     * @param imageVector The glyph to draw.
      * @param contentDescription What a screen reader says in its place, as part
      *   of the sentence. Null for an icon that repeats what the words beside it
      *   already say; `+icon` is the short form of that.
@@ -363,6 +468,9 @@ class RichTextScope internal constructor(
      *
      * The commonest shape by a distance, and the one to reach for. [link] with a
      * content block is for a link that carries styling of its own.
+     *
+     * @param text The words of the link.
+     * @param onClick Called when the link is followed.
      */
     fun link(text: String, onClick: () -> Unit) {
         link(onClick = onClick) { +text }
@@ -374,6 +482,9 @@ class RichTextScope internal constructor(
      * Only `http`, `https`, `mailto` and `tel` addresses become links; anything
      * else is drawn as [text] alone. There is no lambda here at all, so there is
      * nothing whose identity could change between compositions.
+     *
+     * @param text The words of the link.
+     * @param url The address to open.
      */
     fun link(text: String, url: String) {
         if (!isLinkableUrl(url)) {
@@ -388,6 +499,10 @@ class RichTextScope internal constructor(
      *
      * `onClick` is named because the trailing lambda is the *content*, which is
      * the order every other slot in the library uses.
+     *
+     * @param onClick Called when the link is followed.
+     * @param content Appends the words of the link, some of which can have
+     *   emphasis of their own.
      */
     fun link(onClick: () -> Unit, content: RichTextScope.() -> Unit) {
         builder.withLink(
@@ -417,6 +532,7 @@ class RichTextScope internal constructor(
      * an underscore inside a word is a letter, so `snake_case` survives. Only the
      * inline half is read — headings, lists and quotes are layout.
      *
+     * @param source The string, with its emphasis in it.
      * @param onLinkClick Called with the address when a link is followed. Null
      *   opens it with the platform's `UriHandler`.
      */
@@ -459,6 +575,8 @@ class RichTextScope internal constructor(
  *
  * @property bold [RichTextScope.bold]: a weight, and nothing else, so it merges
  *   with whatever style the [Text] already has.
+ * @property italic How italic words are drawn.
+ * @property strikethrough How struck-through words are drawn.
  * @property code [RichTextScope.code]: a family and a ground.
  * @property links Every link, hover, focus and press included.
  */
@@ -478,6 +596,12 @@ object RichTextDefaults {
      * The theme's own: SemiBold, which the brand face ships, rather than a Bold
      * the renderer may have to synthesise; the mono family on `surfaceSunken`
      * for code; and [LinkDefaults.styles] for links.
+     *
+     * @param bold How bold words are drawn.
+     * @param italic How italic words are drawn.
+     * @param strikethrough How struck-through words are drawn.
+     * @param code How code is drawn.
+     * @param links How links are drawn, at rest, focused and pressed.
      */
     @Composable
     @ReadOnlyComposable
@@ -524,6 +648,10 @@ object LinkDefaults {
      * [Text] draws a link's ground for any link whose styles have a
      * `pressedStyle`, as these do. [pressedColour] stays on it, for whatever
      * else draws the string, and is what Compose shows while a press is held.
+     *
+     * @param colour The link's words.
+     * @param highlight What is behind the link while it has focus.
+     * @param pressedColour The link's words while it is pressed.
      */
     @Composable
     @ReadOnlyComposable

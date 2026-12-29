@@ -16,7 +16,9 @@
 		value?: string;
 		/** Called with the new text whenever the reader changes it. */
 		onValueChange?: (value: string) => void;
+		/** It can't be typed in, and a form leaves it out. */
 		disabled?: boolean;
+		/** It can be read, selected and copied, and not changed. */
 		readonly?: boolean;
 		/** What the field is for, over it. A string, because it is also the field's name. */
 		label?: string;
@@ -26,9 +28,11 @@
 		supporting?: string;
 		/** What is wrong, in place of `supporting`. Giving one is what makes the field an error. */
 		errorMessage?: string;
+		/** A glyph before the text. */
 		leadingIcon?: IconSource;
 		/** Something before the text that is more than an icon, such as a button. */
 		leading?: Snippet;
+		/** A glyph after the text. `trailing` is used instead where there is one. */
 		trailingIcon?: IconSource;
 		/** Something after the text that is more than an icon, such as a button. */
 		trailing?: Snippet;
@@ -42,9 +46,13 @@
 		 * form has it as it is shown, so a server should drop what only separates.
 		 */
 		outputTransformation?: OutputTransformation;
+		/** How the field is drawn: with an edge, a ground or neither. */
 		variant?: TextFieldVariant;
+		/** The box's corners. */
 		shape?: Shape;
+		/** The field's colours. Any left out is the variant's. */
 		colours?: Partial<TextFieldColours>;
+		/** The field's measurements. Any left out is the theme's. */
 		metrics?: Partial<TextFieldMetrics>;
 	}
 </script>

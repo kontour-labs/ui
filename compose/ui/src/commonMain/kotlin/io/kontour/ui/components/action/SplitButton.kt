@@ -80,12 +80,18 @@ import io.kontour.ui.theme.Theme
  *
  * @param onClick The default action. Runs on the main half, without opening
  *   anything.
+ * @param expanded Whether the menu is open.
+ * @param onExpandedChange Called with whether the menu should be open, by a
+ *   press on its half or by dismissing it.
  * @param contentDescription What a screen reader announces for the main half
  *   in place of its label, where the label alone does not say enough. `null`,
  *   the default, leaves the label as its name.
  * @param menuContentDescription Names the chevron half, which has no text of its
  *   own. Required, and separate from the label: a screen reader that reads
  *   "Save, Save" for the two halves has described neither.
+ * @param variant Chosen by how important the action is, for both halves.
+ * @param size The height, padding and type of both halves.
+ * @param chevron The glyph on the menu's half, which turns over as it opens.
  * @param menu The alternatives. Same `MenuScope` a
  *   [io.kontour.ui.overlay.DropdownMenu] takes.
  * @param content The main half's label, in the same `+` vocabulary a [Button]

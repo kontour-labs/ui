@@ -24,6 +24,13 @@ export type TimelineLabelPlacement = 'below' | 'above' | 'alternating';
 /** How a `TimelineList`'s rows are drawn: clear on the page, or as one group with the rail running through it. */
 export type TimelineListStyle = 'plain' | 'grouped';
 
+/**
+ * Where a `TimelineList`'s nodes sit in their rows: on the middle of the label's
+ * `firstLine`, beside the stop's name whatever is above or below it, or in the `centre`
+ * of the whole row, level with a time in its `leading`.
+ */
+export type TimelineNodeAlignment = 'firstLine' | 'centre';
+
 export interface TimelineColours {
 	/** A stop's node, unless it has its own. */
 	node: Colour;
@@ -45,7 +52,9 @@ export interface BranchTimelineColours {
  * its children. A commit that isn't in the history is passed over.
  */
 export interface BranchProgress {
+	/** The commit it has got to, by its id. */
 	reached: unknown;
+	/** The child it is on its way to, by its id. None where it has stopped at `reached`. */
 	towards?: unknown;
 }
 

@@ -111,10 +111,15 @@ import kotlinx.coroutines.flow.first
  */
 @Composable
 fun AnimatedCounter(
+    /** The number to show. A change to it is what rolls. */
     value: Int,
     modifier: Modifier = Modifier,
     format: (Int) -> String = rememberIntegerFormat(),
+    /**
+     * The figures' colour. Unspecified takes the colour of the text around it.
+     */
     colour: Color = Color.Unspecified,
+    /** The type it is written in, with every figure made the same width. */
     style: TextStyle = LocalTextStyle.current,
     /**
      * Where the digits sit when the caller gives them more room than they need.

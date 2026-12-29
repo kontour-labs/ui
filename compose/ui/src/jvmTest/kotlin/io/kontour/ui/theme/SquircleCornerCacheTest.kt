@@ -1,5 +1,7 @@
 package io.kontour.ui.theme
 
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
@@ -22,7 +24,14 @@ import kotlin.test.assertTrue
  * sines, cosines and tangents, reported as a sheet that *"really stutters"*. A
  * corner with room on both its edges does not depend on the size at all.
  */
+@OptIn(InternalComposeUiApi::class)
 class SquircleCornerCacheTest {
+
+    init {
+        // A composition does this, and there is none here: without it the class
+        // only passed after another that had one.
+        registerSkikoComposeImplementation()
+    }
 
     private val density = Density(1f)
 

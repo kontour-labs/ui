@@ -67,6 +67,12 @@ import io.kontour.ui.theme.Theme
  * Carries an arrow, since a floating panel with no visible connection to its
  * trigger is just a small dialog in the wrong place.
  *
+ * @param visible Whether it is open.
+ * @param onDismissRequest Called when the reader wants it gone.
+ * @param side Which side of its parent it opens on where there is room.
+ * @param alignment How it lines up along that side.
+ * @param showArrow Whether an arrow points at what it belongs to.
+ * @param maxWidth How wide it gets before its content wraps.
  * @param title A heading at the top of the panel, in `titleSmall` and announced
  *   as a heading: `title = { +"Route 950" }`. The body below it is any column of
  *   content.
@@ -85,6 +91,7 @@ import io.kontour.ui.theme.Theme
  *   read as the user finishing with it. The price is that the page behind cannot
  *   scroll while the popover is open, which for a panel being worked in is usually
  *   the right trade.
+ * @param content What is in it, in a column.
  */
 @Composable
 fun Popover(
@@ -283,8 +290,10 @@ private fun PopoverPanel(
  * Announces itself as an assertive live region, because a sighted user can see
  * the screen has stopped responding and a screen-reader user cannot.
  *
+ * @param visible Whether it covers the screen.
  * @param label Say what is happening, not that something is. "Loading" tells the
  *   user nothing they had not already worked out.
+ * @param showLabel Whether the label is drawn as well as read out.
  */
 @Composable
 fun LoadingOverlay(

@@ -68,9 +68,29 @@ import io.kontour.ui.theme.Theme
  * [style]; reaching for them repeatedly is a sign the type scale is missing a
  * role.
  *
+ * @param text What it says.
+ * @param colour The words' colour. Unspecified takes the style's, and then the
+ *   one set by the surface it is on.
+ * @param fontSize The size of the type. Unspecified takes the style's.
+ * @param fontStyle Whether it is italic. Null takes the style's.
+ * @param fontWeight How heavy the type is. Null takes the style's.
+ * @param fontFamily The typeface. Null takes the style's.
+ * @param letterSpacing Extra room between letters. Unspecified takes the
+ *   style's.
+ * @param textDecoration A line under or through the words. Null takes the
+ *   style's.
+ * @param textAlign Which side its lines are lined up on. Null takes the
+ *   style's.
+ * @param lineHeight How far apart its lines are. Unspecified takes the style's.
+ * @param overflow What happens to words that don't fit: cut off, or ended with
+ *   an ellipsis.
+ * @param softWrap Whether it goes on to another line where it runs out of
+ *   width.
  * @param maxLines Text beyond this is truncated per [overflow]. Be careful
  *   pairing a low value with a fixed height: at 200% font scale the text grows
  *   and the container must be allowed to grow with it.
+ * @param minLines The fewest lines to keep room for, so that a short text
+ *   doesn't move what is under it.
  * @param autoSize How the text shrinks to fit, or grows to fill, the room it
  *   is given, or `null` for its style's size whatever the room. Compose's own,
  *   so `TextAutoSize.StepBased(minFontSize, maxFontSize, stepSize)` tries sizes
@@ -95,6 +115,8 @@ import io.kontour.ui.theme.Theme
  *   ```
  * @param onTextLayout Called with the layout result. For measuring, not for
  *   reacting to content — it fires during layout.
+ * @param style The type it is set in, usually one of the theme's `typography`.
+ *   What the other parameters set wins over it.
  */
 @Composable
 fun Text(
@@ -159,12 +181,38 @@ fun Text(
  * string equal to itself between compositions, which a lambda written inline
  * does not, and an unequal string is laid out again every time.
  *
+ * @param text What it says, with its emphasis and links in it: [richText] makes
+ *   one.
+ * @param colour The words' colour. Unspecified takes the style's, and then the
+ *   one set by the surface it is on.
+ * @param fontSize The size of the type. Unspecified takes the style's.
+ * @param fontStyle Whether it is italic. Null takes the style's.
+ * @param fontWeight How heavy the type is. Null takes the style's.
+ * @param fontFamily The typeface. Null takes the style's.
+ * @param letterSpacing Extra room between letters. Unspecified takes the
+ *   style's.
+ * @param textDecoration A line under or through the words. Null takes the
+ *   style's.
+ * @param textAlign Which side its lines are lined up on. Null takes the
+ *   style's.
+ * @param lineHeight How far apart its lines are. Unspecified takes the style's.
+ * @param overflow What happens to words that don't fit: cut off, or ended with
+ *   an ellipsis.
+ * @param softWrap Whether it goes on to another line where it runs out of
+ *   width.
+ * @param maxLines The most lines to show.
+ * @param minLines The fewest lines to keep room for, so that a short text
+ *   doesn't move what is under it.
  * @param inlineContent What stands in for each `appendInlineContent` placeholder
  *   in [text], by its id — a key cap, a badge, anything that has to wrap with the
  *   words around it. Icons put in with [RichTextScope.icon] need nothing here:
  *   this draws them. An entry here with the same id wins.
  * @param autoSize As the [String] overload's. Not for a string with gradients
  *   across its words, which keeps its style's size.
+ * @param onTextLayout Called with where the lines and letters are, each time it
+ *   is laid out.
+ * @param style The type it is set in, usually one of the theme's `typography`.
+ *   What the other parameters set wins over it.
  */
 @Composable
 fun Text(

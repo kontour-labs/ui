@@ -1,3 +1,4 @@
+export { default as CodeInput, type CodeInputProps } from './CodeInput.svelte';
 export { default as Combobox, type ComboboxProps } from './Combobox.svelte';
 export { default as EmailField, type EmailFieldProps } from './EmailField.svelte';
 export { default as FileField, type FileFieldProps } from './FileField.svelte';

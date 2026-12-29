@@ -6,6 +6,7 @@
 	export interface KbdProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
 		/** The key: a letter, an `<Icon>` from `KbdIcons`, or both. */
 		children: Snippet;
+		/** What the key's words and its edge are drawn in. */
 		colour?: Colour;
 	}
 </script>

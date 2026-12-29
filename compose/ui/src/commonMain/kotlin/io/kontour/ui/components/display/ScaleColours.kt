@@ -111,12 +111,19 @@ class ScaleColours @PublishedApi internal constructor(
     }
 
     companion object {
-        /** One colour the whole way along. */
+        /**
+         * One colour the whole way along.
+         *
+         * @param colour The colour to fill the scale with.
+         */
         fun solid(colour: Color): ScaleColours = ScaleColours(listOf(colour), null, 0f)
 
         /**
          * [colours] spread evenly along the scale, blending from one to the next: the
          * first at the start, the last at the end.
+         *
+         * @param colours The colours to blend through, from the start of the
+         *   scale to its end. There has to be at least one.
          */
         fun gradient(colours: List<Color>): ScaleColours {
             require(colours.isNotEmpty()) { "ScaleColours.gradient needs at least one colour." }
@@ -164,6 +171,8 @@ interface ColourBandScope {
      * next band, the scale is the dial's own colour. A value past either end of the
      * scale is held at it.
      *
+     * @param from The value the band starts at, on the dial's own scale.
+     * @param colour The colour of the scale from there.
      * @param until Where this band stops, if it stops before the next one starts.
      *   Null runs it on to the next band, or to the end of the scale.
      */

@@ -195,6 +195,9 @@ sealed interface NavBarMarker {
     /**
      * Behind the glyph, [size] and in [shape] — a 40dp circle by default, with
      * the label, when there is one, under it.
+     *
+     * @property size How large the marker is.
+     * @property shape The marker's shape.
      */
     @Immutable
     data class Glyph(val size: DpSize, val shape: Shape) : NavBarMarker
@@ -203,6 +206,9 @@ sealed interface NavBarMarker {
      * Around the whole destination, glyph and label, [inset] in from its edges
      * and in [shape], or in the bar's own when that is null. Pair it with
      * [NavBarItemWidth.Equal] for cells that fill the bar.
+     *
+     * @property shape The marker's shape, or null for the bar's own.
+     * @property inset How far in from the destination's edges it is.
      */
     @Immutable
     data class Destination(val shape: Shape?, val inset: Dp) : NavBarMarker
@@ -300,6 +306,7 @@ enum class NavBarStyle {
  *   height, and on a phone the capsule narrows to make room; so it has to bring
  *   its own surface, which a floating action button does. A docked bar has no
  *   beside, and puts it inside, after everything else.
+ * @param content The destinations, in order, with one [NavScope.item] each.
  */
 @Composable
 fun NavBar(
@@ -747,24 +754,28 @@ private fun BarRow(
         // rest. Sharing the room with it, four destinations left a phone's search
         // a fifth of the bar.
         val slotted = ordered.any { it.barChild != BarChild.Destination && it.barChild.weight > 0f }
-        val cellWidth = if (equal && slotted) {
-            ordered.filter { it.barChild == BarChild.Destination }.maxOfOrNull { it.maxIntrinsicWidth(constraints.maxHeight) } ?: 0
-        } else {
-            0
-        }
         fun weightOf(child: Measurable): Float =
             if (equal && !slotted && child.barChild == BarChild.Destination) 1f else child.barChild.weight
         var used = gaps
+        fun room(): Int = if (constraints.hasBoundedWidth) (constraints.maxWidth - used).coerceAtLeast(0) else Constraints.Infinity
+        val sharesAlike = { child: Measurable -> equal && slotted && child.barChild == BarChild.Destination }
         ordered.forEachIndexed { i, child ->
-            if (weightOf(child) == 0f) {
-                val room = if (constraints.hasBoundedWidth) (constraints.maxWidth - used).coerceAtLeast(0) else Constraints.Infinity
-                placeables[i] = if (equal && slotted && child.barChild == BarChild.Destination) {
-                    val width = cellWidth.coerceAtMost(room)
-                    child.measure(loose.copy(minWidth = width, maxWidth = width))
-                } else {
-                    child.measure(loose.copy(maxWidth = room))
-                }
+            if (weightOf(child) == 0f && !sharesAlike(child)) {
+                placeables[i] = child.measure(loose.copy(maxWidth = room()))
                 used += placeables[i]!!.width
+            }
+        }
+        // After the rest, so that where they do not all fit they are each a
+        // little narrower, rather than the last of them having what is left.
+        val cells = ordered.count(sharesAlike)
+        if (cells > 0) {
+            val widest = ordered.filter(sharesAlike).maxOf { it.maxIntrinsicWidth(constraints.maxHeight) }
+            val width = if (constraints.hasBoundedWidth) widest.coerceAtMost(room() / cells) else widest
+            ordered.forEachIndexed { i, child ->
+                if (sharesAlike(child)) {
+                    placeables[i] = child.measure(loose.copy(minWidth = width, maxWidth = width))
+                    used += width
+                }
             }
         }
         val totalWeight = ordered.sumOf { weightOf(it).toDouble() }.toFloat()

@@ -29,6 +29,9 @@ fun InputTransformation.Companion.digitsOnly(): InputTransformation =
  * beside `.`, which a pasted number or a keyboard that only has a point still
  * uses. Read the value back with `Theme.formats.parseDecimal`, which takes
  * either.
+ *
+ * @param allowNegative Whether it may start with a minus.
+ * @param decimalSeparator The reader's own decimal point.
  */
 fun InputTransformation.Companion.decimal(
     allowNegative: Boolean = false,
@@ -43,6 +46,8 @@ fun InputTransformation.Companion.decimal(
  *
  * [digitsOnly] with room for a sign. `-` on its own is allowed through for the
  * same reason [decimal] allows `1.`: it is where a user typing `-4` has to pass.
+ *
+ * @param allowNegative Whether it may start with a minus.
  */
 fun InputTransformation.Companion.integer(allowNegative: Boolean = false): InputTransformation =
     InputTransformation {
@@ -77,6 +82,8 @@ internal fun admitsNumber(
  * card number or code that does not fit is the wrong thing, and keeping its
  * first characters would hide that. Moved to `maxLengthReject` 2026-12-04 for
  * 0.5.7, with nothing changed for the reader.
+ *
+ * @param max The most characters it takes.
  */
 fun InputTransformation.Companion.limit(max: Int): InputTransformation =
     InputTransformation.maxLengthReject(max)
@@ -97,6 +104,7 @@ fun InputTransformation.Companion.limit(max: Int): InputTransformation =
  * @param groups Sizes of each run of characters. Digits past the last group
  *   make one more, however many there are, as a 19-digit card number's do.
  *   Refusing them is an [InputTransformation]'s work.
+ * @param separator What is drawn between groups.
  */
 class MaskTransformation(
     private val groups: List<Int>,
@@ -127,6 +135,8 @@ class MaskTransformation(
  * A phone number shown in [format]'s groups — `0412 345 678` for
  * [PhoneFormat.AustralianMobile]. There is no default: numbers are grouped
  * differently in every country, and a mask for the wrong one is worse than none.
+ *
+ * @param format How the number's digits are grouped.
  */
 fun phoneMask(format: PhoneFormat): OutputTransformation =
     MaskTransformation(groups = format.groups)
@@ -134,6 +144,8 @@ fun phoneMask(format: PhoneFormat): OutputTransformation =
 /**
  * A payment card number in [groups]: `1234 5678 9012 3456` by default, and
  * `listOf(4, 6, 5)` for an American Express card's `3782 822463 10005`.
+ *
+ * @param groups How many digits are in each group, in order.
  */
 fun cardMask(groups: List<Int> = listOf(4, 4, 4, 4)): OutputTransformation = MaskTransformation(groups = groups)
 

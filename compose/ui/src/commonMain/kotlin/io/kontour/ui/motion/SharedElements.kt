@@ -99,6 +99,8 @@ fun isPageTransitionActive(): Boolean =
  * [io.kontour.ui.foundation.selectionIndicatorItem] makes: a page is a component
  * like any other, and it has to render in a test, in the contract suite, or in a
  * caller's own layout without a transition wrapped around it.
+ *
+ * @param key What the two have in common, the same on both pages: a stop's id.
  */
 @Composable
 fun Modifier.sharedElement(key: Any): Modifier {
@@ -161,6 +163,7 @@ private const val TravellingElement = 2f
  *
  * Does nothing outside a [PageTransition] — see [sharedElement].
  *
+ * @param key What the two have in common, the same on both pages: a stop's id.
  * @param clip Rounds the travelling container, so a card with an 8dp radius does
  *   not turn into a hard-edged rectangle for the length of the transition. Null
  *   keeps whatever clip the parent applies.
@@ -309,6 +312,7 @@ fun Modifier.sharedBounds(key: Any, clip: Shape? = null): Modifier {
  * screen is the clearest case that preference covers, and there is no gentle
  * version of it: half a morph is still a thing travelling a long way.
  *
+ * @param target Which page to show: a route, an id, whether the detail is open.
  * @param contentKey Which changes to [target] count as a page change. Defaults
  *   to the target itself; give it something coarser when the target carries data
  *   that changes without the page doing — a `Route.Detail(id, scrollPosition)`

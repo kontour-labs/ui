@@ -137,6 +137,9 @@ private const val StretchAtSpeed = 5f
  * border — only reaches 1.59, and only in dark. That ramp separates fills from
  * each other; it does not bound controls.
  *
+ * @param checked Whether it is on.
+ * @param onCheckedChange Called with the new state, the moment a drag passes
+ *   the middle. Null in a row that is pressed instead.
  * @param contentDescription What the control is, for a screen reader, when nothing
  *   beside it says so: a lone "live vehicles" switch in a map's toolbar. Leave it `null` inside a [SelectionRow], which names the control
  *   by its label; a description here would be read as well.
@@ -299,6 +302,9 @@ fun Switch(
      */
     var dragAccumulator by remember { mutableFloatStateOf(0f) }
 
+    /** How far past the end the finger is, in tracks: what it comes back over before the thumb moves. */
+    var dragOver by remember { mutableFloatStateOf(0f) }
+
     val travel = TrackWidth - ThumbSize - ThumbPadding * 2
     val travelPx = with(LocalDensity.current) { travel.toPx() }
 
@@ -404,17 +410,18 @@ fun Switch(
                 if (dragTarget != null && shown) {
                     Modifier.draggable(
                         state = rememberDraggableState { delta ->
-                            // A finger coming back closes the stretch it opened
-                            // before the thumb itself moves again, or one
-                            // gesture reads as two motions.
-                            val offered = delta - band.payBack(delta)
-                            val raw = dragAccumulator + offered / travelPx
+                            // How far past the end the finger is, kept, as
+                            // `Slider` keeps it: the thumb stays at its end
+                            // until the finger is back level with it. The end
+                            // used to forget, so a finger that went a long way
+                            // past and came back a little turned the switch
+                            // over while it was still well outside the track.
+                            val before = dragOver
+                            val raw = dragAccumulator + before + delta / travelPx
                             dragAccumulator = raw.coerceIn(0f, 1f)
+                            dragOver = raw - dragAccumulator
                             if (!motion.reduceMotion) {
-                                band.pull(
-                                    (raw - dragAccumulator) * travelPx,
-                                    thumbSquashPx,
-                                )
+                                band.follow(before * travelPx, dragOver * travelPx, thumbSquashPx)
                             }
 
                             // The midpoint, with slack: once over, the thumb has
@@ -474,7 +481,8 @@ fun Switch(
                             // From where it *is*, not from where `checked` says
                             // it should be — grabbing a thumb still in flight
                             // used to snap it to an end before it would move.
-                            dragAccumulator = fraction.value
+                            dragAccumulator = fraction.value.coerceIn(0f, 1f)
+                            dragOver = 0f
                             committed = checked
                             dragging = true
                             // Armed at the side the thumb starts on, so the

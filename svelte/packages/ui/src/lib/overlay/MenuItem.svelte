@@ -14,6 +14,7 @@
 		trailing?: Slot;
 		/** A glyph before the label, for a row that needs no more than one. */
 		leadingIcon?: IconSource;
+		/** A glyph after the label. `trailing` is used instead where there is one. */
 		trailingIcon?: IconSource;
 		/** The key that does the same, "⌘S", drawn as one. It is a hint: listening for the key is the page's to do. */
 		shortcut?: string;
@@ -21,6 +22,7 @@
 		onclick?: MouseEventHandler<HTMLElement>;
 		/** Where a press goes, which makes the row a link. */
 		href?: string;
+		/** It stays in the menu, and can't be chosen. */
 		disabled?: boolean;
 		/** Whether it is ticked, in a menu that shows which of a set is on. Leave it out of a row that never is. */
 		selected?: boolean;

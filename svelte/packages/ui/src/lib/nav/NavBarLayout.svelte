@@ -342,9 +342,9 @@
 		width: 168px;
 		min-width: 0;
 	}
-	/* With something else to share the room with, they are as wide as the widest needs. */
+	/* With something else to share the room with, they are as wide as the widest needs, or each a little narrower where that doesn't fit. */
 	.bar[data-equal] .row:has(> :global([data-k-nav-slot='shares'])) > :global([data-k-nav-cell]) {
-		flex: none;
+		flex: 0 1 auto;
 		width: var(--_cell, max-content);
 	}
 	/* And stand off it, which between themselves they don't. */

@@ -42,6 +42,9 @@ import io.kontour.ui.theme.Theme
  * Done, a tap outside or back puts it away with the value as it is. A picker
  * that is done at one tap — a date — can close itself, as above.
  *
+ * @param visible Whether the picker is open.
+ * @param onDismissRequest Called when the reader is finished with it: by its
+ *   button, by back, or by a press outside.
  * @param title What is being picked: the field's label, usually.
  * @param done Whether a phone's sheet ends in Done rather than a close button,
  *   for a picker that takes more than one tap and stays open between them: a

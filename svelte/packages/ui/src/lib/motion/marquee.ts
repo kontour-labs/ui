@@ -22,6 +22,7 @@ export interface MarqueeOptions {
 	gap?: Length;
 	/** Whether it can be pulled sideways to be read by hand. It then takes sideways drags from whatever it is in. */
 	draggable?: boolean;
+	/** Whether the words go round and round, or there and back. */
 	travel?: MarqueeTravel;
 }
 

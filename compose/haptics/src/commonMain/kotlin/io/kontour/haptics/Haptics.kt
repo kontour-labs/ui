@@ -35,7 +35,11 @@ interface Haptics : AutoCloseable {
      */
     val trace: HapticsTrace? get() = null
 
-    /** Plays one effect, now. */
+    /**
+     * Plays one effect, now.
+     *
+     * @param effect What to play.
+     */
     fun play(effect: HapticEffect)
 
     /**
@@ -43,6 +47,8 @@ interface Haptics : AutoCloseable {
      * such a thing — an Android composition, a Core Haptics pattern, a single
      * `navigator.vibrate` array — so its timing is the platform's rather than a
      * timer's.
+     *
+     * @param pattern What to play, from [hapticPattern].
      */
     fun play(pattern: HapticPattern)
 
@@ -58,6 +64,11 @@ interface Haptics : AutoCloseable {
      * runs out stops the rumble, so a caller that forgets it — an exception
      * between start and stop, a screen torn down mid-hold — leaves a phone
      * buzzing for at most that long rather than until the battery goes.
+     *
+     * @param intensity How strong it is, from 0 to 1.
+     * @param sharpness How buzzy rather than dull it is, from 0 to 1, where the
+     *   platform can say so.
+     * @param timeout How long it lasts with no [Rumble.update].
      */
     fun startRumble(
         intensity: Float = 0.3f,
@@ -95,6 +106,10 @@ interface Rumble : AutoCloseable {
      * Changes how strong and how sharp it is, 0 to 1 each, and renews its lease.
      * Calling this every frame is fine; the platforms that have to re-issue a
      * vibration to change it do so at most a few times a second.
+     *
+     * @param intensity How strong it is now, from 0 to 1.
+     * @param sharpness How buzzy rather than dull it is now, from 0 to 1, where
+     *   the platform can say so.
      */
     fun update(intensity: Float, sharpness: Float)
 

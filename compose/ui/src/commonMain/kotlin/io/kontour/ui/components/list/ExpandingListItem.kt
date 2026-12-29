@@ -73,10 +73,21 @@ import io.kontour.ui.theme.Theme
  * do, so the children are declared rather than composed, exactly as
  * [ListGroup]'s are and for the reason argued at length on [ListGroupScope].
  *
+ * @param expanded Whether it is open.
+ * @param onExpandedChange Called with whether it should be open, when the
+ *   header is pressed.
  * @param position Where the **whole group** sits in a longer list. The header
  *   and the last child derive theirs from it; nothing else needs to know.
  * @param header The always-visible row, in a [ListItem]'s own shape. `+` fills
  *   its title. A `trailing` set here is replaced by the chevron.
+ * @param chevron What turns over as it opens, or null for nothing, which is
+ *   only for a row whose words say that it opens.
+ * @param spacing The gap between its rows.
+ * @param expandedLabel What a screen reader says of the header while it is
+ *   open.
+ * @param collapsedLabel What a screen reader says of the header while it is
+ *   closed.
+ * @param content The rows it opens onto, declared as a [ListGroup]'s are.
  */
 @Composable
 fun ExpandingListItem(

@@ -1,5 +1,7 @@
 package io.kontour.ui.components.list
 
+import io.kontour.ui.components.display.tabular
+import io.kontour.ui.foundation.LocalTextStyle
 import io.kontour.ui.overlay.contextMenuAction
 import io.kontour.ui.overlay.LocalContextMenuOpener
 import io.kontour.ui.theme.clipProxy
@@ -168,6 +170,8 @@ object ListItemDefaults {
  * round, and no `Arrangement.spacedBy` step makes that a group. The docs'
  * `patterns.md` has the spacing round a list.
  *
+ * @param onClick Called when the row is pressed. Null for a row that only says
+ *   something.
  * @param position Which corners round. See [GroupPosition]; a group of rows
  *   should read as one object, not a stack of separate cards.
  * @param selected Marks the current row in a list that picks one. Requires
@@ -175,6 +179,10 @@ object ListItemDefaults {
  * @param role What a screen reader announces. `Role.Button` for a row that
  *   navigates, `Role.RadioButton` for one of a set, `Role.Checkbox` for one that
  *   toggles.
+ * @param selectedContainerColour The row's fill while it is [selected].
+ * @param contentColour The colour of the row's label.
+ * @param content The label, with a bare `+`, and what goes under, over, before
+ *   and after it.
  */
 @Composable
 fun ListItem(
@@ -231,6 +239,8 @@ fun ListItem(
  * @param startPadding The space before the first region, where the row would
  *   otherwise have [ListItemDefaults.ContentInset].
  * @param labelModifier Wraps the label's region, when there is one.
+ * @param leadingModifier Wraps the leading region, when there is one, and gives its
+ *   words digits of one width: for rows whose times or numbers are read down.
  * @param edged Whether the row outlines itself at the contrast tier that asks
  *   for edges. Off for a row with no ground of its own to outline.
  * @param disabledContainerColour The ground while disabled.
@@ -251,6 +261,7 @@ internal fun ListItemImpl(
     slots: ListItemScope,
     startPadding: Dp = ListItemDefaults.ContentInset,
     labelModifier: Modifier = Modifier,
+    leadingModifier: Modifier? = null,
     edged: Boolean = true,
     disabledContainerColour: Color = Theme.colours.surfaceSunken.copy(alpha = 0.5f),
     /**
@@ -410,12 +421,18 @@ internal fun ListItemImpl(
                 val muted = if (enabled) colours.contentMuted else colours.contentDisabled
 
                 slots.leading?.let { leading ->
-                    Box(contentAlignment = Alignment.Center) {
+                    Box(leadingModifier ?: Modifier, contentAlignment = Alignment.Center) {
                         // Muted and `iconLarge`, which is what the old `leadingIcon`
                         // parameter did. Anything that is not a bare glyph — an avatar, a
                         // checkbox — sets its own colours and is unaffected.
                         ProvideContentColour(muted) {
-                            ContentSlot(iconSize = Theme.sizing.iconLarge, content = leading)
+                            if (leadingModifier == null) {
+                                ContentSlot(iconSize = Theme.sizing.iconLarge, content = leading)
+                            } else {
+                                ProvideTextStyle(LocalTextStyle.current.tabular()) {
+                                    ContentSlot(iconSize = Theme.sizing.iconLarge, content = leading)
+                                }
+                            }
                         }
                     }
                 }
@@ -501,6 +518,7 @@ internal fun ListItemImpl(
  * with one and its last child ends with one. [textInset] sets the inset outright
  * where that reading is not the one wanted.
  *
+ * @param title What the group is, as a heading over it.
  * @param supporting Sits under the title, above the rows. For what the group
  *   *is*.
  * @param footer Sits under the rows. For what the setting *does* — the sentence
@@ -516,6 +534,7 @@ internal fun ListItemImpl(
  *   supporting line and the footer start. Unspecified lines each up with the
  *   content beside it, as above: [ListItemDefaults.ContentInset] next to a row,
  *   and none next to anything else. `0.dp` is flush whatever the content is.
+ * @param content The rows, one under another.
  */
 @Composable
 fun ListSection(
@@ -808,6 +827,10 @@ internal fun SectionFooter(
  * Starts [ListItemDefaults.ContentInset] in, where the rows' content does.
  * Inside a [ListSection] that is decided by what the section holds — see its
  * `textInset`.
+ *
+ * @param supporting A line under the title.
+ * @param action A control at the end, such as a `TextButton`.
+ * @param title What the rows under it are.
  */
 @Composable
 fun SectionHeader(
@@ -882,6 +905,8 @@ private fun SectionHeaderImpl(
  *
  * Equivalent to calling [GroupPosition.of] per item; useful when the list is
  * short enough to build eagerly and you would rather not repeat the size.
+ *
+ * @param count How many rows there are.
  */
 fun listPositions(count: Int): List<GroupPosition> =
     List(count) { index -> GroupPosition.of(index, count) }

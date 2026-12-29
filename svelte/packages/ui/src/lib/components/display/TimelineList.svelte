@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import type { HTMLOlAttributes } from 'svelte/elements';
 	import type { Colour, Length } from '../../theme/css.ts';
-	import type { ConnectorStyle, TimelineColours, TimelineListStyle, TimelineMotion } from './timeline.ts';
+	import type { ConnectorStyle, TimelineColours, TimelineListStyle, TimelineMotion, TimelineNodeAlignment } from './timeline.ts';
 
 	export interface TimelineListProps extends Omit<HTMLOlAttributes, 'children' | 'reversed' | 'start' | 'type'> {
 		/** Its stops, in order: a `<TimelineRow>` or a `<TimelineGroupRow>` each. */
@@ -29,6 +29,8 @@
 		nodeSize?: Length;
 		/** The column that the rail is in, at the start of each row. */
 		gutterWidth?: Length;
+		/** Whether each node is on its label's first line, or in the middle of its row, level with what is in `leading`. Its legs and its spinner go with it. */
+		nodeAlignment?: TimelineNodeAlignment;
 	}
 </script>
 
@@ -51,6 +53,7 @@
 		containerColour = 'surfaceSunken',
 		nodeSize = 12,
 		gutterWidth = 28,
+		nodeAlignment = 'firstLine',
 		...rest
 	}: TimelineListProps = $props();
 
@@ -81,6 +84,9 @@
 		},
 		get containerColour() {
 			return containerColour;
+		},
+		get nodeAlignment() {
+			return nodeAlignment;
 		},
 		ends: true,
 		filledByDefault: true,

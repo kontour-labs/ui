@@ -3,6 +3,7 @@
 	import type { Shape } from '../../theme/css.ts';
 
 	export interface SkeletonProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+		/** Its corners, which should be those of what is coming. */
 		shape?: Shape;
 		/** The way the light crosses it, in degrees clockwise from the way the line reads. */
 		angle?: number;

@@ -35,6 +35,7 @@
 		'aria-label'?: string;
 		/** The theme's, where any is left out. */
 		colours?: Partial<ChartColours>;
+		/** Where the legend is. Under the plot where it is left out. */
 		legendPosition?: ChartLegendPosition;
 		/** Whether a chart of two or more named series has a legend. */
 		showLegend?: boolean;

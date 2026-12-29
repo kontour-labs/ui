@@ -7,6 +7,7 @@ import io.kontour.ui.components.calendar.EventCalendar
 import androidx.compose.runtime.CompositionLocalProvider
 import io.kontour.ui.files.LocalFileChooser
 import io.kontour.ui.files.FileChooser
+import io.kontour.ui.components.text.CodeInput
 import io.kontour.ui.components.text.FileField
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -1907,6 +1908,39 @@ val componentRegistry: List<ComponentSpec> = buildList {
                 modifier = modifier,
                 enabled = enabled,
                 placeholder = "Search stops",
+            )
+        }
+    )
+
+    // One input over six drawn boxes, which is what a screen reader has to find.
+    add(
+        ComponentSpec(
+            name = "CodeInput",
+            role = null,
+            expectsMinimumTarget = false,
+            activatedByClick = false,
+            control = ControlLocator.TextInput,
+            accessibleName = "Code",
+            // Its boxes are square where there is room, and narrow to what there is.
+            sizesToCanvas = true,
+            states = listOf(
+                RenderState("error") { modifier ->
+                    CodeInput(
+                        state = rememberTextFieldState("4821"),
+                        modifier = modifier,
+                        length = 4,
+                        label = "PIN",
+                        errorMessage = "That isn't the PIN",
+                        masked = true,
+                    )
+                },
+            ),
+        ) { modifier, enabled, _ ->
+            CodeInput(
+                state = rememberTextFieldState("4821"),
+                modifier = modifier,
+                enabled = enabled,
+                label = "Code",
             )
         }
     )

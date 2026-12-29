@@ -6,7 +6,9 @@ import { contrastRatio, ContrastThreshold, meetsContrast } from './contrast.ts';
 export interface ContrastFailure {
 	/** As a reviewer would say it, `contentMuted on surface`, to name the token to change. */
 	pair: string;
+	/** The contrast the pair has, from 1 for none to 21 for black on white. */
 	ratio: number;
+	/** The least it should have. */
 	required: number;
 }
 

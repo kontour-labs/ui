@@ -4,12 +4,17 @@
 	import type { CoachmarkTour } from './coachmark-tour.svelte.ts';
 
 	export interface CoachmarkStepProps {
+		/** The tour it is a step of. */
 		tour: CoachmarkTour;
 		/** Which of the tour's steps this is. */
 		id: string;
+		/** What the step is about, in a few words. */
 		title: string;
+		/** The tip itself, under the title. */
 		message: string;
+		/** A glyph before the title. */
 		icon?: IconSource;
+		/** The colour of its bubble. The accent where it is left out. */
 		tone?: Tone;
 		/** Off, the tour goes past it. */
 		enabled?: boolean;

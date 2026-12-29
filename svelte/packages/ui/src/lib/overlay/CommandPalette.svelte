@@ -9,6 +9,7 @@
 		visible?: boolean;
 		/** The reader wants it gone, or has run something. Given, it is what sets `visible`. Left out, a bound `visible` is set for you. */
 		onDismissRequest?: () => void;
+		/** Everything it can find and run. */
 		commands: readonly Command[];
 		/** What is typed. Bind it to read it, or to empty it for the next time. */
 		query?: string;

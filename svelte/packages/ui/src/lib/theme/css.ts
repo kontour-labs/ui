@@ -18,7 +18,9 @@ export type Shadow = ElevationName | 'none' | (string & {});
 
 /** A line round something. A width left out is the theme's `borderWidth`. */
 export interface BorderStroke {
+	/** How thick it is. The theme's `borderWidth` where it is left out. */
 	width?: Length;
+	/** What it is drawn in. */
 	colour: Colour;
 }
 

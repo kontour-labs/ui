@@ -19,7 +19,7 @@ export class NavigationSuiteState {
 	#modalVisible = $state(false);
 	#railExpanded = $state(false);
 
-	constructor({ railExpanded = false }: { railExpanded?: boolean } = {}) {
+	constructor({ railExpanded = false }: { /** Whether the rail starts open, in a scaffold whose rail is `railExpandable`. */ railExpanded?: boolean } = {}) {
 		this.#railExpanded = railExpanded;
 	}
 
@@ -49,9 +49,13 @@ export class NavigationSuiteState {
  * `var(--k-navigation-suite-bottom)`, which is right from the first paint.
  */
 export interface NavigationSuitePadding {
+	/** Always 0, as nothing of the scaffold's is along the top. */
 	readonly top: number;
+	/** The bar's height with the room round it, and 0 where there is a rail. */
 	readonly bottom: number;
+	/** Always 0, as a rail is beside the page and not over it. */
 	readonly start: number;
+	/** Always 0, as nothing of the scaffold's is at the end edge. */
 	readonly end: number;
 }
 

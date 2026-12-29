@@ -69,6 +69,13 @@ import kotlin.math.sin
  *
  * A radius of zero draws a square corner, which is what makes [Shapes.sheet] —
  * a squircle with its bottom two corners zeroed — come out right.
+ *
+ * @param topStart The corner at the top, where a line of text starts.
+ * @param topEnd The corner at the top, where a line of text ends.
+ * @param bottomEnd The corner at the bottom, where a line of text ends.
+ * @param bottomStart The corner at the bottom, where a line of text starts.
+ * @property smoothing How gradually the edge turns into the corner: 0 is a
+ *   plain rounded corner.
  */
 @Immutable
 class SquircleShape(
@@ -100,6 +107,9 @@ class SquircleShape(
      * tidy. The caller is a `remember` key and a `SquirclePaths` cache slot, so
      * a new-but-equal instance for every device the table does not name would
      * double the shape count for no drawn difference.
+     *
+     * @param smoothing How gradually the edge turns into the corner: 0 is a
+     *   plain rounded corner.
      */
     fun withSmoothing(smoothing: Float): SquircleShape =
         if (smoothing == this.smoothing) {
@@ -571,17 +581,38 @@ class SquircleShape(
     }
 }
 
-/** A squircle with the same [CornerSize] on all four corners. */
+/**
+ * A squircle with the same [CornerSize] on all four corners.
+ *
+ * @param corner The size of every corner.
+ * @param smoothing How gradually the edge turns into the corner: 0 is a plain
+ *   rounded corner.
+ */
 fun SquircleShape(
     corner: CornerSize,
     smoothing: Float = SquircleShape.DefaultSmoothing,
 ): SquircleShape = SquircleShape(corner, corner, corner, corner, smoothing)
 
-/** A squircle with the same radius on all four corners. */
+/**
+ * A squircle with the same radius on all four corners.
+ *
+ * @param radius The radius of every corner.
+ * @param smoothing How gradually the edge turns into the corner: 0 is a plain
+ *   rounded corner.
+ */
 fun SquircleShape(radius: Dp, smoothing: Float = SquircleShape.DefaultSmoothing): SquircleShape =
     SquircleShape(CornerSize(radius), CornerSize(radius), CornerSize(radius), CornerSize(radius), smoothing)
 
-/** A squircle with a radius per corner, in logical (start/end) order. */
+/**
+ * A squircle with a radius per corner, in logical (start/end) order.
+ *
+ * @param topStart The corner at the top, where a line of text starts.
+ * @param topEnd The corner at the top, where a line of text ends.
+ * @param bottomEnd The corner at the bottom, where a line of text ends.
+ * @param bottomStart The corner at the bottom, where a line of text starts.
+ * @param smoothing How gradually the edge turns into the corner: 0 is a plain
+ *   rounded corner.
+ */
 fun SquircleShape(
     topStart: Dp,
     topEnd: Dp,

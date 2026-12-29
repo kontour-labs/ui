@@ -16,16 +16,21 @@
 		side?: SheetSide;
 		/** In pixels, and never wider than what it is in. */
 		width?: number;
+		/** The rail's colours. Any left out is the theme's. */
 		colours?: Partial<NavColours>;
+		/** Whether it opens scrolled to the current destination. */
 		revealSelected?: boolean;
 		/** Whether choosing a destination closes it. Not for one to be worked from. */
 		dismissOnItemClick?: boolean;
+		/** Whether the marker can be dragged from one destination to another, and when that chooses. */
 		markerDrag?: NavMarkerDrag;
 		/** What a screen reader calls the press outside. */
 		dismissLabel?: string;
 		/** What a screen reader calls the rail. */
 		paneTitle?: string;
+		/** What is above the destinations, such as the app's name. */
 		header?: Snippet;
+		/** What is below them, such as an account. */
 		footer?: Snippet;
 	}
 </script>

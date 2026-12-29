@@ -84,8 +84,9 @@ internal fun DragHost.handleKey(event: KeyEvent, layoutDirection: LayoutDirectio
     return true
 }
 
-private val DropKeys = setOf(Key.Enter, Key.NumPadEnter, Key.Spacebar)
-private val DragKeys = setOf(
+/** What puts a carried thing down, and picks one up by its handle. */
+internal val DropKeys = setOf(Key.Enter, Key.NumPadEnter, Key.Spacebar)
+internal val DragKeys = setOf(
     Key.DirectionUp, Key.DirectionDown, Key.DirectionLeft, Key.DirectionRight, Key.MoveHome, Key.MoveEnd,
 )
 

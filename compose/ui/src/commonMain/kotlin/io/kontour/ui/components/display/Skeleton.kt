@@ -226,6 +226,13 @@ internal fun rememberSkeletonSweep(duration: Duration = SkeletonSweep): State<Fl
  *
  * The last line is shortened, because real text rarely fills its final line and
  * a block of equal-length bars reads as a table rather than as prose.
+ *
+ * @param lines How many lines to draw.
+ * @param lineHeight How tall each bar is, which is less than the line it stands
+ *   for.
+ * @param verticalArrangement The room between the bars.
+ * @param lastLineFraction How much of the width the last line has, where there
+ *   is more than one.
  */
 @Composable
 fun SkeletonText(
@@ -262,6 +269,9 @@ fun SkeletonText(
  *
  * Matches the proportions of a typical `ListItem`, so a list of these does not
  * reflow when the real rows arrive.
+ *
+ * @param showLeading Whether the row will start with an icon or a picture.
+ * @param showSupportingLine Whether it will have a second line.
  */
 @Composable
 fun SkeletonListItem(

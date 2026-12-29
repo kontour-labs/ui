@@ -68,6 +68,10 @@ import kotlin.time.Duration.Companion.milliseconds
  * Spinner(size = 32.dp, colour = Theme.colours.accent.solid)
  * ```
  *
+ * @param size The square it is drawn in.
+ * @param colour The arc's colour, which is the text's around it unless given.
+ * @param strokeWidth How thick the arc is: a ninth of the size, and never under
+ *   1.5dp, unless given.
  * @param contentDescription Announced by a screen reader. Pass `null` when the
  *   spinner sits inside something that already announces itself as busy — a
  *   loading [io.kontour.ui.components.action.Button] does, so its spinner is

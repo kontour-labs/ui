@@ -13,6 +13,7 @@ import { ScrollRegion, type DragOrientation } from './scroll-region.ts';
 
 /** What was let go in a list, and where. */
 export interface DropEvent<T> {
+	/** What was being dragged, as its source gave it. */
 	payload: T;
 	/** Where it goes, counted as if it had been taken out of the list already. */
 	index: number;
@@ -364,7 +365,7 @@ export const shapeOf = <T>(target: ListTarget<T>): Shape => target.options.previ
  * It scrolls as a drag comes near its ends. Give it a height that isn't its
  * items', so that an empty one can still be dropped on.
  */
-export function dropList<T>(state: DropListState<T>, options: { disabled?: boolean } = {}): Attachment<HTMLElement> {
+export function dropList<T>(state: DropListState<T>, options: { /** Nothing can be dropped in it. */ disabled?: boolean } = {}): Attachment<HTMLElement> {
 	return joinsList(state, options, enclosingDragHost);
 }
 
@@ -412,7 +413,7 @@ export function joinsList<T>(state: DropListState<T>, options: { disabled?: bool
  * <div class="board" {@attach dragAutoScroll({ orientation: 'horizontal' })}>…</div>
  * ```
  */
-export function dragAutoScroll({ orientation = 'vertical', disabled = false }: { orientation?: DragOrientation; disabled?: boolean } = {}): Attachment<HTMLElement> {
+export function dragAutoScroll({ orientation = 'vertical', disabled = false }: { /** Which way it scrolls. */ orientation?: DragOrientation; /** A drag held at its edge doesn't scroll it. */ disabled?: boolean } = {}): Attachment<HTMLElement> {
 	return (element) => {
 		const host = disabled ? undefined : enclosingDragHost()?.host;
 		if (!host) return;

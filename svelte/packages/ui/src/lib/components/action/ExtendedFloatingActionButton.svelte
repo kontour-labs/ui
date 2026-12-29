@@ -8,6 +8,7 @@
 	export interface ExtendedFloatingActionButtonProps
 		extends Omit<HTMLButtonAttributes, 'children' | 'disabled'>,
 			Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'> {
+		/** The glyph, which is what is left of it once it has closed up. */
 		icon: IconSource;
 		/** The label beside the glyph. */
 		children: Snippet;
@@ -20,14 +21,19 @@
 		expanded?: boolean;
 		/** Where it goes, which makes it a link: it opens in a new tab and works before JavaScript has loaded. */
 		href?: string;
+		/** It can't be pressed, and lies flat with no shadow. */
 		disabled?: boolean;
 		/** Shows a spinner in place of the glyph and the label, and does nothing when it is pressed. */
 		loading?: boolean;
 		/** What a screen reader hears after its name while it is `loading`. */
 		loadingLabel?: string;
+		/** How tall it is: 40, 56 or 72 pixels. */
 		size?: FabSize;
+		/** Its corners. Round where it is left out. */
 		shape?: Shape;
+		/** Its ground. */
 		containerColour?: Colour;
+		/** The colour of the glyph and the words. */
 		contentColour?: Colour;
 		/** A line round it, for a light one on a light page. */
 		border?: BorderStroke | null;

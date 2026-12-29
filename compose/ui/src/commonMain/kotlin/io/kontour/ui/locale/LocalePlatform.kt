@@ -24,6 +24,8 @@ expect fun platformLocale(): Locale
  * Android the reader's own 24-hour switch, which overrides the locale's clock
  * and is followed live. A tag that sets the hour cycle itself — `-u-hc-h23` —
  * wins over the switch: an app that asked for a clock gets that clock.
+ *
+ * @param locale The language and region to write for.
  */
 @Composable
 fun rememberLocaleFormats(locale: Locale): LocaleFormats {

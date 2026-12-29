@@ -8,6 +8,7 @@
 			Pick<HTMLAnchorAttributes, 'download' | 'hreflang' | 'referrerpolicy' | 'rel' | 'target'> {
 		/** Where it goes, which makes it a link: it opens in a new tab and works before JavaScript has loaded. */
 		href?: string;
+		/** This one can't be pressed. The group's own `disabled` is all of them. */
 		disabled?: boolean;
 	}
 

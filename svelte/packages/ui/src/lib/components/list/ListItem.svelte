@@ -21,14 +21,19 @@
 		onclick?: MouseEventHandler<HTMLElement>;
 		/** Where a press goes, which makes the row a link. */
 		href?: string;
+		/** It is greyed, and can't be pressed. */
 		disabled?: boolean;
 		/** Whether this is the chosen one. A screen reader hears it as pressed, checked or selected, as the `role` has it. */
 		selected?: boolean;
 		/** Where the row sits in a run of them, which decides its corners. In a `ListGroup` it knows by itself. */
 		position?: GroupPosition;
+		/** The corners of a row by itself, and the outer ones of a group. Those between two rows are squarer. */
 		shape?: Shape;
+		/** Its ground. */
 		containerColour?: Colour;
+		/** Its ground while it is `selected`. */
 		selectedContainerColour?: Colour;
+		/** The colour of its title, unless it is selected. */
 		contentColour?: Colour;
 		/** The least it is tall. 48px, or 64px with a second line, where it is left out. */
 		minHeight?: Length;
@@ -99,7 +104,9 @@ A row: what it is, and what comes before and after it.
 {#snippet words()}
 	{@render rail?.rail()}
 	{#if leading}
-		<span class="leading"><SlotContent content={leading} /></span>
+		<span class="leading">
+			{#if rail}<span class="own" {@attach rail.leading}><SlotContent content={leading} /></span>{:else}<SlotContent content={leading} />{/if}
+		</span>
 	{/if}
 	{#if label || overline || supporting}
 		<span class="words">
@@ -317,7 +324,15 @@ A row: what it is, and what comes before and after it.
 		& > .leading {
 			grid-area: 1 / 1 / -1;
 			align-self: center;
+			min-width: var(--_leading, 0px);
 			margin-inline-end: var(--k-spacing-md);
+			/* Times and numbers are read down the rows. */
+			font-variant-numeric: tabular-nums;
+		}
+		& > .leading > .own {
+			display: flex;
+			align-items: center;
+			min-width: 0;
 		}
 		& > .words {
 			display: contents;

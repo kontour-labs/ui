@@ -70,14 +70,23 @@ import io.kontour.ui.theme.Theme
  * arrows. Give it the room, or use a
  * [Select][io.kontour.ui.components.text.Select] of the plausible counts.
  *
+ * @param value The number.
+ * @param onValueChange Called with the new number when either button is
+ *   pressed.
  * @param valueRange The inclusive bounds. `value` outside it is clamped for display,
  *   which keeps a bad initial value visible rather than silently corrected.
  * @param step How much each press moves the value.
  * @param contentDescription Names the whole control. Required: `+` and `−` say
  *   nothing about what is being counted.
+ * @param size The size of the buttons.
+ * @param valueWidth The least room the number has, so the buttons stay put as
+ *   it changes.
  * @param format Renders the number. For units — "2 bags", "£4.50".
  * @param decrementIcon The "less" button's glyph, `Theme.icons.dash` by default.
  * @param incrementIcon The "more" button's glyph, `Theme.icons.plus` by default.
+ * @param decrementLabel What a screen reader calls the button that takes one
+ *   away.
+ * @param incrementLabel What a screen reader calls the button that adds one.
  */
 @Composable
 fun Stepper(

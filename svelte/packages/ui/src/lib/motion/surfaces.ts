@@ -33,7 +33,9 @@ export function atmosphere({ intensity = 1, primary = 'accent.solid', secondary 
 export interface VignetteOptions {
 	/** How much of what is at the top is faded, from 0 to 1. None where the page is at its top. */
 	topFade: number | string;
+	/** The same at the bottom, and none where the page is at its end. */
 	bottomFade: number | string;
+	/** How far in from each edge the fade reaches. 80 pixels where it is left out. */
 	height?: Length;
 	/** What it fades into, which is what it is on. */
 	colour?: Colour;

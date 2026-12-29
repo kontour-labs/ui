@@ -8,9 +8,13 @@ export type CurrentMatch = 'page' | 'section';
 
 /** An address to read: a `URL`, or what a router gives in its place, as SvelteKit's `page.url` is. */
 export interface PageUrl {
+	/** The whole address. */
 	readonly href: string;
+	/** The site it is on, without the path. */
 	readonly origin: string;
+	/** The path alone. */
 	readonly pathname: string;
+	/** What is after the question mark. */
 	readonly searchParams: { getAll(name: string): string[] };
 }
 

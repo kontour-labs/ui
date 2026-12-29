@@ -4,7 +4,9 @@ import { colourValue } from '../../theme/css.ts';
 
 /** A stretch of a scrubber's track: a run, a lift, a chapter. */
 export interface ScrubberSegment {
+	/** Where it starts, in the scrubber's own units. */
 	start: number;
+	/** Where it ends, in the same units. */
 	end: number;
 	/** Its own colour, where the segments are of several kinds. */
 	colour?: Colour;
@@ -32,15 +34,21 @@ export interface ScrubberSpeeds {
 
 /** A scrubber's colours. Any left out is the theme's. */
 export interface ScrubberColours {
+	/** The bar behind the segments. */
 	track: Colour;
 	/** A segment that has no colour of its own. */
 	segment: Colour;
+	/** The marks along it. */
 	tick: Colour;
+	/** The line at the value. */
 	playhead: Colour;
 	/** The line round the playhead, which keeps it apart from what it is over. */
 	playheadRing: Colour;
+	/** The bar while it is disabled. */
 	trackDisabled: Colour;
+	/** Every segment while it is disabled, whatever colour it has of its own. */
 	segmentDisabled: Colour;
+	/** The line at the value while it is disabled. */
 	playheadDisabled: Colour;
 }
 

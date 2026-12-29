@@ -63,35 +63,64 @@ data class Strings(
     val dismiss: String = "Dismiss",
     /** A close *control*, where what it closes is the surface around it. */
     val close: String = "Close",
+    /** A back button, in a bar or a sheet. */
     val back: String = "Back",
+    /** The way out of a dialog's question. */
     val cancel: String = "Cancel",
+    /** A confirmation's answer where the app gives none of its own. */
     val confirm: String = "Confirm",
     /** Acknowledges a coach mark. Deliberately warmer than "Dismiss". */
     val gotIt: String = "Got it",
     /** Ends a tour of coach marks, on its last step: the way out after "Next". */
     val done: String = "Done",
+    /**
+     * What a drag handle does to a sheet that can be taller, for a screen
+     * reader.
+     */
     val expandSheet: String = "Expand sheet",
+    /**
+     * What a drag handle does to a sheet that is as tall as it goes, for a
+     * screen reader.
+     */
     val collapseSheet: String = "Collapse sheet",
     /** A menu's dismiss affordance, for assistive technology. */
     val closeMenu: String = "Close menu",
 
     // Loading, failure and retry
+    /** What a screen reader hears while something loads. */
     val loading: String = "Loading",
+    /** What a screen reader hears while the end of a list loads. */
     val loadingMore: String = "Loading more",
+    /** The end of a list that couldn't load. */
     val loadMoreFailed: String = "Couldn't load more",
+    /** The button that tries again after a failure. */
     val retry: String = "Try again",
+    /** What pulling a list down says while it refreshes. */
     val refreshing: String = "Refreshing",
+    /** What it says until it has been pulled far enough. */
     val pullToRefresh: String = "Pull to refresh",
+    /** What it says once letting go will refresh. */
     val releaseToRefresh: String = "Release to refresh",
 
     // Disclosure
+    /** The state of something that is open: an accordion, a group in a rail. */
     val expanded: String = "Expanded",
+    /**
+     * The state of something that is closed: an accordion, a group in a rail.
+     */
     val collapsed: String = "Collapsed",
 
     // Moving through things
+    /** What a screen reader calls a carousel's arrow back. */
     val previous: String = "Previous",
+    /**
+     * A carousel's arrow on, for a screen reader, and a tour's button to its
+     * next step.
+     */
     val next: String = "Next",
+    /** What a screen reader calls a pagination's arrow back. */
     val previousPage: String = "Previous page",
+    /** What a screen reader calls a pagination's arrow on. */
     val nextPage: String = "Next page",
 
     /** The ellipsis in a pagination row, when it can be tapped to jump. */
@@ -113,13 +142,23 @@ data class Strings(
         { page, count -> "Page ${page.formatted} of ${count.formatted}" },
 
     // Reordering
+    /** A screen reader's way to move a row up a list. */
     val moveUp: String = "Move up",
+    /** A screen reader's way to move a row down a list. */
     val moveDown: String = "Move down",
 
     // Values
+    /** What a screen reader calls a stepper's "less". */
     val decrease: String = "Decrease",
+    /** What a screen reader calls a stepper's "more". */
     val increase: String = "Increase",
+    /**
+     * The lower thumb of a range slider, and the first day of a range of dates.
+     */
     val rangeStart: String = "Range start",
+    /**
+     * The upper thumb of a range slider, and the last day of a range of dates.
+     */
     val rangeEnd: String = "Range end",
     /** A day inside a chosen range of dates, between its start and its end. */
     val inRange: String = "In range",
@@ -160,25 +199,45 @@ data class Strings(
     val sentences: (List<String>) -> String = { parts -> parts.joinToString(". ") },
 
     // Fields and pickers
+    /** What a search field says until something is typed. */
     val search: String = "Search",
+    /** What a screen reader calls the button that empties a search field. */
     val clearSearch: String = "Clear search",
+    /** What a select or a date field says until something is chosen. */
     val select: String = "Select…",
+    /** What a list of choices says when nothing matches what is typed. */
     val noMatches: String = "No matches",
+    /**
+     * What a screen reader calls the eye on a password field while the password
+     * is hidden.
+     */
     val showPassword: String = "Show password",
+    /**
+     * What a screen reader calls the eye on a password field while the password
+     * is shown.
+     */
     val hidePassword: String = "Hide password",
+    /** What a command palette's field says until something is typed. */
     val commandPalettePlaceholder: String = "Type a command",
+    /** What a command palette says when nothing matches. */
     val noMatchingCommands: String = "No matching commands",
 
     // Text selection
+    /** Copies the selected text, in a text field's menu. */
     val copy: String = "Copy",
+    /** Cuts the selected text, in a text field's menu. */
     val cut: String = "Cut",
+    /** Pastes at the cursor, in a text field's menu. */
     val paste: String = "Paste",
+    /** Selects all the text, in a text field's menu. */
     val selectAll: String = "Select all",
 
     // Colour picker
     /** The saturation-and-value square. */
     val colourArea: String = "Saturation and brightness",
+    /** A colour picker's slider of hues. */
     val colourHue: String = "Hue",
+    /** A colour picker's slider of how opaque the colour is. */
     val colourOpacity: String = "Opacity",
     /** The notation the colour is written in — hex, RGB, HSV, HSL. */
     val colourFormat: String = "Colour format",
@@ -219,18 +278,25 @@ data class Strings(
     },
     /** The colour picker's two modes: the continuous square and the swatches. */
     val colourSpectrum: String = "Spectrum",
+    /** A colour picker's tab of colours to choose from. */
     val colourPalette: String = "Palette",
 
     // Dates and times
     /** A date and time picker's name for its time, on the row that opens the wheels: "Time  8:15 pm". */
     val time: String = "Time",
+    /** The hours of a time picker. */
     val hour: String = "Hour",
+    /** The minutes of a time picker. */
     val minute: String = "Minute",
     /** The morning-or-afternoon wheel of a 12-hour time picker. */
     val dayPeriod: String = "AM or PM",
+    /** The months of a date picker, and the month view of a calendar. */
     val month: String = "Month",
+    /** The years of a date picker, and the year view of a calendar. */
     val year: String = "Year",
+    /** What a screen reader calls a calendar's arrow back. */
     val previousMonth: String = "Previous month",
+    /** What a screen reader calls a calendar's arrow on. */
     val nextMonth: String = "Next month",
     /** Moves a calendar back to the month with today in it. */
     val returnToToday: String = "Return to today",
@@ -242,9 +308,15 @@ data class Strings(
     val resizePanes: String = "Resize panes",
 
     // Navigation
+    /** What a screen reader calls the modal rail as it opens. */
     val navigation: String = "Navigation",
+    /**
+     * What a screen reader calls the press outside that closes the modal rail.
+     */
     val closeNavigation: String = "Close navigation",
+    /** What a screen reader calls the button that widens a rail. */
     val expandNavigation: String = "Expand navigation",
+    /** What a screen reader calls the button that narrows a rail. */
     val collapseNavigation: String = "Collapse navigation",
 
     // Tables
@@ -315,6 +387,16 @@ data class Strings(
     val dragCancelled: (item: String) -> String = { item -> "$item put back" },
     /** Said as a carried thing is let go over a target that will not take it. */
     val dragRefused: (target: String) -> String = { target -> "$target can't take this" },
+    /**
+     * Said as the grip of a reorderable row takes hold of it from a keyboard:
+     * where the row is, "3 of 5", from [itemOfCount]. Each move after it says
+     * the place alone.
+     */
+    val rowPickedUp: (position: String) -> String = { position -> "Picked up, $position" },
+    /** Said as a row picked up from a keyboard is put down: where it is now. */
+    val rowPutDown: (position: String) -> String = { position -> "Put down, $position" },
+    /** Said as Escape puts such a row back: where it is again. */
+    val rowPutBack: (position: String) -> String = { position -> "Put back, $position" },
 
     // Files.
     /** A file field's prompt while it is empty: "Choose file…". */
@@ -564,6 +646,10 @@ data class Strings(
          * `sentenceSeparator` for what joins sentences, and
          * `colourFormatName_Hex`, `colourChannel_Red` and their siblings for the
          * words an enum is shown as.
+         *
+         * @param lookup Where the app's translations are.
+         * @param fallback What to use for a string that [lookup] has nothing
+         *   for.
          */
         fun from(lookup: StringLookup, fallback: Strings = Strings()): Strings = Strings(
         dismiss = lookup.text("dismiss") ?: fallback.dismiss,
@@ -706,6 +792,9 @@ data class Strings(
         dragDropped = { item, target -> lookup.phrase("dragDropped", null, item, target) ?: fallback.dragDropped(item, target) },
         dragCancelled = { item -> lookup.phrase("dragCancelled", null, item) ?: fallback.dragCancelled(item) },
         dragRefused = { target -> lookup.phrase("dragRefused", null, target) ?: fallback.dragRefused(target) },
+        rowPickedUp = { position -> lookup.phrase("rowPickedUp", null, position) ?: fallback.rowPickedUp(position) },
+        rowPutDown = { position -> lookup.phrase("rowPutDown", null, position) ?: fallback.rowPutDown(position) },
+        rowPutBack = { position -> lookup.phrase("rowPutBack", null, position) ?: fallback.rowPutBack(position) },
         chooseFile = lookup.text("chooseFile") ?: fallback.chooseFile,
         chooseFiles = lookup.text("chooseFiles") ?: fallback.chooseFiles,
         noFileChosen = lookup.text("noFileChosen") ?: fallback.noFileChosen,
@@ -764,7 +853,11 @@ data class Strings(
  * reads them — Android's, Compose Multiplatform's, moko's, a map in a test.
  */
 fun interface StringLookup {
-    /** The translation of [key], or `null` to keep the English. */
+    /**
+     * The translation of [key], or `null` to keep the English.
+     *
+     * @param key The name of the string's field, "dismiss".
+     */
     fun text(key: String): String?
 
     /**
@@ -772,6 +865,9 @@ fun interface StringLookup {
      * [text]. Android's `getQuantityString` and Compose's `pluralStringResource`
      * choose by the number itself — `quantity.value` — and a lookup keyed by
      * category has `quantity.category`.
+     *
+     * @param key The name of the string's field, "selectedCount".
+     * @param quantity The number that the form has to agree with.
      */
     fun plural(key: String, quantity: Quantity): String? = null
 }
@@ -784,6 +880,12 @@ fun interface StringLookup {
  * What [Strings.from] reads every phrase with, and public so that a module with
  * words of its own — the charts' `ChartStrings` — reads its phrases the same
  * way from the same lookup.
+ *
+ * @param key The name of the string's field, "pageOfCount".
+ * @param quantity The number that the form has to agree with, or null for a
+ *   phrase with none.
+ * @param arguments What goes in the phrase's gaps, in order, written as the
+ *   reader should see it.
  */
 fun StringLookup.phrase(key: String, quantity: Quantity?, vararg arguments: String): String? =
     (quantity?.let { plural(key, it) } ?: text(key))?.let { fillArguments(it, arguments) }
@@ -972,6 +1074,9 @@ internal fun Strings.mapped(transform: (String) -> String): Strings = Strings(
     dragDropped = { a0, a1 -> transform(dragDropped(a0, a1)) },
     dragCancelled = { a0 -> transform(dragCancelled(a0)) },
     dragRefused = { a0 -> transform(dragRefused(a0)) },
+    rowPickedUp = { a0 -> transform(rowPickedUp(a0)) },
+    rowPutDown = { a0 -> transform(rowPutDown(a0)) },
+    rowPutBack = { a0 -> transform(rowPutBack(a0)) },
     chooseFile = transform(chooseFile),
     chooseFiles = transform(chooseFiles),
     noFileChosen = transform(noFileChosen),

@@ -21,9 +21,13 @@ export type ResolvedSide = 'above' | 'below' | 'left' | 'right';
 
 /** What a `DOMRect` has too. */
 export interface Rect {
+	/** From the left of the box it is measured in, in pixels. */
 	left: number;
+	/** From the top of the same box. */
 	top: number;
+	/** Where its right edge is, from the left of the box and not from its right. */
 	right: number;
+	/** Where its bottom edge is, from the top of the box. */
 	bottom: number;
 }
 

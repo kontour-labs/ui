@@ -4,6 +4,7 @@
 	import type { PageMotionKind } from './page-motion.ts';
 
 	export interface KontourKitProps {
+		/** The app, with its bars and its `data-k-page`. */
 		children: Snippet;
 		/**
 		 * How each navigation moves the page. Left out, further into the app is a push,

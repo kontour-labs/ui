@@ -2,7 +2,9 @@ import { FileTypes, PickedFile } from '../files/picked-file.ts';
 
 /** What a drag from outside the page carries, as far as a browser tells before it is let go. */
 export interface ExternalDragInfo {
+	/** Whether there are files in it. */
 	hasFiles: boolean;
+	/** Whether there is text in it, or a link. */
 	hasText: boolean;
 	/** The files' types, where the browser gives them. */
 	mimeTypes: readonly string[];
@@ -47,7 +49,7 @@ export class ExternalDrops {
 
 	constructor(
 		onDrop: (data: DroppedData, index: number | null) => void,
-		options: { accepts?: (info: ExternalDragInfo) => boolean } = {},
+		options: { /** Whether it takes this drag, going by the kinds of thing in it. Everything where it is left out. */ accepts?: (info: ExternalDragInfo) => boolean } = {},
 	) {
 		this.onDrop = onDrop;
 		this.accepts = options.accepts ?? (() => true);

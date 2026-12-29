@@ -50,7 +50,6 @@ import androidx.compose.runtime.withFrameMillis
 import io.kontour.ui.dragdrop.AutoScrollEdge
 import io.kontour.ui.dragdrop.DragStart
 import io.kontour.ui.dragdrop.AutoScrollMaxSpeed
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
@@ -58,6 +57,36 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import io.kontour.ui.dragdrop.DragKeys
+import io.kontour.ui.dragdrop.DropKeys
+import io.kontour.ui.dragdrop.KeyStep
+import io.kontour.ui.dragdrop.LocalDragHost
+import io.kontour.ui.dragdrop.keyStepFor
+import io.kontour.ui.dragdrop.position
+import io.kontour.ui.input.insetFocusRing
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -115,9 +144,23 @@ class ReorderableState internal constructor(
     private val onMove: (from: Int, to: Int) -> Unit,
     private val onReorder: () -> Unit = {},
 ) {
-    /** The index being dragged, or null. */
-    var draggingIndex: Int? by mutableStateOf(null)
-        private set
+    /** The index being dragged, or held by its grip from a keyboard, or null. */
+    val draggingIndex: Int? get() = keyed?.index ?: carried
+
+    private var carried: Int? by mutableStateOf(null)
+
+    /**
+     * The row a keyboard has picked up by its grip. The row and not its index:
+     * it is moved by the caller's list, which may take a frame or two over it,
+     * and until then its old index is the row's that made way.
+     */
+    private var keyed: RowIndex? by mutableStateOf(null)
+
+    /** Where [keyed] was picked up, for Escape. */
+    private var keyedFrom = 0
+
+    /** One key's move at a time, so the next is made from where the last left the row. */
+    private val turn = Mutex()
 
     /**
      * Where the lifted row's start is, **in the list's viewport**: along it from
@@ -191,11 +234,14 @@ class ReorderableState internal constructor(
      * verify. Until this was, the only way into a drag was the gesture, so the
      * lifted row could not be tested, photographed for the documentation, or
      * driven from a keyboard affordance an app wanted to add. Pair with [stop].
+     *
+     * @param index Which row to pick up, by its place in the list.
      */
     fun start(index: Int) {
         val item = itemAt(index)
         armed = false
-        draggingIndex = index
+        keyed = null
+        carried = index
         draggingKey = item?.key
         draggedTop = item?.offset?.toFloat()
         draggedSize = item?.size ?: 0
@@ -209,6 +255,9 @@ class ReorderableState internal constructor(
      * point — and each one is reported through [onReorder] so the caller can
      * click. The row crossing another is the moment the user is waiting to
      * feel; the pickup and the drop are the ones they can already see.
+     *
+     * @param delta How far to move it, in pixels. Negative goes back towards
+     *   the start.
      */
     fun drag(delta: Float) {
         if (draggingIndex == null) return
@@ -248,7 +297,7 @@ class ReorderableState internal constructor(
         listState.requestScrollToItem(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
         onMove(index, target.index)
         movedIn = info
-        draggingIndex = target.index
+        carried = target.index
         onReorder()
     }
 
@@ -268,7 +317,8 @@ class ReorderableState internal constructor(
 
     /** Ends the drag and settles the row. */
     fun stop() {
-        draggingIndex = null
+        keyed = null
+        carried = null
         draggingKey = null
         draggedTop = null
         movedIn = null
@@ -327,52 +377,129 @@ class ReorderableState internal constructor(
     private fun itemAt(index: Int): LazyListItemInfo? =
         listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
 
-    /** Moves the item at [index] one place toward the start. For assistive tech. */
-    internal fun moveUp(index: Int, scope: CoroutineScope): Boolean {
-        if (index <= 0) return false
-        return move(index, index - 1, scope)
-    }
-
-    /** Moves the item at [index] one place toward the end. */
-    internal fun moveDown(index: Int, count: Int, scope: CoroutineScope): Boolean {
-        if (index >= count - 1) return false
-        return move(index, index + 1, scope)
-    }
-
     /**
      * Whether the item at [index] is on the screen and is not a row: a header, a
      * footer. A move for assistive tech is no more to one of these than a drag is.
      */
     internal fun isOther(index: Int): Boolean = !isRow(index) && itemAt(index) != null
 
-    /**
-     * Moves the row at [from] to [to], unless that is a header's or a footer's
-     * place. It was given to the caller whatever was there, so "Move up" on the
-     * first row under a header asked for a place before the collection's first,
-     * and the `add(to, removeAt(from))` every caller writes threw.
-     *
-     * An item off the screen is not composed, and could be either: the list goes
-     * to it first, which is also where the row is about to be.
-     */
-    private fun move(from: Int, to: Int, scope: CoroutineScope): Boolean {
-        if (isOther(to)) return false
-        if (isRow(to)) {
-            onMove(from, to)
-            return true
-        }
-        if (to >= listState.layoutInfo.totalItemsCount) return false
-        scope.launch {
-            listState.scrollToItem(to)
-            if (isRow(to)) onMove(from, to)
-        }
+    /** Whether [row], which the list has at [index], is the one held. */
+    internal fun holds(row: RowIndex, index: Int): Boolean = keyed?.let { it === row } ?: (carried == index)
+
+    /** Whether [row] was picked up from a keyboard, and is still held. */
+    internal fun holdsByKeys(row: RowIndex): Boolean = keyed === row
+
+    /** Picks [row] up from a keyboard: it looks held, and goes where the list puts it. */
+    internal fun pickUp(row: RowIndex): Boolean {
+        if (draggingIndex != null) return false
+        keyedFrom = row.index
+        keyed = row
         return true
     }
+
+    /** Puts [row] down where it is, once any move still being made has been. */
+    internal suspend fun putDown(row: RowIndex): Boolean = turn.withLock {
+        if (keyed !== row) return false
+        stop()
+        true
+    }
+
+    /** Puts [row] down where it was picked up. */
+    internal suspend fun putBack(row: RowIndex): Boolean = turn.withLock {
+        if (keyed !== row) return false
+        // Not if the list has changed under it so that its place has gone.
+        if (keyedFrom != row.index && keyedFrom < listState.layoutInfo.totalItemsCount && !isOther(keyedFrom)) {
+            place(row, keyedFrom)
+            show(row)
+        }
+        stop()
+        true
+    }
+
+    /**
+     * Moves [row] a place, or as far as it goes, for a key or for assistive
+     * tech. Whether it went anywhere: not past either end of [count] rows, nor
+     * past a header or a footer. A move there was given to the caller once, so
+     * "Move up" on the first row under a header asked for a place before the
+     * collection's first, and the `add(to, removeAt(from))` every caller writes
+     * threw.
+     *
+     * To the end of a long list it goes a windowful at a time, as a fast drag
+     * does: an item off the screen is not composed, and could be a header.
+     */
+    internal suspend fun step(row: RowIndex, step: KeyStep, count: Int): Boolean = turn.withLock {
+        // Not while a pointer has a row, this one or another.
+        if (draggingIndex != null && keyed !== row) return false
+        val by = if (step == KeyStep.Back || step == KeyStep.First) -1 else 1
+        val whole = step == KeyStep.First || step == KeyStep.Last
+        val last = minOf(count, listState.layoutInfo.totalItemsCount) - 1
+        val began = row.index
+        do {
+            var to = row.index + by
+            if (to !in 0..last || !reveals(to, by)) break
+            while (whole && to + by in 0..last && isRow(to + by)) to += by
+        } while (place(row, to) && whole)
+        // Also where it went nowhere: finding out may have scrolled the list.
+        show(row)
+        row.index != began
+    }
+
+    /**
+     * Whether a row is at [index], [by] one from a row that is on the screen.
+     * One that is off it is scrolled to first, which is also where the row
+     * beside it is about to be.
+     */
+    private suspend fun reveals(index: Int, by: Int): Boolean {
+        if (isRow(index)) return true
+        if (itemAt(index) != null) return false
+        val beside = itemAt(index - by)
+        if (beside == null) {
+            listState.scrollToItem(index)
+        } else {
+            val length = by * beside.size.coerceAtLeast(1).toFloat()
+            do { val went = listState.scrollBy(length) } while (went != 0f && itemAt(index) == null)
+        }
+        withFrameNanos { }
+        return isRow(index)
+    }
+
+    /** Has the caller move [row] to [to], and waits for the list to show it there. Whether it did. */
+    private suspend fun place(row: RowIndex, to: Int): Boolean {
+        // By index, not by key: see [settle].
+        listState.requestScrollToItem(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
+        onMove(row.index, to)
+        repeat(PlacedWithin) {
+            withFrameNanos { }
+            if (row.index == to) return true
+        }
+        return false
+    }
+
+    /** Scrolls the list no further than it takes for the whole of [row] to be seen. */
+    private suspend fun show(row: RowIndex) {
+        val item = itemAt(row.index) ?: return listState.scrollToItem(row.index)
+        val info = listState.layoutInfo
+        val before = item.offset - (info.viewportStartOffset + info.beforeContentPadding)
+        val after = item.offset + item.size - (info.viewportEndOffset - info.afterContentPadding)
+        val by = if (before < 0) before else minOf(after, before)
+        if (before < 0 || after > 0) listState.scrollBy(by.toFloat())
+    }
+
+    /** How many rows a screen reader is told there are: [count], or where the caller gave none, the list's items. */
+    internal fun total(count: Int): Int = minOf(count, listState.layoutInfo.totalItemsCount)
 }
+
+/** How many frames a caller's list has to show a move, before it is taken not to want it. */
+private const val PlacedWithin = 10
 
 /**
  * Remembers a [ReorderableState] for the list in [listState]. [onMove] is
  * called each time the lifted row passes another, with where it was and where
  * it now is.
+ *
+ * @param listState The state of the `LazyColumn` the rows are in.
+ * @param onMove Called with where the row was and where it now is, each time it
+ *   passes another. Move the item in your list here.
  */
 @Composable
 fun rememberReorderableState(
@@ -492,12 +619,30 @@ enum class ReorderHandleSide { Start, End }
  * makes a whole feature unreachable. Pass [itemCount] so "move down" can be
  * withheld on the last row.
  *
+ * ### From a keyboard
+ *
+ * Alt (Option on a Mac) with Up or Down moves the row a place while the focus
+ * is anywhere in it, unless what has the focus uses those keys itself. With a
+ * [handleIcon] the grip is a Tab stop as well: Space or Enter picks the row up,
+ * Up and Down move it, Home and End take it to the ends, Space or Enter puts it
+ * down and Escape puts it back. Losing the focus puts it down.
+ *
+ * **A row with nothing in it that takes the focus needs a [handleIcon]**, or a
+ * keyboard has no way to it.
+ *
+ * Every move is an `onMove`, and is read out as the row's place, "3 of 5", by
+ * the [OverlayHost][io.kontour.ui.overlay.OverlayHost] the list is in. Give the
+ * items keys: without one it is the content that moves, and the focus stays.
+ *
+ * @param state The state its whole list shares.
  * @param index The row's index **in the `LazyColumn`**, which is also what
  *   `onMove` is given. In a list of rows and nothing else that is the row's
  *   index in the collection; with a header item above them it is one more, and
  *   `onMove` takes the header off both before it moves anything. An item that is
  *   not a `ReorderableItem` — a header, a footer, a "load more" — is never where
  *   a drag lands, so a row carried over one stays where it was.
+ * @param itemCount How many rows there are, so that the last has no way to move
+ *   down.
  * @param shape The row's own shape, for the shadow it casts while lifted.
  *   Null — the default — derives it from [index] and [itemCount], which is what
  *   decides a row's corners everywhere else here: a first row is rounded on top,
@@ -517,8 +662,8 @@ enum class ReorderHandleSide { Start, End }
  *   default: a handle on the leading edge competes with whatever the row leads
  *   with, which is usually an icon or an avatar.
  *
- *   The handle takes no label. It used to take one, and the label reached
- *   nothing — see [ReorderGrip].
+ *   The handle takes no label: it is `Theme.strings.pickUp`, and only while a
+ *   keyboard has it — see [ReorderGrip].
  * @param start How a press on the row, away from its handle, becomes a
  *   pick-up. [DragStart.Auto], the default, holds a finger for a long press and
  *   lets a mouse go a few dp up or down. [DragStart.LongPress] holds a mouse as
@@ -526,6 +671,9 @@ enum class ReorderHandleSide { Start, End }
  *   in it should never move one. [DragStart.Immediate] takes any pointer on its
  *   first movement up or down, a finger included, which then cannot scroll the
  *   list from the row. The handle picks up at once whatever this says.
+ * @param moveUpLabel What a screen reader calls moving the row up.
+ * @param moveDownLabel What a screen reader calls moving the row down.
+ * @param content The row.
  */
 @Composable
 fun LazyItemScope.ReorderableItem(
@@ -582,10 +730,19 @@ fun LazyItemScope.ReorderableItem(
         fraction = morph.value,
     )
     val shadowShape = shape ?: morphed
+    // Says to the state that this item is a row a drag may land on. See
+    // `ReorderableState.rows`.
+    val row = remember(state) { ReorderableState.RowIndex(index) }
+    SideEffect { row.index = index }
+    DisposableEffect(state, row) {
+        state.register(row)
+        onDispose { state.unregister(row) }
+    }
+
     // Derived, so a crossing recomposes the two rows it changes — the one that
     // stopped being dragged and the one that started — rather than every row on
     // screen, all of which read the index.
-    val dragging by remember(state, index) { derivedStateOf { state.draggingIndex == index } }
+    val dragging by remember(state, row, index) { derivedStateOf { state.holds(row, index) } }
 
     // Read in composition because a theme colour has to be; painted in the draw
     // phase above. `surface` rather than the list's own ground: a row that has
@@ -604,15 +761,6 @@ fun LazyItemScope.ReorderableItem(
      */
     val currentIndex by rememberUpdatedState(index)
 
-    // Says to the state that this item is a row a drag may land on. See
-    // `ReorderableState.rows`.
-    val row = remember(state) { ReorderableState.RowIndex(index) }
-    SideEffect { row.index = index }
-    DisposableEffect(state, row) {
-        state.register(row)
-        onDispose { state.unregister(row) }
-    }
-
     // A header above the first row or a footer below the last, which is nowhere to
     // move to. Derived, because it is read off the list's layout, which is new on
     // every frame of a scroll.
@@ -628,6 +776,36 @@ fun LazyItemScope.ReorderableItem(
     DisposableEffect(dragging, pinnable) {
         val pinned = if (dragging) pinnable?.pin() else null
         onDispose { pinned?.release() }
+    }
+
+    // The keyboard's half: see the KDoc. What is said goes to the overlay host's
+    // live region, as a carried card's does; with no host nothing is said.
+    val heldByKeys = dragging && state.holdsByKeys(row)
+    val host = LocalDragHost.current
+    val words by rememberUpdatedState(Theme.strings)
+    val currentCount by rememberUpdatedState(itemCount)
+    val place = { host?.position(row.index, state.total(currentCount)).orEmpty() }
+    val go: (KeyStep) -> Unit = { step ->
+        scope.launch { if (state.step(row, step, currentCount)) host?.announce(place()) }
+    }
+    val gripKeys = remember(state, row, host, scope) {
+        object : GripKeys {
+            override val held get() = state.holdsByKeys(row)
+            override fun pickUp() {
+                if (state.pickUp(row)) host?.announce(words.rowPickedUp(place()))
+            }
+            override fun move(step: KeyStep) = go(step)
+            override fun putDown() {
+                scope.launch { if (state.putDown(row)) host?.announce(words.rowPutDown(place())) }
+            }
+            override fun putBack() {
+                scope.launch { if (state.putBack(row)) host?.announce(words.rowPutBack(place())) }
+            }
+        }
+    }
+    // The grip it is held by has gone, or can't hold it any more.
+    DisposableEffect(state, row, enabled, handleIcon != null, handleSide) {
+        onDispose { if (state.holdsByKeys(row)) state.stop() }
     }
 
     val lift by animateFloatAsState(
@@ -692,7 +870,9 @@ fun LazyItemScope.ReorderableItem(
             // sliding into a gap is movement the finger did not make.
             .then(
                 when {
-                    dragging -> Modifier
+                    // By a key it follows nothing, and goes to its new place as
+                    // the rows it passes go to theirs.
+                    dragging && !heldByKeys -> Modifier
                     motion.reduceMotion -> Modifier.animateItem(placementSpec = null)
                     else -> Modifier.animateItem()
                 }
@@ -724,7 +904,7 @@ fun LazyItemScope.ReorderableItem(
             // whatever the pointer is over, which is how every desktop's own
             // drag-and-drop behaves; overriding the row's children is the nearest
             // Compose has to that.
-            .heldCursor(dragging)
+            .heldCursor(dragging && !heldByKeys)
             // Withheld while disabled, as the drag is: a row that cannot be
             // carried offered a screen reader move up and move down regardless,
             // and moved when asked.
@@ -732,18 +912,17 @@ fun LazyItemScope.ReorderableItem(
                 if (enabled) {
                     customActions = buildList {
                         if (index > 0 && !endsAbove) {
-                            add(CustomAccessibilityAction(moveUpLabel) { state.moveUp(index, scope) })
+                            add(CustomAccessibilityAction(moveUpLabel) { go(KeyStep.Back); true })
                         }
                         if (index < itemCount - 1 && !endsBelow) {
-                            add(
-                                CustomAccessibilityAction(moveDownLabel) {
-                                    state.moveDown(index, itemCount, scope)
-                                }
-                            )
+                            add(CustomAccessibilityAction(moveDownLabel) { go(KeyStep.Forward); true })
                         }
                     }
                 }
             }
+            // On the way back out from what has the focus, so a slider or a field
+            // that uses these keys has had them first.
+            .onKeyEvent { event -> enabled && movesRow(event, go) }
             // Always, handle or not.
             //
             // This used to be `if (handleIcon == null)`, and the reasoning was
@@ -769,6 +948,7 @@ fun LazyItemScope.ReorderableItem(
                 handleSide = handleSide,
                 enabled = enabled,
                 drags = handleDrags,
+                keys = gripKeys,
             )
             Box(
                 Modifier
@@ -833,6 +1013,7 @@ fun LazyItemScope.ReorderableItem(
                 handleSide = handleSide,
                 enabled = enabled,
                 drags = handleDrags,
+                keys = gripKeys,
             )
         }
     }
@@ -878,6 +1059,7 @@ private fun ReorderGripSlot(
     handleSide: ReorderHandleSide,
     enabled: Boolean,
     drags: Modifier,
+    keys: GripKeys,
 ) {
     val motion = Theme.motion
     val held = remember { mutableStateOf(icon) }
@@ -899,37 +1081,110 @@ private fun ReorderGripSlot(
             shrinkHorizontally(motion.springOrTween(motion.springDefault), from) + fadeOut(motion.tweenFast()),
         ),
     ) {
-        if (shown != null) ReorderGrip(shown, enabled, drags)
+        // On its way out it is only a picture: no stop for Tab.
+        if (shown != null) ReorderGrip(shown, enabled, drags, keys.takeIf { icon != null && handleSide == side })
     }
+}
+
+/** What a grip's keys do to its row. */
+private interface GripKeys {
+    /** Whether the row was picked up by these, and is still held. */
+    val held: Boolean
+    fun pickUp()
+    fun move(step: KeyStep)
+    fun putDown()
+    fun putBack()
+}
+
+/** Alt with Up or Down, and nothing else held: [move]s the row, and is the row's key. */
+private fun movesRow(event: KeyEvent, move: (KeyStep) -> Unit): Boolean {
+    if (!event.isAltPressed || event.isCtrlPressed || event.isMetaPressed || event.isShiftPressed) return false
+    val step = when (event.key) {
+        Key.DirectionUp -> KeyStep.Back
+        Key.DirectionDown -> KeyStep.Forward
+        else -> return false
+    }
+    if (event.type == KeyEventType.KeyDown) move(step)
+    return true
 }
 
 /**
  * The grip itself: a target, not a picture.
  *
  * `minimumTouchTarget` around a small glyph, because a handle is the one part of
- * a reorderable row that has to be hit deliberately — and it is `clearAndSet`
- * rather than merged, because the row already carries move-up and move-down as
- * custom actions and a screen reader has no use for a third route that needs a
- * drag.
+ * a reorderable row that has to be hit deliberately.
  *
- * **So it takes no label, and the icon's description is null.** There used to be
- * a `handleLabel` parameter, defaulting to "Move up", passed down here as the
- * icon's `contentDescription` — and then erased one node up by the
- * `clearAndSetSemantics` above it. A public parameter that could not reach
- * anything, documented nowhere, called from nowhere, announcing the wrong word
- * if it ever had. The clearing is the part that is right: the row's two custom
- * actions are the accessible route, and this is decoration on top of them.
+ * **It is a Tab stop, and a screen reader passes over it until it has the
+ * focus.** The row already carries move-up and move-down as custom actions, and
+ * a stop for every grip beside them would say the same thing twice on the way
+ * down a list. But what has the focus has to say what it is, to a reader who
+ * uses both. So it is named "Pick up" all the time, and hidden from the reader's
+ * own way through the list by `hideFromAccessibility` until a key lands on it.
+ * It takes no label: there was a `handleLabel` once, that reached nothing.
+ *
+ * @param keys Null for a grip on its way out, which is only a picture.
  */
 @Composable
 private fun ReorderGrip(
     icon: ImageVector,
     enabled: Boolean,
     drags: Modifier,
+    keys: GripKeys?,
 ) {
+    val interactions = remember { MutableInteractionSource() }
+    var focused by remember { mutableStateOf(false) }
+    // The key that is down, so that one held does not pick up and put down in turn.
+    var down by remember { mutableStateOf<Key?>(null) }
+    val direction = LocalLayoutDirection.current
+    val name = Theme.strings.pickUp
+    val stop = if (!enabled || keys == null) {
+        Modifier.clearAndSetSemantics { }
+    } else {
+        Modifier
+            .insetFocusRing(interactions, Theme.shapes.small)
+            .onFocusChanged {
+                focused = it.isFocused
+                if (!it.isFocused) {
+                    down = null
+                    if (keys.held) keys.putDown()
+                }
+            }
+            .onKeyEvent { event ->
+                when {
+                    event.isCtrlPressed || event.isMetaPressed -> false
+                    event.key in DropKeys && !event.isAltPressed -> {
+                        val repeated = down == event.key
+                        down = event.key.takeIf { event.type == KeyEventType.KeyDown }
+                        if (event.type == KeyEventType.KeyDown && !repeated) if (keys.held) keys.putDown() else keys.pickUp()
+                        true
+                    }
+                    !keys.held -> false
+                    event.key == Key.Escape -> {
+                        if (event.type == KeyEventType.KeyDown) keys.putBack()
+                        true
+                    }
+                    // Left and right go nowhere, and would take the focus with them.
+                    event.key in DragKeys -> {
+                        keyStepFor(event, vertical = true, direction)
+                            ?.takeIf { it != KeyStep.PreviousTarget && it != KeyStep.NextTarget }
+                            ?.let(keys::move)
+                        true
+                    }
+                    else -> false
+                }
+            }
+            .focusable(interactionSource = interactions)
+            .semantics {
+                contentDescription = name
+                role = Role.Button
+                onClick { if (keys.held) keys.putDown() else keys.pickUp(); true }
+                if (!focused) hideFromAccessibility()
+            }
+    }
     Box(
-        modifier = Modifier
+        // Outside the target's room, so the ring is as large as what is pressed.
+        modifier = stop
             .minimumTouchTarget()
-            .clearAndSetSemantics { }
             // The grip only, not the row: a row's content may be a link, whose
             // hand a grab cursor across the whole row would hide. The grip is the
             // part that is only ever dragged, so it says so. Once the row is

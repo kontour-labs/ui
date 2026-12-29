@@ -3,8 +3,11 @@ import type { Handle } from '@sveltejs/kit/hooks';
 
 /** What a reader has chosen for this site, where it isn't what their device says. Spread it on `KontourTheme`. */
 export interface AppearanceChoices {
+	/** Dark, or light. What the device says where it is left out. */
 	darkTheme?: boolean;
+	/** How strongly one thing is separated from another. What the device says where it is left out. */
 	contrast?: ContrastLevel;
+	/** Whether movement is reduced. What the device says where it is left out. */
 	reduceMotion?: boolean;
 }
 

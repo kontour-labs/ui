@@ -55,6 +55,7 @@ import io.kontour.ui.theme.Theme
  * every row is noise — the row already announces what it does. When a shortcut
  * is the *only* thing conveying an action, put it in the label.
  *
+ * @param colour The colour of what is on the key.
  * @param content One key or one accelerator. Multi-key chords read better as
  *   several of these in a row with a gap than as one long cap. Kept to one line:
  *   a key cap that wraps is not a key cap.
