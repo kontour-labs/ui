@@ -37,6 +37,12 @@ import androidx.compose.ui.Modifier
  *
  * A caller who does want the width pinned passes `Modifier.fillMaxWidth()`, which
  * is where it was available from all along.
+ *
+ * @param ratio Its width over its height: `16f / 9f`.
+ * @param contentAlignment Where content smaller than the box goes.
+ * @param matchHeightConstraintsFirst Takes its width from its height, for a box
+ *   whose height is what the layout decides.
+ * @param content What is held at the ratio, such as an image or a map.
  */
 @Composable
 fun AspectRatioBox(

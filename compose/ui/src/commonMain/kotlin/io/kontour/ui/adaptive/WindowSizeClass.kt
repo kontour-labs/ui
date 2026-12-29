@@ -50,6 +50,11 @@ enum class WindowWidthClass {
     val hasRoomForTwoPanes: Boolean get() = this >= Expanded
 
     companion object {
+        /**
+         * The class a width falls in.
+         *
+         * @param width The width to place, usually the window's.
+         */
         fun of(width: Dp): WindowWidthClass = when {
             width < 600.dp -> Compact
             width < 840.dp -> Medium
@@ -80,6 +85,11 @@ enum class WindowHeightClass {
     ;
 
     companion object {
+        /**
+         * The class a height falls in.
+         *
+         * @param height The height to place, usually the window's.
+         */
         fun of(height: Dp): WindowHeightClass = when {
             height < 480.dp -> Compact
             height < 900.dp -> Medium
@@ -122,6 +132,10 @@ enum class WindowHeightClass {
  * a decision about the room there is now: measure the box itself for that —
  * `BoxWithConstraints`, or a layout's own constraints.
  *
+ * @property width The class of its width, which decides how many panes and
+ *   which navigation there is room for.
+ * @property height The class of its height, which is
+ *   [WindowHeightClass.Compact] on a phone held sideways.
  * @property widthDp The width this class was made from: the window's at the
  *   last change of shape, not as it is now.
  * @property heightDp The height this class was made from, likewise.
@@ -155,6 +169,12 @@ class WindowSizeClass(
         "WindowSizeClass(width=$width, height=$height, ${widthDp.value}x${heightDp.value}dp)"
 
     companion object {
+        /**
+         * The class of a window, or of a region, of this size.
+         *
+         * @param width The width it has.
+         * @param height The height it has.
+         */
         fun of(width: Dp, height: Dp): WindowSizeClass = WindowSizeClass(
             width = WindowWidthClass.of(width),
             height = WindowHeightClass.of(height),
@@ -240,6 +260,9 @@ val windowSizeClass: WindowSizeClass
  * window with a permanent drawer can re-provide the class for the *content*
  * region, so a two-pane layout inside it measures against the room it actually
  * has rather than the room the window has.
+ *
+ * @param content What lays itself out against this region rather than the
+ *   window.
  */
 @Composable
 fun WindowSizeClassProvider(

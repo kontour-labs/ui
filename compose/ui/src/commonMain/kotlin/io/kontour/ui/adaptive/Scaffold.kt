@@ -70,6 +70,22 @@ object ScaffoldDefaults {
  *
  * Anything drawn edge to edge behind the bars is the app's business: this hands
  * out measurements, it does not paint.
+ *
+ * @param topBar What goes along the top, over what scrolls under it: a
+ *   `TopBar`.
+ * @param bottomBar What goes along the foot: a `NavBar`, or a page's own
+ *   action.
+ * @param floatingActionButton What floats over the content, clear of the bottom
+ *   bar.
+ * @param fabPosition Which part of the foot the floating button sits at.
+ * @param containerColour The screen's own colour, behind the content and the
+ *   bars.
+ * @param contentColour The colour text and icons on the screen take unless they
+ *   set their own.
+ * @param windowInsets The parts of the window to keep clear of: the system
+ *   bars, a cutout and the keyboard.
+ * @param content The screen itself, given the padding that keeps it clear of
+ *   the bars and the insets.
  */
 @Composable
 fun Scaffold(
