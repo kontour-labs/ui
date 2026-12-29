@@ -14,11 +14,11 @@
 	let ran = $state('Nothing yet');
 	const command = (id: string, label: string, more: Partial<Command> = {}): Command => ({ id, label, onAction: () => (ran = label), ...more });
 	const commands = $derived([
-		command('plan', 'Plan a trip', { icon: IconRoute, shortcut: 'P' }),
-		command('saved', 'Saved trips', { icon: IconBookmark, keywords: ['favourites'] }),
-		command('settings', 'Settings', { icon: IconSettings, keywords: ['prefs'] }),
-		command('offline', 'Download for offline', { icon: IconDownload, disabled: true }),
-		...(values['Many commands'] ? Array.from({ length: 20 }, (_, at) => command(`stop-${at + 1}`, `Go to stop ${at + 1}`)) : []),
+		command('plan', 'Plan a trip', { icon: IconRoute, shortcut: 'P', group: 'Trips' }),
+		command('saved', 'Saved trips', { icon: IconBookmark, keywords: ['favourites'], group: 'Trips' }),
+		command('settings', 'Settings', { icon: IconSettings, keywords: ['prefs'], group: 'App' }),
+		command('offline', 'Download for offline', { icon: IconDownload, disabled: true, group: 'App' }),
+		...(values['Many commands'] ? Array.from({ length: 20 }, (_, at) => command(`stop-${at + 1}`, `Go to stop ${at + 1}`, { group: 'Stops' })) : []),
 	]);
 </script>
 

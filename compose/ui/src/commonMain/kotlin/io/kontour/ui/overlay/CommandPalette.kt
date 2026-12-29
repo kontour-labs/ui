@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -53,6 +55,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.foundation.layout.size
 import io.kontour.ui.components.list.fadingEdges
@@ -76,8 +79,9 @@ import kotlin.time.Duration
  * @param icon A glyph before the name, or null for none.
  * @param shortcut The keys that run it without the palette, "⌘P", shown at the
  *   end of its row.
- * @param group What it belongs with, for an app that sorts its commands by it.
- *   The palette doesn't draw it.
+ * @param group What it belongs with, "Trips": a heading over it and the commands
+ *   of the same group next to it, while nothing is typed. The palette keeps the
+ *   order it is given, so list a group's commands together.
  * @param keywords Extra words that should match this command without being
  *   shown — "prefs" finding "Settings". Search over labels alone makes a palette
  *   useless the moment the user's word for something is not the one on screen.
@@ -135,6 +139,13 @@ data class Command(
  * [commands] gave them in. The top is where the highlight is, so Enter runs the
  * closest. Commands that answer as closely as each other keep [commands]'
  * order, and with nothing typed that order is the whole list's.
+ *
+ * ### Groups
+ *
+ * With nothing typed, commands next to each other with the same
+ * [group][Command.group] are drawn as one, under its name. Once something is
+ * typed there are no headings: the closest come first whichever group they are
+ * in, and headings would cut that order into pieces.
  *
  * @param matches Decides whether a command answers a query, in `Combobox`'s
  *   order: the command, then the query. The default, [commandMatches], is
@@ -296,6 +307,8 @@ private fun PaletteBody(
         }
     }
 
+    val places = remember(found, text.isBlank()) { commandPlaces(found, grouped = text.isBlank()) }
+
     var arrowedTo by remember { mutableIntStateOf(0) }
     // The app can take commands away while the palette is open, with nothing typed.
     // The highlight went off the end of the list then: no row had it, and Enter ran
@@ -434,10 +447,12 @@ private fun PaletteBody(
             val said = if (found.isEmpty()) {
                 emptyLabel
             } else {
-                strings.labelledValue(
+                val place = strings.labelledValue(
                     found[highlighted].label,
                     strings.itemOfCount(formats.quantity(highlighted + 1), formats.quantity(found.size)),
                 )
+                // And the heading it is under, which nobody can see from here.
+                places[highlighted].group?.let { strings.labelledValue(place, it) } ?: place
             }
             // Over the field, in a box of the field's size, so the node takes
             // no room of its own in the column.
@@ -493,45 +508,91 @@ private fun PaletteBody(
                     verticalArrangement = Arrangement.spacedBy(ListItemDefaults.Spacing),
                 ) {
                     itemsIndexed(found, key = { _, command -> command.id }) { index, command ->
-                        val position = GroupPosition.of(index, found.size)
-                        ListItemImpl(
-                            modifier = Modifier,
-                            enabled = command.enabled,
-                            onClick = { run(index) },
-                            selected = false,
-                            // Drawn as selected, and not said to be: see `said`.
-                            highlighted = index == highlighted,
-                            role = Role.Button,
-                            // The group's own corner rather than the default,
-                            // so the rows are concentric with the panel too and
-                            // not only with each other.
-                            shape = position.shape(inner, ListItemDefaults.InnerCorner, Orientation.Vertical),
-                            containerColour = Theme.colours.surfaceSunken,
-                            selectedContainerColour = Theme.colours.accent.container,
-                            contentColour = Theme.colours.content,
-                            minHeight = Dp.Unspecified,
-                            interactionSource = null,
-                            slots = listItemSlots {
-                                command.icon?.let { icon -> leading { +icon } }
-                                +command.label
-                                // In the disabled grey on a disabled command, as
-                                // its label is.
-                                command.shortcut?.let { shortcut ->
-                                    trailing {
-                                        // Said after the label, as a menu item's is.
-                                        Box(Modifier.semantics { this.text = AnnotatedString(shortcut) }) {
-                                            Kbd(colour = if (command.enabled) Theme.colours.contentMuted else Theme.colours.contentDisabled) {
-                                                +shortcut
+                        val (position, group) = places[index]
+                        val starts = position == GroupPosition.First || position == GroupPosition.Only
+                        // In the row's own item, so that an index is a command's in
+                        // both, and scrolling to the first of a group shows its name.
+                        Column {
+                            if (starts && group != null) {
+                                Text(
+                                    text = group,
+                                    style = Theme.typography.labelMedium,
+                                    colour = Theme.colours.contentMuted,
+                                    modifier = Modifier
+                                        .padding(
+                                            start = ListItemDefaults.ContentInset,
+                                            end = Theme.spacing.xs,
+                                            top = if (index == 0) Theme.spacing.xs else Theme.spacing.md,
+                                            bottom = Theme.spacing.xs,
+                                        )
+                                        .semantics { heading() },
+                                )
+                            } else if (starts && index > 0) {
+                                Spacer(Modifier.height(gap))
+                            }
+                            ListItemImpl(
+                                modifier = Modifier,
+                                enabled = command.enabled,
+                                onClick = { run(index) },
+                                selected = false,
+                                // Drawn as selected, and not said to be: see `said`.
+                                highlighted = index == highlighted,
+                                role = Role.Button,
+                                // The group's own corner rather than the default,
+                                // so the rows are concentric with the panel too and
+                                // not only with each other.
+                                shape = position.shape(inner, ListItemDefaults.InnerCorner, Orientation.Vertical),
+                                containerColour = Theme.colours.surfaceSunken,
+                                selectedContainerColour = Theme.colours.accent.container,
+                                contentColour = Theme.colours.content,
+                                minHeight = Dp.Unspecified,
+                                interactionSource = null,
+                                slots = listItemSlots {
+                                    command.icon?.let { icon -> leading { +icon } }
+                                    +command.label
+                                    // In the disabled grey on a disabled command, as
+                                    // its label is.
+                                    command.shortcut?.let { shortcut ->
+                                        trailing {
+                                            // Said after the label, as a menu item's is.
+                                            Box(Modifier.semantics { this.text = AnnotatedString(shortcut) }) {
+                                                Kbd(colour = if (command.enabled) Theme.colours.contentMuted else Theme.colours.contentDisabled) {
+                                                    +shortcut
+                                                }
                                             }
                                         }
                                     }
-                                }
-                            },
-                        )
+                                },
+                            )
+                        }
                     }
                 }
             }
         }
+    }
+}
+
+/** Where a command is in its run of the list, and the name over that run, if it has one. */
+internal data class CommandPlace(val position: GroupPosition, val group: String?)
+
+/**
+ * Each of [commands]' place among those next to it with the same group, or in
+ * the whole list when it isn't [grouped]. One with no group joins the others
+ * with none beside it, and not the group before it.
+ */
+internal fun commandPlaces(commands: List<Command>, grouped: Boolean): List<CommandPlace> {
+    fun groupAt(index: Int): String? = commands[index].group?.takeIf { grouped && it.isNotBlank() }
+    return commands.indices.map { index ->
+        val group = groupAt(index)
+        val joinsBefore = index > 0 && groupAt(index - 1) == group
+        val joinsAfter = index < commands.lastIndex && groupAt(index + 1) == group
+        val position = when {
+            joinsBefore && joinsAfter -> GroupPosition.Middle
+            joinsBefore -> GroupPosition.Last
+            joinsAfter -> GroupPosition.First
+            else -> GroupPosition.Only
+        }
+        CommandPlace(position, group)
     }
 }
 
