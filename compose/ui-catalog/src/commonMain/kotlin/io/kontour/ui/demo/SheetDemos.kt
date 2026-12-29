@@ -48,8 +48,6 @@ import io.kontour.ui.nav.rememberTopBarCollapseState
 import io.kontour.ui.nav.TopBarStyle
 import io.kontour.ui.nav.TopBar
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -67,8 +65,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import io.kontour.icons.tabler.Tabler
 import io.kontour.icons.tabler.outline.CurrentLocation
@@ -83,7 +79,6 @@ import io.kontour.ui.foundation.GroupPosition
 import io.kontour.ui.foundation.Surface
 import io.kontour.ui.foundation.Text
 import io.kontour.ui.overlay.OverlayAlignment
-import io.kontour.ui.overlay.OverlayHost
 import io.kontour.ui.sheet.BottomSheet
 import io.kontour.ui.sheet.BottomSheetDefaults
 import io.kontour.ui.sheet.ControlGroup
@@ -100,6 +95,11 @@ import io.kontour.ui.sheet.SideSheet
 import io.kontour.ui.sheet.atVisibleFoot
 import io.kontour.ui.sheet.rememberSheetState
 import io.kontour.ui.sheet.sheetPeekAnchor
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.Shape
+import io.kontour.ui.overlay.ScrimStyle
+import io.kontour.ui.sheet.closeEnclosingSheet
+import kotlinx.coroutines.launch
 import io.kontour.ui.theme.Theme
 
 /**
@@ -208,6 +208,33 @@ private fun Departures(onPick: (String) -> Unit) {
     }
 }
 
+// --- What the sheets share ------------------------------------------------
+
+private val sheetShape = shapeKnob()
+private val sheetExpandedShape = shapeKnob("Shape at full height", "expandedShape")
+private val sheetContainerColour = colourKnob("Container colour", "containerColour")
+private val sheetContentColour = colourKnob("Content colour", "contentColour")
+
+/** This shape, or the one a sheet presented as [presentation] has when it is given none. */
+@Composable
+private fun DemoShape.orSheet(presentation: SheetPresentation): Shape =
+    if (this == DemoShape.Default) BottomSheetDefaults.shapeFor(presentation) else or(Theme.shapes.panel)
+
+/** Whether a finger moves it. Off, the app and the handle's own press still do. */
+private val sheetDraggable = Knob.Flag("Draggable", initial = true, param = "draggable")
+
+/**
+ * Whether the reader can put it away: a press outside for the modal ones, and a
+ * drag off the bottom for the one that is not.
+ *
+ * Off is the sheet that has to be finished or cancelled, such as a rename. Each
+ * demo with this control keeps a button inside the sheet as well, so nobody who
+ * turns it off is left with no way out.
+ */
+private val sheetDismissible = Knob.Flag("Dismissible", initial = true, param = "dismissible")
+
+// --- BottomSheet ----------------------------------------------------------
+
 /**
  * Flush to the window's edges, or floating clear of them.
  *
@@ -216,7 +243,7 @@ private fun Departures(onPick: (String) -> Unit) {
  * and what moves is three edges and four corners.
  */
 private val sheetPresentation =
-    Knob.Choice("Presentation", SheetPresentation.entries.toList(), SheetPresentation.Floating)
+    Knob.Choice("Presentation", SheetPresentation.entries.toList(), SheetPresentation.Floating, param = "presentation")
 
 /**
  * Where the sheet sits once the card is wider than the sheet's 480dp cap.
@@ -228,7 +255,7 @@ private val sheetPresentation =
  * shown the rule that a phone is untouched.
  */
 private val sheetAlignment =
-    Knob.Choice("Align", OverlayAlignment.entries.toList(), OverlayAlignment.Centre)
+    Knob.Choice("Align", OverlayAlignment.entries.toList(), OverlayAlignment.Centre, param = "alignment")
 
 /**
  * Whether a floating sheet becomes an edge sheet as it is pulled up to its top
@@ -237,11 +264,17 @@ private val sheetAlignment =
  * Does nothing at `Edge`, which is what the morph arrives at. Drag the sheet from
  * Half to its full height with this on and the margins close up as it goes.
  */
-private val sheetEdgeMorph = Knob.Flag("Expands to edge", initial = true)
+private val sheetEdgeMorph = Knob.Choice(
+    label = "Expands to edge",
+    options = listOf(SheetEdgeMorph(), null),
+    name = { if (it == null) "No" else "Yes" },
+    param = "edgeMorph",
+    write = { if (it == null) "null" else "SheetEdgeMorph()" },
+)
 
 /** Which end of the sheet's own top edge the floating controls gather at. */
 private val sheetControlsAlignment =
-    Knob.Choice("Controls", OverlayAlignment.entries.toList(), OverlayAlignment.End)
+    Knob.Choice("Controls", OverlayAlignment.entries.toList(), OverlayAlignment.End, param = "floatingControlsAlignment")
 
 /**
  * Where the floating controls go once the sheet is at full height and the row
@@ -292,22 +325,22 @@ private val sheetControlsStay = Knob.Flag("Top stays put")
 private val sheetSearchBar = Knob.Choice("Search bar", SheetPartPin.entries.toList(), SheetPartPin.None)
 
 /**
- * No fade under the field, so the list shows round it. Does nothing without
- * the field, or with it in the list.
+ * The fade the list goes into under the field. Off, the list shows round it.
+ * Does nothing without the field, or with it in the list.
  */
-private val sheetNoFade = Knob.Flag("No fade under it")
+private val sheetFadeUnder = Knob.Flag("Fade under the search bar", initial = true, param = "fadeUnder")
 
 /**
- * The list scrolls where it is above the sheet's lowest size, rather than the
- * sheet opening first: `scrollExpands = false`.
+ * Whether scrolling the list opens the sheet first. Off, the list scrolls where
+ * it is above the sheet's lowest size.
  *
- * Two things to try with it, both from Anyways' stop board for 0.5.8. Flick
+ * Two things to try with it off, both from Anyways' stop board for 0.5.8. Flick
  * the sheet from collapsed to half and scroll the board while it is still
  * landing: the board scrolls and the sheet lands. And watch the button at the
  * sheet's foot, which `atVisibleFoot` keeps there however the sheet moves,
  * where the padding alone left it behind until the sheet settled.
  */
-private val sheetScrollsInPlace = Knob.Flag("List scrolls in place")
+private val sheetScrollExpands = Knob.Flag("Scrolling opens it first", initial = true, param = "scrollExpands")
 
 /**
  * The stop's page with a hero over its departures, and the handle floating over
@@ -317,7 +350,7 @@ private val sheetScrollsInPlace = Knob.Flag("List scrolls in place")
  * button and the title keep clear of both, and the bar collapses as the
  * departures go up under it. The search bar knob does nothing with it.
  */
-private val sheetHero = Knob.Flag("Hero under the handle")
+private val sheetHero = Knob.Flag("Hero under the handle", param = "dragHandleFloats")
 
 @Composable
 private fun DemoScope.LayersButton(modifier: Modifier = Modifier) = IconButton(
@@ -337,11 +370,67 @@ private fun DemoScope.RecentreButton(modifier: Modifier = Modifier) = IconButton
     variant = ButtonVariant.Secondary,
 )
 
+private fun DemoScope.topCode(): String = if (this[sheetControlsStay]) "top(scrolls = false)" else "top()"
+
 internal val BottomSheetDemo = ComponentDemo(
     slug = "bottom-sheet",
     name = "BottomSheet",
     summary = "Use a BottomSheet for content that belongs with what's behind it, such as a list of stops over a map.",
-    knobs = listOf(sheetPresentation, sheetEdgeMorph, sheetAlignment, sheetControlsAlignment, sheetControlsAtFull, sheetControlsStack, sheetControlsStay, sheetSearchBar, sheetNoFade, sheetScrollsInPlace, sheetHero),
+    knobs = listOf(
+        sheetPresentation,
+        sheetEdgeMorph,
+        sheetAlignment,
+        sheetSearchBar,
+        sheetFadeUnder,
+        sheetHero,
+        sheetControlsAlignment,
+        sheetControlsAtFull,
+        sheetControlsStack,
+        sheetControlsStay,
+        sheetShape,
+        sheetExpandedShape,
+        sheetContainerColour,
+        sheetContentColour,
+        sheetScrollExpands,
+        sheetDraggable,
+        sheetDismissible,
+    ),
+    tall = true,
+    code = {
+        val hero = this[sheetHero]
+        val search = if (hero) SheetPartPin.None else this[sheetSearchBar]
+        val collapsed = if (search == SheetPartPin.None) "SheetDetent.peek(140.dp)" else "SheetDetent.parts()"
+        Sample(
+            "BottomSheet",
+            "state = sheet",
+            when (this[sheetControlsAtFull]) {
+                ControlsAtFull.RidesOff -> "floatingControls = { RecentreButton() }"
+                ControlsAtFull.Bottom ->
+                    "floatingControls = { RecentreButton(Modifier.atFullHeight(FloatingControlPlacement.Bottom)) }"
+                ControlsAtFull.Beside ->
+                    "floatingControls = { RecentreButton(Modifier.atFullHeight(FloatingControlPlacement.beside())) }"
+                ControlsAtFull.Top ->
+                    "floatingControls = { RecentreButton(Modifier.atFullHeight(FloatingControlPlacement.${topCode()})) }"
+                ControlsAtFull.Split ->
+                    "floatingControls = {\n" +
+                        "    LiveButton(Modifier.atFullHeight(FloatingControlPlacement.${topCode()}))\n" +
+                        "    RecentreButton(Modifier.atFullHeight(FloatingControlPlacement.Bottom))\n}"
+                ControlsAtFull.SplitBeside ->
+                    "floatingControls = {\n" +
+                        "    LiveButton(Modifier.atFullHeight(FloatingControlPlacement.${topCode()}))\n" +
+                        "    RecentreButton(Modifier.atFullHeight(FloatingControlPlacement.beside()))\n}"
+            },
+            body = when {
+                hero -> "TopBar(style = TopBarStyle.Hero, image = { StopPicture() }) { +\"Perth Underground\" }"
+                search != SheetPartPin.None ->
+                    "padding ->\npart(pin = SheetPartPin.${search.name}) { SearchField(query) }\nStops(contentPadding = padding)"
+                else ->
+                    "padding ->\nSheetHeader(Modifier.sheetPeekAnchor()) { +\"Perth Underground\" }\nDepartures()"
+            },
+            before = "val sheet = rememberSheetState(\n" +
+                "    detents = listOf($collapsed, SheetDetent.Half, SheetDetent.Expanded),\n)",
+        )
+    },
 ) {
     val presentation = this[sheetPresentation]
     val hero = this[sheetHero]
@@ -361,15 +450,38 @@ internal val BottomSheetDemo = ComponentDemo(
         )
     }
     val query = rememberTextFieldState()
+    val edgeMorph = this[sheetEdgeMorph]
+    val scrollExpands = this[sheetScrollExpands]
+    val fadeUnder = this[sheetFadeUnder]
+    val dismissible = this[sheetDismissible]
+    val draggable = this[sheetDraggable]
+    val shape = this[sheetShape].orSheet(presentation)
+    val expandedShape = this[sheetExpandedShape].orSheet(SheetPresentation.Edge)
+    val containerColour = this[sheetContainerColour].or(Theme.colours.surfaceRaised)
+    val contentColour = this[sheetContentColour].or(Theme.colours.content)
+    val scope = rememberCoroutineScope()
+    var opened by remember(sheet) { mutableStateOf(false) }
     // Opened to the peek, so the demo starts where a real screen would rather
     // than at Hidden, which draws nothing at all.
-    LaunchedEffect(sheet) { sheet.animateTo(collapsed) }
+    LaunchedEffect(sheet) {
+        sheet.animateTo(collapsed)
+        opened = true
+    }
 
     Screen {
+        // The way back for a sheet pulled off the bottom.
+        if (opened && sheet.currentDetent == SheetDetent.Hidden && sheet.targetDetent == SheetDetent.Hidden) {
+            Button(
+                onClick = { scope.launch { sheet.animateTo(collapsed) } },
+                variant = ButtonVariant.Secondary,
+                modifier = Modifier.align(Alignment.Center),
+            ) { +"Show the sheet" }
+        }
+
         BottomSheet(
             state = sheet,
             presentation = presentation,
-            edgeMorph = if (this@ComponentDemo[sheetEdgeMorph]) SheetEdgeMorph() else null,
+            edgeMorph = edgeMorph,
             alignment = this@ComponentDemo[sheetAlignment],
             floatingControlsAlignment = this@ComponentDemo[sheetControlsAlignment],
             floatingControls = {
@@ -422,8 +534,14 @@ internal val BottomSheetDemo = ComponentDemo(
                     }
                 }
             },
-            scrollExpands = !this@ComponentDemo[sheetScrollsInPlace],
-            fadeUnder = !this@ComponentDemo[sheetNoFade],
+            shape = shape,
+            expandedShape = expandedShape,
+            containerColour = containerColour,
+            contentColour = contentColour,
+            dismissible = dismissible,
+            draggable = draggable,
+            scrollExpands = scrollExpands,
+            fadeUnder = fadeUnder,
             dragHandleFloats = hero,
         ) { padding ->
             if (hero) {
@@ -501,7 +619,6 @@ internal val BottomSheetDemo = ComponentDemo(
             // than the sheet at every size, and the parts are still the sheet's,
             // named through its scope.
             val sheetParts = this
-            val inPlace = this@ComponentDemo[sheetScrollsInPlace]
             Box(Modifier.fillMaxSize()) {
                 Column(Modifier.pageScroll(barPadding = PaddingValues()).padding(padding)) {
                     // Always there: it is what the peek detent is peeking *at*.
@@ -543,7 +660,7 @@ internal val BottomSheetDemo = ComponentDemo(
                     }
                 }
                 // At the foot of what the sheet shows, on every frame: see the knob.
-                if (inPlace) {
+                if (!scrollExpands) {
                     FloatingActionButton(
                         onClick = { echo("Add a stop") },
                         icon = Tabler.Outline.Plus,
@@ -559,15 +676,7 @@ internal val BottomSheetDemo = ComponentDemo(
     }
 }
 
-/**
- * Whether a press outside closes it.
- *
- * Off is the sheet you cannot leave by tapping the scrim — a rename that has to
- * be finished or cancelled. Every demo carrying this knob keeps a button inside
- * the sheet as well, because a reader who turns it off and finds no way back out
- * has hit a trap rather than a demonstration.
- */
-private val sheetDismissible = Knob.Flag("Dismissible", initial = true)
+// --- ModalBottomSheet -----------------------------------------------------
 
 /**
  * Whether the sheet is already up, defaulting to **yes**.
@@ -587,22 +696,78 @@ private val sheetOpen = Knob.Flag("Open", initial = true)
  * screen with a map or a video behind, which the platform moves on every frame
  * of the shrink. Read as the sheet opens, so turning it starts the sheet over.
  */
-private val sheetRecedes = Knob.Flag("Recede the page", initial = true)
+private val sheetRecedes = Knob.Flag("Recede the page", initial = true, param = "recedes")
+
+/** What is drawn over the page behind: a dim, nothing but still in the way, or nothing at all. */
+private val sheetScrim = Knob.Choice("Scrim", ScrimStyle.entries.toList(), ScrimStyle.Dimmed, param = "scrim")
+
+private val modalPresentation =
+    Knob.Choice("Presentation", SheetPresentation.entries.toList(), SheetPresentation.Edge, param = "presentation")
+
+/** A form that scrolls under a header pinned to the top of the sheet. */
+private val modalLongForm = Knob.Flag("Long form")
+
+/** The fade it scrolls into, so there is nothing to see of it without the long form. */
+private val modalFadeUnder = Knob.Flag("Fade under the header", initial = true, param = "fadeUnder")
+private val modalHandleFloats = Knob.Flag("Handle floats", param = "dragHandleFloats")
 
 internal val ModalBottomSheetDemo = ComponentDemo(
     slug = "modal-bottom-sheet",
     name = "ModalBottomSheet",
     summary = "Use a ModalBottomSheet for a short task on a phone, such as adding a stop or choosing filters.",
-    knobs = listOf(sheetOpen, sheetDismissible, sheetRecedes, sheetAlignment),
+    knobs = listOf(
+        sheetOpen,
+        modalPresentation,
+        sheetEdgeMorph,
+        sheetAlignment,
+        sheetScrim,
+        modalLongForm,
+        modalFadeUnder,
+        modalHandleFloats,
+        sheetShape,
+        sheetExpandedShape,
+        sheetContainerColour,
+        sheetContentColour,
+        sheetRecedes,
+        sheetDraggable,
+        sheetDismissible,
+    ),
+    tall = true,
+    code = {
+        Sample(
+            "ModalBottomSheet",
+            "visible = open",
+            "onDismissRequest = { open = false }",
+            body = if (this[modalLongForm]) {
+                "padding ->\npart(pin = SheetPartPin.Top) {\n    SheetHeader { +\"Rename favourite\" }\n}\n" +
+                    "RenameForm(Modifier.verticalScroll(rememberScrollState()).padding(padding))"
+            } else {
+                "SheetHeader { +\"Rename favourite\" }\nRenameForm()"
+            },
+            before = "var open by remember { mutableStateOf(false) }",
+        )
+    },
 ) {
     // Keyed on the knob, so toggling it *resets* the sheet rather than fighting
     // it. The sheet has two inputs — the knob and its own dismissal — and one
     // of them has to win; making the knob a reset means a sheet swiped away
     // comes back on the next toggle, which is the behaviour a reader expects
     // from a control labelled "Open". The button below reopens it directly.
-    var open by remember(this[sheetOpen], this[sheetRecedes]) { mutableStateOf(this[sheetOpen]) }
+    var open by remember(this[sheetOpen]) { mutableStateOf(this[sheetOpen]) }
     val dismissible = this[sheetDismissible]
     val recedes = this[sheetRecedes]
+    val scrim = this[sheetScrim]
+    val presentation = this[modalPresentation]
+    val edgeMorph = this[sheetEdgeMorph]
+    val alignment = this[sheetAlignment]
+    val long = this[modalLongForm]
+    val fadeUnder = this[modalFadeUnder]
+    val handleFloats = this[modalHandleFloats]
+    val draggable = this[sheetDraggable]
+    val shape = this[sheetShape].orSheet(presentation)
+    val expandedShape = this[sheetExpandedShape].orSheet(SheetPresentation.Edge)
+    val containerColour = this[sheetContainerColour].or(Theme.colours.surfaceRaised)
+    val contentColour = this[sheetContentColour].or(Theme.colours.content)
     Screen {
         Button(
             onClick = { open = true },
@@ -610,21 +775,46 @@ internal val ModalBottomSheetDemo = ComponentDemo(
             modifier = Modifier.align(Alignment.Center),
         ) { +"Rename favourite" }
 
-        ModalBottomSheet(
-            visible = open,
-            onDismissRequest = { open = false },
-            alignment = this@ComponentDemo[sheetAlignment],
-            recedes = recedes,
-            dismissible = dismissible,
-        ) {
-            SheetHeader {
-                +"Rename favourite"
-                supporting { +"Perth Underground" }
+        // Both are read as the sheet opens, so a change of either is a new sheet.
+        key(scrim, recedes) {
+            ModalBottomSheet(
+                visible = open,
+                onDismissRequest = { open = false },
+                presentation = presentation,
+                edgeMorph = edgeMorph,
+                alignment = alignment,
+                shape = shape,
+                expandedShape = expandedShape,
+                containerColour = containerColour,
+                contentColour = contentColour,
+                scrim = scrim,
+                dismissible = dismissible,
+                draggable = draggable,
+                fadeUnder = fadeUnder,
+                recedes = recedes,
+                dragHandleFloats = handleFloats,
+            ) { padding ->
+                val header: @Composable () -> Unit = {
+                    SheetHeader {
+                        +"Rename favourite"
+                        supporting { +"Perth Underground" }
+                    }
+                }
+                val form: @Composable () -> Unit = {
+                    RenameFavourite(
+                        long = long,
+                        onCancel = { open = false },
+                        onSave = { name -> open = false; echo("Saved as $name") },
+                    )
+                }
+                if (long) {
+                    part(pin = SheetPartPin.Top) { header() }
+                    Column(Modifier.pageScroll(barPadding = PaddingValues()).padding(padding)) { form() }
+                } else {
+                    header()
+                    form()
+                }
             }
-            RenameFavourite(
-                onCancel = { open = false },
-                onSave = { name -> open = false; echo("Saved as $name") },
-            )
         }
     }
 }
@@ -635,7 +825,7 @@ internal val ModalBottomSheetDemo = ComponentDemo(
  * the one it already has.
  */
 @Composable
-private fun RenameFavourite(onCancel: () -> Unit, onSave: (String) -> Unit) {
+private fun RenameFavourite(long: Boolean, onCancel: () -> Unit, onSave: (String) -> Unit) {
     val name = rememberTextFieldState("Perth Underground")
     val typed = name.text.trim().toString()
     Column(
@@ -652,6 +842,11 @@ private fun RenameFavourite(onCancel: () -> Unit, onSave: (String) -> Unit) {
             supporting = "Shown on your home screen and in alerts",
             modifier = Modifier.fillMaxWidth(),
         )
+        if (long) {
+            listOf("Note", "Platform", "Line", "Direction", "Nearest exit").forEach { field ->
+                TextField(rememberTextFieldState(), label = field, modifier = Modifier.fillMaxWidth())
+            }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
             Button(onClick = onCancel, variant = ButtonVariant.Secondary, modifier = Modifier.weight(1f)) { +"Cancel" }
             Button(
@@ -663,7 +858,16 @@ private fun RenameFavourite(onCancel: () -> Unit, onSave: (String) -> Unit) {
     }
 }
 
-private val sheetSide = Knob.Choice("Side", SheetSide.entries.toList(), SheetSide.Start)
+// --- SideSheet ------------------------------------------------------------
+
+private val sheetSide =
+    Knob.Choice("Side", SheetSide.entries.toList(), SheetSide.Start, param = "side", default = SheetSide.End)
+
+/** Set down from the default, which is for a window: the stage is as wide as this page is. */
+private val sideWidth = Knob.Size("Width", 280.dp, 200.dp..480.dp, param = "width", default = 480.dp, step = 8.dp)
+
+/** For a sheet pushed on from another, such as a stop and then a route in it. */
+private val sideBack = Knob.Flag("Back button")
 
 /**
  * The non-modal side sheet: a rail beside a page that stays usable.
@@ -675,10 +879,26 @@ internal val SideSheetDemo = ComponentDemo(
     slug = "side-sheet",
     name = "SideSheet",
     summary = "Use a SideSheet on a wide window for something that people use along with the screen, such as filters for a list.",
-    knobs = listOf(sheetSide),
+    knobs = listOf(sheetSide, sideWidth, sheetShape, sheetContainerColour, sheetContentColour, sideBack),
+    tall = true,
+    code = {
+        Sample(
+            "SideSheet",
+            *listOfNotNull(
+                "visible = open",
+                "onBack = { back() }".takeIf { this[sideBack] },
+            ).toTypedArray(),
+            body = "SheetHeader(onClose = { open = false }) { +\"Filters\" }\nFilterForm()",
+        )
+    },
 ) {
     var open by remember { mutableStateOf(true) }
     val side = this[sheetSide]
+    val width = this[sideWidth]
+    val shape = this[sheetShape].or(Theme.shapes.sideSheet)
+    val containerColour = this[sheetContainerColour].or(Theme.colours.surfaceRaised)
+    val contentColour = this[sheetContentColour].or(Theme.colours.content)
+    val back = this[sideBack]
     Screen {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             // On the side the rail is not, so it stays pressable with the rail open —
@@ -695,10 +915,14 @@ internal val SideSheetDemo = ComponentDemo(
             SideSheet(
                 visible = open,
                 side = side,
-                // As wide as the filters want, short of the button beside it: on a
+                // As wide as it is set, short of the button beside it: on a
                 // phone the page is narrow, and a rail over its only control would
                 // be the modal sheet by another name.
-                width = (maxWidth - RoomBesideTheRail).coerceIn(200.dp, 280.dp),
+                width = minOf(width, maxWidth - RoomBesideTheRail).coerceAtLeast(200.dp),
+                shape = shape,
+                containerColour = containerColour,
+                contentColour = contentColour,
+                onBack = if (back) ({ echo("Back") }) else null,
                 paneTitle = "Filters",
             ) {
                 // No scrim and no back gesture: the app owns `visible`, so the header's
@@ -713,14 +937,45 @@ internal val SideSheetDemo = ComponentDemo(
 /** The page the non-modal rail leaves beside it: room for its button and the button's margin. */
 private val RoomBesideTheRail = 104.dp
 
+// --- ModalSideSheet -------------------------------------------------------
+
 internal val ModalSideSheetDemo = ComponentDemo(
     slug = "modal-side-sheet",
     name = "ModalSideSheet",
     summary = "Use a ModalSideSheet on a wide window for a longer task, such as a form or a set of filters.",
-    knobs = listOf(sheetSide, sheetDismissible),
+    knobs = listOf(
+        sheetSide,
+        sideWidth,
+        sheetScrim,
+        sheetShape,
+        sheetContainerColour,
+        sheetContentColour,
+        sideBack,
+        sheetRecedes,
+        sheetDismissible,
+    ),
+    tall = true,
+    code = {
+        Sample(
+            "ModalSideSheet",
+            *listOfNotNull(
+                "visible = open",
+                "onDismissRequest = { open = false }",
+                "onBack = { back() }".takeIf { this[sideBack] },
+            ).toTypedArray(),
+            body = "SheetHeader { +\"Filters\" }\nFilterForm()",
+        )
+    },
 ) {
     var open by remember { mutableStateOf(false) }
     val side = this[sheetSide]
+    val width = this[sideWidth]
+    val scrim = this[sheetScrim]
+    val shape = this[sheetShape].or(Theme.shapes.sideSheet)
+    val containerColour = this[sheetContainerColour].or(Theme.colours.surfaceRaised)
+    val contentColour = this[sheetContentColour].or(Theme.colours.content)
+    val back = this[sideBack]
+    val recedes = this[sheetRecedes]
     val dismissible = this[sheetDismissible]
     Screen {
         Button(
@@ -733,9 +988,14 @@ internal val ModalSideSheetDemo = ComponentDemo(
             visible = open,
             onDismissRequest = { open = false },
             side = side,
-            width = 300.dp,
+            width = width,
+            shape = shape,
+            containerColour = containerColour,
+            contentColour = contentColour,
+            scrim = scrim,
             dismissible = dismissible,
-            onBack = { open = false },
+            onBack = if (back) ({ open = false; echo("Back") }) else null,
+            recedes = recedes,
         ) {
             // The header's own close button is the way out when the scrim is
             // not one — `onClose` defaults to `closeEnclosingSheet()`.
@@ -815,19 +1075,40 @@ private fun FilterBody(onShow: (Int) -> Unit) {
     }
 }
 
+// --- SheetHeader ----------------------------------------------------------
+
 private val headerStyle =
-    Knob.Choice("Style", SheetHeaderStyle.entries.toList(), SheetHeaderStyle.Small)
+    Knob.Choice("Style", SheetHeaderStyle.entries.toList(), SheetHeaderStyle.Small, param = "style")
+private val headerSupporting = Knob.Flag("Supporting text", initial = true)
+private val headerClose = Knob.Flag("Close button", initial = true)
 private val headerBack = Knob.Flag("Back button")
+private val headerActions = Knob.Flag("Actions", initial = true)
 
 internal val SheetHeaderDemo = ComponentDemo(
     slug = "sheet-header",
     name = "SheetHeader",
     summary = "Put a SheetHeader first in any sheet.",
-    knobs = listOf(headerStyle, headerBack),
+    knobs = listOf(headerStyle, headerSupporting, headerClose, headerBack, headerActions),
+    tall = true,
+    code = {
+        Sample(
+            "SheetHeader",
+            *listOfNotNull(
+                "onClose = null".takeIf { !this[headerClose] },
+                "onBack = { back() }".takeIf { this[headerBack] },
+                "actions = { FavouriteButton() }".takeIf { this[headerActions] },
+            ).toTypedArray(),
+            body = "+\"Perth Underground\"" +
+                if (this[headerSupporting]) "\nsupporting { +\"Zone 1 · Trains and buses\" }" else "",
+        )
+    },
 ) {
     var open by remember { mutableStateOf(true) }
     val style = this[headerStyle]
     val back = this[headerBack]
+    val supported = this[headerSupporting]
+    val closes = this[headerClose]
+    val acts = this[headerActions]
     Screen {
         if (!open) {
             Button(
@@ -842,18 +1123,23 @@ internal val SheetHeaderDemo = ComponentDemo(
             // and the board scrolls under it.
             part(pin = SheetPartPin.Top) {
                 SheetHeader(
+                    onClose = if (closes) closeEnclosingSheet() else null,
                     style = style,
                     onBack = if (back) ({ echo("Back") }) else null,
-                    actions = {
-                        IconButton(
-                            icon = Tabler.Outline.Star,
-                            contentDescription = "Add to favourites",
-                            onClick = { echo("Favourited") },
-                        )
+                    actions = if (acts) {
+                        {
+                            IconButton(
+                                icon = Tabler.Outline.Star,
+                                contentDescription = "Add to favourites",
+                                onClick = { echo("Favourited") },
+                            )
+                        }
+                    } else {
+                        null
                     },
                 ) {
                     +"Perth Underground"
-                    supporting { +"Zone 1 · Trains and buses" }
+                    if (supported) supporting { +"Zone 1 · Trains and buses" }
                 }
             }
             Column(Modifier.pageScroll(barPadding = PaddingValues()).padding(padding)) { Departures(onPick = ::echo) }
@@ -861,24 +1147,68 @@ internal val SheetHeaderDemo = ComponentDemo(
     }
 }
 
+// --- DragHandle -----------------------------------------------------------
+
+/** Off, the handle by itself: a pill, with no sheet to move. */
+private val handleInSheet = Knob.Flag("In a sheet", initial = true)
+
+/**
+ * The handle where it lives, because on its own it is a pill.
+ *
+ * In a sheet it can be reached with Tab, and the arrow keys take the sheet
+ * between its sizes, for somebody who can't drag.
+ */
 internal val DragHandleDemo = ComponentDemo(
     slug = "drag-handle",
     name = "DragHandle",
     summary = "Every BottomSheet and ModalBottomSheet has a DragHandle already.",
+    knobs = listOf(handleInSheet),
+    tall = true,
+    code = {
+        if (this[handleInSheet]) {
+            Sample(
+                "BottomSheet",
+                "state = sheet",
+                "dragHandle = { DragHandle(state = sheet) }",
+                body = "Departures()",
+            )
+        } else {
+            Sample("DragHandle", "state = null")
+        }
+    },
 ) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
-    ) {
-        // No `LocalSheetState`, so this is the resting pill rather than the
-        // draggable one — a handle is drawn by the sheet, not dragged on its own.
-        DragHandle(state = null)
-        Text(
-            "Drawn by a sheet, not draggable on its own",
-            style = Theme.typography.labelSmall,
-            colour = Theme.colours.contentMuted,
-        )
+    val inSheet = this[handleInSheet]
+    // No hidden size, so the sheet is always there to press the handle of.
+    val sheet = rememberSheetState(
+        detents = listOf(SheetDetent.height("low", 160.dp), SheetDetent.Half, SheetDetent.Expanded),
+    )
+    Screen {
+        if (inSheet) {
+            BottomSheet(state = sheet, dragHandle = { DragHandle(state = sheet) }) { padding ->
+                Column(Modifier.pageScroll(barPadding = PaddingValues()).padding(padding)) {
+                    Departures(onPick = ::echo)
+                }
+            }
+        } else {
+            Surface(
+                modifier = Modifier.align(Alignment.Center).padding(Theme.spacing.md),
+                shape = Theme.shapes.panel,
+                containerColour = Theme.colours.surfaceRaised,
+            ) {
+                Column(
+                    modifier = Modifier.padding(Theme.spacing.md),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(Theme.spacing.sm),
+                ) {
+                    DragHandle(state = null)
+                    Text(
+                        "Drawn by a sheet, not draggable on its own",
+                        style = Theme.typography.labelSmall,
+                        colour = Theme.colours.contentMuted,
+                    )
+                }
+            }
+        }
     }
 }
 
