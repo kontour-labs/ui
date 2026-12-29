@@ -80,6 +80,14 @@ On `main`, and in the next release.
 - **A tap on an end of a `DateRangePicker`'s range no longer feels like a hold.** The tap
   starts a new range, and played the long press as the finger landed. Now an end has to
   be held to be felt.
+- **A mouse that carries a row in a sheet leaves the sheet where it is.** This is Svelte
+  only. A `ReorderableItem` dragged by the row itself, and anything else that is picked
+  up with a mouse, took the sheet along with it.
+- **A pinned `SheetPart` can take the place of another in one go.** This is Svelte only.
+  With one in an `{#if}` and one in its `{:else}`, neither was drawn after a change.
+- **A `TimelineRow` or `TimelineGroupRow` is no taller for a big node.** This is Svelte
+  only, in Chromium. A short row with an icon or several nodes in it was up to 11px too
+  tall.
 - **`ActivityCalendar` no longer crashes with small days.** This is Compose only. With a
   `cellSize` under 9dp it threw `Cannot coerce value to an empty range`, whether or not
   its days had marks.
