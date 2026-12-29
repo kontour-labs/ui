@@ -107,10 +107,17 @@ import kotlinx.coroutines.launch
  *   narrower than its own minimum keeps it until something moves, because
  *   calling back with a different value than the one just passed in is how
  *   controlled state gets into a loop.
+ * @param onValueChange Called with both ends as the reader changes either, many
+ *   times in a drag.
+ * @param valueRange The values at the start and the end of the track.
  * @param minDistance The narrowest the range may be, in the units of
  *   [valueRange]. `0f` lets the thumbs meet. Clamped to the range's own span, so
  *   a minimum wider than the track cannot invert the arithmetic.
  * @param steps Discrete stops *between* the ends. `0` is continuous.
+ * @param startContentDescription What a screen reader calls the thumb at the
+ *   start of the range.
+ * @param endContentDescription What a screen reader calls the thumb at the end
+ *   of the range.
  * @param stateDescription Turns the range into something a screen reader can
  *   say. Without it each thumb announces a bare percentage. Strongly
  *   recommended.

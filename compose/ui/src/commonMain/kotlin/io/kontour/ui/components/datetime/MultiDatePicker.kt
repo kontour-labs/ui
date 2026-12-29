@@ -79,6 +79,10 @@ fun MultiDatePicker(
      * way an unselectable one is; the weeks still scroll.
      */
     enabled: Boolean = true,
+    /**
+     * The day ringed as today, and the one the button back to today goes to.
+     * Null rings none.
+     */
     today: LocalDate? = null,
     isDateSelectable: (LocalDate) -> Boolean = { true },
     maxSelected: Int? = null,
@@ -87,14 +91,17 @@ fun MultiDatePicker(
     showDecorationLine: Boolean = decorationFor != null,
     /** See [DatePicker]. */
     previousIcon: ImageVector? = Theme.icons.chevronBack,
+    /** The arrow on a month, or null for no arrow. */
     nextIcon: ImageVector? = Theme.icons.chevronForward,
     /** See [DatePicker]. */
     todayIcon: ImageVector? = Theme.icons.today,
     /** See [DatePicker]: off by default, because the wheels need an `OverlayHost`. */
     chooserIcon: ImageVector? = null,
+    /** Which month is showing, for moving the picker from outside it. */
     navigation: CalendarNavigationState = rememberCalendarNavigationState(
         values.minOrNull() ?: today ?: remember { DatePickerDefaults.currentDate() }
     ),
+    /** How dates are written. */
     formats: LocaleFormats = Theme.formats,
     /** See [DatePicker]. */
     firstDayOfWeek: DayOfWeek = formats.conventions.firstDayOfWeek,
@@ -179,6 +186,14 @@ fun MultiDatePicker(
  * `done = true` so a phone's sheet has a Done button as well as its close.
  *
  * @param values The days chosen; empty shows [placeholder].
+ * @param onClick Called when the field is pressed, to open the picker.
+ * @param label What is written over the field, and what a screen reader calls
+ *   it.
+ * @param placeholder What it says while no days are chosen.
+ * @param supporting A line under the field: what the days are for, or what they
+ *   have to be.
+ * @param errorMessage What is wrong with them, in place of [supporting].
+ * @param formats How dates are written.
  */
 @Composable
 fun MultiDateField(

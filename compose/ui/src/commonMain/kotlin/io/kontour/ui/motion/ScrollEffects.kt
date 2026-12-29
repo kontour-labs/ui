@@ -58,6 +58,13 @@ enum class RevealVariant { FadeUp, FadeScale, FadeStart, FadeEnd }
  * for a list of departures.
  *
  * A no-op under reduced motion: the element is simply there.
+ *
+ * @param variant Where it comes from as it fades in: from below, from a side,
+ *   or from slightly smaller.
+ * @param threshold How much of it has to be in the window, from 0 to 1.
+ * @param delay How long it waits once it is in view, to have several arrive one
+ *   after another.
+ * @param distance How far it comes.
  */
 @Composable
 fun Modifier.revealOnScroll(

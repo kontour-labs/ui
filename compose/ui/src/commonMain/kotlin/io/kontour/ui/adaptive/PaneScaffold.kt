@@ -122,6 +122,8 @@ object PaneScaffoldDefaults {
  * detail is not kept this way: it is usually another stop each time it opens,
  * and the last one's scroll position is not the new one's.
  *
+ * @param focus Which pane to show where there is room for one: the detail, once
+ *   something is chosen.
  * @param onBack Called when back reaches the detail on one pane — the system
  *   back gesture, the edge swipe on iOS, ⌘[ or Alt+← on the desktop — and should
  *   clear the selection. The pane follows a gesture while it is under way, in
@@ -129,6 +131,9 @@ object PaneScaffoldDefaults {
  *   wherever the hand let go. Not called on two panes, where there is nothing
  *   to go back from, and not while a handler inside the detail — a stack of its
  *   own — has somewhere to go back to.
+ * @param list What there is to choose from, on the leading side.
+ * @param detail What is chosen, or something that says to choose where nothing
+ *   is.
  * @param twoPane Override the automatic choice, which is the window's width
  *   alone — two panes from 840dp. This used to claim it consulted the input
  *   modality as well, and never did; it should not start. The modality is
@@ -137,6 +142,11 @@ object PaneScaffoldDefaults {
  *   reflow to two at the first mouse movement. What the modality does change is
  *   the resize handle, which takes a full touch target when there is no
  *   pointer to aim it.
+ * @param listWeight How much of the width the list takes, from 0 to 1.
+ * @param resizable Whether the line between them can be moved, by a drag or
+ *   from the keyboard.
+ * @param showDivider Whether a line is drawn between them, where it can't be
+ *   moved.
  */
 @Composable
 fun ListDetailPaneScaffold(
@@ -204,6 +214,19 @@ fun ListDetailPaneScaffold(
  * being called until it has gone — so content that is only there while the pane
  * is wanted has to be kept by the caller for the length of the slide. The main
  * pane is the same composable open or closed, and keeps its state.
+ *
+ * @param main What the screen is about.
+ * @param supporting What helps with it: filters, a legend, what is related.
+ * @param supportingVisible Whether the supporting pane is there: beside the
+ *   content on two panes, in a sheet over it on one.
+ * @param onDismissSupporting Called when the reader sends the supporting pane
+ *   away, where it is a sheet.
+ * @param twoPane Whether the two sit side by side. By default the window's
+ *   width decides, from 840dp.
+ * @param supportingWeight How much of the width the supporting pane takes, from
+ *   0 to 1.
+ * @param showDivider Whether a line is drawn between them, where it can't be
+ *   moved.
  */
 @Composable
 fun SupportingPaneScaffold(

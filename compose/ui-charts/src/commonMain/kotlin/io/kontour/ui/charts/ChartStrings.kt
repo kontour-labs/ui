@@ -64,6 +64,12 @@ import io.kontour.ui.theme.phrase
  *   "1 March to 7 March".
  * @property sectorShare One sector's part of the whole: "Rent, 45%".
  * @property noData What a chart with nothing to show says it shows.
+ * @property lowerQuartileColumn A [ChartDataTable]'s column of the values that
+ *   boxes start at.
+ * @property medianColumn Its column of the lines across boxes.
+ * @property upperQuartileColumn Its column of the values that boxes end at.
+ * @property highColumn Its column of the high ends of boxes' whiskers.
+ * @property outliersColumn Its column of the values beyond boxes' whiskers.
  * @property total What the whole of a stack is called in its tooltip: a
  *   stacked bar's or area's, at the place chosen.
  * @property selectedRange What a range marked across a chart is said as:
@@ -145,6 +151,10 @@ data class ChartStrings(
          * These strings from an app's own resources, by field name, the way
          * `Strings.from` reads the library's: whatever [lookup] has no
          * translation for keeps [fallback]'s English.
+         *
+         * @param lookup Where the app's translations are.
+         * @param fallback What to use for a string that [lookup] has nothing
+         *   for.
          */
         fun from(lookup: StringLookup, fallback: ChartStrings = ChartStrings()): ChartStrings = ChartStrings(
             lineChart = lookup.text("lineChart") ?: fallback.lineChart,
@@ -226,7 +236,13 @@ data class ChartStrings(
  */
 val LocalChartStrings = staticCompositionLocalOf { ChartStrings() }
 
-/** Every word in these strings in [mode], for the gallery's pseudo-locales, as `Strings.pseudoLocalised` is. */
+/**
+ * Every word in these strings in [mode], for the gallery's pseudo-locales, as
+ * `Strings.pseudoLocalised` is.
+ *
+ * @param mode How the words are changed: accents and extra length, right to
+ *   left, or tall letters.
+ */
 fun ChartStrings.pseudoLocalised(mode: PseudoLocale): ChartStrings = mapped { pseudoLocalise(it, mode) }
 
 /** These strings with every word passed through [transform], the phrases' after they are filled in. */

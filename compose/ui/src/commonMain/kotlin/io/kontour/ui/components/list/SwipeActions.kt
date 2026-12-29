@@ -122,9 +122,16 @@ import kotlin.time.Duration.Companion.milliseconds
 /** One action revealed by swiping a row. */
 @Immutable
 class SwipeAction(
+    /** What it is called, on the button and to a screen reader. */
     val label: String,
+    /** The glyph on the button, over its label. */
     val icon: ImageVector,
+    /**
+     * What it does, called when the button is pressed or the row is swiped all
+     * the way.
+     */
     val onAction: () -> Unit,
+    /** The button's ground, which picks the colour of what is on it. */
     val background: Color,
     /**
      * Whether swiping clear past the reveal commits this action.
@@ -215,6 +222,8 @@ class SwipeActionsState internal constructor(
      *
      * For revealing the actions without a gesture — a "here is what this row
      * does" hint on first run, or closing every other row when one is opened.
+     *
+     * @param value Where to slide the row to: closed, or open on one side.
      */
     suspend fun animateTo(value: SwipeValue) {
         if (anchoredState.anchors.hasPositionFor(value)) {
@@ -442,6 +451,9 @@ object SwipeActionsDefaults {
  * @param end Revealed by swiping toward the leading edge. Conventionally the
  *   destructive ones, since that is the direction people already flick to
  *   delete. Same limit.
+ * @param state Where the row is, for one that is opened or closed by something
+ *   other than a finger.
+ * @param actionWidth How far the row goes for each action.
  * @param fullSwipeConfirmation Whether a full swipe shows its action done before
  *   it runs it: the action's icon turns into a tick, drawn, and the row holds at
  *   the far edge a moment longer to show it. Off runs the action the moment the
@@ -463,6 +475,7 @@ object SwipeActionsDefaults {
  *   where it sits centred on the row. Never less than its icon and label need,
  *   so it cannot be what drops a label at large type. `Dp.Infinity` lets the
  *   actions take a tall row's whole height, as they did before 0.4.
+ * @param content The row.
  */
 @Composable
 fun SwipeActions(
@@ -2138,10 +2151,19 @@ private const val TickEndY: Float = 0.3f
  * a gesture — pair it with a
  * [io.kontour.ui.overlay.Toast] carrying an undo action.
  *
+ * @param onDismissRequest Called when the row is swiped away. Take it off the
+ *   list here.
+ * @param label What dismissing is called, on the button and to a screen reader.
+ * @param icon The glyph on the button, over its label.
+ * @param background The button's ground, which picks the colour of what is on
+ *   it.
+ * @param state Where the row is, for one that is opened or closed by something
+ *   other than a finger.
  * @param actionShape The action's shape; see [SwipeActions].
  * @param fullSwipeConfirmation Whether the row shows a tick at the far edge before
  *   it is dismissed, as [SwipeActions] does. Off dismisses it the moment it gets
  *   there.
+ * @param content The row.
  */
 @Composable
 fun SwipeToDismiss(

@@ -137,6 +137,9 @@ private const val StretchAtSpeed = 5f
  * border — only reaches 1.59, and only in dark. That ramp separates fills from
  * each other; it does not bound controls.
  *
+ * @param checked Whether it is on.
+ * @param onCheckedChange Called with the new state, the moment a drag passes
+ *   the middle. Null in a row that is pressed instead.
  * @param contentDescription What the control is, for a screen reader, when nothing
  *   beside it says so: a lone "live vehicles" switch in a map's toolbar. Leave it `null` inside a [SelectionRow], which names the control
  *   by its label; a description here would be read as well.

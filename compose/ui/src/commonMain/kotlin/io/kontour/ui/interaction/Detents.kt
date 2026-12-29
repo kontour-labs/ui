@@ -129,6 +129,8 @@ class DetentTicker internal constructor(
      * The first call after a [reset] arms the ticker without firing: a drag that
      * starts on a detent has not crossed one, and a click as the finger lands is
      * a click for something that has not happened.
+     *
+     * @param index Which detent the gesture is on.
      */
     fun at(index: Float) {
         if (last.isNaN()) {
@@ -151,7 +153,11 @@ class DetentTicker internal constructor(
         }
     }
 
-    /** Same, for a detent identified by something other than a number. */
+    /**
+     * Same, for a detent identified by something other than a number.
+     *
+     * @param index Which detent the gesture is on.
+     */
     fun at(index: Int) = at(index.toFloat())
 
     /** Ends the gesture. The next [at] arms rather than fires. */
@@ -287,7 +293,11 @@ class HoldFeedback internal constructor(
         held = feedback.sustain(intent)
     }
 
-    /** How far through the hold is, 0 to 1. Every frame is fine. */
+    /**
+     * How far through the hold is, 0 to 1. Every frame is fine.
+     *
+     * @param fraction How far through it is, from 0 to 1.
+     */
     fun update(fraction: Float) {
         held?.update(fraction.coerceIn(0f, 1f))
     }

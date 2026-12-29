@@ -47,6 +47,10 @@ import io.kontour.ui.theme.Theme
  * **Reach for a [KeyValueList] instead** when there are several figures and none
  * of them is the headline. A screen with six `Stat`s has no headline, which is
  * the same as having none.
+ *
+ * @param alignment Which side its lines are lined up on.
+ * @param content The value, and its label with a bare `+`, and a second line or
+ *   a trend if it needs them.
  */
 @Composable
 inline fun Stat(
@@ -203,38 +207,72 @@ class StatScope @PublishedApi internal constructor() {
     /**
      * The label as any composable — the form every collecting scope has
      * beside `+`. Contributes nothing to the announcement; see [announcement].
+     *
+     * @param content The label, as an icon or a composable of your own.
      */
     fun label(content: @Composable ContentScope.() -> Unit) {
         label = content
     }
 
-    /** The number itself. */
+    /**
+     * The number itself.
+     *
+     * @param content The number, as a composable of your own: a counter that
+     *   animates.
+     */
     fun value(content: @Composable ContentScope.() -> Unit) {
         value = content
     }
 
-    /** The number, when it is plain text — the common case. */
+    /**
+     * The number, when it is plain text — the common case.
+     *
+     * @param text The number as it is drawn and read out.
+     */
     fun value(text: String) {
         spokenValue.append(text)
         value = { +text }
     }
 
-    /** A second line under the label. */
+    /**
+     * A second line under the label.
+     *
+     * @param content The line, as an icon or a composable of your own.
+     */
     fun supporting(content: @Composable ContentScope.() -> Unit) {
         supporting = content
     }
 
+    /**
+     * A second line under the label, when it is plain text.
+     *
+     * @param text The line as it is drawn and read out.
+     */
     fun supporting(text: String) {
         spokenRest += text
         supporting = { +text }
     }
 
-    /** Which way it has moved, and by how much. */
+    /**
+     * Which way it has moved, and by how much.
+     *
+     * @param direction Whether the change is good news, bad or neither, which
+     *   decides its colour.
+     * @param content How much it has moved by, as an icon or a composable of
+     *   your own.
+     */
     fun trend(direction: StatTrend, content: @Composable ContentScope.() -> Unit) {
         trendDirection = direction
         trend = content
     }
 
+    /**
+     * Which way it has moved, and by how much, when it is plain text.
+     *
+     * @param direction Whether the change is good news, bad or neither, which
+     *   decides its colour.
+     * @param text How much it has moved by, as it is drawn and read out.
+     */
     fun trend(direction: StatTrend, text: String) {
         trendDirection = direction
         spokenRest += text
@@ -246,6 +284,8 @@ class StatScope @PublishedApi internal constructor() {
      *
      * For a value a reader would mangle — "4 min" is fine, "PT4M" is not, and a
      * figure written "1.2k" should be said as "one thousand two hundred".
+     *
+     * @param spoken What a screen reader says for the whole of it.
      */
     fun announcement(spoken: String) {
         override = spoken

@@ -152,9 +152,13 @@ data class ColourScheme(
     val onSurfaceInverse: Color,
 
     // --- Content ---
+    /** Anything that the user reads to understand the screen. */
     val content: Color,
+    /** Supporting text: captions, timestamps, secondary labels. */
     val contentMuted: Color,
+    /** Placeholders and lesser hints. */
     val contentSubtle: Color,
+    /** Text and icons on a control that can't be used. */
     val contentDisabled: Color,
 
     // --- Lines ---
@@ -219,9 +223,13 @@ data class ColourScheme(
     val focusRing: Color,
 
     // --- Status ---
+    /** Something that worked. */
     val success: StatusColours,
+    /** Something that needs care. */
     val warning: StatusColours,
+    /** Something that failed, or can't be undone. */
     val danger: StatusColours,
+    /** Something worth knowing. */
     val info: StatusColours,
 
     // --- Overlays ---
@@ -287,6 +295,41 @@ data class ColourScheme(
  * ```
  * val ocean = lightColourScheme(accent = Color(0xFF0B6E99), focusRing = Color(0xFF0B6E99))
  * ```
+ *
+ * @param background The page itself.
+ * @param surface Cards, sheets and menus: anything that sits on the page.
+ * @param surfaceSunken Wells and inset areas: input fills, code blocks, table
+ *   stripes.
+ * @param surfaceIndicator The fill of a moving indicator, such as a segmented
+ *   control's thumb.
+ * @param surfaceRaised What is above a surface: menus over cards, dialogs.
+ * @param surfaceInverse The inverted ground of toasts and tooltips.
+ * @param onSurfaceInverse Text and icons on the inverted ground.
+ * @param content Anything that the user reads to understand the screen.
+ * @param contentMuted Supporting text: captions, timestamps, secondary labels.
+ * @param contentSubtle Placeholders and lesser hints.
+ * @param contentDisabled Text and icons on a control that can't be used.
+ * @param outline Dividers and decorative rules.
+ * @param outlineStrong The boundary of anything that can be pressed or typed
+ *   in.
+ * @param outlineSubtle The faintest rule the scheme offers, for dense lists.
+ * @param primary The solid call-to-action fill: near-black on light, near-white
+ *   on dark.
+ * @param onPrimary What is legible on `primary`.
+ * @param accent The brand tone, shaped exactly like the four status tones.
+ * @param brand The product's own colour, where nothing has to be legible on
+ *   top.
+ * @param focusRing The ring round what the keyboard is on.
+ * @param success Something that worked.
+ * @param warning Something that needs care.
+ * @param danger Something that failed, or can't be undone.
+ * @param info Something worth knowing.
+ * @param scrim Dims content behind a modal.
+ * @param overlayHover Tonal wash applied on hover, composited over whatever is
+ *   underneath.
+ * @param overlayPressed Tonal wash applied while pressed.
+ * @param overlayDragged Tonal wash applied while an element is being dragged.
+ * @param code How source code is drawn on the documentation site.
  */
 fun lightColourScheme(
     background: Color = Palette.White,
@@ -393,7 +436,44 @@ fun lightColourScheme(
     inactive = inactive,
 )
 
-/** The default dark scheme. Surfaces and muted tones come from `home html.dark`. */
+/**
+ * The default dark scheme. Surfaces and muted tones come from `home html.dark`.
+ *
+ * @param background The page itself.
+ * @param surface Cards, sheets and menus: anything that sits on the page.
+ * @param surfaceSunken Wells and inset areas: input fills, code blocks, table
+ *   stripes.
+ * @param surfaceIndicator The fill of a moving indicator, such as a segmented
+ *   control's thumb.
+ * @param surfaceRaised What is above a surface: menus over cards, dialogs.
+ * @param surfaceInverse The inverted ground of toasts and tooltips.
+ * @param onSurfaceInverse Text and icons on the inverted ground.
+ * @param content Anything that the user reads to understand the screen.
+ * @param contentMuted Supporting text: captions, timestamps, secondary labels.
+ * @param contentSubtle Placeholders and lesser hints.
+ * @param contentDisabled Text and icons on a control that can't be used.
+ * @param outline Dividers and decorative rules.
+ * @param outlineStrong The boundary of anything that can be pressed or typed
+ *   in.
+ * @param outlineSubtle The faintest rule the scheme offers, for dense lists.
+ * @param primary The solid call-to-action fill: near-black on light, near-white
+ *   on dark.
+ * @param onPrimary What is legible on `primary`.
+ * @param accent The brand tone, shaped exactly like the four status tones.
+ * @param brand The product's own colour, where nothing has to be legible on
+ *   top.
+ * @param focusRing The ring round what the keyboard is on.
+ * @param success Something that worked.
+ * @param warning Something that needs care.
+ * @param danger Something that failed, or can't be undone.
+ * @param info Something worth knowing.
+ * @param scrim Dims content behind a modal.
+ * @param overlayHover Tonal wash applied on hover, composited over whatever is
+ *   underneath.
+ * @param overlayPressed Tonal wash applied while pressed.
+ * @param overlayDragged Tonal wash applied while an element is being dragged.
+ * @param code How source code is drawn on the documentation site.
+ */
 fun darkColourScheme(
     background: Color = Palette.Ink,
     surface: Color = Palette.Slate850,
@@ -518,6 +598,42 @@ fun darkColourScheme(
  * ```
  * val mine = highContrastDarkColourScheme(background = Color(0xFF0A0A0B))
  *
+ * @param background The page itself.
+ * @param surface Cards, sheets and menus: anything that sits on the page.
+ * @param surfaceSunken Wells and inset areas: input fills, code blocks, table
+ *   stripes.
+ * @param surfaceIndicator The fill of a moving indicator, such as a segmented
+ *   control's thumb.
+ * @param surfaceRaised What is above a surface: menus over cards, dialogs.
+ * @param surfaceInverse The inverted ground of toasts and tooltips.
+ * @param onSurfaceInverse Text and icons on the inverted ground.
+ * @param content Anything that the user reads to understand the screen.
+ * @param contentMuted Supporting text: captions, timestamps, secondary labels.
+ * @param contentSubtle Placeholders and lesser hints.
+ * @param contentDisabled Text and icons on a control that can't be used.
+ * @param outline Dividers and decorative rules.
+ * @param outlineStrong The boundary of anything that can be pressed or typed
+ *   in.
+ * @param outlineSubtle The faintest rule the scheme offers, for dense lists.
+ * @param primary The solid call-to-action fill: near-black on light, near-white
+ *   on dark.
+ * @param onPrimary What is legible on `primary`.
+ * @param accent The brand tone, shaped exactly like the four status tones.
+ * @param brand The product's own colour, where nothing has to be legible on
+ *   top.
+ * @param focusRing The ring round what the keyboard is on.
+ * @param success Something that worked.
+ * @param warning Something that needs care.
+ * @param danger Something that failed, or can't be undone.
+ * @param info Something worth knowing.
+ * @param scrim Dims content behind a modal.
+ * @param overlayHover Tonal wash applied on hover, composited over whatever is
+ *   underneath.
+ * @param overlayPressed Tonal wash applied while pressed.
+ * @param overlayDragged Tonal wash applied while an element is being dragged.
+ * @param code How source code is drawn on the documentation site.
+ * @param inactive A mark that is off or not reached yet, beside the same mark
+ *   on: a switch's track, a timeline's stops.
  * @Test
  * fun myEnhancedTierIsEnhanced() {
  *     assertEquals(emptyList(), contrastFailures(mine, ContrastLevel.High))
@@ -685,6 +801,43 @@ fun highContrastLightColourScheme(
  * Every default is still the value the ratio demands, and a caller who supplies
  * nothing gets AAA. A caller who supplies a ground owns the ratio, and
  * [io.kontour.ui.a11y.contrastFailures] is the one call that checks it.
+ *
+ * @param background The page itself.
+ * @param surface Cards, sheets and menus: anything that sits on the page.
+ * @param surfaceSunken Wells and inset areas: input fills, code blocks, table
+ *   stripes.
+ * @param surfaceIndicator The fill of a moving indicator, such as a segmented
+ *   control's thumb.
+ * @param surfaceRaised What is above a surface: menus over cards, dialogs.
+ * @param surfaceInverse The inverted ground of toasts and tooltips.
+ * @param onSurfaceInverse Text and icons on the inverted ground.
+ * @param content Anything that the user reads to understand the screen.
+ * @param contentMuted Supporting text: captions, timestamps, secondary labels.
+ * @param contentSubtle Placeholders and lesser hints.
+ * @param contentDisabled Text and icons on a control that can't be used.
+ * @param outline Dividers and decorative rules.
+ * @param outlineStrong The boundary of anything that can be pressed or typed
+ *   in.
+ * @param outlineSubtle The faintest rule the scheme offers, for dense lists.
+ * @param primary The solid call-to-action fill: near-black on light, near-white
+ *   on dark.
+ * @param onPrimary What is legible on `primary`.
+ * @param accent The brand tone, shaped exactly like the four status tones.
+ * @param brand The product's own colour, where nothing has to be legible on
+ *   top.
+ * @param focusRing The ring round what the keyboard is on.
+ * @param success Something that worked.
+ * @param warning Something that needs care.
+ * @param danger Something that failed, or can't be undone.
+ * @param info Something worth knowing.
+ * @param scrim Dims content behind a modal.
+ * @param overlayHover Tonal wash applied on hover, composited over whatever is
+ *   underneath.
+ * @param overlayPressed Tonal wash applied while pressed.
+ * @param overlayDragged Tonal wash applied while an element is being dragged.
+ * @param code How source code is drawn on the documentation site.
+ * @param inactive A mark that is off or not reached yet, beside the same mark
+ *   on: a switch's track, a timeline's stops.
  */
 fun highContrastDarkColourScheme(
     background: Color = Palette.Black,
@@ -793,7 +946,12 @@ fun highContrastDarkColourScheme(
     inactive = inactive,
 )
 
-/** Picks the built-in scheme for a given mode and contrast tier. */
+/**
+ * Picks the built-in scheme for a given mode and contrast tier.
+ *
+ * @param dark Whether to use the dark scheme.
+ * @param contrast Which contrast tier to use.
+ */
 fun kontourColourScheme(dark: Boolean, contrast: ContrastLevel): ColourScheme = when {
     dark && contrast == ContrastLevel.High -> highContrastDarkColourScheme()
     dark -> darkColourScheme()

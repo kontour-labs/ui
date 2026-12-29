@@ -41,6 +41,10 @@ class IndexAlphabet(
      * By its first grapheme, as [formats] reads one — an accented letter, a
      * syllable, a flag — tried as it is, then capitalised, then by its own
      * script's rule, then folded.
+     *
+     * @param text The name to file.
+     * @param formats Reads the first letter and capitalises it, as the locale
+     *   does.
      */
     fun labelFor(text: String, formats: LocaleFormats): String {
         val first = formats.firstGrapheme(text.trimStart())
@@ -54,7 +58,12 @@ class IndexAlphabet(
         return other
     }
 
-    /** These labels, then [more]'s that are not already here: Russian's, then Latin's. */
+    /**
+     * These labels, then [more]'s that are not already here: Russian's, then
+     * Latin's.
+     *
+     * @param more The labels to put after these.
+     */
     operator fun plus(more: IndexAlphabet): IndexAlphabet =
         IndexAlphabet(labels + more.labels.filter { it !in set }, other)
 
@@ -107,6 +116,8 @@ class IndexAlphabet(
          * any language has some of, then [other]. Latin alone for a script with
          * no alphabet here: Chinese is indexed by something other than its
          * characters, and is left to the app.
+         *
+         * @param locale The language whose alphabet comes first.
          */
         fun forLocale(locale: Locale): IndexAlphabet {
             val tag = LocaleTag.of(locale)
@@ -181,7 +192,14 @@ private val ArabicForms = mapOf(
     'ة' to 'ه', 'ى' to 'ي', 'ؤ' to 'و', 'ئ' to 'ي',
 )
 
-/** Where a section starts in a list: the label it files under, and the item it starts at. */
+/**
+ * Where a section starts in a list: the label it files under, and the item it
+ * starts at.
+ *
+ * @property label The letter it files under.
+ * @property itemIndex The list item it starts at, counting headers and whatever
+ *   is above the first section.
+ */
 @Immutable
 class IndexSection(val label: String, val itemIndex: Int) {
     override fun equals(other: Any?): Boolean =
@@ -192,13 +210,22 @@ class IndexSection(val label: String, val itemIndex: Int) {
     override fun toString(): String = "IndexSection($label at $itemIndex)"
 }
 
-/** The items under one label, in the order they came. */
+/**
+ * The items under one label, in the order they came.
+ *
+ * @property label The letter they file under.
+ * @property items What is under it, in the order it came.
+ */
 @Immutable
 class IndexedGroup<T>(val label: String, val items: List<T>)
 
 /**
  * A list grouped under an [IndexAlphabet]'s labels, and where each group starts
  * in a `LazyColumn` laid out from it — what an [IndexScroller] jumps to.
+ *
+ * @property groups The groups that have something in them, in the alphabet's
+ *   order.
+ * @property sections Where each group starts, for an [IndexScroller].
  */
 @Immutable
 class IndexedItems<T>(val groups: List<IndexedGroup<T>>, val sections: List<IndexSection>)
@@ -217,6 +244,8 @@ class IndexedItems<T>(val groups: List<IndexedGroup<T>>, val sections: List<Inde
  * }
  * ```
  *
+ * @param alphabet The labels to file under, and their order.
+ * @param formats Reads the first letter of each name, as the locale does.
  * @param leadingItems Items the list shows before the first group — a search
  *   field, a pinned row — which every index is counted past.
  * @param headers Whether each group starts with a header item of its own, as

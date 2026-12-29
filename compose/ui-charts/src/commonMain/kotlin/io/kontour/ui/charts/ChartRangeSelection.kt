@@ -114,12 +114,25 @@ class ChartRangeSelectionState<X : Any, Y : Any> internal constructor(
     /** Whether nothing is marked. */
     val isEmpty: Boolean get() = xStart == null
 
-    /** Marks from [start] to [end] across, given in order. */
+    /**
+     * Marks from [start] to [end] across, given in order.
+     *
+     * @param start Where the range starts across.
+     * @param end Where the range ends across.
+     */
     fun select(start: X, end: X) {
         set(start, end, null, null)
     }
 
-    /** Marks a box from [xStart] to [xEnd] across and [yStart] to [yEnd] up, each given in order. */
+    /**
+     * Marks a box from [xStart] to [xEnd] across and [yStart] to [yEnd] up,
+     * each given in order.
+     *
+     * @param xStart Where the box starts across.
+     * @param xEnd Where the box ends across.
+     * @param yStart Where the box starts up.
+     * @param yEnd Where the box ends up.
+     */
     fun select(xStart: X, xEnd: X, yStart: Y, yEnd: Y) {
         set(xStart, xEnd, yStart, yEnd)
     }
@@ -161,6 +174,8 @@ class ChartRangeSelectionState<X : Any, Y : Any> internal constructor(
 /**
  * A [ChartRangeSelectionState], kept across recomposition, marking ranges in
  * [mode]: [across][ChartRangeMode.Across] by default.
+ *
+ * @param mode Whether a range is a stretch across the chart or a box on it.
  */
 @Composable
 fun <X : Any, Y : Any> rememberChartRangeSelectionState(

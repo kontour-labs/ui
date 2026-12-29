@@ -65,9 +65,22 @@ import kotlin.time.Duration.Companion.milliseconds
  * `Strings.search` without one: a search field shows no label, and with nothing
  * to name it a screen reader announced an unnamed edit box.
  *
+ * @param state What is typed in it.
+ * @param placeholder What it searches, "Search stops", which is also what a
+ *   screen reader calls it.
+ * @param searchIcon The glyph at the start, or null for none.
+ * @param clearIcon The clear button's glyph, there while there is something to
+ *   clear. Null for no button.
+ * @param clearLabel What a screen reader calls the clear button.
+ * @param supporting A line under the field, or null for none.
+ * @param debounce How long the typing has to stop for before [onQuery] is
+ *   called.
+ * @param onQuery Called when the text has settled, and first with what the
+ *   field starts with.
  * @param onSearch Called when the user submits from the keyboard. Fires
  *   immediately, bypassing the debounce, because an explicit submit should not
  *   wait.
+ * @param variant Whether it is drawn as an outline, a fill or neither.
  */
 @OptIn(FlowPreview::class)
 @Composable

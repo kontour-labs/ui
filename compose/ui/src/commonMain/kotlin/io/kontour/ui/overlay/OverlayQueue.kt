@@ -14,6 +14,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
  * One thing that wants the user's attention, and the conditions under which it
  * may have it.
  *
+ * @param id What tells it apart from the queue's other requests.
  * @param priority Higher wins. A forced update outranks onboarding, which
  *   outranks a review prompt.
  * @param prerequisites Ids that must already have been shown and dismissed.
@@ -83,13 +84,20 @@ class OverlayQueue internal constructor(private val sessionCount: Int) {
      *
      * Safe to call on every composition: re-registering the same id replaces its
      * condition rather than duplicating it.
+     *
+     * @param request What wants to be shown, and when it may be.
+     * @param condition Whether it is wanted now.
      */
     fun request(request: OverlayRequest, condition: () -> Boolean) {
         requests[request.id] = request
         conditions[request.id] = condition
     }
 
-    /** Removes a request entirely, whether or not it has been shown. */
+    /**
+     * Removes a request entirely, whether or not it has been shown.
+     *
+     * @param id The request's own id.
+     */
     fun withdraw(id: String) {
         requests.remove(id)
         conditions.remove(id)
@@ -134,17 +142,28 @@ class OverlayQueue internal constructor(private val sessionCount: Int) {
      * Call this whichever way the overlay was closed — confirmed, cancelled or
      * swiped away. The queue does not care why; it cares that the user is
      * finished with it.
+     *
+     * @param id The request's own id.
      */
     fun dismiss(id: String) {
         dismissed[id] = Unit
     }
 
-    /** Forgets that [id] was dismissed, so it can be shown again. */
+    /**
+     * Forgets that [id] was dismissed, so it can be shown again.
+     *
+     * @param id The request's own id.
+     */
     fun reset(id: String) {
         dismissed.remove(id)
     }
 
-    /** True when [id] has been dismissed this session. Also satisfies prerequisites. */
+    /**
+     * True when [id] has been dismissed this session. Also satisfies
+     * prerequisites.
+     *
+     * @param id The request's own id.
+     */
     fun wasDismissed(id: String): Boolean = dismissed.containsKey(id)
 }
 

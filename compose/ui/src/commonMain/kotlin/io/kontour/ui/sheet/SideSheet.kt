@@ -101,7 +101,9 @@ enum class SheetSide { Start, End }
  */
 @Composable
 fun ModalSideSheet(
+    /** Whether it is open. */
     visible: Boolean,
+    /** Called when the reader wants it gone. */
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     side: SheetSide = SheetSide.End,
@@ -120,10 +122,18 @@ fun ModalSideSheet(
      * edge are square. Mirrored for a sheet on the physical left.
      */
     shape: CornerBasedShape = Theme.shapes.sideSheet,
+    /** The sheet's ground. */
     containerColour: Color = Theme.colours.surfaceRaised,
+    /** The colour for text and icons on it. */
     contentColour: Color = Theme.colours.content,
+    /**
+     * Whether it dims what is behind it, and whether a press there gets
+     * through.
+     */
     scrim: ScrimStyle = ScrimStyle.Dimmed,
+    /** Whether a press outside, back or a drag towards its edge closes it. */
     dismissible: Boolean = true,
+    /** What a screen reader calls the press outside that closes it. */
     dismissLabel: String = Theme.strings.close,
     /**
      * Shown as a back button at the sheet's leading edge, above the content,
@@ -137,8 +147,13 @@ fun ModalSideSheet(
      * back means back, and a start-side sheet does not point the other way.
      */
     onBack: (() -> Unit)? = null,
+    /** What a screen reader calls the back button. */
     backLabel: String = Theme.strings.back,
+    /** The back button's glyph. */
     backIcon: ImageVector = Theme.icons.chevronBack,
+    /**
+     * What a screen reader calls the sheet as it opens, or null for nothing.
+     */
     paneTitle: String? = null,
     /**
      * Whether the screen behind shrinks back as the sheet comes in, under a
@@ -154,6 +169,7 @@ fun ModalSideSheet(
      * gesture bar at once, and it holds forms as often as a bottom sheet does.
      */
     windowInsets: WindowInsets = WindowInsets.allEdges,
+    /** What is in the sheet, in a column. */
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val host = LocalOverlayHost.current
@@ -284,22 +300,32 @@ fun ModalSideSheet(
  */
 @Composable
 fun SideSheet(
+    /** Whether it is there. */
     visible: Boolean,
     modifier: Modifier = Modifier,
+    /** Which edge it comes in from, by the reading direction. */
     side: SheetSide = SheetSide.End,
     /** See [ModalSideSheet]. */
     width: Dp = SideSheetDefaults.Width,
     /** See [ModalSideSheet]. */
     shape: CornerBasedShape = Theme.shapes.sideSheet,
+    /** The sheet's ground. */
     containerColour: Color = Theme.colours.surfaceRaised,
+    /** The colour for text and icons on it. */
     contentColour: Color = Theme.colours.content,
     /** See [ModalSideSheet]. */
     onBack: (() -> Unit)? = null,
+    /** What a screen reader calls the back button. */
     backLabel: String = Theme.strings.back,
+    /** The back button's glyph. */
     backIcon: ImageVector = Theme.icons.chevronBack,
+    /**
+     * What a screen reader calls the sheet as it opens, or null for nothing.
+     */
     paneTitle: String? = null,
     /** See [ModalSideSheet]. */
     windowInsets: WindowInsets = WindowInsets.allEdges,
+    /** What is in the sheet, in a column. */
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val motion = Theme.motion

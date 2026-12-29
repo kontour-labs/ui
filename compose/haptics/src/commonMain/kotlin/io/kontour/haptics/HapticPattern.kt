@@ -51,6 +51,8 @@ class HapticPattern internal constructor(val events: List<Event>) {
  * }
  * ```
  *
+ * @param block Adds the pattern's events, with [HapticPatternScope.at] and
+ *   [HapticPatternScope.after].
  * @throws IllegalArgumentException for a negative time, more than
  *   [HapticPattern.MaxEvents] events, or one starting after
  *   [HapticPattern.MaxDuration].
@@ -73,7 +75,12 @@ annotation class HapticPatternDsl
 class HapticPatternScope internal constructor() {
     private val events = mutableListOf<HapticPattern.Event>()
 
-    /** Starts [primitive] [time] after the start of the pattern. */
+    /**
+     * Starts [primitive] [time] after the start of the pattern.
+     *
+     * @param time How long after the pattern starts.
+     * @param primitive What to play.
+     */
     fun at(time: Duration, primitive: HapticEffect.Primitive) {
         require(!time.isNegative()) { "An event cannot start before its pattern: $time" }
         events += HapticPattern.Event(time, primitive)
@@ -83,6 +90,9 @@ class HapticPatternScope internal constructor() {
      * Starts [primitive] [gap] after the previous event ends — by its nominal
      * length, which is what Android's own compositions mean by a delay. The first
      * event starts [gap] after the start.
+     *
+     * @param gap How long to wait once the event before has ended.
+     * @param primitive What to play.
      */
     fun after(gap: Duration, primitive: HapticEffect.Primitive) {
         require(!gap.isNegative()) { "A gap cannot be negative: $gap" }

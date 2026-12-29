@@ -158,10 +158,15 @@ import kotlin.math.min
  */
 @Immutable
 data class Shapes(
+    /** The smallest corner, 10dp. */
     val extraSmall: CornerBasedShape = SquircleShape(10.dp),
+    /** One step up, 16dp. */
     val small: CornerBasedShape = SquircleShape(16.dp),
+    /** Two steps up, 22dp. */
     val medium: CornerBasedShape = SquircleShape(22.dp),
+    /** Three steps up, 28dp. */
     val large: CornerBasedShape = SquircleShape(28.dp),
+    /** The largest corner, 34dp. */
     val extraLarge: CornerBasedShape = SquircleShape(34.dp),
     /**
      * Round from what a thing *is*, rather than from how tall it happens to be.
@@ -374,6 +379,8 @@ data class Shapes(
  * capsules. Two lines instead of thirteen, and the one line that differs from
  * the library is the one a reader should be looking at.
  *
+ * @param extraSmall The smallest corner, which the rest are built up from.
+ * @param step How much rounder each size is than the one below it.
  * @param smoothing Applied to every squircle in the scale, and the reason it is
  *   an argument here rather than a [Shapes] field. [SquircleShape.DefaultSmoothing]
  *   explains why a scale must not mix two smoothings; this is how a consumer
@@ -518,6 +525,10 @@ data class CapsuleCornerSize(val cap: Dp = Dp.Infinity) : CornerSize {
  *
  * Deferred for the same reason [inset] is: a percentage has no value until there
  * is a size to take it of.
+ *
+ * @property from The corner at 0.
+ * @property to The corner at 1.
+ * @property fraction How far from the one to the other it is.
  */
 @Immutable
 data class LerpCornerSize(
@@ -531,7 +542,12 @@ data class LerpCornerSize(
     }
 }
 
-/** Every corner of this shape, [fraction] of the way to [other]'s. */
+/**
+ * Every corner of this shape, [fraction] of the way to [other]'s.
+ *
+ * @param other The shape at 1.
+ * @param fraction How far towards [other] it is: 0 is this shape.
+ */
 fun CornerBasedShape.lerpCorners(other: CornerBasedShape, fraction: Float): CornerBasedShape = copy(
     topStart = LerpCornerSize(topStart, other.topStart, fraction),
     topEnd = LerpCornerSize(topEnd, other.topEnd, fraction),
@@ -592,6 +608,8 @@ fun CornerBasedShape.trailingCornersOnly(): CornerBasedShape = copy(
  * Floors at zero, so an inset larger than the radius gives a square corner
  * rather than an inverted one, and preserves the shape it is called on — inset a
  * squircle and you get a squircle.
+ *
+ * @param gap How far inside this shape the nested one sits.
  */
 fun CornerBasedShape.inset(gap: Dp): CornerBasedShape = copy(
     topStart = InsetCornerSize(topStart, gap),
@@ -663,6 +681,8 @@ private data class InsetCornerSize(val base: CornerSize, val gap: Dp) : CornerSi
  *
  * So [OutsetCornerSize] reconstructs the inner box by subtracting the gap it knows
  * it added, resolves there, and only then grows.
+ *
+ * @param gap How far outside this shape the larger one sits.
  */
 fun CornerBasedShape.outset(gap: Dp): CornerBasedShape = copy(
     topStart = OutsetCornerSize(topStart, gap),
@@ -722,6 +742,9 @@ private data class OutsetCornerSize(val base: CornerSize, val gap: Dp) : CornerS
  * [io.kontour.ui.theme.ComponentDefaults] and is resolved out of the token
  * rather than restated. A `CornerSize` resolves the token; a `Dp` at the call
  * site restates it.
+ *
+ * @param floor The least that a rounded corner is rounded by; a square one
+ *   stays square. Null leaves the shape as it is.
  */
 fun CornerBasedShape.atLeast(floor: Dp?): CornerBasedShape =
     if (floor == null) this else copy(

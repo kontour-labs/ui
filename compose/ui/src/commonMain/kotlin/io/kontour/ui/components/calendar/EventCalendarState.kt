@@ -186,6 +186,8 @@ class EventCalendarState internal constructor(
     /**
      * Shows [view], about the same day. Three days, or several weeks, start
      * their page at the day, or its week.
+     *
+     * @param view The view to change to.
      */
     fun show(view: CalendarView) {
         show(date, view)
@@ -198,6 +200,10 @@ class EventCalendarState internal constructor(
      * shown as the nearest one it does: a day as three days or the week, a
      * month as the week. With none near enough, [date] is shown in the view
      * already on show.
+     *
+     * @param date The day to go to: the period on screen becomes the one it is
+     *   in.
+     * @param view The view to show it in, which stays as it is unless given.
      */
     fun show(date: LocalDate, view: CalendarView = this.view) {
         val view = offered(view) ?: this.view
@@ -212,6 +218,8 @@ class EventCalendarState internal constructor(
      * Shows [count] weeks side by side in the week view — 1 to 6 — from the
      * week [date] is in. In another view, the week view will show as many
      * when it is shown.
+     *
+     * @param count How many weeks, from 1 to 6. Anything else throws.
      */
     fun showWeeks(count: Int) {
         require(count in 1..MaxWeekCount) { "A week view shows 1 to $MaxWeekCount weeks, not $count." }
@@ -223,6 +231,9 @@ class EventCalendarState internal constructor(
      * Steps [periods] days, weeks, months or years on — back, if negative —
      * whichever the view shows. A month step keeps the day of the month where
      * the month has it, and the last day where it does not.
+     *
+     * @param periods How many days, weeks, months or years to move by. Negative
+     *   goes back.
      */
     fun step(periods: Int) {
         val target = this.periods.startOf(period + periods, view)

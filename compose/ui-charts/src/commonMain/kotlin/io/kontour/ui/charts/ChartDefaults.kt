@@ -29,6 +29,17 @@ object ChartDefaults {
      * the page's. It was the surface colour always, so on a card or the page a
      * sector's gaps, a point's halo and a pin's fill were a different shade
      * from the ground around them.
+     *
+     * @param series The palette series take their colours from, in slot order.
+     * @param grid The gridlines across the plot.
+     * @param axis The baseline, and a rule's line.
+     * @param label The axes' tick labels and titles.
+     * @param selection The line that marks the selected value.
+     * @param patternInk What a fill pattern is drawn in, over a series' colour.
+     * @param ground The page under the chart: the ring around a selected point,
+     *   and the gap between a sector chart's sectors.
+     * @param ramp A heat map's shades, from its least value to its most,
+     *   blended between: at least two.
      */
     @Composable
     @ReadOnlyComposable
@@ -51,6 +62,10 @@ object ChartDefaults {
      * tier with the palette. It was the theme's primary, an activity
      * calendar's, which in the library's own theme is an ink near black: a heat
      * map beside violet bars read as a different component.
+     *
+     * @param empty The colour of a cell with nothing in it, which the shades
+     *   start a step away from.
+     * @param full The colour of the greatest value.
      */
     @Composable
     @ReadOnlyComposable

@@ -168,6 +168,8 @@ object ListItemDefaults {
  * round, and no `Arrangement.spacedBy` step makes that a group. The docs'
  * `patterns.md` has the spacing round a list.
  *
+ * @param onClick Called when the row is pressed. Null for a row that only says
+ *   something.
  * @param position Which corners round. See [GroupPosition]; a group of rows
  *   should read as one object, not a stack of separate cards.
  * @param selected Marks the current row in a list that picks one. Requires
@@ -175,6 +177,10 @@ object ListItemDefaults {
  * @param role What a screen reader announces. `Role.Button` for a row that
  *   navigates, `Role.RadioButton` for one of a set, `Role.Checkbox` for one that
  *   toggles.
+ * @param selectedContainerColour The row's fill while it is [selected].
+ * @param contentColour The colour of the row's label.
+ * @param content The label, with a bare `+`, and what goes under, over, before
+ *   and after it.
  */
 @Composable
 fun ListItem(
@@ -501,6 +507,7 @@ internal fun ListItemImpl(
  * with one and its last child ends with one. [textInset] sets the inset outright
  * where that reading is not the one wanted.
  *
+ * @param title What the group is, as a heading over it.
  * @param supporting Sits under the title, above the rows. For what the group
  *   *is*.
  * @param footer Sits under the rows. For what the setting *does* — the sentence
@@ -516,6 +523,7 @@ internal fun ListItemImpl(
  *   supporting line and the footer start. Unspecified lines each up with the
  *   content beside it, as above: [ListItemDefaults.ContentInset] next to a row,
  *   and none next to anything else. `0.dp` is flush whatever the content is.
+ * @param content The rows, one under another.
  */
 @Composable
 fun ListSection(
@@ -808,6 +816,10 @@ internal fun SectionFooter(
  * Starts [ListItemDefaults.ContentInset] in, where the rows' content does.
  * Inside a [ListSection] that is decided by what the section holds — see its
  * `textInset`.
+ *
+ * @param supporting A line under the title.
+ * @param action A control at the end, such as a `TextButton`.
+ * @param title What the rows under it are.
  */
 @Composable
 fun SectionHeader(
@@ -882,6 +894,8 @@ private fun SectionHeaderImpl(
  *
  * Equivalent to calling [GroupPosition.of] per item; useful when the list is
  * short enough to build eagerly and you would rather not repeat the size.
+ *
+ * @param count How many rows there are.
  */
 fun listPositions(count: Int): List<GroupPosition> =
     List(count) { index -> GroupPosition.of(index, count) }

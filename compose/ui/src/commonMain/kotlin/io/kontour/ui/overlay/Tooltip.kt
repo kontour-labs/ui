@@ -114,9 +114,14 @@ object TooltipDefaults {
  * *not* set semantics for that reason: a screen reader would otherwise announce
  * the same string twice.
  *
+ * @param text What it says.
+ * @param side Which side of the control it opens on where there is room.
+ * @param alignment How it lines up along that side.
  * @param enabled Turn it off rather than swapping the modifier out, so the
  *   hover and focus tracking are not torn down and rebuilt on every state
  *   change.
+ * @param interactionSource The control's own, where it has one, so that its
+ *   hovers and focus open the tooltip.
  */
 @Composable
 fun Modifier.tooltip(
@@ -147,6 +152,13 @@ fun Modifier.tooltip(
  * set at the bubble's own size and ink. Like the `text` form it sets no
  * semantics, and for the same reason: what the tooltip says, the control's own
  * `contentDescription` must say already.
+ *
+ * @param side Which side of the control it opens on where there is room.
+ * @param alignment How it lines up along that side.
+ * @param enabled Whether it opens. One that is open closes.
+ * @param interactionSource The control's own, where it has one, so that its
+ *   hovers and focus open the tooltip.
+ * @param content What it says, as `+"Filter"`, with an icon if it needs one.
  */
 @Composable
 fun Modifier.tooltip(
@@ -292,6 +304,12 @@ fun Modifier.tooltip(
  * For teaching a feature the user has not found at all, use
  * [Modifier.coachmark] instead — it goes through the [OverlayQueue] and so
  * cannot collide with five other features having the same idea.
+ *
+ * @param visible Whether it is showing.
+ * @param side Which side of its parent it opens on where there is room.
+ * @param alignment How it lines up along that side.
+ * @param onDismissRequest Called when the reader presses anywhere else.
+ * @param content What it says, as `+"Filter"`, with an icon if it needs one.
  */
 @Composable
 fun Tooltip(
@@ -551,11 +569,19 @@ private fun TooltipBubble(content: @Composable ContentScope.() -> Unit, modifier
  * inert rather than throwing, since a coach mark is by definition optional.
  *
  * @param id Stable across releases — it is what "already seen this" is keyed on.
+ * @param title What the tip is about, in a few words.
+ * @param message What the reader should know.
+ * @param icon A glyph beside the title, or null for none.
+ * @param side Which side of the control it opens on where there is room.
+ * @param alignment How it lines up along that side.
  * @param priority Higher shows first. See [OverlayRequest].
+ * @param minSessions How many times the app has to have been opened first.
  * @param prerequisites Other coach-mark ids that must be dismissed first, for
  *   teaching a sequence in order.
  * @param tone The bubble's colour: the accent by default, any [Tone] the tip is
  *   better said in.
+ * @param dismissLabel The button that closes it.
+ * @param enabled Whether it may be shown now.
  */
 @Composable
 fun Modifier.coachmark(

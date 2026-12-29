@@ -78,6 +78,10 @@ import io.kontour.ui.theme.cornerReaches
  * @param position Where this bubble sits in a run from one sender.
  * @param showTail Whether the last bubble of a run points at its sender. Off for a
  *   quieter thread, or one where each message is already set apart.
+ * @param containerColour The bubble's fill, which goes by whose message it is
+ *   unless given.
+ * @param contentColour The text on it. The time and status under the message
+ *   are a fainter shade of it.
  * @param shape The bubble's corners. The ones between bubbles of a run take
  *   [joinedCorner] instead.
  * @param joinedCorner The radius on the sender's side where two bubbles of a run
@@ -185,7 +189,12 @@ enum class BubbleSide {
 
 /** What a [ChatBubble] takes by default. */
 object ChatBubbleDefaults {
-    /** `primary` for the user's own messages, a quiet ground for everyone else's. */
+    /**
+     * `primary` for the user's own messages, a quiet ground for everyone
+     * else's.
+     *
+     * @param side Whose message it is.
+     */
     @Composable
     @ReadOnlyComposable
     fun containerColour(side: BubbleSide): Color = when (side) {
@@ -193,7 +202,11 @@ object ChatBubbleDefaults {
         BubbleSide.Incoming -> Theme.colours.surfaceSunken
     }
 
-    /** The text colour that goes with [containerColour]. */
+    /**
+     * The text colour that goes with [containerColour].
+     *
+     * @param side Whose message it is.
+     */
     @Composable
     @ReadOnlyComposable
     fun contentColour(side: BubbleSide): Color = when (side) {

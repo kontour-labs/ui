@@ -182,6 +182,9 @@ enum class MarqueeTravel {
  *   ticker that never stops — appropriate for a live status line, and not for a
  *   list of labels, where a dozen rows all scrolling at once is a screen nobody
  *   can read.
+ * @param pause How long it waits before it sets off, and between passes: long
+ *   enough to read the first words standing still.
+ * @param velocity How far it goes in a second.
  * @param gap How far behind the text its next copy follows. Back and forth
  *   there is no next copy, and it is not used.
  * @param draggable Whether the text can be pulled sideways to read it by hand.

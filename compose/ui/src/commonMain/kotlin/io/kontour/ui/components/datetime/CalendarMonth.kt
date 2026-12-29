@@ -219,11 +219,14 @@ object CalendarMonthDefaults {
  * to know which one it is in.
  *
  * @param month Any date within the month to show; only its year and month matter.
+ * @param isSelected Which days are chosen.
+ * @param onSelectedChange Called with a day when it is pressed.
  * @param enabled Whether any day can be chosen. Disabled, every day is shown
  *   the way an unselectable one is, and a drag selects nothing.
  * @param isDateSelectable Days for which this returns false are shown but not
  *   selectable — greyed rather than hidden, so the calendar keeps its shape and
  *   the user can see *why* a date is unavailable.
+ * @param today The day to ring as today, or null for none.
  * @param decorationFor What to draw on a day besides its number — dots, a few
  *   characters, an icon, a colour of its own: see [DayDecoration]. Null for a
  *   day drawn as usual.
@@ -235,6 +238,7 @@ object CalendarMonthDefaults {
  * @param rangePositionOf Where a day sits in a selected range. Days in the
  *   middle get a square fill so the run reads as continuous; the ends get the
  *   rounded cap.
+ * @param formats How dates are written.
  */
 @Composable
 fun CalendarMonth(

@@ -227,6 +227,9 @@ private const val SegmentSquash = 0.16f
  *
  * @param value The option chosen. One of [options]; a value that is not draws
  *   no segment as chosen.
+ * @param options What there is to choose from, in order.
+ * @param onValueChange Called with the option when one is chosen, and as a drag
+ *   passes from one to the next.
  * @param optionLabel The words on an option's segment, which a screen reader
  *   reads as well. The default, `toString()`, is for a prototype: an enum's
  *   name, `LIGHT` or `Light`, is what it shows and says, and no translation
@@ -271,6 +274,10 @@ fun <T> SegmentedControl(
  * The overload taking values is the one to reach for when the options are
  * values of your own, so that nothing maps an index back to one.
  *
+ * @param options What each segment says, in order.
+ * @param selectedIndex Which segment is chosen, from 0.
+ * @param onSelectedIndexChange Called with the segment when one is chosen, and
+ *   as a drag passes from one to the next.
  * @param icons A glyph before each option's words, by position, or null for
  *   one without; shorter than [options], the rest go without.
  */

@@ -57,6 +57,10 @@ fun pageBack(): (() -> Unit)? = LocalPageBack.current
  * ```kotlin
  * CompositionLocalProvider(LocalPageBack provides rememberPageBack(canGoBack, onBack)) { page() }
  * ```
+ *
+ * @param enabled Whether there is anywhere to go back to from this page.
+ * @param fallback What going back does where there is no back dispatcher: in a
+ *   preview or a test.
  */
 @Composable
 fun rememberPageBack(enabled: Boolean, fallback: () -> Unit): (() -> Unit)? {

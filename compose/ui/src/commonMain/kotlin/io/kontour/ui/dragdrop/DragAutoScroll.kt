@@ -31,6 +31,10 @@ import kotlin.time.Duration.Companion.seconds
  *
  * A region starts only once the carried thing has been somewhere other than its
  * edge, so picking something up beside an edge does not throw the list.
+ *
+ * @param state The scroll state of what this is on.
+ * @param orientation Which way it scrolls.
+ * @param enabled Whether a drag near its ends moves it.
  */
 fun Modifier.dragAutoScroll(
     state: ScrollableState,

@@ -52,6 +52,9 @@ object ContrastThreshold {
  * contrastRatio(Color(0xFFBB86FC), Color.White)  // 2.10 — fails body text
  * contrastRatio(Color(0xFF6D28D9), Color.White)  // 7.10 — passes AAA
  * ```
+ *
+ * @param foreground The colour drawn on top: the text or the glyph.
+ * @param background The colour behind it, which has to be opaque.
  */
 fun contrastRatio(foreground: Color, background: Color): Float {
     val resolved = if (foreground.alpha < 1f) foreground.compositeOver(background) else foreground
@@ -60,7 +63,14 @@ fun contrastRatio(foreground: Color, background: Color): Float {
     return (max(a, b) + 0.05f) / (min(a, b) + 0.05f)
 }
 
-/** Whether [foreground] on [background] clears [threshold]. */
+/**
+ * Whether [foreground] on [background] clears [threshold].
+ *
+ * @param foreground The colour drawn on top: the text or the glyph.
+ * @param background The opaque colour behind it.
+ * @param threshold The ratio to reach. One of [ContrastThreshold]'s, which
+ *   starts at the one for body text.
+ */
 fun meetsContrast(
     foreground: Color,
     background: Color,
@@ -86,6 +96,8 @@ fun meetsContrast(
  * about its own scheme, once, in a test:
  *
  * ```kotlin
+ * @param scheme The colours to check: its `brand` is measured on its own
+ *   `background`.
  * @Test
  * fun theLogoRedStaysDecorative() {
  *     assertFalse(brandIsSafeForText(myBrandScheme(dark = true)))
@@ -108,6 +120,11 @@ fun brandIsSafeForText(scheme: ColourScheme): Boolean =
  * ```
  * val labelColour = contentColourFor(routeColour) // white on a dark route, ink on a yellow one
  * ```
+ *
+ * @param background The colour the words or the glyph will sit on.
+ * @param light The one of the pair to use on a dark ground, and where the two
+ *   read equally well.
+ * @param dark The one of the pair to use on a light ground.
  */
 fun contentColourFor(
     background: Color,
@@ -174,6 +191,8 @@ fun contrastEdge(colour: Color = Theme.colours.outline): BorderStroke? =
  *
  * Returns `null` at the standard tier, where the tint and the label's weight
  * already carry it, so nothing there changes.
+ *
+ * @param colour The colour of the edge, the accent unless you say otherwise.
  */
 @Composable
 @ReadOnlyComposable

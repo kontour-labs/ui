@@ -71,6 +71,8 @@ val LocalRedacted = compositionLocalOf { false }
  *
  * @param enabled False draws the content normally, which is the whole of
  *   "unredacted": `Redacted(false) { … }` inside a redacted subtree.
+ * @param content What to draw as placeholders: the real thing, with stand-in
+ *   values.
  */
 @Composable
 fun Redacted(enabled: Boolean = true, content: @Composable () -> Unit) {
@@ -121,6 +123,8 @@ internal val LocalRedactionSweep = compositionLocalOf<State<Float>?> { null }
  *
  * @param shape The placeholder's corners. A node that is already round — an
  *   avatar — should say so, since the drawing is clipped rather than derived.
+ * @param enabled Whether it is a placeholder now, which the [Redacted] round it
+ *   says unless given.
  */
 @Composable
 fun Modifier.redacted(

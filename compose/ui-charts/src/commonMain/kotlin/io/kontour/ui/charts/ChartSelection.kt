@@ -39,6 +39,8 @@ class ChartSelectionState<X : Any> internal constructor(initialX: X?) {
     /**
      * Selects [x]. A value between two of the chart's places selects the
      * nearer, as a tap there would.
+     *
+     * @param x The place to select.
      */
     fun select(x: X) {
         this.x = x
@@ -94,6 +96,8 @@ enum class ChartHoverSelection {
 
 /**
  * A [ChartSelectionState], kept across recomposition, starting at [initialX].
+ *
+ * @param initialX The place that is selected to start with, or null for none.
  */
 @Composable
 fun <X : Any> rememberChartSelectionState(initialX: X? = null): ChartSelectionState<X> =

@@ -94,12 +94,16 @@ enum class SortDirection {
  *
  * @param column The key of the column, as given to `column(key = …)`: its title,
  *   unless it was given another.
+ * @param direction Whether the smallest or the largest comes first.
  */
 @Immutable
 data class TableSort(val column: Any, val direction: SortDirection = SortDirection.Ascending) {
     /**
      * The sort after a tap on [column]'s header: the other way round if it is
      * this column, ascending by it if it is another.
+     *
+     * @param column The key of the column that was pressed, which is its title
+     *   unless it was given one.
      */
     fun toggled(column: Any): TableSort = if (column == this.column) {
         copy(
@@ -138,7 +142,20 @@ data class TableColours(
 
 /** What a [Table] takes by default. */
 object TableDefaults {
-    /** Clear on the page, with the list rows' sunken ground for stripes and their accent for selection. */
+    /**
+     * Clear on the page, with the list rows' sunken ground for stripes and
+     * their accent for selection.
+     *
+     * @param container Behind the whole table.
+     * @param header Behind the header and the footer.
+     * @param headerContent The column titles.
+     * @param content The cells.
+     * @param stripe Every other row, when striped.
+     * @param selected A selected row.
+     * @param selectedContent A selected row's cells.
+     * @param lines The rules between rows and columns.
+     * @param headerLine The rules under the header and over the footer.
+     */
     @Composable
     @ReadOnlyComposable
     fun colours(
@@ -197,7 +214,11 @@ class TableState internal constructor(
     /** How far across they can scroll. Nought for a table that fits. */
     val maxHorizontalOffset: Int get() = horizontal.maxValue
 
-    /** Scrolls the columns across to [offset] px, clamped to what there is. */
+    /**
+     * Scrolls the columns across to [offset] px, clamped to what there is.
+     *
+     * @param offset How far across, in pixels from the start.
+     */
     suspend fun scrollHorizontallyTo(offset: Int) {
         horizontal.scroll { scrollBy((offset - horizontal.value).toFloat()) }
     }

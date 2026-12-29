@@ -135,13 +135,21 @@ private const val FoldAfterRestMillis = 350L
  *
  * @param value The value shown, and the row the wheel opens on. One of
  *   [options]; anything else opens on the first.
+ * @param options What there is to choose from, in order.
+ * @param onValueChange Called with every row the wheel passes, which is what
+ *   the field shows.
+ * @param label What is being chosen, over the field.
  * @param optionLabel How each option reads, in the field and on the wheel.
+ * @param supporting A line under the field: what the choice is for.
+ * @param errorMessage What is wrong with the choice, in place of [supporting].
+ * @param leadingIcon A glyph at the start of the field, or null for none.
  * @param visibleItems How many rows the open wheel shows. Odd, so one sits in
  *   the middle, over where the field was.
  * @param infinite Whether the wheel wraps around; see
  *   [io.kontour.ui.components.datetime.WheelPicker]'s `infinite`.
  * @param dragToPick Whether a vertical drag on the closed field turns the wheel
  *   straight away. Off, only a tap opens it.
+ * @param variant Whether it is drawn as an outline, a fill or neither.
  * @param state Whether the wheel is open, hoisted — shared with [Select].
  * @param onValueChangeFinished Called when the wheel comes to rest after the
  *   reader turned it, on the row it stopped on. [onValueChange] follows every

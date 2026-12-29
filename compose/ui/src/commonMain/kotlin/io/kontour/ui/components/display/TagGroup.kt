@@ -126,6 +126,8 @@ enum class TagFlow {
  *   room between them.
  * @param flow Which way a [TagJoin.Flow] group's arrows point: towards the
  *   last part, the default, or towards the first. Nothing to the other joins.
+ * @param content Declares the parts, in order, with one [TagGroupScope.item]
+ *   each.
  */
 @Composable
 fun TagGroup(
@@ -298,12 +300,18 @@ class TagGroupScope internal constructor() {
     /**
      * A part, which takes what a [Tag] takes.
      *
+     * @param tone What this part means, which decides its colours.
      * @param containerColour An explicit background, overriding [tone]. The
      *   text colour is derived from it, as a tag's is.
      * @param onClick What a press does, or `null` for a part that is only a
      *   label.
+     * @param enabled Whether this part can be pressed, where it has an
+     *   [onClick].
      * @param contentDescription Overrides what the part announces, for text
      *   that is an abbreviation.
+     * @param interactionSource Where this part's presses, hovers and focus are
+     *   reported, for when you need to watch them.
+     * @param content The part's label, and an icon beside it if it has one.
      */
     fun item(
         tone: Tone = Tone.Neutral,

@@ -102,6 +102,7 @@ import kotlin.math.roundToInt
  * which is a good deal more than the left half of the glyph.
  *
  * @param value The score. Clamped into `0f..count`.
+ * @param count How many marks there are.
  * @param allowHalf Whether a press or drag can stop on a half mark. Off by
  *   default: a rating that emits 3.5 when every caller expected 3 or 4 is a
  *   change of contract, not a nicety. On, the left half of a mark is `.5` and
@@ -123,6 +124,9 @@ import kotlin.math.roundToInt
  *   common rating on any screen.
  * @param icon The empty mark. Defaults to a star outline.
  * @param filledIcon The full mark. Defaults to a filled star.
+ * @param markSize How large each mark is.
+ * @param stateDescription How the score is said, from its value. Null says how
+ *   many out of how many.
  * @param onValueChangeFinished Called once the score has been set — when a press
  *   or a drag lifts, or a mark is chosen from the keyboard — as a slider's is. For
  *   saving the score, where [onValueChange] would save every mark a drag crossed.
@@ -614,7 +618,9 @@ data class RatingColours(
     val filled: Color,
     /** The outline of a mark, and the part a partial score leaves empty. */
     val empty: Color,
+    /** The marks that are filled, while it is disabled. */
     val filledDisabled: Color,
+    /** The marks that are not, while it is disabled. */
     val emptyDisabled: Color,
 )
 
@@ -623,7 +629,16 @@ object RatingDefaults {
     /** Five, which is what a rating means to almost everybody. */
     const val Count: Int = 5
 
-    /** The theme's colours for a rating: warning-yellow marks on a strong outline. */
+    /**
+     * The theme's colours for a rating: warning-yellow marks on a strong
+     * outline.
+     *
+     * @param filled The filled part of a mark.
+     * @param empty The outline of a mark, and the part a partial score leaves
+     *   empty.
+     * @param filledDisabled The marks that are filled, while it is disabled.
+     * @param emptyDisabled The marks that are not, while it is disabled.
+     */
     @Composable
     @ReadOnlyComposable
     fun colours(

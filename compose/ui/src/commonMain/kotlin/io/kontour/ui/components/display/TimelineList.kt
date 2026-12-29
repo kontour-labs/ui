@@ -99,6 +99,8 @@ abstract class TimelineRowScope internal constructor(val filledByDefault: Boolea
      * @param selected Marks the row that is current in a list that picks one.
      * @param role What a screen reader calls the row, when it has [onClick].
      * @param onClick The row's action. Without one the row is not a control.
+     * @param content The row's words, with a bare `+` for its label, and what
+     *   goes before and after them.
      */
     fun item(
         enabled: Boolean = true,
@@ -134,8 +136,21 @@ abstract class TimelineRowScope internal constructor(val filledByDefault: Boolea
      * @param count How many stops the row stands for. Up to three nodes are
      *   drawn, however many it is; the number is drawn, not announced, so say it
      *   in the row's words.
+     * @param enabled Whether the row can be pressed, where it has an [onClick].
+     * @param nodeColour The nodes' colour. Unspecified takes the list's.
      * @param filled Solid nodes rather than rings. Rings by default, for stops
      *   passed over.
+     * @param connector How the leg to the next stop is drawn.
+     * @param connectorColour The colour of the leg to the next stop.
+     *   Unspecified takes the list's.
+     * @param connectorWidth How thick that leg is. Unspecified takes the
+     *   list's.
+     * @param role What a screen reader calls the row, where it has an
+     *   [onClick].
+     * @param onClick Called when the row is pressed, usually to show the stops
+     *   it stands for. Null for a row that only says something.
+     * @param content The row's words, with a bare `+` for its label, and what
+     *   goes before and after them.
      */
     fun nodeGroup(
         count: Int,
@@ -156,7 +171,21 @@ abstract class TimelineRowScope internal constructor(val filledByDefault: Boolea
         )
     }
 
-    /** One row that stands for several stops, as text: "Show 10 past stops". */
+    /**
+     * One row that stands for several stops, as text: "Show 10 past stops".
+     *
+     * @param label The row's words.
+     * @param count How many stops it stands for. Three nodes are the most
+     *   drawn.
+     * @param supporting A second line under the label, or null for none.
+     * @param trailing What is at the end of the row: a time, a platform. Null
+     *   for nothing.
+     * @param nodeColour The nodes' colour. Unspecified takes the list's.
+     * @param filled Whether the nodes are solid rather than rings.
+     * @param connector How the leg to the next stop is drawn.
+     * @param onClick Called when the row is pressed, usually to show the stops
+     *   it stands for. Null for a row that only says something.
+     */
     fun nodeGroup(
         label: String,
         count: Int,
@@ -183,6 +212,21 @@ abstract class TimelineRowScope internal constructor(val filledByDefault: Boolea
     /**
      * One row, as text: a label, a second line under it and a value at the end
      * — a time, a platform.
+     *
+     * @param label The row's words.
+     * @param supporting A second line under the label, or null for none.
+     * @param trailing What is at the end of the row: a time, a platform. Null
+     *   for nothing.
+     * @param nodeColour The node's colour. Unspecified takes the list's.
+     * @param filled Whether the node is solid rather than a ring.
+     * @param loading Whether the node is a spinner, for a stop whose news is
+     *   still on its way.
+     * @param icon A glyph in the node, or null for a plain one.
+     * @param iconColour The glyph's colour. Unspecified picks one that shows
+     *   against the node.
+     * @param connector How the leg to the next stop is drawn.
+     * @param onClick Called when the row is pressed. Null for a row that only
+     *   says something.
      */
     fun item(
         label: String,
@@ -341,10 +385,30 @@ fun TimelineList(
  * draw the top half of a leg until it knows the stop before it — and the rows
  * themselves stay lazy.
  *
+ * @param items What the rows are made from, in order.
+ * @param key What an item is known by when the list changes, so its row keeps
+ *   its state. Null goes by position.
+ * @param enabled Whether the rows can be used.
+ * @param style Clear rows beside the rail, or grouped rows it runs through.
+ * @param progress How far along the journey is, in stops: `0f` at the first,
+ *   `1.5f` halfway between the second and the third.
+ * @param progressMotion How the leg the journey is on moves: a band sweeping
+ *   it, one arrow travelling it towards the next stop, or a run of them moving
+ *   on together.
+ * @param progressReversed Whether the journey runs back up the list, from its
+ *   last stop towards its first: a return trip on the same stops.
+ * @param leadIn A leg arriving at the first stop from above.
+ * @param leadOut A leg leaving the last stop downwards.
  * @param colours Null takes [TimelineDefaults.colours], which needs the
  *   theme and so is read inside each item.
  * @param containerColour Unspecified takes the theme's sunken surface, read
  *   inside each item for the same reason.
+ * @param nodeSize The nodes' diameter.
+ * @param gutterWidth The column the rail runs down, at the start of each row.
+ * @param nodeAlignment Whether each node sits on its label's first line or in
+ *   the middle of its row.
+ * @param content Declares an item's rows, with one [TimelineRowScope.item] for
+ *   each stop.
  */
 fun <T> LazyListScope.timelineList(
     items: List<T>,

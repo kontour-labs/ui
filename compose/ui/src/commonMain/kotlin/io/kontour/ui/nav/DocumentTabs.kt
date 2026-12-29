@@ -158,6 +158,14 @@ object DocumentTabsDefaults {
      * The selected tab is the page's [selectedContainer] — `surface`, by default
      * — so the document under the strip, on the same surface, is the tab's
      * own page; the strip's [container] is the darker ground the others sit on.
+     *
+     * @param container The strip's ground, behind the tabs that are not
+     *   selected.
+     * @param selectedContainer The selected tab, and the page it opens onto.
+     * @param content A tab's title and icon.
+     * @param selectedContent The selected tab's.
+     * @param separator The hairline between two tabs neither selected nor
+     *   hovered.
      */
     @Composable
     @ReadOnlyComposable
@@ -243,6 +251,11 @@ data class DocumentTabsColours(
  *   middle click on a tab does nothing, and goes on to whatever is under the
  *   strip, for an app that gives the button a meaning of its own.
  * @param closeLabel A tab's × as a screen reader names it, for the tab's label.
+ * @param addLabel What a screen reader calls the "+".
+ * @param closeIcon The glyph that closes a tab.
+ * @param addIcon The glyph that opens another.
+ * @param minTabWidth The narrowest a tab gets before the strip scrolls.
+ * @param maxTabWidth The widest a tab gets.
  * @param tabMenu What a finger held on a tab, or a secondary click on it,
  *   offers, with the tab: "Close other tabs", "Duplicate". Built with a
  *   [MenuScope], so `item` closes the menu as it runs. A secondary click opens

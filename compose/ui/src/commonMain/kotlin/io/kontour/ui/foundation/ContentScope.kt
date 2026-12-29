@@ -73,6 +73,9 @@ interface ContentScope {
      * the spelling for an icon with no text beside it. If you find yourself
      * reaching for it often, the component probably wants a real
      * `contentDescription` parameter instead.
+     *
+     * @param image The glyph to draw.
+     * @param contentDescription What a screen reader says for it.
      */
     @Composable
     fun icon(image: ImageVector, contentDescription: String)

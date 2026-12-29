@@ -54,6 +54,10 @@ val LocalTextStyle = compositionLocalOf { TextStyle.Default }
  *
  * Merges with the current style rather than replacing it, so a partial style —
  * just a weight, say — keeps the family and size it was nested inside.
+ *
+ * @param value The style to lay over the one already there. What it leaves
+ *   unset stays.
+ * @param content What takes the style.
  */
 @Composable
 fun ProvideTextStyle(value: TextStyle, content: @Composable () -> Unit) {
@@ -64,7 +68,12 @@ fun ProvideTextStyle(value: TextStyle, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalTextStyle provides merged, content = content)
 }
 
-/** Runs [content] with [colour] as the inherited content colour. */
+/**
+ * Runs [content] with [colour] as the inherited content colour.
+ *
+ * @param colour The colour for text and icons.
+ * @param content What takes the colour.
+ */
 @Composable
 fun ProvideContentColour(colour: Color, content: @Composable () -> Unit) {
     // A colour of its own, which holds still whatever the one round it is doing.

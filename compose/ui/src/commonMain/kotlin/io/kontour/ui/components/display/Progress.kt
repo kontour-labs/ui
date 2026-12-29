@@ -72,6 +72,13 @@ import kotlinx.coroutines.flow.first
  *
  * Under reduced motion the indeterminate sweep stops and the bar shows a static
  * partial fill — still visibly "in progress", without the looping travel.
+ *
+ * @param progress How far along it is, from 0 to 1, or null when there is no
+ *   saying.
+ * @param contentDescription What is in progress, for a screen reader.
+ * @param colour The part that is done.
+ * @param trackColour What the bar runs along.
+ * @param height How thick the bar is.
  */
 @Composable
 fun LinearProgress(
@@ -166,6 +173,14 @@ fun LinearProgress(
  *
  * Clockwise from twelve o'clock, and counter-clockwise in a right-to-left
  * language, as [CircularStepProgress] runs.
+ *
+ * @param progress How far along it is, from 0 to 1, or null when there is no
+ *   saying, which is a [Spinner].
+ * @param contentDescription What is in progress, for a screen reader.
+ * @param size The square it is drawn in.
+ * @param colour The part of the ring that is done.
+ * @param trackColour The rest of the ring.
+ * @param strokeWidth How thick the ring is.
  */
 @Composable
 fun CircularProgress(
@@ -267,6 +282,9 @@ fun CircularProgress(
  *   a checkout waiting on a server that has not said where it got to. `null`
  *   walks one lit segment along the row rather than claiming a position; it is
  *   not the same as `1`, which says the first step is under way.
+ * @param total How many steps there are.
+ * @param contentDescription What a screen reader says for it. Null says which
+ *   step of how many.
  * @param working Whether [current] is *itself* still going. The step's position
  *   is known and its progress within that step is not, so the segment carries
  *   [LinearProgress]'s two chasing bars instead of a fill, at the width of one
@@ -282,6 +300,9 @@ fun CircularProgress(
  *   [working]'s bars, which are for a step that cannot. `null`, the default,
  *   is a step reached and not measured, drawn full as it always has been.
  *   Ignored when [current] is `null`.
+ * @param colour The steps that are done.
+ * @param trackColour The steps not yet done.
+ * @param height How thick the bar is.
  * @param weights How long each step is against the others, one a step, as
  *   `Modifier.weight` shares out a row: `listOf(1f, 3f)` makes the second step
  *   three times the first, for a short step before a long one. `null`, the
@@ -471,11 +492,18 @@ fun StepProgress(
  *
  * @param current Which step is in progress, counting from one, or `null` when
  *   the step is not known. See [StepProgress].
+ * @param total How many steps there are.
+ * @param contentDescription What a screen reader says for it. Null says which
+ *   step of how many.
  * @param working Whether [current] is itself still going: its arc carries the
  *   chasing bars instead of a fill. See [StepProgress].
  * @param stepProgress How far through [current] it has got, from 0 to 1: its
  *   arc filled that far, in place of [working]'s bars. `null` draws it full.
  *   See [StepProgress].
+ * @param colour The steps that are done.
+ * @param trackColour The steps not yet done.
+ * @param size The square it is drawn in.
+ * @param strokeWidth How thick the ring is.
  * @param weights How much of the ring each step takes against the others, one
  *   a step: `listOf(1f, 3f)` makes the second arc three times the first. `null`,
  *   the default, shares it out evenly. See [StepProgress].

@@ -213,6 +213,9 @@ class ListItemSplit internal constructor(
         /**
          * The width shared in the ratio [start] to [end], each above zero:
          * `ratio(3f, 1f)` is three quarters and a quarter.
+         *
+         * @param start The start half's share.
+         * @param end The end half's share.
          */
         fun ratio(start: Float, end: Float): ListItemSplit {
             require(start > 0f && end > 0f) { "A SplitListItem's halves both need a share above zero, not $start and $end" }
@@ -248,11 +251,21 @@ class SplitListItemScope internal constructor() {
      * The half at the start: the left one, or the right one in a language
      * read the other way.
      *
+     * @param enabled Whether this half can be pressed.
+     * @param onClick Called when this half is pressed. Null for a half that
+     *   only says something.
+     * @param selected Whether this half is the chosen one.
+     * @param role What a screen reader calls the half, where it has an
+     *   [onClick].
      * @param contentDescription What a screen reader calls the half, where its
      *   words do not say it: a square half of nothing but a glyph needs one.
      * @param containerColour The half's own ground; unspecified, a row's sunken
      *   ground.
      * @param contentColour What is drawn on it; unspecified, a row's ink.
+     * @param interactionSource Where this half's presses, hovers and focus are
+     *   reported, for when you need to watch them.
+     * @param content The label, with a bare `+`, and what goes under, over,
+     *   before and after it.
      */
     fun start(
         enabled: Boolean = true,
@@ -271,6 +284,22 @@ class SplitListItemScope internal constructor() {
 
     /**
      * The half at the end. Takes what [start] takes.
+     *
+     * @param enabled Whether this half can be pressed.
+     * @param onClick Called when this half is pressed. Null for a half that
+     *   only says something.
+     * @param selected Whether this half is the chosen one.
+     * @param role What a screen reader calls the half, where it has an
+     *   [onClick].
+     * @param contentDescription What a screen reader calls the half, where its
+     *   words do not say it: a square half of nothing but a glyph needs one.
+     * @param containerColour The half's own ground; unspecified, a row's sunken
+     *   ground.
+     * @param contentColour What is drawn on it; unspecified, a row's ink.
+     * @param interactionSource Where this half's presses, hovers and focus are
+     *   reported, for when you need to watch them.
+     * @param content The label, with a bare `+`, and what goes under, over,
+     *   before and after it.
      */
     fun end(
         enabled: Boolean = true,

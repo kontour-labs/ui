@@ -109,6 +109,7 @@ import kotlin.math.sqrt
  *   about `0.6` for a donut.
  * @param contentDescription What the whole is, said before its parts: "Spending
  *   in March".
+ * @param legendPosition Which side of the chart the legend is on.
  * @param showLegend Whether the parts are named beside the chart.
  * @param showPatterns Whether sectors are told apart by fill as well as colour.
  * @param showSelectionTooltip Whether the chosen sector's value is shown in a
@@ -539,6 +540,13 @@ interface SectorChartScope {
      * A sector for each of [items], its share of the whole being its [value]
      * over the sum of every value in the chart. A value of zero or less draws
      * nothing, and is said as 0%.
+     *
+     * @param items The parts of the whole.
+     * @param value How large a part is, in any unit: only its share of the sum
+     *   is drawn.
+     * @param series What a part is called and drawn with.
+     * @param style How the sectors are drawn, over what each has from its place
+     *   in the order.
      */
     fun <T> sectors(
         items: List<T>,

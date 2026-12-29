@@ -310,6 +310,11 @@ class ToastHostState {
     /**
      * Queues a toast, and returns its id so it can be [dismiss]ed by name.
      *
+     * @param message What happened.
+     * @param tone What kind of news it is, which decides its colour.
+     * @param icon A glyph before the message, or null for none.
+     * @param actionLabel What its button says, "Undo", or null for no button.
+     * @param onAction Called when that button is pressed.
      * @param duration How long before it dismisses itself. Longer when
      *   there is an action, since the user has to read it *and* decide.
      *   **[Duration.INFINITE] means it stays**, as zero does, until [dismiss],
@@ -393,6 +398,8 @@ class ToastHostState {
      * up by [ToastDefaults.ClearedGrace]. This used to as well, so a toast the
      * app took down when its work finished — a pinned "Saving…" — topped up
      * every toast behind it as though the reader had cleared it to get at them.
+     *
+     * @param id What [show] returned for it.
      */
     fun dismiss(id: Long) {
         expire(id)
@@ -787,6 +794,9 @@ object ToastDefaults {
  * or block what is underneath — the user must be able to keep working while one
  * is showing.
  *
+ * @param state What raises the toasts.
+ * @param position Whether they come in at the top of the screen or at the
+ *   bottom.
  * @param maxVisible How many are drawn. Extras stay in the state and take their
  *   turn as the ones in front expire; their timers run either way, which is what
  *   stops a backlog from outliving its usefulness. One that runs out while it is
@@ -797,6 +807,7 @@ object ToastDefaults {
  *   a toast that dismisses itself in four seconds does not need one — turn it on
  *   where toasts are pinned, or where they carry an action worth reading twice.
  * @param dismissIcon The close control's glyph, `Theme.icons.close` by default.
+ * @param dismissLabel What a screen reader calls sending a toast away.
  * @param countdown Shows the front toast's time left: a wash across its
  *   background or a bar along its foot, each drawn back as the time runs out
  *   and still while the clock is. None by default.

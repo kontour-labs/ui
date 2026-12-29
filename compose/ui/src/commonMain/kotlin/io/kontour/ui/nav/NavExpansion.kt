@@ -126,7 +126,15 @@ class NavExpansion private constructor(
     private val progressOf: (() -> Float)?,
     val onSurface: Boolean,
 ) {
-    /** Room that does not change while this is provided: a bar's, a modal rail's. */
+    /**
+     * Room that does not change while this is provided: a bar's, a modal
+     * rail's.
+     *
+     * @param expanded Whether there is room for a label beside an icon.
+     * @param progress How far a rail has grown, from 0 to 1.
+     * @param onSurface Whether there is a panel behind it, rather than the
+     *   page.
+     */
     constructor(expanded: Boolean, progress: Float, onSurface: Boolean) :
         this(expanded, progress, null, onSurface)
 
@@ -136,6 +144,12 @@ class NavExpansion private constructor(
      * read the width frame by frame — in a draw or layout lambda, without
      * recomposing — rather than the surface providing a new value, and
      * recomposing every reader, on every frame.
+     *
+     * @param expanded Whether there is room for a label beside an icon.
+     * @param progress How far a rail has grown, from 0 to 1, read each time it
+     *   is asked for.
+     * @param onSurface Whether there is a panel behind it, rather than the
+     *   page.
      */
     constructor(expanded: Boolean, progress: () -> Float, onSurface: Boolean) :
         this(expanded, Float.NaN, progress, onSurface)
@@ -277,10 +291,18 @@ object NavExpandingSlotDefaults {
  * The host brings the rest for nothing: a scrim over the content, back and
  * escape closing it, focus trapped inside it, and its own entrance.
  *
+ * @param expanded Whether the panel is open.
+ * @param onExpandedChange Called with `true` when the control is pressed, and
+ *   with `false` when the panel is sent away.
+ * @param placement Which end of the screen the open panel stands at.
  * @param containerColour The collapsed control's ground. Chosen from
  *   [LocalNavExpansion] by default: a recessed `surfaceSunken` on a navigation
  *   surface, where a raised pill would be the surface's own colour, and a raised
  *   `surface` anywhere else.
+ * @param contentColour The colour of the control's contents.
+ * @param shadow The control's shadow while it is closed.
+ * @param dismissLabel What a screen reader calls the press outside that closes
+ *   it.
  * @param windowInsets What the open panel keeps clear of: every edge of the
  *   window and the keyboard, whichever end [placement] stands it on, because it
  *   grows across the rest. Pass less where something round the slot already

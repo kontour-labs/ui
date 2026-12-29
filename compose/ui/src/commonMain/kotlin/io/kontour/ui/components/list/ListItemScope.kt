@@ -66,18 +66,30 @@ class ListItemScope internal constructor() {
         label = { +text }
     }
 
-    /** The label, when it is more than text. */
+    /**
+     * The label, when it is more than text.
+     *
+     * @param content The label, as text, an icon or a composable of your own.
+     */
     fun label(content: @Composable ContentScope.() -> Unit) {
         said = null
         label = content
     }
 
-    /** The second line: an address, a status, a time. Muted and smaller. */
+    /**
+     * The second line: an address, a status, a time. Muted and smaller.
+     *
+     * @param content The line, as text, an icon or a composable of your own.
+     */
     fun supporting(content: @Composable ContentScope.() -> Unit) {
         supporting = content
     }
 
-    /** A line *above* the label — a category, a route number. */
+    /**
+     * A line *above* the label — a category, a route number.
+     *
+     * @param content The line, as text, an icon or a composable of your own.
+     */
     fun overline(content: @Composable ContentScope.() -> Unit) {
         overline = content
     }
@@ -88,12 +100,19 @@ class ListItemScope internal constructor() {
      * `+icon` here draws muted and at [io.kontour.ui.theme.Sizing.iconLarge],
      * which is what the old `leadingIcon` parameter did — an icon at the start of
      * a row is scenery for the label, not a second thing to read.
+     *
+     * @param content What goes before the words. A bare `+` takes an icon.
      */
     fun leading(content: @Composable ContentScope.() -> Unit) {
         leading = content
     }
 
-    /** The trailing edge: a switch, a chevron, a value, a badge. */
+    /**
+     * The trailing edge: a switch, a chevron, a value, a badge.
+     *
+     * @param content What goes after the words, as text, an icon or a
+     *   composable of your own.
+     */
     fun trailing(content: @Composable ContentScope.() -> Unit) {
         trailing = content
     }

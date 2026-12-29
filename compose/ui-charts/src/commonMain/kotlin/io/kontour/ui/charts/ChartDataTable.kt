@@ -33,6 +33,8 @@ import io.kontour.ui.theme.Theme
  * its range, and rules, which are not data, are left out. The first column is
  * named by the place axis's title, or by what it holds.
  *
+ * @param xAxis The chart's axis across, whose title and labels the table uses.
+ * @param yAxis The chart's axis up, whose title and labels the table uses.
  * @param endYAxis The chart's second axis up, for what the content puts
  *   [on it][ChartScope.onEndAxis]: its series' values are written as that
  *   axis writes them. See [Chart].

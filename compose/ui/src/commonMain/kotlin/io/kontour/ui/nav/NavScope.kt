@@ -82,12 +82,17 @@ sealed interface NavScope {
      * @param selected Whether this is where the app is. Per item, so a
      *   destination shown or hidden by a condition does not shift which one is
      *   selected.
+     * @param onClick Goes to it.
      * @param key This destination's identity: unique in the surface.
      * @param icon The glyph. `null` draws the label's initial wherever labels
      *   are hidden, and nothing where they show — the rows of a text index.
+     * @param modifier Applied to the destination.
+     * @param enabled Whether it can be chosen.
      * @param selectedIcon A filled counterpart for the current destination.
      * @param contentDescription What a screen reader says instead of the label,
      *   when a single word does not say where the destination goes.
+     * @param interactionSource Where its presses, hovers and focus are
+     *   reported, for when you need to watch them.
      * @param badge Drawn on the icon's corner: `{ Badge(count = 3) }`, or
      *   `{ Badge() }` for a dot. Part of what the destination announces.
      * @param trailing Drawn at the end of the row where there is one: a rail
@@ -119,6 +124,10 @@ sealed interface NavScope {
      * A titled run of destinations. A rail at its widest draws [title] over
      * them; narrower, a hairline the same height, so the icons do not move as
      * it grows; a bar draws the destinations inline.
+     *
+     * @param title What the run is called.
+     * @param modifier Applied to the title.
+     * @param content The destinations in the run.
      */
     @Composable
     fun section(title: String, modifier: Modifier = Modifier, content: @Composable NavScope.() -> Unit)
@@ -131,9 +140,20 @@ sealed interface NavScope {
      * hoisted — an app opens the group holding the current page. In a bar or a
      * collapsed rail it opens a menu of its children instead, beside it.
      *
+     * @param expanded Whether its destinations are showing below it, in a rail
+     *   wide enough for labels.
+     * @param onExpandedChange Called with whether it should be open when it is
+     *   pressed.
      * @param key Its identity for the selection marker, which it carries while
      *   the destination selected inside it is hidden.
+     * @param icon The group's glyph.
      * @param header The group's name, `+"Routes"`. Required, as an item's label is.
+     * @param modifier Applied to the group's own row.
+     * @param enabled Whether it can be opened.
+     * @param interactionSource Where its presses, hovers and focus are
+     *   reported, for when you need to watch them.
+     * @param badge A count or a dot on its icon.
+     * @param content The destinations inside it.
      */
     @Composable
     fun group(
@@ -149,7 +169,12 @@ sealed interface NavScope {
         content: @Composable NavScope.() -> Unit,
     )
 
-    /** A hairline between runs of destinations, where the surface has room for one. */
+    /**
+     * A hairline between runs of destinations, where the surface has room for
+     * one.
+     *
+     * @param modifier Applied to the line.
+     */
     @Composable
     fun divider(modifier: Modifier = Modifier)
 }
@@ -180,6 +205,7 @@ sealed interface NavBarScope : NavScope {
      *   takes that share of the room the rest leave, up to
      *   [NavBarDefaults.SlotMaxWidth], which is what a search wants and what
      *   makes an empty slot a spacer.
+     * @param content What goes in the bar.
      */
     @Composable
     fun slot(weight: Float = 0f, content: @Composable () -> Unit)
@@ -220,8 +246,10 @@ sealed interface NavBarScope : NavScope {
  * Like any group it carries the marker while the current destination is inside
  * it, and the bar's marker can be dragged to it to open it.
  *
+ * @param modifier Applied to the "More" destination.
  * @param badge Drawn on the dots, as a group's is: `{ Badge() }` when something
  *   inside wants attention.
+ * @param content The destinations behind it.
  */
 @Composable
 fun NavScope.more(
@@ -323,6 +351,13 @@ object NavDefaults {
      * The surfaces' colours. Unselected destinations are muted, as a list's
      * secondary text is; the selected one's content is worked out from
      * [indicator], so a custom marker keeps its content readable on it.
+     *
+     * @param container The surface behind the destinations.
+     * @param content An unselected destination's icon and label.
+     * @param indicator The marker behind the selected destination.
+     * @param selectedContent The selected destination's icon and label, on
+     *   `indicator`.
+     * @param contentDisabled A destination that cannot be chosen.
      */
     @Composable
     @ReadOnlyComposable

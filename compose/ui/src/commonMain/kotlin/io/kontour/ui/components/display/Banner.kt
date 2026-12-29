@@ -84,9 +84,16 @@ import kotlin.math.roundToInt
  * of colour blindness. `action` renders below the message — "Retry", "View
  * details".
  *
+ * @param tone What it means, which decides its colours and its icon. A screen
+ *   reader is interrupted by [Tone.Danger] and waits for the rest.
+ * @param onDismissRequest Called when the reader sends it away, by the button
+ *   this puts at its end. Null for no button.
  * @param dismissIcon The dismiss button's glyph, drawn whenever there is an
  *   [onDismissRequest]. A close cross by default. It defaulted to `null`, which
  *   left a banner that could be dismissed with nothing on it to dismiss it by.
+ * @param dismissLabel What a screen reader calls the button that sends it away.
+ * @param content The message, with a bare `+`, and a title, an icon or an
+ *   action if it needs them.
  */
 @Composable
 fun Banner(
@@ -203,6 +210,17 @@ fun Banner(
  * Collapsing its height rather than just fading means the content below settles
  * into place instead of jumping, which is what makes a dismissible banner feel
  * like part of the page rather than an overlay that vanished.
+ *
+ * @param visible Whether it is there.
+ * @param tone What it means, which decides its colours and its icon. A screen
+ *   reader is interrupted by [Tone.Danger] and waits for the rest.
+ * @param onDismissRequest Called when the reader sends it away, by the button
+ *   this puts at its end. Null for no button.
+ * @param dismissIcon The glyph on the button that sends it away, or null for no
+ *   button.
+ * @param dismissLabel What a screen reader calls the button that sends it away.
+ * @param content The message, with a bare `+`, and a title, an icon or an
+ *   action if it needs them.
  */
 @Composable
 fun AnimatedBanner(
@@ -309,6 +327,8 @@ object CalloutDefaults {
     /**
      * The mark for [tone]: the tone's own glyph, and the info mark for the two
      * tones that are notes rather than states.
+     *
+     * @param tone What the callout means.
      */
     @Composable
     fun icon(tone: Tone): ImageVector = Theme.icons.tone(tone)

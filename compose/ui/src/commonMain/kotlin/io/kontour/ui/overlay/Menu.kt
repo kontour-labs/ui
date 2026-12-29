@@ -191,10 +191,17 @@ object MenuDefaults {
  * Opening scales it up from the corner nearest the anchor, so it reads as coming
  * *out of* the control rather than appearing over it.
  *
+ * @param visible Whether it is open.
+ * @param onDismissRequest Called when the reader wants it gone, or has chosen a
+ *   row.
  * @param side Which way it prefers to open. Flipped automatically when there is
  *   no room — see [positionAnchored].
+ * @param alignment How it lines up along that side.
  * @param matchAnchorWidth For a select, whose menu should line up with the field
  *   it belongs to.
+ * @param scrim Whether it dims what is behind it, and whether a press there
+ *   gets through.
+ * @param content The rows.
  */
 @Composable
 fun DropdownMenu(
@@ -246,6 +253,18 @@ fun DropdownMenu(
  * submenu attached to its own row.
  *
  * Pair it with [Modifier.anchorBounds] on the element the menu belongs to.
+ *
+ * @param visible Whether it is open.
+ * @param anchor What it opens beside, in the coordinates that [anchorBounds]
+ *   reports. Null while that isn't known.
+ * @param onDismissRequest Called when the reader wants it gone, or has chosen a
+ *   row.
+ * @param side Which side of the anchor it opens on where there is room.
+ * @param alignment How it lines up along that side.
+ * @param matchAnchorWidth Whether it is at least as wide as the anchor.
+ * @param scrim Whether it dims what is behind it, and whether a press there
+ *   gets through.
+ * @param content The rows.
  */
 @Composable
 fun AnchoredDropdownMenu(
@@ -900,6 +919,7 @@ internal val LocalMenuRowPlace = compositionLocalOf { -1 }
  * A keyboard shortcut is not a parameter here — it belongs to the DSL, as
  * [MenuScope.item]'s `shortcut`, and renders as a [io.kontour.ui.components.display.Kbd].
  *
+ * @param onClick What choosing the row does.
  * @param selected Marks a chosen item. Draws a check, and reports a role that
  *   depends on [multiple].
  * @param multiple Whether more than one item in this menu can be selected at
@@ -917,6 +937,8 @@ internal val LocalMenuRowPlace = compositionLocalOf { -1 }
  *   radio button, and the rest are buttons.
  * @param destructive Renders in the danger tone. For anything the user cannot
  *   undo.
+ * @param content The row's label, as `+"Rename"`, and what goes before and
+ *   after it.
  */
 @Composable
 fun MenuItem(
@@ -1131,6 +1153,8 @@ private const val DividerAlpha: Float = 0.12f
  *
  * Not focusable and not clickable, so keyboard navigation skips straight over it
  * — a heading that can be tabbed to but does nothing is a dead stop.
+ *
+ * @param title The heading, as `+"Sort by"`.
  */
 @Composable
 fun MenuSectionHeader(
@@ -1174,6 +1198,9 @@ fun MenuSectionHeader(
  * Nested menus are worth being sparing with. Two levels is a category; three is
  * a filing system, and by then the flat list with section headers is easier to
  * scan.
+ *
+ * @param label The row that opens it, as `+"Sort by"`.
+ * @param content The rows of the menu it opens.
  */
 @Composable
 fun SubMenu(
@@ -1380,6 +1407,10 @@ private fun InPlaceSubMenuRow(
  * [MenuScope.actionRow] is the same row and closes the menu as each action runs;
  * this one leaves that to [MenuActionRowScope.action]'s `onClick`. The arrow keys
  * walk along it.
+ *
+ * @param filled Whether each action has a ground of its own, rather than being
+ *   on the menu's.
+ * @param content The actions, two to four.
  */
 @Composable
 fun MenuActionRow(modifier: Modifier = Modifier, filled: Boolean = false, content: MenuActionRowScope.() -> Unit) {
@@ -1505,6 +1536,8 @@ private const val MaxActions: Int = 4
  *
  * A context menu should never be the *only* way to reach an action. Anything in
  * here needs a visible route too.
+ *
+ * @param content What the menu is for.
  */
 @Composable
 fun ContextMenuArea(

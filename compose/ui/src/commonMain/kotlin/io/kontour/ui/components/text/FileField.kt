@@ -84,13 +84,22 @@ import kotlin.math.round
  * A screen reader hears a button named by [label], and what it holds: "Timetable,
  * timetable.pdf, 2.4 MB, button", or "No file chosen".
  *
+ * @param files The files it holds.
+ * @param onFilesChange Called with the new list whenever the reader adds a file
+ *   or takes one away.
+ * @param label What the field is for, over it.
  * @param placeholder What the empty field says. "Choose file…", or "Choose
  *   files…" for [multiple], by default.
+ * @param supporting A line under the field: what the file is for, or what it
+ *   has to be.
+ * @param errorMessage What is wrong with it, in place of [supporting].
+ * @param leadingIcon A glyph at the start of the field, or null for none.
  * @param attachIcon What the empty field ends with, and a field of several
  *   files: `Theme.icons.attach` by default.
  * @param removeIcon A file's remove, on its chip or, holding one file, at the
  *   field's end where [attachIcon] was: `Theme.icons.close` by default.
  * @param types What the picker offers. See [FileTypes].
+ * @param multiple Whether it takes several.
  * @param sizeLabel How a file's size is written. [FileFieldDefaults.sizeLabel]
  *   counts in thousands, as the platforms' file browsers do.
  * @param acceptsDrops Whether files dragged in from outside the app can be

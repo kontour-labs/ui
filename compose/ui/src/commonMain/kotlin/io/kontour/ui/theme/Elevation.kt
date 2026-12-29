@@ -15,6 +15,13 @@ import kotlin.math.max
  * because a single dp number cannot describe the two-layer shadows the web
  * properties use, and because Android's elevation model does not exist on iOS,
  * web or desktop.
+ *
+ * @property colour The shadow's colour, before [alpha].
+ * @property alpha How strong it is, from 0 to 1.
+ * @property offsetY How far down it falls.
+ * @property blurRadius How soft its edge is.
+ * @property spread How much larger than the shape it is, before the blur.
+ * @property offsetX How far across it falls.
  */
 @Immutable
 data class ShadowSpec(
@@ -54,6 +61,8 @@ data class ShadowSpec(
  * Worth keeping in proportion. That machine has no GPU, and these radii are 2dp
  * and 6dp; a shader pass makes short work of both. Reach for `CardVariant.Filled`
  * or `Outlined` on a screen that is mostly cards before reaching for the tokens.
+ *
+ * @property layers The shadows it is made of. None is no shadow.
  */
 @Immutable
 data class Shadow(val layers: List<ShadowSpec>) {
@@ -121,6 +130,8 @@ data class Elevation(
  * [io.kontour.ui.overlay.BackdropStyle] — and two mechanisms both pushed to
  * their limit read as one heavy-handed one. Shrinking it also stops every dialog
  * and sheet re-rasterising a 150-pixel-radius shadow on a 3× phone.
+ *
+ * @param dark Whether it is for a dark scheme, whose shadows are stronger.
  */
 fun kontourElevation(dark: Boolean): Elevation {
     val ink = Color.Black

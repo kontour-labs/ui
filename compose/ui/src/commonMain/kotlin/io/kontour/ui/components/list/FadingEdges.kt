@@ -61,6 +61,9 @@ internal data class ScrollFade(val start: Float, val end: Float) {
  * and a row half-erased at the edge is text a reader has asked to see whole. The
  * list's own edge, and its scrollbar, still say there is more.
  *
+ * @param state The scroll state of what is being faded, which says which way
+ *   there is more.
+ * @param orientation Which way it scrolls.
  * @param fadeLength Capped at 40% of the container, so a short list does not
  *   fade to nothing in the middle.
  */

@@ -136,6 +136,9 @@ sealed interface ActivityLevels {
      * `thresholds[1]`, and so on — one threshold per shade after the empty one,
      * ascending. For a count whose numbers mean something on their own: ten
      * thousand steps is a good day whatever the rest of the year was like.
+     *
+     * @property thresholds The least count that takes each shade, ascending,
+     *   one for each shade after the empty one.
      */
     @Immutable
     data class Thresholds(val thresholds: List<Int>) : ActivityLevels
@@ -238,6 +241,13 @@ object ActivityCalendarDefaults {
      * with one of something is plainly not a day with none. For the look of a
      * particular app — GitHub's greens, a blue — pass [full]; for shades that do
      * not blend, build [ActivityCalendarColours] with a list of your own.
+     *
+     * @param levels How many shades there are, not counting the empty one.
+     * @param empty A day with nothing on it.
+     * @param full The strongest shade, for the busiest days.
+     * @param label The names of the months and the weekdays.
+     * @param selection The ring round the chosen day.
+     * @param today The ring round today.
      */
     @Composable
     @ReadOnlyComposable
@@ -253,6 +263,8 @@ object ActivityCalendarDefaults {
     /**
      * What a day says in its tooltip and to a screen reader: its count and its
      * date in full, from [io.kontour.ui.theme.Strings.activityOnDay].
+     *
+     * @param formats How the count and the date are written.
      */
     @Composable
     fun describe(formats: LocaleFormats = Theme.formats): (date: LocalDate, count: Int) -> String {

@@ -68,6 +68,13 @@ import io.kontour.ui.theme.outset
  * There is no translucent one: Compose has no portable backdrop blur for a bar
  * over live content. A modal is a different problem and does blur; see
  * [io.kontour.ui.overlay.BackdropStyle].
+ *
+ * @param containerColour The bar's fill.
+ * @param shadow How far it is lifted off the content under it.
+ * @param contentPadding The ring of space between the edge and the first
+ *   control.
+ * @param arrangement How the controls are spaced along the bar.
+ * @param content The controls, from the start to the end.
  */
 @Composable
 fun Toolbar(
@@ -120,6 +127,13 @@ fun Toolbar(
  * the bar owns its children's touch targets, and it publishes its own shape so
  * a child that is not a standard control can ask for the matching corner.
  * [ToolbarDivider] follows the axis by itself.
+ *
+ * @param containerColour The bar's fill.
+ * @param shadow How far it is lifted off the content under it.
+ * @param contentPadding The ring of space between the edge and the first
+ *   control.
+ * @param arrangement How the controls are spaced along the bar.
+ * @param content The controls, from the top to the bottom.
  */
 @Composable
 fun VerticalToolbar(
