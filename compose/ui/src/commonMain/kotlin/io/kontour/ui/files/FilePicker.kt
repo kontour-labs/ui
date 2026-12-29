@@ -19,6 +19,11 @@ fun interface FileChooser {
     /**
      * Shows the picker for [types], one file or [multiple], and calls
      * [onResult] once with what was chosen — an empty list if nothing was.
+     *
+     * @param types Which files to offer.
+     * @param multiple Whether several can be chosen.
+     * @param onResult To be called once with what was chosen, or with an empty
+     *   list if nothing was.
      */
     fun choose(types: FileTypes, multiple: Boolean, onResult: (List<PickedFile>) -> Unit)
 }
@@ -42,7 +47,12 @@ class FilePicker internal constructor(
     private val chooser: () -> FileChooser,
     private val onResult: () -> (List<PickedFile>) -> Unit,
 ) {
-    /** Shows the picker for [types], for one file or [multiple]. */
+    /**
+     * Shows the picker for [types], for one file or [multiple].
+     *
+     * @param types Which files to offer. Any other that comes back is left out.
+     * @param multiple Whether several can be chosen.
+     */
     fun launch(types: FileTypes = FileTypes.Any, multiple: Boolean = false) {
         chooser().choose(types, multiple) { picked ->
             // Checked again: not every platform can be told what to show.
@@ -64,6 +74,9 @@ class FilePicker internal constructor(
  * registry, so it has to be composed under an activity; on iOS the document
  * picker, presented from the Compose view controller; on a desktop a file
  * dialog over the window; in a browser the page's own file input.
+ *
+ * @param onResult Called with what was chosen, or with an empty list if nothing
+ *   was.
  */
 @Composable
 fun rememberFilePicker(onResult: (List<PickedFile>) -> Unit): FilePicker {

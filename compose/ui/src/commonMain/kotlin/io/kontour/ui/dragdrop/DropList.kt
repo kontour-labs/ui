@@ -544,6 +544,8 @@ class DropListState<T : Any> internal constructor(
  *
  * @param listState The lazy list's own state, which a carried thing near its
  *   ends scrolls.
+ * @param type What its items are carried as. Only another list or target of the
+ *   same type takes them.
  * @param items What the list shows, in order — the caller's list, which stays the
  *   one source of truth: nothing moves in it until [onDrop] moves it.
  * @param key A stable key for each item, as `items(key = …)` takes.
@@ -599,6 +601,9 @@ fun <T : Any> rememberDropListState(
  * Takes drops for [state] across this lazy list, at the position the carried
  * thing is over, and scrolls it when the thing is held near either end.
  * Put it on the `LazyColumn` or `LazyRow` whose state [state] holds.
+ *
+ * @param state The list's own, from [rememberDropListState].
+ * @param enabled Whether it takes anything.
  */
 fun Modifier.dropList(state: DropListState<*>, enabled: Boolean = true): Modifier =
     this.registersDropTarget(state.target, enabled)
@@ -630,6 +635,9 @@ private val InsertionLine = 2.dp
  * [DragItemScope.dragHandle] picks it up at once. The neighbours slide aside as
  * the gap moves.
  *
+ * @param state The list they are in, which holds the items.
+ * @param contentType What kind of row an item has, so that rows alike are
+ *   reused for each other.
  * @param start How a press on the item itself becomes a pick-up.
  *   [DragStart.Auto], the default, holds a finger and takes a mouse's drag at
  *   once. [DragStart.LongPress] holds a mouse as well: for items that are also
@@ -643,6 +651,7 @@ private val InsertionLine = 2.dp
  * item will take. Carried anywhere else, its place folds away — and the folded
  * item goes to the end of the list, where the space a list leaves after every
  * item, folded or not, falls after the last card rather than between two.
+ * @param itemContent Draws an item, given its place in the list.
  */
 fun <T : Any> LazyListScope.dragItems(
     state: DropListState<T>,
