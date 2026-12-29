@@ -144,7 +144,9 @@ fun TabBar(
      * scrolled and said so to no one.
      */
     scrollState: ScrollState = rememberScrollState(),
+    /** What is behind the tabs. */
     containerColour: Color = Color.Transparent,
+    /** The colour of the pill behind the chosen tab. */
     indicatorColour: Color = Theme.colours.accent.container,
     /**
      * A rule under the bar.
@@ -166,6 +168,7 @@ fun TabBar(
      * indicator box, so the travelling bar cannot decide to slide underneath it.
      */
     actions: (@Composable RowScope.() -> Unit)? = null,
+    /** The tabs, in order, with one [TabBarScope.Tab] each. */
     content: @Composable TabBarScope.() -> Unit,
 ) {
     val indicator = rememberSelectionIndicatorState()
@@ -359,6 +362,13 @@ class TabBarScope internal constructor(
  * Takes its own `selected` rather than reading an index from the bar, so a
  * caller whose tabs are not a simple 0..n — a conditional tab, a tab keyed on an
  * enum — does not have to keep two orderings in step.
+ *
+ * @param selected Whether it is the chosen one.
+ * @param onClick Chooses it.
+ * @param key Which tab it is among its bar's.
+ * @param badge How many are waiting behind it, shown beside the label. Null for
+ *   none.
+ * @param content The tab's label, as `+"Stops"`, and an icon if it has one.
  */
 @Composable
 fun TabBarScope.Tab(
@@ -575,8 +585,12 @@ private fun Modifier.tabPadding(each: Dp): Modifier = layout { measurable, const
  * claims its own drags and this never sees them; it only picks up what nothing
  * inside wanted. Which is the right rule and the one that needs no parameter.
  *
+ * @param selectedIndex Which tab is open, counted from 0.
  * @param count How many tabs there are. Below two there is nothing to swipe to
  *   and this returns the receiver untouched.
+ * @param onSelectedIndexChange Called with each tab that the drag reaches,
+ *   while the finger is still down.
+ * @param enabled Whether a drag changes tab.
  */
 @Composable
 fun Modifier.tabSwipe(

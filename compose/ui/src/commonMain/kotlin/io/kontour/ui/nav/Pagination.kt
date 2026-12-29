@@ -86,11 +86,20 @@ import io.kontour.ui.theme.Theme
  * there is one gap, more pages stand beside it; in the middle, where there are
  * two, they share the room. See [paginationSlots].
  *
+ * @param value The page the reader is on, counted from 0.
+ * @param pageCount How many pages there are. With one or none, nothing is
+ *   drawn.
+ * @param onValueChange Called with the page the reader goes to, counted from 0.
  * @param window How many pages to show either side of the current one, if they
  *   fit. Fewer are shown when they do not.
  * @param previousIcon The way back a page, `Theme.icons.chevronBack` by default,
  *   which points the way the reader's language runs.
  * @param nextIcon The way on a page, `Theme.icons.chevronForward` by default.
+ * @param previousLabel What a screen reader calls the arrow back.
+ * @param nextLabel What a screen reader calls the arrow on.
+ * @param jumpLabel What a screen reader calls a gap that opens a field to type
+ *   a page in.
+ * @param jumpConfirmLabel The button beside that field.
  */
 @Composable
 fun Pagination(
@@ -416,6 +425,11 @@ private val GapWidth = 24.dp
 /** What goes in one position of a [Pagination] row. */
 @Immutable
 sealed interface PaginationSlot {
+    /**
+     * A page's number.
+     *
+     * @property index Which page, counted from 0.
+     */
     data class Page(val index: Int) : PaginationSlot
     data object Gap : PaginationSlot
 }
@@ -438,6 +452,10 @@ sealed interface PaginationSlot {
  *   It was "1 2 … 40" on the first page and grew as you went in, so the arrow
  *   being pressed moved out from under the finger pressing it.
  * - **A gap never stands for a single page**, which would take less room itself.
+ *
+ * @param page The page the reader is on, counted from 0.
+ * @param pageCount How many pages there are.
+ * @param window How many pages to show on each side of the current one.
  */
 fun paginationSlots(page: Int, pageCount: Int, window: Int = 1): List<PaginationSlot> {
     if (pageCount <= 0) return emptyList()
