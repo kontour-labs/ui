@@ -184,7 +184,7 @@ fun Avatar(
     val formats = Theme.formats
     // A count with no words of its own says what a badge would.
     val said = placed.mapNotNull { decoration ->
-        decoration.description ?: (decoration as? AvatarDecoration.Count)?.let { count ->
+        decoration.contentDescription ?: (decoration as? AvatarDecoration.Count)?.let { count ->
             if (count.value > count.max) {
                 strings.moreThan(formats.quantity(count.max))
             } else {
@@ -321,7 +321,7 @@ enum class AvatarCorner(internal val atEnd: Boolean, internal val atBottom: Bool
  * What an [Avatar] carries on its rim: a status, a count, a glyph, or anything.
  *
  * Collected, then drawn over the avatar, each on the rim at 45° in its corner and
- * ringed in the colour of whatever the avatar sits on. Each `description` joins
+ * ringed in the colour of whatever the avatar sits on. Each `contentDescription` joins
  * the avatar's announcement; leave it null for one that says nothing new.
  */
 @LayoutScopeMarker
@@ -333,20 +333,20 @@ class AvatarDecorationScope internal constructor() {
      * A dot: online, busy, away. A quarter of the avatar across.
      *
      * @param colour The dot's colour.
-     * @param description What it means, read out after the person's name. Null
+     * @param contentDescription What it means, read out after the person's name. Null
      *   for one that says nothing new.
      * @param at Which corner it sits at.
      */
-    fun status(colour: Color, description: String?, at: AvatarCorner = AvatarCorner.BottomEnd) {
-        items += AvatarDecoration.Status(at, description, colour)
+    fun status(colour: Color, contentDescription: String?, at: AvatarCorner = AvatarCorner.BottomEnd) {
+        items += AvatarDecoration.Status(at, contentDescription, colour)
     }
 
     /**
      * A count — unread messages — as a [Badge] shows one, "99+" past [max]. Said as
-     * the badge would say it unless given a [description].
+     * the badge would say it unless given a [contentDescription].
      *
      * @param value The number to show.
-     * @param description What to read out after the person's name, in place of
+     * @param contentDescription What to read out after the person's name, in place of
      *   what a badge would say.
      * @param at Which corner it sits at.
      * @param max The highest number shown as itself. One over it is shown as
@@ -354,11 +354,11 @@ class AvatarDecorationScope internal constructor() {
      */
     fun count(
         value: Int,
-        description: String? = null,
+        contentDescription: String? = null,
         at: AvatarCorner = AvatarCorner.TopEnd,
         max: Int = 99,
     ) {
-        items += AvatarDecoration.Count(at, description, value, max)
+        items += AvatarDecoration.Count(at, contentDescription, value, max)
     }
 
     /**
@@ -366,18 +366,18 @@ class AvatarDecorationScope internal constructor() {
      * a role.
      *
      * @param icon The glyph in the disc.
-     * @param description What it means, read out after the person's name. Null
+     * @param contentDescription What it means, read out after the person's name. Null
      *   for one that says nothing new.
      * @param at Which corner it sits at.
      * @param containerColour The disc's fill. Unspecified takes the accent.
      */
     fun icon(
         icon: ImageVector,
-        description: String?,
+        contentDescription: String?,
         at: AvatarCorner = AvatarCorner.BottomEnd,
         containerColour: Color = Color.Unspecified,
     ) {
-        items += AvatarDecoration.Glyph(at, description, icon, containerColour)
+        items += AvatarDecoration.Glyph(at, contentDescription, icon, containerColour)
     }
 
     /**
@@ -385,23 +385,23 @@ class AvatarDecorationScope internal constructor() {
      * drawn for it.
      *
      * @param at Which corner it is centred on.
-     * @param description What it means, read out after the person's name. Null
+     * @param contentDescription What it means, read out after the person's name. Null
      *   for one that says nothing new.
      * @param content What to draw.
      */
-    fun custom(at: AvatarCorner, description: String? = null, content: @Composable () -> Unit) {
-        items += AvatarDecoration.Custom(at, description, content)
+    fun custom(at: AvatarCorner, contentDescription: String? = null, content: @Composable () -> Unit) {
+        items += AvatarDecoration.Custom(at, contentDescription, content)
     }
 }
 
 /** One of an [AvatarDecorationScope]'s. */
-internal sealed class AvatarDecoration(val at: AvatarCorner, val description: String?) {
-    class Status(at: AvatarCorner, description: String?, val colour: Color) : AvatarDecoration(at, description)
-    class Count(at: AvatarCorner, description: String?, val value: Int, val max: Int) : AvatarDecoration(at, description)
-    class Glyph(at: AvatarCorner, description: String?, val icon: ImageVector, val containerColour: Color) :
-        AvatarDecoration(at, description)
-    class Custom(at: AvatarCorner, description: String?, val content: @Composable () -> Unit) :
-        AvatarDecoration(at, description)
+internal sealed class AvatarDecoration(val at: AvatarCorner, val contentDescription: String?) {
+    class Status(at: AvatarCorner, contentDescription: String?, val colour: Color) : AvatarDecoration(at, contentDescription)
+    class Count(at: AvatarCorner, contentDescription: String?, val value: Int, val max: Int) : AvatarDecoration(at, contentDescription)
+    class Glyph(at: AvatarCorner, contentDescription: String?, val icon: ImageVector, val containerColour: Color) :
+        AvatarDecoration(at, contentDescription)
+    class Custom(at: AvatarCorner, contentDescription: String?, val content: @Composable () -> Unit) :
+        AvatarDecoration(at, contentDescription)
 }
 
 /**
@@ -431,7 +431,7 @@ private fun Decoration(decoration: AvatarDecoration, size: AvatarSize) {
             Badge(
                 count = decoration.value,
                 max = decoration.max,
-                contentDescription = decoration.description,
+                contentDescription = decoration.contentDescription,
             )
         }
 
@@ -476,6 +476,12 @@ private val GlyphMin: Dp = 14.dp
 private val GlyphMax: Dp = 26.dp
 private const val GlyphIconShare: Float = 0.64f
 
+/** What an [AvatarGroup] takes by default. */
+object AvatarGroupDefaults {
+    /** How many are shown before the rest become a count. */
+    const val Max: Int = 4
+}
+
 /**
  * Overlapping avatars, for "these people are on this trip".
  *
@@ -497,7 +503,7 @@ fun AvatarGroup(
     names: List<String>,
     modifier: Modifier = Modifier,
     size: AvatarSize = AvatarSize.Small,
-    max: Int = 4,
+    max: Int = AvatarGroupDefaults.Max,
     contentDescription: String? = null,
 ) {
     if (names.isEmpty()) return

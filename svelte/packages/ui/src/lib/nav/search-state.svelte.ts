@@ -4,8 +4,8 @@ export class NavSearchState {
 	text = $state('');
 	#expanded = $state(false);
 
-	constructor(text = '') {
-		this.text = text;
+	constructor(initialText = '') {
+		this.text = initialText;
 	}
 
 	get expanded(): boolean {

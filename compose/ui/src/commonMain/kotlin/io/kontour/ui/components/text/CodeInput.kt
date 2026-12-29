@@ -40,6 +40,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerType
@@ -125,13 +126,17 @@ import kotlinx.coroutines.flow.collectLatest
  *   however it was: typed, pasted, filled in, or set in [state]. Not for a code
  *   the field starts with.
  * @param variant Whether the boxes are drawn as an outline, a fill or neither.
+ * @param shape The corners of each box.
+ * @param colours The boxes' and the text's colours.
+ * @param metrics The boxes' measurements. A box is as tall as its `minHeight`, or as
+ *   the character and its `verticalPadding` where that is more.
  */
 @Composable
 fun CodeInput(
     state: TextFieldState,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    length: Int = 6,
+    length: Int = CodeInputDefaults.Length,
     label: String? = null,
     supporting: String? = null,
     errorMessage: String? = null,
@@ -139,13 +144,14 @@ fun CodeInput(
     allowLetters: Boolean = false,
     onComplete: ((String) -> Unit)? = null,
     variant: TextFieldVariant = TextFieldVariant.Outlined,
+    shape: Shape = Theme.shapes.field,
+    colours: TextFieldColours = TextFieldDefaults.colours(variant),
+    metrics: TextFieldMetrics = TextFieldDefaults.metrics(),
     interactionSource: MutableInteractionSource? = null,
 ) {
     require(length > 0) { "A CodeInput needs at least one box, not $length" }
     val interactions = interactionSource ?: remember { MutableInteractionSource() }
     val focused by interactions.collectIsFocusedAsState()
-    val colours = TextFieldDefaults.colours(variant)
-    val metrics = TextFieldDefaults.metrics()
 
     val completed by rememberUpdatedState(onComplete)
     LaunchedEffect(state, length, allowLetters) {
@@ -167,7 +173,7 @@ fun CodeInput(
         focused = focused,
         colours = colours,
         metrics = metrics,
-        shape = Theme.shapes.field,
+        shape = shape,
         label = label,
         supporting = supporting,
         errorMessage = errorMessage,
@@ -194,6 +200,7 @@ fun CodeInput(
                         focused = focused,
                         isError = errorMessage != null,
                         masked = masked,
+                        shape = shape,
                         colours = colours,
                         style = style,
                         measurer = measurer,
@@ -218,6 +225,12 @@ fun CodeInput(
             )
         }
     }
+}
+
+/** What a [CodeInput] takes by default. */
+object CodeInputDefaults {
+    /** Six characters, as most codes in a text message have. */
+    const val Length: Int = 6
 }
 
 /** How wide a box is, and how far it is from the start of one to the start of the next, in pixels. */
@@ -277,6 +290,7 @@ private fun CodeBox(
     focused: Boolean,
     isError: Boolean,
     masked: Boolean,
+    shape: Shape,
     colours: TextFieldColours,
     style: TextStyle,
     measurer: TextMeasurer,
@@ -284,7 +298,6 @@ private fun CodeBox(
     caretShown: () -> Boolean,
 ) {
     val motion = Theme.motion
-    val shape = Theme.shapes.field
     // Derived, so that a character typed composes the two boxes it changes and no others.
     val selected by remember(state, index) {
         derivedStateOf { !state.selection.collapsed && index in state.selection.min until state.selection.max }

@@ -2,13 +2,13 @@
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
 
-	type Edge = 'Start' | 'Center' | 'End';
+	type Edge = 'Start' | 'Centre' | 'End';
 
 	export interface StateSwitcherProps<T> extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
 		/** Which state it is in. Another value is another state, and the content changes over. */
 		target: T;
 		/** Where the two states are held together while they change over and one is taller or wider. */
-		contentAlignment?: `${'top' | 'bottom'}${Edge}` | `center${Edge}` | 'center';
+		contentAlignment?: `${'top' | 'bottom'}${Edge}` | `centre${Edge}` | 'centre';
 		/** What each state shows. */
 		children: Snippet<[T]>;
 	}
@@ -18,11 +18,11 @@
 	import { ease, springTransition } from '../../theme/motion.ts';
 	import { useMotion } from '../../theme/theme-motion.ts';
 
-	let { target, contentAlignment = 'topCenter', children, class: className, ...rest }: StateSwitcherProps<T> = $props();
+	let { target, contentAlignment = 'topCentre', children, class: className, ...rest }: StateSwitcherProps<T> = $props();
 
 	const motion = useMotion();
-	const places = { Start: 'start', Center: 'center', End: 'end' };
-	const [, block = 'center', inline = 'Center'] = $derived(/^(top|bottom|center)(Start|Center|End)?$/.exec(contentAlignment) ?? []);
+	const places = { Start: 'start', Centre: 'center', End: 'end' };
+	const [, block = 'centre', inline = 'Centre'] = $derived(/^(top|bottom|centre)(Start|Centre|End)?$/.exec(contentAlignment) ?? []);
 
 	let root: HTMLElement;
 	let size: [width: number, height: number];

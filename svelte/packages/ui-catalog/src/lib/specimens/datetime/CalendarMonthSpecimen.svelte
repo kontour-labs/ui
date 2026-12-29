@@ -8,7 +8,7 @@
 <CalendarMonth
 	month={{ year: 2026, month: 6, day: 1 }}
 	isSelected={({ month, day }) => month === 6 && day === 18}
-	onSelectedChange={() => onactivate?.()}
+	onDayClick={() => onactivate?.()}
 	today={{ year: 2026, month: 6, day: 12 }}
 	{disabled}
 	style="max-width: 256px; {style}"

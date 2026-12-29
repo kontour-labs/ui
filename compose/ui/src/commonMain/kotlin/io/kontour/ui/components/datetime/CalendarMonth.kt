@@ -209,7 +209,7 @@ object CalendarMonthDefaults {
  * CalendarMonth(
  *     month = visibleMonth,
  *     isSelected = { it == chosen },
- *     onSelectedChange = { chosen = it },
+ *     onDayClick = { chosen = it },
  *     isDateSelectable = { it >= today },
  * )
  * ```
@@ -220,7 +220,7 @@ object CalendarMonthDefaults {
  *
  * @param month Any date within the month to show; only its year and month matter.
  * @param isSelected Which days are chosen.
- * @param onSelectedChange Called with a day when it is pressed.
+ * @param onDayClick Called with a day when it is pressed.
  * @param enabled Whether any day can be chosen. Disabled, every day is shown
  *   the way an unselectable one is, and a drag selects nothing.
  * @param isDateSelectable Days for which this returns false are shown but not
@@ -244,7 +244,7 @@ object CalendarMonthDefaults {
 fun CalendarMonth(
     month: LocalDate,
     isSelected: (LocalDate) -> Boolean,
-    onSelectedChange: (LocalDate) -> Unit,
+    onDayClick: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     isDateSelectable: (LocalDate) -> Boolean = { true },
@@ -440,7 +440,7 @@ fun CalendarMonth(
                             capTravel = {
                                 if (drag != null && drag.leaning == date) drag.cap.value else Offset.Zero
                             },
-                            onSelectedChange = onSelectedChange,
+                            onDayClick = onDayClick,
                             // Nothing to join across the grid's edges, or the
                             // blanks either side of the month.
                             roundStart = column == 0 || dayOfMonth == 1,
@@ -550,7 +550,7 @@ internal fun DayCell(
      * every cell that is not the moving end of the range. Read in the layer.
      */
     capTravel: () -> Offset,
-    onSelectedChange: (LocalDate) -> Unit,
+    onDayClick: (LocalDate) -> Unit,
     /**
      * Whether nothing is beside this day on its start side, or its end side, for
      * a range's band to carry on into: the start or the end of its week, or of
@@ -935,7 +935,7 @@ internal fun DayCell(
                         // A day already chosen, pressed again, is a radio pressed
                         // on its own choice: nothing happened to report.
                         if (!selected) tap()
-                        onSelectedChange(date)
+                        onDayClick(date)
                     },
                 ),
             contentAlignment = Alignment.Center,

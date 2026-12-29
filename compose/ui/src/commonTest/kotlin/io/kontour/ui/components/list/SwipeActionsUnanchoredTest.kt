@@ -35,7 +35,7 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class SwipeActionsUnanchoredTest {
 
-    private val delete = SwipeAction(label = "Delete", icon = SystemIcons.Default.close, onAction = {}, background = Color.Red)
+    private val delete = SwipeAction(label = "Delete", icon = SystemIcons.Default.close, onAction = {}, containerColour = Color.Red)
 
     @Test
     fun aDragBeforeTheAnchorsAreSetDoesNotCrash() = runComposeUiTest {

@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	import { choice } from '../../knobs.ts';
 
-	export const knobs = [choice('Trend', ['positive', 'negative', 'neutral']), choice('Alignment', ['start', 'center', 'end'])];
+	export const knobs = [choice('Trend', ['positive', 'negative', 'neutral']), choice('Alignment', ['start', 'centre', 'end'])];
 </script>
 
 <script lang="ts">

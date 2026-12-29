@@ -12,7 +12,7 @@ export interface SwipeAction {
 	/** What it does. */
 	onAction: () => void;
 	/** The button's ground. Its icon and label are in whichever ink reads on it. */
-	background: Colour;
+	containerColour: Colour;
 	/**
 	 * Whether a full swipe on its side runs an action without a tap: always the
 	 * first of the side. `true` where it is left out. A side where every action says

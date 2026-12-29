@@ -182,8 +182,8 @@ fun RadioButton(
  *
  * ```
  * RadioGroup(
- *     options = listOf(Depart.Now, Depart.At, Depart.ArriveBy),
  *     value = departMode,
+ *     options = listOf(Depart.Now, Depart.At, Depart.ArriveBy),
  *     onValueChange = viewModel::setDepartMode,
  * ) { mode ->
  *     +mode.label
@@ -197,8 +197,8 @@ fun RadioButton(
  * position within the set. It also makes the invalid state — two selected, or
  * none — unrepresentable.
  *
- * @param options What there is to choose from, in order.
  * @param value The chosen one, or null for none yet.
+ * @param options What there is to choose from, in order.
  * @param onValueChange Called with the option when one is chosen.
  * @param option Fills one option's row, in the [ListItemScope] vocabulary every
  *   other row in the library uses. It used to be a `label: (T) -> String` with
@@ -212,8 +212,8 @@ fun RadioButton(
  */
 @Composable
 fun <T> RadioGroup(
-    options: List<T>,
     value: T?,
+    options: List<T>,
     onValueChange: (T) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,

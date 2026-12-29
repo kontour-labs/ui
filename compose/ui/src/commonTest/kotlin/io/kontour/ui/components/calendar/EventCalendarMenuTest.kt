@@ -107,7 +107,7 @@ class EventCalendarMenuTest {
                             onEventResize = { event, start, end -> probe.resizes += Triple(event, start, end) },
                             onCreateRequest = { start, end -> probe.creates += start to end },
                             onEventDelete = { probe.deletes += it },
-                            onDateClick = { probe.dates += it },
+                            onDayClick = { probe.dates += it },
                             eventMenu = eventMenu,
                             emptyMenu = emptyMenu,
                             modifier = Modifier.size(900.dp, 900.dp),

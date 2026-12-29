@@ -314,9 +314,9 @@ everything that is not a slot — where a **builder** counts as a slot, because
 `ListItemScope.() -> Unit` is the trailing lambda a caller writes their content
 in even though it carries no `@Composable`.
 
-It also refuses four parameter names outright, each with the reason:
-`supportingText`, `headline`, `isEnabled`, `onDismiss` — and the rest of the
-nineteen rules in [`contributing.md`](contributing.md#the-shape-of-a-component):
+It also refuses some parameter names outright, each with the reason:
+`supportingText`, `headline`, `background`, `description`, `onDismiss` and a
+few more — and the rest of the twenty-two rules in [`contributing.md`](contributing.md#the-shape-of-a-component):
 no English in a default or an announcement, no default a caller cannot write,
 time as a `Duration`, `show<Part>` for a switch, `initial<What>` for a starting
 value, no two KDoc blocks in a row, a KDoc on everything a caller holds or

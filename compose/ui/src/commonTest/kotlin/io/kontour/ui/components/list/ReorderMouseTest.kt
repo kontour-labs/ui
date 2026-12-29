@@ -39,7 +39,7 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class ReorderMouseTest {
 
-    private val delete = SwipeAction(label = "Delete", icon = SystemIcons.Default.close, onAction = {}, background = Color.Red)
+    private val delete = SwipeAction(label = "Delete", icon = SystemIcons.Default.close, onAction = {}, containerColour = Color.Red)
 
     private class Probe {
         val order = mutableStateListOf("A", "B", "C", "D")

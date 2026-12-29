@@ -5,7 +5,7 @@
 
 	export interface MultiDateFieldProps extends PickerFieldBaseProps {
 		/** The days chosen, in any order. */
-		values?: readonly LocalDate[];
+		value?: readonly LocalDate[];
 		/** What it says without any. */
 		placeholder?: string;
 		/** How dates are written. The theme's. */
@@ -20,9 +20,9 @@
 	import PickerField from './PickerField.svelte';
 
 	const theme = useTheme();
-	let { values = [], placeholder = theme.strings.select, formats = theme.formats, ...rest }: MultiDateFieldProps = $props();
+	let { value = [], placeholder = theme.strings.select, formats = theme.formats, ...rest }: MultiDateFieldProps = $props();
 
-	const days = $derived(sorted(values));
+	const days = $derived(sorted(value));
 	const written = $derived(shortenedDays(days, formats, theme.strings));
 </script>
 
@@ -31,10 +31,10 @@
 Several days on a form: a field that opens a picker when it is pressed.
 
 ```svelte
-<MultiDateField values={suits} onclick={() => (picking = true)} label="Days that suit" name="suits" />
+<MultiDateField value={suits} onclick={() => (picking = true)} label="Days that suit" name="suits" />
 
 <FieldPicker bind:visible={picking} title="Days that suit" done>
-	<MultiDatePicker bind:values={suits} />
+	<MultiDatePicker bind:value={suits} />
 </FieldPicker>
 ```
 

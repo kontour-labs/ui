@@ -152,7 +152,7 @@ internal fun ScrollingWeeks(
                                 travelling = false,
                                 flash = if (date == today) todayFlash else null,
                                 capTravel = { Offset.Zero },
-                                onSelectedChange = onTap,
+                                onDayClick = onTap,
                                 roundStart = column == 0,
                                 roundEnd = column == Columns - 1,
                                 quiet = !date.inMonth(navigation.visibleMonth),

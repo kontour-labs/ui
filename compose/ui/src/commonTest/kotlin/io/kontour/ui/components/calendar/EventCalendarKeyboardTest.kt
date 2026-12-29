@@ -81,7 +81,7 @@ class EventCalendarKeyboardTest {
                             state = probe.state,
                             events = listOf(review, trip),
                             now = null,
-                            onDateClick = if (dateClicks) ({ probe.dates += it }) else null,
+                            onDayClick = if (dateClicks) ({ probe.dates += it }) else null,
                             onTimeClick = if (timeClicks) ({ probe.times += it }) else null,
                             onCreateRequest = { start, end -> probe.creates += start to end },
                             onEventMove = { _, _, _ -> },

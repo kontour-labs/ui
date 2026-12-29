@@ -49,7 +49,7 @@ class CalendarWeekdayScaleTest {
                 CalendarMonth(
                     month = LocalDate(2026, 8, 1),
                     isSelected = { false },
-                    onSelectedChange = {},
+                    onDayClick = {},
                     modifier = Modifier.reportBounds { bounds = it },
                 )
             }

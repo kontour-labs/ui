@@ -9,7 +9,7 @@
 
 <script lang="ts">
 	import Surface from '../../foundation/Surface.svelte';
-	import { concentricContainer } from '../../theme/concentric.ts';
+	import { concentricContainer, isEven } from '../../theme/concentric.ts';
 	import { lengthValue, styles } from '../../theme/css.ts';
 	import { keepsPresses } from '../../interaction/keeps-presses.ts';
 	import { provideToolbar } from './toolbar.ts';
@@ -22,6 +22,8 @@
 
 	// The bar's own corner is the buttons' and the padding together, so what is left inside it is the buttons'.
 	const inside = $derived(shape === undefined ? concentricContainer('control', 0) : concentricContainer(shape, contentPadding!));
+	// One that differs from side to side is no ring, and is parallel to no corner. The bar's own is then the usual one.
+	const even = $derived(isEven(contentPadding!));
 </script>
 
 <Surface
@@ -30,7 +32,8 @@
 	shape={shape ?? 'calc(var(--k-shape-control) + var(--_ring))'}
 	class={['k-toolbar', className]}
 	data-orientation={orientation}
-	style={styles({ ...inside, '--_ring': lengthValue(contentPadding), 'corner-shape': shape === undefined && 'var(--k-corner-shape-capsule)' }, style)}
+	data-uneven={even ? undefined : ''}
+	style={styles({ ...(even && inside), '--_ring': even ? lengthValue(contentPadding) : undefined, '--_padding': even ? undefined : lengthValue(contentPadding), 'corner-shape': shape === undefined && 'var(--k-corner-shape-capsule)' }, style)}
 	{@attach keepsPresses}
 >
 	{@render children()}
@@ -38,6 +41,7 @@
 
 <style>
 	:global(:where(.k-toolbar)) {
+		--_ring: var(--k-toolbar-padding);
 		--_edge: calc(var(--k-high-contrast) * var(--k-sizing-border-width));
 		/* The bar is the target and keeps the room, or a finger's would open the gaps between the tools. */
 		--k-target-room: 0;
@@ -52,6 +56,18 @@
 	:global(:where(.k-toolbar[data-orientation='vertical'])) {
 		flex-direction: column;
 		min-width: calc(var(--k-sizing-min-touch-target) + 2 * var(--_ring));
+		min-height: 0;
+	}
+	:global(:where(.k-toolbar[data-uneven])) {
+		box-sizing: content-box;
+		min-height: var(--k-sizing-min-touch-target);
+		padding: var(--_padding);
+		border: none;
+		outline: var(--_edge) solid var(--k-colour-outline);
+		outline-offset: calc(-1 * var(--_edge));
+	}
+	:global(:where(.k-toolbar[data-uneven][data-orientation='vertical'])) {
+		min-width: var(--k-sizing-min-touch-target);
 		min-height: 0;
 	}
 	/* A finger's reach stops short of the next tool rather than covering its edge. */

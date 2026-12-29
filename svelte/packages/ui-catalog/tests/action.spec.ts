@@ -401,4 +401,22 @@ test.describe('Toolbar', () => {
 		expect(radii.inside).toBeGreaterThan(0);
 		expect(radii.bar - radii.inside).toBeCloseTo(radii.padding, 1);
 	});
+
+	test('has a padding that differs from side to side', async ({ page }) => {
+		await open(page, '/given');
+		for (const [name, across, down] of [['Across', 20, 4], ['Down', 4, 20]] as const) {
+			const bar = page.getByRole('group', { name });
+			await expect(bar).toHaveCSS('padding', `${down}px ${across}px`);
+			const [outer, first, last] = [await box(bar), await box(bar.getByRole('button').first()), await box(bar.getByRole('button').last())];
+			if (name === 'Across') {
+				expect(first.x - outer.x).toBeCloseTo(20, 0);
+				expect(outer.x + outer.width - last.x - last.width).toBeCloseTo(20, 0);
+				expect(outer.height).toBeCloseTo(first.height + 8, 0);
+			} else {
+				expect(first.y - outer.y).toBeCloseTo(20, 0);
+				expect(outer.y + outer.height - last.y - last.height).toBeCloseTo(20, 0);
+				expect(outer.width).toBeCloseTo(first.width + 8, 0);
+			}
+		}
+	});
 });

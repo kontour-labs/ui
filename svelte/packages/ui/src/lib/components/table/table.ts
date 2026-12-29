@@ -68,7 +68,7 @@ export interface TableColours {
 	/** Behind every second row of a striped table. */
 	stripe: Colour;
 	/** Behind a row that is picked. */
-	selected: Colour;
+	selectedContainer: Colour;
 	/** The words of a row that is picked. */
 	selectedContent: Colour;
 	/** The rules between the rows, and between the columns. */

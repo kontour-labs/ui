@@ -172,7 +172,7 @@ data class ActivityCalendarColours(
  * sit in a row and shrink to fit, two icons sit side by side a little smaller,
  * and three or more show the first and how many more. [text] is drawn only on a
  * day with no icon. A second outline sits inside the first, the first [fill] is
- * the cell's, and every [description] is said, joined as a list.
+ * the cell's, and every [contentDescription] is said, joined as a list.
  *
  * @param icon A glyph in the middle of the cell, about three fifths its size.
  * @param text A few characters in the middle of the cell — a count, a letter —
@@ -183,7 +183,7 @@ data class ActivityCalendarColours(
  * @param fill The cell's colour in place of its shade.
  * @param contentColour The icon's or text's colour. Unspecified picks whichever
  *   of light and dark reads better on the cell.
- * @param description What the mark means, in words: said after the day's count
+ * @param contentDescription What the mark means, in words: said after the day's count
  *   in its tooltip and to a screen reader, since a corner or an icon is not.
  */
 @Immutable
@@ -195,7 +195,7 @@ data class ActivityMark(
     val outline: Color = Color.Unspecified,
     val fill: Color = Color.Unspecified,
     val contentColour: Color = Color.Unspecified,
-    val description: String? = null,
+    val contentDescription: String? = null,
 )
 
 /** What an [ActivityCalendar] shows under its grid to say what the shades mean. */
@@ -1005,7 +1005,7 @@ internal fun combineMarks(
             else -> marks.firstNotNullOfOrNull { it.text }
         },
         contentColour = marks.firstOrNull { it.contentColour.isSpecified }?.contentColour ?: Color.Unspecified,
-        description = marks.mapNotNull { it.description }.takeIf { it.isNotEmpty() }?.let(joined),
+        description = marks.mapNotNull { it.contentDescription }.takeIf { it.isNotEmpty() }?.let(joined),
     )
 }
 

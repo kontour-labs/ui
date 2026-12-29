@@ -65,7 +65,7 @@ class SwipeActionTargetTest {
                                 label = "Delete",
                                 icon = Tabler.Outline.Trash,
                                 onAction = { fired++ },
-                                background = Color(0xFFB3261E),
+                                containerColour = Color(0xFFB3261E),
                             ),
                         ),
                         modifier = Modifier.onGloballyPositioned {
@@ -132,7 +132,7 @@ class SwipeActionTargetTest {
                             label = "Delete",
                             icon = Tabler.Outline.Trash,
                             onAction = { fired++ },
-                            background = Color(0xFFB3261E),
+                            containerColour = Color(0xFFB3261E),
                         ),
                     ),
                 ) {

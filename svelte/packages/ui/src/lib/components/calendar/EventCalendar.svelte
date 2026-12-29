@@ -24,7 +24,7 @@
 		/** An event pressed. Without this, or anything else to do with one, events are only read. */
 		onEventClick?: (event: CalendarEvent) => void;
 		/** A day opened, from a month or a list of days. Its day view, where this is left out. */
-		onDateClick?: (date: LocalDate) => void;
+		onDayClick?: (date: LocalDate) => void;
 		/** Empty time pressed, to the quarter of an hour. */
 		onTimeClick?: (time: LocalDateTime) => void;
 		/** A new event drawn out on empty time, or days of a month. Whole days are midnight to midnight. */
@@ -92,7 +92,7 @@
 		disabled = false,
 		now,
 		onEventClick,
-		onDateClick,
+		onDayClick,
 		onTimeClick,
 		onCreateRequest,
 		onEventMove,
@@ -194,8 +194,8 @@
 		get onEventClick() {
 			return onEventClick;
 		},
-		get onDateClick() {
-			return onDateClick;
+		get onDayClick() {
+			return onDayClick;
 		},
 		get onTimeClick() {
 			return onTimeClick;

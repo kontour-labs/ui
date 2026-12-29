@@ -26,7 +26,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * `pressable(showsPress = false)` shows nothing under a press, and keeps the
+ * `pressable(showPress = false)` shows nothing under a press, and keeps the
  * rest of what pressing something in the library is. Asked for by Anyways for
  * 0.5.13, which kept a `quietTap` of its own: a `clickable` with no indication
  * and the focus ring, the pointer and the role put back by hand.
@@ -35,7 +35,7 @@ import kotlin.test.assertTrue
 class PressableQuietTest {
 
     /** Whether the tile looks different held down from at rest. */
-    private fun pressShows(showsPress: Boolean): Boolean {
+    private fun pressShows(showPress: Boolean): Boolean {
         var shows = false
         runComposeUiTest {
             mainClock.autoAdvance = false
@@ -46,7 +46,7 @@ class PressableQuietTest {
                         Box(
                             Modifier
                                 .testTag("tile")
-                                .pressable(onClick = { clicks++ }, showsPress = showsPress)
+                                .pressable(onClick = { clicks++ }, showPress = showPress)
                                 .size(96.dp)
                                 .background(Theme.colours.surfaceSunken),
                         )
@@ -74,7 +74,7 @@ class PressableQuietTest {
 
     @Test
     fun aQuietPressShowsNothingAndStillClicks() {
-        assertTrue(pressShows(showsPress = true), "the ordinary press should show, or this test proves nothing")
-        assertFalse(pressShows(showsPress = false), "showsPress = false still showed the press")
+        assertTrue(pressShows(showPress = true), "the ordinary press should show, or this test proves nothing")
+        assertFalse(pressShows(showPress = false), "showPress = false still showed the press")
     }
 }

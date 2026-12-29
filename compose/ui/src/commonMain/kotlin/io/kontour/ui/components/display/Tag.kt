@@ -266,7 +266,7 @@ private val TagIconSize = 12.dp
 fun Badge(
     modifier: Modifier = Modifier,
     count: Int? = null,
-    max: Int = 9,
+    max: Int = BadgeDefaults.Max,
     containerColour: Color = Theme.colours.danger.solid,
     contentColour: Color = Theme.colours.danger.onSolid,
     contentDescription: String? = null,
@@ -398,6 +398,9 @@ fun BadgedBox(
 
 /** What a [Badge] takes by default. */
 object BadgeDefaults {
+    /** The highest number shown as itself. One over it is "9+". */
+    const val Max: Int = 9
+
     /**
      * How much of the badge hangs past the corner, as a fraction of itself.
      *

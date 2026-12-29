@@ -220,6 +220,13 @@
     },
     {
       "side": "compose",
+      "name": "StateSwitcher.contentAlignment",
+      "of": "default",
+      "kind": "idiom",
+      "reason": "The same place. Compose's is `Alignment.TopCenter`, a name of the framework's own, and Svelte's is a word of ours."
+    },
+    {
+      "side": "compose",
       "name": "AnimatedCounter.warnBefore",
       "of": "default",
       "kind": "idiom",
@@ -794,7 +801,7 @@
     },
     {
       "side": "svelte",
-      "name": "NavSearchState.text",
+      "name": ["NavSearchState.text", "NavSearchState.initialText"],
       "kind": "idiom",
       "reason": "Compose has it, a TextFieldState that an internal constructor declares, which its manifest leaves out. Here the text is a string."
     },

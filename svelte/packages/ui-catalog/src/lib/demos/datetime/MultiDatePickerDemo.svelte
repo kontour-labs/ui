@@ -16,7 +16,7 @@
 </script>
 
 <MultiDatePicker
-	bind:values={suits}
+	bind:value={suits}
 	name="suits"
 	{today}
 	isDateSelectable={(date) => fromToday(date) && dayOfWeek(date) !== 'sunday'}

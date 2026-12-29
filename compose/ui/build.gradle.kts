@@ -317,6 +317,11 @@ val checkApiConventions = tasks.register("checkApiConventions") {
             "supportingText" to "use `supporting` — it pairs with `label`, which carries no suffix either",
             "headline" to "use `label` — the short name of a control",
             "isEnabled" to "`enabled` is the component's own state; name a predicate for what it decides",
+            // Six that 0.6.3 renamed, each of them the second name for something.
+            "backgroundColour" to "use `containerColour`, a surface's fill",
+            "description" to "use `contentDescription` for what a screen reader says, and `message` for prose",
+            "onDateClick" to "use `onDayClick` — a press on one of several items is `on<Item>Click`, and a calendar's are days",
+            "onValuesChange" to "use `onValueChange` with `value` — what a control holds is its value, though it be a set",
         )
 
         // Banned on components only. A state holder that *owns* the visibility
@@ -585,6 +590,43 @@ val checkApiConventions = tasks.register("checkApiConventions") {
                     if (declaration.isComponent) {
                         bannedOnComponents.forEach { (banned, why) ->
                             if (banned in names) problems += "$where: parameter `$banned` — $why"
+                        }
+                    }
+
+                    // The theme's own `background` is the page's, and a contrast is
+                    // measured against one. Anything drawn on it has a container.
+                    if ("background" in names && !rel.contains("/theme/") && !rel.contains("/a11y/")) {
+                        problems += "$where: parameter `background` — use `containerColour`, a surface's fill"
+                    }
+
+                    // `shows<Part>` is a second spelling of `show<Part>`.
+                    names.filter { Regex("""^shows[A-Z]""").containsMatchIn(it) }.forEach {
+                        problems += "$where: parameter `$it` — a switch that draws a part is `show<Part>`"
+                    }
+
+                    // What is picked, then what it is picked from: `Select(value,
+                    // options, onValueChange)`. `RadioGroup` had them the other way
+                    // round until 0.6.3, and nothing but the types said so.
+                    if ("value" in names && "options" in names && names.indexOf("options") < names.indexOf("value")) {
+                        problems += "$where: `options` comes before `value` — it is `value, options, onValueChange`"
+                    }
+
+                    // A state's starting value, by the name of what it starts. The
+                    // state has a property of the same name that changes, so the
+                    // bare one reads as though it could be passed again.
+                    if (Regex("""^remember\w+State$""").matches(declaration.name)) {
+                        params.filter { it.optional }
+                            .filter { Regex("""\bvar ${it.name}\b[^\n]*\bby mutable""").containsMatchIn(text) }
+                            .forEach {
+                                problems += "$where: `${it.name}` is a starting value — call it " +
+                                    "`initial${it.name.replaceFirstChar(Char::uppercase)}`"
+                            }
+                    }
+
+                    // A component's padding can differ from side to side.
+                    if (declaration.isComponent) {
+                        params.filter { it.name == "contentPadding" && it.type.trim() == "Dp" }.forEach { _ ->
+                            problems += "$where: `contentPadding` is a `Dp` — take `PaddingValues`, as `Card` does"
                         }
                     }
 

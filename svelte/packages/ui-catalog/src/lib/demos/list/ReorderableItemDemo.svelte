@@ -42,7 +42,7 @@
 				start={values['Start'] as DragStart}
 			>
 				{#if values['Swipes too']}
-					<SwipeActions end={[{ label: 'Remove', icon: IconTrash, background: 'danger.solid', onAction: () => (stops = stops.filter((each) => each !== stop)) }]}>
+					<SwipeActions end={[{ label: 'Remove', icon: IconTrash, containerColour: 'danger.solid', onAction: () => (stops = stops.filter((each) => each !== stop)) }]}>
 						{@render row(stop)}
 					</SwipeActions>
 				{:else}

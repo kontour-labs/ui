@@ -7,4 +7,4 @@
 	const state = new EventCalendarState({ initialDate: today });
 </script>
 
-<EventCalendar {state} {events} {now} {disabled} onDateClick={() => onactivate?.()} style="width: 260px; height: 480px; {style}" {...rest} />
+<EventCalendar {state} {events} {now} {disabled} onDayClick={() => onactivate?.()} style="width: 260px; height: 480px; {style}" {...rest} />

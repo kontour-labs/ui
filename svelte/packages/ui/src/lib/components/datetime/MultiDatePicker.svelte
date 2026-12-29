@@ -3,10 +3,10 @@
 	import type { CalendarPickerProps } from './CalendarFrame.svelte';
 
 	export interface MultiDatePickerProps extends CalendarPickerProps {
-		/** The days chosen, in any order. `bind:values` keeps yours in step. */
-		values?: readonly LocalDate[];
+		/** The days chosen, in any order. `bind:value` keeps yours in step. */
+		value?: readonly LocalDate[];
 		/** Hears all of them after each press, earliest first. */
-		onValuesChange?: (values: LocalDate[]) => void;
+		onValueChange?: (value: LocalDate[]) => void;
 		/** The most that can be chosen, or `null` for as many as there are. Then the rest can't be, until one is let go. */
 		maxSelected?: number | null;
 		/** The name a form sends each of them under, as `2026-06-18`. */
@@ -26,8 +26,8 @@
 	const theme = useTheme();
 
 	let {
-		values = $bindable([]),
-		onValuesChange,
+		value = $bindable([]),
+		onValueChange,
 		maxSelected = null,
 		disabled = false,
 		today = null,
@@ -38,9 +38,9 @@
 		...rest
 	}: MultiDatePickerProps = $props();
 
-	const own = new OwnNavigation(() => sorted(values)[0] ?? today);
-	const initial = untrack(() => values);
-	const days = $derived(sorted(values));
+	const own = new OwnNavigation(() => sorted(value)[0] ?? today);
+	const initial = untrack(() => value);
+	const days = $derived(sorted(value));
 	const full = $derived(maxSelected !== null && days.length >= maxSelected);
 	$effect.pre(() => {
 		if (maxSelected !== null && maxSelected < 1) throw new Error(`MultiDatePicker: maxSelected is the most days that can be chosen, one at least, and not ${maxSelected}. Leave it out for no limit.`);
@@ -50,8 +50,8 @@
 
 	function toggle(date: LocalDate) {
 		const next = toggled(days, date);
-		values = next;
-		onValuesChange?.(next);
+		value = next;
+		onValueChange?.(next);
 	}
 </script>
 
@@ -61,7 +61,7 @@ A calendar to pick several separate days from: every day that suits, of which on
 will be settled on later.
 
 ```svelte
-<MultiDatePicker bind:values={suits} {today} maxSelected={5} />
+<MultiDatePicker bind:value={suits} {today} maxSelected={5} />
 ```
 
 A press chooses a day, and another lets it go. Each is a circle of its own, even
@@ -82,7 +82,7 @@ On a form, a `MultiDateField` opens it in a `FieldPicker` with `done`.
 	isDateSelectable={(date) => chosen(date) || (!full && isDateSelectable(date))}
 	isSelected={chosen}
 	onTap={toggle}
-	{@attach onFormReset(() => (values = initial))}
+	{@attach onFormReset(() => (value = initial))}
 >
 	{#snippet foot()}
 		<p class="k-type-body-small" aria-live="polite" data-off={disabled ? '' : undefined}>

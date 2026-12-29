@@ -19,8 +19,8 @@ export class NavigationSuiteState {
 	#modalVisible = $state(false);
 	#railExpanded = $state(false);
 
-	constructor({ railExpanded = false }: { /** Whether the rail starts open, in a scaffold whose rail is `railExpandable`. */ railExpanded?: boolean } = {}) {
-		this.#railExpanded = railExpanded;
+	constructor({ initialRailExpanded = false }: { /** Whether the rail starts open, in a scaffold whose rail is `railExpandable`. */ initialRailExpanded?: boolean } = {}) {
+		this.#railExpanded = initialRailExpanded;
 	}
 
 	get modalVisible(): boolean {

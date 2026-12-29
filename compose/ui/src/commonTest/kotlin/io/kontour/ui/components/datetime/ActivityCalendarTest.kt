@@ -260,7 +260,7 @@ class ActivityCalendarTest {
                 OverlayHost {
                     Calendar(
                         onDayClick = {},
-                        marksFor = { date, _ -> if (date == end) listOf(ActivityMark(corner = Color.Red, description = "Payday")) else emptyList() },
+                        marksFor = { date, _ -> if (date == end) listOf(ActivityMark(corner = Color.Red, contentDescription = "Payday")) else emptyList() },
                     )
                 }
             }
@@ -279,8 +279,8 @@ class ActivityCalendarTest {
         val combined = requireNotNull(
             combineMarks(
                 listOf(
-                    ActivityMark(corner = Color.Red, description = "Public holiday"),
-                    ActivityMark(icon = plane, text = "9", description = "Ferry to Rottnest"),
+                    ActivityMark(corner = Color.Red, contentDescription = "Public holiday"),
+                    ActivityMark(icon = plane, text = "9", contentDescription = "Ferry to Rottnest"),
                     ActivityMark(icon = plane, corner = Color.Blue),
                     ActivityMark(icon = plane, fill = Color.Green),
                 ),

@@ -25,7 +25,7 @@ internal fun MonthDrag(
     CalendarMonth(
         month = LocalDate(2026, 8, 1),
         isSelected = { false },
-        onSelectedChange = { onRangeChange(it, null) },
+        onDayClick = { onRangeChange(it, null) },
         onDragSelect = { from, to -> if (to < from) onRangeChange(to, from) else onRangeChange(from, to) },
         rangePositionOf = { date ->
             when {

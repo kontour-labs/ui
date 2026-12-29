@@ -11,8 +11,8 @@
 export class SelectState {
 	#expanded = $state(false);
 
-	constructor({ expanded = false }: { /** Whether it starts open. */ expanded?: boolean } = {}) {
-		this.#expanded = expanded;
+	constructor({ initialExpanded = false }: { /** Whether it starts open. */ initialExpanded?: boolean } = {}) {
+		this.#expanded = initialExpanded;
 	}
 
 	get expanded(): boolean {

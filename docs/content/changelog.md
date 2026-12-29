@@ -33,9 +33,34 @@ On `main`, and in the next release.
 - **`Motion.deliberate` is gone**, and Svelte's `--k-motion-duration-deliberate` with it.
   It was 600 milliseconds that no component used. If you did, write the number, or use
   `slow`, which is 400.
+- **Ten names that didn't fit the rest of the library have changed**, in both libraries
+  unless it says otherwise. [Migrating](migrating.md) has them in a table, with the code
+  before and after:
+  - `SwipeAction` and `SwipeToDismiss` take a `containerColour`, not a `background`.
+  - `EventCalendar`'s `onDateClick` and `CalendarMonth`'s `onSelectedChange` are
+    `onDayClick`, as on `ActivityCalendar`.
+  - `MultiDatePicker` and `MultiDateField` have a `value`, not `values`, and the picker an
+    `onValueChange`, as `MultiSelect` has.
+  - A starting value says so: `initialRailExpanded`, and in Svelte
+    `new SelectState({ initialExpanded })`.
+  - `ActivityMark`'s `description` is `contentDescription`, and so is each decoration's of
+    a Compose `Avatar`.
+  - `pressable`'s `showsPress` is `showPress`.
+  - A table's `selected` colour is `selectedContainer`, beside `selectedContent`.
+  - `Stat` and `StateSwitcher` say `centre`, not `center`. This is Svelte only.
+  - `RadioGroup` takes its `value` before its `options`. This is Compose only.
+  - `Toolbar` and `VerticalToolbar` take a `PaddingValues` for their `contentPadding`. This
+    is Compose only. Svelte's can differ from side to side now too: `"4px 12px"`.
 
 ### Added
 
+- **`CodeInput` takes a `shape`, `colours` and `metrics`**, as every other field does.
+- **Defaults that were only written into a signature have names**, in Compose, so an app can
+  say "twice the usual": `CodeInputDefaults.Length`, `BadgeDefaults.Max`,
+  `AvatarGroupDefaults.Max`, `MarqueeDefaults.Iterations`, `SearchFieldDefaults.Debounce`,
+  `FadingEdgesDefaults.FadeLength`, `EdgeVignetteDefaults.Height`,
+  `RelativeTimeTextDefaults.ImminentThreshold`, and `SkeletonTextDefaults`' `Lines`,
+  `LineHeight` and `LastLineFraction`.
 - **`joinSentences`** joins sentences into one announcement, with no second full stop after
   one that has its own. It is what `Strings.sentences` is made of, for an app that
   translates that itself.
@@ -96,7 +121,7 @@ On `main`, and in the next release.
   `cellSize`, and the days overlapped.
 - **A mark's ring that has no room in a small day isn't drawn**, in both libraries. At 8
   pixels the first of two rings is drawn and the second isn't. In Svelte the second was a
-  blob to one side. Its `description` is still said.
+  blob to one side. Its `contentDescription` is still said.
 
 ---
 

@@ -34,6 +34,12 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
+/** What a [SearchField] takes by default. */
+object SearchFieldDefaults {
+    /** How long the typing has to stop for before the search is made. */
+    val Debounce: Duration = 250.milliseconds
+}
+
 /**
  * A search field with a clear button and built-in debounce.
  *
@@ -93,7 +99,7 @@ fun SearchField(
     clearIcon: ImageVector? = Theme.icons.close,
     clearLabel: String = Theme.strings.clearSearch,
     supporting: String? = null,
-    debounce: Duration = 250.milliseconds,
+    debounce: Duration = SearchFieldDefaults.Debounce,
     onQuery: ((String) -> Unit)? = null,
     onSearch: ((String) -> Unit)? = null,
     variant: TextFieldVariant = TextFieldVariant.Filled,

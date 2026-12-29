@@ -27,10 +27,10 @@
 		month={today}
 		isSelected={() => false}
 		rangePositionOf={position}
-		onSelectedChange={(date) => (range = [date, date])}
+		onDayClick={(date) => (range = [date, date])}
 		onDragSelect={(from, to) => (range = compareDates(from, to) <= 0 ? [from, to] : [to, from])}
 		style="margin-inline: auto"
 	/>
 {:else}
-	<CalendarMonth month={today} isSelected={(date) => sameDate(date, picked)} onSelectedChange={(date) => (picked = date)} style="margin-inline: auto" />
+	<CalendarMonth month={today} isSelected={(date) => sameDate(date, picked)} onDayClick={(date) => (picked = date)} style="margin-inline: auto" />
 {/if}

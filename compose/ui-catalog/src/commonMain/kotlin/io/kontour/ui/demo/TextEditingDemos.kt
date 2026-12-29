@@ -538,6 +538,7 @@ internal val CodeInputDemo = ComponentDemo(
     summary = "Use a CodeInput for a one-time code or a PIN, with a box for each character.",
     knobs = listOf(
         fieldVariant,
+        fieldShape,
         codeLength,
         codeLabel,
         codeSupporting,
@@ -567,6 +568,7 @@ internal val CodeInputDemo = ComponentDemo(
         allowLetters = this[codeLetters],
         onComplete = { echo("Complete: $it") },
         variant = this[fieldVariant],
+        shape = this[fieldShape].or(Theme.shapes.field),
         enabled = this[fieldEnabled],
         modifier = FieldWidth,
     )

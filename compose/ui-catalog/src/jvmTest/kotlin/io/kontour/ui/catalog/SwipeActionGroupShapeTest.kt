@@ -62,7 +62,7 @@ class SwipeActionGroupShapeTest {
             Box(Modifier.fillMaxSize().background(Page).padding(Margin.dp)) {
                 SwipeActions(
                     end = listOf(
-                        SwipeAction(label = "Remove", icon = Tabler.Outline.Trash, onAction = {}, background = Action),
+                        SwipeAction(label = "Remove", icon = Tabler.Outline.Trash, onAction = {}, containerColour = Action),
                     ),
                     state = rememberSwipeActionsState(initialValue = SwipeValue.End),
                     shape = grouped,

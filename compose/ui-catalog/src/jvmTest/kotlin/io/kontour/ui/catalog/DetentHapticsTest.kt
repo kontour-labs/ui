@@ -1100,7 +1100,7 @@ class DetentHapticsTest {
                                 label = "Delete",
                                 icon = Tabler.Outline.Trash,
                                 onAction = {},
-                                background = Color.Red,
+                                containerColour = Color.Red,
                                 fullSwipe = true,
                             ),
                         ),

@@ -39,7 +39,7 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class SwipeReorderTest {
 
-    private val delete = SwipeAction(label = "Delete", icon = SystemIcons.Default.close, onAction = {}, background = Color.Red)
+    private val delete = SwipeAction(label = "Delete", icon = SystemIcons.Default.close, onAction = {}, containerColour = Color.Red)
 
     private class Probe(rows: List<String>) {
         val order = mutableStateListOf(*rows.toTypedArray())

@@ -33,6 +33,12 @@ internal data class ScrollFade(val start: Float, val end: Float) {
     val isVisible: Boolean get() = start > 0f || end > 0f
 }
 
+/** What [fadingEdges] takes by default. */
+object FadingEdgesDefaults {
+    /** How far in from each edge the fade reaches. */
+    val FadeLength: Dp = 24.dp
+}
+
 /**
  * Fades a scrolling container's content out at whichever edge it can scroll
  * toward.
@@ -71,7 +77,7 @@ internal data class ScrollFade(val start: Float, val end: Float) {
 fun Modifier.fadingEdges(
     state: ScrollableState,
     orientation: Orientation = Orientation.Vertical,
-    fadeLength: Dp = 24.dp,
+    fadeLength: Dp = FadingEdgesDefaults.FadeLength,
 ): Modifier {
     if (highContrast()) return this
     val density = LocalDensity.current

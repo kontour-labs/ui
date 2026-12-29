@@ -315,7 +315,7 @@ private fun <T> BodyRow(env: TableEnv<T>, index: Int, item: T) {
     val onRowClick = env.onRowClick
     val onSelectedChange = env.onSelectedChange
     val ground = when {
-        isSelected -> colours.selected
+        isSelected -> colours.selectedContainer
         env.striped && index % 2 == 1 -> colours.stripe
         else -> Color.Transparent
     }

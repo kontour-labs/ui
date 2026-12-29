@@ -53,11 +53,11 @@
 		const key = keyOf(date);
 		const trip = trips[key];
 		return [
-			...(shows('Holidays') && holidays.has(key) ? [{ corner: 'warning.solid', description: 'Public holiday' }] : []),
-			...(shows('Trips') && trip ? [{ icon: IconPlane, fill: 'info.solid', description: trip }] : []),
-			...(shows('Busy days') && count >= 8 ? [{ text: String(count), description: 'A busy day' }] : []),
+			...(shows('Holidays') && holidays.has(key) ? [{ corner: 'warning.solid', contentDescription: 'Public holiday' }] : []),
+			...(shows('Trips') && trip ? [{ icon: IconPlane, fill: 'info.solid', contentDescription: trip }] : []),
+			...(shows('Busy days') && count >= 8 ? [{ text: String(count), contentDescription: 'A busy day' }] : []),
 			// On its own, not with the rest: two round each busy day.
-			...(values['Marks'] === 'Rings' && count >= 8 ? [{ outline: 'warning.solid', description: 'Ruby' }, { outline: 'info.solid', description: 'Omar' }] : []),
+			...(values['Marks'] === 'Rings' && count >= 8 ? [{ outline: 'warning.solid', contentDescription: 'Ruby' }, { outline: 'info.solid', contentDescription: 'Omar' }] : []),
 		];
 	}
 </script>

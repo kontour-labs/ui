@@ -37,7 +37,7 @@ beside the Python checks, which only run from there.
   `Theme.strings`, and a glyph it draws on its own comes from `Theme.icons`.
 - **Parameter order** is checked by `:ui:checkApiConventions`: `modifier` first
   among the optionals, `enabled` straight after it, `interactionSource` after
-  every non-slot. Its nineteen rules are listed in `contributing.md`.
+  every non-slot. Its twenty-two rules are listed in `contributing.md`.
 - **A token's value is changed in `design/`, never in the Kotlin**: edit the JSON,
   then `python3 docs/checks/design-tokens.py --write` puts it into both libraries.
 - **A changed signature goes into the parity manifest**:

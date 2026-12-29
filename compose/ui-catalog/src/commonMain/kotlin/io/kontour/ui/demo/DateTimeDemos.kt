@@ -310,14 +310,14 @@ internal val ActivityCalendarDemo = ComponentDemo(
             { date, count ->
                 val all = marks == "All"
                 listOfNotNull(
-                    ActivityMark(corner = holidayColour, description = "Public holiday")
+                    ActivityMark(corner = holidayColour, contentDescription = "Public holiday")
                         .takeIf { (all || marks == "Holidays") && date in holidays },
                     trips[date]?.takeIf { all || marks == "Trips" }
-                        ?.let { ActivityMark(icon = Tabler.Outline.Plane, fill = tripColour, description = it) },
-                    ActivityMark(text = "$count", description = "A busy day")
+                        ?.let { ActivityMark(icon = Tabler.Outline.Plane, fill = tripColour, contentDescription = it) },
+                    ActivityMark(text = "$count", contentDescription = "A busy day")
                         .takeIf { (all || marks == "Busy days") && count >= 8 },
-                    ActivityMark(outline = rubyColour, description = "Ruby").takeIf { marks == "Rings" && count >= 8 },
-                    ActivityMark(outline = omarColour, description = "Omar").takeIf { marks == "Rings" && count >= 8 },
+                    ActivityMark(outline = rubyColour, contentDescription = "Ruby").takeIf { marks == "Rings" && count >= 8 },
+                    ActivityMark(outline = omarColour, contentDescription = "Omar").takeIf { marks == "Rings" && count >= 8 },
                 )
             }
         },
@@ -444,7 +444,7 @@ internal val EventCalendarDemo = ComponentDemo(
         now = LocalDateTime(today, LocalTime(11, 20)),
         onEventClick = { echo(it.title) },
         // A day pressed in the month, told and opened, as the calendar opens it by itself.
-        onDateClick = {
+        onDayClick = {
             echo(formats.date(it, DateStyle.Medium))
             calendar.show(it, CalendarView.Day)
         },
@@ -506,7 +506,7 @@ internal val CalendarMonthDemo = ComponentDemo(
             "CalendarMonth",
             "month = month",
             "isSelected = { it == picked }",
-            "onSelectedChange = { picked = it }",
+            "onDayClick = { picked = it }",
             *listOfNotNull(
                 "isDateSelectable = { it >= today }".takeIf { this[monthPastDays] },
                 "today = today".takeIf { this[monthMarksToday] },
@@ -524,7 +524,7 @@ internal val CalendarMonthDemo = ComponentDemo(
         // A predicate rather than a value, because the same calendar draws a
         // single date and a range and only the caller knows which.
         isSelected = { it == picked },
-        onSelectedChange = { picked = it },
+        onDayClick = { picked = it },
         modifier = Modifier.fillMaxWidth().wrapContentWidth(),
         enabled = this[monthEnabled],
         isDateSelectable = { !pastDaysOff || it >= Today },
@@ -694,7 +694,7 @@ internal val MultiDatePickerDemo = ComponentDemo(
         Sample(
             "MultiDatePicker",
             "values = suits",
-            "onValuesChange = { suits = it }",
+            "onValueChange = { suits = it }",
             "today = today",
             "isDateSelectable = { it >= today && it.dayOfWeek != DayOfWeek.SUNDAY }",
             *calendarArguments(),
@@ -706,8 +706,8 @@ internal val MultiDatePickerDemo = ComponentDemo(
     // Two neighbours, so the picture shows them as two days and not a stay.
     var suits by remember { mutableStateOf(setOf(LocalDate(2026, 6, 15), LocalDate(2026, 6, 16), LocalDate(2026, 6, 25))) }
     MultiDatePicker(
-        values = suits,
-        onValuesChange = { suits = it },
+        value = suits,
+        onValueChange = { suits = it },
         modifier = Modifier.fillMaxWidth().wrapContentWidth(),
         enabled = this[multiEnabled],
         today = Today,
@@ -999,7 +999,7 @@ internal val DateFieldDemo = ComponentDemo(
         val several = kind == "MultiDateField"
         val picker = when (kind) {
             "DateTimeField" -> "DateTimePicker(value = date, onValueChange = { date = it })"
-            "MultiDateField" -> "MultiDatePicker(values = dates, onValuesChange = { dates = it })"
+            "MultiDateField" -> "MultiDatePicker(value = dates, onValueChange = { dates = it })"
             else -> "DatePicker(value = date, onValueChange = { date = it; picking = false })"
         }
         // The picker's own parameter, so it is written on the picker.
@@ -1043,7 +1043,7 @@ internal val DateFieldDemo = ComponentDemo(
             errorMessage = error,
         )
         "MultiDateField" -> MultiDateField(
-            values = several,
+            value = several,
             onClick = { picking = true },
             modifier = DateFieldWidth,
             enabled = enabled,
@@ -1081,8 +1081,8 @@ internal val DateFieldDemo = ComponentDemo(
             )
             // Several taps, so it stays open.
             "MultiDateField" -> MultiDatePicker(
-                values = several,
-                onValuesChange = { several = it },
+                value = several,
+                onValueChange = { several = it },
                 today = Today,
                 isDateSelectable = { it >= Today },
                 chooserIcon = Tabler.Outline.ChevronDown,

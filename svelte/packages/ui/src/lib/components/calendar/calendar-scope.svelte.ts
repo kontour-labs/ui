@@ -29,7 +29,7 @@ export interface CalendarGiven {
 	readonly eventMenu: Snippet<[CalendarEvent]> | null | undefined;
 	readonly emptyMenu: Snippet<[LocalDateTime, LocalDateTime]> | null | undefined;
 	readonly onEventClick: ((event: CalendarEvent) => void) | undefined;
-	readonly onDateClick: ((date: LocalDate) => void) | undefined;
+	readonly onDayClick: ((date: LocalDate) => void) | undefined;
 	readonly onTimeClick: ((time: LocalDateTime) => void) | undefined;
 	readonly onCreateRequest: ((start: LocalDateTime, end: LocalDateTime) => void) | undefined;
 	readonly onEventMove: ((event: CalendarEvent, start: LocalDateTime, end: LocalDateTime) => void) | undefined;
@@ -160,8 +160,8 @@ export class CalendarScope {
 	/** A day opened, by its number, its box or a key: one rule for all three. */
 	openDay(date: LocalDate): void {
 		if (this.given.disabled) return;
-		const { onDateClick, state } = this.given;
-		if (onDateClick) onDateClick(date);
+		const { onDayClick, state } = this.given;
+		if (onDayClick) onDayClick(date);
 		else state.show(date, 'day');
 	}
 

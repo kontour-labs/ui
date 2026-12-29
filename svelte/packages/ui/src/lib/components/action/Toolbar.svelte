@@ -12,7 +12,7 @@
 		containerColour?: Colour;
 		/** How far the bar is lifted off the page. */
 		shadow?: Shadow;
-		/** The ring of space between the edge and the first control. The theme's `toolbarPadding` where it is left out. */
+		/** The space between the edge and the first control, the same all round or not. The theme's `toolbarPadding` where it is left out. */
 		contentPadding?: Length;
 	}
 </script>

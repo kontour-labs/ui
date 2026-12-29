@@ -53,7 +53,7 @@ class EventCalendarTest {
         view: CalendarView = CalendarView.Month,
         events: List<CalendarEvent> = listOf(standUp, trip),
         onEventClick: ((CalendarEvent) -> Unit)? = null,
-        onDateClick: ((LocalDate) -> Unit)? = null,
+        onDayClick: ((LocalDate) -> Unit)? = null,
         onTimeClick: ((LocalDateTime) -> Unit)? = null,
     ): Probe {
         val probe = Probe()
@@ -69,7 +69,7 @@ class EventCalendarTest {
                             events = events,
                             now = LocalDateTime(2026, 10, 14, 11, 20),
                             onEventClick = onEventClick,
-                            onDateClick = onDateClick,
+                            onDayClick = onDayClick,
                             onTimeClick = onTimeClick,
                             modifier = Modifier.size(900.dp, 800.dp),
                         )
@@ -157,7 +157,7 @@ class EventCalendarTest {
     @Test
     fun aDaysBoxPressedReportsTheDay() = runComposeUiTest {
         val pressed = mutableListOf<LocalDate>()
-        val probe = calendar(onDateClick = { pressed += it })
+        val probe = calendar(onDayClick = { pressed += it })
         val date = LocalDate(2026, 10, 22)
         onNode(hasContentDescription(probe.formats.date(date, DateStyle.Full), substring = true) and hasClickAction()).performClick()
         assertEquals(listOf(date), pressed)
@@ -168,7 +168,7 @@ class EventCalendarTest {
      * One rule for a day, wherever it is pressed: asked for as *"sometimes
      * clicking a date in the month view will take you to the day view, but
      * other times it won't? please make it consistent"*. Its number opened the
-     * day and the rest of its box called `onDateClick`.
+     * day and the rest of its box called `onDayClick`.
      */
     @Test
     fun aDaysBoxWithNoCallbackOpensThatDayAsItsNumberDoes() = runComposeUiTest {
@@ -183,7 +183,7 @@ class EventCalendarTest {
     @Test
     fun aDaysNumberWithACallbackReportsTheDayAsItsBoxDoes() = runComposeUiTest {
         val pressed = mutableListOf<LocalDate>()
-        val probe = calendar(onDateClick = { pressed += it })
+        val probe = calendar(onDayClick = { pressed += it })
         onNode(hasText(probe.formats.integer(20)) and hasClickAction()).performClick()
         waitForIdle()
         assertEquals(listOf(LocalDate(2026, 10, 20)), pressed)

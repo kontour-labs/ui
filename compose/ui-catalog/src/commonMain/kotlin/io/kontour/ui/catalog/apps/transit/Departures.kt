@@ -248,7 +248,7 @@ private fun DepartureRow(
                 label = "Favourite",
                 icon = Tabler.Outline.Star,
                 onAction = onFavourite,
-                background = Theme.colours.success.solid,
+                containerColour = Theme.colours.success.solid,
             ),
         ),
         end = listOf(
@@ -256,7 +256,7 @@ private fun DepartureRow(
                 label = "Remind me",
                 icon = Tabler.Outline.Bell,
                 onAction = onRemind,
-                background = Theme.colours.accent.solid,
+                containerColour = Theme.colours.accent.solid,
             ),
         ),
         // The row's own shape, so a middle row slides square-cornered like

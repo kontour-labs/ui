@@ -25,7 +25,7 @@
 <div>
 	<DateField value={date} onclick={() => (pickingDate = true)} label="Post date" name="posted" dateStyle={values['Style'] as DateStyle} />
 	<DateTimeField value={publishAt} onclick={() => (pickingPublish = true)} label="Publish at" name="publish" />
-	<MultiDateField values={suits} onclick={() => (pickingSuits = true)} label="Days that suit" name="suits" />
+	<MultiDateField value={suits} onclick={() => (pickingSuits = true)} label="Days that suit" name="suits" />
 </div>
 
 <FieldPicker bind:visible={pickingDate} title="Post date">
@@ -46,8 +46,8 @@
 
 <FieldPicker bind:visible={pickingSuits} title="Days that suit" done={values['Done on a phone'] === true}>
 	<MultiDatePicker
-		values={suits}
-		onValuesChange={(picked) => (suits = picked)}
+		value={suits}
+		onValueChange={(picked) => (suits = picked)}
 		{today}
 		isDateSelectable={fromToday}
 		chooserIcon={theme.icons.chevronDown}

@@ -40,12 +40,71 @@ transition: opacity 600ms;
 
 A `Motion` you build yourself has one argument fewer.
 
+**Ten names now match the rest of the library.** They are the same change in both
+libraries unless the table says otherwise. The compiler, or `svelte-check`, finds each one:
+
+| Where | Before | Now |
+|---|---|---|
+| `SwipeAction`, `SwipeToDismiss` | `background` | `containerColour` |
+| `EventCalendar` | `onDateClick` | `onDayClick` |
+| `CalendarMonth` | `onSelectedChange` | `onDayClick` |
+| `MultiDatePicker` | `values`, `onValuesChange` | `value`, `onValueChange` |
+| `MultiDateField` | `values` | `value` |
+| `ActivityMark` | `description` | `contentDescription` |
+| `Modifier.pressable`, and `pressable` in Svelte | `showsPress` | `showPress` |
+| `TableDefaults.colours`, and `colours` on Svelte's `Table` | `selected` | `selectedContainer` |
+| `rememberNavigationSuiteState`, and `NavigationSuiteState` in Svelte | `railExpanded` | `initialRailExpanded` |
+| `status`, `count`, `icon` and `custom` in an `Avatar`'s `decorations` (Compose) | `description` | `contentDescription` |
+| `new SelectState(…)` (Svelte) | `expanded` | `initialExpanded` |
+| `Stat`'s `alignment` (Svelte) | `center` | `centre` |
+| `StateSwitcher`'s `contentAlignment` (Svelte) | `topCenter`, `centerStart`, `center` and so on | `topCentre`, `centreStart`, `centre` |
+
+```diff
+-SwipeAction("Remove", Tabler.Outline.Trash, onAction = ::remove, background = Theme.colours.danger.solid)
++SwipeAction("Remove", Tabler.Outline.Trash, onAction = ::remove, containerColour = Theme.colours.danger.solid)
+-MultiDatePicker(values = suits, onValuesChange = { suits = it })
++MultiDatePicker(value = suits, onValueChange = { suits = it })
+```
+
+```svelte
+<!-- Before -->
+<MultiDatePicker bind:values={suits} />
+<SwipeActions end={[{ label: 'Remove', icon: IconTrash, background: 'danger.solid', onAction: remove }]}>
+
+<!-- After -->
+<MultiDatePicker bind:value={suits} />
+<SwipeActions end={[{ label: 'Remove', icon: IconTrash, containerColour: 'danger.solid', onAction: remove }]}>
+```
+
+The states keep the properties they had: `state.railExpanded` and `state.expanded` are
+still what is so now.
+
+**`RadioGroup` takes its `value` first**, as `Select` does. This is Compose only, and only
+for a call that doesn't name its arguments:
+
+```diff
+-RadioGroup(modes, mode, { mode = it }) { +it.label }
++RadioGroup(mode, modes, { mode = it }) { +it.label }
+```
+
+**`Toolbar` and `VerticalToolbar` take a `PaddingValues`**, as `Card` does, so the padding
+can differ from side to side. `ToolbarDefaults.ContentPadding` is one too. This is Compose
+only: Svelte's took any CSS length already, and now takes two or four of them.
+
+```diff
+-Toolbar(contentPadding = 8.dp) { tools() }
++Toolbar(contentPadding = PaddingValues(8.dp)) { tools() }
+```
+
 **Check:**
 
 - `CommandPalette`: commands that already give a `group` now have headings. A group whose
   commands aren't next to each other has one in each place.
 - A `TriStateCheckbox` in a `SelectionRow`: while it is half ticked, a press on the row asks
   for `true`.
+- A `RadioGroup` whose `value` is itself a list, in a call that names nothing, may still
+  compile with the two the wrong way round.
+- A Svelte app without type checking: the old names are ignored rather than refused.
 
 ---
 
@@ -256,7 +315,7 @@ the top of the screen with the sheet.
 ## 0.5.12 to 0.5.13
 
 **`Text` and `Modifier.pressable` each have a new parameter**: `autoSize`
-after `Text`'s `minLines`, and `showsPress` after `pressable`'s `pressScale`,
+after `Text`'s `minLines`, and `showPress` (which was `showsPress` until 0.6.3) after `pressable`'s `pressScale`,
 both defaulted. Calls that name their arguments compile as they are. A library
 of your own built against 0.5.12 has to be rebuilt against 0.5.13.
 
@@ -288,7 +347,7 @@ Modifier
     .pointerCursor()
     .clickable(interactionSource = interactions, indication = null, role = Role.Button, onClick = open)
 // 0.5.13
-Modifier.pressable(onClick = open, shape = shape, showsPress = false, minimumTouchTarget = false)
+Modifier.pressable(onClick = open, shape = shape, showPress = false, minimumTouchTarget = false)
 
 // 0.5.12: a sheet moved under back by a translation of its own
 Modifier.graphicsLayer { translationY = progress * 0.33f * sheet.visibleHeight }
@@ -397,9 +456,9 @@ its own, can be a `MultiDatePicker`:
 
 ```kotlin
 // 0.5.10: the grid alone, with no month title, arrows or today button
-CalendarMonth(month = shown, isSelected = { it in suits }, onSelectedChange = { day -> suits = if (day in suits) suits - day else suits + day })
+CalendarMonth(month = shown, isSelected = { it in suits }, onDayClick = { day -> suits = if (day in suits) suits - day else suits + day })
 // 0.5.11
-MultiDatePicker(values = suits, onValuesChange = { suits = it }, today = today)
+MultiDatePicker(value = suits, onValueChange = { suits = it }, today = today)
 ```
 
 ### Check

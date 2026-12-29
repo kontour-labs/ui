@@ -24,10 +24,10 @@ instead. `?dir=rtl` turns it round, `?actions=` is how many each row has, and
 	}
 	const actions = (row: number): SwipeAction[] =>
 		[
-			{ label: 'Remove', icon: IconTrash, background: 'danger.solid' as const, onAction: () => gone.push(row) },
-			{ label: 'Archive', icon: IconArchive, background: 'warning.solid' as const, onAction: () => (said = `Archived ${row}`) },
-			{ label: 'Pin', icon: IconPin, background: 'accent.solid' as const, onAction: () => (said = `Pinned ${row}`) },
-			{ label: 'Star', icon: IconStar, background: 'success.solid' as const, onAction: () => (said = `Starred ${row}`) },
+			{ label: 'Remove', icon: IconTrash, containerColour: 'danger.solid' as const, onAction: () => gone.push(row) },
+			{ label: 'Archive', icon: IconArchive, containerColour: 'warning.solid' as const, onAction: () => (said = `Archived ${row}`) },
+			{ label: 'Pin', icon: IconPin, containerColour: 'accent.solid' as const, onAction: () => (said = `Pinned ${row}`) },
+			{ label: 'Star', icon: IconStar, containerColour: 'success.solid' as const, onAction: () => (said = `Starred ${row}`) },
 		].slice(0, Number(asked.get('actions') ?? 2));
 </script>
 

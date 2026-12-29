@@ -10,7 +10,7 @@ export interface PressableOptions {
 	/** How far it shrinks. `1` for anything large, a card or a whole row, where the surface moving reads as a flinch. */
 	pressScale?: number;
 	/** Whether a press shows. Off where what it opens is the answer: a picture, or one carriage of a train on a diagram. */
-	showsPress?: boolean;
+	showPress?: boolean;
 	/** Whether a finger can press a little way outside it, when it is smaller than a finger. Off for small things that sit close on purpose. */
 	minimumTouchTarget?: boolean;
 }
@@ -43,14 +43,14 @@ export function pressable({
 	onlongpress,
 	longPressLabel,
 	pressScale = 0.97,
-	showsPress = true,
+	showPress = true,
 	minimumTouchTarget = true,
 }: PressableOptions = {}): Attachment<HTMLElement> {
 	return (element) => {
 		// An attachment runs in the component it is written in, so this is the theme round it.
 		const feedback = onlongpress && useFeedback();
 		const given: Record<string, string | undefined> = {
-			'data-k-press': showsPress ? '' : 'quiet',
+			'data-k-press': showPress ? '' : 'quiet',
 			'data-k-reach': minimumTouchTarget ? '' : undefined,
 			'data-k-holds': onlongpress ? '' : undefined,
 			'aria-description': onlongpress ? longPressLabel : undefined,
@@ -62,7 +62,7 @@ export function pressable({
 
 		// As the press begins rather than once: Svelte writes an element's whole
 		// `style` when any of it changes, and would take this with it.
-		const shrink = () => element.style.setProperty('--_press-scale', String(showsPress ? pressScale : 1));
+		const shrink = () => element.style.setProperty('--_press-scale', String(showPress ? pressScale : 1));
 		element.addEventListener('pointerdown', shrink);
 		element.addEventListener('keydown', shrink);
 
