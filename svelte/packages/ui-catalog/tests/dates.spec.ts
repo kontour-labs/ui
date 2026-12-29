@@ -46,6 +46,25 @@ test.describe('The weeks', () => {
 		await context.close();
 	});
 
+	test('a screen reader is told of the weeks on screen, and not of those drawn past them', async ({ page }) => {
+		// A month is gone to at once, and is not still on its way when the weeks are scrolled.
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await open(page, '/components/date-picker');
+		const rows = page.getByRole('grid').getByRole('row');
+		// And the weekdays.
+		await expect(rows).toHaveCount(7);
+		await expect(rows.nth(1).getByRole('gridcell').first()).toHaveAttribute('data-date', '2026-06-01');
+		await page.getByRole('button', { name: 'Next month' }).click();
+		await expect.poll(() => first(page)).toBe('2026-06-29');
+		await expect(rows).toHaveCount(7);
+		await expect(rows.nth(1).getByRole('gridcell').first()).toHaveAttribute('data-date', '2026-06-29');
+		// Nor is what has the focus taken from it, scrolled out of sight.
+		await day(page, '2026-07-15').focus();
+		await weeks(page).evaluate((it) => it.scrollBy({ top: 40 * 5, behavior: 'instant' }));
+		await expect(rows).toHaveCount(8);
+		await expect(rows.getByRole('gridcell', { name: /15 July/ })).toBeFocused();
+	});
+
 	test('the arrows scroll a month and the header follows', async ({ page }) => {
 		await open(page, '/components/date-picker');
 		await page.getByRole('button', { name: 'Next month' }).click();
