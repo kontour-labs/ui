@@ -215,6 +215,9 @@ internal val CardDemo = ComponentDemo(
         cardClickable,
         cardEnabled,
     ),
+    needs = mapOf(
+        cardEnabled.needs(cardClickable, true),
+    ),
     variations = listOf(cardVariant),
     code = {
         Sample(
@@ -270,6 +273,9 @@ internal val TagDemo = ComponentDemo(
     name = "Tag",
     summary = "Use a Tag to label something with a word or two, such as \"On time\" or a platform number.",
     knobs = listOf(tagTone, tagColour, tagShape, tagIcon, tagClickable, tagEnabled),
+    needs = mapOf(
+        tagEnabled.needs(tagClickable, true),
+    ),
     variations = listOf(tagTone, tagColour),
     code = {
         Sample(
@@ -322,6 +328,10 @@ internal val TagGroupDemo = ComponentDemo(
         tagGroupOneColour,
         tagGroupClickable,
         tagGroupEnabled,
+    ),
+    needs = mapOf(
+        tagGroupFlow.needs(tagGroupJoin, TagJoin.Flow),
+        tagGroupEnabled.needs(tagGroupClickable, true),
     ),
     variations = listOf(tagGroupJoin),
     code = {
@@ -382,6 +392,9 @@ internal val BadgeDemo = ComponentDemo(
     summary = "Use a Badge to show that something is new, or how many are waiting.",
     covers = listOf("Badge", "BadgedBox"),
     knobs = listOf(badgeCount, badgeMax, badgeOnIcon, badgeColour, badgeContentColour),
+    needs = mapOf(
+        badgeMax.needs(badgeCount, 120, 12),
+    ),
     variations = listOf(badgeCount),
     code = {
         if (this[badgeOnIcon]) {
@@ -466,6 +479,9 @@ internal val AvatarDemo = ComponentDemo(
         avatarBorder,
         avatarGrouped,
         avatarMax,
+    ),
+    needs = mapOf(
+        avatarMax.needs(avatarGrouped, true),
     ),
     variations = listOf(avatarSize, avatarDecorations),
     code = {
@@ -603,6 +619,18 @@ internal val ProgressDemo = ComponentDemo(
         progressStroke,
         progressColour,
         progressTrack,
+    ),
+    needs = mapOf(
+        progressValue.needs(progressKind, ProgressKind.Bar, ProgressKind.Ring),
+        progressStep.needs(progressKind, ProgressKind.StepBar, ProgressKind.StepRing),
+        progressTotal.needs(progressKind, ProgressKind.StepBar, ProgressKind.StepRing),
+        progressWorking.needs(progressKind, ProgressKind.StepBar, ProgressKind.StepRing),
+        progressWithin.needs(progressWorking, true),
+        progressUneven.needs(progressKind, ProgressKind.StepBar, ProgressKind.StepRing),
+        progressGap.needs(progressKind, ProgressKind.StepBar, ProgressKind.StepRing),
+        progressHeight.needs(progressKind, ProgressKind.Bar, ProgressKind.StepBar),
+        progressSize.needs(progressKind, ProgressKind.Ring, ProgressKind.StepRing),
+        progressStroke.needs(progressKind, ProgressKind.Ring, ProgressKind.StepRing),
     ),
     variations = listOf(progressKind),
     code = {
@@ -773,6 +801,15 @@ internal val SkeletonDemo = ComponentDemo(
         skeletonShape,
         skeletonAngle,
     ),
+    needs = mapOf(
+        skeletonLeading.needs(skeletonKind, SkeletonKind.ListItem),
+        skeletonSupporting.needs(skeletonKind, SkeletonKind.ListItem),
+        skeletonLines.needs(skeletonKind, SkeletonKind.Text),
+        skeletonLineHeight.needs(skeletonKind, SkeletonKind.Text),
+        skeletonLastLine.needs(skeletonKind, SkeletonKind.Text),
+        skeletonShape.needs(skeletonKind, SkeletonKind.Block),
+        skeletonAngle.needs(skeletonKind, SkeletonKind.Block),
+    ),
     code = {
         val row = setOf("showLeading", "showSupportingLine")
         val text = setOf("lines", "lineHeight", "lastLineFraction")
@@ -886,6 +923,9 @@ internal val EmptyStateDemo = ComponentDemo(
     summary = "Use an EmptyState where a list or a screen would be, when there's nothing to show.",
     covers = listOf("EmptyState", "ErrorState", "LoadingState", "StateSwitcher"),
     knobs = listOf(stateKind, stateIcon, stateMessage, stateAction, stateRetry),
+    needs = mapOf(
+        stateRetry.needs(stateKind, "Error"),
+    ),
     code = {
         val message = this[stateMessage]
         val icon = this[stateIcon]
@@ -1262,6 +1302,11 @@ internal val TimelineDemo = ComponentDemo(
         timelineNodeSize,
         timelineGutter,
     ),
+    needs = mapOf(
+        timelineLabels.needs(timelineAcross, true),
+        timelineEqualWidths.needs(timelineAcross, true),
+        timelineIconColour.needs(timelineIcons, true),
+    ),
     tall = true,
     code = {
         val icons = this[timelineIcons]
@@ -1441,6 +1486,11 @@ internal val TimelineListDemo = ComponentDemo(
         timelineListNodeSize,
         timelineListGutter,
         timelineListEnabled,
+    ),
+    needs = mapOf(
+        timelineListColour.needs(timelineListStyle, *(TimelineListStyle.entries - TimelineListStyle.Plain).toTypedArray()),
+        timelineReversed.needs(timelineListProgress, 1.5f, 0f, 3f),
+        timelineMotion.needs(timelineListProgress, 1.5f, 0f, 3f),
     ),
     tall = true,
     code = {
@@ -1685,6 +1735,9 @@ internal val BranchTimelineDemo = ComponentDemo(
         branchLaneWidth,
         branchGutter,
         branchEnabled,
+    ),
+    needs = mapOf(
+        timelineMotion.needs(branchProgress, "Deployed", "Deploying the tip"),
     ),
     tall = true,
     code = {
@@ -1944,6 +1997,9 @@ internal val CarouselDemo = ComponentDemo(
     slug = "carousel",
     name = "Carousel",
     summary = "Use a Carousel for a set of things to look through one at a time, such as photos of a stop.",
+    needs = mapOf(
+        carouselPeek.needs(carouselStyle, CarouselStyle.Hero),
+    ),
     knobs = listOf(
         carouselStyle,
         carouselPeek,
@@ -2295,6 +2351,9 @@ internal val MarqueeDemo = ComponentDemo(
         marqueeDraggable,
         marqueeFits,
     ),
+    needs = mapOf(
+        marqueeGap.needs(marqueeTravel, MarqueeTravel.Loop),
+    ),
     code = { Sample("Modifier.marquee") },
 ) {
     val iterations = this[marqueeIterations]
@@ -2496,6 +2555,12 @@ internal val GaugeDemo = ComponentDemo(
         gaugeLabelBackground,
         gaugeAnimated,
     ),
+    needs = mapOf(
+        gaugeMinorTicks.needs(gaugeIndicator, *GaugeIndicator.entries.toTypedArray()),
+        gaugeNeedleLength.needs(gaugeIndicator, GaugeIndicator.Needle),
+        gaugeNeedleColour.needs(gaugeNeedleMatchesFill, false),
+        gaugeNeedleMatchesFill.needs(gaugeIndicator, GaugeIndicator.Needle),
+    ),
     code = {
         val needle = when (this[gaugeNeedleColour]) {
             "Accent" -> "needle = Theme.colours.primary"
@@ -2644,6 +2709,10 @@ internal val MeterDemo = ComponentDemo(
         meterLabelBackground,
         meterAnimated,
     ),
+    needs = mapOf(
+        meterNeedleLength.needs(meterIndicator, GaugeIndicator.Needle),
+        meterNeedleMatchesFill.needs(meterIndicator, GaugeIndicator.Needle),
+    ),
     code = {
         Sample(
             "Meter",
@@ -2760,6 +2829,9 @@ internal val ChatBubbleDemo = ComponentDemo(
         bubbleShape,
         bubbleJoined,
         bubbleWidth,
+    ),
+    needs = mapOf(
+        bubbleJoined.needs(bubblePosition, GroupPosition.Middle, GroupPosition.First, GroupPosition.Last),
     ),
     code = {
         Sample(

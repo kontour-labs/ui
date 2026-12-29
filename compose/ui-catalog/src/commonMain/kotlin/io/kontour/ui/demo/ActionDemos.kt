@@ -117,6 +117,9 @@ internal val IconButtonDemo = ComponentDemo(
         iconButtonLoading,
         iconButtonEnabled,
     ),
+    needs = mapOf(
+        iconButtonShape.needs(iconButtonVariant, *(ButtonVariant.entries - ButtonVariant.Ghost).toTypedArray()),
+    ),
     variations = listOf(iconButtonVariant, iconButtonSize),
     code = {
         Sample(

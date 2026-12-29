@@ -187,6 +187,12 @@ internal val ChartDemo = ComponentDemo(
         chartAnimated,
         chartEnabled,
     ),
+    needs = mapOf(
+        chartLegendPosition.needs(chartLegend, true),
+        chartHides.needs(chartLegend, true),
+        chartTooltip.needs(chartSelectable, true),
+        chartHover.needs(chartSelectable, true),
+    ),
     code = {
         val end = this[chartEndAxis]
         val selectable = this[chartSelectable]
@@ -373,6 +379,9 @@ internal val ChartMarksDemo = ComponentDemo(
     name = "Chart marks",
     summary = "A Chart is made of marks, and a later mark is drawn on top of an earlier one.",
     knobs = listOf(markKind, markStacking, markInterpolation, markPoints, markReferences, chartPatterns),
+    needs = mapOf(
+        markStacking.needs(markKind, MarkKind.Bar, MarkKind.LyingBar, MarkKind.Area),
+    ),
     code = {
         val (across, up, marks) = marksCode()
         val references = "\nregion(xStart = \"Apr\", xEnd = \"May\", label = \"Holidays\")" +
@@ -608,6 +617,9 @@ internal val ChartSelectionDemo = ComponentDemo(
     name = "Chart selection",
     summary = "Give a Chart a ChartSelectionState and people can select a place on it, to read the values there.",
     knobs = listOf(selectionChart, chartTooltip, chartHover, selectionMarks, selectionMode, chartEnabled),
+    needs = mapOf(
+        selectionMode.needs(selectionMarks, true),
+    ),
     code = {
         val onPoints = this[selectionChart] == "Points"
         val marks = this[selectionMarks]
@@ -793,6 +805,12 @@ internal val SectorChartDemo = ComponentDemo(
         sectorHover,
         sectorAnimated,
         sectorEnabled,
+    ),
+    needs = mapOf(
+        sectorLegendPosition.needs(sectorLegend, true),
+        sectorHides.needs(sectorLegend, true),
+        sectorTooltip.needs(sectorSelectable, true),
+        sectorHover.needs(sectorSelectable, true),
     ),
     code = {
         val selectable = this[sectorSelectable]

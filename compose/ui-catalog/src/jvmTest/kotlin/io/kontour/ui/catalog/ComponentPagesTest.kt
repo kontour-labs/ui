@@ -131,10 +131,15 @@ class ComponentPagesTest {
         /** Components no page shows, and why. */
         val WithoutAPage = mapOf(
             "KontourTheme" to "it is the Theme place, and round everything here",
+            "ProvideTokens" to "KontourTheme's own, for a theme inside a theme: nothing of its own to see",
+            "ProvideConcentric" to "a component's own, for the corners of what is inside it",
         )
 
         /** Parameters with no control, and why. */
-        val WithoutAControl = mapOf<String, String>(
+        val WithoutAControl = mapOf(
+            "AlertDialog.hapticWarning" to "it is felt, not seen",
+            "MenuItem.multiple" to "it changes only the role a screen reader says",
+            "RelativeTimeText.announce" to "it changes only what a screen reader is told",
         )
     }
 }

@@ -169,6 +169,10 @@ internal val ListItemDemo = ComponentDemo(
         listItemSelected,
         listItemEnabled,
     ),
+    needs = mapOf(
+        listItemSpacing.needs(listItemGroup, true),
+        listItemSelectedContainer.needs(listItemSelected, true),
+    ),
     variations = listOf(listItemPosition),
     code = {
         if (this[listItemGroup]) {
@@ -952,7 +956,7 @@ private val DemoDoing = listOf(DemoTask(4, "Maps"))
  */
 internal val DragAndDropDemo = ComponentDemo(
     slug = "drag-and-drop",
-    name = "drag-and-drop",
+    name = "Drag and drop",
     summary = "You can drag an item to a new place in its list, across to another list, or on to a target such as a bin.",
     knobs = listOf(dndHandles, dndLimit),
     tall = true,
@@ -1173,6 +1177,12 @@ internal val LoadMoreDemo = ComponentDemo(
     name = "LoadMore",
     summary = "Put a LoadMore after the last row of a list that loads a page at a time.",
     knobs = listOf(loadMoreState, loadMoreError, loadMoreRetry, loadMoreEnd, loadMoreEnabled),
+    needs = mapOf(
+        loadMoreError.needs(loadMoreState, LoadMoreStatus.Error),
+        loadMoreRetry.needs(loadMoreState, LoadMoreStatus.Error),
+        loadMoreEnd.needs(loadMoreState, LoadMoreStatus.End),
+        loadMoreEnabled.needs(loadMoreState, LoadMoreStatus.Error),
+    ),
     variations = listOf(loadMoreState),
     code = {
         Sample("LoadMore", "status = ${written(this[loadMoreState])}", "onLoadMore = { loadNextPage() }")

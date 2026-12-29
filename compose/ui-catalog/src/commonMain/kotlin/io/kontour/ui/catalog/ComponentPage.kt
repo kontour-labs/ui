@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -26,6 +27,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -47,6 +50,7 @@ import io.kontour.ui.motion.ScrollDefaults
 import io.kontour.ui.nav.Tab
 import io.kontour.ui.nav.TabBar
 import io.kontour.ui.theme.Theme
+import kotlin.math.roundToInt
 
 /**
  * One component: the example, everything that can be changed about it, every
@@ -90,14 +94,17 @@ private class PageState(
 
 @Composable
 private fun WidePage(page: PageState, showTitle: Boolean, contentPadding: PaddingValues) {
-    Box(Modifier.fillMaxSize().pageScroll(flingBehavior = ScrollDefaults.flingBehavior()).padding(contentPadding)) {
+    val scroll = rememberScrollState()
+    // Where the example and its controls start on the page, before any scrolling.
+    var top by remember { mutableIntStateOf(0) }
+    Box(Modifier.fillMaxSize().pageScroll(scroll, ScrollDefaults.flingBehavior()).padding(contentPadding)) {
         Column(
             Modifier.widthIn(max = PageWidth).fillMaxWidth().padding(Theme.spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Theme.spacing.lg),
         ) {
             Heading(page.demo, showTitle)
             Surface(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().onPlaced { top = it.positionInParent().y.roundToInt() },
                 shape = Theme.shapes.container,
                 containerColour = Theme.colours.background,
                 border = BorderStroke(Theme.sizing.borderWidth, Theme.colours.outline),
@@ -106,6 +113,7 @@ private fun WidePage(page: PageState, showTitle: Boolean, contentPadding: Paddin
                     Example(page, Modifier.fillMaxWidth().heightIn(min = ExampleHeight))
                 } else {
                     Beside(
+                        scrolledPast = { scroll.value - top },
                         controls = { Controls(page, Modifier.padding(Theme.spacing.md)) },
                         example = { Example(page) },
                     )
@@ -120,11 +128,14 @@ private fun WidePage(page: PageState, showTitle: Boolean, contentPadding: Paddin
 /**
  * The example beside its controls, both as tall as the taller.
  *
+ * The example stays on the screen while a long list of controls scrolls past it,
+ * so that the last of them can be seen to work.
+ *
  * Measured by hand rather than with `IntrinsicSize`, which half the examples
  * refuse: a lazy list and a `BoxWithConstraints` have no intrinsic height.
  */
 @Composable
-private fun Beside(controls: @Composable () -> Unit, example: @Composable () -> Unit) {
+private fun Beside(scrolledPast: () -> Int, controls: @Composable () -> Unit, example: @Composable () -> Unit) {
     Layout(
         content = {
             Box { controls() }
@@ -134,12 +145,15 @@ private fun Beside(controls: @Composable () -> Unit, example: @Composable () -> 
         modifier = Modifier.fillMaxWidth(),
     ) { (side, middle, rule), constraints ->
         val aside = side.measure(Constraints.fixedWidth(ControlsWidth.roundToPx()))
-        val least = maxOf(aside.height, ExampleHeight.roundToPx())
         val width = constraints.maxWidth - aside.width
+        // As tall as the controls where they are short, and no taller than the
+        // example's usual height where they are long: it is moved, not stretched.
+        val least = aside.height.coerceIn(ExampleHeight.roundToPx(), StretchedHeight.roundToPx())
         val shown = middle.measure(Constraints(minWidth = width, maxWidth = width, minHeight = least))
-        val line = rule.measure(Constraints(minHeight = shown.height, maxHeight = shown.height))
-        layout(constraints.maxWidth, shown.height) {
-            shown.placeRelative(0, 0)
+        val height = maxOf(aside.height, shown.height)
+        val line = rule.measure(Constraints(minHeight = height, maxHeight = height))
+        layout(constraints.maxWidth, height) {
+            shown.placeRelative(0, scrolledPast().coerceIn(0, height - shown.height))
             line.placeRelative(width, 0)
             aside.placeRelative(width, 0)
         }
@@ -237,7 +251,7 @@ private fun Example(page: PageState, modifier: Modifier = Modifier) {
 @Composable
 private fun Controls(page: PageState, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
-        DemoControls(page.demo.knobs, page.knobs)
+        DemoControls(page.demo, page.knobs)
         // Kept in place and turned off, rather than put away: arriving, it would
         // push the example down the page on the first press of any control.
         TextButton(onClick = page.knobs::reset, enabled = page.knobs.changed) { +"Reset" }
@@ -297,6 +311,8 @@ private fun Code(code: String) {
 private val SideBySideWidth = 640.dp
 private val ControlsWidth = 280.dp
 private val ExampleHeight = 320.dp
+/** As far as an example is stretched to the height of its controls. */
+private val StretchedHeight = 480.dp
 private val NarrowExampleHeight = 200.dp
 private val PageWidth = 1040.dp
 private val VariationWidth = 320.dp

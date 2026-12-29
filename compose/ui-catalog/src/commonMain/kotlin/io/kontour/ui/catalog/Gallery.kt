@@ -422,7 +422,7 @@ private fun ComponentList(
                                 .animateItem()
                                 .padding(bottom = if (index == family.demos.lastIndex) Theme.spacing.sm else RowGap)
                                 .testTag("open-${demo.slug}"),
-                        ) { +demo.name }
+                        ) { +demo.name.breakable() }
                     }
                 }
             }
@@ -545,3 +545,8 @@ private const val ListShare = 0.28f
 private val RowGap: Dp @Composable get() = ListItemDefaults.Spacing
 
 private val ReadingWidth = 720.dp
+
+/** A component's name with a place to break before each capital, so a long one wraps between words. */
+private fun String.breakable(): String = replace(BeforeACapital, "$1\u200B$2")
+
+private val BeforeACapital = Regex("([a-z])([A-Z])")

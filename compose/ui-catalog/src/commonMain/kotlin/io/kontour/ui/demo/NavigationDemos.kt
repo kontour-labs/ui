@@ -333,6 +333,9 @@ internal val NavBarDemo = ComponentDemo(
         barDrag,
         barFade,
     ),
+    needs = mapOf(
+        barSearchPlacement.needs(barSearch, true),
+    ),
     code = {
         val search = "slot(weight = 1f) { NavSearch(search" +
             (if (this[barSearchPlacement] == NavExpandPlacement.Top) ", placement = NavExpandPlacement.Top" else "") + ") }"
@@ -463,6 +466,10 @@ internal val NavRailDemo = ComponentDemo(
         navColours,
         railDrag,
         navRevealSelected,
+    ),
+    needs = mapOf(
+        railAlignment.needs(railFew, true),
+        railExpandedWidth.needs(railExpanded, true),
     ),
     tall = true,
     code = {
@@ -904,6 +911,10 @@ internal val NavigationSuiteScaffoldDemo = ComponentDemo(
         navColours,
         suiteDrag,
     ),
+    needs = mapOf(
+        suiteSearchIndex.needs(suiteSearch, true),
+        suiteExpandable.needs(suiteType, NavigationSuiteType.Rail),
+    ),
     tall = true,
     code = {
         Sample(
@@ -1049,6 +1060,12 @@ internal val TopBarDemo = ComponentDemo(
         topBarDivider,
         navContainerColour,
         navContentColour,
+    ),
+    needs = mapOf(
+        topBarOpen.needs(topBarStyle, TopBarStyle.Large, TopBarStyle.Hero),
+        topBarPictures.needs(topBarStyle, TopBarStyle.Hero),
+        topBarFollows.needs(topBarStyle, TopBarStyle.Large, TopBarStyle.Hero),
+        topBarCollapsed.needs(topBarFollows, false),
     ),
     tall = true,
     code = {
@@ -1294,7 +1311,7 @@ private val tabDrag = Knob.Choice(
  * the padding is simply there and nothing is being shown.
  */
 private val tabSqueezed = Knob.Flag("Squeezed to 220dp")
-private val tabActions = Knob.Flag("Actions", initial = true)
+private val tabActions = Knob.Flag("Actions")
 private val tabBadge = Knob.Flag("Badge", initial = true)
 private val tabIndicatorColour = colourKnob("Marker colour", "indicatorColour")
 private val tabEnabled = Knob.Flag("Last tab enabled", initial = true, param = "enabled")
@@ -1404,6 +1421,9 @@ internal val DocumentTabsDemo = ComponentDemo(
         documentAdds,
         documentMiddleClick,
         documentsEnabled,
+    ),
+    needs = mapOf(
+        documentMiddleClick.needs(documentCloses, true),
     ),
     code = {
         Sample(
@@ -1634,6 +1654,10 @@ internal val PaginationDemo = ComponentDemo(
         paginationJumpLabel,
         paginationJumpConfirm,
         paginationEnabled,
+    ),
+    needs = mapOf(
+        paginationJumpLabel.needs(paginationJump, true),
+        paginationJumpConfirm.needs(paginationJump, true),
     ),
     code = {
         Sample(

@@ -287,6 +287,9 @@ internal val AspectRatioBoxDemo = ComponentDemo(
     name = "AspectRatioBox",
     summary = "Put a picture, a map or a video in an AspectRatioBox.",
     knobs = listOf(aspectRatio, aspectAlignment, aspectFixed, aspectHeightFirst),
+    needs = mapOf(
+        aspectHeightFirst.needs(aspectFixed, true),
+    ),
     code = {
         Sample(
             "AspectRatioBox",
@@ -594,6 +597,11 @@ internal val PaneScaffoldDemo = ComponentDemo(
         paneSupportingVisible,
         paneResizable,
         paneDivider,
+    ),
+    needs = mapOf(
+        paneListWeight.needs(paneShape, "List and detail"),
+        paneSupportingWeight.needs(paneShape, "Main and supporting"),
+        paneSupportingVisible.needs(paneShape, "Main and supporting"),
     ),
     tall = true,
     code = {

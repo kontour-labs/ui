@@ -1,5 +1,7 @@
 package io.kontour.ui.demo
 
+import io.kontour.ui.adaptive.WindowWidthClass
+import io.kontour.ui.adaptive.LocalWindowSizeClass
 import io.kontour.ui.foundation.FillPattern
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.unit.dp
@@ -194,7 +196,7 @@ private val activityWeeks = Knob.Count("Weeks", 53, 13..53, param = "weeks", ste
 /** Fixed cells scroll once they are wider than the page; fitted ones never have to. */
 private val activityCellSize = Knob.Choice(
     "Cell size",
-    listOf(Dp.Unspecified, 8.dp, 14.dp, 20.dp),
+    listOf(Dp.Unspecified, 12.dp, 16.dp, 20.dp),
     name = { if (it == Dp.Unspecified) "Fits the width" else "${it.value.toInt()} dp" },
     param = "cellSize",
     write = { if (it == Dp.Unspecified) "Dp.Unspecified" else "${it.value.toInt()}.dp" },
@@ -430,6 +432,8 @@ internal val EventCalendarDemo = ComponentDemo(
     fun replace(event: CalendarEvent, start: LocalDateTime, end: LocalDateTime) {
         events = events.map { if (it.id == event.id) it.copy(start = start, end = end) else it }
     }
+    // Its hours scroll, so on a phone it can leave the first controls on the screen.
+    val compact = LocalWindowSizeClass.current.width == WindowWidthClass.Compact
     EventCalendar(
         state = calendar,
         events = events,
@@ -470,12 +474,13 @@ internal val EventCalendarDemo = ComponentDemo(
         showTimedEvents = this[eventCalendarTimed],
         views = views,
         header = { EventCalendarDefaults.Header(it, switcher = switcher) },
-        modifier = Modifier.fillMaxWidth().height(EventCalendarDemoHeight),
+        modifier = Modifier.fillMaxWidth().height(if (compact) EventCalendarPhoneHeight else EventCalendarDemoHeight),
     )
 }
 
 /** Tall enough for a month's six weeks with an event or two each, and a working day's hours. */
 private val EventCalendarDemoHeight = 640.dp
+private val EventCalendarPhoneHeight = 440.dp
 
 // --- CalendarMonth ----------------------------------------------------------
 
@@ -488,6 +493,9 @@ internal val CalendarMonthDemo = ComponentDemo(
     name = "CalendarMonth",
     summary = "Use a CalendarMonth when the pickers don't fit, for example to show three months side by side.",
     knobs = listOf(fares, keepColours, decorationLine, firstDay, monthMarksToday, monthPastDays, monthEnabled),
+    needs = mapOf(
+        keepColours.needs(fares, true),
+    ),
     tall = true,
     code = {
         Sample(
@@ -543,6 +551,9 @@ internal val DatePickerDemo = ComponentDemo(
         calendarArrows,
         calendarToday,
         dateEnabled,
+    ),
+    needs = mapOf(
+        keepColours.needs(fares, true),
     ),
     tall = true,
     code = {
@@ -602,6 +613,9 @@ internal val DateRangePickerDemo = ComponentDemo(
         calendarToday,
         rangeEnabled,
     ),
+    needs = mapOf(
+        keepColours.needs(fares, true),
+    ),
     tall = true,
     code = {
         Sample(
@@ -620,7 +634,7 @@ internal val DateRangePickerDemo = ComponentDemo(
     val pastDaysOff = this[rangePastDays]
     var range by remember {
         mutableStateOf<Pair<LocalDate, LocalDate?>>(
-            LocalDate(2026, 6, 9) to LocalDate(2026, 6, 21),
+            LocalDate(2026, 6, 9) to LocalDate(2026, 6, 19),
         )
     }
     DateRangePicker(
@@ -667,6 +681,9 @@ internal val MultiDatePickerDemo = ComponentDemo(
         calendarArrows,
         calendarToday,
         multiEnabled,
+    ),
+    needs = mapOf(
+        keepColours.needs(fares, true),
     ),
     tall = true,
     code = {
@@ -824,6 +841,9 @@ internal val DateTimePickerDemo = ComponentDemo(
         timeNow,
         timeEnabled,
     ),
+    needs = mapOf(
+        keepColours.needs(fares, true),
+    ),
     tall = true,
     code = {
         Sample(
@@ -965,6 +985,9 @@ internal val DateFieldDemo = ComponentDemo(
         dateFieldError,
         dateFieldDone,
         dateFieldEnabled,
+    ),
+    needs = mapOf(
+        dateFieldPlaceholder.needs(dateFieldEmpty, true),
     ),
     variations = listOf(dateFieldKind),
     code = {

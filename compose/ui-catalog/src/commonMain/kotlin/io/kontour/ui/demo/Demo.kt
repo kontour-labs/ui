@@ -42,6 +42,11 @@ import io.kontour.ui.catalog.LocalCatalogEcho
  * @param covers The public components this page shows. More than one where they
  *   are one thing with two names, such as `Toolbar` and `VerticalToolbar`.
  * @param knobs The controls beside the example.
+ * @param needs The knobs that change nothing until another is set, such as a
+ *   ring's thickness on an example that starts as a bar. The page turns the
+ *   control off and says what it needs, rather than leaving one that looks
+ *   broken. `DemoRenderTest` meets the need before it tries the settings, so it
+ *   still finds a control that does nothing at all.
  * @param variations The knobs worth seeing every option of at once. Each is
  *   drawn once per option under the example.
  * @param tall True for an example that needs most of a phone's screen, such as
@@ -57,6 +62,7 @@ class ComponentDemo(
     val summary: String,
     val covers: List<String> = listOf(name),
     val knobs: List<Knob<*>> = emptyList(),
+    val needs: Map<Knob<*>, Need<*>> = emptyMap(),
     val variations: List<Knob.Choice<*>> = emptyList(),
     val tall: Boolean = false,
     val code: (DemoScope.() -> Sample)? = null,
@@ -189,6 +195,23 @@ sealed class Knob<T>(val label: String, val initial: T, val param: String?, val 
         override val settings: List<String> get() = listOf("Perth Underground", "")
     }
 }
+
+/** What a knob has to be set to for another one to change anything. */
+class Need<T> internal constructor(internal val knob: Knob<T>, internal val any: List<T>) {
+    internal fun isMet(knobs: Knobs, needs: Map<Knob<*>, Need<*>>): Boolean =
+        knobs[knob] in any && needs[knob]?.isMet(knobs, needs) != false
+
+    /** As the page says it: "Needs Kind: Ring", or "Needs Legend" for a switch. */
+    internal val words: String = when {
+        any == listOf(true) -> "Needs ${knob.label}"
+        any == listOf(false) -> "Needs ${knob.label} off"
+        knob is Knob.Choice<T> -> "Needs ${knob.label}: ${any.joinToString(" or ") { knob.name(it) }}"
+        else -> "Needs ${knob.label}: ${any.joinToString(" or ")}"
+    }
+}
+
+/** This knob changes nothing until [knob] is one of [any], for [ComponentDemo.needs]. */
+internal fun <T> Knob<*>.needs(knob: Knob<T>, vararg any: T): Pair<Knob<*>, Need<*>> = this to Need(knob, any.toList())
 
 /** What every knob is set to, right now. */
 @Stable

@@ -223,7 +223,6 @@ private val alertCancel = Knob.Words("Cancel label", param = "cancelLabel")
 
 /** The third answer. Left empty, the dialog has two. */
 private val alertNeutral = Knob.Words("Neutral label", initial = "Hide instead", param = "neutralLabel")
-private val alertIcon = Knob.Flag("Icon")
 private val alertDestructive = Knob.Flag("Destructive", initial = true, param = "destructive", default = false)
 
 /**
@@ -238,7 +237,7 @@ internal val AlertDialogDemo = ComponentDemo(
     name = "AlertDialog",
     summary = "Use an AlertDialog to check before doing something that can't be undone, such as deleting a trip.",
     covers = listOf("AlertDialog", "ConfirmHost"),
-    knobs = listOf(alertConfirm, alertCancel, alertNeutral, alertIcon, alertDestructive, overlayDismissible),
+    knobs = listOf(alertConfirm, alertCancel, alertNeutral, alertDestructive, overlayDismissible),
     tall = true,
     code = {
         Sample(
@@ -249,7 +248,7 @@ internal val AlertDialogDemo = ComponentDemo(
                 "onConfirm = { remove() }".takeIf { this[alertConfirm].isNotBlank() },
                 "onNeutral = { hide() }".takeIf { this[alertNeutral].isNotBlank() },
             ).toTypedArray(),
-            body = (if (this[alertIcon]) "leading { +Tabler.Outline.Trash }\n" else "") +
+            body =
                 "+\"Remove this favourite?\"\nmessage { +\"You can add it back any time.\" }",
         )
     },
@@ -258,7 +257,6 @@ internal val AlertDialogDemo = ComponentDemo(
     val confirm = this[alertConfirm].ifBlank { null }
     val cancel = this[alertCancel].ifBlank { null }
     val neutral = this[alertNeutral].ifBlank { null }
-    val icon = this[alertIcon]
     val destructive = this[alertDestructive]
     val dismissible = this[overlayDismissible]
     val confirming = rememberConfirmHostState()
@@ -302,7 +300,6 @@ internal val AlertDialogDemo = ComponentDemo(
             destructive = destructive,
             dismissible = dismissible,
         ) {
-            if (icon) leading { +Tabler.Outline.Trash }
             +question
             message { +explanation }
         }
@@ -460,6 +457,8 @@ internal val DropdownMenuDemo = ComponentDemo(
         menuItemSelected,
         menuItemDestructive,
         menuItemsEnabled,
+    ),
+    needs = mapOf(
     ),
     tall = true,
     code = {

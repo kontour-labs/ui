@@ -1,8 +1,10 @@
 package io.kontour.ui.demo
 
 import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import io.kontour.ui.theme.Theme
 
 /**
@@ -39,6 +41,9 @@ internal fun colourKnob(label: String, param: String) =
 /** Shapes to try a `shape` parameter with, from square to round. */
 enum class DemoShape(val written: String) {
     Default("null"),
+
+    /** No rounding, which shows on what is too short for the others to differ on, such as a tag. */
+    Square("RoundedCornerShape(0.dp)"),
     Small("Theme.shapes.small"),
     Medium("Theme.shapes.medium"),
     Container("Theme.shapes.container"),
@@ -49,6 +54,7 @@ enum class DemoShape(val written: String) {
     @Composable
     fun or(default: CornerBasedShape): CornerBasedShape = when (this) {
         Default -> default
+        Square -> RoundedCornerShape(0.dp)
         Small -> Theme.shapes.small
         Medium -> Theme.shapes.medium
         Container -> Theme.shapes.container

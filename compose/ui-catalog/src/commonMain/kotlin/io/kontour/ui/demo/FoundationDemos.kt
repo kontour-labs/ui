@@ -246,6 +246,10 @@ internal val TextDemo = ComponentDemo(
         textSoftWrap,
         textAutoSize,
     ),
+    needs = mapOf(
+        textOverflow.needs(textMaxLines, 1, 2),
+        textAutoSize.needs(textMaxLines, 1, 2),
+    ),
     code = {
         Sample(
             "Text",
@@ -588,6 +592,13 @@ internal val DividerDemo = ComponentDemo(
         dividerEnd,
         dividerTop,
         dividerBottom,
+    ),
+    needs = mapOf(
+        dividerTop.needs(dividerOrientation, Orientation.Vertical),
+        dividerBottom.needs(dividerOrientation, Orientation.Vertical),
+        dividerStart.needs(dividerOrientation, Orientation.Horizontal),
+        dividerEnd.needs(dividerOrientation, Orientation.Horizontal),
+        dividerLabel.needs(dividerOrientation, Orientation.Horizontal),
     ),
     code = {
         if (this[dividerOrientation] == Orientation.Horizontal) {

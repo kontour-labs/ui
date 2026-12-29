@@ -101,6 +101,8 @@ import io.kontour.ui.overlay.ScrimStyle
 import io.kontour.ui.sheet.closeEnclosingSheet
 import kotlinx.coroutines.launch
 import io.kontour.ui.theme.Theme
+import io.kontour.ui.adaptive.LocalWindowSizeClass
+import io.kontour.ui.adaptive.WindowWidthClass
 
 /**
  * A framed screen for a sheet to come into, with its own overlay host.
@@ -112,8 +114,10 @@ import io.kontour.ui.theme.Theme
 @Composable
 private fun Screen(content: @Composable BoxScope.() -> Unit) {
     // Tall enough that a sheet at `Half` still leaves the page behind it
-    // readable, and a modal sheet's content is not cut off on a phone.
-    DemoWindow(Modifier.fillMaxWidth().height(520.dp)) {
+    // readable, and a modal sheet's content is not cut off on a phone. Shorter
+    // on a phone, so that its first controls are on the screen with it.
+    val height = if (LocalWindowSizeClass.current.width == WindowWidthClass.Compact) 440.dp else 520.dp
+    DemoWindow(Modifier.fillMaxWidth().height(height)) {
         MapGround()
         content()
     }
@@ -394,6 +398,12 @@ internal val BottomSheetDemo = ComponentDemo(
         sheetScrollExpands,
         sheetDraggable,
         sheetDismissible,
+    ),
+    needs = mapOf(
+        sheetFadeUnder.needs(sheetSearchBar, *(SheetPartPin.entries - SheetPartPin.None).toTypedArray()),
+        sheetControlsStack.needs(sheetControlsAtFull, ControlsAtFull.SplitBeside, ControlsAtFull.Beside),
+        sheetControlsStay.needs(sheetControlsAtFull, ControlsAtFull.Top, ControlsAtFull.Split),
+        sheetEdgeMorph.needs(sheetPresentation, SheetPresentation.Floating),
     ),
     tall = true,
     code = {
@@ -731,6 +741,10 @@ internal val ModalBottomSheetDemo = ComponentDemo(
         sheetRecedes,
         sheetDraggable,
         sheetDismissible,
+    ),
+    needs = mapOf(
+        modalFadeUnder.needs(modalLongForm, true),
+        sheetEdgeMorph.needs(modalPresentation, SheetPresentation.Floating),
     ),
     tall = true,
     code = {

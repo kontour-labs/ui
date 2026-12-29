@@ -446,6 +446,10 @@ internal val ChipDemo = ComponentDemo(
     summary = "Chips are small controls that come in sets.",
     covers = listOf("Chip", "FilterChip", "InputChip", "ChipGroup"),
     knobs = listOf(chipKind, chipIcons, chipTick, chipCounts, chipTagTone, chipMorph, chipEnabled),
+    needs = mapOf(
+        chipTick.needs(chipKind, ChipKind.FilterChip),
+        chipTagTone.needs(chipCounts, true),
+    ),
     variations = listOf(chipKind),
     code = {
         val kind = this[chipKind]
@@ -1226,6 +1230,9 @@ internal val KnobDemo = ComponentDemo(
         knobLabel,
         knobEditable,
         knobEnabled,
+    ),
+    needs = mapOf(
+        knobEditable.needs(knobReadout, true),
     ),
     variations = listOf(knobFill),
     code = {

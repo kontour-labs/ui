@@ -11,14 +11,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import io.kontour.ui.components.selection.SelectionRow
 import io.kontour.ui.components.selection.Slider
 import io.kontour.ui.components.selection.Stepper
 import io.kontour.ui.components.selection.Switch
 import io.kontour.ui.components.text.Select
 import io.kontour.ui.components.text.TextField
+import io.kontour.ui.demo.ComponentDemo
 import io.kontour.ui.demo.Knob
 import io.kontour.ui.demo.Knobs
 import io.kontour.ui.demo.tidy
@@ -33,19 +36,23 @@ import kotlin.math.roundToInt
  * and beside the example on a wide window: a control is found where it was.
  */
 @Composable
-internal fun DemoControls(knobs: List<Knob<*>>, values: Knobs, modifier: Modifier = Modifier) {
+internal fun DemoControls(demo: ComponentDemo, values: Knobs, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
-        for (knob in knobs) {
+        for (knob in demo.knobs) {
+            // Off until what it needs is so: a control that is on and changes
+            // nothing looks broken.
+            val missing = demo.needs[knob]?.takeUnless { it.isMet(values, demo.needs) }?.words
             when (knob) {
-                is Knob.Flag -> FlagControl(knob, values)
-                is Knob.Choice<*> -> ChoiceControl(knob, values)
-                is Knob.Count -> CountControl(knob, values)
+                is Knob.Flag -> FlagControl(knob, values, missing)
+                is Knob.Choice<*> -> ChoiceControl(knob, values, missing)
+                is Knob.Count -> CountControl(knob, values, missing)
                 is Knob.Size -> RangeControl(
                     label = knob.label,
                     value = values[knob].value,
                     range = knob.range.start.value..knob.range.endInclusive.value,
                     step = knob.step.value,
                     written = "${tidy(values[knob].value)} dp",
+                    missing = missing,
                     onChange = { values.set(knob, it.dp) },
                 )
                 is Knob.Amount -> RangeControl(
@@ -54,25 +61,28 @@ internal fun DemoControls(knobs: List<Knob<*>>, values: Knobs, modifier: Modifie
                     range = knob.range,
                     step = knob.step,
                     written = tidy(values[knob]),
+                    missing = missing,
                     onChange = { values.set(knob, it) },
                 )
-                is Knob.Words -> WordsControl(knob, values)
+                is Knob.Words -> WordsControl(knob, values, missing)
             }
         }
     }
 }
 
 @Composable
-private fun FlagControl(knob: Knob.Flag, values: Knobs) {
+private fun FlagControl(knob: Knob.Flag, values: Knobs, missing: String?) {
     val checked = values[knob]
     SelectionRow(
         selected = checked,
         onSelectedChange = { values.set(knob, it) },
         role = Role.Switch,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.outdent().fillMaxWidth(),
+        enabled = missing == null,
     ) {
         +knob.label
-        trailing { Switch(checked = checked, onCheckedChange = null) }
+        missing?.let { supporting { +it } }
+        trailing { Switch(checked = checked, onCheckedChange = null, enabled = missing == null) }
     }
 }
 
@@ -84,7 +94,7 @@ private fun FlagControl(knob: Knob.Flag, values: Knobs) {
  * thing to look at that is not the component.
  */
 @Composable
-private fun <T> ChoiceControl(knob: Knob.Choice<T>, values: Knobs) {
+private fun <T> ChoiceControl(knob: Knob.Choice<T>, values: Knobs, missing: String?) {
     val labels = remember(knob) { knob.options.map(knob.name) }
     // By position, so an option that is `null`, "Off", is chosen rather than
     // read by `Select` as nothing chosen yet.
@@ -94,24 +104,27 @@ private fun <T> ChoiceControl(knob: Knob.Choice<T>, values: Knobs) {
         onValueChange = { values.set(knob, knob.options[it]) },
         label = knob.label,
         optionLabel = { labels[it] },
+        supporting = missing,
+        enabled = missing == null,
         modifier = Modifier.fillMaxWidth(),
     )
 }
 
 @Composable
-private fun CountControl(knob: Knob.Count, values: Knobs) {
+private fun CountControl(knob: Knob.Count, values: Knobs, missing: String?) {
     Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(knob.label, Modifier.weight(1f))
+        Label(knob.label, missing, Modifier.weight(1f))
         Stepper(
             value = values[knob],
             onValueChange = { values.set(knob, it) },
             contentDescription = knob.label,
             valueRange = knob.range,
             step = knob.step,
+            enabled = missing == null,
         )
     }
 }
@@ -124,11 +137,12 @@ private fun RangeControl(
     range: ClosedFloatingPointRange<Float>,
     step: Float,
     written: String,
+    missing: String?,
     onChange: (Float) -> Unit,
 ) {
     Column(Modifier.fillMaxWidth()) {
         Row(horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
-            Text(label, Modifier.weight(1f))
+            Label(label, missing, Modifier.weight(1f))
             Text(written, colour = Theme.colours.contentMuted)
         }
         Slider(
@@ -141,12 +155,13 @@ private fun RangeControl(
             valueRange = range,
             contentDescription = label,
             stateDescription = { written },
+            enabled = missing == null,
         )
     }
 }
 
 @Composable
-private fun WordsControl(knob: Knob.Words, values: Knobs) {
+private fun WordsControl(knob: Knob.Words, values: Knobs, missing: String?) {
     val words = values[knob]
     val state = rememberTextFieldState(words)
     LaunchedEffect(state, knob) { snapshotFlow { state.text.toString() }.collect { values.set(knob, it) } }
@@ -155,5 +170,32 @@ private fun WordsControl(knob: Knob.Words, values: Knobs) {
     LaunchedEffect(words) {
         if (state.text.toString() != words) state.edit { replace(0, length, words) }
     }
-    TextField(state = state, label = knob.label, modifier = Modifier.fillMaxWidth())
+    TextField(
+        state = state,
+        label = knob.label,
+        supporting = missing,
+        enabled = missing == null,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
+
+/** A control's name, and under it what it needs before it does anything. */
+@Composable
+private fun Label(label: String, missing: String?, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        Text(label, colour = if (missing == null) Theme.colours.content else Theme.colours.contentMuted)
+        missing?.let { Text(it, style = Theme.typography.bodySmall, colour = Theme.colours.contentMuted) }
+    }
+}
+
+/**
+ * Wider than its place by a row's own inset on each side, so that the row's
+ * words line up with the labels above and below and its highlight goes round them.
+ */
+private fun Modifier.outdent(): Modifier = layout { measurable, constraints ->
+    val by = RowInset.roundToPx()
+    val placeable = measurable.measure(constraints.offset(horizontal = by * 2))
+    layout(placeable.width - by * 2, placeable.height) { placeable.place(-by, 0) }
+}
+
+private val RowInset = 12.dp

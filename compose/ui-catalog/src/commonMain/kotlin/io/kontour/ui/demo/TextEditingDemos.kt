@@ -171,6 +171,12 @@ internal val TextFieldDemo = ComponentDemo(
         fieldReadOnly,
         fieldEnabled,
     ),
+    needs = mapOf(
+        phoneFormat.needs(fieldKind, TextFieldKind.PhoneField),
+        numberDecimal.needs(fieldKind, TextFieldKind.NumberField),
+        numberNegative.needs(fieldKind, TextFieldKind.NumberField),
+        numberLength.needs(fieldKind, TextFieldKind.NumberField),
+    ),
     variations = listOf(fieldKind, fieldVariant),
     code = {
         val kind = this[fieldKind]
@@ -452,6 +458,10 @@ internal val SpecialisedFieldsDemo = ComponentDemo(
         fieldShape,
         fieldEnabled,
     ),
+    needs = mapOf(
+        passwordRevealLast.needs(maskedKind, MaskedKind.PasswordField),
+        passwordIsNew.needs(maskedKind, MaskedKind.PasswordField),
+    ),
     variations = listOf(maskedKind, fieldVariant),
     code = {
         val kind = this[maskedKind]
@@ -691,6 +701,12 @@ internal val SelectDemo = ComponentDemo(
         otherHint,
         fieldEnabled,
     ),
+    needs = mapOf(
+        menuPlaceholder.needs(fieldChosen, false),
+        otherAnswer.needs(offerOther, true),
+        otherName.needs(offerOther, true),
+        otherHint.needs(offerOther, true),
+    ),
     tall = true,
     code = {
         val look = this[optionLook]
@@ -886,6 +902,12 @@ internal val MultiSelectDemo = ComponentDemo(
         otherHint,
         fieldEnabled,
     ),
+    needs = mapOf(
+        menuPlaceholder.needs(fieldChosen, false),
+        otherAnswer.needs(offerOther, true),
+        otherName.needs(offerOther, true),
+        otherHint.needs(offerOther, true),
+    ),
     tall = true,
     code = {
         val start = if (this[fieldChosen]) "setOf(Mode.Bus, Mode.Train)" else "emptySet<Mode>()"
@@ -975,6 +997,9 @@ internal val ComboboxDemo = ComponentDemo(
         fieldError,
         fieldIcon,
         fieldEnabled,
+    ),
+    needs = mapOf(
+        menuPlaceholder.needs(fieldChosen, false),
     ),
     tall = true,
     code = {
