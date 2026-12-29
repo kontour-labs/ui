@@ -95,6 +95,12 @@ test.describe('Timeline', () => {
 		await expect(listIn(page).locator('.k-rail-bunch > g')).toHaveCount(3);
 	});
 
+	for (const query of ['', '?style=plain', '?centred'])
+		test(`a row is no taller for a big node${query && `, ${query}`}`, async ({ page }) => {
+			await page.goto(`/tight${query}`);
+			expect(await page.locator('main li').evaluateAll((all) => all.map((it) => it.getBoundingClientRect().height))).toEqual(Array(6).fill(36));
+		});
+
 	test('a node with an icon is big enough for it', async ({ page }) => {
 		await open(page, '/components/timeline');
 		await flip(page, 'Icons');

@@ -316,7 +316,8 @@ A row: what it is, and what comes before and after it.
 	}
 	.row[data-rail] > .action {
 		display: grid;
-		grid-template: 1fr [overline] auto [label] auto [supporting] auto 1fr / auto minmax(0, 1fr);
+		/* Never less than nothing, and not `1fr`: Chromium makes that room for a leg's margins, and a big node's row grew. */
+		grid-template: minmax(0, 1fr) [overline] auto [label] auto [supporting] auto minmax(0, 1fr) / auto minmax(0, 1fr);
 		align-self: stretch;
 		align-items: start;
 		gap: 0;
