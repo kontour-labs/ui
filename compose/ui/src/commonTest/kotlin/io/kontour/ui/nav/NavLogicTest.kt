@@ -109,7 +109,7 @@ class PaginationSlotsTest {
         // "page 1 of 40" is the first thing anyone sees, so this is the case
         // worth being certain about.
         assertEquals(
-            listOf("1", "2", "…", "40"),
+            listOf("1", "2", "3", "4", "5", "…", "40"),
             pages(paginationSlots(page = 0, pageCount = 40)),
         )
     }
@@ -125,7 +125,7 @@ class PaginationSlotsTest {
     @Test
     fun theEndOfALongRangeKeepsTheFirstPageReachable() {
         assertEquals(
-            listOf("1", "…", "39", "40"),
+            listOf("1", "…", "36", "37", "38", "39", "40"),
             pages(paginationSlots(page = 39, pageCount = 40)),
         )
     }
@@ -137,6 +137,40 @@ class PaginationSlotsTest {
             listOf("1", "2", "3", "4", "5", "…", "40"),
             pages(paginationSlots(page = 3, pageCount = 40)),
         )
+    }
+
+    /**
+     * As many slots on every page of a range, so the row does not grow and shrink
+     * under the arrow being pressed, and never a gap for one page.
+     */
+    @Test
+    fun everyPageOfARangeHasAsManySlots() {
+        for (window in 0..2) for (pageCount in listOf(2 * window + 6, 2 * window + 7, 40)) for (page in 0 until pageCount) {
+            val slots = paginationSlots(page, pageCount, window)
+            val at = "page $page of $pageCount, window $window: ${pages(slots)}"
+            assertEquals(2 * window + 5, slots.size, at)
+            val shown = slots.filterIsInstance<PaginationSlot.Page>().map { it.index }
+            assertEquals(shown.distinct().sorted(), shown, at)
+            assertTrue((maxOf(0, page - window)..minOf(pageCount - 1, page + window)).all { it in shown }, at)
+            assertTrue(0 in shown && pageCount - 1 in shown, at)
+            slots.forEachIndexed { i, slot ->
+                if (slot == PaginationSlot.Gap) {
+                    val before = (slots[i - 1] as PaginationSlot.Page).index
+                    val after = (slots[i + 1] as PaginationSlot.Page).index
+                    assertTrue(after - before > 2, "a gap stands for one page or none on $at")
+                }
+            }
+        }
+    }
+
+    @Test
+    fun theLeastARowCanBeIsThreePages() {
+        assertEquals(listOf("1", "2", "…", "40"), pages(compactPaginationSlots(0, 40)))
+        assertEquals(listOf("1", "2", "…", "40"), pages(compactPaginationSlots(1, 40)))
+        assertEquals(listOf("1", "…", "3", "…", "40"), pages(compactPaginationSlots(2, 40)))
+        assertEquals(listOf("1", "…", "38", "…", "40"), pages(compactPaginationSlots(37, 40)))
+        assertEquals(listOf("1", "…", "39", "40"), pages(compactPaginationSlots(38, 40)))
+        assertEquals(listOf("1", "2", "3", "4"), pages(compactPaginationSlots(2, 4)))
     }
 
     @Test

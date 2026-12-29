@@ -765,6 +765,26 @@ test.describe('Pagination', () => {
 		await expect(links.locator('[aria-current]')).toHaveText('8');
 	});
 
+	test('is as wide on every page, so that an arrow stays under the finger', async ({ page }) => {
+		for (const width of [1000, 420, 330]) {
+			await page.setViewportSize({ width, height: 700 });
+			await open(page, at);
+			await row(page).getByRole('button', { name: 'Page 1', exact: true }).click();
+			// Pressed and read in the page: forty real clicks each wait for the arrow to be still.
+			const places = await row(page).getByRole('button', { name: 'Next page' }).evaluate(async (next: HTMLElement) => {
+				const at: number[] = [];
+				for (let i = 0; i < 40; i++) {
+					await new Promise(requestAnimationFrame);
+					at.push(next.offsetLeft);
+					if (i < 39) next.click();
+				}
+				return at;
+			});
+			await expect(row(page).locator('[aria-current]')).toHaveText('40');
+			expect(Math.max(...places) - Math.min(...places), `${width} wide: ${places}`).toBeLessThanOrEqual(1);
+		}
+	});
+
 	test('shows fewer pages where they do not fit, and never spills', async ({ page }) => {
 		for (const [width, pages] of [[460, 5], [390, 3]] as const) {
 			await page.setViewportSize({ width, height: 700 });

@@ -42,7 +42,7 @@
 	import { press } from '../interaction/press.ts';
 	import Popover from '../overlay/Popover.svelte';
 	import { useTheme } from '../theme/context.svelte.ts';
-	import { pageButtonSize, paginationSlots, widestWindow, type RowMeasurements } from './pagination.ts';
+	import { compactSlots, compactWindow, pageButtonSize, paginationSlots, widestWindow, type RowMeasurements } from './pagination.ts';
 
 	let {
 		value = $bindable(0),
@@ -69,7 +69,10 @@
 	let openGap = $state<number>();
 	let typed = $state('');
 
-	const slots = $derived(paginationSlots(value, pageCount, room ? widestWindow(value, pageCount, requested, room) : requested));
+	const fitted = $derived(room ? widestWindow(pageCount, requested, room) : requested);
+	const compact = $derived(fitted === compactWindow);
+	const slots = $derived(compact ? compactSlots(value, pageCount) : paginationSlots(value, pageCount, fitted));
+	const gaps = $derived(slots.filter((slot) => slot.type === 'gap').length);
 
 	const range = $derived(`${theme.formats.integer(1)}–${theme.formats.integer(pageCount)}`);
 
@@ -162,7 +165,7 @@ only read down, load more at its end instead.
 {/snippet}
 
 {#if pageCount > 1}
-	<nav {...rest} class={['pagination', className]} data-disabled={disabled ? '' : undefined} data-fits={room ? '' : undefined} {@attach measures}>
+	<nav {...rest} class={['pagination', className]} data-disabled={disabled ? '' : undefined} data-fits={room ? '' : undefined} data-gaps={gaps || undefined} data-compact={compact ? '' : undefined} {@attach measures}>
 		<ol>
 			<li>{@render arrow(value - 1, previousIcon ?? theme.icons.chevronLeft, !previousIcon, previousLabel ?? theme.strings.previousPage, value <= 0)}</li>
 			{#each slots as slot, index (slot.type === 'page' ? slot.index : `gap ${index < slots.length / 2 ? 'before' : 'after'}`)}
@@ -206,8 +209,24 @@ only read down, load more at its end instead.
 {/if}
 
 <style>
+	/*
+	 * A gap is wider where that keeps the row as wide on every page, so that an
+	 * arrow stays under the finger that is pressing it. Two gaps have the room of
+	 * the page that one of them is short of. In a compact row there are as many
+	 * pages either way, and one gap has the room of two.
+	 */
 	.pagination {
+		--_gap: 24px;
 		max-width: 100%;
+	}
+	.pagination[data-gaps='2'] {
+		--_gap: calc((max(36px, var(--k-sizing-min-touch-target)) + 24px) / 2);
+	}
+	.pagination[data-compact] {
+		--_gap: 24px;
+	}
+	.pagination[data-compact][data-gaps='1'] {
+		--_gap: calc(48px + var(--k-spacing-xxs));
 	}
 	/* As wide as the row where it can be, and what is left where it can't, which is what it is measured by. */
 	:where(.pagination) {
@@ -238,7 +257,7 @@ only read down, load more at its end instead.
 	.gap {
 		display: grid;
 		place-items: center;
-		min-width: 24px;
+		min-width: var(--_gap);
 		color: var(--k-colour-content-subtle);
 	}
 	.pagination[data-disabled] .gap {
@@ -284,7 +303,7 @@ only read down, load more at its end instead.
 	.jump {
 		--_border-width: 0px;
 		--_press-scale: 0.97;
-		min-width: 24px;
+		min-width: var(--_gap);
 		border: 0;
 		color: inherit;
 	}
