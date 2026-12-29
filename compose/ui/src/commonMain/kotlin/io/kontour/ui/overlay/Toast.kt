@@ -4,6 +4,8 @@ import androidx.compose.ui.input.pointer.positionChangeIgnoreConsumed
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitEachGesture
 import io.kontour.ui.interaction.rememberLongPressFeedback
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.util.lerp
@@ -2154,13 +2156,23 @@ private fun ToastSurface(
             return@AnimatedContent
         }
         if (look == ToastLook.Gathered) {
-            // The stack gathered into one pill: how many are going, in the
-            // front card's own colour, so what is being dragged says what it is.
-            Text(
-                Theme.strings.toastCount(Theme.formats.quantity(gatheredCount ?: 0)),
-                style = Theme.typography.labelLarge,
-                modifier = Modifier.padding(horizontal = Theme.spacing.lg, vertical = Theme.spacing.sm),
-            )
+            // The stack gathered into one pill, the size of the ones behind it: a
+            // bell and how many are going, in the front card's own colour. It
+            // spelled out "3 notifications", which was a pill as big as a toast.
+            // A screen reader still has the words.
+            val number = Theme.formats.quantity(gatheredCount ?: 0)
+            val words = Theme.strings.toastCount(number)
+            Row(
+                Modifier
+                    .clearAndSetSemantics { contentDescription = words }
+                    .defaultMinSize(ToastDefaults.PillWidth, ToastDefaults.PillHeight)
+                    .padding(horizontal = Theme.spacing.md),
+                horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Theme.icons.notification, contentDescription = null, size = Theme.sizing.iconSmall)
+                Text(number.formatted, style = Theme.typography.labelLarge)
+            }
             return@AnimatedContent
         }
         // The toast reserves its controls' target itself, once, rather than

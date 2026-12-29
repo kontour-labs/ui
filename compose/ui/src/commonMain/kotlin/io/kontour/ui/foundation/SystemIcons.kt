@@ -21,6 +21,7 @@ import io.kontour.icons.tabler.outline.AlertCircle
 import io.kontour.icons.tabler.outline.AlertTriangle
 import io.kontour.icons.tabler.outline.ArrowDown
 import io.kontour.icons.tabler.outline.ArrowUp
+import io.kontour.icons.tabler.outline.Bell
 import io.kontour.icons.tabler.outline.Check
 import io.kontour.icons.tabler.outline.CircleCheck
 import io.kontour.icons.tabler.outline.InfoCircle
@@ -110,11 +111,12 @@ class SystemIcons(
     today: ImageVector? = null,
     search: ImageVector? = null,
     reveal: ImageVector? = null,
+    notification: ImageVector? = null,
 ) {
     private val overrides: List<ImageVector?> = listOf(
         check, sortAscending, sortDescending, dash, plus, star, starFilled, close, attach, info, success,
         warning, danger, more, chevronDown, chevronUp, chevronUpDown, chevronRight, chevronLeft, today,
-        search, reveal,
+        search, reveal, notification,
     )
 
     /** Marks the selected item in a list of choices. */
@@ -222,6 +224,9 @@ class SystemIcons(
      */
     val reveal: ImageVector get() = overrides[21] ?: Tabler.Outline.Eye
 
+    /** Beside how many toasts there are, while a stack of them is held to be sent away together. */
+    val notification: ImageVector get() = overrides[22] ?: Tabler.Outline.Bell
+
     /**
      * "There is more this way" — a submenu, a next page, a disclosure.
      *
@@ -284,10 +289,11 @@ class SystemIcons(
         today: ImageVector? = overrides[19],
         search: ImageVector? = overrides[20],
         reveal: ImageVector? = overrides[21],
+        notification: ImageVector? = overrides[22],
     ): SystemIcons = SystemIcons(
         check, sortAscending, sortDescending, dash, plus, star, starFilled, close, attach, info, success,
         warning, danger, more, chevronDown, chevronUp, chevronUpDown, chevronRight, chevronLeft, today,
-        search, reveal,
+        search, reveal, notification,
     )
 
     /** Equal when they replace the same glyphs with the same ones. */

@@ -26,5 +26,6 @@
     ]
   },
   "search": "outline/search",
-  "reveal": "outline/eye"
+  "reveal": "outline/eye",
+  "notification": "outline/bell"
 }
