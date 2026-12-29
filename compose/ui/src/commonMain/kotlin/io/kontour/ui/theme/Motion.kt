@@ -14,6 +14,10 @@ import androidx.compose.runtime.Immutable
  * `SpringSpec` is generic over the value being animated, which makes it awkward
  * to store as a token. This holds the tuning and hands out a typed spec on
  * demand via [spec].
+ *
+ * @property dampingRatio How little it overshoots: 1 not at all, and less for
+ *   more bounce.
+ * @property stiffness How quickly it gets there: higher is faster.
  */
 @Immutable
 data class SpringToken(val dampingRatio: Float, val stiffness: Float) {
@@ -44,10 +48,21 @@ data class SpringToken(val dampingRatio: Float, val stiffness: Float) {
  */
 @Immutable
 data class Motion(
+    /** The shortest time, in milliseconds. */
     val instant: Int,
+    /**
+     * A small change, and what a longer one drops to under reduced motion, in
+     * milliseconds.
+     */
     val fast: Int,
+    /** The usual time for a change, in milliseconds. */
     val default: Int,
+    /** Something that travels a long way, in milliseconds. */
     val slow: Int,
+    /**
+     * The longest time, in milliseconds, for an app to use: nothing in the
+     * library takes it.
+     */
     val deliberate: Int,
     /** The house easing: a strong ease-out. `cubic-bezier(0.16, 1, 0.3, 1)`. */
     val standard: Easing,
@@ -111,6 +126,8 @@ data class Motion(
     /**
      * The spring to use for position and size, degraded to a plain tween under
      * reduced motion so nothing overshoots or bounces.
+     *
+     * @param token Which of the theme's springs to use.
      */
     fun <T> springOrTween(token: SpringToken = springDefault): FiniteAnimationSpec<T> =
         if (reduceMotion) tweenFast() else token.spec()
@@ -121,6 +138,8 @@ data class Motion(
  *
  * [Motion.standard] is the marketing site's easing verbatim, so a transition in the
  * app and the same transition on the web feel like the same product.
+ *
+ * @param reduceMotion Whether the user has asked for reduced motion.
  */
 fun kontourMotion(reduceMotion: Boolean): Motion = Motion(
     instant = 0,

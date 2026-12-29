@@ -20,21 +20,32 @@ data class Sizing(
     val minTouchTarget: Dp = platformMinTouchTarget,
 
     // Icons. Three sizes; anything else is a one-off and should be justified.
+    /** An icon beside small text. */
     val iconSmall: Dp = 16.dp,
+    /** An icon in a control. */
     val iconMedium: Dp = 20.dp,
+    /** An icon in a large control, before a list row or in a rail. */
     val iconLarge: Dp = 24.dp,
 
     // Control heights, shared by buttons, inputs and selects so a row of mixed
     // controls lines up without per-call-site padding.
+    /** How tall an extra small control is drawn. */
     val controlHeightXSmall: Dp = 28.dp,
+    /** How tall a small control is drawn. */
     val controlHeightSmall: Dp = 36.dp,
+    /** How tall a medium control is drawn. */
     val controlHeightMedium: Dp = 44.dp,
+    /** How tall a large control is drawn. */
     val controlHeightLarge: Dp = 52.dp,
+    /** How tall an extra large control is drawn. */
     val controlHeightXLarge: Dp = 60.dp,
 
     // Lines.
+    /** A border round a card or a control. */
     val borderWidth: Dp = 1.dp,
+    /** A border that has to stand out. */
     val borderWidthStrong: Dp = 2.dp,
+    /** A line between things. */
     val dividerThickness: Dp = 1.dp,
 
     /** Focus ring stroke. 2dp is the thinnest that stays visible at 200% zoom. */
@@ -68,6 +79,8 @@ internal fun Sizing.lines(lines: Float): Dp = borderWidth * lines
  *
  * The steps are one notch each rather than a doubling. A 2dp divider reads as
  * deliberate; a 3dp one reads as a rule, and a list of them reads as a fence.
+ *
+ * @param contrast Which contrast tier it is for.
  */
 fun kontourSizing(contrast: ContrastLevel): Sizing = when (contrast) {
     ContrastLevel.Standard -> Sizing()
