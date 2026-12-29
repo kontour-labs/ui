@@ -59,6 +59,19 @@ test.describe('NavBar', () => {
 		expect((await middle(marker(page))).x).toBeCloseTo((await middle(named(page, 'Map'))).x, 0);
 	});
 
+	test('beside a search every name still has its room', async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 800 });
+		await open(page, bar);
+		await flag(page, 'Labels');
+		await flag(page, 'Search in the bar');
+		await still(marker(page));
+		const lines = page.locator('.stage [data-k-nav-cell] .line');
+		await expect(lines).toHaveCount(4);
+		expect(await lines.evaluateAll((all) => all.filter((it) => it.scrollWidth > it.clientWidth).map((it) => it.textContent))).toEqual([]);
+		const widths = await page.locator('.stage [data-k-nav-cell]').evaluateAll((all) => all.map((it) => it.getBoundingClientRect().width));
+		expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(1);
+	});
+
 	test('with labels every name is inside the marker, and so is the badge', async ({ page }) => {
 		await page.setViewportSize({ width: 390, height: 800 });
 		await open(page, '/shell/map?labels');
