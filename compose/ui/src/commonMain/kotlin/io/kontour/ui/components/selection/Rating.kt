@@ -556,7 +556,7 @@ private fun Mark(
     val filled by remember(shownFill) { derivedStateOf { shownFill.value > 0f } }
 
     Box(Modifier.size(size), contentAlignment = Alignment.Center) {
-        Icon(empty, contentDescription = null, tint = emptyColour, modifier = Modifier.size(size))
+        Icon(empty, contentDescription = null, tint = emptyColour, size = size)
         if (filled) {
             Box(
                 Modifier
@@ -590,7 +590,7 @@ private fun Mark(
                         }
                     },
             ) {
-                Icon(full, contentDescription = null, tint = filledColour, modifier = Modifier.size(size))
+                Icon(full, contentDescription = null, tint = filledColour, size = size)
             }
         }
     }

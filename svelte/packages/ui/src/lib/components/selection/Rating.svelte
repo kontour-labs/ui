@@ -235,8 +235,8 @@ Pressing the score again takes it away, unless `allowZero` is off.
 -->
 {#snippet glyphs(index: number)}
 	<span class="glyphs" style:--_given={clamp(score - index)} aria-hidden="true">
-		<span class="empty"><Icon icon={icon ?? theme.icons.star} size="min(100%, var(--k-sizing-icon-medium))" /></span>
-		<span class="filled"><Icon icon={filledIcon ?? theme.icons.starFilled} size="min(100%, var(--k-sizing-icon-medium))" /></span>
+		<span class="empty"><Icon icon={icon ?? theme.icons.star} size="100%" /></span>
+		<span class="filled"><Icon icon={filledIcon ?? theme.icons.starFilled} size="100%" /></span>
 	</span>
 {/snippet}
 
@@ -345,8 +345,7 @@ Pressing the score again takes it away, unless `allowZero` is off.
 		aspect-ratio: 1;
 		pointer-events: none;
 	}
-	/* Each glyph is an icon's own size in the middle of its mark, as Compose draws it. */
-	.glyphs > span {
+		.glyphs > span {
 		display: grid;
 		place-items: center;
 		grid-area: 1 / 1;

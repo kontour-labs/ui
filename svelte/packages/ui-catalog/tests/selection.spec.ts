@@ -229,6 +229,18 @@ test.describe('Switch', () => {
 		await expect(output(page)).toHaveText('On');
 	});
 
+	test('back from well past its end, nothing moves until the finger is level again', async ({ page }) => {
+		await open(page, at);
+		const from = await middle(track(page));
+		await drag(page, from, { x: -140 }, { hold: true });
+		await expect(output(page)).toHaveText('Off');
+		await page.mouse.move(from.x - 60, from.y, { steps: 6 });
+		await expect(output(page)).toHaveText('Off');
+		await page.mouse.move(from.x + 4, from.y, { steps: 6 });
+		await expect(output(page)).toHaveText('On');
+		await page.mouse.up();
+	});
+
 	test('one that falls short springs home', async ({ page }) => {
 		await open(page, at);
 		const from = await middle(track(page));
@@ -568,6 +580,14 @@ test.describe('Rating', () => {
 		await mark(page, 1).click();
 		await mark(page, 1).click();
 		await expect(output(page)).toHaveText('2, saved 2');
+	});
+
+	test('a mark is drawn as large as it is', async ({ page }) => {
+		await open(page, at);
+		const glyph = (index: number) => mark(page, index).locator('svg').first().evaluate((it) => it.getBoundingClientRect().width);
+		expect(await glyph(4)).toBeCloseTo(24, 0);
+		await yours(page).evaluate((it) => it.style.setProperty('--_mark', '40px'));
+		expect(await glyph(4)).toBeCloseTo(40, 0);
 	});
 
 	test('a drag changes it as it goes, and is finished when it is let go', async ({ page }) => {
