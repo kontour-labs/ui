@@ -677,7 +677,8 @@ internal class TimelineStop(
  * [TimelineItem]'s, the rest [laneWidth] apart, and the row's content starts
  * half a gutter past the last. The node sits on the label's first line
  * ([timelineNodeLine]), or with [nodeAlignment] in the middle of the row, less the
- * [gapBelow] it, and a loading stop's spinner on the same point.
+ * [gapBelow] it, and a loading stop's spinner on the same point. What is in its
+ * `leading` is as wide as the widest in [leads].
  */
 @Composable
 internal fun RailListRow(
@@ -694,6 +695,7 @@ internal fun RailListRow(
     edged: Boolean,
     gapBelow: Dp,
     nodeAlignment: TimelineNodeAlignment = TimelineNodeAlignment.FirstLine,
+    leads: LeadingColumn? = null,
 ) {
     val start = Theme.spacing.xs
     val label = Theme.typography.bodyMedium
@@ -729,6 +731,7 @@ internal fun RailListRow(
                 slots = listItemSlots(stop.content),
                 startPadding = start + gutterWidth + laneWidth * (lanes - 1).coerceAtLeast(0),
                 labelModifier = Modifier.timelineNodeLine(lineHeight),
+                leadingModifier = if (leads != null) Modifier.inLeadingColumn(leads) else Modifier,
                 edged = edged,
                 disabledContainerColour = disabledContainerColour,
             )

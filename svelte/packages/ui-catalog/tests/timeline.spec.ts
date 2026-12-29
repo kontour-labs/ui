@@ -235,6 +235,33 @@ test.describe('TimelineList', () => {
 		});
 	}
 
+	test('its labels start in one line, whatever width their times are', async ({ page }) => {
+		await open(page, '/components/timeline-list');
+		await flip(page, 'Times first');
+		const list = listIn(page);
+		const read = () =>
+			list.locator('> li').evaluateAll((rows) =>
+				rows.map((row) => ({ label: row.querySelector('.label')!.getBoundingClientRect().left, time: row.querySelector('.own')!.getBoundingClientRect().width })),
+			);
+		const apart = (starts: number[]) => Math.max(...starts) - Math.min(...starts);
+		// Digits of one width, which needs no script.
+		const rows = await read();
+		expect(rows).toHaveLength(4);
+		expect(apart(rows.map((row) => row.time))).toBeLessThan(0.1);
+		expect(apart(rows.map((row) => row.label))).toBeLessThan(0.1);
+
+		// And times that are wider than others.
+		const write = (words: string) => list.locator('.own').nth(2).evaluate((own, words) => {
+			const text = document.createTreeWalker(own, NodeFilter.SHOW_TEXT).nextNode()!;
+			text.textContent = words;
+		}, words);
+		await write('10:21 am');
+		await expect.poll(async () => (await read())[0]!.label).toBeGreaterThan(rows[0]!.label + 5);
+		expect(apart((await read()).map((row) => row.label))).toBeLessThan(0.1);
+		await write('08:21');
+		await expect.poll(async () => (await read())[0]!.label).toBeCloseTo(rows[0]!.label, 0);
+	});
+
 	test('its rows are pressed as any others are', async ({ page }) => {
 		await open(page, '/components/timeline-list');
 		const row = listIn(page).getByRole('button', { name: /Walk to Elizabeth Quay/ });

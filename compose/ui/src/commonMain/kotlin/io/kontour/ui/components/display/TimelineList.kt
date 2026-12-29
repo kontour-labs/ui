@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
@@ -306,7 +307,8 @@ class TimelineListScope internal constructor() : TimelineRowScope(filledByDefaul
  * label's first line, so an overline above it or a second line below does not
  * move it. A row's `leading` is centred on the whole row, so where that has words
  * of its own, a time say, [TimelineNodeAlignment.Centre] keeps the node level
- * with them.
+ * with them. Every `leading` is as wide as the widest, so the labels beside them
+ * start in one line; a row without one has its label at the start.
  *
  * [leadIn] and [leadOut] draw a leg into the first stop and out of the last,
  * for a list that is a window onto a longer journey.
@@ -358,9 +360,10 @@ fun TimelineList(
     content: TimelineListScope.() -> Unit,
 ) {
     val rows = timelineRows(TimelineListScope().apply(content).stops, leadIn, leadOut)
+    val leads = remember { LeadingColumn() }
     Column(modifier.fillMaxWidth()) {
         rows.forEach {
-            TimelineListRow(it, enabled, style, progress, progressMotion, progressReversed, colours, containerColour, nodeSize, gutterWidth, nodeAlignment)
+            TimelineListRow(it, enabled, style, progress, progressMotion, progressReversed, colours, containerColour, nodeSize, gutterWidth, nodeAlignment, leads)
         }
     }
 }
@@ -380,6 +383,10 @@ fun TimelineList(
  * **Leave the `LazyColumn`'s arrangement alone.** The rail is unbroken because
  * the rows touch; spacing between them leaves gaps in it. Grouped rows keep
  * their own gap inside themselves, which the rail crosses.
+ *
+ * A row that isn't drawn yet has no width to go by, so here a `leading` is as wide
+ * as its own content. Its digits are all one width, so 08:12 and 08:29 line up,
+ * and 8:12 and 10:05 do not.
  *
  * Like `listGroup`, the builder runs for every element up front — a row cannot
  * draw the top half of a leg until it knows the stop before it — and the rows
@@ -556,6 +563,7 @@ private fun TimelineListRow(
     nodeSize: Dp,
     gutterWidth: Dp,
     nodeAlignment: TimelineNodeAlignment,
+    leads: LeadingColumn? = null,
 ) {
     val grouped = style == TimelineListStyle.Grouped
     val defaultWidth = Theme.sizing.borderWidthStrong
@@ -581,6 +589,7 @@ private fun TimelineListRow(
         edged = grouped,
         gapBelow = if (grouped && row.index < row.count - 1) ListItemDefaults.Spacing else 0.dp,
         nodeAlignment = nodeAlignment,
+        leads = leads,
     )
 }
 

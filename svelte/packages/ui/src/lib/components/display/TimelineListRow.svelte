@@ -11,6 +11,7 @@
 	import { styles } from '../../theme/css.ts';
 	import ListItem from '../list/ListItem.svelte';
 	import { provideRail } from '../list/rail-context.ts';
+	import { useLeadingColumn } from './leading-column.svelte.ts';
 	import RailLeg from './RailLeg.svelte';
 	import RailNode from './RailNode.svelte';
 	import { useRows } from './timeline-places.svelte.ts';
@@ -62,6 +63,7 @@
 			return clear;
 		},
 		rail,
+		leading: useLeadingColumn()?.row,
 	});
 </script>
 

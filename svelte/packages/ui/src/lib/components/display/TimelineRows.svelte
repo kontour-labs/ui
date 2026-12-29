@@ -23,11 +23,13 @@
 	import { lengthValue, styles } from '../../theme/css.ts';
 	import { useMotion } from '../../theme/theme-motion.ts';
 	import { movesRows } from '../list/moves-rows.ts';
+	import { provideLeadingColumn } from './leading-column.svelte.ts';
 	import { inStep } from './rail-motion.ts';
 
 	let { children, grouped = false, lanes = 1, laneWidth, nodeSize, gutterWidth, way, watched, class: className, style, ...rest }: TimelineRowsProps = $props();
 
 	provideGroup();
+	const leads = provideLeadingColumn();
 	const motion = useMotion();
 </script>
 
@@ -40,6 +42,7 @@
 			'--_gutter': lengthValue(gutterWidth),
 			'--_lane': lengthValue(laneWidth),
 			'--_lanes': lanes,
+			'--_leading': `${leads.widest}px`,
 			'--_between': grouped ? 'var(--k-list-item-spacing)' : '0px',
 			...way.styles,
 		},
