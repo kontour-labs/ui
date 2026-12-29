@@ -379,7 +379,7 @@ internal fun insertedAt(before: String, now: String): Int {
  * one by one, every range is a single character with no inside, and every cursor
  * offset and selection maps to itself.
  */
-private class PasswordMask(
+internal class PasswordMask(
     /** Read as the mask runs, so a change re-renders the text without a new mask. */
     private val unmasked: () -> Int = { NothingTyped },
     private val bullet: String = "\u2022",

@@ -38,6 +38,7 @@ import io.kontour.icons.tabler.outline.Walk
 import io.kontour.icons.tabler.outline.X
 import io.kontour.ui.components.display.Avatar
 import io.kontour.ui.components.display.AvatarSize
+import io.kontour.ui.components.text.CodeInput
 import io.kontour.ui.components.text.Combobox
 import io.kontour.ui.components.text.EmailField
 import io.kontour.ui.components.text.MultiSelect
@@ -270,6 +271,32 @@ internal val SpecialisedFieldsDemo = ComponentDemo(
     }
 }
 
+private val codeLength = Knob.Choice("Length", listOf(4, 6, 8), 6)
+private val codeMasked = Knob.Flag("Masked")
+
+/** The letters A to Z as well as digits, and the keyboard that has them. */
+private val codeLetters = Knob.Flag("Letters")
+
+/** Starts empty: the boxes filling, and the lit one moving along them, are the component. */
+internal val CodeInputDemo = ComponentDemo(
+    slug = "code-input",
+    knobs = listOf(codeLength, codeMasked, codeLetters, fieldVariant, fieldError, fieldEnabled),
+) {
+    CodeInput(
+        state = rememberTextFieldState(),
+        length = this[codeLength],
+        label = "Code from your messages",
+        supporting = "We sent it to your mobile",
+        errorMessage = "That code isn't right".takeIf { this[fieldError] },
+        masked = this[codeMasked],
+        allowLetters = this[codeLetters],
+        onComplete = { echo("Complete: $it") },
+        variant = this[fieldVariant],
+        enabled = this[fieldEnabled],
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
 private enum class Departure(val label: String, val detail: String, val icon: ImageVector) {
     DepartAt("Depart at", "Leave at a time you choose", Tabler.Outline.Clock),
     ArriveBy("Arrive by", "Be there by a time you choose", Tabler.Outline.Flag2),
@@ -453,6 +480,7 @@ internal val textEditingDemos = listOf(
     SearchFieldDemo,
     TextAreaDemo,
     SpecialisedFieldsDemo,
+    CodeInputDemo,
     FileFieldDemo,
     SelectDemo,
     WheelSelectDemo,
