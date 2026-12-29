@@ -28,6 +28,18 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 On `main`, and in the next release.
 
+### Fixed
+
+- **`ActivityCalendar` no longer crashes with small days.** This is Compose only. With a
+  `cellSize` under 9dp it threw `Cannot coerce value to an empty range`, whether or not
+  its days had marks.
+- **`ActivityCalendar`'s days keep the size they are given beside the weekdays' names.**
+  This is Svelte only. Under about 12px the names made each day larger than its
+  `cellSize`, and the days overlapped.
+- **A mark's ring that has no room in a small day isn't drawn**, in both libraries. At 8
+  pixels the first of two rings is drawn and the second isn't. In Svelte the second was a
+  blob to one side. Its `description` is still said.
+
 ---
 
 ## 0.6.2 — 29 December 2026

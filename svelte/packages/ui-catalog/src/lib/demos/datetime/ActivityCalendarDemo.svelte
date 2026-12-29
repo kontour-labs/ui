@@ -7,7 +7,8 @@
 		flag('Month labels', true),
 		flag('Weekday labels', true),
 		choice('Legend', ['none', 'steps', 'gradient'], 'steps'),
-		choice('Marks', ['None', 'Holidays', 'Trips', 'Busy days', 'All']),
+		choice('Marks', ['None', 'Holidays', 'Trips', 'Busy days', 'All', 'Rings']),
+		choice('Cell size', ['Fits the width', '8', '12', '16', '20']),
 	];
 
 	const iso = (at: Date) => at.toISOString().slice(0, 10);
@@ -55,6 +56,8 @@
 			...(shows('Holidays') && holidays.has(key) ? [{ corner: 'warning.solid', description: 'Public holiday' }] : []),
 			...(shows('Trips') && trip ? [{ icon: IconPlane, fill: 'info.solid', description: trip }] : []),
 			...(shows('Busy days') && count >= 8 ? [{ text: String(count), description: 'A busy day' }] : []),
+			// On its own, not with the rest: two round each busy day.
+			...(values['Marks'] === 'Rings' && count >= 8 ? [{ outline: 'warning.solid', description: 'Ruby' }, { outline: 'info.solid', description: 'Omar' }] : []),
 		];
 	}
 </script>
@@ -70,6 +73,7 @@
 		{marksFor}
 		levels={values['Levels'] === 'Thresholds' ? [1, 3, 6, 9] : 'quantiles'}
 		colours={{ full: values['Look'] === 'GitHub' ? 'success.solid' : 'info.solid' }}
+		cellSize={values['Cell size'] === 'Fits the width' ? undefined : Number(values['Cell size'])}
 		showMonthLabels={values['Month labels'] === true}
 		showWeekdayLabels={values['Weekday labels'] === true}
 		legend={values['Legend'] as ActivityLegend}

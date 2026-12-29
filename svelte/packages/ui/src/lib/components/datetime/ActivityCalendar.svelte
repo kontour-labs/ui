@@ -522,6 +522,10 @@ and a week, and Home and End to either end.
 		margin-bottom: calc(var(--k-spacing-xs) - var(--_gap));
 		visibility: hidden;
 	}
+	/* Of no height as far as the rows go. In a calendar of 8px days they made the rows taller, and the days then overlapped. */
+	.weekdays > :global(:not(.band)) {
+		margin-block: -1em;
+	}
 	.weekdays:not(:has(:global(.band))) {
 		margin-top: calc(var(--_gap) * -1);
 	}

@@ -43,6 +43,7 @@
 		inset: 0;
 	}
 	.marks {
+		container-type: size;
 		overflow: hidden;
 		border-radius: inherit;
 		corner-shape: inherit;
@@ -93,11 +94,16 @@
 		corner-shape: var(--k-corner-shape-capsule);
 	}
 
-	/* Centred on a line 2px in, and a second inside the first with a pixel between them. */
+	/*
+	 * Centred on a line 2px in, and a second inside the first with a pixel between
+	 * them. One with no room for a middle isn't drawn: in a cell of 8px the second
+	 * was a blob, and off to one side.
+	 */
 	.ring {
 		--_width: calc(var(--k-sizing-border-width) * 1.5);
-		inset: calc(2px - var(--_width) / 2 + var(--_ring) * (var(--_width) + 1px));
-		border: var(--_width) solid;
+		--_inset: calc(2px - var(--_width) / 2 + var(--_ring) * (var(--_width) + 1px));
+		inset: var(--_inset);
+		border: clamp(0px, (100cqw - 2 * (var(--_inset) + var(--_width))) * 1000, var(--_width)) solid;
 		border-radius: inherit;
 		corner-shape: inherit;
 	}

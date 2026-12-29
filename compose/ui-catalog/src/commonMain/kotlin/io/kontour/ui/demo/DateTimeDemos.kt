@@ -196,7 +196,7 @@ private val activityWeeks = Knob.Count("Weeks", 53, 13..53, param = "weeks", ste
 /** Fixed cells scroll once they are wider than the page; fitted ones never have to. */
 private val activityCellSize = Knob.Choice(
     "Cell size",
-    listOf(Dp.Unspecified, 12.dp, 16.dp, 20.dp),
+    listOf(Dp.Unspecified, 8.dp, 12.dp, 16.dp, 20.dp),
     name = { if (it == Dp.Unspecified) "Fits the width" else "${it.value.toInt()} dp" },
     param = "cellSize",
     write = { if (it == Dp.Unspecified) "Dp.Unspecified" else "${it.value.toInt()}.dp" },
@@ -217,9 +217,9 @@ private val activityEnabled = Knob.Flag("Enabled", initial = true, param = "enab
 /**
  * Days decorated as well as shaded: holidays folded over, trips with an icon, busy
  * days counted — and with "All", every one that applies, so a holiday spent
- * travelling carries both.
+ * travelling carries both. "Rings" is on its own: two round each busy day.
  */
-private val activityMarks = Knob.Choice("Marks", listOf("None", "Holidays", "Trips", "Busy days", "All"))
+private val activityMarks = Knob.Choice("Marks", listOf("None", "Holidays", "Trips", "Busy days", "All", "Rings"))
 
 /** Western Australia's public holidays in the demo's year. */
 private val holidays = listOf(
@@ -277,6 +277,8 @@ internal val ActivityCalendarDemo = ComponentDemo(
     val cellShape = this[activityCellShape]
     val holidayColour = Theme.colours.warning.solid
     val tripColour = Theme.colours.info.solid
+    val rubyColour = Theme.colours.warning.solid
+    val omarColour = Theme.colours.info.solid
     ActivityCalendar(
         activity = activity,
         end = end,
@@ -314,6 +316,8 @@ internal val ActivityCalendarDemo = ComponentDemo(
                         ?.let { ActivityMark(icon = Tabler.Outline.Plane, fill = tripColour, description = it) },
                     ActivityMark(text = "$count", description = "A busy day")
                         .takeIf { (all || marks == "Busy days") && count >= 8 },
+                    ActivityMark(outline = rubyColour, description = "Ruby").takeIf { marks == "Rings" && count >= 8 },
+                    ActivityMark(outline = omarColour, description = "Omar").takeIf { marks == "Rings" && count >= 8 },
                 )
             }
         },

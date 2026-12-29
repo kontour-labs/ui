@@ -34,6 +34,10 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import io.kontour.ui.overlay.OverlayHost
 import io.kontour.ui.theme.KontourTheme
 import io.kontour.ui.theme.Strings
@@ -295,6 +299,39 @@ class ActivityCalendarTest {
     }
 
     /** Left to fit, the cells are big enough to pick: 20dp at least, so 24dp with the gap. */
+    /** The rings inside a cell of 8dp asked for a corner of less than nothing, and the whole calendar threw. */
+    @Test
+    fun aCalendarOfTinyCellsIsDrawnWhateverItsWidth() = runComposeUiTest {
+        var size by mutableStateOf(8.dp)
+        var width by mutableStateOf(1200.dp)
+        setContent {
+            KontourTheme {
+                Box(Modifier.width(width)) {
+                    ActivityCalendar(
+                        activity = mapOf(end to 4),
+                        end = end,
+                        selected = end,
+                        today = end,
+                        onDayClick = {},
+                        marksFor = { _, _ ->
+                            listOf(
+                                ActivityMark(outline = Color.Red, text = "12"),
+                                ActivityMark(outline = Color.Blue, dot = Color.Green, corner = Color.Red),
+                            )
+                        },
+                        cellSize = size,
+                    )
+                }
+            }
+        }
+        for (cell in listOf(8.dp, 6.dp, 4.dp, 2.dp, 1.dp)) for (room in listOf(1200.dp, 320.dp, 60.dp)) {
+            size = cell
+            width = room
+            waitForIdle()
+            onRoot().captureToImage()
+        }
+    }
+
     @Test
     fun cellsLeftToFitAreBigEnoughToPick() = runComposeUiTest {
         var width = 0
