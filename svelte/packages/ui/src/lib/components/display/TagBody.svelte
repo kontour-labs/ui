@@ -19,6 +19,7 @@
 	import { press } from '../../interaction/press.ts';
 	import { colourValue, cornerValue, radiusValue, styles } from '../../theme/css.ts';
 	import '../../theme/tone.ts';
+	import '../../theme/tone.css';
 
 	let {
 		children,

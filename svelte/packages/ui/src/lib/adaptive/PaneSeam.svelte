@@ -20,6 +20,7 @@
 	import { useTheme } from '../theme/context.svelte.ts';
 	import { paneRange, seamKeyTarget } from './pane-seam.ts';
 	import { spokenName } from '../interaction/spoken-name.ts';
+	import '../interaction/press.css';
 
 	let { share, total, resizable, showDivider, controls, onShareChange, opacity }: PaneSeamProps = $props();
 

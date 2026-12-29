@@ -1510,8 +1510,13 @@ npm run check                       # types, in the library and the catalog
 npm run test:unit                   # contrast, group corners, variable names
 npm run build -w @kontour-labs/ui   # the package, and whether its exports resolve
 node scripts/sizes.mjs              # what an app on the built packages weighs
+node scripts/styles.mjs             # whether each export brings its own styles
 scripts/browsers.sh                 # everything below, in three browsers
 ```
+
+`styles.mjs` makes one build with an entry for each export, and fails where one uses a class,
+an attribute or a variable whose stylesheet it doesn't bring. A `Banner` had no colours in
+any app without a `Callout` until 0.6.3, and the catalog, which has both, never showed it.
 
 `sizes.mjs` builds the seven tiny apps in `svelte/probes`, as `compose/probes` does for
 the other library, and each has a ceiling. The theme's is what every app pays. The

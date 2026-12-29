@@ -88,6 +88,12 @@ On `main`, and in the next release.
 
 ### Fixed
 
+- **A tone's colours are there in a production build.** This is Svelte only. A `Banner`,
+  `Tag`, `TagGroupItem`, `ChipTag`, toast, `Span` with a `tone` or an `EventCalendar`'s
+  events had none, unless the app also had a `Callout` or a coachmark. In development they
+  were right. If you import `theme/tone.css` yourself to get round it, you can stop.
+- **`IndexScroller`, and the seam between two panes, show the keyboard's focus** in an app
+  that has no button. This is Svelte only, and for the same reason.
 - **A screen reader can read through a date picker's month.** This is Svelte only. The
   calendar keeps weeks drawn above and below the ones on screen, and a screen reader was
   told of them all: "20 rows". In TalkBack, going on from the weekdays' names went to a

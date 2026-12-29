@@ -1,7 +1,8 @@
 /*
  * A tone's colours, for a component's own stylesheet: put `data-k-tone` on an
  * element, and it and everything in it has `--k-tone-solid` and the rest. Import
- * `theme/tone.ts` for the type, and this comes with it.
+ * this where that is written: `theme/tone.ts` has it too, and brings it only to what
+ * uses `toneIcon`, because an import of a type brings nothing.
  *
  * `--k-tone-ink` is for words on the tone's container. It differs from
  * `on-container` only for `neutral`, whose words are muted, so that they read as

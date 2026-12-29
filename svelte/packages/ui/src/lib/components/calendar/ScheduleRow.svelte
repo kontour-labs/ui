@@ -3,6 +3,7 @@
 	import Icon from '../../foundation/Icon.svelte';
 	import { fillPattern } from '../../foundation/fill-pattern.ts';
 	import '../../interaction/press.css';
+	import '../../theme/tone.css';
 	import { press } from '../../interaction/press.ts';
 	import type { Counted } from './calendar-event.ts';
 	import { drawnOn, useCalendar } from './calendar-scope.svelte.ts';

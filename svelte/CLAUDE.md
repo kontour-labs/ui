@@ -40,6 +40,7 @@ Compose shape is written in Svelte.
 | `probes/` | Seven tiny apps that exist to be weighed, as `compose/probes` are |
 | `scripts/api-manifest.mjs` | Writes the public API to `design/parity/svelte.json` |
 | `scripts/sizes.mjs` | What each of the probes weighs, against a ceiling. The packages have to be built |
+| `scripts/styles.mjs` | Whether each export, alone in an app, brings the shared stylesheets it uses. The packages have to be built |
 | `scripts/release.mjs`, `try-release.mjs` | The packages as npm gets them, and a new app with them installed: [`releasing.md`](../docs/building/releasing.md#npm) |
 
 ```sh
@@ -92,7 +93,8 @@ node scripts/beside-compose.mjs switch 'chip*'
   [`haptics-policy.md`](../docs/building/haptics-policy.md) says which
   control says what, and that a button, a row and a menu item say nothing.
 - **A tone's colours** are `--k-tone-solid`, `-container`, `-ink` and the rest, on
-  any element with `data-k-tone`. They come with `theme/tone.ts`.
+  any element with `data-k-tone`. Import `theme/tone.css` in
+  the file that writes it.
 - **CSS moves whatever only goes from one state to another.** For what a finger
   lets go of, or what is sent elsewhere on the way, there is `SpringValue` in
   `theme/spring-value.ts`, with `useMotion()` for the theme's springs.
@@ -106,6 +108,9 @@ node scripts/beside-compose.mjs switch 'chip*'
 
 ## Traps
 
+- **An import of a type brings no stylesheet**, and nor does one of something unused: a build
+  drops both. A file that writes a shared class, `data-k-tone` or the like imports the CSS
+  itself. The catalog has everything, so only `scripts/styles.mjs` sees it missing.
 - **A `light-dark()` in a variable may be worked out where it is declared.** Vite 8
   rewrites it for older browsers, and then a dark theme inside a light one keeps
   the light colours. So `tokens.css` declares the colours again on every

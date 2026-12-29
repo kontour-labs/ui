@@ -30,6 +30,7 @@
 	import Words from '../../foundation/Words.svelte';
 	import { useTheme } from '../../theme/context.svelte.ts';
 	import IconButton from '../action/IconButton.svelte';
+	import '../../theme/tone.css';
 
 	const theme = useTheme();
 

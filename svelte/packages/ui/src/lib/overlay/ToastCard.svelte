@@ -14,6 +14,7 @@
 	import '../theme/tone.ts';
 	import type { Toast, ToastCountdown } from './toast-host-state.svelte.ts';
 	import { pillLean, type Point } from './toast-maths.ts';
+	import '../theme/tone.css';
 
 	interface Props {
 		toast: Toast;

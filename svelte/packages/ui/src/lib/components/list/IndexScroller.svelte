@@ -43,6 +43,7 @@
 	import { hasIndex } from './scrollbar-parts.ts';
 	import { watchesContent } from './watches-content.ts';
 	import { spokenName, talkBackTurn, turnedByTalkBack } from '../../interaction/spoken-name.ts';
+	import '../../interaction/press.css';
 
 	const theme = useTheme();
 	const ticker = new DetentTicker();

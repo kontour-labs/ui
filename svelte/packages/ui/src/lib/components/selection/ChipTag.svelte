@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
 	import type { Tone } from '../../theme/tone.ts';
+	import '../../theme/tone.css';
 
 	export interface ChipTagProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
 		/** The count, or a word or two: "3", "New". */
