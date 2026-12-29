@@ -12,6 +12,7 @@
 		children: Snippet;
 		/** Whether the menu is open. Bind it, or hear of it from `onExpandedChange`. */
 		expanded?: boolean;
+		/** Called as its menu opens and closes. */
 		onExpandedChange?: (expanded: boolean) => void;
 		/** What the chevron half is called: "Other save options". It has no words of its own. */
 		menuLabel: string;
@@ -19,11 +20,15 @@
 		menu: Snippet;
 		/** Where the main half goes, which makes it a link. */
 		href?: string;
+		/** Neither half can be pressed. */
 		disabled?: boolean;
+		/** How much weight it has on the screen. */
 		variant?: ButtonVariant;
+		/** How tall it is, and how large its words are. */
 		size?: ButtonSize;
 		/** The glyph on the menu's half, which turns over as it opens. */
 		chevron?: IconSource;
+		/** Its outer corners. */
 		shape?: Shape;
 	}
 </script>
