@@ -27,15 +27,15 @@ import kotlin.test.assertTrue
  *
  * ### Ink, not layout — and a canvas tall enough for it to mean anything
  *
- * Bigger type means more pixels that are not the background. Counting them is
+ * Bigger type means more dark pixels. Counting them is
  * indifferent to where the text lands, which a position assertion would not be:
  * a larger scale reflows the page, so measuring a position measures the reflow.
  * The technique comes from `ComponentRenderTest.inkedFraction`.
  *
  * **The canvas has to be taller than the content, and the first version was
  * not.** At 760×1500 — the shell goldens' size — 130% type drew *fewer* inked
- * pixels than 100%: 92,139 against 93,026. Nothing was wrong; the About page
- * scrolls, so larger type pushes more of it past the bottom edge than the
+ * pixels than 100%: 92,139 against 93,026. Nothing was wrong; the page it
+ * opened on scrolls, so larger type pushes more of it past the bottom edge than the
  * larger glyphs add. The count was measuring how much of the page fits, which
  * is the opposite of the question. At 6000px nothing is cut and the number says
  * what it looks like it says.
