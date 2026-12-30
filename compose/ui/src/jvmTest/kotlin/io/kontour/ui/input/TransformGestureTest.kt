@@ -181,6 +181,38 @@ class TransformGestureTest {
         assertEquals(1, ended, "it ends once the wheel stops")
     }
 
+    /** A scroll in the middle of a trackpad's pinch was dropped, and one just before it kept the pinch from ever landing. */
+    @Test
+    fun twoFingersThatMoveInTheMiddleOfAPlatformPinchTakeItAlong() {
+        for (scrollPans in listOf(false, true)) runComposeUiTest {
+            val seen = mutableListOf<TransformGestureValue>()
+            val ended = mutableListOf<TransformGestureValue>()
+            setContent {
+                KontourTheme(reduceMotion = true) {
+                    Box(Modifier.size(400.dp).testTag("map").transformGesture(scrollPans = scrollPans, onEnded = { ended += it }) { seen += it })
+                }
+            }
+            onNodeWithTag("map").performMouseInput { moveTo(center); scroll(1f) }
+            runOnIdle {
+                assertTrue(PlatformGestures.wouldTake(), "just after a scroll, a pinch was the page's")
+                PlatformGestures.change(zoom = 1.5f, turn = 0f)
+            }
+            onNodeWithTag("map").performMouseInput { scroll(1f) }
+            // As long as a scroll takes to be over, which the pinch is not.
+            mainClock.advanceTimeBy(1_000)
+            runOnIdle {
+                PlatformGestures.change(zoom = 2f, turn = 0f, pan = Offset(5f, 0f))
+                PlatformGestures.end()
+            }
+            val pinch = seen.filter { it.device == GestureDevice.Trackpad }
+            assertEquals(listOf(GesturePhase.Began, GesturePhase.Changed, GesturePhase.Changed), pinch.map { it.phase })
+            val end = ended.last()
+            assertEquals(3f, end.magnification, 0.001f)
+            assertEquals(Offset(5f, -with(density) { 64.dp.toPx() }), end.translation, "scrollPans $scrollPans")
+            assertEquals(if (scrollPans) 2 else 1, ended.size)
+        }
+    }
+
     @Test
     fun aListInsideScrollsBeforeAScrollPans() = runComposeUiTest {
         var seen = 0

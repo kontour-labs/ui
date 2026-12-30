@@ -28,7 +28,7 @@ export interface TransformGestureValue {
 	magnification: number;
 	/** The turn since it began, in degrees, clockwise positive. */
 	rotation: number;
-	/** How far it has moved since it began, in pixels: two fingers on the screen moving together, or a scroll with `scrollPans`. */
+	/** How far it has moved since it began, in pixels: two fingers moving together on a screen or in a trackpad's pinch, or a scroll with `scrollPans`. */
 	translation: { x: number; y: number };
 	/** Where it is centred, in the element's own pixels: the fingers' middle, or the pointer. */
 	anchor: { x: number; y: number };
@@ -54,7 +54,7 @@ export interface TransformGestureOptions extends MagnifyGestureOptions {
 	magnifies?: boolean;
 	/** Whether a twist turns. */
 	rotates?: boolean;
-	/** Whether two fingers on the screen moving together move. */
+	/** Whether two fingers moving together move, on a touchscreen. For a trackpad's, turn `scrollPans` on as well. */
 	pans?: boolean;
 	/**
 	 * Whether a scroll with no Ctrl held moves too, where `pans` does: a trackpad's
@@ -169,8 +169,13 @@ function scrollsInside({ target, deltaX, deltaY }: WheelEvent, element: HTMLElem
  * **On the frame, not on what it moves**: the anchor and the pan are in the
  * element's own pixels, and would move with it.
  *
- * One finger is left to whatever is under it, and so is a scroll, unless `scrollPans`. Of two of these
- * one inside the other, the inner takes what it answers. A pinch takes two fingers
+ * **Two fingers on a trackpad are a scroll, and `scrollPans` is what makes that move
+ * things.** No browser says that a scroll came from fingers and not from a wheel, so
+ * `pans` alone is a touchscreen's: with a trackpad it does nothing but for what moves
+ * in the middle of a pinch or a twist. Off, a scroll goes on past to the page.
+ *
+ * One finger is left to whatever is under it. Of two of these one inside the other,
+ * the inner takes what it answers. A pinch takes two fingers
  * and a steady hand, so give zoom a pair of buttons too.
  */
 export function transformGesture({
@@ -243,7 +248,19 @@ export function transformGesture({
 		let quiet: ReturnType<typeof setTimeout> | undefined;
 		/** Safari's pinch has begun and not ended. */
 		let pinching = false;
+		/** How far a scroll moves what is here: scrolled down, it goes up, as a page does. */
+		const panned = ({ deltaX, deltaY, deltaMode }: WheelEvent): Point => {
+			const unit = deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : deltaMode === WheelEvent.DOM_DELTA_PAGE ? element.clientHeight : 1;
+			return { x: -deltaX * unit, y: -deltaY * unit };
+		};
 		const wheeled = (event: WheelEvent) => {
+			// In the middle of Safari's pinch or twist it is the same two fingers, moving together as
+			// they do it, so it is that gesture's as it would be on a screen, `scrollPans` or not.
+			if (tracker.device === 'trackpad' && !event.ctrlKey && tracker.takes('pan') && !event.defaultPrevented) {
+				event.preventDefault();
+				tracker.move('trackpad', { x: event.clientX, y: event.clientY }, 1, 0, panned(event));
+				return;
+			}
 			const zooms = event.ctrlKey && event.deltaY !== 0 && tracker.takes('zoom');
 			const goes = scrollPans && !event.ctrlKey && (event.deltaX !== 0 || event.deltaY !== 0) && tracker.takes('pan') && (tracker.device === 'wheel' || !scrollsInside(event, element));
 			if (!(zooms || goes) || event.defaultPrevented) {
@@ -254,11 +271,7 @@ export function transformGesture({
 			if (pinching || (tracker.device && tracker.device !== 'wheel')) return;
 			const at = { x: event.clientX, y: event.clientY };
 			if (zooms) tracker.move('wheel', at, wheelZoom(event.deltaY, event.deltaMode));
-			else {
-				// Scrolled down, what is here goes up, as a page does.
-				const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? element.clientHeight : 1;
-				tracker.move('wheel', at, 1, 0, { x: -event.deltaX * unit, y: -event.deltaY * unit });
-			}
+			else tracker.move('wheel', at, 1, 0, panned(event));
 			clearTimeout(quiet);
 			quiet = setTimeout(() => {
 				if (tracker.device === 'wheel') tracker.end();
@@ -267,7 +280,7 @@ export function transformGesture({
 
 		// Safari's own, for a trackpad. An iPhone has them for fingers too, whose touches have been heard.
 		let glass = 0;
-		let last = { scale: 1, rotation: 0 };
+		let last = { scale: 1, rotation: 0, x: 0, y: 0 };
 		const touching = (event: TouchEvent) => (glass = event.touches.length);
 		const begun = (event: Event) => {
 			if (glass >= 2 || !(tracker.takes('zoom') || tracker.takes('turn'))) return;
@@ -275,20 +288,22 @@ export function transformGesture({
 			event.preventDefault();
 			if (tracker.device === 'wheel') tracker.end();
 			pinching = true;
-			last = { scale: 1, rotation: 0 };
+			last = { scale: 1, rotation: 0, x: (event as SafariGesture).clientX, y: (event as SafariGesture).clientY };
 		};
 		const pinched = (event: Event) => {
 			if (!pinching) return;
 			const { scale, rotation, clientX, clientY } = event as SafariGesture;
 			// Its totals since it began, of which a change is what has come since the last.
 			const [zoom, turn] = [scale > 0 && last.scale > 0 ? scale / last.scale : 1, rotation - last.rotation];
-			last = { scale, rotation };
+			// Where it is, too, should its middle move.
+			const pan = { x: clientX - last.x, y: clientY - last.y };
+			last = { scale, rotation, x: clientX, y: clientY };
 			event.preventDefault();
-			if (zoom === 1 && turn === 0) return;
+			if (zoom === 1 && turn === 0 && !pan.x && !pan.y) return;
 			const takes = (it: Tracker) => (zoom !== 1 && it.takes('zoom')) || (turn !== 0 && it.takes('turn'));
 			const every = [...round(event.target)].map(([, it]) => it);
 			const taker = every.find((it) => it.device === 'trackpad') ?? every.find(takes);
-			if (taker === tracker) tracker.move('trackpad', { x: clientX, y: clientY }, zoom, turn);
+			if (taker === tracker) tracker.move('trackpad', { x: clientX, y: clientY }, zoom, turn, pan);
 		};
 		const over = (event: Event) => {
 			if (!pinching) return;

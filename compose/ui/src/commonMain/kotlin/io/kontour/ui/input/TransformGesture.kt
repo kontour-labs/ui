@@ -77,7 +77,7 @@ class TransformGestureValue internal constructor(
     val magnification: Float,
     /** The turn since it began, in degrees, clockwise positive. */
     val rotation: Float,
-    /** How far it has moved since it began, in pixels: a touch's two fingers moving together, or a scroll with `scrollPans`. */
+    /** How far it has moved since it began, in pixels: two fingers moving together on a screen or in a trackpad's pinch, or a scroll with `scrollPans`. */
     val translation: Offset,
     /** Where it is centred, in the node's own pixels: the fingers' middle, or the pointer. */
     val anchor: Offset,
@@ -127,8 +127,11 @@ class TransformGestureValue internal constructor(
  * | An Android touchpad, Android 14 and up | ✓ | | scrolls |
  * | A mouse's wheel with Ctrl held | ✓ | | |
  *
- * A two-finger pan on a trackpad stays a scroll, as it is everywhere else,
- * unless [scrollPans] has it move what is here, and one finger is left to whatever is under it: a tap, a drag, a list.
+ * **Two fingers on a trackpad are a scroll, and [scrollPans] is what makes that
+ * move things.** No platform says that a scroll came from fingers and not from a
+ * wheel, so [pans] alone is a touchscreen's: with a trackpad it does nothing but
+ * for what moves in the middle of a pinch or a twist. Off, a scroll goes on past
+ * to the page. One finger is left to whatever is under it: a tap, a drag, a list.
  *
  * **On a Mac's desktop, the app must let it in.** The trackpad's pinch reaches
  * Java only through `com.apple.eawt.event`, which the JDK does not export, so
@@ -144,7 +147,8 @@ class TransformGestureValue internal constructor(
  * @param magnifies Whether a pinch scales. A gesture made only of what is
  *   switched off is left to what is under the node.
  * @param rotates Whether a twist turns.
- * @param pans Whether two fingers on a touchscreen moving together move.
+ * @param pans Whether two fingers moving together move, on a touchscreen. For a
+ *   trackpad's, turn [scrollPans] on as well.
  * @param scrollPans Whether a scroll with no Ctrl held moves too, where [pans]
  *   does: a trackpad's two fingers, which no platform tells from a scroll, and so
  *   a mouse's wheel as well. For a map or a canvas that has the whole window. A
@@ -293,15 +297,17 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.detectTr
         // scroll, so that a whole number in it is no notch.
         var precise = false
         while (true) {
-            val wheeling = tracker.device == GestureDevice.Wheel
+            var wheeling = tracker.device == GestureDevice.Wheel
             if (!wheeling) precise = false
             val event = if (wheeling) {
                 withTimeoutOrNull(WheelEndMillis) { awaitPointerEvent(PointerEventPass.Initial) }
             } else {
                 awaitPointerEvent(PointerEventPass.Initial)
             }
+            // The platform's own pinch may have taken over while this waited.
+            wheeling = tracker.device == GestureDevice.Wheel
             if (event == null) {
-                tracker.end()
+                if (wheeling) tracker.end()
                 continue
             }
             val first = event.changes.firstOrNull() ?: continue
@@ -318,11 +324,16 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.detectTr
             }
             val scrolls = event.type == PointerEventType.PanMove ||
                 (event.type == PointerEventType.Scroll && !event.keyboardModifiers.isCtrlPressed)
-            if (scrolls && tracker.scrollPans && tracker.takes(zoom = false, turn = false, pan = true)) {
-                if ((tracker.device != null && !wheeling) || PlatformGestures.busy) continue
+            // In the middle of a trackpad's pinch or twist it is the same two
+            // fingers, moving together as they do it, so it is that gesture's as it
+            // would be on a screen, with [scrollPans] or without.
+            val along = tracker.device == GestureDevice.Trackpad
+            if (scrolls && (along || tracker.scrollPans) && tracker.takes(zoom = false, turn = false, pan = true)) {
+                if (!along && ((tracker.device != null && !wheeling) || PlatformGestures.busy)) continue
                 // The same event, once what is inside this has had it: a list
-                // under the pointer, or another of these.
-                val after = awaitPointerEvent(PointerEventPass.Main)
+                // under the pointer, or another of these. Not in a pinch, which
+                // was this node's before the scroll came.
+                val after = if (along) event else awaitPointerEvent(PointerEventPass.Main)
                 if (after.changes.any { it.isConsumed }) {
                     if (wheeling) tracker.end()
                     continue
@@ -337,7 +348,7 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.detectTr
                     precise -> platformPreciseScrollDp.dp.toPx()
                     else -> NotchPan.toPx()
                 }
-                tracker.move(GestureDevice.Wheel, first.position, 1f, 0f, -delta * unit)
+                tracker.move(if (along) GestureDevice.Trackpad else GestureDevice.Wheel, first.position, 1f, 0f, -delta * unit)
                 after.changes.forEach { it.consume() }
                 continue
             }
@@ -517,19 +528,21 @@ internal object PlatformGestures {
 
     /**
      * A change from the platform, [zoom] times and [turn] degrees clockwise,
-     * centred on [at] in the root's pixels, or on the pointer. The first
-     * begins a gesture on the node it lands on.
+     * centred on [at] in the root's pixels, or on the pointer, and [pan] pixels on
+     * from the last. The first begins a gesture on the node it lands on, and ends
+     * a scroll that was moving it: fingers that pan and then pinch don't wait.
      */
-    fun change(zoom: Float, turn: Float, at: Offset? = null) {
+    fun change(zoom: Float, turn: Float, at: Offset? = null, pan: Offset = Offset.Zero) {
         val point = at ?: pointer
         val target = active ?: pick(point, zoom != 1f, turn != 0f)?.also {
             active = it
+            if (it.device == GestureDevice.Wheel) it.end()
             // A gesture already under way is the pointer's own pinch, which ends it.
             joined = it.device != null
         } ?: return
         val coordinates = target.coordinates?.takeIf { it.isAttached }
         val local = if (coordinates != null && point.isSpecified) coordinates.windowToLocal(point) else Offset.Zero
-        target.move(GestureDevice.Trackpad, local, zoom, turn, Offset.Zero)
+        target.move(GestureDevice.Trackpad, local, zoom, turn, pan)
     }
 
     /** Whether a gesture beginning at the pointer now would land on a node. */
@@ -555,10 +568,11 @@ internal object PlatformGestures {
      *
      * One a trackpad is already pinching is a candidate, so an iPad's twist,
      * which is this object's, joins the pinch Compose reports itself since
-     * 1.13. One fingers are on is not.
+     * 1.13. So is one a scroll is moving, which this takes over from. One fingers
+     * are on is not.
      */
     private fun pick(point: Offset, zoom: Boolean, turn: Boolean): TransformTracker? =
-        innermost(point) { it.takes(zoom, turn, pan = false) && (it.device == null || it.device == GestureDevice.Trackpad) }
+        innermost(point) { it.takes(zoom, turn, pan = false) && it.device != GestureDevice.Touch }
 
     private inline fun innermost(point: Offset, candidate: (TransformTracker) -> Boolean): TransformTracker? =
         if (!point.isSpecified) null else trackers

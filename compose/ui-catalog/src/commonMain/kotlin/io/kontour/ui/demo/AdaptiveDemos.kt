@@ -910,10 +910,13 @@ internal val PointerCursorDemo = ComponentDemo(
 
 private val transformMagnifies = Knob.Flag("Pinch", initial = true, param = "magnifies")
 private val transformRotates = Knob.Flag("Twist", initial = true, param = "rotates")
-private val transformPans = Knob.Flag("Pan", initial = true, param = "pans")
+private val transformPans = Knob.Flag("Pan with two fingers on a screen", initial = true, param = "pans")
 
-/** A trackpad's two fingers moving it too, which the page would scroll by otherwise. */
-private val transformScrollPans = Knob.Flag("Scroll pans", param = "scrollPans")
+/**
+ * On, though it is off by default in the API: with it off, a trackpad's two
+ * fingers did nothing here, and the knob above looked broken for it.
+ */
+private val transformScrollPans = Knob.Flag("Pan by scrolling, or with a trackpad", initial = true, param = "scrollPans")
 private val transformEnabled = Knob.Flag("Enabled", initial = true, param = "enabled")
 
 /**
