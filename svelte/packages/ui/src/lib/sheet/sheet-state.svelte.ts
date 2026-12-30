@@ -510,6 +510,10 @@ export class SheetState {
 				state.#held = true;
 				state.#releasedTo = undefined;
 			},
+			carryOn() {
+				state.#held = false;
+				void state.#slide(state.#target, state.#motion!.spring('gentle'));
+			},
 			drag: (by) => state.#drag(by),
 			release: (velocity) => state.#release(velocity),
 			follow: (anchors) => state.#follow(anchors),

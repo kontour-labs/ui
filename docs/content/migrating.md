@@ -21,12 +21,15 @@ Nothing has to change for an app to compile.
 
 **Check:**
 
+- **A test that opens a sheet and scrolls its list in one swipe.** It takes two now.
 - **A row of short `Tag`s that can be pressed**, in Compose, on a touch screen. Each was laid
   out at least 48dp wide, and is now as wide as it looks, so they are closer together. Give
   the row spacing if it had none.
 - **Room of your own above a list whose first item is a `SheetHeader`**, put there to stop the
   tops of its buttons being cut off. Take it away and use `sheetHeaderRoom()`. In Compose, a
   `scrollToItem` in that list then needs a `scrollOffset` of minus 16dp.
+- **A `ListGroup` or an `ExpandingListItem` inside a `ListGroup` with a `spacing`**, in Svelte.
+  It has the usual spacing now, as in Compose, and not the outer one's. Give it its own.
 - **A rule of your own for the hover of a `TextButton`**, in Svelte. Its ground is drawn in
   `::after` now, and no longer as the button's `background-color`.
 

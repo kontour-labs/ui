@@ -34,9 +34,10 @@ Nothing yet.
 
 ## 0.6.4 — 30 December 2026
 
-Mostly the tops of sheets, whose buttons were cut off in several ways, and what a mouse sees:
-the arrows of a row that scrolls, and the hover of a button among words. Nothing in the API
-breaks.
+Mostly sheets: a flick that opens one no longer scrolls its list, and the buttons at its top
+are no longer cut off. Then what a mouse sees, the arrows of a row that scrolls and the hover
+of a button among words, and in Svelte, parts that took their looks from what they were in.
+Nothing in the API breaks.
 
 ### Added
 
@@ -50,6 +51,11 @@ breaks.
 
 ### Changed
 
+- **A drag or a flick that opens a sheet scrolls nothing in it.** Once a gesture has moved a
+  sheet, the rest of it and the throw are the sheet's, though the sheet is at its top before
+  the finger lifts. They went on into the list, so a hard flick opened the sheet and had its
+  list half way down as well. The next finger scrolls, and needn't wait for the sheet to land.
+  In Svelte the browser scrolls the list for that one too.
 - **A `Tag` or a `TagGroup` that is pressed is no wider than one that isn't**, in Compose, as
   in Svelte. On a touch screen it was laid out 48dp wide, so a short one, a route number in a
   title, had a gap on both sides. It still keeps 48dp from top to bottom, and a finger that
@@ -77,6 +83,11 @@ breaks.
   sheet cut off the top of its new `SheetHeader`'s buttons, a `Redacted` shut away the new
   part of it that was live, a new drop target took nothing, and a `NavGroup` lost its mark
   for the destination in it.
+- **What is inside something keeps its own look**, in Svelte. A part that was told nothing took
+  what was round it had been told. A `Tag` had the corners of the card, row or bubble it was
+  in, a chip the card's edge, a `Table` a `ChatBubble`'s ground, a progress bar the track of a
+  `Gauge`, and a group of rows the spacing of the group round it. A chip in the header of a
+  row that opens didn't shrink when pressed.
 - **A `TimelineList`'s and a `BranchTimeline`'s nodes are in the middle of their labels'
   first lines in any font**, in Svelte. They were placed by Outfit's proportions, and were up
   to a pixel and a half out in others.

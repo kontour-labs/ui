@@ -85,7 +85,7 @@ class SheetTopBandTest {
         var finger = 0f
         onNodeWithTag("row-2").performTouchInput { down(Offset(centerX, centerY)) }
         // Slowly, a frame a step, from half up through the status bar and on
-        // into the content's own scroll.
+        // past the top.
         repeat(80) { frame ->
             onNodeWithTag("row-2").performTouchInput { moveBy(Offset(0f, -Step)) }
             mainClock.advanceTimeByFrame()
@@ -113,7 +113,8 @@ class SheetTopBandTest {
         }
         onNodeWithTag("row-2").performTouchInput { up() }
         assertTrue(sheetState!!.offset <= 0.5f, "the drag did not take the sheet to the top: ${sheetState!!.offset}")
-        assertTrue(scrollState!!.value > 0, "the drag did not go on into the content's scroll")
+        // What is left of it is nobody's: the content is for the next finger. See `SheetLandingTest`.
+        assertTrue(scrollState!!.value == 0, "the drag that took the sheet to the top scrolled its content ${scrollState!!.value}px")
     }
 
     private companion object {

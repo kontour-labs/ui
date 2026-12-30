@@ -512,7 +512,7 @@ test.describe('by a finger', () => {
 	test.skip(({ browserName }) => browserName !== 'chromium', 'only Chromium gives a test a finger');
 	test.use({ hasTouch: true });
 
-	test('its list opens it, and then scrolls, and a drag that reaches the list’s top stops there', async ({ page }) => {
+	test('its list opens it, the next finger scrolls it, and a drag that reaches the list’s top stops there', async ({ page }) => {
 		await open(page, plain);
 		const { swipe } = await finger(page);
 		const [x, y] = await middle(page);
@@ -520,16 +520,66 @@ test.describe('by a finger', () => {
 		const half = Math.round((await place(page))!.room / 2 - 12);
 		await rests(page, half);
 		const at = await middle(page);
-		// One pull, through the top and on into the list.
+		// One pull, through the top. What is left of it is nobody's.
 		await swipe(at, [at[0], at[1] - 400], { steps: 20, rest: 80 });
 		await rests(page, 0);
-		expect(await list(page).evaluate((it) => it.scrollTop)).toBeGreaterThan(60);
+		expect(await scrolled(page)).toBe(0);
+		await swipe(at, [at[0], at[1] - 120], { steps: 10, rest: 80 });
+		await expect.poll(() => scrolled(page)).toBeGreaterThan(60);
 		const inList = await middle(page);
 		await swipe(inList, [inList[0], inList[1] + 400], { steps: 20, rest: 80 });
 		await expect.poll(() => list(page).evaluate((it) => it.scrollTop)).toBe(0);
 		expect(await top(page)).toBe(0);
 		await swipe(inList, [inList[0], inList[1] + 260], { steps: 20, rest: 80 });
 		await rests(page, half);
+	});
+
+	test('a hard flick that takes it to its top leaves its list where it was', async ({ page }) => {
+		await open(page, plain);
+		const { swipe } = await finger(page);
+		await drag(page, -120);
+		const half = Math.round((await place(page))!.room / 2 - 12);
+		await rests(page, half);
+		await page.waitForTimeout(300);
+		const at = await middle(page);
+		await swipe(at, [at[0], at[1] - half - 120], { steps: 6 });
+		await rests(page, 0);
+		await page.waitForTimeout(300);
+		expect(await scrolled(page)).toBe(0);
+	});
+
+	test('pulled down off its top and back up, its list stays where it was', async ({ page }) => {
+		await open(page, plain);
+		await drag(page, -500);
+		await rests(page, 0);
+		await page.waitForTimeout(300);
+		const { send } = await finger(page);
+		const [x, y] = await middle(page);
+		const began = Date.now() / 1000;
+		const sent = [send('touchStart', x, y, began)];
+		const way = [...Array.from({ length: 8 }, (_, at) => 12 * (at + 1)), ...Array.from({ length: 12 }, (_, at) => 96 - 20 * (at + 1))];
+		for (const [at, by] of way.entries()) {
+			await page.waitForTimeout(8);
+			sent.push(send('touchMove', x, y + by, began + (at + 1) * 0.008));
+		}
+		await Promise.all([...sent, send('touchEnd', 0, 0, began + (way.length + 1) * 0.008)]);
+		await rests(page, 0);
+		await page.waitForTimeout(300);
+		expect(await scrolled(page)).toBe(0);
+	});
+
+	test('a swipe up while it is still on its way to its top is its list’s', async ({ page }) => {
+		await open(page, plain);
+		await drag(page, -120);
+		await rests(page, Math.round((await place(page))!.room / 2 - 12));
+		await page.waitForTimeout(300);
+		const { swipe } = await finger(page);
+		const [x, y] = await middle(page);
+		await swipe([x, y], [x, y - 90], { steps: 5 });
+		expect(await top(page)).toBeGreaterThan(1);
+		await swipe([x, y + 100], [x, y - 60], { steps: 10, rest: 80 });
+		await rests(page, 0);
+		await expect.poll(() => scrolled(page)).toBeGreaterThan(60);
 	});
 
 	test('a flick goes one place on, and one that stops first goes nowhere', async ({ page }) => {
