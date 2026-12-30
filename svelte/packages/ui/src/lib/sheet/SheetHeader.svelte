@@ -139,7 +139,7 @@ side sheet, or anywhere else, give it an `onClose`.
 			centred={headerStyle === 'centred'}
 			startInset={start}
 			endInset={end}
-			gap="calc(var(--k-spacing-xs) + var(--k-high-contrast) * (var(--k-spacing-sm) - var(--k-spacing-xs)))"
+			gap="calc(var(--k-spacing-xxs) + var(--k-high-contrast) * (var(--k-spacing-sm) - var(--k-spacing-xxs)))"
 			leading={leads || leading ? before : undefined}
 			{title}
 			trailing={ends ? after : undefined}

@@ -38,6 +38,12 @@ On `main`, and in the next release.
   Compose, give `scrollToItem` a `scrollOffset` of minus 16dp for a row to stop clear of the
   handle. What a Svelte sheet scrolls itself already had the room.
 
+### Changed
+
+- **`SheetHeader`'s title keeps 4dp from its buttons**, and not the 8dp of 0.6.3, which left
+  too wide a gap after a back button. It still clears the shape a pressed or hovered button
+  shows. With high contrast it is 12dp, as before.
+
 ### Fixed
 
 - **A `TimelineList`'s and a `BranchTimeline`'s nodes are in the middle of their labels'

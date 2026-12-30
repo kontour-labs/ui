@@ -811,7 +811,7 @@ test('a header’s title keeps off its back button, for the shape it shows under
 	if (!(await switched.isChecked())) await switched.click();
 	const header = page.locator('[data-k-sheet-header]');
 	const gap = () => header.evaluate((it) => Math.round(it.querySelector('[role=heading]')!.getBoundingClientRect().left - it.querySelector('button')!.getBoundingClientRect().right));
-	await expect.poll(gap).toBe(8);
+	await expect.poll(gap).toBe(4);
 });
 
 test('a sheet opened from inside another comes up from the bottom of the window', async ({ page }) => {
@@ -877,6 +877,14 @@ test.describe('a header in a list that scrolls by itself', () => {
 		await expect.poll(async () => (await places(page)).cut).toBe(0);
 		const gap = await page.locator('.own').evaluate((it) => it.querySelector('[data-k-sheet-header]')!.getBoundingClientRect().top - it.getBoundingClientRect().top);
 		expect(Math.abs(gap)).toBeLessThan(1);
+	});
+
+	test('has its title 4 from the back button, and 12 with high contrast', async ({ page }) => {
+		await openListed(page, 'first');
+		const gap = () => page.locator('.own').evaluate((it) => it.querySelector('[role=heading]')!.getBoundingClientRect().left - it.querySelector('button')!.getBoundingClientRect().right);
+		expect(Math.abs((await gap()) - 4)).toBeLessThan(0.6);
+		await page.locator('.own').evaluate((it) => it.style.setProperty('--k-high-contrast', '1'));
+		expect(Math.abs((await gap()) - 12)).toBeLessThan(0.6);
 	});
 
 	test('takes no room where there is no header', async ({ page }) => {
