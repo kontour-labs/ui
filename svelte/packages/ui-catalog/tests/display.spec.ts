@@ -278,6 +278,22 @@ test.describe('Tag and TagGroup', () => {
 		await expect(button(page, '950')).toBeDisabled();
 	});
 
+	test('a short one can be pressed just beside it, and takes no more room for that', async ({ page }) => {
+		await open(page, '/components/tag');
+		await knob(page, 'Clickable').check();
+		const tag = page.locator('.stage button');
+		// As a phone's, whatever this browser says it has.
+		await tag.evaluate((it) => it.style.setProperty('--k-sizing-min-touch-target', '48px'));
+		await tag.evaluate((it) => (it.querySelector('.content')!.textContent = '9'));
+		const at = await box(tag);
+		expect(at.width).toBeLessThan(32);
+		const pressed = (x: number) => tag.evaluate((it, [x, y]) => it.contains(document.elementFromPoint(x!, y!)), [x, at.y + at.height / 2]);
+		expect([await pressed(at.x - 7), await pressed(at.x + at.width + 7)]).toEqual([true, true]);
+		// No further, or it would be pressed for the one next to it.
+		expect([await pressed(at.x - 9), await pressed(at.x + at.width + 9)]).toEqual([false, false]);
+		expect(await tag.evaluate((it) => [getComputedStyle(it).marginLeft, getComputedStyle(it).marginRight])).toEqual(['0px', '0px']);
+	});
+
 	test('words are black or white, whichever reads best on a colour of your own', async ({ page }) => {
 		await open(page, '/components/tag');
 		const inks = await Promise.all(

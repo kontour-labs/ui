@@ -36,6 +36,13 @@ On `main`, and in the next release.
   coachmarks have the same arrow.
 - **A popover's arrow is open to its panel at high contrast**, in Compose. The line round the
   arrow went across its base as well, and cut it off from the panel.
+- **`fadingEdges` keeps its fade to the end of the scroll**, in Compose. In a lazy list or
+  grid with padding after its content the fade had gone before that padding was reached. And
+  in a grid whose last item was shorter than the one beside it, it went while that one was
+  still cut off.
+- **A short `Tag` that can be pressed is easier to hit with a finger**, in Svelte. A press up
+  to 8px to either side of it counts, as one just beside it does in Compose. Its size and the
+  space round it are the same.
 
 ---
 
