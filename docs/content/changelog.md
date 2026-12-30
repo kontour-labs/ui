@@ -28,6 +28,16 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 On `main`, and in the next release.
 
+Nothing yet.
+
+---
+
+## 0.6.4 — 30 December 2026
+
+Mostly the tops of sheets, whose buttons were cut off in several ways, and what a mouse sees:
+the arrows of a row that scrolls, and the hover of a button among words. Nothing in the API
+breaks.
+
 ### Added
 
 - **`Modifier.sheetHeaderRoom()`, and `sheetHeaderRoom()` in Svelte**, for a list in a sheet
