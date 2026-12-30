@@ -28,7 +28,14 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 On `main`, and in the next release.
 
-Nothing yet.
+### Fixed
+
+- **A popover's arrow points at a small button by the window's edge.** It was kept past the
+  whole curve of the panel's corner, 49dp in, and missed a button whose middle was nearer the
+  end than that. It goes in to 19dp now, and meets the corner along its curve. Tooltips and
+  coachmarks have the same arrow.
+- **A popover's arrow is open to its panel at high contrast**, in Compose. The line round the
+  arrow went across its base as well, and cut it off from the panel.
 
 ---
 

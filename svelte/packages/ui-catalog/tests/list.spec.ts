@@ -684,6 +684,8 @@ test.describe('ScrollArrows', () => {
 		await row(page).evaluate((it) => (it.closest<HTMLElement>('.scroll-arrows')!.dir = 'rtl'));
 		await row(page).evaluate((it) => it.dispatchEvent(new Event('scroll')));
 		await row(page).hover({ position: { x: 200, y: 90 } });
+		// Shown, or a click in the frame before it is goes through to the row.
+		await expect(arrows(page).filter({ visible: true })).toHaveCount(1);
 		const [arrow, over] = await Promise.all([page.locator('.scroll-arrows .after').boundingBox(), row(page).boundingBox()]);
 		expect(arrow!.x).toBeCloseTo(over!.x, 0);
 		await click(page, 'after', (await row(page).evaluate((it) => it.clientWidth)) * 0.7);

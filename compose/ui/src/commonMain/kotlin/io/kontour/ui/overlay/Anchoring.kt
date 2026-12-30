@@ -1,7 +1,6 @@
 package io.kontour.ui.overlay
 
 import androidx.compose.ui.unit.Density
-import io.kontour.ui.theme.SquircleShape
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.WindowInsets
@@ -18,13 +17,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Layout
@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.dp
 import io.kontour.ui.adaptive.allEdges
 import io.kontour.ui.foundation.Surface
 import io.kontour.ui.theme.Theme
+import io.kontour.ui.theme.inset
+import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 /**
@@ -605,6 +607,10 @@ internal data class ArrowSpec(
 /** Carries the arrow geometry from the measure pass to the draw pass. */
 private class ArrowPath {
     var path: Path? = null
+
+    /** The line round it, for an arrow with an edge, and what of the panel that line stops at. */
+    var flanks: Path? = null
+    var panel: Path? = null
 }
 
 /**
@@ -757,7 +763,14 @@ internal fun AnchoredOverlayLayout(
                 val path = geometry.path
                 if (path != null && arrow != null) {
                     drawPath(path, arrow.colour)
-                    arrow.edge?.let { drawPath(path, it.brush, style = Stroke(it.width.toPx())) }
+                    // Round the arrow and not across its base: a line there cut it off from its
+                    // panel, whose own the fill has just opened between the two flanks.
+                    arrow.edge?.let { edge ->
+                        val flanks = geometry.flanks ?: path
+                        val stroke = Stroke(edge.width.toPx())
+                        geometry.panel?.let { clipPath(it, ClipOp.Difference) { drawPath(flanks, edge.brush, style = stroke) } }
+                            ?: drawPath(flanks, edge.brush, style = stroke)
+                    }
                 }
             },
         content = content,
@@ -934,36 +947,22 @@ internal fun AnchoredOverlayLayout(
 
         geometry.path = arrow?.let {
             val shape = it.panelShape
-            val inset = arrowInset(shape, contentSize, arrowWidthPx, this)
-            if (shape == null) {
-                arrowPath(
-                    placement = placement,
-                    contentSize = contentSize,
-                    anchor = anchorInHost,
-                    width = arrowWidthPx,
-                    height = arrowHeightPx,
-                    overlap = arrowOverlapPx,
-                    inset = inset,
-                )
-            } else {
-                arrowMeetingPanel(
-                    placement = placement,
-                    contentSize = contentSize,
-                    anchor = anchorInHost,
-                    width = arrowWidthPx,
-                    height = arrowHeightPx,
-                    overlap = arrowOverlapPx,
-                    inset = inset,
-                    panel = shape.createOutline(
-                        Size(
-                            (contentSize.width - 2 * arrowOverlapPx).coerceAtLeast(0f),
-                            (contentSize.height - 2 * arrowOverlapPx).coerceAtLeast(0f),
-                        ),
-                        layoutDirection,
-                        this,
-                    ),
-                )
+            val radius = drawnCorner(shape, contentSize, this)
+            val inset = arrowInset(radius, arrowWidthPx, arrowHeightPx, arrowOverlapPx)
+            val depth = arrowDepth(radius, arrowWidthPx, arrowHeightPx, arrowOverlapPx)
+            // Buried under the panel's own line, for one that has a line: between the flanks the arrow is over it.
+            val edge = it.edge?.width?.toPx() ?: 0f
+            val bury = maxOf(depth, arrowOverlapPx + edge)
+            val arrowPath = arrowPath(placement, contentSize, anchorInHost, arrowWidthPx, arrowHeightPx, arrowOverlapPx, inset, bury)
+            fun inside(by: Float) = Path().apply {
+                val within = Size((contentSize.width - 2 * by).coerceAtLeast(0f), (contentSize.height - 2 * by).coerceAtLeast(0f))
+                val inner = (shape as? CornerBasedShape)?.inset(by.toDp()) ?: shape
+                inner?.let { addOutline(it.createOutline(within, layoutDirection, this@Layout)) }
+                translate(Offset(placement.x + by, placement.y + by))
             }
+            geometry.flanks = arrowPath.takeIf { edge > 0f }
+            geometry.panel = if (shape != null && edge > 0f) inside(edge) else null
+            if (shape == null) arrowPath else Path.combine(PathOperation.Difference, arrowPath, inside(arrowOverlapPx + edge))
         }
 
         // Fill the container, except on an axis that has no size to fill —
@@ -1065,90 +1064,56 @@ internal fun arrowPath(
     }
 }
 
-/**
- * [arrowPath], meeting the panel's [panel] outline rather than its bounding box.
- *
- * A panel's side is only straight between its corners, and a small one has
- * little or nothing between them: the index scroller's bubble, one letter in a
- * squircle, is very nearly round. The arrow's base sat on the bounding box, a
- * pixel inside it, and where the side had already curved away its corners
- * stood out past the curve — a ledge either side of the arrow, which read as
- * the arrow not quite meeting its bubble.
- *
- * So the flanks are carried on into the panel at their own slope, as far again
- * as the arrow is high, and everything inside the outline — taken in by
- * [overlap], for the same seam [arrowPath] buries its base against — is cut
- * away. What is left meets the panel wherever its edge is: on a straight side
- * exactly where the base was, so a popover's arrow is drawn as it always was;
- * on a curve, along the curve.
- *
- * Kept to a band a little wider than the arrow, so flanks carried towards a
- * corner, where the side runs away from them faster than they go in, cannot
- * leave a sliver along the corner's curve.
- */
-internal fun arrowMeetingPanel(
-    placement: AnchoredPlacement,
-    contentSize: IntSize,
-    anchor: Rect,
-    width: Float,
-    height: Float,
-    overlap: Float,
-    inset: Float,
-    panel: Outline,
-): Path {
-    val arrow = arrowPath(placement, contentSize, anchor, width, height, overlap, inset, bury = height)
-    val inside = Path().apply {
-        addOutline(panel)
-        translate(Offset(placement.x + overlap, placement.y + overlap))
-    }
-    val reach = width / 2f * ArrowBand
-    val bounds = arrow.getBounds()
-    val band = Path().apply {
-        val centre = bounds.center
-        addRect(
-            when (placement.side) {
-                ResolvedSide.Below, ResolvedSide.Above ->
-                    Rect(centre.x - reach, bounds.top, centre.x + reach, bounds.bottom)
-                ResolvedSide.Right, ResolvedSide.Left ->
-                    Rect(bounds.left, centre.y - reach, bounds.right, centre.y + reach)
-            },
-        )
-    }
-    val banded = Path.combine(PathOperation.Intersect, arrow, band)
-    return Path.combine(PathOperation.Difference, banded, inside)
-}
-
-/**
- * How far from a panel's ends an arrow's centre is kept: past the whole curve
- * of the panel's corner and half the arrow again, so its base is always on a
- * straight run of the side.
- *
- * It was one arrow's width, whatever the corner. A tooltip's corner is a
- * squircle a good deal larger, whose curve runs on along the side past its
- * radius, so an arrow pushed to the end of its bubble — a chart's tooltip at
- * the edge of the plot — sat where the side had already curved away, and
- * floated off it.
- */
-internal fun arrowInset(shape: Shape?, contentSize: IntSize, width: Float, density: Density): Float {
-    val corners = shape as? CornerBasedShape ?: return width
+/** The largest of [shape]'s corners as it is drawn: no more than half the shorter side. Null for a shape with none to speak of. */
+internal fun drawnCorner(shape: Shape?, contentSize: IntSize, density: Density): Float? {
+    val corners = shape as? CornerBasedShape ?: return null
     val size = Size(contentSize.width.toFloat(), contentSize.height.toFloat())
-    val radius = maxOf(
+    return maxOf(
         corners.topStart.toPx(size, density),
         corners.topEnd.toPx(size, density),
         corners.bottomEnd.toPx(size, density),
         corners.bottomStart.toPx(size, density),
     ).coerceAtMost(size.minDimension / 2)
-    // A squircle eases into its corner over more of the side than a circle.
-    val reach = radius * (1f + ((shape as? SquircleShape)?.smoothing ?: 0f))
-    return maxOf(width, reach + width / 2f)
 }
 
 /**
- * How far either side of its centre an arrow meeting a curved panel may reach,
- * as a multiple of half its width. The arrow's own half-width at the panel's
- * bounding box is one; meeting the side of a one-letter bubble takes about 1.15.
+ * How far from a panel's ends an arrow's centre is kept: as near as its outer
+ * flank still comes in on the curve of a corner of [radius], and [overlap] more.
+ * Any nearer, and the side has curved away faster than the flank goes in, and the
+ * arrow floats off it.
+ *
+ * It was one arrow's width, whatever the corner, which did float off a tooltip at
+ * the edge of a chart. Then, until 0.6.5, it was past the whole of the curve, a
+ * squircle's easing and all, and an arrow missed a small button by the edge of the
+ * window: 49dp in, for one whose middle was at 22. Raised from Anyways' weather
+ * button, 2026-12-30: *"just move the arrow, and make sure it connects to the box
+ * properly"*.
+ *
+ * A squircle's corner is a circle's where a flank could touch it, half way round,
+ * so its smoothing makes no difference.
  */
-private const val ArrowBand = 1.3f
+internal fun arrowInset(radius: Float?, width: Float, height: Float, overlap: Float): Float {
+    if (radius == null) return width
+    val slope = width / 2f / (height + overlap)
+    val touching = radius * (1f + slope - hypot(1f, slope)) + slope * height
+    return maxOf(width, touching + overlap)
+}
+
+/**
+ * How far into its panel an arrow's flanks are carried, at their own slope, to be
+ * inside the curve of a corner of [radius] wherever [arrowInset] lets them meet it:
+ * as deep as the curve is where it has the flanks' slope.
+ *
+ * What of that is inside the panel is cut away, so the arrow meets the panel
+ * wherever its edge is: on a straight side, exactly where [arrowPath]'s base is, and
+ * on a curve, along the curve. A base left on the panel's bounding box stood out past
+ * the side of the index scroller's bubble, which is very nearly round.
+ */
+internal fun arrowDepth(radius: Float?, width: Float, height: Float, overlap: Float): Float {
+    if (radius == null) return overlap
+    val slope = width / 2f / (height + overlap)
+    return maxOf(overlap, radius * (1f - slope / hypot(1f, slope)))
+}
 
 /**
  * The raised panel that menus, popovers and pickers share.

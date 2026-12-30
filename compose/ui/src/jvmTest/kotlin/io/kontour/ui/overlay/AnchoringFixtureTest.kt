@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -18,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathSegment
 import androidx.compose.ui.layout.IntrinsicMeasurable
@@ -131,11 +129,13 @@ class AnchoringFixtureTest {
 
     @Test
     fun arrowInsets() = each("arrowInsets") { case ->
-        val shape = (case["radius"] as Double?)?.let {
-            val smoothing = (case["smoothing"] as Double?)?.toFloat()
-            if (smoothing == null) RoundedCornerShape(it.dp) else SquircleShape(it.dp, smoothing)
-        }
-        mapOf("inset" to arrowInset(shape, case.size("content"), case.float("width"), Density(1f)).toDouble())
+        val shape = (case["radius"] as Double?)?.let { SquircleShape(it.dp) }
+        val radius = drawnCorner(shape, case.size("content"), Density(1f))
+        val (width, height, overlap) = listOf("width", "height", "overlap").map { case.float(it) }
+        mapOf(
+            "inset" to arrowInset(radius, width, height, overlap).toDouble(),
+            "depth" to arrowDepth(radius, width, height, overlap).toDouble(),
+        )
     }
 
     @Test
@@ -152,14 +152,13 @@ class AnchoringFixtureTest {
         val height = case.float("height")
         val overlap = case.float("overlap")
         val inset = case.float("inset")
-        // A panel of no size cuts nothing away: what is left is all there is to draw behind one.
-        val nothing = Outline.Rectangle(Rect.Zero)
+        val depth = arrowDepth(drawnCorner(SquircleShape(case.float("radius").dp), content, Density(1f)), width, height, overlap)
         var answer = emptyMap<String, Any?>()
         // A path is Skia's, which is there to be asked once there is a scene.
         scene(1, 1, {}) {
             answer = mapOf(
                 "triangle" to arrowPath(placement, content, anchor, width, height, overlap, inset).corners(),
-                "behind" to arrowMeetingPanel(placement, content, anchor, width, height, overlap, inset, nothing).corners(),
+                "buried" to arrowPath(placement, content, anchor, width, height, overlap, inset, depth).corners(),
             )
         }
         answer

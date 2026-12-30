@@ -108,3 +108,26 @@ test('stays against its anchor on every frame that what is in it grows', async (
 	expect(gaps[0]).toBeLessThan(20);
 	expect(errors).toEqual([]);
 });
+
+test('its arrow is at the middle of a small button by the window’s edge, and meets the curve of the panel’s corner', async ({ page }) => {
+	for (const beside of [false, true])
+		for (const at of [0, 1, 2, 3]) {
+			await open(page, `/cornered?motion=reduced&open=${at}${beside ? '&beside' : ''}`);
+			await expect(page.getByRole('dialog', { name: `About ${at}` })).toBeVisible();
+			await page.waitForTimeout(100);
+			const found = await page.evaluate(() => {
+				const arrow = document.querySelector('[data-k-overlay] svg.arrow')!;
+				const over = arrow.getBoundingClientRect();
+				const points = arrow.querySelector('polygon')!.getAttribute('points')!;
+				const [tip, ...base] = points.split(' ').map((each) => each.split(',').map(Number)).map(([x, y]) => ({ x: x! + over.left, y: y! + over.top }));
+				const panel = document.querySelector('[data-k-overlay] .panel')!;
+				// What is pressed there goes by the corner's real curve.
+				const inside = base.map(({ x, y }) => panel.contains(document.elementFromPoint(x, y)));
+				return { tip: tip!, inside };
+			});
+			const by = (await page.getByRole('button', { name: `About ${at}`, includeHidden: true }).boundingBox())!;
+			const which = `${at}${beside ? ', beside' : ''}`;
+			expect(Math.abs(beside ? found.tip.y - by.y - by.height / 2 : found.tip.x - by.x - by.width / 2), which).toBeLessThanOrEqual(1);
+			expect(found.inside, which).toEqual([true, true]);
+		}
+});

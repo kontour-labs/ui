@@ -19,7 +19,7 @@ import {
 	type ResolvedSide,
 	type Size,
 } from './anchoring.ts';
-import { arrowBehindPanel, arrowInset, arrowTriangle } from './arrow.ts';
+import { arrowDepth, arrowFlanks, arrowInset, arrowTriangle } from './arrow.ts';
 
 const rect = ([left, top, right, bottom]: number[]): Rect => ({ left: left!, top: top!, right: right!, bottom: bottom! });
 const size = ([width, height]: (number | null)[]): Size => ({ width: width ?? Infinity, height: height ?? Infinity });
@@ -126,15 +126,35 @@ describe('beside an anchor', () => {
 });
 
 describe('an arrow', () => {
-	test.each(fixture.arrowInsets)('$why', ({ radius, smoothing, content, width, inset }) =>
-		expect(arrowInset(radius ?? undefined, size(content), width, smoothing)).toBeCloseTo(inset, 3),
-	);
+	test.each(fixture.arrowInsets)('$why', ({ radius, content, inset, depth, ...arrow }) => {
+		expect(arrowInset(radius ?? undefined, size(content), arrow)).toBeCloseTo(inset, 3);
+		expect(arrowDepth(radius ?? undefined, size(content), arrow)).toBeCloseTo(depth, 3);
+	});
 
-	test.each(fixture.arrows)('$why', ({ placed, content, anchor, triangle, behind, ...arrow }) => {
+	test.each(fixture.arrows)('$why', ({ placed, content, anchor, triangle, buried, radius, ...arrow }) => {
 		const { x, y } = placed;
 		const placement = { x, y, side: placed.side as ResolvedSide };
 		same(arrowTriangle(placement, size(content), rect(anchor), arrow), triangle);
-		same(arrowBehindPanel(placement, size(content), rect(anchor), arrow), behind);
+		same(arrowTriangle(placement, size(content), rect(anchor), arrow, arrowDepth(radius, size(content), arrow)), buried);
+	});
+
+	const pointer = { width: 14, height: 7, overlap: 1 };
+	const panel = { width: 200, height: 100 };
+	const [radius, top] = [22, 300];
+	/** How far down the panel's edge is, `along` from its end. */
+	const edge = (along: number) => top + (along >= radius ? 0 : radius - Math.sqrt(radius ** 2 - (radius - along) ** 2));
+	const under = (along: number) => ({ left: 100 + along - 5, right: 100 + along + 5, top: 250, bottom: 290 });
+	const placement = { x: 100, y: top, side: 'below' as ResolvedSide };
+
+	test.each([12, 19.2, 22, 28, 40, 100, 178])('%f in from a corner, its flanks meet the panel’s edge, and are inside it below that', (along) => {
+		const arrow = { ...pointer, inset: arrowInset(radius, panel, pointer) };
+		const [left, tip, right] = arrowFlanks(placement, panel, under(along), arrow, radius) as [Point, Point, Point];
+		expect(tip).toEqual({ x: 100 + Math.min(200 - arrow.inset, Math.max(arrow.inset, along)), y: top - 7 });
+		const [, , base] = arrowTriangle(placement, panel, under(along), arrow, arrowDepth(radius, panel, pointer)) as [Point, Point, Point];
+		// Each goes on into the panel by the overlap.
+		expect(left.y - 1).toBeCloseTo(edge(left.x + 7 / 8 - 100), 1);
+		expect(right.y - 1).toBeCloseTo(edge(200 - (right.x - 7 / 8 - 100)), 1);
+		expect(base.y).toBeGreaterThanOrEqual(edge(base.x - 100));
 	});
 
 	/** By x, then y, as the fixture has them, whichever way round they are drawn. */

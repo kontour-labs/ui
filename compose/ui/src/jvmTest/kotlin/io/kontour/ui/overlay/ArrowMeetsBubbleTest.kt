@@ -1,6 +1,12 @@
 package io.kontour.ui.overlay
 
 import androidx.compose.foundation.background
+import kotlin.math.abs
+import io.kontour.ui.theme.ContrastLevel
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -106,5 +112,60 @@ class ArrowMeetsBubbleTest {
                 steps.joinToString { "${it}px in (${runs[it - 1]} to ${runs[it]})" } +
                 ": the arrow's base stands out past the bubble's side",
         )
+    }
+
+    /**
+     * A small button by the edge of the window has the arrow at its own middle, though that is
+     * under the panel's corner, and the arrow meets the curve there with no gap or ledge.
+     * Raised from Anyways' weather button, 2026-12-30.
+     */
+    @Test
+    fun anArrowUnderACornerPointsAtItsButtonAndMeetsTheCurve() {
+        for (high in listOf(false, true)) for (end in listOf(false, true)) popoverByTheEdge(high, end)
+    }
+
+    private fun popoverByTheEdge(high: Boolean, end: Boolean) = runDesktopComposeUiTest(width = 1600, height = 1200) {
+        val scheme = if (high) "high contrast" else "standard"
+        setContent {
+            CompositionLocalProvider(LocalDensity provides Density(4f)) {
+                KontourTheme(darkTheme = false, reduceMotion = true, contrast = if (high) ContrastLevel.High else ContrastLevel.Standard) {
+                    OverlayHost(Modifier.fillMaxSize().background(Color.Red)) {
+                        Box(Modifier.fillMaxSize().padding(13.dp)) {
+                            Box(Modifier.align(if (end) Alignment.BottomEnd else Alignment.BottomStart).size(44.dp).testTag("button")) {
+                                Popover(visible = true, onDismissRequest = {}, side = OverlaySide.Top, alignment = if (end) OverlayAlignment.End else OverlayAlignment.Start) {
+                                    Box(Modifier.size(240.dp, 60.dp))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        mainClock.advanceTimeBy(500)
+        waitForIdle()
+        val button = onNodeWithTag("button").fetchSemanticsNode().boundsInRoot
+        val pixels = onRoot().captureToImage().toPixelMap()
+        // What is neither the ground nor its shadow, which is red all the same.
+        fun drawn(x: Int, y: Int): Boolean = pixels[x, y].let { it.green > 0.35f }
+        fun row(y: Int) = (0 until pixels.width).filter { drawn(it, y) }
+        val foot = button.top.toInt() downTo 0
+        val tipY = foot.first { row(it).isNotEmpty() }
+        val tip = row(tipY).average()
+        assertTrue(abs(tip - button.center.x) < 3f, "$scheme: the arrow is at $tip, and its button's middle at ${button.center.x}")
+
+        // Up from the tip, each row is one run, and no narrower than the last.
+        var last = 0
+        for (y in tipY downTo tipY - 90) {
+            val across = row(y)
+            assertTrue(across.last() - across.first() + 1 == across.size, "$scheme: a gap in the row ${tipY - y}px above the arrow's tip")
+            assertTrue(across.size >= last - 1, "$scheme: a ledge ${tipY - y}px above the arrow's tip, $last to ${across.size}")
+            last = across.size
+        }
+        // And nothing across its base: up its middle, past the line round its tip, it is all the panel's colour.
+        val inside = pixels[button.center.x.toInt(), tipY - 24]
+        for (y in tipY - 24 downTo tipY - 90) {
+            assertTrue(pixels[button.center.x.toInt(), y] == inside, "$scheme: a line across the arrow, ${tipY - y}px above its tip")
+        }
     }
 }
