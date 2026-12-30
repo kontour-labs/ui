@@ -90,6 +90,22 @@ test.describe('TextButton', () => {
 		await phone.close();
 	});
 
+	test('has a ground with room round the words, which takes none from what is beside it', async ({ page }) => {
+		await open(page, '/components/text-button');
+		for (const [name, above, beside] of [['See replacement buses', 2, 4], ['About this stop', 4, 4]] as const) {
+			const pressed = button(page, name);
+			const before = await box(pressed);
+			await pressed.hover();
+			const ground = await pressed.evaluate((it) => {
+				const { top, left, bottom, right } = getComputedStyle(it, '::after');
+				return [top, left, bottom, right].map((side) => Math.round(parseFloat(side)));
+			});
+			expect(ground, name).toEqual([-above, -beside, -above, -beside]);
+			await expect.poll(() => pressed.evaluate((it) => getComputedStyle(it, '::after').backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
+			expect(await box(pressed), name).toEqual(before);
+		}
+	});
+
 	test('can be a link', async ({ page }) => {
 		await open(page, '/components/text-button');
 		await knob(page, 'Link').check();

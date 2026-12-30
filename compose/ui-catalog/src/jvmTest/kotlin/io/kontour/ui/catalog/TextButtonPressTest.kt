@@ -76,7 +76,7 @@ class TextButtonPressTest {
             val at = bounds.center
             scene.press(at)
             scene.release(at)
-            val (inside, outside) = watch(scene, resting, bounds, frames = 16)
+            val (inside, outside) = watch(scene, resting, bounds.withGround(), frames = 16)
             val after = scene.frames(40)
 
             assertEquals(1, taps, "the tap did not reach the button, so this measured nothing")
@@ -86,7 +86,7 @@ class TextButtonPressTest {
                     "at most. The press and release arrive together there, and a press shown " +
                     "only while it is down is shown for no frame at all",
             )
-            assertEquals(0, outside, "a tap changed $outside pixels outside the text button's own box")
+            assertEquals(0, outside, "a tap changed $outside pixels further out than the text button's ground reaches")
             assertEquals(0, changed(resting, after, everywhere(resting)), "the press did not go away again")
         }
     }
@@ -113,7 +113,7 @@ class TextButtonPressTest {
 
             assertEquals(restingBounds, pressedBounds, "a press changed the text button's bounds")
             assertTrue(changed(resting, pressed, restingBounds) > MinimumSeen, "a held press drew nothing")
-            assertEquals(0, changed(resting, pressed, outside(resting, restingBounds)), "a held press drew outside the button")
+            assertEquals(0, changed(resting, pressed, outside(resting, restingBounds.withGround())), "a held press drew further out than its ground reaches")
             // Within a pixel: the pressed ink is darker, so a column of
             // antialiasing at either end can cross the threshold that the
             // resting ink's did not. A 3% shrink of this label is nine.
@@ -446,6 +446,9 @@ class TextButtonPressTest {
     }
 
     private fun everywhere(image: BufferedImage): (Int, Int) -> Boolean = { _, _ -> true }
+
+    /** A text button's box with the 4dp its ground reaches past it at the sides, and 2dp above and below, at the scene's density of 2. */
+    private fun Rect.withGround() = Rect(left - 8f, top - 4f, right + 8f, bottom + 4f)
 
     /** Outside [box] by more than antialiasing reaches. */
     private fun outside(image: BufferedImage, box: Rect): (Int, Int) -> Boolean {

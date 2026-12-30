@@ -47,6 +47,10 @@ On `main`, and in the next release.
 - **`SheetHeader`'s title keeps 4dp from its buttons**, and not the 8dp of 0.6.3, which left
   too wide a gap after a back button. It still clears the shape a pressed or hovered button
   shows. With high contrast it is 12dp, as before.
+- **A `TextButton`'s hover and press have room round the words**, and a `TextIconButton`'s
+  round its glyph. The tint hugged the letters. It reaches 4dp further at the sides and 2dp
+  above and below, or 4dp all round a glyph, and takes no more space, so nothing beside it
+  moves. The focus ring goes round it.
 
 ### Fixed
 
