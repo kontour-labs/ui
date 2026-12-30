@@ -71,6 +71,7 @@
 	import { hapticSurface } from '@kontour-labs/haptics';
 	import { scrollbar } from '../components/list/scrollbar.ts';
 	import { onDestroy, untrack } from 'svelte';
+	import { SvelteSet } from 'svelte/reactivity';
 	import type { Attachment } from 'svelte/attachments';
 	import { contentColour as contentColourOn } from '../foundation/surface-colours.ts';
 	import { byKeyboard } from '../input/input-kind.ts';
@@ -124,13 +125,13 @@
 	const morph = $derived(floats ? edgeMorph : null);
 	const handled = $derived(dragHandle !== null && draggable && (dismissible || sheet.detents.filter((each) => !isHidden(each)).length > 1));
 
-	/** How many headers with buttons are in it. */
-	let reaching = $state(0);
+	/** The headers with buttons that are in it. Not a count: one that goes would write what it was before another came. */
+	const reaching = new SvelteSet<object>();
 	/**
 	 * How far what scrolls starts above the content, inside the handle's band. A header's
 	 * buttons are taller than their glyphs, and would be cut off where the scrolling starts.
 	 */
-	const headroom = $derived(handled && !dragHandleFloats && reaching ? HEADER_ROOM : 0);
+	const headroom = $derived(handled && !dragHandleFloats && reaching.size ? HEADER_ROOM : 0);
 	/** How much of that is cut off again: see `headerCut`. */
 	let headroomCut = $state(0);
 	provideSheet(
@@ -140,8 +141,9 @@
 				return handled && !dragHandleFloats;
 			},
 			reachUp() {
-				reaching++;
-				return () => reaching--;
+				const header = {};
+				reaching.add(header);
+				return () => void reaching.delete(header);
 			},
 		},
 	);
@@ -345,7 +347,7 @@
 	});
 	$effect(() => {
 		// A header may come where it has been scrolled already.
-		if (headroom && reaching) untrack(() => (headroomCut = headerCut(content)));
+		if (headroom && reaching.size) untrack(() => (headroomCut = headerCut(content)));
 	});
 	$effect(() => {
 		void inner.peekAnchor;

@@ -11,21 +11,24 @@
 
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { SvelteSet } from 'svelte/reactivity';
 	import { enclosingRedaction, provideRedaction } from './redaction.ts';
 
 	let { children, enabled = true }: RedactedProps = $props();
 
 	const outer = enclosingRedaction();
-	let live = $state(0);
+	/** The parts of it that are live. Not a count: one that goes would write what it was before another came. */
+	const live = new SvelteSet<object>();
 	provideRedaction({
 		get enabled() {
 			return enabled;
 		},
 		live() {
-			live++;
+			const part = {};
+			live.add(part);
 			const further = outer?.live();
 			return () => {
-				live--;
+				live.delete(part);
 				further?.();
 			};
 		},
@@ -59,7 +62,7 @@ holds it: `aria-busy`, or a `LoadingState`.
 	`inert` takes in everything inside, and nothing inside can take it back. So
 	where a part of it is live, only the words and icons are kept from being read.
 -->
-<div class="redacted" data-k-redacted={enabled ? '' : undefined} data-k-unredacted={enabled ? undefined : ''} inert={enabled && !live}>
+<div class="redacted" data-k-redacted={enabled ? '' : undefined} data-k-unredacted={enabled ? undefined : ''} inert={enabled && !live.size}>
 	{@render children?.()}
 </div>
 

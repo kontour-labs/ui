@@ -1,4 +1,5 @@
 import { getContext, setContext, type Snippet } from 'svelte';
+import { SvelteSet } from 'svelte/reactivity';
 import { contentColour } from '../foundation/surface-colours.ts';
 import { colourValue, type Colour } from '../theme/css.ts';
 import type { MarkerDrag } from './marker-drag.svelte.ts';
@@ -134,13 +135,13 @@ export type NavSurface = BarNav | RailNav | MenuNav | ProbeNav;
 
 /** Which of a group's destinations are current, for the group to carry the marker while they can't be seen. */
 export class GroupSelection {
-	#selected = $state.raw<readonly object[]>([]);
+	readonly #selected = new SvelteSet<object>();
 	get any(): boolean {
-		return this.#selected.length > 0;
+		return this.#selected.size > 0;
 	}
 	report(who: object, selected: boolean): void {
-		if (this.#selected.includes(who) === selected) return;
-		this.#selected = selected ? [...this.#selected, who] : this.#selected.filter((each) => each !== who);
+		if (selected) this.#selected.add(who);
+		else this.#selected.delete(who);
 	}
 }
 

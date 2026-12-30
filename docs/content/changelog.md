@@ -62,6 +62,11 @@ On `main`, and in the next release.
 - **A `SheetHeader` that sticks to the top keeps the tops of its buttons**, in Svelte. Once
   the sheet had been scrolled they were cut off again, as if the header had scrolled away.
   What passes behind the header isn't seen above it either.
+- **What takes another's place is still counted**, in Svelte. When one of these went as another
+  came, as in a `PageTransition`, the one that went could take the new one off as well. A
+  sheet cut off the top of its new `SheetHeader`'s buttons, a `Redacted` shut away the new
+  part of it that was live, a new drop target took nothing, and a `NavGroup` lost its mark
+  for the destination in it.
 - **A `TimelineList`'s and a `BranchTimeline`'s nodes are in the middle of their labels'
   first lines in any font**, in Svelte. They were placed by Outfit's proportions, and were up
   to a pixel and a half out in others.
