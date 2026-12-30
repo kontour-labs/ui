@@ -32,6 +32,15 @@ const stage = (page: Page) => page.locator('.stage');
 const listIn = (page: Page) => stage(page).locator('ol').first();
 
 test.describe('Timeline', () => {
+	test('its line is as thick as ever inside something with a width of its own', async ({ page }) => {
+		await open(page, '/components/timeline');
+		const thick = () => listIn(page).locator('.k-rail-leg').first().evaluate((leg) => getComputedStyle(leg).getPropertyValue('--k-rail-line'));
+		const was = await thick();
+		// A page on its way out gave this to all that was in it, and a timeline there was one block of its line's colour.
+		await stage(page).evaluate((it) => it.style.setProperty('--_width', '300px'));
+		expect(await thick()).toBe(was);
+	});
+
 	test('each leg goes from clear of its node to clear of the next, whatever the words between them do', async ({ page }) => {
 		await open(page, '/components/timeline');
 		const list = listIn(page);
@@ -162,7 +171,7 @@ test.describe('the legs', () => {
 			const seams = [start === 'seam' && 'start', end === 'seam' && 'end'].filter(Boolean).join(' ');
 			return ['dotted', 'dashed'].map(
 				(style) =>
-					`<div class="k-rail-cell" style="height:${run}px"><span class="k-rail-leg" data-style="${style}" ${seams && `data-seams="${seams}"`} style="--_width:${stroke}px;--_lane-from:0">` +
+					`<div class="k-rail-cell" style="height:${run}px"><span class="k-rail-leg" data-style="${style}" ${seams && `data-seams="${seams}"`} style="--_leg-width:${stroke}px;--_lane-from:0">` +
 					`<svg class="k-rail-path" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0V100"/></svg></span></div>`,
 			);
 		});

@@ -28,7 +28,11 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 On `main`, and in the next release.
 
-Nothing yet.
+### Fixed
+
+- **A timeline's line stays a line while its page leaves**, in Svelte. In a `PageTransition`
+  it took the page's width for its own, and was a solid block of its colour until the page
+  had gone.
 
 ---
 

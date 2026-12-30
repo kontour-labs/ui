@@ -131,7 +131,8 @@
 }
 
 .k-rail-leg {
-	--k-rail-line: var(--_width, var(--k-sizing-border-width-strong));
+	/* A name of its own: where a leg gives no width, one set by whatever it is in would be its. */
+	--k-rail-line: var(--_leg-width, var(--k-sizing-border-width-strong));
 	--k-rail-high: 100cqh;
 	--k-rail-run: var(--k-rail-high);
 	position: absolute;
