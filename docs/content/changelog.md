@@ -51,6 +51,11 @@ On `main`, and in the next release.
   round its glyph. The tint hugged the letters. It reaches 4dp further at the sides and 2dp
   above and below, or 4dp all round a glyph, and takes no more space, so nothing beside it
   moves. The focus ring goes round it.
+- **`ScrollArrows`' arrows fade.** Each follows how far the row is from its end, over the last
+  24dp, as `fadingEdges` does, and they come and go gently with the mouse. One with no more
+  that way is gone at once, though it is still being clicked, and takes the rest of the clicks
+  for a moment so that they don't open what it covered. A finger never brings them, even on a
+  laptop with a mouse as well.
 
 ### Fixed
 
