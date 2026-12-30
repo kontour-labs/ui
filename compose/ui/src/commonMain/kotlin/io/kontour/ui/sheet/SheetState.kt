@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Velocity
 import io.kontour.ui.components.list.ThumbScrolls
 import io.kontour.ui.components.list.thumbScrolling
+import io.kontour.ui.foundation.HeadingPresses
 import io.kontour.ui.interaction.RubberBand
 import io.kontour.ui.theme.Motion
 import kotlin.coroutines.AbstractCoroutineContextElement
@@ -1615,6 +1616,12 @@ class SheetState internal constructor(
         return !to.isNaN() && !lowest.isNaN() && to < lowest - 0.5f
     }
 
+    /** Whether it is as far up as it goes. */
+    internal fun isAtItsTop(): Boolean {
+        val highest = highestAnchored(allowedDetents)
+        return !highest.isNaN() && anchoredState.offset <= highest + 0.5f
+    }
+
     /** Whether the sheet is on its way to the highest detent it may rest at, of any it has. */
     internal fun landsAtItsTop(): Boolean {
         val target = anchoredState.targetValue
@@ -1648,6 +1655,9 @@ class SheetState internal constructor(
      * sheet, as nothing in that band scrolls. Written by the sheet's layout.
      */
     internal var grabBand: Float = 0f
+
+    /** What the bars and headers in it say of a press on them. */
+    internal val presses = HeadingPresses()
 
     /**
      * How much room the content's padding gives at its foot for the part of

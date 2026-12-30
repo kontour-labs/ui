@@ -1,10 +1,11 @@
 <!--
 A sheet between two sizes that holds a list put in order by hand, and a part pinned
 to its foot that another takes the place of. With `?nested`, a modal sheet is opened
-from inside it.
+from inside it. With `?headed`, it is a page of its own: a bar with a picture, stuck
+to the top of a long list.
 -->
 <script lang="ts">
-	import { BottomSheet, Button, IconButton, ListItem, ModalBottomSheet, ReorderableItem, ReorderableState, SheetDetent, SheetPart, SheetState } from '@kontour-labs/ui';
+	import { BottomSheet, Button, IconButton, ListItem, ModalBottomSheet, ReorderableItem, ReorderableState, SheetDetent, SheetPart, SheetState, TopBar } from '@kontour-labs/ui';
 	import { IconGripVertical, IconStar } from '@tabler/icons-svelte-runes';
 	import { page } from '$app/state';
 
@@ -23,6 +24,13 @@ from inside it.
 	<Button onclick={() => (sorting = !sorting)}>Sort</Button>
 </main>
 <BottomSheet state={sheet} paneTitle="Stops">
+	{#if page.url.searchParams.has('headed')}
+		<TopBar label="Perth depot" barStyle="hero">
+			{#snippet image()}<img alt="" width="600" height="300" style="width: 100%; height: 100%; object-fit: cover" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Crect width='600' height='300' fill='teal'/%3E%3C/svg%3E" />{/snippet}
+			{#snippet actions()}<IconButton icon={IconStar} aria-label="Save the depot" />{/snippet}
+		</TopBar>
+		{#each { length: 40 }, at (at)}<ListItem label="Bus {at}" />{/each}
+	{/if}
 	{#if page.url.searchParams.has('nested')}
 		<Button onclick={() => (nested = true)}>Rename</Button>
 		<ModalBottomSheet bind:visible={nested} paneTitle="Rename"><div style="height: 300px">Name</div></ModalBottomSheet>

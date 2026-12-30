@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import io.kontour.ui.foundation.headsSheet
 import io.kontour.ui.interaction.banded
 import io.kontour.ui.components.display.Carousel
 import io.kontour.ui.components.display.CarouselState
@@ -334,7 +335,7 @@ fun TopBar(
     } else {
         modifier
     }
-    val outer = if (fades) sized.fadedGround(containerColour) else sized
+    val outer = (if (fades) sized.fadedGround(containerColour) else sized).headsSheet()
     // Fading, the bar's ground is the fade's own, drawn behind the surface;
     // a solid one would hide the fade inside the bar.
     val ground = if (fades) Color.Transparent else containerColour

@@ -136,7 +136,10 @@ internal fun Modifier.sheetDrag(
             // ground and anywhere that takes no click, as a browser's page drags
             // nothing a click lands on. A finger is unchanged, and still pulls
             // the sheet from over a button.
-            val clicked = down.type == PointerType.Mouse && down.isConsumed
+            //
+            // Nor is a bar's ground a click, though a bar keeps the press on it.
+            val clicked = down.type == PointerType.Mouse && down.isConsumed && !state.presses.wasKept(down)
+            val onHeading = state.presses.isOnHeading(down)
             val slop = viewConfiguration.touchSlop * if (down.type == PointerType.Mouse) MouseSlopRatio else SheetDragSlop
             // How far the pointer has gone, up or down, since it went down: the
             // throw is read from all of it, the slop included, as Compose's own
@@ -199,12 +202,12 @@ internal fun Modifier.sheetDrag(
             // last few pixels, the spring's slow tail and all, and the list had
             // none of the swipe. Reported from Anyways' stop board, 2026-12-30.
             // Still, or going down, it holds the sheet as any other catch does.
-            val leftToLand = state.landsUnderContent() && down.position.y >= state.grabBand
+            val leftToLand = state.landsUnderContent() && !onHeading && down.position.y >= state.grabBand
             state.leftToLand = leftToLand
             val caught = state.isMoving && !leftToLand
             if (clicked && !caught) return@awaitEachGesture
             val aimed = if (caught) anchored.targetValue else null
-            val upIsTheLists = caught && state.scrollExpands && down.position.y >= state.grabBand && state.landsAtItsTop()
+            val upIsTheLists = caught && !onHeading && state.scrollExpands && down.position.y >= state.grabBand && state.landsAtItsTop()
             val pass = if (caught) PointerEventPass.Initial else PointerEventPass.Main
             val catchSlop = if (clicked) Float.POSITIVE_INFINITY else viewConfiguration.touchSlop * if (down.type == PointerType.Mouse) MouseSlopRatio else CatchSlop
             var taken = !caught
@@ -214,7 +217,26 @@ internal fun Modifier.sheetDrag(
                 down.consume()
             } else {
                 var total = Offset.Zero
+                // **On what heads the sheet, asked before a list is.** Stuck to
+                // the top of one, a header's drag was the list's once that had
+                // scrolled, and the sheet couldn't be lowered by it. Up with the
+                // sheet at its top there is only the list to move, so it has it.
+                val headingSlop = minOf(slop, viewConfiguration.touchSlop)
                 while (true) {
+                    if (onHeading) {
+                        val first = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
+                        val gone = total + first.positionChange()
+                        val theirs = gone.y < 0f && state.isAtItsTop()
+                        if (first.pressed && abs(gone.y) >= headingSlop && abs(gone.y) >= abs(gone.x) && !theirs) {
+                            tracker.addHistory(first, total.y)
+                            movedAt = first.uptimeMillis
+                            tracker.addPosition(first.uptimeMillis, Offset(0f, gone.y))
+                            first.consume()
+                            travelled = gone.y
+                            overSlop = gone.y - sign(gone.y) * headingSlop
+                            break
+                        }
+                    }
                     val event = awaitPointerEvent()
                     val change = event.changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
                     // Something inside set off first, or the pointer let go: not the sheet's.

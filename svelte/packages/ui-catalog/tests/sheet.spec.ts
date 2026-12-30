@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { choose, open } from './pages.ts';
 
 const plain = '/components/bottom-sheet';
@@ -565,6 +565,27 @@ test.describe('by a finger', () => {
 		expect(last.y + last.height).toBeLessThanOrEqual(over.y + over.height);
 	});
 
+	test('a modal one dragged right down and thrown back up isn’t closed', async ({ page }) => {
+		await open(page, modal);
+		let was = NaN;
+		await expect.poll(async () => Math.abs(was - (was = await top(page))), { intervals: [150] }).toBeLessThan(1);
+		const { send } = await finger(page);
+		const over = (await sheet(page).boundingBox())!;
+		const [x, y] = [over.x + over.width / 2, over.y + 12];
+		const began = Date.now() / 1000;
+		// Down past the bottom, a rest there, and back up, nearest the bottom as it is let go.
+		const down = Array.from({ length: 10 }, (_, at) => [(at + 1) * 16, y + ((over.height + 40) * (at + 1)) / 10]);
+		const up = [30, -30, -90, -160].map((by, at) => [320 + at * 16, y + over.height + by]);
+		const sent = [send('touchStart', x, y, began)];
+		for (const [ms, at] of [...down, ...up] as [number, number][]) {
+			await page.waitForTimeout(8);
+			sent.push(send('touchMove', x, at, began + ms / 1000));
+		}
+		await Promise.all([...sent, send('touchEnd', 0, 0, began + 0.37)]);
+		await rests(page, was);
+		await expect(sheet(page)).toBeVisible();
+	});
+
 	test('a modal one thrown away gives the page back at once, and a finger can still catch it', async ({ page }) => {
 		await open(page, modal);
 		await page.waitForTimeout(500);
@@ -666,6 +687,82 @@ test.describe('what is in one', () => {
 			await expect(comes).toBeVisible();
 			await expect(goes).toHaveCount(0);
 		}
+	});
+});
+
+test.describe('a page’s bar at the top of its list', () => {
+	const openHeaded = async (page: Page) => {
+		await open(page, '/sheeted?headed');
+		await page.keyboard.press('Tab');
+		const bar = page.locator('[data-k-sheet] [data-k-top-bar]');
+		await expect(bar).toBeVisible();
+		return bar;
+	};
+	const top = async (page: Page) => Math.round((await sheet(page).boundingBox())!.y);
+	const rests = (page: Page, at: number) => expect.poll(() => top(page), { timeout: 4000 }).toBe(at);
+	const settled = async (page: Page) => {
+		let was = NaN;
+		await expect.poll(async () => Math.abs(was - (was = await top(page))), { intervals: [100] }).toBeLessThan(1);
+		return was;
+	};
+
+	for (const [where, part] of [
+		['its picture', (bar: Locator) => bar.locator('img')],
+		['its title', (bar: Locator) => bar.locator('.large')],
+	] as const)
+		test(`drags the sheet by ${where}, with a mouse`, async ({ page }) => {
+			const bar = await openHeaded(page);
+			const was = await settled(page);
+			const at = (await part(bar).boundingBox())!;
+			const [x, y] = [at.x + Math.min(40, at.width / 2), at.y + at.height / 2];
+			await page.evaluate(() => addEventListener('dragstart', (event) => ((window as { carried?: boolean }).carried = !event.defaultPrevented)));
+			await page.mouse.move(x, y);
+			await page.mouse.down();
+			await page.mouse.move(x, y - 60, { steps: 6 });
+			await page.mouse.move(x, y - 200, { steps: 12 });
+			expect(await top(page)).toBeLessThan(was - 150);
+			await page.mouse.up();
+			await rests(page, 0);
+			expect(await page.evaluate(() => (window as { carried?: boolean }).carried ?? false)).toBe(false);
+		});
+
+	test('is no handle by its button', async ({ page }) => {
+		const bar = await openHeaded(page);
+		const was = await settled(page);
+		const at = (await bar.getByRole('button').boundingBox())!;
+		await page.mouse.move(at.x + 20, at.y + 20);
+		await page.mouse.down();
+		await page.mouse.move(at.x + 20, at.y - 100, { steps: 8 });
+		expect(await top(page)).toBe(was);
+		await page.mouse.up();
+	});
+
+	test.describe('by a finger', () => {
+		test.skip(({ browserName }) => browserName !== 'chromium', 'only Chromium gives a test a finger');
+		test.use({ hasTouch: true });
+
+		test('lowers the sheet wherever its list is, and scrolls the list up once the sheet is at its top', async ({ page }) => {
+			const bar = await openHeaded(page);
+			const half = await settled(page);
+			const { swipe } = await finger(page);
+			const onBar = async (): Promise<[number, number]> => {
+				const at = (await bar.boundingBox())!;
+				return [at.x + 60, at.y + 100];
+			};
+			let from = await onBar();
+			await swipe(from, [from[0], from[1] - 260], { steps: 16, rest: 80 });
+			await rests(page, 0);
+			await list(page).evaluate((it) => (it.scrollTop = 0));
+			from = await onBar();
+			await swipe(from, [from[0], from[1] - 80], { rest: 80 });
+			expect(await scrolled(page)).toBeGreaterThan(40);
+			expect(await top(page)).toBe(0);
+			await list(page).evaluate((it) => (it.scrollTop = 500));
+			from = await onBar();
+			await swipe(from, [from[0], from[1] + 330], { steps: 20, rest: 80 });
+			await rests(page, half);
+			expect(await scrolled(page)).toBe(500);
+		});
 	});
 });
 

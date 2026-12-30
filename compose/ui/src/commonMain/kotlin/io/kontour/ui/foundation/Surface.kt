@@ -239,6 +239,7 @@ private fun SurfaceBox(
     // the proxy's for the same reason; under a blur nobody can tell. See
     // [clipProxy].
     val clip = remember(shape) { shape.clipProxy() }
+    val sheet = if (presses == Presses.Kept) LocalHeadingPresses.current else null
     CompositionLocalProvider(
         LocalContentColour provides contentColour,
         LocalContainerColour provides if (containerColour.alpha >= 1f) containerColour else LocalContainerColour.current,
@@ -252,7 +253,7 @@ private fun SurfaceBox(
                 // See "A tap on a surface is the surface's" above.
                 .then(
                     when (presses) {
-                        Presses.Kept -> Modifier.keepsPresses()
+                        Presses.Kept -> Modifier.keepsPresses(sheet)
                         Presses.Stopped -> HitTarget
                         Presses.PassedThrough -> Modifier
                     }
@@ -285,11 +286,15 @@ private val HitTarget = Modifier.pointerInput(Unit) {}
  * press that becomes a drag is the page's to scroll, and consuming moves is
  * also what cancels a child's tap, since a tap gives up when it sees its
  * movement taken.
+ *
+ * @param sheet Told of each press taken, so that the sheet the bar is in is still
+ *   dragged by it with a mouse.
  */
-internal fun Modifier.keepsPresses(): Modifier = pointerInput(Unit) {
+internal fun Modifier.keepsPresses(sheet: HeadingPresses?): Modifier = pointerInput(sheet) {
     awaitPointerEventScope {
         while (true) {
             for (change in awaitPointerEvent().changes) {
+                if (change.changedToDown()) sheet?.keep(change)
                 if (change.changedToDown() || change.changedToUp()) change.consume()
             }
         }
