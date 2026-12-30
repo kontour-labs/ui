@@ -40,6 +40,10 @@ On `main`, and in the next release.
 
 ### Changed
 
+- **A `Tag` or a `TagGroup` that is pressed is no wider than one that isn't**, in Compose, as
+  in Svelte. On a touch screen it was laid out 48dp wide, so a short one, a route number in a
+  title, had a gap on both sides. It still keeps 48dp from top to bottom, and a finger that
+  lands beside it still presses it. A row of short ones is closer together: give it spacing.
 - **`SheetHeader`'s title keeps 4dp from its buttons**, and not the 8dp of 0.6.3, which left
   too wide a gap after a back button. It still clears the shape a pressed or hovered button
   shows. With high contrast it is 12dp, as before.
