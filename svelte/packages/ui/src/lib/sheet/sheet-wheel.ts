@@ -24,6 +24,9 @@ const settling = 350;
 /** Two of these are compared to tell a push from the tail of one. A tail loses a fifth or more from one to the next. */
 const stretch = 120;
 const shrunk = 0.95;
+/** A push has eased off when it is down to this much of its most, and another has begun when it is this many times its least again. A hand's own wavering is less than either, and so is what a push loses while the page is busy moving the sheet. */
+const eased = 0.4;
+const grown = 2;
 
 /**
  * Tells the turns of a wheel, or of two fingers on a trackpad, that move a sheet
@@ -32,9 +35,13 @@ const shrunk = 0.95;
  * A trackpad says nothing of the fingers leaving it: it goes on sending turns,
  * each a little smaller, for a second or more. One flick would open a sheet, and
  * open it again, and then scroll its list. So a gesture that has moved the sheet
- * goes on being the sheet's until it is quiet, or until it is clearly being made
- * still: it has stopped shrinking, or its turns are as far apart as a wheel's
- * notches.
+ * goes on being the sheet's until it is quiet, or until there is clearly another
+ * in it: it has eased off and grown again, or its turns are a wheel's notches,
+ * far apart or all of one size.
+ *
+ * One push is one place, however long it lasts, and doesn't go on into the list.
+ * Until 0.6.3 it went on for as long as it was made, so that a scroll of a little
+ * under half a second went one place, and one of a little more went two.
  *
  * It keeps no time of its own, so a test can give it any. Compose's is
  * `SheetTurns`, and `design/fixtures/sheet-wheel.json` is run by both.
@@ -48,6 +55,10 @@ export class WheelTurns {
 	#gap = Infinity;
 	#travel = 0;
 	#steppedAt = -Infinity;
+	/** Whether this gesture has moved the sheet, and the most and the least it has been since. */
+	#stepped = false;
+	#most = 0;
+	#least = Infinity;
 	#run: { from: number; at: number; size: number }[] = [];
 
 	/**
@@ -62,6 +73,7 @@ export class WheelTurns {
 			if (this.#stage !== 'asking' || way !== this.#way || gap > slowestNotch) this.#travel = 0;
 			this.#stage = 'asking';
 			this.#claimed = false;
+			this.#stepped = false;
 			this.#run = [];
 		}
 		this.#run = [...this.#run.filter((each) => each.at > at - 4 * stretch), { from: gap > quiet ? at - 1 : this.#last, at, size }];
@@ -70,6 +82,7 @@ export class WheelTurns {
 		this.#gap = gap;
 
 		if (this.#stage === 'content') return 'content';
+		if (this.#stepped) this.#measure(at);
 		if (busy) {
 			this.#stage = 'resting';
 			return 'hold';
@@ -103,17 +116,33 @@ export class WheelTurns {
 		this.#stage = 'resting';
 		this.#travel = 0;
 		this.#steppedAt = this.#last;
+		this.#stepped = true;
+		[this.#most, this.#least] = [0, Infinity];
 		return true;
 	}
 
 	#stillPushed(at: number, size: number, gap: number): boolean {
 		if (at - this.#steppedAt < settling || size < few) return false;
 		// A slow page hears a tail this far apart too, but every one of it is less than the third before it.
-		if (gap >= notchGap) return size >= (this.#run.at(-4)?.size ?? 0) * shrunk;
+		// And a push, whose turns are smaller than any notch, isn't one for being heard late.
+		if (gap >= notchGap && (size >= enough || !this.#stepped)) return size >= (this.#run.at(-4)?.size ?? 0) * shrunk;
 		if (this.#run[0]!.at > at - 2 * stretch) return false;
-		// Each spread over the time since the one before, since a page that loses a few frames hears them all as one.
-		const over = (from: number, to: number) =>
-			this.#run.reduce((sum, each) => sum + (each.size * Math.max(0, Math.min(to, each.at) - Math.max(from, each.from))) / Math.max(1, each.at - each.from), 0);
-		return over(at - stretch, at) >= over(at - 2 * stretch, at - stretch) * shrunk;
+		const now = this.#over(at - stretch, at);
+		// A wheel spun fast sends the same notch over and over, which no hand does.
+		const spun = size >= enough && this.#run.every((each) => each.size === size);
+		if (this.#stepped && !spun && now < this.#least * grown) return false;
+		return now >= this.#over(at - 2 * stretch, at - stretch) * shrunk;
+	}
+
+	/** How hard the gesture is being made, for its easing off and growing again. */
+	#measure(at: number): void {
+		const now = this.#over(at - stretch, at);
+		this.#most = Math.max(this.#most, now);
+		if (this.#least < Infinity || now <= this.#most * eased) this.#least = Math.min(this.#least, now);
+	}
+
+	/** How far it was turned between two times. Each is spread over the time since the one before, since a page that loses a few frames hears them all as one. */
+	#over(from: number, to: number): number {
+		return this.#run.reduce((sum, each) => sum + (each.size * Math.max(0, Math.min(to, each.at) - Math.max(from, each.from))) / Math.max(1, each.at - each.from), 0);
 	}
 }

@@ -100,6 +100,19 @@ Compose app has to be compiled again.
 
 ### Fixed
 
+- **`transformGesture` moves with two fingers in the middle of a pinch or a twist**, where a
+  trackpad reports it. That movement was dropped. A pinch straight after a scroll is
+  heard at once too, where the Compose library left it to the browser to zoom the page.
+  Moving with a trackpad outside a pinch still needs `scrollPans`, and the documentation
+  of `pans` now says so.
+- **One scroll moves a sheet one place, however long it lasts.** With a mouse's wheel or a
+  trackpad, one of a little under half a second moved a `BottomSheet` or `ModalBottomSheet`
+  one place and one of a little more moved it two, or went on into the list. Now the next
+  place, or the list, takes another scroll: a pause, or a push that eases off and grows
+  again. Two quick flicks are still two places, and a wheel's notches still add up.
+- **A sheet with `scrollExpands` off can be lowered with a wheel or a trackpad.** Scrolling
+  up from the top of its list lowers it one place, and never closes it. It could only be
+  opened that way.
 - **`SheetHeader`'s title keeps 8dp from its buttons**, as a `TopBar`'s does. The shape a
   button shows when it is hovered or pressed used to touch the title.
 - **A `SheetHeader`'s buttons aren't cut off at the top** under a sheet's handle when they are

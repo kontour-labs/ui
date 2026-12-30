@@ -150,13 +150,21 @@ test('with its list scrolling in place, a wheel scrolls that, and opens it once 
 	await page.waitForTimeout(browserName === 'firefox' ? 400 : 100);
 	await page.mouse.wheel(0, 100);
 	await rests(page, 0);
-	// And back up is the list's alone.
+	// Back up is the list's, and what is left of that lowers nothing. The next does, as far as its lowest.
+	const lowest = async () => (await place(page))!.room - 1;
 	await page.waitForTimeout(500);
 	await page.mouse.wheel(0, -3000);
 	await expect.poll(() => scrolled(page)).toBe(0);
-	await notch(page, -100);
 	await page.waitForTimeout(400);
 	expect(await top(page)).toBe(0);
+	await notch(page, -100);
+	await rests(page, half);
+	await notch(page, -100);
+	await expect.poll(() => top(page)).toBeGreaterThan(half);
+	await notch(page, -100);
+	await page.waitForTimeout(500);
+	await expect(sheet(page)).toBeVisible();
+	expect(await top(page)).toBeLessThan(await lowest());
 });
 
 /**
@@ -207,9 +215,14 @@ test('a flick on a trackpad is one place, however long its tail', async ({ page 
 	expect(await top(page)).toBe(peek);
 });
 
-test('fingers that go on pushing take it all the way, and then its list', async ({ page }) => {
-	await openStill(page);
-	expect(await turn(page, Array.from({ length: 110 }, (_, at) => 20 + (at % 3)))).toBeGreaterThan(0);
+test('fingers that go on pushing move it one place, however long they do', async ({ page }) => {
+	const { half } = await openStill(page);
+	const push = (turns: number) => Array.from({ length: turns }, (_, at) => 20 + (at % 3));
+	expect(await turn(page, push(110))).toBe(0);
+	expect(await top(page)).toBe(half);
+	// A rest, and the next goes on.
+	await page.clock.runFor(300);
+	expect(await turn(page, push(40))).toBe(0);
 	expect(await top(page)).toBe(0);
 });
 

@@ -535,7 +535,8 @@ fun BottomSheet(
      * Whether dragging the content up opens the sheet further before the
      * content scrolls — UIKit's default, and this one's. So do a wheel and a
      * trackpad, a detent at a time, and up from the content's top lowers it.
-     * `false` leaves both to the content.
+     * `false` leaves the way up to the content, and a wheel turned up at the
+     * content's top still lowers it.
      *
      * `false` leaves the sheet where it is and scrolls the content instead,
      * at any open size above its lowest: a sheet at half over a map keeps the

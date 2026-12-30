@@ -1,7 +1,7 @@
 import type { Attachment } from 'svelte/attachments';
 import { carriesAtOnce, isCarrying } from '../dragdrop/pick-up.ts';
 import { coast, FingerTrack } from './sheet-physics.ts';
-import { WheelTurns } from './sheet-wheel.ts';
+import { WheelTurns, type WheelTurn } from './sheet-wheel.ts';
 
 /** What a drag moves: the sheet, which knows where it may go. */
 export interface DraggedSheet {
@@ -100,7 +100,8 @@ const ownsWheel = 'textarea, select, [contenteditable]:not([contenteditable="fal
  * as was asked for in October: *"i don't want that, i want it to just scroll"*.
  * Having used it, the owner asked for the opposite: *"if there's scrolling content
  * within a sheet, it'll scroll that instead of expanding or collapsing the
- * sheet"*. The old way is what `scrollExpands={false}` still does. `WheelTurns`
+ * sheet"*. The old way is what `scrollExpands={false}` still does, but for lowering
+ * it, which nothing about a wheel did there until 0.6.3. `WheelTurns`
  * tells one gesture from the next.
  */
 export function sheetDrag({ sheet, onGesture, onHandOver, canStep, onStep, grabBand }: SheetDragOptions): Attachment<HTMLElement> {
@@ -284,23 +285,6 @@ export function sheetDrag({ sheet, onGesture, onHandOver, canStep, onStep, grabB
 			for (let each = target as Element | null; each && each !== element.parentElement; each = each.parentElement) if (scrolls(each, 'y')) yield each;
 		};
 
-		/** With `scrollExpands` off: what is in it scrolls, and the sheet only opens once that is at its end. */
-		const wheelInPlace = (event: WheelEvent) => {
-			if (event.deltaY <= 0) return;
-			let scrolled = false;
-			let anything = false;
-			for (const each of scrollersAt(event.target)) {
-				if (each.scrollTop + each.clientHeight < each.scrollHeight - 1) return;
-				anything = true;
-				scrolled ||= each.scrollTop > 0;
-			}
-			if (!sheet.cutOff || (anything && !scrolled)) return;
-			if (sheet.moving) return event.preventDefault();
-			if (!canStep?.('up')) return;
-			onStep?.('up');
-			event.preventDefault();
-		};
-
 		const turns = new WheelTurns();
 		/** Whether what is under the pointer has somewhere to scroll before the sheet moves. */
 		const contentFirst = (event: WheelEvent) => {
@@ -309,18 +293,31 @@ export function sheetDrag({ sheet, onGesture, onHandOver, canStep, onStep, grabB
 			}
 			return false;
 		};
+		/** With `scrollExpands` off, down: what is in it scrolls, and the sheet only opens once that is at its end. Up is as ever, for the content has always gone first that way. */
+		const wheelInPlace = (event: WheelEvent, turn: WheelTurn) => {
+			let scrolled = false;
+			let anything = false;
+			for (const each of scrollersAt(event.target)) {
+				if (each.scrollTop + each.clientHeight < each.scrollHeight - 1) return;
+				anything = true;
+				scrolled ||= each.scrollTop > 0;
+			}
+			if (!sheet.cutOff || (anything && !scrolled) || turn === 'content') return;
+			event.preventDefault();
+			if (turn === 'step' || (turn === 'ask' && turns.claim())) onStep?.('up');
+		};
 		const wheel = (event: WheelEvent) => {
 			stopCoasting();
 			// Across, a zoom, or something in it has had it already.
 			if (!event.deltaY || Math.abs(event.deltaY) < Math.abs(event.deltaX) || event.shiftKey || event.ctrlKey || event.defaultPrevented) return;
 			if ((event.target as Element).closest(ownsDrags)) return;
-			if (!sheet.scrollExpands) return wheelInPlace(event);
 			if (!sheet.steps) return;
 			// Turned down it goes up, as what is in it would.
 			const way = event.deltaY > 0 ? 'up' : 'down';
 			const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? element.clientHeight : 1;
 			const busy = sheet.moving || finger !== undefined || mouse?.dragging === true;
 			let turn = turns.turn(event.timeStamp, event.deltaY * unit, busy, (way === 'down' || sheet.cutOff) && canStep?.(way) === true);
+			if (!sheet.scrollExpands && way === 'up') return wheelInPlace(event, turn);
 			if (turn === 'ask') {
 				if (contentFirst(event)) return turns.leave();
 				turn = turns.claim() ? 'step' : 'hold';
