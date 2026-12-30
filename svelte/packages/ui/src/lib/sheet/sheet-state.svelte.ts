@@ -576,6 +576,9 @@ export const sheetMaxWidth = (): (() => number) | undefined => getContext<(() =>
  * <SheetHeader label="Perth Underground" {@attach sheetPeekAnchor(sheet)} />
  * ```
  *
+ * Not on what is `position: sticky`, or is in it: that is further down its list the
+ * more the list is scrolled, and the peek would grow with it.
+ *
  * @param state The state of the sheet it is in.
  */
 export const sheetPeekAnchor =
