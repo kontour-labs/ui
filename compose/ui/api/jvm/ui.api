@@ -4417,6 +4417,10 @@ public final class io/kontour/ui/sheet/SheetHeaderKt {
 	public static final fun closeEnclosingSheet (Landroidx/compose/runtime/Composer;I)Lkotlin/jvm/functions/Function0;
 }
 
+public final class io/kontour/ui/sheet/SheetHeaderRoomKt {
+	public static final fun sheetHeaderRoom (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)Landroidx/compose/ui/Modifier;
+}
+
 public final class io/kontour/ui/sheet/SheetHeaderStyle : java/lang/Enum {
 	public static final field Centred Lio/kontour/ui/sheet/SheetHeaderStyle;
 	public static final field Large Lio/kontour/ui/sheet/SheetHeaderStyle;

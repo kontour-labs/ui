@@ -2763,6 +2763,7 @@
       "Modifier.sharedElement": { "kind": "composable", "in": "ui/motion", "params": [
         "key: Any"
       ] },
+      "Modifier.sheetHeaderRoom": { "kind": "composable", "in": "ui/sheet", "params": [] },
       "Modifier.sheetPeekAnchor": { "kind": "composable", "in": "ui/sheet", "params": [] },
       "Modifier.shimmer": { "kind": "composable", "in": "ui/motion", "params": [
         "colour: Color = Theme.colours.surfaceSunken",

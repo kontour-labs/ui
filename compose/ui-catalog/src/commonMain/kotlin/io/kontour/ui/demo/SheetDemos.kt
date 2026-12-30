@@ -94,6 +94,7 @@ import io.kontour.ui.sheet.SheetSide
 import io.kontour.ui.sheet.SideSheet
 import io.kontour.ui.sheet.atVisibleFoot
 import io.kontour.ui.sheet.rememberSheetState
+import io.kontour.ui.sheet.sheetHeaderRoom
 import io.kontour.ui.sheet.sheetPeekAnchor
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.graphics.Shape
@@ -630,7 +631,7 @@ internal val BottomSheetDemo = ComponentDemo(
             // named through its scope.
             val sheetParts = this
             Box(Modifier.fillMaxSize()) {
-                Column(Modifier.pageScroll(barPadding = PaddingValues()).padding(padding)) {
+                Column(Modifier.sheetHeaderRoom().pageScroll(barPadding = PaddingValues()).padding(padding)) {
                     // Always there: it is what the peek detent is peeking *at*.
                     sheetParts.part {
                         SheetHeader(

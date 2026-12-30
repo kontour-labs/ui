@@ -830,3 +830,57 @@ test('a sheet opened from inside another comes up from the bottom of the window'
 	expect(first).toBeGreaterThan(0.9);
 	await expect(page.getByRole('dialog', { name: 'Rename' })).toBeInViewport();
 });
+
+test.describe('a header in a list that scrolls by itself', () => {
+	const openListed = async (page: Page, how: string) => {
+		await open(page, `/sheeted?room=${how}`);
+		await expect(page.locator('.own')).toBeVisible();
+		await expect.poll(() => page.locator('.own').evaluate((it) => it.getAnimations({ subtree: true }).length)).toBe(0);
+	};
+	/** Where things are from the top of the sheet, and how much of the back button is cut off. */
+	const places = (page: Page) =>
+		page.locator('.own').evaluate((list) => {
+			const top = (it: Element) => it.getBoundingClientRect().top;
+			const sheet = top(list.closest('[data-k-sheet]')!);
+			const cut = parseFloat(getComputedStyle(list).clipPath.match(/inset\(([\d.]+)px/)?.[1] ?? '0');
+			const starts = top(list) + cut;
+			const button = list.querySelector('button');
+			return {
+				title: Math.round(top(list.querySelector('[role=heading]') ?? list) - sheet),
+				first: Math.round(top(list.querySelector('.stop')!) - sheet + list.scrollTop),
+				foot: Math.round(list.getBoundingClientRect().bottom - sheet),
+				cut: button ? Math.round(Math.max(0, starts - top(button))) : 0,
+				starts: Math.round(starts - sheet),
+			};
+		});
+
+	test('has all of its buttons drawn with room above it, and nothing has moved', async ({ page }) => {
+		await openListed(page, 'none');
+		const without = await places(page);
+		expect(without.cut).toBeGreaterThan(8);
+		await openListed(page, 'first');
+		await expect.poll(async () => (await places(page)).cut).toBe(0);
+		const roomy = await places(page);
+		expect([roomy.title, roomy.first, roomy.foot]).toEqual([without.title, without.first, without.foot]);
+
+		// What is scrolled away goes where the list started, and not under the handle.
+		await page.locator('.own').evaluate((it) => it.scrollTo(0, 200));
+		await expect.poll(async () => (await places(page)).starts).toBe(without.starts);
+		expect((await places(page)).first).toBe(without.first);
+		await page.locator('.own').evaluate((it) => it.scrollTo(0, 0));
+		await expect.poll(async () => (await places(page)).cut).toBe(0);
+	});
+
+	test('keeps the room where it sticks, and covers the rows with its ground', async ({ page }) => {
+		await openListed(page, 'sticky');
+		await page.locator('.own').evaluate((it) => it.scrollTo(0, 200));
+		await expect.poll(async () => (await places(page)).cut).toBe(0);
+		const gap = await page.locator('.own').evaluate((it) => it.querySelector('[data-k-sheet-header]')!.getBoundingClientRect().top - it.getBoundingClientRect().top);
+		expect(Math.abs(gap)).toBeLessThan(1);
+	});
+
+	test('takes no room where there is no header', async ({ page }) => {
+		await openListed(page, 'headless');
+		expect(await page.locator('.own').evaluate((it) => [it.style.marginTop, it.style.clipPath])).toEqual(['', '']);
+	});
+});

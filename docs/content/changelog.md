@@ -28,8 +28,21 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 On `main`, and in the next release.
 
+### Added
+
+- **`Modifier.sheetHeaderRoom()`, and `sheetHeaderRoom()` in Svelte**, for a list in a sheet
+  that scrolls by itself and has a `SheetHeader` first. The header's buttons reach up into
+  the drag handle's band, and the list cut the tops of them off when they were pressed or
+  focused. The list starts 16dp further up with this. The title stays where it was, there is
+  no more room above it, and nothing is drawn under the handle as it scrolls away. In
+  Compose, give `scrollToItem` a `scrollOffset` of minus 16dp for a row to stop clear of the
+  handle. What a Svelte sheet scrolls itself already had the room.
+
 ### Fixed
 
+- **A `TimelineList`'s and a `BranchTimeline`'s nodes are in the middle of their labels'
+  first lines in any font**, in Svelte. They were placed by Outfit's proportions, and were up
+  to a pixel and a half out in others.
 - **A timeline's line stays a line while its page leaves**, in Svelte. In a `PageTransition`
   it took the page's width for its own, and was a solid block of its colour until the page
   had gone.

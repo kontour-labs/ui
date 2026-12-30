@@ -530,6 +530,8 @@ fun SheetHeader(
     val reach = LocalSheetTopRoom.current
     val top = if (banded || reach != null) 0.dp else inset + room.top
     val clear = if (reach != null) Modifier.windowInsetsPadding(reach) else Modifier
+    // In a list that starts up in the band for it, as much further down: see [sheetHeaderRoom].
+    val lowered = if (banded) Modifier.inHeaderRoom() else Modifier
     val controls = actions != null || onClose != null || leads
     val icon = Theme.sizing.iconLarge
     // What is drawn, as against what is laid out: a 48dp button is a 24dp icon
@@ -539,7 +541,7 @@ fun SheetHeader(
 
     when {
         style != SheetHeaderStyle.Large -> CentredBar(
-            modifier = modifier.headsSheet().then(clear)
+            modifier = modifier.headsSheet().then(clear).then(lowered)
                 .fillMaxWidth()
                 .uniformInset(inset, top) { bar ->
                     val visual = maxOf(drawn.title, drawn.leading, if (controls) icon.roundToPx() else 0)
@@ -590,7 +592,7 @@ fun SheetHeader(
         // It shared the controls' line for a while when nothing led it, and was
         // put back: the title on a line of its own is what the style is for.
         else -> Column(
-            modifier = modifier.headsSheet().then(clear)
+            modifier = modifier.headsSheet().then(clear).then(lowered)
                 .fillMaxWidth()
                 .uniformInset(inset, top) {
                     // Above: the controls' row, whose buttons are icons with
