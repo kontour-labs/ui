@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { choose, open } from './pages.ts';
+import { choose, evenlyTimed, open } from './pages.ts';
 
 /** From a slider's edge to its track. */
 const inset = 18;
@@ -694,6 +694,7 @@ test.describe('Knob', () => {
 
 	test('thrown, it spins on, and stops at its end', async ({ page }) => {
 		await open(page, demo);
+		await evenlyTimed(page, 16);
 		const { x, y } = await middle(page);
 		await page.mouse.move(x, y + 40);
 		await page.mouse.down();
