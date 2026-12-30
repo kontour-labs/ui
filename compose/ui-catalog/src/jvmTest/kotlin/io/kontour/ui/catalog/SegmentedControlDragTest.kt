@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
@@ -64,6 +66,37 @@ class SegmentedControlDragTest {
             "dragging from the first segment to the last left the selection at " +
                 "$selected",
         )
+    }
+
+    /**
+     * A choice of text size, which changes the size of its own words as the drag
+     * goes over each: the gallery's own, which stopped one short of the finger.
+     */
+    @Test
+    fun aDragThatChangesTheTypeStillEndsUnderTheFinger() {
+        val scales = listOf(0.85f, 1f, 1.3f, 2f)
+        var selected by mutableIntStateOf(0)
+        var bounds = Rect.Zero
+
+        Scene(width = 1200, height = 300) {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, scales[selected])) {
+                Box(Modifier.fillMaxSize()) {
+                    SegmentedControl(
+                        options = listOf("85", "100", "130", "200"),
+                        selectedIndex = selected,
+                        onSelectedIndexChange = { selected = it },
+                        modifier = Modifier.fillMaxWidth().reportBounds { bounds = it },
+                    )
+                }
+            }
+        }.use { scene ->
+            scene.frames(3)
+            scene.drag(from = bounds.alongX(0.1f), to = bounds.alongX(0.9f))
+            scene.frames(2)
+        }
+
+        assertEquals(3, selected, "dragged from the first size to the last, it stopped at $selected")
     }
 
     /**

@@ -111,6 +111,21 @@ Compose app has to be compiled again.
 - **A `Popover` over its anchor is in the right place from the first frame that what is in it
   changes height**, and so is a menu. It was drawn once from where it had been, and then
   jumped. This is Svelte only.
+- **An open `Popover` or menu stays on its side while what is in it changes size**, and scrolls
+  if that side runs out. One that grew used to jump over its anchor. It is placed again when
+  the anchor, the window or the side you ask for changes, or when its side has almost no room.
+- **Under reduced motion a short leg of a timeline still shows which way it goes.** With
+  `TimelineMotion.Arrows`, a leg under 17dp, or one nearly travelled, had no arrow at all. It
+  has one now.
+- **What is wider than the window opens from its right edge in a right-to-left language**,
+  where its words start.
+- **A drag on a control that sets the size of type goes on under the finger.** Changing the
+  font scale used to end the drag of a `SegmentedControl`, `Slider`, `Knob` or `Scrubber`,
+  so a text size control stopped at the first size it came to. This is Compose only.
+- **Enter in a `TextArea` that is in an `ImeChain` makes a new line.** It went to the next
+  field, or submitted the form. This is Svelte only.
+- **A `SelectionRow` with a half-ticked `TriStateCheckbox` is announced as mixed** before
+  JavaScript has run, too. This is Svelte only.
 - **`uppercaseLabels` reaches every label it does in Compose**: `Tag`, `TextButton`, a `TabBar`'s
   tabs and `NavExpandingSlot` ignored it. This is Svelte only.
 - **A tone's colours are there in a production build.** This is Svelte only. A `Banner`,

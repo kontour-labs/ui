@@ -64,6 +64,7 @@ class StrandedThumbTest {
     @Test
     fun aTypeSizeChangeUnderAFingerDoesNotStrandTheThumb() {
         val interrupted = gesture(changeScaleUnderTheFinger = true)
+        assertEquals(LastSegment, interrupted.selected, "the drag stopped short of the finger when the type size changed")
         val settled = resting(interrupted.selected)
 
         assertTrue(
@@ -80,7 +81,7 @@ class StrandedThumbTest {
                 "segment, never touched, draws it at ${settled.first}.." +
                 "${settled.last}. Wherever the drag ended, the thumb belongs on " +
                 "the segment — one that is wider and sits off it is a control " +
-                "that still believes a finger is down, because the density change " +
+                "that still believes a finger is down, because a density change " +
                 "cancelled the gesture's coroutine and the end of the gesture was " +
                 "the line after the loop.",
         )
@@ -245,8 +246,8 @@ class StrandedThumbTest {
         /** Far enough in to be the track and not the control's border. */
         const val TrackProbe = 30f
 
-        /** Narrower than this is not a segment in a 240dp control. */
-        const val MinimumThumb = 80
+        /** Narrower than this is not a segment in a 240dp control, where each has 76dp. */
+        const val MinimumThumb = 70
 
         /** Two antialiased edges and the odd rounded pixel. */
         const val Tolerance = 3

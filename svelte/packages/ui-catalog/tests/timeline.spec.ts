@@ -501,7 +501,20 @@ test.describe('a journey', () => {
 		// They stand on what is left, and not on what has been covered.
 		const standing = await listIn(page).locator('.k-rail-still.k-rail-arrows').evaluateAll((all) => all.map((it) => [...it.children].filter((arrow) => Number(getComputedStyle(arrow).opacity) > 0.1).length));
 		expect(standing[0]).toBe(0);
-		expect(standing[1]).toBeGreaterThan(0);
+		expect(standing[1]).toBeGreaterThan(1);
+		// Of the run, and not the one that is there where there is no run.
+		for (const lone of await listIn(page).locator('.k-rail-lone').all()) await expect(lone).toHaveCSS('opacity', '0');
+	});
+
+	test('without movement, a leg too short for a run of arrows has one', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await open(page, '/components/timeline');
+		await choose(page, 'Progress', 'Walking');
+		await choose(page, 'Motion', 'arrows');
+		const leg = stage(page).locator('.k-rail-leg[data-moves=arrows]').first();
+		const seen = () => leg.locator('.k-rail-still .k-rail-arrow').evaluateAll((all) => all.filter((it) => Number(getComputedStyle(it).opacity) > 0.1).length);
+		expect(await leg.evaluate((it) => (it as HTMLElement).offsetHeight)).toBeLessThan(18);
+		expect(await seen()).toBe(1);
 	});
 
 	test('turned round, its arrows turn where they are and go back', async ({ page }) => {

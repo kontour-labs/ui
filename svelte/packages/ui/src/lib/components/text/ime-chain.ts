@@ -5,6 +5,15 @@ import type { HTMLInputAttributes } from 'svelte/elements';
 /** One field's place in an `ImeChain`: attributes to spread on it, the last thing you give it. */
 export type ImeChainStep = Pick<HTMLInputAttributes, 'enterkeyhint'> & Record<symbol, Attachment<HTMLElement>>;
 
+const joins = new WeakSet<object>();
+
+/** Whether what a field was given has a step of a chain in it. `TextArea` asks, as its Enter is a new line and has to be named so. */
+export const inImeChain = (given: object): boolean =>
+	Object.getOwnPropertySymbols(given).some((key) => {
+		const it = (given as Record<symbol, unknown>)[key];
+		return typeof it === 'function' && joins.has(it);
+	});
+
 /**
  * Joins a form's fields, so that Enter, and the last key of a phone's keyboard,
  * goes from each to the next. That key says Next on every field but the last,
@@ -19,6 +28,9 @@ export type ImeChainStep = Pick<HTMLInputAttributes, 'enterkeyhint'> & Record<sy
  *
  * The order is the one here, whatever order the fields are drawn in. The ids are
  * only names to ask for them by.
+ *
+ * In a `TextArea` Enter is a new line, wherever it is in the chain, and Tab goes on
+ * from it.
  *
  * In a `<form>` without one, Enter in any field sends the form, which is often
  * all that is wanted. Without an `onSubmit` the last field does that here too.
@@ -59,8 +71,13 @@ export class ImeChain {
 	}
 
 	#joins(id: string, next: string | undefined): Attachment<HTMLElement> {
-		return (field) => {
+		const join: Attachment<HTMLElement> = (field) => {
 			this.#fields.set(id, field);
+			const forget = () => {
+				if (this.#fields.get(id) === field) this.#fields.delete(id);
+			};
+			// Several lines can't be written without it.
+			if (field instanceof HTMLTextAreaElement) return forget;
 			const press = (event: KeyboardEvent) => {
 				// While an input method is at work, Enter chooses one of its words.
 				if (event.target !== field || event.key !== 'Enter' || event.isComposing || event.defaultPrevented) return;
@@ -75,8 +92,10 @@ export class ImeChain {
 			window.addEventListener('keydown', press);
 			return () => {
 				window.removeEventListener('keydown', press);
-				if (this.#fields.get(id) === field) this.#fields.delete(id);
+				forget();
 			};
 		};
+		joins.add(join);
+		return join;
 	}
 }

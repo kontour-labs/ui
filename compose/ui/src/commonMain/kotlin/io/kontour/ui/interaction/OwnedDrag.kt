@@ -10,14 +10,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerInputChange
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerInputEventHandler
+import androidx.compose.ui.input.pointer.SuspendingPointerInputModifierNode
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.node.DelegatingNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.PointerInputModifierNode
+import androidx.compose.ui.platform.InspectorInfo
+import androidx.compose.ui.unit.IntSize
 import kotlin.math.abs
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -267,7 +274,7 @@ internal fun Modifier.horizontalDragsOwning(
     val currentDeltas by rememberUpdatedState(onDeltas)
     val currentEnd by rememberUpdatedState(onEnd)
 
-    return if (!enabled) this else this.pointerInput(enabled, interactionSource) {
+    return if (!enabled) this else this.steadyPointerInput(enabled, interactionSource) {
         awaitEachGesture {
             val first = awaitFirstDown(requireUnconsumed = false)
             // In the order they were taken, each with the interaction it began.
@@ -452,7 +459,7 @@ private fun Modifier.ownedDrag(
     // the node's own moves hand back is not the finger's travel either.
     val placement = remember { NodePlacement() }
 
-    return if (!enabled) this else this.onPlaced { placement.coordinates = it }.pointerInput(enabled, interactionSource, claimsOn) {
+    return if (!enabled) this else this.onPlaced { placement.coordinates = it }.steadyPointerInput(enabled, interactionSource, claimsOn) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
 
@@ -590,7 +597,9 @@ private fun Modifier.ownedDrag(
                 //
                 // The `break` above covers a gesture that ends badly. It does not
                 // cover this function not being here any more, and Compose has a
-                // reason to do that which has nothing to do with pointers:
+                // reason to do that which has nothing to do with pointers. It is
+                // one [steadyPointerInput] has kept from here since 0.6.3, and
+                // this is still what settles a control whose node goes away:
                 // `SuspendingPointerInputModifierNode` resets its handler when
                 // the node's `Density` changes, and a `Density` carries the font
                 // scale. So a **Text size screen** — the one screen in an app
@@ -605,12 +614,11 @@ private fun Modifier.ownedDrag(
                 // gesture was the line after the loop, and the loop never
                 // returned. `StrandedThumbTest` is the reproduction.
                 //
-                // What this cannot do is carry the gesture on. The handler
-                // restarts waiting for a fresh `awaitFirstDown`, and a finger
-                // that is already down never sends another one — so the drag
-                // ends where the finger was when the scale changed. That is the
-                // honest outcome and it is a settled control, which is the whole
-                // difference from the report.
+                // It could not carry the gesture on: a restarted handler waits
+                // for a fresh `awaitFirstDown`, and a finger that is already
+                // down never sends another one. So a drag over the sizes of
+                // type stopped at the first it came to, one short of the
+                // finger or more.
                 cancelled = true
                 throw stopped
             } finally {
@@ -630,6 +638,78 @@ private fun Modifier.ownedDrag(
                 }
             }
         }
+    }
+}
+
+/**
+ * `pointerInput`, but one that goes on with a drag while the density changes.
+ *
+ * Compose starts a `pointerInput` again whenever its density does, and the font
+ * scale is part of that, so a control that sets the size of type ended its own
+ * drag at the first size it came to. Nothing a drag here has read goes out of
+ * date: the scope's density is read as it is used. So while a finger is down the
+ * restart waits, until the next one lands.
+ */
+private fun Modifier.steadyPointerInput(vararg keys: Any?, handler: PointerInputEventHandler): Modifier =
+    this then SteadyPointerInputElement(keys.toList(), handler)
+
+private class SteadyPointerInputElement(
+    private val keys: List<Any?>,
+    private val handler: PointerInputEventHandler,
+) : ModifierNodeElement<SteadyPointerInputNode>() {
+    override fun create() = SteadyPointerInputNode(keys, handler)
+
+    override fun update(node: SteadyPointerInputNode) = node.update(keys, handler)
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "pointerInput"
+        properties["keys"] = keys
+    }
+
+    override fun equals(other: Any?): Boolean =
+        other is SteadyPointerInputElement && other.keys == keys && other.handler === handler
+
+    override fun hashCode(): Int = keys.hashCode() * 31 + handler.hashCode()
+}
+
+/** Hands everything on to Compose's own, but for a change of density under a finger. */
+private class SteadyPointerInputNode(
+    private var keys: List<Any?>,
+    handler: PointerInputEventHandler,
+) : DelegatingNode(), PointerInputModifierNode {
+    private val gestures = delegate(SuspendingPointerInputModifierNode(handler))
+    private var held = false
+    private var outOfDate = false
+
+    fun update(keys: List<Any?>, handler: PointerInputEventHandler) {
+        gestures.pointerInputEventHandler = handler
+        if (keys == this.keys) return
+        this.keys = keys
+        gestures.resetPointerInputHandler()
+    }
+
+    override fun onPointerEvent(pointerEvent: PointerEvent, pass: PointerEventPass, bounds: IntSize) {
+        if (outOfDate && !held && pass == PointerEventPass.Initial) {
+            outOfDate = false
+            gestures.resetPointerInputHandler()
+        }
+        gestures.onPointerEvent(pointerEvent, pass, bounds)
+        if (pass == PointerEventPass.Final) held = pointerEvent.changes.any { it.pressed }
+    }
+
+    override fun onCancelPointerInput() {
+        held = false
+        gestures.onCancelPointerInput()
+    }
+
+    override fun onDensityChange() {
+        if (held) outOfDate = true else gestures.onDensityChange()
+    }
+
+    override fun onViewConfigurationChange() = gestures.onViewConfigurationChange()
+
+    override fun onDetach() {
+        held = false
     }
 }
 

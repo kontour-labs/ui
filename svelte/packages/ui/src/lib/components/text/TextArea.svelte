@@ -46,6 +46,7 @@
 </script>
 
 <script lang="ts">
+	import { inImeChain } from './ime-chain.ts';
 	import { onMount, untrack } from 'svelte';
 	import FieldScaffold from './FieldScaffold.svelte';
 	import { FieldEditing, typedEarly } from './field-editing.ts';
@@ -149,6 +150,7 @@ Several lines of text to fill in. It grows with what is typed, from `minLines` t
 			autocorrect={code ? 'off' : undefined}
 			spellcheck={code ? false : undefined}
 			{...rest}
+			enterkeyhint={inImeChain(rest) ? 'enter' : rest.enterkeyhint}
 			bind:this={area}
 			{id}
 			{value}

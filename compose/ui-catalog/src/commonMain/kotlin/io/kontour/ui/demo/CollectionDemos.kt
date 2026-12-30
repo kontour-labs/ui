@@ -48,6 +48,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -102,7 +103,6 @@ import io.kontour.ui.components.table.TableSort
 import io.kontour.ui.foundation.Text
 import io.kontour.ui.foundation.shape
 import io.kontour.ui.theme.Theme
-import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.unit.Dp
 import io.kontour.ui.components.list.TextFieldListItem
@@ -1127,7 +1127,7 @@ internal val PullToRefreshDemo = ComponentDemo(
     var refreshing by remember { mutableStateOf(false) }
     LaunchedEffect(refreshing) {
         if (refreshing) {
-            delay(1_400)
+            waitInFrames(1_400)
             refreshing = false
         }
     }
@@ -1152,6 +1152,15 @@ internal val PullToRefreshDemo = ComponentDemo(
             }
         }
     }
+}
+
+/**
+ * [millis] of the time on screen, and not of the world's: in a picture, whose frames
+ * are drawn as fast as they come, a slow machine had time to load and to fail.
+ */
+private suspend fun waitInFrames(millis: Long) {
+    val start = withFrameMillis { it }
+    while (withFrameMillis { it } - start < millis) Unit
 }
 
 // --- LoadMore ---------------------------------------------------------------
@@ -1193,7 +1202,7 @@ internal val LoadMoreDemo = ComponentDemo(
     LaunchedEffect(picked) { status = picked }
     LaunchedEffect(status) {
         if (status == LoadMoreStatus.Loading) {
-            delay(1_200)
+            waitInFrames(1_200)
             status = LoadMoreStatus.Error
         }
     }

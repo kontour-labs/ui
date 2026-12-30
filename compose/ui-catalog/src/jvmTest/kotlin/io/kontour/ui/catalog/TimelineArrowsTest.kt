@@ -83,6 +83,19 @@ class TimelineArrowsTest {
     }
 
     /**
+     * With too little of the leg left for any of the run, one stands halfway along
+     * what is left, as it does on a leg too short for a run.
+     */
+    @Test
+    fun withLittleLeftOneArrowStandsInIt() {
+        trip(TimelineMotion.Arrows, reduceMotion = true, progress = 0.96f) { scene, _ ->
+            val rows = 0 until 600
+            val seen = runs(arms(scene.frame(), rows))
+            assertTrue(seen.size == 1, "one arrow should stand in the last of the leg, and there are $seen")
+        }
+    }
+
+    /**
      * Each row spaces a whole number of arrows along its half of the leg, so the
      * pattern carries on over the seam: no two arrows bunched there, and no gap.
      */

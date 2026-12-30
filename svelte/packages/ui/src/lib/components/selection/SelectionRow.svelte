@@ -103,7 +103,9 @@
 	const early = untrack(() => (role ? checkedEarly(given ?? uid) : undefined));
 	const news = untrack(() => early !== undefined && early !== selected);
 	if (early !== undefined) selected = early;
+	let mounted = $state(false);
 	onMount(() => {
+		mounted = true;
 		if (news && early !== undefined && (early || role !== 'radio')) onSelectedChange?.(early);
 	});
 
@@ -165,6 +167,8 @@ A choice that opens somewhere else has no `role`, and its value at the end:
 
 {#if role}
 	<label bind:this={element} {...shared} data-k-selection-row {@attach press}>
+		<!-- After what is in it, which on the server has by then said whether it is half ticked. -->
+		{@render words()}
 		<input
 			{...rest}
 			bind:this={input}
@@ -174,6 +178,7 @@ A choice that opens somewhere else has no `role`, and its value at the end:
 			role={role === 'switch' ? 'switch' : undefined}
 			defaultChecked={initial}
 			checked={selected}
+			aria-checked={half && !mounted ? 'mixed' : undefined}
 			{disabled}
 			onchange={(event) => {
 				// Half ticked, a press asks for all of it, whichever way the caller counts it until then.
@@ -190,7 +195,6 @@ A choice that opens somewhere else has no `role`, and its value at the end:
 			{@attach hapticPress}
 			{@attach onFormReset(() => input && void change(input.checked))}
 		/>
-		{@render words()}
 	</label>
 {:else if href !== undefined}
 	<a
@@ -222,6 +226,7 @@ A choice that opens somewhere else has no `role`, and its value at the end:
 		--_muted: var(--k-colour-content-muted);
 		--_radius: var(--k-shape-container);
 		position: relative;
+		isolation: isolate;
 		display: flex;
 		align-items: center;
 		gap: var(--k-spacing-sm);
@@ -301,9 +306,10 @@ A choice that opens somewhere else has no `role`, and its value at the end:
 		outline-offset: var(--k-sizing-focus-ring-offset);
 	}
 
-	/* The input is the whole row, for a finger and for a screen reader that is asked what is under one. */
+	/* The input is the whole row, for a finger and for a screen reader that is asked what is under one. It is under what is in the row, though it comes after. */
 	input {
 		position: absolute;
+		z-index: -1;
 		inset: 0;
 		width: 100%;
 		height: 100%;

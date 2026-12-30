@@ -169,8 +169,10 @@ export function positionAnchored(options: PositionOptions): AnchoredPlacement {
 
 	// The lead wins where the content is larger than the container, so that its start is what shows.
 	const shift = (value: number, lead: number, last: number) => Math.max(lead, Math.min(last, whole(value)));
+	const [left, right] = [margin + insets.left, container.width - margin - insets.right - content.width];
 	return {
-		x: shift(x, margin + insets.left, container.width - margin - insets.right - content.width),
+		// Which is its right, read right to left.
+		x: rtl && right < left ? right : shift(x, left, right),
 		y: shift(y, margin + insets.top, container.height - margin - insets.bottom - content.height),
 		side,
 	};
@@ -271,21 +273,32 @@ export interface AnchoredOptions extends Beside {
 	 * as the two go together.
 	 */
 	leaving?: AnchoredLayout | undefined;
+	/**
+	 * What this last returned, while the overlay is showing. Its side is kept while
+	 * only what is in it changes, or a panel that grows goes under its anchor for as
+	 * long as it fits whole there, and back once it doesn't. Where the side has less
+	 * than the least room for what is in it now, or anything else has changed, the
+	 * side is chosen again.
+	 */
+	showing?: AnchoredLayout | undefined;
 }
 
 export interface AnchoredLayout extends AnchoredPlacement {
 	size: Size;
 	/** What the panel was measured against. */
 	bounds: PanelBounds;
+	/** What its side was chosen for. */
+	place: Beside & { preferred: ResolvedSide };
 	/** What it grows out of, as shares of the container: the middle of the anchor. */
 	origin: Point;
 }
 
 /** All of it in order: which side, how large the panel may be there, and where it goes. */
 export function layoutAnchored(options: AnchoredOptions, panel: Panel): AnchoredLayout {
-	const { anchor, container, margin, insets, leaving, fitWhole = false, minimumPanel = defaultMinimumPanel } = options;
+	const { anchor, container, margin, insets, leaving, showing, fitWhole = false, minimumPanel = defaultMinimumPanel } = options;
 	const beside: Beside = { anchor, container, margin, insets: insets ?? noInsets, gap: options.gap + whole(options.arrowHeight ?? 0) };
 	const preferred = resolveSide(options.side, options.rtl);
+	const place = { ...beside, preferred };
 	let bounds = leaving?.bounds;
 	let keepSide = leaving?.side;
 
@@ -299,10 +312,16 @@ export function layoutAnchored(options: AnchoredOptions, panel: Panel): Anchored
 			wantsMore || (!fitWhole && across > room) ? (vertical ? panel.heightAt(all.maxWidth) : panel.widest()) : undefined;
 		const floor = wantsMore && natural !== undefined ? clamp(natural, defaultMinimumPanel, minimumPanel) : minimumPanel;
 
+		const kept = !fitWhole && showing && samePlace(showing.place, place) ? showing.side : undefined;
+		const keptRoom = kept ? roomBeside(kept, beside) : 0;
+
 		const fits = fitWhole ? sideWhereWhole(beside, preferred, all, floor, panel) : undefined;
 		if (fits) {
 			keepSide = fits.side;
 			bounds = withinSideRoom(all, fits.room, isVertical(fits.side));
+		} else if (kept && keptRoom >= floor) {
+			keepSide = kept;
+			bounds = withinSideRoom(all, keptRoom, isVertical(kept));
 		} else if (!fitWhole && natural !== undefined && natural > room && natural <= across) {
 			// Cut short on the side asked for, and whole on the other.
 			keepSide = oppositeSide(preferred);
@@ -314,7 +333,20 @@ export function layoutAnchored(options: AnchoredOptions, panel: Panel): Anchored
 
 	const size = panel.measure(bounds);
 	const placement = positionAnchored({ ...options, ...beside, content: size, keepSide });
-	return { ...placement, size, bounds, origin: growthOrigin(anchor, container, size) };
+	return { ...placement, size, bounds, place, origin: growthOrigin(anchor, container, size) };
+}
+
+function samePlace(one: AnchoredLayout['place'], other: AnchoredLayout['place']): boolean {
+	const sameRect = (a: Rect, b: Rect) => a.left === b.left && a.top === b.top && a.right === b.right && a.bottom === b.bottom;
+	return (
+		one.preferred === other.preferred &&
+		one.gap === other.gap &&
+		one.margin === other.margin &&
+		one.container.width === other.container.width &&
+		one.container.height === other.container.height &&
+		sameRect(one.anchor, other.anchor) &&
+		sameRect(one.insets ?? noInsets, other.insets ?? noInsets)
+	);
 }
 
 function growthOrigin(anchor: Rect, container: Size, content: Size): Point {
