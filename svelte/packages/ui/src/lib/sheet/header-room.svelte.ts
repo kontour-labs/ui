@@ -1,4 +1,3 @@
-import { untrack } from 'svelte';
 import type { Attachment } from 'svelte/attachments';
 import { sheetSurroundings } from './sheet-state.svelte.ts';
 
@@ -7,20 +6,30 @@ export const HEADER_ROOM = 16;
 /** Past any screen: the list is only ever cut at its top, and has edges of its own. */
 const BEYOND = -4000;
 
-/** Told to start further down, which is where it was. */
-type Lower = (room: number) => void;
-const headers = new WeakMap<Element, Lower>();
-const lists = new WeakMap<Element, (header: HTMLElement, lower: Lower) => void>();
-
-/** For a header, wherever it is: a list it is in with `sheetHeaderRoom()` hears that it has come. */
-export const inHeaderRoom =
-	(lower: Lower): Attachment<HTMLElement> =>
-	(header) => {
-		headers.set(header, lower);
+/**
+ * How much of its room `scroller` has to have cut off for what is scrolled away not to be
+ * drawn under the handle.
+ *
+ * A header takes the room up with it as it scrolls away. One that has stopped at the
+ * top, being stuck there, keeps all of it for its buttons, and is told to cover what
+ * passes behind it there.
+ */
+export function headerCut(scroller: HTMLElement): number {
+	const scrolled = scroller.scrollTop;
+	const top = scroller.getBoundingClientRect().top + scroller.clientTop;
+	let cut = Math.min(HEADER_ROOM, Math.max(0, scrolled));
+	for (const header of scroller.querySelectorAll('[data-k-sheet-header]')) {
+		// One in a list of its own is that list's to look after.
 		const list = header.closest('[data-k-header-room]');
-		if (list) untrack(() => lists.get(list)?.(header, lower));
-		return () => void headers.delete(header);
-	};
+		if (list && list !== scroller && scroller.contains(list)) continue;
+		const place = header.getBoundingClientRect();
+		const below = place.top - top;
+		const covers = scrolled > 0 && place.width > 0 && below > 0 && below < HEADER_ROOM + 0.5;
+		header.toggleAttribute('data-covers', covers);
+		if (covers) cut = Math.min(cut, Math.max(0, HEADER_ROOM - below));
+	}
+	return cut;
+}
 
 /**
  * Room above a `SheetHeader` that is the first thing in a list, for what its buttons
@@ -43,55 +52,29 @@ export const inHeaderRoom =
  *
  * Call it while the component is being set up, and put it on what scrolls. That has to
  * be as tall as what is left, with `flex: 1`: with a `height` it would end that much
- * higher. What the sheet scrolls itself needs none. It does nothing until there is a
- * header in the list, nor in a sheet with no handle, or with one that floats over the
- * content. A header that sticks to the list's top wants a ground of its own, as anything
- * that sticks does, and that covers the room as well.
+ * higher. What the sheet scrolls itself needs none, and it does nothing in a sheet with
+ * no handle, or with one that floats over the content. A header that sticks to the list's
+ * top wants a ground of its own, as anything that sticks does.
  */
 export function sheetHeaderRoom(): Attachment<HTMLElement> {
 	const surroundings = sheetSurroundings();
 	return (list) => {
-		let header = $state.raw<HTMLElement>();
-		let lower: Lower | undefined;
-		const arrive = (element: HTMLElement, lowers: Lower) => {
-			header = element;
-			lower = lowers;
-			// One that comes back is as far down as the one that went.
-			lower(untrack(() => (surroundings?.banded ? HEADER_ROOM : 0)));
-		};
-		list.setAttribute('data-k-header-room', '');
-		lists.set(list, arrive);
-		const there = list.querySelector<HTMLElement>('[data-k-sheet-header]');
-		if (there && headers.has(there)) untrack(() => arrive(there, headers.get(there)!));
-
 		$effect(() => {
-			// Kept once the header has gone, or the rows would jump.
-			if (!surroundings?.banded || !header) return;
+			if (!surroundings?.banded) return;
 			const styles = getComputedStyle(list);
-			const own = { margin: parseFloat(styles.marginTop) || 0, scroll: parseFloat(styles.scrollPaddingTop) || 0 };
-			list.style.marginTop = `${own.margin - HEADER_ROOM}px`;
-			list.style.scrollPaddingTop = `${own.scroll + HEADER_ROOM}px`;
-			lower?.(HEADER_ROOM);
-			/*
-			 * The header takes the room up with it as it scrolls away, or the title would be
-			 * drawn under the handle, and what is above it in the list has none of it. One
-			 * that sticks keeps it.
-			 */
-			const follow = () => {
-				const away = header?.isConnected ? Math.abs(header.getBoundingClientRect().top - list.getBoundingClientRect().top - list.clientTop) : HEADER_ROOM;
-				list.style.clipPath = `inset(${Math.min(HEADER_ROOM, away)}px ${BEYOND}px ${BEYOND}px)`;
-			};
+			const own = [styles.marginTop, styles.paddingTop, styles.scrollPaddingTop].map((it) => parseFloat(it) || 0);
+			list.setAttribute('data-k-header-room', '');
+			list.style.marginTop = `${own[0]! - HEADER_ROOM}px`;
+			list.style.paddingTop = `${own[1]! + HEADER_ROOM}px`;
+			list.style.scrollPaddingTop = `${own[2]! + HEADER_ROOM}px`;
+			const follow = () => (list.style.clipPath = `inset(${headerCut(list)}px ${BEYOND}px ${BEYOND}px)`);
 			follow();
 			list.addEventListener('scroll', follow, { passive: true });
 			return () => {
 				list.removeEventListener('scroll', follow);
-				for (const each of ['margin-top', 'scroll-padding-top', 'clip-path']) list.style.removeProperty(each);
-				lower?.(0);
+				list.removeAttribute('data-k-header-room');
+				for (const each of ['margin-top', 'padding-top', 'scroll-padding-top', 'clip-path']) list.style.removeProperty(each);
 			};
 		});
-		return () => {
-			lists.delete(list);
-			list.removeAttribute('data-k-header-room');
-		};
 	};
 }

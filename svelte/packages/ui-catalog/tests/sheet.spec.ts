@@ -871,12 +871,41 @@ test.describe('a header in a list that scrolls by itself', () => {
 		await expect.poll(async () => (await places(page)).cut).toBe(0);
 	});
 
-	test('keeps the room where it sticks, and covers the rows with its ground', async ({ page }) => {
-		await openListed(page, 'sticky');
-		await page.locator('.own').evaluate((it) => it.scrollTo(0, 200));
-		await expect.poll(async () => (await places(page)).cut).toBe(0);
-		const gap = await page.locator('.own').evaluate((it) => it.querySelector('[data-k-sheet-header]')!.getBoundingClientRect().top - it.getBoundingClientRect().top);
-		expect(Math.abs(gap)).toBeLessThan(1);
+	for (const [how, where] of [
+		['sticky', 'that scrolls by itself'],
+		['sheet-sticky', 'the sheet scrolls'],
+	] as const)
+		test(`keeps the room where it sticks to a list ${where}, and covers the rows there`, async ({ page }) => {
+			await open(page, `/sheeted?room=${how}`);
+			const back = page.locator('[data-k-sheet]').getByRole('button', { name: 'Back' });
+			await expect(back).toBeVisible();
+			const at = (to: number) =>
+				back.evaluate(async (button, to) => {
+					const list = button.closest('.own, .content') as HTMLElement;
+					list.scrollTop = to;
+					for (let i = 0; i < 3; i++) await new Promise((done) => requestAnimationFrame(done));
+					const [box, over, header] = [button, list, button.closest('[data-k-sheet-header]')!].map((it) => it.getBoundingClientRect());
+					const cut = parseFloat(getComputedStyle(list).clipPath.match(/inset\(([\d.]+)px/)?.[1] ?? '0');
+					// Beside the button and beside the handle, in the band.
+					const behind = document.elementFromPoint(header!.right - 30, header!.top - 6);
+					return { scrolled: list.scrollTop, room: Math.round(box!.top - over!.top - cut), top: Math.round(header!.top), row: !!behind?.closest('.stop') };
+				}, to);
+			await expect.poll(async () => (await at(0)).room).toBeGreaterThanOrEqual(4);
+			const first = await at(0);
+			for (const to of [8, 40, 300]) expect(await at(to)).toEqual({ ...first, scrolled: to, row: false });
+		});
+
+	test('leaves a list whose header isn’t first where it was, and draws none of it under the handle', async ({ page }) => {
+		await openListed(page, 'below');
+		const seen = () =>
+			page.locator('.own').evaluate((list) => {
+				const cut = parseFloat(getComputedStyle(list).clipPath.match(/inset\(([\d.]+)px/)?.[1] ?? '0');
+				const handle = document.querySelector('[data-k-sheet-handle]')!.getBoundingClientRect().bottom;
+				return { row: Math.round(list.querySelector('.stop')!.getBoundingClientRect().top - handle), starts: Math.round(list.getBoundingClientRect().top + cut - handle) };
+			});
+		await expect.poll(async () => (await seen()).row).toBe(0);
+		await page.locator('.own').evaluate((it) => it.scrollTo(0, 20));
+		await expect.poll(async () => (await seen()).starts).toBe(0);
 	});
 
 	test('has its title 4 from the back button, and 12 with high contrast', async ({ page }) => {
@@ -887,8 +916,9 @@ test.describe('a header in a list that scrolls by itself', () => {
 		expect(Math.abs((await gap()) - 12)).toBeLessThan(0.6);
 	});
 
-	test('takes no room where there is no header', async ({ page }) => {
+	test('leaves a list with no header where it was', async ({ page }) => {
 		await openListed(page, 'headless');
-		expect(await page.locator('.own').evaluate((it) => [it.style.marginTop, it.style.clipPath])).toEqual(['', '']);
+		const top = await page.locator('.own').evaluate((it) => it.querySelector('.stop')!.getBoundingClientRect().top - document.querySelector('[data-k-sheet-handle]')!.getBoundingClientRect().bottom);
+		expect(Math.round(top)).toBe(0);
 	});
 });

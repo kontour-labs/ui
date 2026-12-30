@@ -50,7 +50,6 @@
 	import SlotContent from '../foundation/SlotContent.svelte';
 	import BarNavigation from '../nav/BarNavigation.svelte';
 	import { useTheme } from '../theme/context.svelte.ts';
-	import { inHeaderRoom } from './header-room.svelte.ts';
 	import { isHidden } from './sheet-detent.ts';
 	import { enclosingSheet, sheetSurroundings } from './sheet-state.svelte.ts';
 
@@ -81,9 +80,6 @@
 	const start = $derived(`calc(var(${leads ? '--k-spacing-xs' : '--k-spacing-md'}) + var(--k-sheet-corner-start, 0px))`);
 	const end = 'calc(var(--k-spacing-xs) + var(--k-sheet-corner-end, 0px))';
 	let leadingHeight = $state(0);
-	/** How much further down it starts, in a list that starts that much further up for it. */
-	let lowered = $state(0);
-	const hears = inHeaderRoom((room) => (lowered = room));
 	// Only one that can be cut off at the top has to say.
 	$effect(() => {
 		if (surroundings?.banded && (leads || ends)) return untrack(() => surroundings.reachUp());
@@ -125,7 +121,7 @@ side sheet, or anywhere else, give it an `onClose`.
 	{#if supporting}<div class="supporting k-type-body-small"><SlotContent content={supporting} /></div>{/if}
 {/snippet}
 
-<div {...rest} class={['header', rest.class]} data-k-sheet-header data-banded={surroundings?.banded ? '' : undefined} style:--_lowered={lowered ? `${lowered}px` : undefined} {@attach hears}>
+<div {...rest} class={['header', rest.class]} data-k-sheet-header data-banded={surroundings?.banded ? '' : undefined}>
 	{#if headerStyle === 'large'}
 		<div class="large" style:padding-inline="{start} {end}">
 			<div class="row" data-controls={leads || ends ? '' : undefined} style:--_leading="{leadingHeight}px">
@@ -161,7 +157,18 @@ side sheet, or anywhere else, give it an `onClose`.
 		padding-bottom: var(--k-spacing-md);
 	}
 	.header[data-banded] {
-		padding-top: calc(var(--k-sheet-reach, 0px) + var(--_lowered, 0px));
+		padding-top: var(--k-sheet-reach, 0px);
+	}
+
+	/* Stuck at the top of what scrolls, its buttons are up in the handle's band, and nothing that passes behind may show there. */
+	:where(.header) {
+		position: relative;
+	}
+	.header:global([data-covers])::before {
+		content: '';
+		position: absolute;
+		inset: -16px 0 100%;
+		background: var(--k-ground);
 	}
 
 	/* As tall as a glyph, whatever is in it: the rest of a button goes over what is above and below. */

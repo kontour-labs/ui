@@ -157,6 +157,9 @@ class SheetHeaderRoomTest {
     @Test
     fun norIsWhatIsAboveTheHeaderInTheList() = runComposeUiTest {
         page(room = true, header = Header.BelowARow)
+        // All of it is there: the list has no room up in the band for it.
+        assertEquals(56f, onNodeWithTag("above").getBoundsInRoot().let { it.bottom - it.top }.value, 0.5f)
+        assertEquals(onNodeWithTag("handle").getBoundsInRoot().bottom.value, onNodeWithTag("above").getBoundsInRoot().top.value, 0.5f)
         assertNoRowUnderTheHandle("at rest")
         runBlocking { list.scrollToItem(0, with(density) { 20.dp.roundToPx() }) }
         waitForIdle()

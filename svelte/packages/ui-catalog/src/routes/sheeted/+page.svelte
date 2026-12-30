@@ -3,7 +3,7 @@ A sheet between two sizes that holds a list put in order by hand, and a part pin
 to its foot that another takes the place of. With `?nested`, a modal sheet is opened
 from inside it. With `?headed`, it is a page of its own: a bar with a picture, stuck
 to the top of a long list. With `?room`, a list that scrolls by itself has a header first
-in it, which has room above for its buttons unless that is `none`, and sticks if it is `sticky`.
+in it, which has room above for its buttons unless that is `none`, and sticks if it is `sticky`. With `sheet` or `sheet-sticky` it is the sheet that scrolls.
 -->
 <script lang="ts">
 	import { BottomSheet, Button, IconButton, ListItem, ModalBottomSheet, ReorderableItem, ReorderableState, SheetDetent, SheetPart, SheetState, TopBar } from '@kontour-labs/ui';

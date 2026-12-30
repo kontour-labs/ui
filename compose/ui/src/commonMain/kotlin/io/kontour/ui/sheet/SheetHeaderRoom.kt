@@ -22,13 +22,13 @@ import androidx.compose.ui.node.LayoutModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.TraversableNode
 import androidx.compose.ui.node.findNearestAncestor
+import androidx.compose.ui.node.requireDensity
 import androidx.compose.ui.node.requireLayoutCoordinates
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import kotlin.math.abs
 
 /**
  * Room above a [SheetHeader] that is the first thing in a list, for what its
@@ -92,23 +92,25 @@ private class HeaderRoomNode : Modifier.Node(), LayoutModifierNode, TraversableN
     var room by mutableIntStateOf(0)
         private set
     private var headed by mutableStateOf(false)
+    private var asked = false
 
     /** How much of the room is cut off again, in pixels: all of it while no header is there. */
     private var cut by mutableFloatStateOf(Float.POSITIVE_INFINITY)
 
-    fun arrived() {
-        headed = true
-    }
-
     /**
-     * [node] is at [coordinates]. It takes the room up with it as it scrolls away, and
-     * where something is above it in the list, that has none of the room to be in.
+     * [node] is at [coordinates]. It takes the room up with it as it scrolls away. Only
+     * one that is at the top when it is first there has any: with something above it in
+     * the list, that would be drawn in the room.
      */
     fun placed(node: InHeaderRoomNode, coordinates: LayoutCoordinates) {
         if (!isAttached) return
         header = node
         val top = requireLayoutCoordinates().localPositionOf(coordinates, Offset.Zero).y + room
-        cut = abs(top).coerceAtMost(room.toFloat())
+        if (!asked) {
+            asked = true
+            headed = top < with(requireDensity()) { HeaderRoom.toPx() }
+        }
+        cut = (-top).coerceIn(0f, room.toFloat())
     }
 
     fun left(node: InHeaderRoomNode) {
@@ -176,7 +178,7 @@ private class InHeaderRoomNode : Modifier.Node(), LayoutModifierNode, GlobalPosi
     private var above: HeaderRoomNode? = null
 
     override fun onAttach() {
-        above = (findNearestAncestor(HeaderRoomKey) as? HeaderRoomNode)?.also { it.arrived() }
+        above = (findNearestAncestor(HeaderRoomKey) as? HeaderRoomNode)
     }
 
     override fun onDetach() {

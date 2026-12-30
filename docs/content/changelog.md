@@ -50,6 +50,9 @@ On `main`, and in the next release.
 
 ### Fixed
 
+- **A `SheetHeader` that sticks to the top keeps the tops of its buttons**, in Svelte. Once
+  the sheet had been scrolled they were cut off again, as if the header had scrolled away.
+  What passes behind the header isn't seen above it either.
 - **A `TimelineList`'s and a `BranchTimeline`'s nodes are in the middle of their labels'
   first lines in any font**, in Svelte. They were placed by Outfit's proportions, and were up
   to a pixel and a half out in others.
