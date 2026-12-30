@@ -2500,6 +2500,9 @@
         "monoFamilies?: Readonly<Record<string, string>>",
         "adjustMetrics?: boolean"
       ] },
+      "ScrollArrows": { "kind": "component", "in": "components/list", "params": [
+        "children: Snippet"
+      ], "extends": ["HTMLAttributes<HTMLDivElement>"] },
       "Scrollbar": { "kind": "component", "in": "components/list", "params": [
         "orientation?: 'vertical' | 'horizontal' = 'vertical'",
         "colour?: Colour",
@@ -4005,6 +4008,7 @@
         "a: LocalDate | null | undefined",
         "b: LocalDate | null | undefined"
       ] },
+      "scrollArrowAnchor": { "kind": "function", "in": "components/list", "params": [] },
       "scrollbar": { "kind": "function", "in": "components/list", "params": [
         "orientation?: 'vertical' | 'horizontal' = 'vertical'",
         "colour?: Colour",

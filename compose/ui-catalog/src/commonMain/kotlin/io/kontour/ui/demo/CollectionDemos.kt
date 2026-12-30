@@ -1,5 +1,7 @@
 package io.kontour.ui.demo
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Row
@@ -8,6 +10,8 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import io.kontour.ui.catalog.apps.transit.dollars
 import io.kontour.ui.components.action.TextButton
+import io.kontour.ui.components.list.scrollArrowAnchor
+import io.kontour.ui.components.list.ScrollArrows
 import io.kontour.ui.dragdrop.DragType
 import io.kontour.ui.dragdrop.DropListState
 import io.kontour.ui.dragdrop.DropStatus
@@ -1391,6 +1395,48 @@ internal val ScrollbarDemo = ComponentDemo(
 private fun <T> DemoScope.changedArgument(knob: Knob<T>): String? =
     this[knob].takeIf { it != knob.default }?.let { "${knob.param} = ${knob.written(it)}" }
 
+// --- ScrollArrows -----------------------------------------------------------
+
+private val arrowNames = Knob.Flag("Words under each", true)
+
+internal val ScrollArrowsDemo = ComponentDemo(
+    slug = "scroll-arrows",
+    name = "ScrollArrows",
+    summary = "Use ScrollArrows round a row that scrolls across, such as nearby stops, so that a mouse can move it too.",
+    knobs = listOf(arrowNames),
+    code = {
+        Sample(
+            "ScrollArrows",
+            "state = row",
+            body = "LazyRow(state = row) {\n    items(stops) { StopPicture(it" +
+                (if (this[arrowNames]) ", Modifier.scrollArrowAnchor()" else "") + ") }\n}",
+            before = "val row = rememberLazyListState()",
+        )
+    },
+) {
+    val row = rememberLazyListState()
+    val named = this[arrowNames]
+    ScrollArrows(state = row, modifier = CollectionWidth) {
+        LazyRow(state = row, horizontalArrangement = Arrangement.spacedBy(Theme.spacing.sm)) {
+            items(12) { StopPicture(it, named) }
+        }
+    }
+}
+
+@Composable
+private fun StopPicture(index: Int, named: Boolean) {
+    Column(verticalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
+        Box(
+            Modifier.scrollArrowAnchor().size(width = 120.dp, height = 80.dp)
+                .background(Theme.colours.surfaceSunken, Theme.shapes.medium),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("${index + 1}", style = Theme.typography.titleMedium)
+        }
+        if (named) Text("Platform ${index + 1}", style = Theme.typography.bodySmall)
+    }
+}
+
 // --- IndexScroller ----------------------------------------------------------
 
 /**
@@ -1642,6 +1688,7 @@ internal val collectionDemos = listOf(
     LoadMoreDemo,
     FadingEdgesDemo,
     ScrollbarDemo,
+    ScrollArrowsDemo,
     IndexScrollerDemo,
     TableDemo,
 )

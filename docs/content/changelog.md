@@ -66,6 +66,11 @@ Compose app has to be compiled again.
 
 ### Added
 
+- **`ScrollArrows`, for moving a row with a mouse.** Put it round a row that scrolls across,
+  and an arrow stands at whichever end there is more past while the pointer is on it. The
+  row can be dragged with the mouse too. Mark a picture that has words under it with
+  `scrollArrowAnchor`, and the arrows are level with that. A finger, the keyboard and a
+  screen reader meet none of it.
 - **`CodeInput` takes a `shape`, `colours` and `metrics`**, as every other field does.
 - **Defaults that were only written into a signature have names**, in Compose, so an app can
   say "twice the usual": `CodeInputDefaults.Length`, `BadgeDefaults.Max`,

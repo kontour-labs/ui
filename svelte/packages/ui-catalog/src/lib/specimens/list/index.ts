@@ -23,6 +23,7 @@ export const list: Specimen[] = [
 	{ name: 'IndexScroller', slug: 'indexscroller', draw: 'IndexScroller', role: 'slider', accessibleName: 'Section index', reportsDisabled: true },
 	{ name: 'ListSection', slug: 'listsection', draw: 'ListSection', role: null },
 	{ name: 'ListSection without rows', slug: 'listsection-without rows', draw: 'ListSectionWithoutRows', role: null },
+	{ name: 'ScrollArrows', slug: 'scrollarrows', draw: 'ScrollArrows', role: null },
 	{ name: 'Scrollbar', slug: 'scrollbar', draw: 'Scrollbar', role: null },
 	{
 		name: 'SplitListItem',

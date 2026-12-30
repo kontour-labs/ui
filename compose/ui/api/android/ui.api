@@ -1632,6 +1632,11 @@ public final class io/kontour/ui/components/list/ReorderableState {
 	public final fun stop ()V
 }
 
+public final class io/kontour/ui/components/list/ScrollArrowsKt {
+	public static final fun ScrollArrows (Landroidx/compose/foundation/gestures/ScrollableState;Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/layout/PaddingValues;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun scrollArrowAnchor (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)Landroidx/compose/ui/Modifier;
+}
+
 public final class io/kontour/ui/components/list/ScrollbarDefaults {
 	public static final field $stable I
 	public static final field INSTANCE Lio/kontour/ui/components/list/ScrollbarDefaults;

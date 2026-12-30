@@ -16,6 +16,8 @@ export { default as SwipeToDismiss, type SwipeToDismissProps } from './SwipeToDi
 export type { SwipeAction, SwipeValue } from './swipe-actions.ts';
 export { default as ListSection, type ListSectionProps } from './ListSection.svelte';
 export { default as LoadMore, type LoadMoreProps, type LoadMoreStatus } from './LoadMore.svelte';
+export { scrollArrowAnchor } from './scroll-arrows.ts';
+export { default as ScrollArrows, type ScrollArrowsProps } from './ScrollArrows.svelte';
 export { scrollbar, type ScrollbarOptions } from './scrollbar.ts';
 export { default as Scrollbar, type ScrollbarProps } from './Scrollbar.svelte';
 export { default as SectionHeader, type SectionHeaderProps } from './SectionHeader.svelte';

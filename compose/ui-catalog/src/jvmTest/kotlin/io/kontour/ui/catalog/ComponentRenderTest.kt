@@ -317,6 +317,7 @@ class ComponentRenderTest {
             "Skeleton" to "a placeholder, deliberately faint, and announced as loading",
             "Redacted" to "a placeholder, as `Skeleton` is; the cards around its bars keep their edges",
             "Modifier.marquee" to "text scrolling in a clipped line; the text is the component",
+            "ScrollArrows" to "a row cut off where it scrolls on; its items keep their edges, and an arrow has one",
             // Text or marks on the page, with no container: there is no ground to
             // tell from the page, and a walk down the middle crosses the gaps
             // between words and marks. Their ink is held to text contrast by the

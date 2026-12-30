@@ -1,5 +1,7 @@
 package io.kontour.ui.contract
 
+import androidx.compose.foundation.horizontalScroll
+import io.kontour.ui.components.list.ScrollArrows
 import io.kontour.ui.demo.DemoWindow
 import io.kontour.ui.demo.demoCalendarEvents
 import io.kontour.ui.components.calendar.rememberEventCalendarState
@@ -3276,6 +3278,18 @@ val componentRegistry: List<ComponentSpec> = buildList {
                     enabled = enabled,
                     alphabet = IndexAlphabet.Latin,
                 )
+            }
+        }
+    )
+
+    add(
+        // As it is with no pointer on it: only the row, for the arrows are a mouse's.
+        ComponentSpec("ScrollArrows", role = null, underContract = false) { modifier, _, _ ->
+            val row = rememberScrollState()
+            ScrollArrows(state = row, modifier = modifier.width(240.dp)) {
+                Row(Modifier.horizontalScroll(row), horizontalArrangement = Arrangement.spacedBy(Theme.spacing.xs)) {
+                    repeat(12) { Tag { +"Route ${it + 1}" } }
+                }
             }
         }
     )
