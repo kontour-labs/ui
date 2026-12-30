@@ -64,11 +64,15 @@ export class WheelTurns {
 	/**
 	 * A turn at `at` milliseconds, by `by` pixels, down being positive. `busy` is
 	 * whether the sheet is on its way somewhere, and `canStep` whether it has
-	 * anywhere to go that way.
+	 * anywhere to go that way. `landing` is whether it is on its way to its top as
+	 * this goes down the content: another gesture made then is the content's, which
+	 * is all there is left for it to be. It was swallowed until the sheet had
+	 * settled, the spring's slow tail and all.
 	 */
-	turn(at: number, by: number, busy: boolean, canStep: boolean): WheelTurn {
+	turn(at: number, by: number, busy: boolean, canStep: boolean, landing = false): WheelTurn {
 		const [way, size, gap, gapBefore] = [Math.sign(by), Math.abs(by), at - this.#last, this.#gap];
-		if (gap > quiet || way !== this.#way) {
+		const another = gap > quiet || way !== this.#way;
+		if (another) {
 			// A wheel turned slowly is a gesture a notch, and it still adds up.
 			if (this.#stage !== 'asking' || way !== this.#way || gap > slowestNotch) this.#travel = 0;
 			this.#stage = 'asking';
@@ -83,6 +87,10 @@ export class WheelTurns {
 
 		if (this.#stage === 'content') return 'content';
 		if (this.#stepped) this.#measure(at);
+		if (landing && (another || (size >= few && this.#pushedAgain(at)))) {
+			this.#stage = 'content';
+			return 'content';
+		}
 		if (busy) {
 			this.#stage = 'resting';
 			return 'hold';
@@ -132,6 +140,12 @@ export class WheelTurns {
 		const spun = size >= enough && this.#run.every((each) => each.size === size);
 		if (this.#stepped && !spun && now < this.#least * grown) return false;
 		return now >= this.#over(at - 2 * stretch, at - stretch) * shrunk;
+	}
+
+	/** Whether it has eased off since it moved the sheet, and clearly grown again. */
+	#pushedAgain(at: number): boolean {
+		const now = this.#over(at - stretch, at);
+		return this.#stepped && now >= enough && now >= this.#least * grown;
 	}
 
 	/** How hard the gesture is being made, for its easing off and growing again. */

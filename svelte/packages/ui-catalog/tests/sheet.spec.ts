@@ -215,6 +215,19 @@ test('a flick on a trackpad is one place, however long its tail', async ({ page 
 	expect(await top(page)).toBe(peek);
 });
 
+test('a flick made while it is on its way to its top is its list’s', async ({ page }) => {
+	const { half } = await openStill(page);
+	await turn(page, flick);
+	await page.clock.runFor(300);
+	expect(await top(page)).toBe(half);
+	const push = Array.from({ length: 10 }, () => 30);
+	expect(await turn(page, push)).toBe(0);
+	await page.clock.runFor(180);
+	expect(await turn(page, push)).toBe(push.length);
+	await page.clock.runFor(500);
+	expect(await top(page)).toBe(0);
+});
+
 test('fingers that go on pushing move it one place, however long they do', async ({ page }) => {
 	const { half } = await openStill(page);
 	const push = (turns: number) => Array.from({ length: turns }, (_, at) => 20 + (at % 3));

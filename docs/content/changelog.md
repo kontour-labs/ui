@@ -100,6 +100,10 @@ Compose app has to be compiled again.
 
 ### Fixed
 
+- **The list in a sheet scrolls while the sheet is still landing at its top.** Opened to full
+  by a swipe on its list, a `BottomSheet` in Compose held a second swipe until it had quite
+  settled, and in both libraries a second flick of a wheel or a trackpad did nothing. Pulled
+  down before it lands, the sheet is still caught.
 - **`transformGesture` moves with two fingers in the middle of a pinch or a twist**, where a
   trackpad reports it. That movement was dropped. A pinch straight after a scroll is
   heard at once too, where the Compose library left it to the browser to zoom the page.

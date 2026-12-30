@@ -1602,6 +1602,9 @@ class SheetState internal constructor(
      * Now such a finger is judged as on a settled sheet, and a list under it
      * takes a drag as it would at rest. On the way to the lowest detent or away,
      * the sheet is all that shows and a finger on it still catches it.
+     *
+     * With it on, a finger catches the sheet wherever it is going, and only one
+     * that goes up on the way to its top is let go: see [landsAtItsTop].
      */
     internal fun landsUnderContent(): Boolean {
         if (scrollExpands || !isMoving) return false
@@ -1610,6 +1613,15 @@ class SheetState internal constructor(
         val to = anchoredState.anchors.positionOf(target)
         val lowest = lowestAnchored(allowedDetents)
         return !to.isNaN() && !lowest.isNaN() && to < lowest - 0.5f
+    }
+
+    /** Whether the sheet is on its way to the highest detent it may rest at, of any it has. */
+    internal fun landsAtItsTop(): Boolean {
+        val target = anchoredState.targetValue
+        if (!isMoving || target == SheetDetent.Hidden) return false
+        val to = anchoredState.anchors.positionOf(target)
+        val highest = highestAnchored(allowedDetents)
+        return !to.isNaN() && !highest.isNaN() && to <= highest + 0.5f
     }
 
     /**
@@ -1625,7 +1637,10 @@ class SheetState internal constructor(
      * has landed: a pull at a list's top would fight the animation for the
      * offset, and a list let go would throw the sheet at the list's speed.
      */
-    private fun landingOnItsOwn(): Boolean = leftToLand && isMoving
+    private fun landingOnItsOwn(): Boolean = leftToLand && (isMoving || carryingOn)
+
+    /** Set by `sheetDrag` from when it lets a caught sheet go on to its top until it is there: it isn't moving for the first of that. */
+    internal var carryingOn: Boolean = false
 
     /**
      * How far down from the sheet's top a finger is on its handle or a part

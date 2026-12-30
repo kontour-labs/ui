@@ -16,6 +16,7 @@ import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.input.pointer.positionChangeIgnoreConsumed
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.unit.Velocity
 import kotlin.coroutines.cancellation.CancellationException
@@ -190,11 +191,20 @@ internal fun Modifier.sheetDrag(
             // leaves it to this one at the slop, which catches the sheet then.
             // The handle and a part pinned to the top still catch it at once.
             // See [SheetState.landsUnderContent].
+            //
+            // **And with `scrollExpands` on, once a caught finger goes up**, where
+            // the sheet was on its way to its top. There is nothing more of the
+            // sheet to draw up, so the drag is the list's, from inside its own
+            // slop, and the sheet goes on landing under it. It was held for its
+            // last few pixels, the spring's slow tail and all, and the list had
+            // none of the swipe. Reported from Anyways' stop board, 2026-12-30.
+            // Still, or going down, it holds the sheet as any other catch does.
             val leftToLand = state.landsUnderContent() && down.position.y >= state.grabBand
             state.leftToLand = leftToLand
             val caught = state.isMoving && !leftToLand
             if (clicked && !caught) return@awaitEachGesture
             val aimed = if (caught) anchored.targetValue else null
+            val upIsTheLists = caught && state.scrollExpands && down.position.y >= state.grabBand && state.landsAtItsTop()
             val pass = if (caught) PointerEventPass.Initial else PointerEventPass.Main
             val catchSlop = if (clicked) Float.POSITIVE_INFINITY else viewConfiguration.touchSlop * if (down.type == PointerType.Mouse) MouseSlopRatio else CatchSlop
             var taken = !caught
@@ -300,7 +310,35 @@ internal fun Modifier.sheetDrag(
                     if (!taken) {
                         held += moved
                         val steep = abs(held.y) >= abs(held.x) * SheetDragSlop
-                        if (steep && abs(held.y) >= catchSlop) {
+                        if (steep && held.y <= -catchSlop && upIsTheLists && aimed != null) {
+                            state.leftToLand = true
+                            state.carryingOn = true
+                            deltas.close()
+                            interactions.tryEmit(DragInteraction.Cancel(start))
+                            scope.launch {
+                                try {
+                                    dragging.join()
+                                    if (!dragging.isCancelled) state.carryOn(aimed)
+                                } finally {
+                                    state.carryingOn = false
+                                }
+                            }
+                            // The list's, if there is one to have it. If not, nothing's:
+                            // a carousel would take what the swipe has of across.
+                            var offered = false
+                            var theirs = false
+                            while (true) {
+                                val before = if (theirs) null else awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id }
+                                    .takeIf { offered }
+                                before?.consume()
+                                val after = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
+                                if (after == null || !after.pressed) return@awaitEachGesture
+                                if (before != null) continue
+                                theirs = theirs || after.isConsumed
+                                held += after.positionChangeIgnoreConsumed()
+                                offered = !theirs && abs(held.y) >= viewConfiguration.touchSlop
+                            }
+                        } else if (steep && abs(held.y) >= catchSlop) {
                             taken = true
                         } else if (!steep && abs(held.x) >= catchSlop) {
                             letGo = true

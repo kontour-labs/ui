@@ -31,7 +31,7 @@ class SheetTurnsFixtureTest {
                 val by = row[1].count
                 now += row[0].count
                 val to = at + by.sign
-                var turn = turns.turn(now, by.toFloat(), busy = now < lands, canStep = to in 0..2)
+                var turn = turns.turn(now, by.toFloat(), busy = now < lands, canStep = to in 0..2, landing = now < lands && at == 2 && by > 0)
                 if (turn == SheetTurn.Ask) {
                     turn = when {
                         each["owned"] == true || (by < 0 && scrolled > 0) -> SheetTurn.Content.also { turns.leave() }

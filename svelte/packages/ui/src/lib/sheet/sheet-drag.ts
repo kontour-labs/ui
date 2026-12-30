@@ -13,6 +13,8 @@ export interface DraggedSheet {
 	readonly scrollsInPlace: boolean;
 	/** Whether it is on its way to somewhere a list scrolls in place, and a finger on the list leaves it to land. */
 	readonly landing: boolean;
+	/** Whether it is on its way as far up as it goes. */
+	readonly opening: boolean;
 	/** Whether there is more in it than shows. */
 	readonly cutOff: boolean;
 	/** Whether scrolling moves it before what is in it. */
@@ -316,7 +318,7 @@ export function sheetDrag({ sheet, onGesture, onHandOver, canStep, onStep, grabB
 			const way = event.deltaY > 0 ? 'up' : 'down';
 			const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? element.clientHeight : 1;
 			const busy = sheet.moving || finger !== undefined || mouse?.dragging === true;
-			let turn = turns.turn(event.timeStamp, event.deltaY * unit, busy, (way === 'down' || sheet.cutOff) && canStep?.(way) === true);
+			let turn = turns.turn(event.timeStamp, event.deltaY * unit, busy, (way === 'down' || sheet.cutOff) && canStep?.(way) === true, way === 'up' && sheet.opening);
 			if (!sheet.scrollExpands && way === 'up') return wheelInPlace(event, turn);
 			if (turn === 'ask') {
 				if (contentFirst(event)) return turns.leave();

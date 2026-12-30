@@ -491,6 +491,9 @@ export class SheetState {
 			get landing() {
 				return !state.#scrollExpands && state.#moving && !isHidden(state.#target) && (state.#at(state.#target) ?? NaN) < state.#lowest - 0.5;
 			},
+			get opening() {
+				return state.#moving && !isHidden(state.#target) && (state.#at(state.#target) ?? NaN) <= state.#highest + 0.5;
+			},
 			get moving() {
 				return state.#moving;
 			},

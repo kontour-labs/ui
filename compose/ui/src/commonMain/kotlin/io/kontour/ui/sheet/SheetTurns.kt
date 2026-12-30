@@ -63,14 +63,18 @@ internal class SheetTurns {
     /**
      * A turn at [at] milliseconds, by [by] dp, down the content being positive.
      * [busy] is whether the sheet is on its way somewhere, and [canStep] whether
-     * it has anywhere to go that way.
+     * it has anywhere to go that way. [landing] is whether it is on its way to its
+     * top as this goes down the content: another gesture made then is the
+     * content's, which is all there is left for it to be. It was swallowed until
+     * the sheet had settled, the spring's slow tail and all.
      */
-    fun turn(at: Long, by: Float, busy: Boolean, canStep: Boolean): SheetTurn {
+    fun turn(at: Long, by: Float, busy: Boolean, canStep: Boolean, landing: Boolean = false): SheetTurn {
         val way = sign(by)
         val size = abs(by)
         val gapBefore = gap
         gap = at - last
-        if (gap > Quiet || way != this.way) {
+        val another = gap > Quiet || way != this.way
+        if (another) {
             // A wheel turned slowly is a gesture a notch, and it still adds up.
             if (stage != Stage.Asking || way != this.way || gap > SlowestNotch) travel = 0f
             stage = Stage.Asking
@@ -85,6 +89,10 @@ internal class SheetTurns {
 
         if (stage == Stage.Content) return SheetTurn.Content
         if (stepped) measure(at)
+        if (landing && (another || size >= Few && pushedAgain(at))) {
+            stage = Stage.Content
+            return SheetTurn.Content
+        }
         if (busy) {
             stage = Stage.Resting
             return SheetTurn.Hold
@@ -142,6 +150,12 @@ internal class SheetTurns {
         val spun = size >= Enough && run.all { it.size == size }
         if (stepped && !spun && now < least * Grown) return false
         return now >= over(at - 2 * Stretch, at - Stretch) * Shrunk
+    }
+
+    /** Whether it has eased off since it moved the sheet, and clearly grown again. */
+    private fun pushedAgain(at: Long): Boolean {
+        val now = over(at - Stretch, at)
+        return stepped && now >= Enough && now >= least * Grown
     }
 
     /** How hard the gesture is being made, for its easing off and growing again. */
