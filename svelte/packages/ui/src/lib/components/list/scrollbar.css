@@ -24,6 +24,15 @@
  * and drawn while the content moves.
  */
 .k-scrollbar {
+	/* What it isn't told is its own to say, and not what it is over. */
+	--_colour: initial;
+	--_thickness: initial;
+	--_hovered: initial;
+	--_corner: initial;
+	--_clear-top: initial;
+	--_clear-bottom: initial;
+	--_clear-start: initial;
+	--_clear-end: initial;
 	--_thick: var(--_thickness, var(--k-scrollbar-thickness));
 	--_wide: var(--_hovered, var(--k-scrollbar-hovered-thickness));
 	--_margin: var(--k-spacing-xxs);

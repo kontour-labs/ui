@@ -76,7 +76,7 @@ test.describe('TextButton', () => {
 	test('is a finger’s size to press, and the text’s size to look at', async ({ browser }) => {
 		const phone = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 800 } });
 		const page = await phone.newPage();
-		await page.goto('/components/text-button');
+		await open(page, '/components/text-button');
 		const about = button(page, 'About this stop');
 		expect((await box(about)).height).toBeLessThan(20);
 		// The words under it are nearer than its reach, and what is between them is shared.

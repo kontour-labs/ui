@@ -495,6 +495,11 @@ and a week, and Home and End to either end.
 
 <style>
 	:where(.activity) {
+		/* What it isn't told is its own to say, and not what it is in. */
+		--_shape: initial;
+		--_corner: initial;
+		--_label: initial;
+		--_selection: initial;
 		--_rounded: var(--_shape, min(20%, var(--k-shape-extra-small)));
 		--_smoothed: var(--_corner, var(--k-corner-shape));
 		/* The least it can be is a scroller with nothing in view, and the most its days at their largest. */

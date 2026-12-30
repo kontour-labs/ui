@@ -670,6 +670,10 @@ scrolls. For views of one thing, which the reader doesn't open and close, use a
 
 <style>
 	.strip {
+		/* What it isn't told is its own to say, and not what it is in. */
+		--_container: initial;
+		--_content: initial;
+		--_selected-content: initial;
 		--_height: 48px;
 		--_foot: var(--k-spacing-xs);
 		--_gap: var(--k-spacing-xs);

@@ -68,6 +68,8 @@ A bar that fills as something gets done, or runs while there is no saying how fa
 
 <style>
 	.bar {
+		/* Its own, and not that of a gauge it is in. */
+		--_track: initial;
 		position: relative;
 		width: 100%;
 		height: var(--_height);

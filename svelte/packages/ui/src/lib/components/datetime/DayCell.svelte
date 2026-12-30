@@ -117,6 +117,9 @@ hears its presses, by its `data-date`.
 
 <style>
 	.day {
+		/* What it isn't told is its own to say, and not what it is in. */
+		--_ink: initial;
+		--_own: initial;
 		--_fill: var(--_own, transparent);
 		--_circle: calc(var(--_row) - 2px);
 		--_number: calc(var(--k-type-body-medium-size) * var(--k-type-body-medium-line-height));
