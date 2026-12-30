@@ -105,6 +105,12 @@ Compose app has to be compiled again.
 - **A `SheetHeader`'s buttons aren't cut off at the top** under a sheet's handle when they are
   hovered, pressed or focused, and can be pressed all the way up. The sheet is no taller.
   This is Svelte only.
+- **A sheet opened from inside another sheet comes up from the bottom of the window**, and not
+  from part of the way up. What is in any overlay now measures itself in the window from the
+  start, wherever it is written. This is Svelte only.
+- **A `Popover` over its anchor is in the right place from the first frame that what is in it
+  changes height**, and so is a menu. It was drawn once from where it had been, and then
+  jumped. This is Svelte only.
 - **`uppercaseLabels` reaches every label it does in Compose**: `Tag`, `TextButton`, a `TabBar`'s
   tabs and `NavExpandingSlot` ignored it. This is Svelte only.
 - **A tone's colours are there in a production build.** This is Svelte only. A `Banner`,

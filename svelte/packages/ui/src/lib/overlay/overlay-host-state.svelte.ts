@@ -27,6 +27,8 @@ export class Shown {
 	/** How far through arriving, or back through leaving. */
 	progress = $state(0);
 	element = $state.raw<HTMLElement>();
+	/** Puts its layer in the stack, if there is one yet. `HostedEntry`'s, and called before anything in the layer has measured itself. */
+	place?: (element: HTMLElement) => void;
 	/** What it was opened from. */
 	readonly from: HTMLElement | undefined;
 	/** Whether the focus was in it when it began to go. */

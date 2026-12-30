@@ -690,3 +690,20 @@ test('a header’s title keeps off its back button, for the shape it shows under
 	const gap = () => header.evaluate((it) => Math.round(it.querySelector('[role=heading]')!.getBoundingClientRect().left - it.querySelector('button')!.getBoundingClientRect().right));
 	await expect.poll(gap).toBe(8);
 });
+
+test('a sheet opened from inside another comes up from the bottom of the window', async ({ page }) => {
+	await open(page, '/sheeted?nested');
+	const first = await page.evaluate(async () => {
+		const seen: number[] = [];
+		const frame = () => new Promise((done) => requestAnimationFrame(done));
+		[...document.querySelectorAll('button')].find((it) => it.textContent?.trim() === 'Rename')!.click();
+		for (let i = 0; i < 40 && seen.length < 3; i++) {
+			await frame();
+			const top = document.querySelector('[role=dialog][data-k-sheet]')?.getBoundingClientRect().top;
+			if (top !== undefined) seen.push(top);
+		}
+		return seen[0]! / innerHeight;
+	});
+	expect(first).toBeGreaterThan(0.9);
+	await expect(page.getByRole('dialog', { name: 'Rename' })).toBeInViewport();
+});
