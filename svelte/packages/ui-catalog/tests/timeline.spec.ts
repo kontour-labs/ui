@@ -575,3 +575,30 @@ test.describe('a journey', () => {
 		await expect.poll(reached).toEqual([false, false, true, true]);
 	});
 });
+
+test("a list's node is in the middle of its label's first line in any font, and its legs are as far from it on both sides", async ({ page }) => {
+	await open(page, '/components/timeline-list');
+	const list = listIn(page);
+	const seen = new Set<number>();
+	for (const font of ['', 'Georgia, serif', 'monospace', 'sans-serif']) {
+		await list.evaluate((it, font) => {
+			for (const words of it.querySelectorAll<HTMLElement>('.k-type-body-medium')) words.style.fontFamily = font;
+		}, font);
+		await list.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+		const rows = await list.evaluate((ol) =>
+			[...ol.children].map((row) => {
+				const [label, node] = [row.querySelector('.label')!, row.querySelector('.k-rail-node')!].map((it) => it.getBoundingClientRect());
+				const cell = (side: string) => row.querySelector(`.k-rail-cell.${side}`)?.getBoundingClientRect();
+				return { label: label!.top + label!.height / 2, node: node!.top + node!.height / 2, above: node!.top - (cell('above')?.bottom ?? node!.top - 2), below: (cell('below')?.top ?? node!.bottom + 2) - node!.bottom };
+			}),
+		);
+		seen.add(await list.locator('.label').first().evaluate((it) => it.getBoundingClientRect().height));
+		for (const row of rows) {
+			expect(Math.abs(row.node - row.label), font).toBeLessThan(0.1);
+			expect(Math.abs(row.above - 2), font).toBeLessThan(0.1);
+			expect(Math.abs(row.below - 2), font).toBeLessThan(0.1);
+		}
+	}
+	// Or it has tried only one.
+	expect(seen.size).toBeGreaterThan(1);
+});
