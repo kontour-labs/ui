@@ -66,6 +66,7 @@
     { "compose": "LazyListScope.listSection", "svelte": "ListSection", "why": "The same: a key on the `{#each}` is what its rows move by." },
     { "compose": "List.indexedBy", "svelte": ["indexedBy", "IndexedByOptions"], "why": "A function that takes the list first, and what can be left out by name." },
     { "compose": "Modifier.scrollbar", "svelte": ["scrollbar", "ScrollbarOptions"], "why": "An attachment, with its options in an object." },
+    { "compose": "Modifier.scrollArrowAnchor", "svelte": "scrollArrowAnchor", "why": "The same." },
     { "compose": "Modifier.fadingEdges", "svelte": ["fadingEdges", "FadingEdgesOptions"], "why": "The same." },
     { "compose": "ListItemSplit.ratio", "svelte": null, "why": "`{ start: 3, end: 1 }`, one of the forms of the union." },
     { "compose": "rememberScrollbarListState", "svelte": null, "why": "It measures rows that a lazy list hasn't drawn, for the bar to know how long they all are. The browser has laid out every row, and `scrollHeight` is that." },
@@ -492,6 +493,10 @@
     ],
     "Scrollbar": [
       { "compose": "state", "svelte": "scroller", "why": "The element itself, which has all that a scroller's state is asked for." }
+    ],
+    "ScrollArrows": [
+      { "compose": "state", "svelte": null, "why": "It is on the row inside, which has it." },
+      { "compose": "contentPadding", "svelte": null, "why": "It is read from the row's own CSS." }
     ],
     "Modifier.scrollbar": [
       { "compose": "state", "svelte": null, "why": "It is on the scroller, which has it." }

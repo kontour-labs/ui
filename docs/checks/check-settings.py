@@ -363,6 +363,7 @@ MOVEMENT_ALLOWED = {
     "TopBar.kt:LargeBar": "the collapse follows the scroll the reader is making",
     "TopBar.kt:HeroDots": "`CarouselState.animateScrollToPage` jumps under reduced motion, "
     "from the flag `rememberCarouselState` reads",
+    "ScrollArrows.kt:ScrollArrow": "stands where the row's pictures are; `ScrollArrows` jumps under reduced motion",
     "Scrollbar.kt:Scrollbar": "the thumb follows the scroll the reader is making",
     "BottomSheet.kt:atVisibleFoot": "keeps an element at the foot the sheet shows, which "
     "moves only as the sheet does; the sheet's own moves are what this rule checks",

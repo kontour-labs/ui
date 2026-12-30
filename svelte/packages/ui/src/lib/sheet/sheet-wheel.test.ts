@@ -22,7 +22,7 @@ function play(each: Case) {
 		for (let i = 0; i < times; i++) {
 			now += gap!;
 			const to = at + Math.sign(by!);
-			let turn = turns.turn(now, by!, now < lands, to >= 0 && to <= 2);
+			let turn = turns.turn(now, by!, now < lands, to >= 0 && to <= 2, now < lands && at === 2 && by! > 0);
 			if (turn === 'ask') {
 				if (owned || (by! < 0 && scrolled > 0)) {
 					turns.leave();

@@ -1,5 +1,6 @@
 import type { Attachment } from 'svelte/attachments';
 import { carriesAtOnce, isCarrying } from '../dragdrop/pick-up.ts';
+import { keptPress } from '../interaction/keeps-presses.ts';
 import { coast, FingerTrack } from './sheet-physics.ts';
 import { WheelTurns, type WheelTurn } from './sheet-wheel.ts';
 
@@ -13,6 +14,8 @@ export interface DraggedSheet {
 	readonly scrollsInPlace: boolean;
 	/** Whether it is on its way to somewhere a list scrolls in place, and a finger on the list leaves it to land. */
 	readonly landing: boolean;
+	/** Whether it is on its way as far up as it goes. */
+	readonly opening: boolean;
 	/** Whether there is more in it than shows. */
 	readonly cutOff: boolean;
 	/** Whether scrolling moves it before what is in it. */
@@ -74,6 +77,8 @@ const pressable = 'a, button, input, textarea, select, label, summary, video, au
 
 /** Marks what is turned or pulled up and down by itself, such as a wheel: a drag that begins on it is never the sheet's. */
 const ownsDrags = '[data-k-own-drag]';
+/** What heads a sheet: a drag that begins on it is the sheet's, even where it is stuck to the top of a list. */
+const heads = '[data-k-sheet-header], [data-k-top-bar]';
 /** What the reader is in, rather than what the sheet holds, and which scrolls by itself while it can. */
 const ownsWheel = 'textarea, select, [contenteditable]:not([contenteditable="false"])';
 
@@ -89,6 +94,8 @@ const ownsWheel = 'textarea, select, [contenteditable]:not([contenteditable="fal
  * - Anything else is the browser's own scrolling, which nothing here can match.
  *   It stops at the top of the list and doesn't go on to the sheet, which is
  *   Compose's rule as well.
+ * - **On a header or a top bar it is the sheet's wherever the list is**, but for up
+ *   with the sheet at its top, where there is only the list left to move.
  *
  * A mouse drags it by whatever isn't a control or a word, or something in it that the
  * mouse carries, as it does a row that is put in order.
@@ -115,6 +122,7 @@ export function sheetDrag({ sheet, onGesture, onHandOver, canStep, onStep, grabB
 		let caught = false;
 		let landing = false;
 		let handed = false;
+		let byHeader = false;
 		let coasting: number | undefined;
 
 		const stopCoasting = () => {
@@ -137,7 +145,7 @@ export function sheetDrag({ sheet, onGesture, onHandOver, canStep, onStep, grabB
 		const move = (by: number) => {
 			let left = by;
 			// Back down: what the finger scrolled of the list comes back before the sheet moves.
-			if (left > 0 && list && list.scrollTop > 0) {
+			if (left > 0 && list && list.scrollTop > 0 && (handed || !byHeader)) {
 				const before = list.scrollTop;
 				list.scrollTop = before - left;
 				left -= before - list.scrollTop;
@@ -166,7 +174,8 @@ export function sheetDrag({ sheet, onGesture, onHandOver, canStep, onStep, grabB
 			track = new FingerTrack(event.timeStamp);
 			list = scroller(event.target, element, 'y');
 			const grabbed = touch.clientY - element.getBoundingClientRect().top < (grabBand?.() ?? 0);
-			landing = sheet.landing && !grabbed && list !== undefined;
+			byHeader = (event.target as Element).closest(heads) !== null;
+			landing = sheet.landing && !grabbed && !byHeader && list !== undefined;
 			caught = sheet.moving && !landing;
 			if (caught) sheet.hold();
 		};
@@ -176,8 +185,8 @@ export function sheetDrag({ sheet, onGesture, onHandOver, canStep, onStep, grabB
 			if (Math.abs(dy) < Math.abs(dx) * (across ? steepness : 1)) return 'across';
 			if (caught) return 'sheet';
 			if (landing) return 'browser';
-			if (dy < 0) return (sheet.expanded || sheet.scrollsInPlace) && list ? 'browser' : 'sheet';
-			return list && list.scrollTop > 0 ? 'browser' : 'sheet';
+			if (dy < 0) return (sheet.expanded || (sheet.scrollsInPlace && !byHeader)) && list ? 'browser' : 'sheet';
+			return list && list.scrollTop > 0 && !byHeader ? 'browser' : 'sheet';
 		};
 
 		const moved = (event: TouchEvent) => {
@@ -235,19 +244,25 @@ export function sheetDrag({ sheet, onGesture, onHandOver, canStep, onStep, grabB
 			mouse = undefined;
 			hearMouse(false);
 		};
-		const mouseDown = (event: PointerEvent) => {
+		const mouseDown = (event: PointerEvent, kept = false) => {
 			if (event.pointerType !== 'mouse' || event.button !== 0 || mouse || event.defaultPrevented || carriesAtOnce(event)) return;
 			const target = event.target as Element;
 			if (target.closest(ownsDrags)) return;
 			const grip = target.closest('[data-k-sheet-handle]');
 			if (!grip && target.closest(pressable) !== element.closest(pressable)) return;
-			const held = grip ?? target.closest('[data-k-sheet-header]');
+			// What a bar kept has none of its words to select either.
+			const held = grip ?? (kept || target.closest(heads));
 			if (!held && onWords(target, event.clientX, event.clientY)) return;
 			// On a scrollbar.
 			if (target !== element && event.offsetX > (target as HTMLElement).clientWidth && target.scrollHeight > target.clientHeight) return;
 			mouse = { id: event.pointerId, x: event.clientX, y: event.clientY, dragging: false };
 			track = new FingerTrack(event.timeStamp);
 			hearMouse(true);
+		};
+		const barDown = (event: Event) => mouseDown((event as CustomEvent<PointerEvent>).detail, true);
+		// Or the browser carries off the picture it was pressed on instead.
+		const noCarrying = (event: DragEvent) => {
+			if (mouse) event.preventDefault();
 		};
 		const mouseMove = (event: PointerEvent) => {
 			if (event.pointerId !== mouse?.id) return;
@@ -316,7 +331,7 @@ export function sheetDrag({ sheet, onGesture, onHandOver, canStep, onStep, grabB
 			const way = event.deltaY > 0 ? 'up' : 'down';
 			const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? element.clientHeight : 1;
 			const busy = sheet.moving || finger !== undefined || mouse?.dragging === true;
-			let turn = turns.turn(event.timeStamp, event.deltaY * unit, busy, (way === 'down' || sheet.cutOff) && canStep?.(way) === true);
+			let turn = turns.turn(event.timeStamp, event.deltaY * unit, busy, (way === 'down' || sheet.cutOff) && canStep?.(way) === true, way === 'up' && sheet.opening);
 			if (!sheet.scrollExpands && way === 'up') return wheelInPlace(event, turn);
 			if (turn === 'ask') {
 				if (contentFirst(event)) return turns.leave();
@@ -327,7 +342,10 @@ export function sheetDrag({ sheet, onGesture, onHandOver, canStep, onStep, grabB
 			if (turn === 'step') onStep?.(way);
 		};
 
-		element.addEventListener('pointerdown', mouseDown);
+		const pressed = (event: PointerEvent) => mouseDown(event);
+		element.addEventListener('pointerdown', pressed);
+		element.addEventListener(keptPress, barDown);
+		element.addEventListener('dragstart', noCarrying);
 		element.addEventListener('touchstart', down, { passive: true });
 		element.addEventListener('touchmove', moved, { passive: false });
 		element.addEventListener('touchend', up);
@@ -335,7 +353,9 @@ export function sheetDrag({ sheet, onGesture, onHandOver, canStep, onStep, grabB
 		element.addEventListener('wheel', wheel, { passive: false });
 		return () => {
 			stopCoasting();
-			element.removeEventListener('pointerdown', mouseDown);
+			element.removeEventListener('pointerdown', pressed);
+			element.removeEventListener(keptPress, barDown);
+			element.removeEventListener('dragstart', noCarrying);
 			hearMouse(false);
 			element.removeEventListener('touchstart', down);
 			element.removeEventListener('touchmove', moved);

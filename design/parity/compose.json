@@ -2740,6 +2740,7 @@
         "onEnded: (TransformGestureValue) -> Unit = {}",
         "onChanged: (TransformGestureValue) -> Unit"
       ] },
+      "Modifier.scrollArrowAnchor": { "kind": "composable", "in": "ui/components/list", "params": [] },
       "Modifier.scrollbar": { "kind": "composable", "in": "ui/components/list", "params": [
         "state: ScrollableState",
         "orientation: Orientation = Orientation.Vertical",
@@ -3835,6 +3836,12 @@
         "families: Map<String, FontFamily> = emptyMap()",
         "monoFamilies: Map<String, FontFamily> = emptyMap()",
         "adjustMetrics: Boolean = true"
+      ] },
+      "ScrollArrows": { "kind": "composable", "in": "ui/components/list", "params": [
+        "state: ScrollableState",
+        "modifier: Modifier = Modifier",
+        "contentPadding: PaddingValues = PaddingValues(0.dp)",
+        "content: @Composable () -> Unit"
       ] },
       "ScrollDefaults": { "kind": "object", "in": "ui/motion" },
       "ScrollDefaults.flingBehavior": { "kind": "composable", "in": "ui/motion", "params": [] },

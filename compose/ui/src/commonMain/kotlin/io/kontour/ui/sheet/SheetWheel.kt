@@ -163,7 +163,7 @@ internal class SheetWheel(private val state: SheetState) {
         val up = delta.y > 0f
         heard(at, up)
         val to = if (up) state.detentAbove().takeIf { state.cutOff() } else state.detentBelow()
-        when (turns.turn(at, dp(event, delta), busy = state.isMoving || state.finger.pressed, canStep = to != null)) {
+        when (turns.turn(at, dp(event, delta), busy = state.isMoving || state.finger.pressed, canStep = to != null, landing = up && state.landsAtItsTop())) {
             SheetTurn.Content -> holds = false
             SheetTurn.Hold -> hold(event)
             SheetTurn.Step -> {
@@ -221,7 +221,7 @@ internal class SheetWheel(private val state: SheetState) {
         if (abs(delta.y) < abs(delta.x) || change.isConsumed) return
         heard(change.uptimeMillis, up = true)
         val canStep = state.detentAbove() != null && state.cutOff()
-        val turn = turns.turn(change.uptimeMillis, dp(event, delta), busy = state.isMoving, canStep = canStep)
+        val turn = turns.turn(change.uptimeMillis, dp(event, delta), busy = state.isMoving, canStep = canStep, landing = state.landsAtItsTop())
         // The same event, once everything inside the sheet has had it.
         val after = awaitPointerEvent(PointerEventPass.Main)
         if (after.changes.any { it.isConsumed } || !state.cutOff()) return

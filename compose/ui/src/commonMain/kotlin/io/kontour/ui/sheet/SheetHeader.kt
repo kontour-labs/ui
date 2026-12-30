@@ -1,5 +1,6 @@
 package io.kontour.ui.sheet
 
+import io.kontour.ui.foundation.headsSheet
 import io.kontour.ui.input.LocalInputModality
 import io.kontour.ui.input.focusRing
 import androidx.compose.foundation.focusable
@@ -538,7 +539,7 @@ fun SheetHeader(
 
     when {
         style != SheetHeaderStyle.Large -> CentredBar(
-            modifier = modifier.then(clear)
+            modifier = modifier.headsSheet().then(clear)
                 .fillMaxWidth()
                 .uniformInset(inset, top) { bar ->
                     val visual = maxOf(drawn.title, drawn.leading, if (controls) icon.roundToPx() else 0)
@@ -589,7 +590,7 @@ fun SheetHeader(
         // It shared the controls' line for a while when nothing led it, and was
         // put back: the title on a line of its own is what the style is for.
         else -> Column(
-            modifier = modifier.then(clear)
+            modifier = modifier.headsSheet().then(clear)
                 .fillMaxWidth()
                 .uniformInset(inset, top) {
                     // Above: the controls' row, whose buttons are icons with

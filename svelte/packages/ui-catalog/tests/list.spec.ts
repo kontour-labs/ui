@@ -595,3 +595,67 @@ test.describe('IndexScroller', () => {
 		});
 	}
 });
+
+test.describe('ScrollArrows', () => {
+	const row = (page: Page) => page.getByRole('region', { name: 'Platforms' });
+	const along = (page: Page) => row(page).evaluate((it) => Math.round(Math.abs(it.scrollLeft)));
+	const arrows = (page: Page) => page.locator('.scroll-arrows > button');
+	/** Clicks an arrow, and waits until the row is within a pixel or so of `to`. */
+	const click = async (page: Page, which: 'before' | 'after', to: number) => {
+		const at = (await page.locator(`.scroll-arrows > .${which}`).boundingBox())!;
+		await page.mouse.click(at.x + 16, at.y + 16);
+		await expect.poll(async () => Math.abs((await along(page)) - to)).toBeLessThan(2);
+	};
+
+	test('an arrow stands at whichever end there is more past, under a mouse, and moves the row on', async ({ page }) => {
+		await open(page, '/components/scroll-arrows');
+		await expect(arrows(page).first()).toBeHidden();
+		await row(page).hover({ position: { x: 200, y: 90 } });
+		await expect(arrows(page).filter({ visible: true })).toHaveCount(1);
+		const wide = await row(page).evaluate((it) => it.clientWidth);
+		// Level with the picture and not with its name as well, and at the row's end.
+		const [arrow, picture, over] = await Promise.all([page.locator('.scroll-arrows > .after').boundingBox(), page.locator('.picture').first().boundingBox(), row(page).boundingBox()]);
+		expect(arrow!.y + 16).toBeCloseTo(picture!.y + picture!.height / 2, 0);
+		expect(arrow!.x + 32).toBeCloseTo(over!.x + over!.width, 0);
+		await click(page, 'after', wide * 0.7);
+		await expect(arrows(page).filter({ visible: true })).toHaveCount(2);
+		await click(page, 'before', 0);
+		await expect(page.getByRole('button', { name: /chevron/i })).toHaveCount(0);
+	});
+
+	test('at the end an arrow stays under the pointer, and goes once that has left it', async ({ page }) => {
+		await open(page, '/components/scroll-arrows');
+		await row(page).hover({ position: { x: 200, y: 90 } });
+		const [last, wide] = await row(page).evaluate((it) => [it.scrollWidth - it.clientWidth, it.clientWidth]);
+		for (let to = 0; to < last; ) await click(page, 'after', (to = Math.min(last, to + wide * 0.7)));
+		await expect(page.locator('.scroll-arrows > .after')).toBeVisible();
+		await row(page).hover({ position: { x: 200, y: 90 } });
+		await expect(page.locator('.scroll-arrows > .after')).toHaveCount(0);
+	});
+
+	test('right to left it starts at the right', async ({ page }) => {
+		await open(page, '/components/scroll-arrows');
+		await row(page).evaluate((it) => (it.closest<HTMLElement>('.scroll-arrows')!.dir = 'rtl'));
+		await row(page).evaluate((it) => it.dispatchEvent(new Event('scroll')));
+		await row(page).hover({ position: { x: 200, y: 90 } });
+		const [arrow, over] = await Promise.all([page.locator('.scroll-arrows > .after').boundingBox(), row(page).boundingBox()]);
+		expect(arrow!.x).toBeCloseTo(over!.x, 0);
+		await click(page, 'after', (await row(page).evaluate((it) => it.clientWidth)) * 0.7);
+		expect(await row(page).evaluate((it) => it.scrollLeft)).toBeLessThan(0);
+	});
+
+	test('a mouse drags it, and the click that ends that presses nothing', async ({ page }) => {
+		await open(page, '/components/scroll-arrows');
+		await page.evaluate(() => {
+			addEventListener('click', () => ((window as { clicks?: number }).clicks = ((window as { clicks?: number }).clicks ?? 0) + 1));
+		});
+		const over = (await row(page).boundingBox())!;
+		await page.mouse.move(over.x + 250, over.y + 90);
+		await page.mouse.down();
+		await page.mouse.move(over.x + 50, over.y + 92, { steps: 10 });
+		await page.mouse.up();
+		expect(await along(page)).toBeGreaterThan(150);
+		expect(await page.evaluate(() => getSelection()?.toString())).toBe('');
+		expect(await page.evaluate(() => (window as { clicks?: number }).clicks ?? 0)).toBe(0);
+	});
+});

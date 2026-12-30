@@ -491,6 +491,9 @@ export class SheetState {
 			get landing() {
 				return !state.#scrollExpands && state.#moving && !isHidden(state.#target) && (state.#at(state.#target) ?? NaN) < state.#lowest - 0.5;
 			},
+			get opening() {
+				return state.#moving && !isHidden(state.#target) && (state.#at(state.#target) ?? NaN) <= state.#highest + 0.5;
+			},
 			get moving() {
 				return state.#moving;
 			},
@@ -572,6 +575,9 @@ export const sheetMaxWidth = (): (() => number) | undefined => getContext<(() =>
  * ```svelte
  * <SheetHeader label="Perth Underground" {@attach sheetPeekAnchor(sheet)} />
  * ```
+ *
+ * Not on what is `position: sticky`, or is in it: that is further down its list the
+ * more the list is scrolled, and the peek would grow with it.
  *
  * @param state The state of the sheet it is in.
  */

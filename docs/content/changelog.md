@@ -66,6 +66,11 @@ Compose app has to be compiled again.
 
 ### Added
 
+- **`ScrollArrows`, for moving a row with a mouse.** Put it round a row that scrolls across,
+  and an arrow stands at whichever end there is more past while the pointer is on it. The
+  row can be dragged with the mouse too. Mark a picture that has words under it with
+  `scrollArrowAnchor`, and the arrows are level with that. A finger, the keyboard and a
+  screen reader meet none of it.
 - **`CodeInput` takes a `shape`, `colours` and `metrics`**, as every other field does.
 - **Defaults that were only written into a signature have names**, in Compose, so an app can
   say "twice the usual": `CodeInputDefaults.Length`, `BadgeDefaults.Max`,
@@ -100,6 +105,17 @@ Compose app has to be compiled again.
 
 ### Fixed
 
+- **The list in a sheet scrolls while the sheet is still landing at its top.** Opened to full
+  by a swipe on its list, a `BottomSheet` in Compose held a second swipe until it had quite
+  settled, and in both libraries a second flick of a wheel or a trackpad did nothing. Pulled
+  down before it lands, the sheet is still caught.
+- **A `TopBar` or a `SheetHeader` drags the sheet it is in, wherever it is.** A mouse
+  couldn't drag one by a `TopBar`, or by the ground of any other bar, and a finger on a
+  header stuck to the top of a list only scrolled that list once it had moved. With the
+  sheet at its top, a pull up on a header scrolls the list, as there is nowhere else to
+  go. In Svelte, a browser no longer carries off a picture the sheet is being dragged by.
+- **A modal sheet dragged right down and thrown back up stays open**, in Compose. Thrown by
+  its handle, it was closed for being nearest the bottom as it was let go.
 - **`transformGesture` moves with two fingers in the middle of a pinch or a twist**, where a
   trackpad reports it. That movement was dropped. A pinch straight after a scroll is
   heard at once too, where the Compose library left it to the browser to zoom the page.

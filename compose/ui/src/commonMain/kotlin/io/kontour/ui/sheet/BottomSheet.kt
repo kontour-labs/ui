@@ -1,5 +1,6 @@
 package io.kontour.ui.sheet
 
+import io.kontour.ui.foundation.LocalHeadingPresses
 import io.kontour.ui.foundation.elevation
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.draw.drawWithContent
@@ -1427,6 +1428,11 @@ fun ModalBottomSheet(
                 // A finger on it holds the page whatever the sheet is heading
                 // for: a sheet let go on a throw and then caught is held again.
                 state.targetDetent != SheetDetent.Hidden || state.finger.pressed -> SheetHold.Held
+                // Thrown, and not to the bottom, or not yet known where: a throw
+                // names no target, so the one above is only the nearest detent. A
+                // sheet dragged right down and thrown back up by its handle was
+                // dismissed for being nearest the bottom as it was let go.
+                state.throwsInFlight > 0 && state.releasedTo != SheetDetent.Hidden -> SheetHold.Held
                 state.isMoving -> SheetHold.Away
                 else -> SheetHold.Landed
             }
@@ -1819,7 +1825,7 @@ private fun BoxScope.SheetSurface(
         border = contrastEdge(),
         shadow = if (floating) Shadow.None else shadow,
     ) {
-        CompositionLocalProvider(LocalSheetState provides state) {
+        CompositionLocalProvider(LocalSheetState provides state, LocalHeadingPresses provides state.presses) {
             val pins = remember(state) { SheetPins() }
             // What the content's pinned parts handed the sheet: see [SheetSlots].
             val slots = remember(state) { SheetSlots() }

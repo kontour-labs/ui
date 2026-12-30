@@ -96,6 +96,9 @@ class SheetLandingTest {
         return rig
     }
 
+    /** One sheet for a test that asks more than one thing of it: a test's content is set once. */
+    private var rig: Rig? = null
+
     private fun ComposeUiTest.settle() = repeat(120) { mainClock.advanceTimeByFrame() }
 
     private fun ComposeUiTest.window() = onRoot().fetchSemanticsNode().size
@@ -170,6 +173,34 @@ class SheetLandingTest {
         drag(from = onTheList(), by = -240f)
         settle()
         assertEquals(0, rig.list.firstVisibleItemIndex, "the list scrolled; the sheet should have had the drag")
+    }
+
+    /** Reported from Anyways, 2026-12-30: swiped to full from its list, a second swipe did nothing until the spring's slow tail was over. */
+    @Test
+    fun onItsWayToItsTopAListTakesADragUpWithScrollExpandsToo() = runComposeUiTest {
+        for (frames in listOf(4, 14)) {
+            val rig = rig ?: sheet(scrollExpands = true) { SheetDetent.Half }.also { rig = it }
+            sendTo(rig, SheetDetent.Half, frames = 120)
+            runOnUiThread { rig.scope.launch { rig.list.scrollToItem(0) } }
+            sendTo(rig, SheetDetent.Expanded, frames)
+            assertTrue(rig.state.isMoving, "the sheet should be on its way after $frames frames")
+            drag(from = onTheList(), by = -240f)
+            settle()
+            assertTrue(scrolled(rig.list), "the list did not scroll while the sheet was landing, $frames frames in")
+            assertEquals(SheetDetent.Expanded, rig.state.currentDetent)
+        }
+    }
+
+    /** With the list at its top there is nothing else a pull down could be for. */
+    @Test
+    fun onItsWayToItsTopAPullDownStillCatchesIt() = runComposeUiTest {
+        val rig = sheet(scrollExpands = true) { SheetDetent.Half }
+        sendTo(rig, SheetDetent.Expanded)
+        val from = rig.state.offset
+        drag(from = Offset(onTheList().x, window().height * 0.6f), by = window().height * 0.3f)
+        settle()
+        assertTrue(rig.state.currentDetent != SheetDetent.Expanded, "pulled down from $from, the sheet went on to its top")
+        assertEquals(0, rig.list.firstVisibleItemIndex)
     }
 
     @Test
