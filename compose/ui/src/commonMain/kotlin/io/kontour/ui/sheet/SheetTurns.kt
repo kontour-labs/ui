@@ -27,9 +27,13 @@ internal enum class SheetTurn {
  * A Mac's trackpad says nothing of the fingers leaving it: it goes on sending
  * scrolls, each a little smaller, for a second or more. One flick would open a
  * sheet, and open it again, and then scroll its list. So a gesture that has
- * moved the sheet goes on being the sheet's until it is quiet, or until it is
- * clearly being made still: it has stopped shrinking, or its turns are as far
- * apart as a wheel's notches.
+ * moved the sheet goes on being the sheet's until it is quiet, or until there is
+ * clearly another in it: it has eased off and grown again, or its turns are a
+ * wheel's notches, far apart or all of one size.
+ *
+ * One push is one detent, however long it lasts, and doesn't go on into the list.
+ * Until 0.6.3 it went on for as long as it was made, so that a scroll of a little
+ * under half a second went one detent, and one of a little more went two.
  *
  * It keeps no time of its own, so a test can give it any. The Svelte library's
  * is `WheelTurns`, and `design/fixtures/sheet-wheel.json` is run by both.
@@ -49,6 +53,11 @@ internal class SheetTurns {
     private var gap = Long.MAX_VALUE
     private var travel = 0f
     private var steppedAt = Never
+
+    /** Whether this gesture has moved the sheet, and the most and the least it has been since. */
+    private var stepped = false
+    private var most = 0f
+    private var least = Float.POSITIVE_INFINITY
     private val run = ArrayDeque<Turned>()
 
     /**
@@ -66,6 +75,7 @@ internal class SheetTurns {
             if (stage != Stage.Asking || way != this.way || gap > SlowestNotch) travel = 0f
             stage = Stage.Asking
             claimed = false
+            stepped = false
             run.clear()
         }
         while (run.isNotEmpty() && run.first().at <= at - 4 * Stretch) run.removeFirst()
@@ -74,6 +84,7 @@ internal class SheetTurns {
         last = at
 
         if (stage == Stage.Content) return SheetTurn.Content
+        if (stepped) measure(at)
         if (busy) {
             stage = Stage.Resting
             return SheetTurn.Hold
@@ -114,15 +125,30 @@ internal class SheetTurns {
         stage = Stage.Resting
         travel = 0f
         steppedAt = last
+        stepped = true
+        most = 0f
+        least = Float.POSITIVE_INFINITY
         return true
     }
 
     private fun stillPushed(at: Long, size: Float, gap: Long): Boolean {
         if (at - steppedAt < Settling || size < Few) return false
         // A slow frame hears a tail this far apart too, but every one of it is less than the third before it.
-        if (gap >= NotchGap) return size >= (run.getOrNull(run.size - 4)?.size ?: 0f) * Shrunk
+        // And a push, whose turns are smaller than any notch, isn't one for being heard late.
+        if (gap >= NotchGap && (size >= Enough || !stepped)) return size >= (run.getOrNull(run.size - 4)?.size ?: 0f) * Shrunk
         if (run.first().at > at - 2 * Stretch) return false
-        return over(at - Stretch, at) >= over(at - 2 * Stretch, at - Stretch) * Shrunk
+        val now = over(at - Stretch, at)
+        // A wheel spun fast sends the same notch over and over, which no hand does.
+        val spun = size >= Enough && run.all { it.size == size }
+        if (stepped && !spun && now < least * Grown) return false
+        return now >= over(at - 2 * Stretch, at - Stretch) * Shrunk
+    }
+
+    /** How hard the gesture is being made, for its easing off and growing again. */
+    private fun measure(at: Long) {
+        val now = over(at - Stretch, at)
+        most = max(most, now)
+        if (least < Float.POSITIVE_INFINITY || now <= most * Eased) least = min(least, now)
     }
 
     /**
@@ -164,5 +190,14 @@ internal class SheetTurns {
         /** Two of these are compared to tell a push from the tail of one. A tail loses a fifth or more from one to the next. */
         const val Stretch = 120L
         const val Shrunk = 0.95f
+
+        /**
+         * A push has eased off when it is down to this much of its most, and
+         * another has begun when it is [Grown] times its least again. A hand's
+         * own wavering is less than either, and so is what a push loses while the
+         * frames are busy moving the sheet.
+         */
+        const val Eased = 0.4f
+        const val Grown = 2f
     }
 }

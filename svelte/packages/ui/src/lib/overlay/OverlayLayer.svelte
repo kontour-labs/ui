@@ -52,6 +52,8 @@
 </script>
 
 <div bind:this={shown.element} class="layer" data-k-overlay={shown.entry.layer} style:z-index={index + 1} data-going={shown.going || undefined} inert={outOfReach}>
+	<!-- The first thing in it, and so the first to be heard from. -->
+	<i hidden {@attach (first) => shown.place?.(first.parentElement!)}></i>
 	{#if shown.scrim !== 'none'}
 		<Scrim
 			fraction={share}

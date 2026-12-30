@@ -83,7 +83,7 @@ require status checks, or every merge waits for one that never starts.
 | `test` | a gate of it that has not passed | The Python checks and the JVM suites `changes` asks for |
 | `targets` | inputs that have not compiled | Every target compiled, the ABI check, the Android host tests |
 | `web` | a change to what a web app is made from | The Compose gallery and the probes, built and weighed, and the API reference, for its broken links |
-| `svelte` | a change to `svelte/` or `design/` | The Svelte library: types, sizes, and its tests in three browsers, in six parts at once |
+| `svelte` | a change to `svelte/` or `design/` | The Svelte library: types, sizes, and its tests in three browsers, in eight parts at once |
 | `publish` | a `v*` tag that isn't an alpha, or a manual version | `maven.kontour.io`: see [`releasing.md`](releasing.md) |
 | `npm` | a `v*` tag from 0.6 on, after `publish` | The Svelte packages, tried in a new app first |
 

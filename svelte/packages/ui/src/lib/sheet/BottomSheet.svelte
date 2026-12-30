@@ -123,11 +123,22 @@
 	const morph = $derived(floats ? edgeMorph : null);
 	const handled = $derived(dragHandle !== null && draggable && (dismissible || sheet.detents.filter((each) => !isHidden(each)).length > 1));
 
+	/** How many headers with buttons are in it. */
+	let reaching = $state(0);
+	/**
+	 * How far what scrolls starts above the content, inside the handle's band. A header's
+	 * buttons are taller than their glyphs, and would be cut off where the scrolling starts.
+	 */
+	const headroom = $derived(handled && !dragHandleFloats && reaching ? 16 : 0);
 	provideSheet(
 		untrack(() => sheet),
 		{
 			get banded() {
 				return handled && !dragHandleFloats;
+			},
+			reachUp() {
+				reaching++;
+				return () => reaching--;
 			},
 		},
 	);
@@ -222,6 +233,9 @@
 	provideControlsRoom(room);
 	/** Room at the top that isn't wanted yet, and is kept out of sight above. What `room.fixed` keeps is over the content and not in it, so only the rest is cut from the content. */
 	const unused = $derived(room.pages.size || dragHandleFloats ? 0 : room.reserved - room.top);
+
+	/** What is cut from the top of what scrolls. The headroom goes as it is scrolled, or the title would be drawn under the handle. */
+	const cut = $derived(Math.max(0, unused - room.fixed) + Math.min(headroom, Math.max(0, room.scrolled)));
 
 	const height = $derived(
 		floats ? floatingHeight(at) : Math.min(measured.container, Math.max(0, measured.container - Math.min(inner.highest, measured.container) + measured.container / 12)),
@@ -534,7 +548,7 @@ For a task that owns the screen until it is finished, `ModalBottomSheet`.
 		<div class="clip">
 			<div class="column" data-lifts={scrollExpands && inner.above ? '' : undefined} bind:this={column} style:translate="0 {px(shift)}" style:--_bar-foot={px(footRoom + (at.edgeness < 1 && floats ? Math.max(...cornerRoom) : 0))} style:max-height={ceiling ? px(ceiling.most) : '100cqh'} {@attach watch(measureContent)}>
 				{#if handled}
-					<div class={['handle', dragHandleFloats && 'over']} style:padding-block={px(Math.max(...cornerRoom) / 2)} {@attach watch((it) => (handleHeight = it.offsetHeight))} {@attach hapticSurface}>
+					<div class={['handle', dragHandleFloats && 'over']} data-shares={headroom && !dragHandle ? '' : undefined} style:padding-block={px(Math.max(...cornerRoom) / 2)} {@attach watch((it) => (handleHeight = it.offsetHeight))} {@attach hapticSurface}>
 						{#if dragHandle}{@render dragHandle()}{:else}<DragHandle />{/if}
 					</div>
 				{/if}
@@ -542,12 +556,14 @@ For a task that owns the screen until it is finished, `ModalBottomSheet`.
 				<div
 					class="content"
 					bind:this={content}
-					style:margin-top={dragHandleFloats ? px(-shift) : undefined}
+					style:margin-top={dragHandleFloats ? px(-shift) : headroom ? px(-headroom) : undefined}
+					style:padding-top={headroom ? px(headroom) : undefined}
+					style:scroll-padding-top={headroom ? px(headroom) : undefined}
 					style:translate={unused ? `0 ${px(-unused)}` : undefined}
-					style:clip-path={unused > room.fixed ? `inset(${px(unused - room.fixed)} 0 0)` : undefined}
+					style:clip-path={cut ? `inset(${px(cut)} 0 0)` : undefined}
 					onscroll={() => (room.scrolled = content.scrollTop)}
 					onscrollcapture={slots.collapsed ? followPlace : undefined}
-					{@attach scrollbar({ contentPadding: { top: 'var(--k-sheet-top)', bottom: 'var(--_bar-foot)' } })}
+					{@attach scrollbar({ contentPadding: { top: `calc(var(--k-sheet-top) + ${headroom}px)`, bottom: 'var(--_bar-foot)' } })}
 				>
 					{#if room.reserved > room.fixed && !room.pages.size && !dragHandleFloats}<div class="room" style:height={px(room.reserved - room.fixed)}></div>{/if}
 					{@render children()}
@@ -694,6 +710,13 @@ For a task that owns the screen until it is finished, `ModalBottomSheet`.
 		min-height: var(--k-spacing-md);
 		-webkit-user-select: none;
 		user-select: none;
+	}
+	/*
+	 * The buttons of a header reach up into the band, and it is over them: at its
+	 * sides only the top of it is the handle's to press.
+	 */
+	.handle[data-shares] {
+		clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(50% + 48px) calc(100% - 16px), calc(50% + 48px) 100%, calc(50% - 48px) 100%, calc(50% - 48px) calc(100% - 16px), 0 calc(100% - 16px));
 	}
 	.over {
 		position: absolute;

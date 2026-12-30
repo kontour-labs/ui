@@ -38,7 +38,7 @@ import kotlinx.coroutines.launch
  * it was kept: every notch went to the sheet as a finger's drag would, which
  * left it between detents with nothing to settle it. Now a scroll moves it a
  * whole detent, once for each gesture: [SheetTurns] has what a gesture is. A
- * sheet with `scrollExpands` off is as it was: see [turnedInPlace].
+ * sheet with `scrollExpands` off is as it was on the way up: see [SheetWheel.turnedInPlace].
  *
  * ### Who has the scroll
  *
@@ -91,7 +91,7 @@ internal fun Modifier.sheetWheel(state: SheetState): Modifier = pointerInput(sta
                     val event = awaitPointerEvent(PointerEventPass.Initial)
                     if (!event.isWheelOrPan) continue
                     state.finger.wheel()
-                    if (state.scrollExpands) with(wheel) { turned(event) } else turnedInPlace(state, wheel)
+                    with(wheel) { if (state.scrollExpands || !event.goesDownTheContent) turned(event) else turnedInPlace(event) }
                 }
             }
         } finally {
@@ -116,6 +116,10 @@ internal fun Modifier.ownsSheetWheel(): Modifier {
         }
     }
 }
+
+/** Whether this scrolls what is in the sheet towards its end. */
+private val PointerEvent.goesDownTheContent: Boolean
+    get() = changes.firstOrNull()?.let { if (type == PointerEventType.Scroll) it.scrollDelta.y else if (type == PointerEventType.PanMove) it.panOffset.y else 0f }?.let { it > 0f } == true
 
 /** What a wheel is doing to [state]'s sheet: see [sheetWheel]. */
 internal class SheetWheel(private val state: SheetState) {
@@ -157,11 +161,7 @@ internal class SheetWheel(private val state: SheetState) {
         if (!state.restsAtSeveral) return
         val at = change.uptimeMillis
         val up = delta.y > 0f
-        val another = at - last > QuietMillis
-        if (another) precise = false
-        if (another || up != wentUp) asked = false
-        last = at
-        wentUp = up
+        heard(at, up)
         val to = if (up) state.detentAbove().takeIf { state.cutOff() } else state.detentBelow()
         when (turns.turn(at, dp(event, delta), busy = state.isMoving || state.finger.pressed, canStep = to != null)) {
             SheetTurn.Content -> holds = false
@@ -197,6 +197,48 @@ internal class SheetWheel(private val state: SheetState) {
                 }
             }
         }
+    }
+
+    /**
+     * With `scrollExpands` off, down the content: a wheel scrolls what is in the
+     * sheet where it is, and only at the end of that opens the sheet a detent,
+     * while what it holds runs on below the screen. What every sheet did until
+     * 0.6.0.
+     *
+     * Up is [turned]'s, where the content has always gone first, and the next
+     * gesture at its top lowers the sheet. That did nothing here until 0.6.3, so a
+     * mouse could open such a sheet and not lower it again but by its handle.
+     *
+     * A sheet's content is as tall as the window at every detent and the sheet
+     * slides it down, so at `Half` the last of a list is under the screen's edge,
+     * unless it was given its padding, and nothing else would ever show it.
+     */
+    suspend fun AwaitPointerEventScope.turnedInPlace(event: PointerEvent) {
+        val change = event.changes.firstOrNull() ?: return
+        val delta = if (event.type == PointerEventType.Scroll) change.scrollDelta else change.panOffset
+        // Down the screen, and mostly so: a carousel's sideways scroll
+        // is the carousel's, consumed or not.
+        if (abs(delta.y) < abs(delta.x) || change.isConsumed) return
+        heard(change.uptimeMillis, up = true)
+        val canStep = state.detentAbove() != null && state.cutOff()
+        val turn = turns.turn(change.uptimeMillis, dp(event, delta), busy = state.isMoving, canStep = canStep)
+        // The same event, once everything inside the sheet has had it.
+        val after = awaitPointerEvent(PointerEventPass.Main)
+        if (after.changes.any { it.isConsumed } || !state.cutOff()) return
+        // Content filling the sheet, never scrolled: its box is not
+        // where its rows end. See [sheetWheel].
+        if (state.fillsTheSheet && state.contentScrolled < 0.5f) return
+        if (turn == SheetTurn.Content) return
+        after.changes.forEach { it.consume() }
+        if (turn == SheetTurn.Step || turn == SheetTurn.Ask && turns.claim()) step(up = true)
+    }
+
+    private fun heard(at: Long, up: Boolean) {
+        val another = at - last > QuietMillis
+        if (another) precise = false
+        if (another || up != wentUp) asked = false
+        last = at
+        wentUp = up
     }
 
     private fun leave() {
@@ -276,42 +318,4 @@ internal class SheetWheel(private val state: SheetState) {
         const val QuietMillis = 150L
         const val HoldMillis = 400L
     }
-}
-
-/**
- * With `scrollExpands` off: a wheel scrolls what is in the sheet where it is,
- * and only at the end of that opens the sheet a detent, while what it holds runs
- * on below the screen. A notch up at the content's top does nothing. What every
- * sheet did until 0.6.0.
- *
- * A sheet's content is as tall as the window at every detent and the sheet
- * slides it down, so at `Half` the last of a list is under the screen's edge,
- * unless it was given its padding, and nothing else would ever show it.
- */
-private suspend fun AwaitPointerEventScope.turnedInPlace(state: SheetState, wheel: SheetWheel) {
-    // The same event, once everything inside the sheet has had it.
-    val after = awaitPointerEvent(PointerEventPass.Main)
-    if (after.type != PointerEventType.Scroll && after.type != PointerEventType.PanMove) return
-    val change = after.changes.firstOrNull() ?: return
-    if (change.isConsumed) return
-    val delta = if (after.type == PointerEventType.Scroll) change.scrollDelta else change.panOffset
-    // Up, and nothing in the sheet took it: the content is at its
-    // top, whatever was counted on the way there.
-    if (delta.y < 0f) state.contentScrolled = 0f
-    // Down the screen, and mostly so: a carousel's sideways scroll
-    // is the carousel's, consumed or not.
-    if (delta.y <= 0f || abs(delta.y) < abs(delta.x)) return
-    if (state.isMoving) {
-        // Already on its way: the notch is the sheet's, and not the
-        // page's behind it, but it asks for nothing more.
-        if (state.cutOff()) change.consume()
-        return
-    }
-    val above = state.detentAbove() ?: return
-    if (!state.cutOff()) return
-    // Content filling the sheet, never scrolled: its box is not
-    // where its rows end. See [sheetWheel].
-    if (state.fillsTheSheet && state.contentScrolled < 0.5f) return
-    change.consume()
-    wheel.scope?.launch { state.animateTo(above) }
 }

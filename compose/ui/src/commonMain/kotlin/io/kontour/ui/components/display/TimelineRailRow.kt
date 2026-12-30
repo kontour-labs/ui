@@ -804,7 +804,9 @@ internal fun stackCentres(along: Float, radius: Float, stack: Int): FloatArray {
  * cover, appearing where the journey was and vanishing at the stop.
  *
  * **Still** — [phase] NaN, under reduced motion — they stand on the part still
- * to cover: one halfway along it, or the run of them.
+ * to cover: one halfway along it, or the run of them. A leg too short for a run,
+ * or with too little of it left, has the one: a run starts at the stop it leaves,
+ * where nothing is drawn, and until 0.6.3 a leg under 17dp had none at all.
  *
  * [phase] is [RailMotion.travel], which runs back through its loop on a
  * journey heading up the rail, and [heading] is [RailMotion.heading]: which way
@@ -871,20 +873,25 @@ private fun DrawScope.drawLegArrows(
         drawPath(path, travel.motion.copy(alpha = travel.motion.alpha * weight), style = style)
     }
 
+    val left = travel.travelled.let { if (travel.reversed) 0f..it.start else it.endInclusive..1f }
+    fun one(at: Float) {
+        if (at in lo..hi && (at < hi || hi >= 1f)) chevron(at)
+    }
     if (!travel.stream) {
         // One: across the whole leg once a loop, or halfway along what is left.
-        val left = travel.travelled.let { if (travel.reversed) 0f..it.start else it.endInclusive..1f }
-        val at = if (moving) phase else (left.start + left.endInclusive) / 2f
-        if (at in lo..hi && (at < hi || hi >= 1f)) chevron(at)
+        one(if (moving) phase else (left.start + left.endInclusive) / 2f)
         return
     }
     val count = max(1, (length / ArrowSpacing.toPx()).roundToInt())
     val shift = if (moving) (phase * ArrowsPerLoop) % 1f else 0f
+    var stand = 0
     for (k in 0 until count) {
         val at = lo + (hi - lo) * (k + shift) / count
         if (!moving && (if (travel.reversed) at > 1f - travel.passed else at < travel.passed)) continue
         chevron(at)
+        if (at > 0f) stand++
     }
+    if (!moving && stand == 0) one((left.start + left.endInclusive) / 2f)
 }
 
 /** How far apart a travelled leg's chevrons are, before they are spaced to fit it. */

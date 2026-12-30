@@ -82,6 +82,7 @@ given is the panel: one element, which scrolls if there is no room for all of it
 			minimumPanel,
 			fitWhole,
 			leaving,
+			showing: layout,
 		};
 		// How far a panel has been scrolled is lost if it is ever measured with room for all of it.
 		const scrolled = [...panel.querySelectorAll('*')].filter((each) => each.scrollTop > 0).map((each) => [each, each.scrollTop] as const);
@@ -113,7 +114,12 @@ given is the panel: one element, which scrolls if there is no room for all of it
 	onMount(() => {
 		let before = '';
 		let grown = true;
-		const watching = new ResizeObserver(() => (grown = true));
+		// At once, for this is heard before the frame is painted. By the next one, a panel over
+		// its anchor would have been drawn once at its new height from where it was.
+		const watching = new ResizeObserver(() => {
+			grown = true;
+			follow();
+		});
 		for (const each of panel.children) watching.observe(each);
 		const deaf = onWindowRoom(() => (grown = true));
 		const follow = () => {

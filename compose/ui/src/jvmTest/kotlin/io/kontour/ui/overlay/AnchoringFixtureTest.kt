@@ -168,7 +168,8 @@ class AnchoringFixtureTest {
     /** Lays a case out, and answers where its panel is and what it grows out of. */
     private fun laidOut(case: Map<String, Any?>): Map<String, Any?> {
         val container = case.size("container")
-        val panel = case["panel"].entries().let { Words(it.int("widest"), it.int("narrowest"), it.int("line")) }
+        fun words(of: Map<String, Any?>) = of["panel"].entries().let { Words(it.int("widest"), it.int("narrowest"), it.int("line")) }
+        var panel by mutableStateOf(words(case))
         val host = OverlayHostState().apply { edgesFromRoot = case.insets("edges") }
         var anchor by mutableStateOf(case.rect("anchor"))
         var safeArea by mutableStateOf(case.insets("safeArea"))
@@ -209,6 +210,12 @@ class AnchoringFixtureTest {
             }
         }) { scene ->
             scene.render(0)
+            case["changed"]?.entries()?.let { then ->
+                if ("panel" in then) panel = words(then)
+                if ("anchor" in then) anchor = then.rect("anchor")
+                if ("safeArea" in then) safeArea = then.insets("safeArea")
+                scene.render(8_000_000)
+            }
             case["leaving"]?.entries()?.let { then ->
                 leaving = true
                 if ("anchor" in then) anchor = then.rect("anchor")

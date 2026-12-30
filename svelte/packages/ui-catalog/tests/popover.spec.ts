@@ -69,3 +69,42 @@ test('goes with the page it is on, and leaves nothing behind', async ({ page }) 
 	await page.goto('/');
 	await expect(page.locator('[data-k-overlay]')).toHaveCount(0);
 });
+
+test('stays against its anchor on every frame that what is in it grows', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', (error) => errors.push(error.message));
+	await page.setViewportSize({ width: 900, height: 900 });
+	await open(page, at);
+	await choose(page, 'Side', 'top');
+	const anchor = page.getByRole('button', { name: 'About this route' });
+	// What it is written in is what it belongs to.
+	await anchor.evaluate((it) => (it.parentElement!.style.cssText = 'position: fixed; top: 600px; left: 400px'));
+	await anchor.click();
+	const panel = page.getByRole('dialog');
+	await expect(panel).toBeVisible();
+	await page.waitForTimeout(500);
+	const { seen: gaps, grew } = await panel.evaluate(async (it) => {
+		const said = document.createElement('div');
+		it.querySelector('[role=heading]')!.parentElement!.append(said);
+		const was = it.getBoundingClientRect().height;
+		const anchor = document.querySelector('[aria-label="About this route"]')!;
+		const seen: number[] = [];
+		const { port1, port2 } = new MessageChannel();
+		for (let i = 1; i <= 12; i++) {
+			await new Promise((done) => requestAnimationFrame(done));
+			said.style.height = `${i * 8}px`;
+			// Once the frame has been painted, and before the next begins.
+			await new Promise((done) => {
+				port1.onmessage = done;
+				port2.postMessage(0);
+			});
+			seen.push(Math.round(anchor.getBoundingClientRect().top - it.getBoundingClientRect().bottom));
+		}
+		return { seen, grew: it.getBoundingClientRect().height - was };
+	});
+	expect(grew).toBeGreaterThan(90);
+	expect(new Set(gaps).size, String(gaps)).toBe(1);
+	expect(gaps[0]).toBeGreaterThanOrEqual(0);
+	expect(gaps[0]).toBeLessThan(20);
+	expect(errors).toEqual([]);
+});

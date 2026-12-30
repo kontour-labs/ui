@@ -231,11 +231,12 @@ internal fun positionAnchored(
         else -> preferred
     }
 
-    fun shift(value: Int, size: Int, extent: Int, lead: Int, trail: Int): Int {
+    fun shift(value: Int, size: Int, extent: Int, lead: Int, trail: Int, fromEnd: Boolean = false): Int {
         val max = extent - trail - size
         // A container too small to hold the content at all: pin to the leading
-        // edge rather than letting the clamp invert and push it off-screen.
-        if (max < lead) return lead
+        // edge rather than letting the clamp invert and push it off-screen. Across,
+        // that is the right one where words run from it.
+        if (max < lead) return if (fromEnd) max else lead
         return value.coerceIn(lead, max)
     }
 
@@ -266,6 +267,7 @@ internal fun positionAnchored(
                     extent = containerSize.width,
                     lead = margin + insets.left,
                     trail = margin + insets.right,
+                    fromEnd = isRtl,
                 ),
                 y = shift(
                     value = y.toInt(),
@@ -296,6 +298,7 @@ internal fun positionAnchored(
                     extent = containerSize.width,
                     lead = margin + insets.left,
                     trail = margin + insets.right,
+                    fromEnd = isRtl,
                 ),
                 y = shift(
                     value = top.toInt(),
@@ -623,7 +626,8 @@ private class AnchorMemory {
 
 /**
  * The side an overlay was last placed on while it was showing, and what it was
- * measured against there — held so it can leave from where it was.
+ * measured against there — held so it can leave from where it was, and with
+ * [place] so it stays on that side while only what is in it changes.
  *
  * Plain rather than snapshot state, for [AnchorMemory]'s reason: written in the
  * measure pass that reads it.
@@ -631,7 +635,18 @@ private class AnchorMemory {
 private class PlacedSide {
     var side: ResolvedSide? = null
     var constraints: Constraints? = null
+    var place: PlacedFor? = null
 }
+
+/** Everything an overlay's side is chosen by but its content. */
+private data class PlacedFor(
+    val anchor: Rect,
+    val container: IntSize,
+    val insets: AnchorInsets,
+    val preferred: ResolvedSide,
+    val gap: Int,
+    val margin: Int,
+)
 
 /**
  * Places [content] beside [anchorInRoot], flipping and shifting to stay on
@@ -836,6 +851,23 @@ internal fun AnchoredOverlayLayout(
         } else {
             minimumPanelPx
         }
+        // **An open panel stays on its side while only its content changes.** The
+        // side was chosen again at every measure, so a popover over its anchor
+        // whose content grew went under it for the few frames it still fitted
+        // whole there, and back over it once it did not. Reported by an app on
+        // the Svelte library, 2026-12-30 for 0.6.3, which had it from here. What
+        // it gives up is the rule below for content that grows after opening: it
+        // scrolls on its own side rather than jump to the other. Only down to the
+        // least room it needs, though. A menu opened on two results and then
+        // cleared to all of them would otherwise be two rows high for good.
+        //
+        // A tooltip and a coach mark choose afresh, since those are never to
+        // scroll where any side holds them whole.
+        val place = PlacedFor(anchorInHost, container, insets, preferred, effectiveGap, marginPx)
+        val stays = placedSide.side.takeIf {
+            keptSide == null && !fitWhole && it != null && placedSide.place == place &&
+                roomBeside(anchorInHost, container, it, effectiveGap, marginPx, insets) >= floor
+        }
         // **Not cut short where the other side holds all of it.** The side asked
         // for won whenever it had the floor, and the panel was bounded to it and
         // scrolled, however much more there was across the anchor: a date-time
@@ -851,9 +883,10 @@ internal fun AnchoredOverlayLayout(
         // still has it, bounded and scrolling, as `side` has meant since a
         // popover flipped for twenty pixels and was reported as `Bottom` not
         // meaning bottom.
-        val flipped = keptSide == null && !fitWhole && natural != null &&
+        val flipped = keptSide == null && stays == null && !fitWhole && natural != null &&
             natural > preferredRoom && natural <= oppositeRoom
         val room = when {
+            stays != null -> roomBeside(anchorInHost, container, stays, effectiveGap, marginPx, insets)
             flipped -> oppositeRoom
             preferredRoom >= floor -> preferredRoom
             oppositeRoom >= floor -> oppositeRoom
@@ -884,11 +917,12 @@ internal fun AnchoredOverlayLayout(
             margin = marginPx,
             isRtl = isRtl,
             insets = insets,
-            keepSide = keptSide ?: whole?.side ?: preferred.opposite.takeIf { flipped },
+            keepSide = keptSide ?: stays ?: whole?.side ?: preferred.opposite.takeIf { flipped },
         )
         if (keptSide == null) {
             placedSide.side = placement.side
             placedSide.constraints = measuredAgainst
+            placedSide.place = place
         }
 
         val width = container.width.orContent(contentSize.width).coerceAtLeast(1)

@@ -32,7 +32,7 @@ Nothing yet.
 
 ---
 
-## 0.6.3 — 29 December 2026
+## 0.6.3 — 30 December 2026
 
 **Fixes, and names that follow the library's own rules.** Ten names have changed, so an app
 may have some to change too: [Migrating](migrating.md#062-to-063) has them in a table. The
@@ -100,6 +100,47 @@ Compose app has to be compiled again.
 
 ### Fixed
 
+- **`transformGesture` moves with two fingers in the middle of a pinch or a twist**, where a
+  trackpad reports it. That movement was dropped. A pinch straight after a scroll is
+  heard at once too, where the Compose library left it to the browser to zoom the page.
+  Moving with a trackpad outside a pinch still needs `scrollPans`, and the documentation
+  of `pans` now says so.
+- **One scroll moves a sheet one place, however long it lasts.** With a mouse's wheel or a
+  trackpad, one of a little under half a second moved a `BottomSheet` or `ModalBottomSheet`
+  one place and one of a little more moved it two, or went on into the list. Now the next
+  place, or the list, takes another scroll: a pause, or a push that eases off and grows
+  again. Two quick flicks are still two places, and a wheel's notches still add up.
+- **A sheet with `scrollExpands` off can be lowered with a wheel or a trackpad.** Scrolling
+  up from the top of its list lowers it one place, and never closes it. It could only be
+  opened that way.
+- **`SheetHeader`'s title keeps 8dp from its buttons**, as a `TopBar`'s does. The shape a
+  button shows when it is hovered or pressed used to touch the title.
+- **A `SheetHeader`'s buttons aren't cut off at the top** under a sheet's handle when they are
+  hovered, pressed or focused, and can be pressed all the way up. The sheet is no taller.
+  This is Svelte only.
+- **A sheet opened from inside another sheet comes up from the bottom of the window**, and not
+  from part of the way up. What is in any overlay now measures itself in the window from the
+  start, wherever it is written. This is Svelte only.
+- **A `Popover` over its anchor is in the right place from the first frame that what is in it
+  changes height**, and so is a menu. It was drawn once from where it had been, and then
+  jumped. This is Svelte only.
+- **An open `Popover` or menu stays on its side while what is in it changes size**, and scrolls
+  if that side runs out. One that grew used to jump over its anchor. It is placed again when
+  the anchor, the window or the side you ask for changes, or when its side has almost no room.
+- **Under reduced motion a short leg of a timeline still shows which way it goes.** With
+  `TimelineMotion.Arrows`, a leg under 17dp, or one nearly travelled, had no arrow at all. It
+  has one now.
+- **What is wider than the window opens from its right edge in a right-to-left language**,
+  where its words start.
+- **A drag on a control that sets the size of type goes on under the finger.** Changing the
+  font scale used to end the drag of a `SegmentedControl`, `Slider`, `Knob` or `Scrubber`,
+  so a text size control stopped at the first size it came to. This is Compose only.
+- **Enter in a `TextArea` that is in an `ImeChain` makes a new line.** It went to the next
+  field, or submitted the form. This is Svelte only.
+- **A `SelectionRow` with a half-ticked `TriStateCheckbox` is announced as mixed** before
+  JavaScript has run, too. This is Svelte only.
+- **`uppercaseLabels` reaches every label it does in Compose**: `Tag`, `TextButton`, a `TabBar`'s
+  tabs and `NavExpandingSlot` ignored it. This is Svelte only.
 - **A tone's colours are there in a production build.** This is Svelte only. A `Banner`,
   `Tag`, `TagGroupItem`, `ChipTag`, toast, `Span` with a `tone` or an `EventCalendar`'s
   events had none, unless the app also had a `Callout` or a coachmark. In development they

@@ -44,6 +44,7 @@
 </script>
 
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import IconButton from '../components/action/IconButton.svelte';
 	import CentredBar from '../foundation/CentredBar.svelte';
 	import SlotContent from '../foundation/SlotContent.svelte';
@@ -79,6 +80,10 @@
 	const start = $derived(`calc(var(${leads ? '--k-spacing-xs' : '--k-spacing-md'}) + var(--k-sheet-corner-start, 0px))`);
 	const end = 'calc(var(--k-spacing-xs) + var(--k-sheet-corner-end, 0px))';
 	let leadingHeight = $state(0);
+	// Only one that can be cut off at the top has to say.
+	$effect(() => {
+		if (surroundings?.banded && (leads || ends)) return untrack(() => surroundings.reachUp());
+	});
 </script>
 
 <!--
@@ -130,7 +135,7 @@ side sheet, or anywhere else, give it an `onClose`.
 			centred={headerStyle === 'centred'}
 			startInset={start}
 			endInset={end}
-			gap="calc(var(--k-high-contrast) * var(--k-spacing-sm))"
+			gap="calc(var(--k-spacing-xs) + var(--k-high-contrast) * (var(--k-spacing-sm) - var(--k-spacing-xs)))"
 			leading={leads || leading ? before : undefined}
 			{title}
 			trailing={ends ? after : undefined}

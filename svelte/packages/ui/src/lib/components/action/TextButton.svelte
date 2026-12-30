@@ -94,6 +94,7 @@ the middle of a sentence, write a link, which wraps with the words either side.
 		letter-spacing: inherit;
 		text-align: center;
 		text-decoration: none;
+		text-transform: var(--k-label-case);
 		user-select: none;
 		-webkit-user-select: none;
 		transition:

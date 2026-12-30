@@ -14,13 +14,18 @@
 	/** The layer, in whatever themes were round it. */
 	let mounted: HTMLElement | undefined;
 
-	// Into the stack, before anything has been painted.
-	$effect(() => {
-		const [{ element }, { stack }] = [shown, inner];
+	// Into the stack, before anything has been painted, and before what is in it has
+	// measured itself: where it is written may be a sheet, and what is fixed in one of
+	// those is as large as the sheet and not the window.
+	const place = (element: HTMLElement | undefined) => {
+		const { stack } = inner;
 		// One the host draws is there already. One written inside another overlay is in that one, and not beside it.
 		if (!element || !stack || mounted || element.parentElement === stack) return;
 		mounted = moveInto(stack, element);
-	});
+	};
+	untrack(() => (shown.place = (element) => untrack(() => place(element))));
+	// Again once there is a stack, for one that is open as the page starts.
+	$effect(() => place(shown.element));
 
 	const themed: MutationObserver[] = [];
 	function moveInto(stack: HTMLElement, element: HTMLElement): HTMLElement {

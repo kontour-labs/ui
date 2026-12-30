@@ -12,7 +12,7 @@
 
 <script lang="ts">
 	import { hapticPress } from '@kontour-labs/haptics';
-	import { onMount, tick } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import { press } from '../../interaction/press.ts';
 	import { useFeedback } from '../../interaction/use-feedback.ts';
 	import CheckBoxFrame from './CheckBoxFrame.svelte';
@@ -27,7 +27,10 @@
 	let mounted = $state(false);
 	onMount(() => (mounted = true));
 
-	// The row has the input, and is told of the state it hasn't got.
+	// The row has the input, and is told of the state it hasn't got. On the server that is now, for no effect runs there.
+	untrack(() => {
+		if (typeof window === 'undefined' && row) row.mixed = current === 'indeterminate';
+	});
 	$effect(() => {
 		if (!row) return;
 		row.mixed = current === 'indeterminate';

@@ -273,7 +273,7 @@ class SheetWheelTest {
         }
     }
 
-    /** With `scrollExpands` off it is as it was: the content scrolls where it is, both ways. */
+    /** With `scrollExpands` off the content scrolls where it is, and a wheel turned up at its top lowers the sheet, never out of sight. */
     @Test
     fun aWheelScrollsInPlaceWhereTheListDoes() {
         for (content in Content.entries) sheet(content, inPlace = true) {
@@ -284,8 +284,12 @@ class SheetWheelTest {
             wheel(12, down = false)
             scene.frames(60)
             assertEquals(0f, scroll(), "$content: the content never came back to its top")
+            assertEquals(top, state.offset, 0.5f, "$content: scrolling back to the top moved the sheet from $top to ${state.offset}")
             notch(down = false)
-            assertEquals(top, state.offset, 0.5f, "$content: a notch up at the top moved the sheet from $top to ${state.offset}")
+            assertTrue(state.offset > top, "$content: a notch up at the top left the sheet at ${state.offset}")
+            repeat(4) { notch(down = false) }
+            assertEquals(0, dismissed(), "$content: a wheel closed the sheet")
+            assertTrue(state.currentDetent != SheetDetent.Hidden, "$content: a wheel put the sheet out of sight")
         }
     }
 

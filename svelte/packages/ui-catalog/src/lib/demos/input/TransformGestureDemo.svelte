@@ -1,7 +1,9 @@
 <script lang="ts" module>
 	import { flag } from '../../knobs.ts';
 
-	export const knobs = [flag('Pinch', true), flag('Twist', true), flag('Pan', true), flag('Scroll pans')];
+	const [fingers, scroll] = ['Pan with two fingers on a screen', 'Pan by scrolling, or with a trackpad'];
+	// Both on, though the API's `scrollPans` is off: with it off, a trackpad's two fingers did nothing here, and the other looked broken for it.
+	export const knobs = [flag('Pinch', true), flag('Twist', true), flag(fingers, true), flag(scroll, true)];
 	export const also = ['magnifyGesture', 'rotateGesture'];
 </script>
 
@@ -25,8 +27,8 @@
 		{@attach transformGesture({
 			magnifies: values['Pinch'] === true,
 			rotates: values['Twist'] === true,
-			pans: values['Pan'] === true,
-			scrollPans: values['Scroll pans'] === true,
+			pans: values[fingers] === true,
+			scrollPans: values[scroll] === true,
 			onChanged: (change) => {
 				zoomTo(scale * change.magnificationChange);
 				angle += change.rotationChange;

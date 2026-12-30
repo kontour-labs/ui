@@ -560,6 +560,19 @@ test.describe('ImeChain', () => {
 		await password.press('Enter');
 		await expect(page.getByText('Signed in')).toBeVisible();
 	});
+
+	test('in several lines Enter is a new one, though it is the last field', async ({ page }) => {
+		await open(page, '/given');
+		await page.getByLabel('Subject').press('Enter');
+		const note = page.getByLabel('Note');
+		await expect(note).toBeFocused();
+		await expect(note).toHaveAttribute('enterkeyhint', 'enter');
+		await page.keyboard.type('Late');
+		await page.keyboard.press('Enter');
+		await page.keyboard.type('again');
+		await expect(note).toHaveValue('Late\nagain');
+		await expect(page.getByText('Sent')).toHaveCount(0);
+	});
 });
 
 const files = (page: Page) => page.locator('.stage input[type=file]');

@@ -475,11 +475,12 @@ jobs:
   # rasteriser the machine has. Its version has to be the one in
   # svelte/package-lock.json.
   #
-  # **In six parts, each on a runner of its own.** It is nearly 7,000 tests, and a runner
+  # **In eight parts, each on a runner of its own.** It is nearly 7,000 tests, and a runner
   # has room for two at a time: on one, it was a third of the way through when its
   # twenty minutes ran out, on every push from phase 3 to phase 7, so it had never once
   # passed here and a release would have waited for it for ever. Found 2026-12-23. Give
-  # it more parts when one takes much over ten minutes.
+  # it more parts when one takes much over ten minutes: six became eight on 2026-12-30,
+  # when the slowest took 21 of its 25.
   svelte-browsers:
     name: Svelte in the browsers
     needs: changes
@@ -491,7 +492,7 @@ jobs:
       # Each part's failures are its own, and all of them are wanted at once.
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6]
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
     defaults:
       run:
         working-directory: svelte
@@ -499,7 +500,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: npm ci
       - name: Test in Chromium, WebKit and Firefox
-        run: npm run test -w @kontour-labs/ui-catalog -- --shard=${{ matrix.part }}/6
+        run: npm run test -w @kontour-labs/ui-catalog -- --shard=${{ matrix.part }}/8
         env:
           CI: 'true'
           # Firefox won't start as root in a home that belongs to somebody else.

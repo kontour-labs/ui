@@ -150,13 +150,21 @@ test('with its list scrolling in place, a wheel scrolls that, and opens it once 
 	await page.waitForTimeout(browserName === 'firefox' ? 400 : 100);
 	await page.mouse.wheel(0, 100);
 	await rests(page, 0);
-	// And back up is the list's alone.
+	// Back up is the list's, and what is left of that lowers nothing. The next does, as far as its lowest.
+	const lowest = async () => (await place(page))!.room - 1;
 	await page.waitForTimeout(500);
 	await page.mouse.wheel(0, -3000);
 	await expect.poll(() => scrolled(page)).toBe(0);
-	await notch(page, -100);
 	await page.waitForTimeout(400);
 	expect(await top(page)).toBe(0);
+	await notch(page, -100);
+	await rests(page, half);
+	await notch(page, -100);
+	await expect.poll(() => top(page)).toBeGreaterThan(half);
+	await notch(page, -100);
+	await page.waitForTimeout(500);
+	await expect(sheet(page)).toBeVisible();
+	expect(await top(page)).toBeLessThan(await lowest());
 });
 
 /**
@@ -207,9 +215,14 @@ test('a flick on a trackpad is one place, however long its tail', async ({ page 
 	expect(await top(page)).toBe(peek);
 });
 
-test('fingers that go on pushing take it all the way, and then its list', async ({ page }) => {
-	await openStill(page);
-	expect(await turn(page, Array.from({ length: 110 }, (_, at) => 20 + (at % 3)))).toBeGreaterThan(0);
+test('fingers that go on pushing move it one place, however long they do', async ({ page }) => {
+	const { half } = await openStill(page);
+	const push = (turns: number) => Array.from({ length: turns }, (_, at) => 20 + (at % 3));
+	expect(await turn(page, push(110))).toBe(0);
+	expect(await top(page)).toBe(half);
+	// A rest, and the next goes on.
+	await page.clock.runFor(300);
+	expect(await turn(page, push(40))).toBe(0);
 	expect(await top(page)).toBe(0);
 });
 
@@ -641,4 +654,69 @@ test.describe('what is in one', () => {
 			await expect(goes).toHaveCount(0);
 		}
 	});
+});
+
+test('a header’s button shows all of its shape, over the handle’s band, and is pressed there', async ({ page }) => {
+	await open(page, modal);
+	const close = sheet(page).getByRole('button', { name: 'Close' }).last();
+	await expect(close).toBeVisible();
+	await page.waitForTimeout(600);
+	const seen = await close.evaluate((it) => {
+		const box = it.getBoundingClientRect();
+		const scroller = it.closest('.content')!;
+		const over = scroller.getBoundingClientRect();
+		const cut = parseFloat(getComputedStyle(scroller).clipPath.match(/inset\(([\d.]+)px/)?.[1] ?? '0');
+		const top = document.elementFromPoint(box.x + box.width / 2, box.y + 2);
+		const title = scroller.querySelector('[role=heading]')!.getBoundingClientRect();
+		const handle = document.querySelector('[data-k-sheet-handle]')!.getBoundingClientRect();
+		const bar = document.elementFromPoint(handle.x + handle.width / 2, handle.bottom - 3);
+		return { room: box.y - over.y - cut, pressed: it.contains(top), under: title.top - handle.bottom, bar: !!bar?.closest('[data-k-sheet-handle]') };
+	});
+	// The ring round it, too.
+	expect(seen.room).toBeGreaterThanOrEqual(4);
+	expect(seen).toMatchObject({ pressed: true, bar: true });
+	// And it costs no room: the title starts where the band ends, as it does with no buttons.
+	expect(Math.round(seen.under)).toBe(0);
+});
+
+test('what is scrolled away in a sheet with a header isn’t drawn under its handle', async ({ page }) => {
+	await open(page, plain);
+	const cut = (to: number) =>
+		list(page).evaluate(async (it, to) => {
+			it.scrollTop = to;
+			await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+			const inset = parseFloat(getComputedStyle(it).clipPath.match(/inset\(([\d.]+)px/)?.[1] ?? '0');
+			const handle = document.querySelector('[data-k-sheet-handle]')!.getBoundingClientRect();
+			return { scrolled: it.scrollTop, clear: Math.round(it.getBoundingClientRect().top + inset - handle.bottom) };
+		}, to);
+	expect((await cut(0)).clear).toBe(-16);
+	const after = await cut(40);
+	expect(after.scrolled).toBeGreaterThan(16);
+	expect(after.clear).toBe(0);
+});
+
+test('a header’s title keeps off its back button, for the shape it shows under a pointer', async ({ page }) => {
+	await open(page, '/components/sheet-header');
+	const switched = page.getByRole('switch', { name: 'Back button' });
+	if (!(await switched.isChecked())) await switched.click();
+	const header = page.locator('[data-k-sheet-header]');
+	const gap = () => header.evaluate((it) => Math.round(it.querySelector('[role=heading]')!.getBoundingClientRect().left - it.querySelector('button')!.getBoundingClientRect().right));
+	await expect.poll(gap).toBe(8);
+});
+
+test('a sheet opened from inside another comes up from the bottom of the window', async ({ page }) => {
+	await open(page, '/sheeted?nested');
+	const first = await page.evaluate(async () => {
+		const seen: number[] = [];
+		const frame = () => new Promise((done) => requestAnimationFrame(done));
+		[...document.querySelectorAll('button')].find((it) => it.textContent?.trim() === 'Rename')!.click();
+		for (let i = 0; i < 40 && seen.length < 3; i++) {
+			await frame();
+			const top = document.querySelector('[role=dialog][data-k-sheet]')?.getBoundingClientRect().top;
+			if (top !== undefined) seen.push(top);
+		}
+		return seen[0]! / innerHeight;
+	});
+	expect(first).toBeGreaterThan(0.9);
+	await expect(page.getByRole('dialog', { name: 'Rename' })).toBeInViewport();
 });

@@ -75,9 +75,9 @@ import androidx.compose.ui.unit.dp
  *
  *   Casing is not something a [androidx.compose.ui.text.TextStyle] can carry, so
  *   there is nowhere else for this to live. It is applied where the library
- *   turns a caller's `String` into text on a *control* — the seven row-shaped
- *   slots (`Button`, the extended FAB, `Tag`, the three `Chip` variants and a
- *   `TabBar` tab), a `SegmentedControl`'s options and a field's label — and
+ *   turns a caller's `String` into text on a *control* — the row-shaped slots
+ *   (`Button`, `TextButton`, the extended FAB, `Tag`, the three `Chip` variants, a
+ *   `TabBar` tab and an expanding slot in a nav bar), a `SegmentedControl`'s options and a field's label — and
  *   nowhere else. Dialog titles, banner
  *   messages, list rows and menu items go through a different slot helper and
  *   are prose, not labels.

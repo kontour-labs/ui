@@ -109,7 +109,10 @@
 			{@render line('k-rail-part k-rail-band k-rail-moving', colourValue(travel!.ink))}
 		{:else if moves}
 			<span class="k-rail-moving k-rail-arrows" style:--_colour={colourValue(travel!.ink)}>{@render chevrons()}</span>
-			<span class="k-rail-still k-rail-arrows" style:--_colour={colourValue(travel!.ink)}>{@render chevrons()}</span>
+			<span class="k-rail-still k-rail-arrows" style:--_colour={colourValue(travel!.ink)}>
+				{@render chevrons()}
+				{#if moves === 'arrows'}<svg class="k-rail-arrow k-rail-lone" viewBox="-1 -1 2 2"><path d="M-1 -0.4L0 0.4L1 -0.4" /></svg>{/if}
+			</span>
 		{/if}
 	</span>
 {/if}

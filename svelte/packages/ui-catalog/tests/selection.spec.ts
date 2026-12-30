@@ -139,6 +139,13 @@ test.describe('Checkbox', () => {
 		});
 	});
 
+	test('a third state in a row is there before the JavaScript', async ({ browser }) => {
+		await withoutScript(browser, '/given', async (page) => {
+			await expect(page.getByRole('checkbox', { name: 'Some lines' })).toHaveAttribute('aria-checked', 'mixed');
+			await expect(page.getByRole('checkbox', { name: 'No lines' })).not.toHaveAttribute('aria-checked');
+		});
+	});
+
 	test('the caller’s answer is what it shows', async ({ page }) => {
 		// The specimen is told of a press and never changes what it was given.
 		await open(page, '/specimen/tristatecheckbox');

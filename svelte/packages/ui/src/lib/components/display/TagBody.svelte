@@ -118,6 +118,7 @@
 		color: var(--_ink);
 		text-align: start;
 		text-decoration: none;
+		text-transform: var(--k-label-case);
 		white-space: nowrap;
 		vertical-align: middle;
 	}

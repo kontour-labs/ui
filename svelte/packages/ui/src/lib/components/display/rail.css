@@ -356,6 +356,23 @@
 	--_seen: clamp(0, var(--k-rail-count) - var(--_nth), 1) * clamp(0, (var(--k-rail-at) - var(--_left-from)) * 100000 + 1, 1) *
 		clamp(0, (var(--_left-to) - var(--k-rail-at)) * 100000 + 1, 1);
 }
+/*
+ * Standing still, a leg too short for a run of them, or with too little of it left, has
+ * one halfway along what is left. `--_next` is the first of the run that would be there.
+ */
+.k-rail-leg[data-moves='arrows'] .k-rail-still .k-rail-lone {
+	--k-rail-at: var(--_stands);
+	--_step: calc((var(--_until) - var(--_since)) / var(--k-rail-count));
+	--_next: max(round(up, (var(--_left-from) - var(--_since)) / var(--_step) - 0.001), clamp(0, 1 - var(--_since) * 100000, 1));
+	--_some: calc(
+		clamp(0, var(--k-rail-count) - var(--_next), 1) *
+			clamp(0, (var(--_left-to) - var(--_since) - var(--_step) * var(--_next)) * 100000 + 1, 1)
+	);
+	--_seen: calc(
+		(1 - var(--_some)) * clamp(0, (var(--_stands) - var(--_since)) * 100000 + 1, 1) *
+			clamp(0, (var(--_until) - var(--_stands)) * 100000, 1)
+	);
+}
 .k-rail-leg[data-across] .k-rail-arrow {
 	top: 0;
 	left: calc(var(--k-rail-down) * 100%);

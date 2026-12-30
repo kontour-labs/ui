@@ -166,6 +166,46 @@ test('Safari’s own pinch and twist are changes, and the page is kept from zoom
 	expect(await heard(page, 'outer')).toEqual([]);
 });
 
+test('two fingers that move in the middle of Safari’s pinch take it along, and the page stays', async ({ page, browserName }) => {
+	test.skip(browserName !== 'webkit', 'Only Safari has them.');
+	for (const at of ['/gestures', '/gestures?scroll']) {
+		await open(page, at);
+		test.skip(!(await page.evaluate(() => 'GestureEvent' in window)), 'This build of WebKit has none.');
+		const kept = await page.evaluate(() => {
+			const on = document.querySelector('.outer')!;
+			const { left, top } = on.getBoundingClientRect();
+			const send = (type: string, scale: number, x = 20) => {
+				const event = Object.assign(new Event(type, { bubbles: true, cancelable: true }), { scale, rotation: 0, clientX: left + x, clientY: top + 20 });
+				on.dispatchEvent(event);
+				return event.defaultPrevented;
+			};
+			const scroll = () => !on.dispatchEvent(new WheelEvent('wheel', { deltaX: 4, deltaY: 10, clientX: left + 20, clientY: top + 20, bubbles: true, cancelable: true }));
+			return [scroll(), send('gesturestart', 1), send('gesturechange', 1.5), scroll(), send('gesturechange', 2, 25), send('gestureend', 2, 25)];
+		});
+		// The first is before the pinch, which it doesn't hold up.
+		expect(kept).toEqual([at.includes('scroll'), true, true, true, true, true]);
+		const all = (await heard(page, 'outer')).filter((it) => it.device === 'trackpad');
+		expect(all.map((it) => it.phase)).toEqual(['began', 'changed', 'changed', 'ended']);
+		expect(all.at(-1)).toMatchObject({ magnification: 2, translation: { x: 1, y: -10 } });
+	}
+});
+
+test('the demo goes along with a scroll, and leaves it to the page when told to', async ({ page }) => {
+	await open(page, '/components/transform-gesture');
+	const x = () => page.locator('.frame .card').evaluate((it) => new DOMMatrix(getComputedStyle(it).transform).e);
+	await page.locator('.frame').scrollIntoViewIfNeeded();
+	const at = await middle(page, '.frame');
+	await page.mouse.move(at.x, at.y);
+	await page.mouse.wheel(40, 0);
+	await expect.poll(x).toBe(-40);
+	await page.getByRole('switch', { name: 'Pan by scrolling, or with a trackpad' }).click();
+	const again = await middle(page, '.frame');
+	await page.mouse.move(again.x, again.y);
+	await page.mouse.wheel(40, 0);
+	await page.waitForTimeout(300);
+	expect(await x()).toBe(-40);
+});
+
 test('the demo zooms by its buttons too', async ({ page }) => {
 	await open(page, '/components/transform-gesture');
 	const card = page.locator('.frame .card');

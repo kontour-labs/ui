@@ -98,7 +98,7 @@ describe('beside an anchor', () => {
 
 	test.each(fixture.layouts)('$why', (it) => {
 		const insets = (safeArea = [0, 0, 0, 0]) => insetsWithin(rect(safeArea), rect(it.edges ?? [0, 0, 0, 0]));
-		const { arrowHeight, minWidth, minimumPanel, fitWhole, leaving } = it;
+		const { arrowHeight, minWidth, minimumPanel, fitWhole, changed, leaving } = it;
 		const options: AnchoredOptions = {
 			...common(it),
 			anchor: rect(it.anchor),
@@ -108,8 +108,13 @@ describe('beside an anchor', () => {
 			...(minimumPanel !== undefined && { minimumPanel }),
 			...(fitWhole !== undefined && { fitWhole }),
 		};
-		const panel = words(it.panel);
+		let panel = words(it.panel);
 		let laid = layoutAnchored(options, panel);
+		if (changed) {
+			const now = changed as { panel?: typeof it.panel; anchor?: number[]; safeArea?: number[] };
+			if (now.panel) panel = words(now.panel);
+			laid = layoutAnchored({ ...options, anchor: rect(now.anchor ?? it.anchor), insets: insets(now.safeArea ?? it.safeArea), showing: laid }, panel);
+		}
 		if (leaving) {
 			const { anchor = it.anchor, safeArea = it.safeArea } = leaving as { anchor?: number[]; safeArea?: number[] };
 			laid = layoutAnchored({ ...options, anchor: rect(anchor), insets: insets(safeArea), leaving: laid }, panel);
