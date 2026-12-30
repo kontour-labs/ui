@@ -126,8 +126,8 @@ fun ScrollArrows(
         CompositionLocalProvider(LocalScrollArrowsPlace provides place, content = content)
         val visible by remember { derivedStateOf { shown.value > 0f } }
         if (pointed || visible) {
-            val before = { arrowStrength(state, ramp).let { if (backwards) it.end else it.start } }
-            val after = { arrowStrength(state, ramp).let { if (backwards) it.start else it.end } }
+            val before = { scrollFade(state, ramp, Orientation.Horizontal).let { if (backwards) it.end else it.start } }
+            val after = { scrollFade(state, ramp, Orientation.Horizontal).let { if (backwards) it.start else it.end } }
             val icons = Theme.icons
             ScrollArrow(before, { shown.value }, pointed, icons.chevronBack, contentPadding, place, Modifier.align(Alignment.TopStart), 1, contentPadding.calculateStartPadding(direction)) { go(-1) }
             ScrollArrow(after, { shown.value }, pointed, icons.chevronForward, contentPadding, place, Modifier.align(Alignment.TopEnd), -1, contentPadding.calculateEndPadding(direction)) { go(1) }
@@ -163,19 +163,6 @@ private class ScrollArrowsPlace {
 }
 
 private val LocalScrollArrowsPlace = staticCompositionLocalOf<ScrollArrowsPlace?> { null }
-
-/**
- * How strong the arrow at each end is, from 0 with no more that way to 1 with [ramp] pixels
- * of it: a [scrollFade], but one that counts the padding after a list's last item.
- */
-private fun arrowStrength(state: ScrollableState, ramp: Float): ScrollFade {
-    val fade = scrollFade(state, ramp, Orientation.Horizontal)
-    if (state !is LazyListState || !state.canScrollForward) return fade
-    val info = state.layoutInfo
-    val last = info.visibleItemsInfo.lastOrNull() ?: return fade
-    if (last.index < info.totalItemsCount - 1) return fade
-    return fade.copy(end = trailingFade(last.offset + last.size + info.afterContentPadding, info.viewportEndOffset, ramp))
-}
 
 /**
  * Says whether a mouse is on it. A laptop may have a finger on it as well, so it goes by

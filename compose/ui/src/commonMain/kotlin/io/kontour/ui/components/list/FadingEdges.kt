@@ -224,6 +224,10 @@ private fun edgeBrush(
  * Fully opaque once there is more than [fadeLengthPx] of content past the edge,
  * and ramps down over the last [fadeLengthPx] so the fade lifts as the list
  * reaches its end rather than snapping off.
+ *
+ * The end is the end of the scroll, with the padding after the content in it, as it is
+ * for a [ScrollState]. And in a grid it is the lowest of what is at the end, which may
+ * not be the last item.
  */
 internal fun scrollFade(
     state: ScrollableState,
@@ -261,7 +265,7 @@ internal fun scrollFade(
                     last == null -> 0f
                     last.index < info.totalItemsCount - 1 -> 1f
                     else -> trailingFade(
-                        last.offset + last.size,
+                        last.offset + last.size + info.afterContentPadding,
                         info.viewportEndOffset,
                         fadeLengthPx,
                     )
@@ -283,8 +287,9 @@ internal fun scrollFade(
                     last == null -> 0f
                     last.index < info.totalItemsCount - 1 -> 1f
                     else -> trailingFade(
-                        if (vertical) last.offset.y + last.size.height
-                        else last.offset.x + last.size.width,
+                        info.visibleItemsInfo.maxOf {
+                            if (vertical) it.offset.y + it.size.height else it.offset.x + it.size.width
+                        } + info.afterContentPadding,
                         info.viewportEndOffset,
                         fadeLengthPx,
                     )
@@ -306,8 +311,9 @@ internal fun scrollFade(
                     last == null -> 0f
                     last.index < info.totalItemsCount - 1 -> 1f
                     else -> trailingFade(
-                        if (vertical) last.offset.y + last.size.height
-                        else last.offset.x + last.size.width,
+                        info.visibleItemsInfo.maxOf {
+                            if (vertical) it.offset.y + it.size.height else it.offset.x + it.size.width
+                        } + info.afterContentPadding,
                         info.viewportEndOffset,
                         fadeLengthPx,
                     )
