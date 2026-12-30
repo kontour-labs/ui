@@ -166,7 +166,8 @@ A choice that opens somewhere else has no `role`, and its value at the end:
 {/snippet}
 
 {#if role}
-	<label bind:this={element} {...shared} data-k-selection-row {@attach press}>
+	<!-- By its id, for a label is otherwise the first input's in it, and a switch has one of its own on an iPhone. -->
+	<label bind:this={element} {...shared} for={id} data-k-selection-row {@attach press}>
 		<!-- After what is in it, which on the server has by then said whether it is half ticked. -->
 		{@render words()}
 		<input
