@@ -135,7 +135,7 @@ side sheet, or anywhere else, give it an `onClose`.
 			centred={headerStyle === 'centred'}
 			startInset={start}
 			endInset={end}
-			gap="calc(var(--k-spacing-xs) + var(--k-high-contrast) * (var(--k-spacing-sm) - var(--k-spacing-xs)))"
+			gap="calc(var(--k-spacing-xxs) + var(--k-high-contrast) * (var(--k-spacing-sm) - var(--k-spacing-xxs)))"
 			leading={leads || leading ? before : undefined}
 			{title}
 			trailing={ends ? after : undefined}
@@ -158,6 +158,17 @@ side sheet, or anywhere else, give it an `onClose`.
 	}
 	.header[data-banded] {
 		padding-top: var(--k-sheet-reach, 0px);
+	}
+
+	/* Stuck at the top of what scrolls, its buttons are up in the handle's band, and nothing that passes behind may show there. */
+	:where(.header) {
+		position: relative;
+	}
+	.header:global([data-covers])::before {
+		content: '';
+		position: absolute;
+		inset: -16px 0 100%;
+		background: var(--k-ground);
 	}
 
 	/* As tall as a glyph, whatever is in it: the rest of a button goes over what is above and below. */

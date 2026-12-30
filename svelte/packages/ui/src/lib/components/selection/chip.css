@@ -3,6 +3,8 @@
  * `InputChip` each say only how they differ.
  */
 :where(.k-chip) {
+	/* A card or a row has a line of its own, which is none of the chip's. */
+	--_line: initial;
 	--k-icon-size: var(--k-sizing-icon-small);
 	--k-chip-tag: var(--k-colour-surface);
 	--_height: 34px;

@@ -488,6 +488,12 @@ the table is on, or `colours.container` if you gave one. On a picture, give one.
 <style>
 	/* What the bars are laid out in, which stay where they are as the rows go by. */
 	:where(.frame) {
+		/* What it isn't told is its own to say, and not what it is in. */
+		--_container: initial;
+		--_content: initial;
+		--_selected-content: initial;
+		--_head: initial;
+		--_foot: initial;
 		position: relative;
 		isolation: isolate;
 		display: flex;

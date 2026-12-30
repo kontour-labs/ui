@@ -52,8 +52,8 @@
 			before = current();
 			if (!before) return;
 			// It keeps its size while it goes, and the box takes the new one's.
-			before.style.setProperty('--_width', `${before.offsetWidth}px`);
-			before.style.setProperty('--_height', `${before.offsetHeight}px`);
+			before.style.setProperty('--_page-width', `${before.offsetWidth}px`);
+			before.style.setProperty('--_page-height', `${before.offsetHeight}px`);
 			flights.leave(before);
 		});
 	});
@@ -131,8 +131,8 @@ that takes another's place gives it to its own heading.
 		position: absolute;
 		inset-block-start: 0;
 		inset-inline-start: 0;
-		width: var(--_width);
-		height: var(--_height);
+		width: var(--_page-width);
+		height: var(--_page-height);
 	}
 	.flights {
 		position: absolute;

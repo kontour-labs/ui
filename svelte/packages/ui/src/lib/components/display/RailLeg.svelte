@@ -80,7 +80,7 @@
 		data-across={across ? '' : undefined}
 		data-moves={moves}
 		style={styles({
-			'--_width': lengthValue(leg.width),
+			'--_leg-width': lengthValue(leg.width),
 			'--_dots': dots,
 			'--_lane-from': Math.min(leg.from, leg.to),
 			'--_lanes': bends ? Math.abs(leg.from - leg.to) : undefined,

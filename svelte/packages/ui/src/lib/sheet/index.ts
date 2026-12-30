@@ -8,6 +8,7 @@ export { default as ModalSideSheet, type ModalSideSheetProps } from './ModalSide
 export { SheetDetent } from './sheet-detent.ts';
 export { default as SheetHeader, type SheetHeaderProps, type SheetHeaderStyle } from './SheetHeader.svelte';
 export { default as SheetPart, type SheetPartProps } from './SheetPart.svelte';
+export { sheetHeaderRoom } from './header-room.svelte.ts';
 export type { SheetPartPin } from './sheet-parts.svelte.ts';
 export { atVisibleFoot, closeEnclosingSheet, sheetPeekAnchor, SheetState } from './sheet-state.svelte.ts';
 export { default as SideSheet, type SideSheetProps } from './SideSheet.svelte';

@@ -18,7 +18,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import io.kontour.ui.a11y.minimumTouchTarget
@@ -108,6 +110,7 @@ fun TextButton(
                 if (contentDescription != null) this.contentDescription = contentDescription
             }
             .minimumTouchTarget()
+            .groundOutset(GroundBeside, GroundAbove)
             .focusRing(interactions, shape)
             .textPress(interactions, enabled, shape, pressScale = 1f)
             .pointerCursor(enabled = enabled)
@@ -118,10 +121,11 @@ fun TextButton(
                 role = Role.Button,
                 onClick = onClick,
             )
-            // Enough for the tint to clear the glyphs and no more. A text button
-            // that reserved a control's padding would push the words it sits
-            // beside apart, which is the thing it exists not to do.
-            .padding(horizontal = TintPadding),
+            // The tint has room round the glyphs, and all of it but [TintPadding] is
+            // given back by [groundOutset]. A text button that reserved a control's
+            // padding would push the words it sits beside apart, which is the thing
+            // it exists not to do.
+            .padding(horizontal = TintPadding + GroundBeside, vertical = GroundAbove),
         horizontalArrangement = Arrangement.spacedBy(TextGap, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -179,6 +183,7 @@ fun TextIconButton(
         tint = ink,
         modifier = modifier
             .minimumTouchTarget()
+            .groundOutset(GroundBeside, GroundBeside)
             .focusRing(interactions, shape)
             // A glyph is a shape rather than a line of type, so it takes the
             // shrink a ghost icon button does; see `ButtonDefaults.pressScale`.
@@ -190,7 +195,8 @@ fun TextIconButton(
                 enabled = enabled,
                 role = Role.Button,
                 onClick = onClick,
-            ),
+            )
+            .padding(GroundBeside),
     )
 }
 
@@ -234,7 +240,24 @@ private fun textSizedIcon(): Dp {
     return with(LocalDensity.current) { size.toDp() }
 }
 
-/** The tint's clearance around the label. Not padding a caller can feel. */
+/**
+ * Lays out what follows [beside] and [above] larger on each side than it says it is, so
+ * that a ground has room round the words and what is beside them stays where it was.
+ */
+private fun Modifier.groundOutset(beside: Dp, above: Dp): Modifier = layout { measurable, constraints ->
+    val across = beside.roundToPx()
+    val down = above.roundToPx()
+    val placeable = measurable.measure(constraints.offset(across * 2, down * 2))
+    layout((placeable.width - across * 2).coerceAtLeast(0), (placeable.height - down * 2).coerceAtLeast(0)) {
+        placeable.placeRelative(-across, -down)
+    }
+}
+
+/** How far the tint reaches past the button's own space. Raised 2026-12-30 for 0.6.4, when it hugged the letters. */
+private val GroundBeside: Dp = 4.dp
+private val GroundAbove: Dp = 2.dp
+
+/** The room round the label that is laid out. */
 private val TintPadding: Dp = GroundClearance
 
 /** Between an icon and the word it belongs to, at text scale. */

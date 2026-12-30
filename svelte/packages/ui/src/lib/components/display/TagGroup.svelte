@@ -112,6 +112,10 @@ Tags joined into one: a line and where it goes, a version and its state.
 	 * narrow ones give what they don't need to the wide ones.
 	 */
 	.group {
+		/* What is round it may have its own, which is none of this one's. */
+		--_radius: initial;
+		--_corner: initial;
+		--_spacing: initial;
 		display: inline-grid;
 		grid-auto-columns: minmax(0, max-content);
 		grid-auto-flow: column;

@@ -85,10 +85,14 @@ the middle of a sentence, write a link, which wraps with the words either side.
 		place-items: center;
 		box-sizing: border-box;
 		margin: 0;
-		/* Enough for the ground to clear the letters, and not so much that the words beside it move apart. */
+		/* As a link's has. The ground reaches further, but isn't laid out, or the words beside it would move apart. */
 		padding: 0 2px;
+		--_above: 2px;
+		--_beside: 4px;
 		border: 0;
-		background-color: transparent;
+		background: none;
+		/* For the ground, which is behind the words and in front of all else. */
+		isolation: isolate;
 		color: var(--_ink);
 		font: inherit;
 		letter-spacing: inherit;
@@ -98,9 +102,26 @@ the middle of a sentence, write a link, which wraps with the words either side.
 		user-select: none;
 		-webkit-user-select: none;
 		transition:
-			background-color var(--k-motion-tween-fast),
 			color var(--k-motion-tween-fast),
 			scale var(--k-motion-spring-bouncy);
+	}
+	.text-button::after {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: calc(-1 * var(--_above)) calc(-1 * var(--_beside));
+		border-radius: inherit;
+		corner-shape: inherit;
+		pointer-events: none;
+		transition: background-color var(--k-motion-tween-fast);
+	}
+	/* The ring is round the ground, and not through it. */
+	.text-button:focus-visible {
+		outline: none;
+	}
+	.text-button:focus-visible::after {
+		outline: var(--k-sizing-focus-ring-width) solid var(--k-colour-focus-ring);
+		outline-offset: var(--k-sizing-focus-ring-offset);
 	}
 
 	/* A button's own box can't be trimmed, so its words have one. */
@@ -114,6 +135,7 @@ the middle of a sentence, write a link, which wraps with the words either side.
 
 	.text-button[data-icon-only] {
 		--_press-scale: var(--k-press-scale-small);
+		--_above: 4px;
 		flex: none;
 		padding: 0;
 	}
@@ -123,17 +145,18 @@ the middle of a sentence, write a link, which wraps with the words either side.
 	}
 
 	@media (hover: hover) {
-		.text-button:hover:not([aria-disabled='true']) {
+		.text-button:hover:not([aria-disabled='true'])::after {
 			background-color: var(--k-colour-accent-container);
 		}
 	}
 
 	/* At high contrast the two change places, the accent behind and its ink on it. */
-	.text-button:is(:active, [data-k-pressed]):not([aria-disabled='true']) {
+	.text-button:is(:active, [data-k-pressed]):not([aria-disabled='true'])::after {
 		background-color: color-mix(in srgb, var(--k-colour-accent-solid) var(--_strong), var(--k-colour-accent-container));
+	}
+	.text-button:is(:active, [data-k-pressed]):not([aria-disabled='true']) {
 		color: color-mix(in srgb, var(--k-colour-accent-on-solid) var(--_strong), var(--k-colour-accent-on-container));
 		transition:
-			background-color var(--k-motion-tween-fast),
 			color var(--k-motion-tween-fast),
 			scale var(--k-motion-spring-snappy);
 	}

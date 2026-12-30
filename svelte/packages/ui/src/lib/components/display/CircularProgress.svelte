@@ -81,6 +81,8 @@ A ring that fills from twelve o'clock as something gets done.
 
 <style>
 	.ring {
+		/* Its own, and not that of a gauge it is in. */
+		--_track: initial;
 		transition: --k-progress var(--k-motion-tween-default);
 	}
 

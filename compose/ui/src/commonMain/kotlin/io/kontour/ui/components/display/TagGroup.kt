@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import io.kontour.ui.a11y.LocalTouchTargetOwnedByParent
 import io.kontour.ui.components.action.ButtonGroupDefaults
-import io.kontour.ui.a11y.minimumTouchTarget
+import io.kontour.ui.a11y.minimumTouchTargetHeight
 import io.kontour.ui.foundation.GroupPosition
 import io.kontour.ui.foundation.RowContentScope
 import io.kontour.ui.foundation.shape
@@ -160,7 +160,7 @@ fun TagGroup(
             // The group owns the target, as a button group does: a part that
             // reserved its own would push its neighbours apart. See
             // [LocalTouchTargetOwnedByParent].
-            .then(if (pressable) Modifier.minimumTouchTarget() else Modifier)
+            .then(if (pressable) Modifier.minimumTouchTargetHeight() else Modifier)
             .semantics(mergeDescendants = !apart) {
                 if (apart) isTraversalGroup = true
             },

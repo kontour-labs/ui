@@ -122,6 +122,11 @@
 		white-space: nowrap;
 		vertical-align: middle;
 	}
+	/* A group's tags take its corners. One by itself has its own, and not those of the card or the row it is in. */
+	.tag:not([data-join]) {
+		--_radius: initial;
+		--_corner: initial;
+	}
 	/* Its corners weigh nothing, so that a group can square the ones that meet. */
 	:where(.tag) {
 		border-radius: var(--_radius, var(--k-shape-control));

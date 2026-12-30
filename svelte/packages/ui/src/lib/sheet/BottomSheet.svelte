@@ -3,6 +3,7 @@
 	import type { HTMLAttributes } from 'svelte/elements';
 	import type { OverlayAlignment } from '../overlay/anchoring.ts';
 	import type { Colour, Shape } from '../theme/css.ts';
+	import { HEADER_ROOM, headerCut } from './header-room.svelte.ts';
 	import type { SheetDetent } from './sheet-detent.ts';
 	import type { SheetState } from './sheet-state.svelte.ts';
 
@@ -70,6 +71,7 @@
 	import { hapticSurface } from '@kontour-labs/haptics';
 	import { scrollbar } from '../components/list/scrollbar.ts';
 	import { onDestroy, untrack } from 'svelte';
+	import { SvelteSet } from 'svelte/reactivity';
 	import type { Attachment } from 'svelte/attachments';
 	import { contentColour as contentColourOn } from '../foundation/surface-colours.ts';
 	import { byKeyboard } from '../input/input-kind.ts';
@@ -123,13 +125,15 @@
 	const morph = $derived(floats ? edgeMorph : null);
 	const handled = $derived(dragHandle !== null && draggable && (dismissible || sheet.detents.filter((each) => !isHidden(each)).length > 1));
 
-	/** How many headers with buttons are in it. */
-	let reaching = $state(0);
+	/** The headers with buttons that are in it. Not a count: one that goes would write what it was before another came. */
+	const reaching = new SvelteSet<object>();
 	/**
 	 * How far what scrolls starts above the content, inside the handle's band. A header's
 	 * buttons are taller than their glyphs, and would be cut off where the scrolling starts.
 	 */
-	const headroom = $derived(handled && !dragHandleFloats && reaching ? 16 : 0);
+	const headroom = $derived(handled && !dragHandleFloats && reaching.size ? HEADER_ROOM : 0);
+	/** How much of that is cut off again: see `headerCut`. */
+	let headroomCut = $state(0);
 	provideSheet(
 		untrack(() => sheet),
 		{
@@ -137,8 +141,9 @@
 				return handled && !dragHandleFloats;
 			},
 			reachUp() {
-				reaching++;
-				return () => reaching--;
+				const header = {};
+				reaching.add(header);
+				return () => void reaching.delete(header);
 			},
 		},
 	);
@@ -234,8 +239,8 @@
 	/** Room at the top that isn't wanted yet, and is kept out of sight above. What `room.fixed` keeps is over the content and not in it, so only the rest is cut from the content. */
 	const unused = $derived(room.pages.size || dragHandleFloats ? 0 : room.reserved - room.top);
 
-	/** What is cut from the top of what scrolls. The headroom goes as it is scrolled, or the title would be drawn under the handle. */
-	const cut = $derived(Math.max(0, unused - room.fixed) + Math.min(headroom, Math.max(0, room.scrolled)));
+	/** What is cut from the top of what scrolls. The headroom goes as a header is scrolled away, or its title would be drawn under the handle. */
+	const cut = $derived(Math.max(0, unused - room.fixed) + (headroom ? headroomCut : 0));
 
 	const height = $derived(
 		floats ? floatingHeight(at) : Math.min(measured.container, Math.max(0, measured.container - Math.min(inner.highest, measured.container) + measured.container / 12)),
@@ -339,6 +344,10 @@
 	$effect(() => {
 		const { anchors } = inner;
 		untrack(() => inner.follow(anchors));
+	});
+	$effect(() => {
+		// A header may come where it has been scrolled already.
+		if (headroom && reaching.size) untrack(() => (headroomCut = headerCut(content)));
 	});
 	$effect(() => {
 		void inner.peekAnchor;
@@ -561,7 +570,10 @@ For a task that owns the screen until it is finished, `ModalBottomSheet`.
 					style:scroll-padding-top={headroom ? px(headroom) : undefined}
 					style:translate={unused ? `0 ${px(-unused)}` : undefined}
 					style:clip-path={cut ? `inset(${px(cut)} 0 0)` : undefined}
-					onscroll={() => (room.scrolled = content.scrollTop)}
+					onscroll={() => {
+						room.scrolled = content.scrollTop;
+						if (headroom) headroomCut = headerCut(content);
+					}}
 					onscrollcapture={slots.collapsed ? followPlace : undefined}
 					{@attach scrollbar({ contentPadding: { top: `calc(var(--k-sheet-top) + ${headroom}px)`, bottom: 'var(--_bar-foot)' } })}
 				>

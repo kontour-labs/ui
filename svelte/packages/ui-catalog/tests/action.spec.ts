@@ -76,7 +76,7 @@ test.describe('TextButton', () => {
 	test('is a finger’s size to press, and the text’s size to look at', async ({ browser }) => {
 		const phone = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 800 } });
 		const page = await phone.newPage();
-		await page.goto('/components/text-button');
+		await open(page, '/components/text-button');
 		const about = button(page, 'About this stop');
 		expect((await box(about)).height).toBeLessThan(20);
 		// The words under it are nearer than its reach, and what is between them is shared.
@@ -88,6 +88,22 @@ test.describe('TextButton', () => {
 			expect(reached, `${dx}, ${dy}`).toBe('About this stop');
 		}
 		await phone.close();
+	});
+
+	test('has a ground with room round the words, which takes none from what is beside it', async ({ page }) => {
+		await open(page, '/components/text-button');
+		for (const [name, above, beside] of [['See replacement buses', 2, 4], ['About this stop', 4, 4]] as const) {
+			const pressed = button(page, name);
+			const before = await box(pressed);
+			await pressed.hover();
+			const ground = await pressed.evaluate((it) => {
+				const { top, left, bottom, right } = getComputedStyle(it, '::after');
+				return [top, left, bottom, right].map((side) => Math.round(parseFloat(side)));
+			});
+			expect(ground, name).toEqual([-above, -beside, -above, -beside]);
+			await expect.poll(() => pressed.evaluate((it) => getComputedStyle(it, '::after').backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
+			expect(await box(pressed), name).toEqual(before);
+		}
 	});
 
 	test('can be a link', async ({ page }) => {

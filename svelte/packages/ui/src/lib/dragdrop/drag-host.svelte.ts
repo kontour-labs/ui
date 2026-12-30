@@ -1,4 +1,5 @@
-import { flushSync, tick, untrack } from 'svelte';
+import { flushSync, tick } from 'svelte';
+import { SvelteSet } from 'svelte/reactivity';
 import { enclosingShown, enclosingOverlayHost, innerHost, type OverlayHostState, type Shown } from '../overlay/overlay-host-state.svelte.ts';
 import { SpringValue, SpringValues } from '../theme/spring-value.ts';
 import type { Strings } from '../theme/generated/strings.ts';
@@ -195,7 +196,7 @@ const boxAt = (at: Point, size: { width: number; height: number }): Box => ({ le
 /** Everything there is to drag under one `OverlayHost`, and somewhere to put it. One thing is carried at a time. */
 export class DragHost {
 	#session = $state.raw<DragSession>();
-	targets = $state.raw<readonly Target[]>([]);
+	readonly targets = new SvelteSet<Target>();
 	readonly regions = new Set<ScrollRegion>();
 	/** What a screen reader is told. */
 	said = $state('');
@@ -232,9 +233,9 @@ export class DragHost {
 	}
 
 	register(target: Target): () => void {
-		untrack(() => (this.targets = [...this.targets, target]));
+		this.targets.add(target);
 		return () => {
-			untrack(() => (this.targets = this.targets.filter((each) => each !== target)));
+			this.targets.delete(target);
 			target.status = 'idle';
 			const { session } = this;
 			if (session?.target !== target || session.phase !== 'carrying') return;
@@ -378,7 +379,7 @@ export class DragHost {
 	/** Every other place something could go, for a screen reader that has neither a pointer nor the arrows. */
 	elsewhere(spec: Spec): Target[] {
 		if (spec.from?.places?.ownOnly) return [];
-		return this.targets
+		return [...this.targets]
 			.filter((each) => each.type === spec.type && each !== spec.from && !each.places?.ownOnly && each.layer() >= this.#blockedBelow() && each.accepts(spec.payload, spec.from?.places))
 			.sort((a, b) => (a.element && b.element && a.element.compareDocumentPosition(b.element) & 2 ? 1 : -1));
 	}
@@ -417,7 +418,7 @@ export class DragHost {
 	/** Every target it could go to that isn't behind a modal. */
 	#open(session: DragSession): Target[] {
 		const lowest = this.#blockedBelow();
-		return this.targets.filter((each) => each.type === session.spec.type && each.layer() >= lowest);
+		return [...this.targets].filter((each) => each.type === session.spec.type && each.layer() >= lowest);
 	}
 
 	/** Whether a target can be seen at a point, and hasn't been scrolled out from under it. */

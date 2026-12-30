@@ -512,7 +512,7 @@ test.describe('by a finger', () => {
 	test.skip(({ browserName }) => browserName !== 'chromium', 'only Chromium gives a test a finger');
 	test.use({ hasTouch: true });
 
-	test('its list opens it, and then scrolls, and a drag that reaches the list’s top stops there', async ({ page }) => {
+	test('its list opens it, the next finger scrolls it, and a drag that reaches the list’s top stops there', async ({ page }) => {
 		await open(page, plain);
 		const { swipe } = await finger(page);
 		const [x, y] = await middle(page);
@@ -520,16 +520,66 @@ test.describe('by a finger', () => {
 		const half = Math.round((await place(page))!.room / 2 - 12);
 		await rests(page, half);
 		const at = await middle(page);
-		// One pull, through the top and on into the list.
+		// One pull, through the top. What is left of it is nobody's.
 		await swipe(at, [at[0], at[1] - 400], { steps: 20, rest: 80 });
 		await rests(page, 0);
-		expect(await list(page).evaluate((it) => it.scrollTop)).toBeGreaterThan(60);
+		expect(await scrolled(page)).toBe(0);
+		await swipe(at, [at[0], at[1] - 120], { steps: 10, rest: 80 });
+		await expect.poll(() => scrolled(page)).toBeGreaterThan(60);
 		const inList = await middle(page);
 		await swipe(inList, [inList[0], inList[1] + 400], { steps: 20, rest: 80 });
 		await expect.poll(() => list(page).evaluate((it) => it.scrollTop)).toBe(0);
 		expect(await top(page)).toBe(0);
 		await swipe(inList, [inList[0], inList[1] + 260], { steps: 20, rest: 80 });
 		await rests(page, half);
+	});
+
+	test('a hard flick that takes it to its top leaves its list where it was', async ({ page }) => {
+		await open(page, plain);
+		const { swipe } = await finger(page);
+		await drag(page, -120);
+		const half = Math.round((await place(page))!.room / 2 - 12);
+		await rests(page, half);
+		await page.waitForTimeout(300);
+		const at = await middle(page);
+		await swipe(at, [at[0], at[1] - half - 120], { steps: 6 });
+		await rests(page, 0);
+		await page.waitForTimeout(300);
+		expect(await scrolled(page)).toBe(0);
+	});
+
+	test('pulled down off its top and back up, its list stays where it was', async ({ page }) => {
+		await open(page, plain);
+		await drag(page, -500);
+		await rests(page, 0);
+		await page.waitForTimeout(300);
+		const { send } = await finger(page);
+		const [x, y] = await middle(page);
+		const began = Date.now() / 1000;
+		const sent = [send('touchStart', x, y, began)];
+		const way = [...Array.from({ length: 8 }, (_, at) => 12 * (at + 1)), ...Array.from({ length: 12 }, (_, at) => 96 - 20 * (at + 1))];
+		for (const [at, by] of way.entries()) {
+			await page.waitForTimeout(8);
+			sent.push(send('touchMove', x, y + by, began + (at + 1) * 0.008));
+		}
+		await Promise.all([...sent, send('touchEnd', 0, 0, began + (way.length + 1) * 0.008)]);
+		await rests(page, 0);
+		await page.waitForTimeout(300);
+		expect(await scrolled(page)).toBe(0);
+	});
+
+	test('a swipe up while it is still on its way to its top is its list’s', async ({ page }) => {
+		await open(page, plain);
+		await drag(page, -120);
+		await rests(page, Math.round((await place(page))!.room / 2 - 12));
+		await page.waitForTimeout(300);
+		const { swipe } = await finger(page);
+		const [x, y] = await middle(page);
+		await swipe([x, y], [x, y - 90], { steps: 5 });
+		expect(await top(page)).toBeGreaterThan(1);
+		await swipe([x, y + 100], [x, y - 60], { steps: 10, rest: 80 });
+		await rests(page, 0);
+		await expect.poll(() => scrolled(page)).toBeGreaterThan(60);
 	});
 
 	test('a flick goes one place on, and one that stops first goes nowhere', async ({ page }) => {
@@ -811,7 +861,7 @@ test('a header’s title keeps off its back button, for the shape it shows under
 	if (!(await switched.isChecked())) await switched.click();
 	const header = page.locator('[data-k-sheet-header]');
 	const gap = () => header.evaluate((it) => Math.round(it.querySelector('[role=heading]')!.getBoundingClientRect().left - it.querySelector('button')!.getBoundingClientRect().right));
-	await expect.poll(gap).toBe(8);
+	await expect.poll(gap).toBe(4);
 });
 
 test('a sheet opened from inside another comes up from the bottom of the window', async ({ page }) => {
@@ -829,4 +879,96 @@ test('a sheet opened from inside another comes up from the bottom of the window'
 	});
 	expect(first).toBeGreaterThan(0.9);
 	await expect(page.getByRole('dialog', { name: 'Rename' })).toBeInViewport();
+});
+
+test.describe('a header in a list that scrolls by itself', () => {
+	const openListed = async (page: Page, how: string) => {
+		await open(page, `/sheeted?room=${how}`);
+		await expect(page.locator('.own')).toBeVisible();
+		await expect.poll(() => page.locator('.own').evaluate((it) => it.getAnimations({ subtree: true }).length)).toBe(0);
+	};
+	/** Where things are from the top of the sheet, and how much of the back button is cut off. */
+	const places = (page: Page) =>
+		page.locator('.own').evaluate((list) => {
+			const top = (it: Element) => it.getBoundingClientRect().top;
+			const sheet = top(list.closest('[data-k-sheet]')!);
+			const cut = parseFloat(getComputedStyle(list).clipPath.match(/inset\(([\d.]+)px/)?.[1] ?? '0');
+			const starts = top(list) + cut;
+			const button = list.querySelector('button');
+			return {
+				title: Math.round(top(list.querySelector('[role=heading]') ?? list) - sheet),
+				first: Math.round(top(list.querySelector('.stop')!) - sheet + list.scrollTop),
+				foot: Math.round(list.getBoundingClientRect().bottom - sheet),
+				cut: button ? Math.round(Math.max(0, starts - top(button))) : 0,
+				starts: Math.round(starts - sheet),
+			};
+		});
+
+	test('has all of its buttons drawn with room above it, and nothing has moved', async ({ page }) => {
+		await openListed(page, 'none');
+		const without = await places(page);
+		expect(without.cut).toBeGreaterThan(8);
+		await openListed(page, 'first');
+		await expect.poll(async () => (await places(page)).cut).toBe(0);
+		const roomy = await places(page);
+		expect([roomy.title, roomy.first, roomy.foot]).toEqual([without.title, without.first, without.foot]);
+
+		// What is scrolled away goes where the list started, and not under the handle.
+		await page.locator('.own').evaluate((it) => it.scrollTo(0, 200));
+		await expect.poll(async () => (await places(page)).starts).toBe(without.starts);
+		expect((await places(page)).first).toBe(without.first);
+		await page.locator('.own').evaluate((it) => it.scrollTo(0, 0));
+		await expect.poll(async () => (await places(page)).cut).toBe(0);
+	});
+
+	for (const [how, where] of [
+		['sticky', 'that scrolls by itself'],
+		['sheet-sticky', 'the sheet scrolls'],
+	] as const)
+		test(`keeps the room where it sticks to a list ${where}, and covers the rows there`, async ({ page }) => {
+			await open(page, `/sheeted?room=${how}`);
+			const back = page.locator('[data-k-sheet]').getByRole('button', { name: 'Back' });
+			await expect(back).toBeVisible();
+			const at = (to: number) =>
+				back.evaluate(async (button, to) => {
+					const list = button.closest('.own, .content') as HTMLElement;
+					list.scrollTop = to;
+					for (let i = 0; i < 3; i++) await new Promise((done) => requestAnimationFrame(done));
+					const [box, over, header] = [button, list, button.closest('[data-k-sheet-header]')!].map((it) => it.getBoundingClientRect());
+					const cut = parseFloat(getComputedStyle(list).clipPath.match(/inset\(([\d.]+)px/)?.[1] ?? '0');
+					// Beside the button and beside the handle, in the band.
+					const behind = document.elementFromPoint(header!.right - 30, header!.top - 6);
+					return { scrolled: list.scrollTop, room: Math.round(box!.top - over!.top - cut), top: Math.round(header!.top), row: !!behind?.closest('.stop') };
+				}, to);
+			await expect.poll(async () => (await at(0)).room).toBeGreaterThanOrEqual(4);
+			const first = await at(0);
+			for (const to of [8, 40, 300]) expect(await at(to)).toEqual({ ...first, scrolled: to, row: false });
+		});
+
+	test('leaves a list whose header isn’t first where it was, and draws none of it under the handle', async ({ page }) => {
+		await openListed(page, 'below');
+		const seen = () =>
+			page.locator('.own').evaluate((list) => {
+				const cut = parseFloat(getComputedStyle(list).clipPath.match(/inset\(([\d.]+)px/)?.[1] ?? '0');
+				const handle = document.querySelector('[data-k-sheet-handle]')!.getBoundingClientRect().bottom;
+				return { row: Math.round(list.querySelector('.stop')!.getBoundingClientRect().top - handle), starts: Math.round(list.getBoundingClientRect().top + cut - handle) };
+			});
+		await expect.poll(async () => (await seen()).row).toBe(0);
+		await page.locator('.own').evaluate((it) => it.scrollTo(0, 20));
+		await expect.poll(async () => (await seen()).starts).toBe(0);
+	});
+
+	test('has its title 4 from the back button, and 12 with high contrast', async ({ page }) => {
+		await openListed(page, 'first');
+		const gap = () => page.locator('.own').evaluate((it) => it.querySelector('[role=heading]')!.getBoundingClientRect().left - it.querySelector('button')!.getBoundingClientRect().right);
+		expect(Math.abs((await gap()) - 4)).toBeLessThan(0.6);
+		await page.locator('.own').evaluate((it) => it.style.setProperty('--k-high-contrast', '1'));
+		expect(Math.abs((await gap()) - 12)).toBeLessThan(0.6);
+	});
+
+	test('leaves a list with no header where it was', async ({ page }) => {
+		await openListed(page, 'headless');
+		const top = await page.locator('.own').evaluate((it) => it.querySelector('.stop')!.getBoundingClientRect().top - document.querySelector('[data-k-sheet-handle]')!.getBoundingClientRect().bottom);
+		expect(Math.round(top)).toBe(0);
+	});
 });

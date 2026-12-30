@@ -32,6 +32,15 @@ const stage = (page: Page) => page.locator('.stage');
 const listIn = (page: Page) => stage(page).locator('ol').first();
 
 test.describe('Timeline', () => {
+	test('its line is as thick as ever inside something with a width of its own', async ({ page }) => {
+		await open(page, '/components/timeline');
+		const thick = () => listIn(page).locator('.k-rail-leg').first().evaluate((leg) => getComputedStyle(leg).getPropertyValue('--k-rail-line'));
+		const was = await thick();
+		// A page on its way out gave this to all that was in it, and a timeline there was one block of its line's colour.
+		await stage(page).evaluate((it) => it.style.setProperty('--_width', '300px'));
+		expect(await thick()).toBe(was);
+	});
+
 	test('each leg goes from clear of its node to clear of the next, whatever the words between them do', async ({ page }) => {
 		await open(page, '/components/timeline');
 		const list = listIn(page);
@@ -162,7 +171,7 @@ test.describe('the legs', () => {
 			const seams = [start === 'seam' && 'start', end === 'seam' && 'end'].filter(Boolean).join(' ');
 			return ['dotted', 'dashed'].map(
 				(style) =>
-					`<div class="k-rail-cell" style="height:${run}px"><span class="k-rail-leg" data-style="${style}" ${seams && `data-seams="${seams}"`} style="--_width:${stroke}px;--_lane-from:0">` +
+					`<div class="k-rail-cell" style="height:${run}px"><span class="k-rail-leg" data-style="${style}" ${seams && `data-seams="${seams}"`} style="--_leg-width:${stroke}px;--_lane-from:0">` +
 					`<svg class="k-rail-path" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0V100"/></svg></span></div>`,
 			);
 		});
@@ -565,4 +574,31 @@ test.describe('a journey', () => {
 		await flip(page, 'Reversed');
 		await expect.poll(reached).toEqual([false, false, true, true]);
 	});
+});
+
+test("a list's node is in the middle of its label's first line in any font, and its legs are as far from it on both sides", async ({ page }) => {
+	await open(page, '/components/timeline-list');
+	const list = listIn(page);
+	const seen = new Set<number>();
+	for (const font of ['', 'Georgia, serif', 'monospace', 'sans-serif']) {
+		await list.evaluate((it, font) => {
+			for (const words of it.querySelectorAll<HTMLElement>('.k-type-body-medium')) words.style.fontFamily = font;
+		}, font);
+		await list.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+		const rows = await list.evaluate((ol) =>
+			[...ol.children].map((row) => {
+				const [label, node] = [row.querySelector('.label')!, row.querySelector('.k-rail-node')!].map((it) => it.getBoundingClientRect());
+				const cell = (side: string) => row.querySelector(`.k-rail-cell.${side}`)?.getBoundingClientRect();
+				return { label: label!.top + label!.height / 2, node: node!.top + node!.height / 2, above: node!.top - (cell('above')?.bottom ?? node!.top - 2), below: (cell('below')?.top ?? node!.bottom + 2) - node!.bottom };
+			}),
+		);
+		seen.add(await list.locator('.label').first().evaluate((it) => it.getBoundingClientRect().height));
+		for (const row of rows) {
+			expect(Math.abs(row.node - row.label), font).toBeLessThan(0.1);
+			expect(Math.abs(row.above - 2), font).toBeLessThan(0.1);
+			expect(Math.abs(row.below - 2), font).toBeLessThan(0.1);
+		}
+	}
+	// Or it has tried only one.
+	expect(seen.size).toBeGreaterThan(1);
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aimedAnchor, coast, FingerTrack } from './sheet-physics.ts';
+import { aimedAnchor, FingerTrack } from './sheet-physics.ts';
 
 const anchors = [
 	{ id: 'hidden', at: 800 },
@@ -46,11 +46,4 @@ describe('a finger', () => {
 		expect(roll.track.throw(roll.end)).toBe(0);
 		expect(roll.track.velocity(roll.end)).toBeCloseTo(1000);
 	});
-});
-
-it('a list thrown coasts to a stop', () => {
-	expect(coast(1000, 0).distance).toBeCloseTo(0);
-	expect(coast(1000, 0).velocity).toBe(1000);
-	expect(coast(1000, 10_000).distance).toBeCloseTo(499.5, 0);
-	expect(coast(-1000, 10_000).distance).toBeCloseTo(-499.5, 0);
 });

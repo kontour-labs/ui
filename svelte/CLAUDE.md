@@ -240,6 +240,14 @@ node scripts/beside-compose.mjs switch 'chip*'
   iPhone only counts what is painted, so `Carousel` has a clear gradient behind its pages,
   and WebKit on Linux needs the scroller itself to take presses. No test here has an
   iPhone's finger: try it in the simulator, on a page with nothing in the middle.
+- **A teardown reads `$state` as it was before what caused it**, since Svelte 5.63. So
+  `count--` there, or `list = list.filter(…)`, undoes whatever came meanwhile, as when one
+  page takes another's place. Keep what is there in a `SvelteSet` and delete from it, which
+  reads nothing. `/replaced` in the catalog has one of each, with tests.
+- **A private variable goes down to everything inside.** One read with a fallback,
+  `var(--_radius, …)`, takes what a card or a row round it has under the same name. So the
+  component's own rule sets it to `initial`, which the inline style still wins over. `/nested`
+  in the catalog compares each part alone and inside others: add yours.
 - **An attachment that reads state as it sets up runs again whenever that changes.** Wrap
   the setup in `untrack`. A `$effect` that calls a callback needs the same, or what the
   callback reads runs it again.

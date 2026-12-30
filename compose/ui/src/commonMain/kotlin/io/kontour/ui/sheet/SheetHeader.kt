@@ -530,6 +530,8 @@ fun SheetHeader(
     val reach = LocalSheetTopRoom.current
     val top = if (banded || reach != null) 0.dp else inset + room.top
     val clear = if (reach != null) Modifier.windowInsetsPadding(reach) else Modifier
+    // In a list that starts up in the band for it, as much further down: see [sheetHeaderRoom].
+    val lowered = if (banded) Modifier.inHeaderRoom() else Modifier
     val controls = actions != null || onClose != null || leads
     val icon = Theme.sizing.iconLarge
     // What is drawn, as against what is laid out: a 48dp button is a 24dp icon
@@ -539,7 +541,7 @@ fun SheetHeader(
 
     when {
         style != SheetHeaderStyle.Large -> CentredBar(
-            modifier = modifier.headsSheet().then(clear)
+            modifier = modifier.headsSheet().then(clear).then(lowered)
                 .fillMaxWidth()
                 .uniformInset(inset, top) { bar ->
                     val visual = maxOf(drawn.title, drawn.leading, if (controls) icon.roundToPx() else 0)
@@ -549,12 +551,12 @@ fun SheetHeader(
             centred = style == SheetHeaderStyle.Centred,
             startInset = start,
             endInset = end,
-            // As a top bar's title keeps. The buttons' own padding was the only
-            // room until 0.6.3, and is enough at rest, but the shape a button shows
-            // when it is hovered or pressed fills that padding, and touched the
-            // title. More at the high-contrast tier, where the edge is always
+            // The buttons' own padding was the only room until 0.6.3, and is enough at
+            // rest, but the shape a button shows when it is hovered or pressed fills
+            // that padding, and touched the title. `xs` cleared it, and at rest left
+            // the title far from a back button with nothing round it. More at the high-contrast tier, where the edge is always
             // there: `sm`, the room the header's controls keep from each other.
-            gap = if (contrastEdge() != null) Theme.spacing.sm else Theme.spacing.xs,
+            gap = if (contrastEdge() != null) Theme.spacing.sm else Theme.spacing.xxs,
             leading = {
                 if (leads || slots.leading != null) {
                     Row(
@@ -590,7 +592,7 @@ fun SheetHeader(
         // It shared the controls' line for a while when nothing led it, and was
         // put back: the title on a line of its own is what the style is for.
         else -> Column(
-            modifier = modifier.headsSheet().then(clear)
+            modifier = modifier.headsSheet().then(clear).then(lowered)
                 .fillMaxWidth()
                 .uniformInset(inset, top) {
                     // Above: the controls' row, whose buttons are icons with

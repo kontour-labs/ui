@@ -1575,6 +1575,13 @@ class SheetState internal constructor(
      * it has the rest of the drag, both ways, as it always did. A pull down past
      * a list's top, carried on back up, is the sheet's coming back, not the list
      * scrolling. Cleared with the gesture's other notes.
+     *
+     * **Nor does the content scroll up under it**, once the sheet is as far up as
+     * it goes: neither by what is left of the drag nor by the throw. Until 0.6.4
+     * both went on into the list, so a hard flick that opened a sheet had its list
+     * half way down as well. Raised from a phone, 2026-12-30: *"it shouldn't start
+     * the scroll unless i do a second gesture after the first one. i.e. lifting
+     * finger and putting back down"*.
      */
     private var sheetTookThisGesture: Boolean = false
 
@@ -2257,6 +2264,7 @@ class SheetState internal constructor(
                 }
                 // A stretch the finger opened closes before anything else moves.
                 val paid = payBackOvershoot(delta)
+                if (paid != 0f) sheetTookThisGesture = true
                 val offered = delta - paid
                 // Dragging up, sheet not yet expanded: the sheet takes it first —
                 // unless the content scrolls where it is (see [scrollExpands]).
@@ -2264,6 +2272,12 @@ class SheetState internal constructor(
                 if (taken != 0f) {
                     sheetTookThisGesture = true
                     movedByContent = true
+                }
+                // As far up as it goes, and this gesture brought it there: the
+                // rest is nobody's. See [sheetTookThisGesture].
+                if (sheetTookThisGesture && offered < 0f) {
+                    offeredToChild = 0f
+                    return available.copy(x = 0f)
                 }
                 // What the child is about to be offered, remembered so the
                 // callback below can tell how much of it the child wanted. The
@@ -2362,7 +2376,10 @@ class SheetState internal constructor(
                 // ignored and the sheet spring back.
                 //
                 // Where the throw carries it, as for a throw of the handle.
-                if (!restingAtADetent()) {
+                //
+                // **And up, where this gesture has brought it to its top**, or
+                // the list would have the throw. See [sheetTookThisGesture].
+                if (!restingAtADetent() || (sheetTookThisGesture && available.y < 0f)) {
                     listScrolled = false
                     releasedBySheet = true
                     try {

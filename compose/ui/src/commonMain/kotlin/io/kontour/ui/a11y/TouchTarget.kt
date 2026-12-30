@@ -64,7 +64,15 @@ import kotlin.math.max
  *   24dp and a row already clears it.
  */
 fun Modifier.minimumTouchTarget(fill: Boolean = false, enabled: Boolean = true): Modifier =
-    if (enabled) this then MinimumTouchTargetElement(fill) else this
+    if (enabled) this then MinimumTouchTargetElement(fill, across = true) else this
+
+/**
+ * [minimumTouchTarget] above and below only, for a small label that is read in a line
+ * with words: a tag in a title. As much kept clear on both sides of it as well is a hole
+ * in the line. A finger that lands beside it still presses it, by Compose's own reach.
+ */
+internal fun Modifier.minimumTouchTargetHeight(): Modifier =
+    this then MinimumTouchTargetElement(fill = false, across = false)
 
 /** The sizes [minimumTouchTarget] works to. */
 object TouchTargetDefaults {
@@ -100,20 +108,23 @@ internal val LocalTouchTargetOwnedByParent = staticCompositionLocalOf { false }
 
 private data class MinimumTouchTargetElement(
     private val fill: Boolean,
+    private val across: Boolean,
 ) : ModifierNodeElement<MinimumTouchTargetNode>() {
-    override fun create() = MinimumTouchTargetNode(fill)
+    override fun create() = MinimumTouchTargetNode(fill, across)
 
     override fun update(node: MinimumTouchTargetNode) {
         node.fill = fill
+        node.across = across
     }
 
     override fun InspectorInfo.inspectableProperties() {
         name = "minimumTouchTarget"
         properties["fill"] = fill
+        properties["across"] = across
     }
 }
 
-private class MinimumTouchTargetNode(var fill: Boolean) :
+private class MinimumTouchTargetNode(var fill: Boolean, var across: Boolean) :
     Modifier.Node(),
     LayoutModifierNode,
     CompositionLocalConsumerModifierNode {
@@ -163,7 +174,7 @@ private class MinimumTouchTargetNode(var fill: Boolean) :
         // Never exceed the incoming maximum: inside a constrained row, growing
         // past it would push siblings off screen — a worse outcome than a
         // slightly small target.
-        val width = max(placeable.width, minimumPx).coerceAtMost(constraints.maxWidth)
+        val width = max(placeable.width, if (across) minimumPx else 0).coerceAtMost(constraints.maxWidth)
         val height = max(placeable.height, minimumPx).coerceAtMost(constraints.maxHeight)
 
         return layout(width, height) {

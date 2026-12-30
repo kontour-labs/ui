@@ -80,15 +80,3 @@ export class FingerTrack {
 		return Math.abs(this.#run) < minThrow ? 0 : this.velocity(time);
 	}
 }
-
-/**
- * How far a list thrown at `velocity` pixels a second has gone after `elapsed`
- * milliseconds. A list the browser scrolls does this by itself; this is for one
- * that a drag of the sheet has carried on into, which the browser won't take over.
- */
-export function coast(velocity: number, elapsed: number): { distance: number; velocity: number } {
-	// What `UIScrollView` keeps of its speed each millisecond.
-	const kept = 0.998;
-	const left = kept ** elapsed;
-	return { distance: (velocity / 1000) * ((left - 1) / Math.log(kept)), velocity: velocity * left };
-}

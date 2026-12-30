@@ -191,6 +191,61 @@ class SheetLandingTest {
         }
     }
 
+    /** Up by [by] and let go at speed, with no rest first. */
+    private fun ComposeUiTest.flick(from: Offset, by: Float, steps: Int = 6) {
+        var at = from
+        onRoot().performTouchInput { down(at) }
+        mainClock.advanceTimeByFrame()
+        repeat(steps) {
+            at += Offset(0f, by / steps)
+            onRoot().performTouchInput { moveTo(at) }
+            mainClock.advanceTimeByFrame()
+        }
+        onRoot().performTouchInput { up() }
+    }
+
+    private fun assertAtItsStart(list: LazyListState, what: String) =
+        assertEquals(0 to 0, list.firstVisibleItemIndex to list.firstVisibleItemScrollOffset, "$what scrolled the list")
+
+    /**
+     * Reported from a Pixel, 2026-12-30: a hard flick that took the sheet to its top went
+     * straight on to scroll its list. *"it shouldn't start the scroll unless i do a second
+     * gesture after the first one. i.e. lifting finger and putting back down"*.
+     */
+    @Test
+    fun aGestureThatOpensTheSheetScrollsNothing() = runComposeUiTest {
+        for (thrown in listOf(true, false)) {
+            val rig = rig ?: sheet(scrollExpands = true) { SheetDetent.Half }.also { rig = it }
+            sendTo(rig, SheetDetent.Half, frames = 120)
+            val by = -(rig.state.offset + 200f)
+            if (thrown) flick(onTheList(), by) else drag(onTheList(), by)
+            settle()
+            assertEquals(SheetDetent.Expanded, rig.state.currentDetent)
+            assertAtItsStart(rig.list, if (thrown) "the flick that opened the sheet" else "the drag that opened the sheet")
+        }
+        // The next finger is the list's.
+        flick(onTheList(), -300f)
+        settle()
+        assertTrue(scrolled(rig!!.list), "a second flick, on the open sheet, scrolled nothing")
+    }
+
+    /** Down off its top and back up past it is the sheet's throughout, however it is let go. */
+    @Test
+    fun aSheetPulledDownAndBackUpScrollsNothing() = runComposeUiTest {
+        val rig = sheet(scrollExpands = true) { SheetDetent.Expanded }
+        var at = Offset(onTheList().x, window().height * 0.6f)
+        onRoot().performTouchInput { down(at) }
+        for (by in List(8) { 20f } + List(8) { -50f }) {
+            at += Offset(0f, by)
+            onRoot().performTouchInput { moveTo(at) }
+            mainClock.advanceTimeByFrame()
+        }
+        onRoot().performTouchInput { up() }
+        settle()
+        assertEquals(SheetDetent.Expanded, rig.state.currentDetent)
+        assertAtItsStart(rig.list, "pulling the sheet down and back up")
+    }
+
     /** With the list at its top there is nothing else a pull down could be for. */
     @Test
     fun onItsWayToItsTopAPullDownStillCatchesIt() = runComposeUiTest {

@@ -119,6 +119,8 @@ How far through a set of steps something is: a bar in as many pieces as there ar
 
 <style>
 	.steps {
+		/* Its own, and not that of a gauge it is in. */
+		--_track: initial;
 		/* How far a step goes under its neighbours, so that there is no notch between their round ends. */
 		--_reach: calc(min(var(--k-shape-capsule), var(--_height) / 2) * max(var(--_seam), var(--k-steps-melt)));
 		position: relative;

@@ -59,7 +59,7 @@ In a multiplatform project, add the library to `commonMain`. In an Android app, 
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("io.kontour:ui:0.6.3")
+            implementation("io.kontour:ui:0.6.4")
         }
     }
 }

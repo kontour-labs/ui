@@ -13,7 +13,9 @@
  * `:where()` throughout, so that a component's own rule always wins.
  */
 :where(.k-press, [data-k-press]) {
-	--_pressed-scale: calc(1 - (1 - var(--_press-scale, 0.97)) * var(--k-motion-amount));
+	/* Its own, and not that of a row's header it is in. */
+	--_press-scale: 0.97;
+	--_pressed-scale: calc(1 - (1 - var(--_press-scale)) * var(--k-motion-amount));
 	position: relative;
 	cursor: pointer;
 	touch-action: manipulation;

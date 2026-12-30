@@ -32,6 +32,71 @@ Nothing yet.
 
 ---
 
+## 0.6.4 — 30 December 2026
+
+Mostly sheets: a flick that opens one no longer scrolls its list, and the buttons at its top
+are no longer cut off. Then what a mouse sees, the arrows of a row that scrolls and the hover
+of a button among words, and in Svelte, parts that took their looks from what they were in.
+Nothing in the API breaks.
+
+### Added
+
+- **`Modifier.sheetHeaderRoom()`, and `sheetHeaderRoom()` in Svelte**, for a list in a sheet
+  that scrolls by itself and has a `SheetHeader` first. The header's buttons reach up into
+  the drag handle's band, and the list cut the tops of them off when they were pressed or
+  focused. The list starts 16dp further up with this. The title stays where it was, there is
+  no more room above it, and nothing is drawn under the handle as it scrolls away. In
+  Compose, give `scrollToItem` a `scrollOffset` of minus 16dp for a row to stop clear of the
+  handle. What a Svelte sheet scrolls itself already had the room.
+
+### Changed
+
+- **A drag or a flick that opens a sheet scrolls nothing in it.** Once a gesture has moved a
+  sheet, the rest of it and the throw are the sheet's, though the sheet is at its top before
+  the finger lifts. They went on into the list, so a hard flick opened the sheet and had its
+  list half way down as well. The next finger scrolls, and needn't wait for the sheet to land.
+  In Svelte the browser scrolls the list for that one too.
+- **A `Tag` or a `TagGroup` that is pressed is no wider than one that isn't**, in Compose, as
+  in Svelte. On a touch screen it was laid out 48dp wide, so a short one, a route number in a
+  title, had a gap on both sides. It still keeps 48dp from top to bottom, and a finger that
+  lands beside it still presses it. A row of short ones is closer together: give it spacing.
+- **`SheetHeader`'s title keeps 4dp from its buttons**, and not the 8dp of 0.6.3, which left
+  too wide a gap after a back button. It still clears the shape a pressed or hovered button
+  shows. With high contrast it is 12dp, as before.
+- **A `TextButton`'s hover and press have room round the words**, and a `TextIconButton`'s
+  round its glyph. The tint hugged the letters. It reaches 4dp further at the sides and 2dp
+  above and below, or 4dp all round a glyph, and takes no more space, so nothing beside it
+  moves. The focus ring goes round it.
+- **`ScrollArrows`' arrows fade.** Each follows how far the row is from its end, over the last
+  24dp, as `fadingEdges` does, and they come and go gently with the mouse. One with no more
+  that way is gone at once, though it is still being clicked, and takes the rest of the clicks
+  for a moment so that they don't open what it covered. A finger never brings them, even on a
+  laptop with a mouse as well.
+
+### Fixed
+
+- **A `SheetHeader` that sticks to the top keeps the tops of its buttons**, in Svelte. Once
+  the sheet had been scrolled they were cut off again, as if the header had scrolled away.
+  What passes behind the header isn't seen above it either.
+- **What takes another's place is still counted**, in Svelte. When one of these went as another
+  came, as in a `PageTransition`, the one that went could take the new one off as well. A
+  sheet cut off the top of its new `SheetHeader`'s buttons, a `Redacted` shut away the new
+  part of it that was live, a new drop target took nothing, and a `NavGroup` lost its mark
+  for the destination in it.
+- **What is inside something keeps its own look**, in Svelte. A part that was told nothing took
+  what was round it had been told. A `Tag` had the corners of the card, row or bubble it was
+  in, a chip the card's edge, a `Table` a `ChatBubble`'s ground, a progress bar the track of a
+  `Gauge`, and a group of rows the spacing of the group round it. A chip in the header of a
+  row that opens didn't shrink when pressed.
+- **A `TimelineList`'s and a `BranchTimeline`'s nodes are in the middle of their labels'
+  first lines in any font**, in Svelte. They were placed by Outfit's proportions, and were up
+  to a pixel and a half out in others.
+- **A timeline's line stays a line while its page leaves**, in Svelte. In a `PageTransition`
+  it took the page's width for its own, and was a solid block of its colour until the page
+  had gone.
+
+---
+
 ## 0.6.3 — 30 December 2026
 
 **Fixes, and names that follow the library's own rules.** Ten names have changed, so an app

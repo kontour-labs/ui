@@ -1,8 +1,12 @@
 import type { Attachment } from 'svelte/attachments';
+import { clamp } from '../../interaction/clamp.ts';
 import { drags, dragSlop } from '../selection/drag.ts';
 import { watchesContent } from './watches-content.ts';
 
 const anchor = 'data-k-scroll-arrow-anchor';
+
+/** How far from an end an arrow is whole again, in pixels: as long as a `fadingEdges` is. */
+const ramp = 24;
 
 /**
  * Marks what `ScrollArrows` stands level with the middle of: the picture in an item
@@ -23,9 +27,9 @@ export function scrollArrowAnchor(): Attachment<HTMLElement> {
 
 /** Where the arrows stand, and which way there is more. */
 export interface ScrollArrowsPlace {
-	/** Whether there is more towards the row's start, and its end. */
-	before: boolean;
-	after: boolean;
+	/** How strong each arrow is: 0 with no more that way, and 1 once there is `ramp` more or further. */
+	before: number;
+	after: number;
 	/** From the top of what they are drawn in to their middle, in pixels. */
 	level: number;
 	/** How far in from the start and the end the row's own content begins. */
@@ -52,12 +56,25 @@ export function placesArrows(box: HTMLElement, row: HTMLElement, place: (place: 
 		// What it is in may be drawn smaller for a moment, as a page behind a sheet is.
 		const scale = over.height / box.offsetHeight || 1;
 		place({
-			before: scrolls && at > 1,
-			after: scrolls && at < most - 1,
+			before: scrolls && at > 1 ? clamp(at / ramp) : 0,
+			after: scrolls && at < most - 1 ? clamp((most - at) / ramp) : 0,
 			level: (by.top + by.height / 2 - over.top) / scale,
 			inset: [parseFloat(paddingInlineStart) || 0, parseFloat(paddingInlineEnd) || 0],
 		});
 	});
+}
+
+/** Tells `point` whether a mouse is on `box`. A laptop may have a finger on it as well, so it goes by what was last there. */
+export function followsMouse(box: HTMLElement, point: (mouse: boolean) => void): () => void {
+	const on = (event: PointerEvent) => point(event.pointerType === 'mouse');
+	const off = () => point(false);
+	const comes = ['pointerenter', 'pointermove', 'pointerdown'] as const;
+	for (const each of comes) box.addEventListener(each, on);
+	box.addEventListener('pointerleave', off);
+	return () => {
+		for (const each of comes) box.removeEventListener(each, on);
+		box.removeEventListener('pointerleave', off);
+	};
 }
 
 /** What has a drag of its own, or words in it to select. */

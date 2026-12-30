@@ -96,6 +96,8 @@ JavaScript has loaded. With no rows in it, it is a row that doesn't open.
 
 <style>
 	.expanding {
+		/* Its own, and not that of a group it is in. */
+		--_spacing: initial;
 		width: 100%;
 	}
 	.expanding > :global(summary) {

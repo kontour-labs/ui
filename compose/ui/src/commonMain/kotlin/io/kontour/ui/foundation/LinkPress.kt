@@ -34,9 +34,10 @@ import kotlinx.coroutines.launch
  * How far a pressed word's ground reaches past its glyphs, either side.
  *
  * Enough for the ground to clear the first and last letters and no more. It is
- * drawn, never laid out, so it costs the words beside it nothing; a
+ * drawn, never laid out, so it costs the words beside it nothing. A
  * [TextButton][io.kontour.ui.components.action.TextButton] pads its label by the
- * same, and a link's ground is drawn out to it, so the two look the same.
+ * same, and its ground goes further: a link has a space on either side and lines above
+ * and below, and no more room than that.
  */
 internal val GroundClearance: Dp = 2.dp
 

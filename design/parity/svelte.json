@@ -4030,6 +4030,7 @@
       "sharedElement": { "kind": "function", "in": "motion", "params": [
         "key: string"
       ] },
+      "sheetHeaderRoom": { "kind": "function", "in": "sheet", "params": [] },
       "sheetPeekAnchor": { "kind": "function", "in": "sheet", "params": [
         "state: SheetState"
       ] },

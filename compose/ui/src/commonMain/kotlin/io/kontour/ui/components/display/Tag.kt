@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.kontour.ui.a11y.contentColourFor
 import io.kontour.ui.a11y.highContrast
-import io.kontour.ui.a11y.minimumTouchTarget
+import io.kontour.ui.a11y.minimumTouchTargetHeight
 import io.kontour.ui.a11y.optionalBorder
 import io.kontour.ui.foundation.Icon
 import io.kontour.ui.foundation.LocalContentColour
@@ -72,8 +72,9 @@ import io.kontour.ui.a11y.LocalNamedByContent
  * An [onClick] makes a tag a way *to* what it labels — a route number that opens
  * the route, a category that lists everything in it — and it stays a label to
  * look at: same size, same colours, a press and a focus ring added. On a touch
- * screen it reserves the platform's touch target around itself, so a clickable
- * tag takes more room in a row than a plain one.
+ * screen it reserves the platform's touch target above and below itself, so a
+ * clickable tag is taller in a layout than a plain one, and no wider. Leave some room
+ * between two of them, or a finger may land nearer the wrong one.
  *
  * ### Arbitrary colours
  *
@@ -180,7 +181,7 @@ internal fun TagBody(
             // Target first, then the visuals, as a chip does: reserve the room a
             // finger needs, and draw the tag inside it.
             .then(
-                if (clickable) Modifier.minimumTouchTarget().focusRing(interactions, shape, enabled = enabled)
+                if (clickable) Modifier.minimumTouchTargetHeight().focusRing(interactions, shape, enabled = enabled)
                 else Modifier
             )
             // Merged rather than described: a tag used to build its own

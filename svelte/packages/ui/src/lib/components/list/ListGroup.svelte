@@ -38,6 +38,8 @@ meet are nearly square. Each row works out where it is.
 
 <style>
 	div {
+		/* Its own, and not that of a group it is in. */
+		--_spacing: initial;
 		display: flex;
 		flex-direction: column;
 		gap: var(--_spacing, var(--k-list-item-spacing));

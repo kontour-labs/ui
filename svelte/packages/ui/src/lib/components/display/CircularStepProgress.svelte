@@ -160,6 +160,8 @@
 	}
 
 	.ring {
+		/* Its own, and not that of a gauge it is in. */
+		--_track: initial;
 		/* Half the space between two steps, and never so much that the shortest has no ink. */
 		--_half: calc(min(var(--_gap) * (1 - var(--k-steps-melt)), var(--_least) * var(--k-ring-round) / 2) / 2);
 		/* How far a step goes under its neighbours, so that there is no notch between their round ends. */
