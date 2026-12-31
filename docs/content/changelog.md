@@ -40,6 +40,10 @@ On `main`, and in the next release.
   grid with padding after its content the fade had gone before that padding was reached. And
   in a grid whose last item was shorter than the one beside it, it went while that one was
   still cut off.
+- **A mouse's wheel turned slowly turns a `WheelPicker`.** A notch that moved it less than half
+  a row was undone each time, so one notch after another went nowhere: on a Mac or Linux
+  in Compose, and in Chrome in Svelte. A turn that stops short of a row goes on to the next
+  one now. A finger still settles it on the nearest.
 - **A short `Tag` that can be pressed is easier to hit with a finger**, in Svelte. A press up
   to 8px to either side of it counts, as one just beside it does in Compose. Its size and the
   space round it are the same.

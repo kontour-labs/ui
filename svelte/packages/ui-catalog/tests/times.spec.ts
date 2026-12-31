@@ -21,9 +21,13 @@ const inBand = (it: Locator) =>
 const rests = async (it: Locator, says: string) => {
 	await expect(it).toHaveAttribute('aria-valuetext', says);
 	await expect(it.locator('xpath=..')).not.toHaveAttribute('data-moving');
-	const row = await inBand(it);
-	expect(row.says).toBe(says);
-	expect(Math.abs(row.off)).toBeLessThanOrEqual(1);
+	// Asked again, for just after the page opens a browser has yet to measure the wheel, and draws it in place without.
+	await expect
+		.poll(async () => {
+			const row = await inBand(it);
+			return Math.abs(row.off) <= 1 ? row.says : `${row.says}, ${row.off} off`;
+		})
+		.toBe(says);
 };
 const knob = (page: Page, name: string) => page.getByRole('form', { name: 'Knobs' }).getByRole('switch', { name }).click();
 
@@ -153,6 +157,25 @@ test.describe('a wheel', () => {
 		for (let turn = 0; turn < 3; turn++) await page.mouse.wheel(0, 400);
 		expect(await page.evaluate(() => window.scrollY)).toBe(top);
 	});
+
+	for (const wraps of [true, false]) {
+		test(`a wheel turned a notch at a time turns it a row at a time, ${wraps ? 'round and round' : 'with ends'}`, async ({ page }) => {
+			await open(page, '/components/wheel-picker');
+			if (!wraps) await knob(page, 'Wrap around');
+			const hours = wheel(page, 'Hour');
+			const { x, y } = await middle(hours);
+			await page.mouse.move(x, y);
+			// The least that a mouse on a Mac says, and a good part of a row.
+			for (const [by, to] of [[4, '03'], [4, '04'], [20, '05'], [-4, '04'], [-20, '03']] as const) {
+				await page.mouse.wheel(0, by);
+				await rests(hours, to);
+			}
+			// A key straight after one goes from where it is, and nothing is owed to the wheel.
+			await hours.focus();
+			await page.keyboard.press('ArrowDown');
+			await rests(hours, '04');
+		});
+	}
 
 	test('goes round and round with no end', async ({ page }) => {
 		await open(page, '/components/wheel-picker');

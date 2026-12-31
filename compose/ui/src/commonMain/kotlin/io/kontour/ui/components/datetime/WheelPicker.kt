@@ -480,6 +480,7 @@ internal fun <T> WheelDrum(
      * before. Nothing moves the value: the band is drawn, and the drum rests on
      * the end row it reached.
      */
+    val notches = remember { WheelNotches() }
     val flingBehavior = remember(snapFling, decay, band, bandLimit, itemPx, wheelMotion) {
         object : FlingBehavior {
             override suspend fun ScrollScope.performFling(initialVelocity: Float): Float {
@@ -502,6 +503,23 @@ internal fun <T> WheelDrum(
                         scrollBy(value - moved)
                         moved = value
                     }
+                }
+
+                // A wheel's notch that stopped short of a row, on to the next one.
+                val turned = listState.firstVisibleItemIndex * itemPx + listState.firstVisibleItemScrollOffset
+                val nearest = ((turned + decay.calculateTargetValue(0f, initialVelocity)) / itemPx).roundToInt()
+                val row = notches.rest(nearest).coerceIn(0, lastIndex)
+                if (row != nearest.coerceIn(0, lastIndex)) {
+                    // Turned there under reduced motion too, as a finger's last part of a
+                    // row is: a jump is over before the caller has heard of the row, and a
+                    // still drum is put on the value it was given.
+                    var moved = 0f
+                    animate(0f, row * itemPx - turned, animationSpec = homeSpec) { value, _ ->
+                        scrollBy(value - moved)
+                        moved = value
+                    }
+                    settleOnARow()
+                    return 0f
                 }
 
                 // A stretch the finger opened is the finger's, and is being
@@ -988,6 +1006,7 @@ internal fun <T> WheelDrum(
              * stops here instead of going up.
              */
             .ownsSheetWheel()
+            .hearsNotches(notches, row = { centredIndex }, moving = { listState.isScrollInProgress })
             .pointerInput(Unit) {
                 awaitPointerEventScope {
                     while (true) {
@@ -1368,9 +1387,10 @@ private fun <T> InfiniteWheel(
 
     // Settle onto a row when the finger and the fling are both done. The drum
     // is never left between two numbers.
+    val notches = remember { WheelNotches() }
     LaunchedEffect(scrollState.isScrollInProgress) {
         if (!scrollState.isScrollInProgress) {
-            val nearest = (offset.value / itemPx).roundToInt() * itemPx
+            val nearest = notches.rest((offset.value / itemPx).roundToInt()) * itemPx
             if (offset.value != nearest) {
                 offset.animateTo(nearest, motion.springOrTween(motion.springSnappy))
             }
@@ -1434,6 +1454,11 @@ private fun <T> InfiniteWheel(
             .clipToBounds()
             // In a sheet, a wheel over it turns it and leaves the sheet alone.
             .ownsSheetWheel()
+            .hearsNotches(
+                notches,
+                row = { ((if (offset.isRunning) offset.targetValue else offset.value) / itemPx).roundToInt() },
+                moving = { scrollState.isScrollInProgress || offset.isRunning },
+            )
             // A grab, which `scrollable` does not answer.
             //
             // `scrollable` handles a finger and a wheel notch, and on desktop
