@@ -12,19 +12,36 @@ export interface Arrow {
 	inset: number;
 }
 
-/** How far either side of its middle an arrow may reach, in halves of its width. Meeting a one-letter bubble takes 1.15. */
-const band = 1.3;
+/** How far a flank goes across for each pixel it goes down. */
+const slopeOf = ({ width, height, overlap }: Pick<Arrow, 'width' | 'height' | 'overlap'>) => width / 2 / (height + overlap);
+
+/** The radius a panel's corner is drawn at, which is no more than half its shorter side. */
+const drawnRadius = (radius: number, content: Size) => Math.min(radius, Math.min(content.width, content.height) / 2);
 
 /**
- * How far an arrow's middle is kept from the ends of a panel: past the whole curve
- * of its corner, and half the arrow again. `radius` is the largest of the panel's
- * corners, or `undefined` for a panel with none to speak of. A squircle's
- * `smoothing` carries its curve further along the side than a circle's.
+ * How far an arrow's middle is kept from the ends of a panel: as near as its outer
+ * flank still comes in on the curve of the corner, and a hair more. Any nearer, and
+ * the side has curved away faster than the flank goes in, and the arrow floats off it.
+ * `radius` is the largest of the panel's corners, or `undefined` for none to speak of.
+ *
+ * Until 0.6.5 it was kept past the whole of the curve, so it missed a small button by
+ * the edge of the window: 49px in, for one whose middle was at 22.
  */
-export function arrowInset(radius: number | undefined, content: Size, width: number, smoothing = 0): number {
-	if (radius === undefined) return width;
-	const reach = Math.min(radius, Math.min(content.width, content.height) / 2) * (1 + smoothing);
-	return Math.max(width, reach + width / 2);
+export function arrowInset(radius: number | undefined, content: Size, arrow: Pick<Arrow, 'width' | 'height' | 'overlap'>): number {
+	if (radius === undefined) return arrow.width;
+	const slope = slopeOf(arrow);
+	const touching = drawnRadius(radius, content) * (1 + slope - Math.hypot(1, slope)) + slope * arrow.height;
+	return Math.max(arrow.width, touching + arrow.overlap);
+}
+
+/**
+ * How far into a panel its arrow's flanks are carried, to be inside the corner's curve
+ * wherever `arrowInset` lets them meet it: as deep as the curve is where it has the flanks' slope.
+ */
+export function arrowDepth(radius: number | undefined, content: Size, arrow: Pick<Arrow, 'width' | 'height' | 'overlap'>): number {
+	if (radius === undefined) return arrow.overlap;
+	const slope = slopeOf(arrow);
+	return Math.max(arrow.overlap, drawnRadius(radius, content) * (1 - slope / Math.hypot(1, slope)));
 }
 
 /**
@@ -37,24 +54,21 @@ export function arrowTriangle(placement: AnchoredPlacement, content: Size, ancho
 	return [point(middle, tip), point(middle + half, base), point(middle - half, base)];
 }
 
-/**
- * The arrow to draw behind a panel of its own colour. Its flanks run on inside, as
- * far again as it is high, so it meets a curved side on the curve and not on the
- * box round it. Cut to a band, or one near a corner would show past the corner.
- */
-export function arrowBehindPanel(placement: AnchoredPlacement, content: Size, anchor: Rect, arrow: Arrow): Point[] {
-	const { tip, middle, half, inward, point } = arrowGeometry(placement, content, anchor, arrow, arrow.height);
-	const reach = (arrow.width / 2) * band;
-	if (half <= reach) return arrowTriangle(placement, content, anchor, arrow, arrow.height);
-	const base = tip + inward * arrow.height * 2;
-	const cut = tip + (inward * arrow.height * 2 * reach) / half;
-	return [
-		point(middle, tip),
-		point(middle + reach, cut),
-		point(middle + reach, base),
-		point(middle - reach, base),
-		point(middle - reach, cut),
-	];
+/** The line round an arrow: from where one flank meets the panel's edge, by the tip, to where the other does. */
+export function arrowFlanks(placement: AnchoredPlacement, content: Size, anchor: Rect, arrow: Arrow, radius = 0): Point[] {
+	const { tip, middle, half, inward, point, start, length } = arrowGeometry(placement, content, anchor, arrow, arrow.overlap);
+	const slope = slopeOf(arrow);
+	const corner = drawnRadius(radius, content);
+	const end = (way: 1 | -1) => {
+		// Along the side, from the end of the panel this flank is nearer to.
+		const from = way < 0 ? middle - start : start + length - middle;
+		const past = corner - (from - slope * arrow.height);
+		const square = 1 + slope * slope;
+		const along = corner - slope * past;
+		const depth = past <= 0 ? 0 : (along - Math.sqrt(Math.max(0, along * along - square * past * past))) / square;
+		return point(middle + way * (half + slope * depth), tip + inward * (arrow.height + arrow.overlap + depth));
+	};
+	return [end(-1), point(middle, tip), end(1)];
 }
 
 function arrowGeometry(placement: AnchoredPlacement, content: Size, anchor: Rect, arrow: Arrow, bury: number) {
@@ -69,6 +83,8 @@ function arrowGeometry(placement: AnchoredPlacement, content: Size, anchor: Rect
 	const inward = side === 'below' || side === 'right' ? 1 : -1;
 	const edge = (vertical ? placement.y : placement.x) + (inward > 0 ? 0 : vertical ? content.height : content.width);
 	return {
+		start,
+		length,
 		inward,
 		tip: edge - inward * arrow.height,
 		middle: most < least ? (least + most) / 2 : Math.min(most, Math.max(least, target)),

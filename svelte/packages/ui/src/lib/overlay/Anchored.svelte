@@ -7,8 +7,8 @@ given is the panel: one element, which scrolls if there is no room for all of it
 	import type { Attachment } from 'svelte/attachments';
 	import { colourValue, type Colour } from '../theme/css.ts';
 	import { useTheme } from '../theme/context.svelte.ts';
-	import { insetsWithin, layoutAnchored, type AnchoredLayout, type OverlayAlignment, type OverlaySide, type PanelBounds, type Rect } from './anchoring.ts';
-	import { arrowBehindPanel, arrowInset, arrowTriangle } from './arrow.ts';
+	import { insetsWithin, isVertical, layoutAnchored, type AnchoredLayout, type OverlayAlignment, type OverlaySide, type PanelBounds, type Point, type Rect } from './anchoring.ts';
+	import { arrowDepth, arrowFlanks, arrowInset, arrowTriangle } from './arrow.ts';
 	import { enclosingShown } from './overlay-host-state.svelte.ts';
 	import { overlayAppearance } from './overlay-maths.ts';
 	import { onWindowRoom, windowEdges, windowInsets } from './window-room.ts';
@@ -97,13 +97,21 @@ given is the panel: one element, which scrolls if there is no room for all of it
 		});
 		for (const [element, top] of scrolled) element.scrollTop = top;
 		if (arrow !== undefined) {
-			const radius = parseFloat(getComputedStyle(panel.firstElementChild ?? panel).borderTopLeftRadius) || undefined;
-			const inset = arrowInset(radius, next.size, arrowWidth, 0.6);
-			const pointer = { width: arrowWidth, height: arrowHeight, overlap, inset };
+			const look = getComputedStyle(panel.firstElementChild ?? panel);
+			// As a circle's: a browser with a squircle of its own is given a larger radius for the same corner.
+			const radius = parseFloat(look.borderTopLeftRadius) / (parseFloat(look.getPropertyValue('--k-corner-scale')) || 1) || undefined;
+			const pointer = { width: arrowWidth, height: arrowHeight, overlap };
+			const placed = { ...pointer, inset: arrowInset(radius, next.size, pointer) };
 			const drawn = (corners: { x: number; y: number }[]) => corners.map(({ x, y }) => `${x},${y}`).join(' ');
-			points = drawn(edged ? arrowTriangle(next, next.size, at, pointer) : arrowBehindPanel(next, next.size, at, pointer));
-			const [tip, one, other] = arrowTriangle(next, next.size, at, pointer);
-			flanks = drawn([one!, tip!, other!]);
+			const [one, tip, other] = arrowFlanks(next, next.size, at, placed, radius) as [Point, Point, Point];
+			flanks = drawn([one, tip, other]);
+			// Over the panel's own line, for one that has a line, only as far as between the two flanks: a line further
+			// in, and as much nearer the tip across, or the panel's line would be nicked beside each flank.
+			const line = parseFloat(look.getPropertyValue('--k-sizing-border-width')) || 1;
+			const towards = (from: number, to: number) => from + Math.sign(to - from) * line * 0.75;
+			const deeper = ({ x, y }: Point) =>
+				isVertical(next.side) ? { x: towards(x, tip.x), y: y + Math.sign(y - tip.y) * line } : { x: x + Math.sign(x - tip.x) * line, y: towards(y, tip.y) };
+			points = drawn(edged ? [tip, other, deeper(other), deeper(one), one] : arrowTriangle(next, next.size, at, placed, arrowDepth(radius, next.size, pointer)));
 		}
 		layout = next;
 		onLayout?.(next);
@@ -197,5 +205,6 @@ given is the panel: one element, which scrolls if there is no room for all of it
 		fill: none;
 		stroke: var(--k-colour-outline-subtle);
 		stroke-width: var(--k-sizing-border-width);
+		stroke-linecap: round;
 	}
 </style>

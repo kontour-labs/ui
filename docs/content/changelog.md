@@ -28,7 +28,25 @@ The version an app is on is the `kontour` entry in its version catalog. See
 
 On `main`, and in the next release.
 
-Nothing yet.
+### Fixed
+
+- **A popover's arrow points at a small button by the window's edge.** It was kept past the
+  whole curve of the panel's corner, 49dp in, and missed a button whose middle was nearer the
+  end than that. It goes in to 19dp now, and meets the corner along its curve. Tooltips and
+  coachmarks have the same arrow.
+- **A popover's arrow is open to its panel at high contrast**, in Compose. The line round the
+  arrow went across its base as well, and cut it off from the panel.
+- **`fadingEdges` keeps its fade to the end of the scroll**, in Compose. In a lazy list or
+  grid with padding after its content the fade had gone before that padding was reached. And
+  in a grid whose last item was shorter than the one beside it, it went while that one was
+  still cut off.
+- **A mouse's wheel turned slowly turns a `WheelPicker`.** A notch that moved it less than half
+  a row was undone each time, so one notch after another went nowhere: on a Mac or Linux
+  in Compose, and in Chrome in Svelte. A turn that stops short of a row goes on to the next
+  one now. A finger still settles it on the nearest.
+- **A short `Tag` that can be pressed is easier to hit with a finger**, in Svelte. A press up
+  to 8px to either side of it counts, as one just beside it does in Compose. Its size and the
+  space round it are the same.
 
 ---
 

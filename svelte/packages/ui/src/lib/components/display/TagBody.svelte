@@ -139,6 +139,15 @@
 		color: var(--k-colour-content-disabled);
 	}
 
+	/*
+	 * A finger that lands just beside a short one presses it too. Nothing is kept clear for
+	 * that, which would be a hole in a line of words, so it is no further than the space
+	 * between two tags: past that it would take what was meant for the one before it.
+	 */
+	.tag:is(a, button)::before {
+		inset-inline: calc((clamp(-8px, (100% + 2 * var(--_border-width) - var(--k-sizing-min-touch-target)) / 2, 0px) - var(--_border-width)) * var(--k-target-room, 1));
+	}
+
 	/* One line, which ends in an ellipsis where there isn't room for it. */
 	.content {
 		display: block;

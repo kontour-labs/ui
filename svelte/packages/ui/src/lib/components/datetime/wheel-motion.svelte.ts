@@ -86,6 +86,8 @@ export class WheelMotion {
 	#arrived: ((arrived: boolean) => void) | undefined;
 	#dragTop = 0;
 	#timer: ReturnType<typeof setTimeout> | undefined;
+	/** A turn of a mouse's wheel: the row it found, and how far it has turned, down being more than none. */
+	#notch: { from: number; by: number; timer?: ReturnType<typeof setTimeout> } | undefined;
 
 	constructor(owner: WheelOwner, motion: ThemeMotion, ticker: DetentTicker) {
 		this.#owner = owner;
@@ -120,6 +122,7 @@ export class WheelMotion {
 
 	/** Turns it to a place in the list, seen. Answers whether it got there before anything else took it. */
 	turnTo(index: number, turner: Turner = 'reader'): Promise<boolean> {
+		this.#forget();
 		if (!this.#height) {
 			this.at = this.row = homeRow(index, this.#owner.size, this.#owner.wraps);
 			this.#owner.passed(index);
@@ -147,6 +150,7 @@ export class WheelMotion {
 
 	/** The list has changed under it, and what was in the band is somewhere else in it. */
 	relist(index: number): void {
+		this.#forget();
 		const row = homeRow(clamp(index, 0, Math.max(0, this.#owner.size - 1)), Math.max(1, this.#owner.size), this.#owner.wraps);
 		const by = row - this.row;
 		if (this.#height) {
@@ -163,6 +167,7 @@ export class WheelMotion {
 	// A drag that began somewhere else, or a mouse's.
 
 	grab(): void {
+		this.#forget();
 		// It may have been drawn for this very drag, and not yet have been measured.
 		if (!this.#height) this.#place();
 		if (!this.#height) return;
@@ -323,6 +328,11 @@ export class WheelMotion {
 		const element = this.#element;
 		if (!element || !this.#height) return;
 		clearTimeout(this.#timer);
+		const onward = this.#onward();
+		if (onward !== this.row) {
+			void this.#turn(onward, 'reader');
+			return;
+		}
 		const home = this.row * this.#height;
 		if (Math.abs(element.scrollTop - home) > 1) {
 			void this.#turn(this.row, this.#turner ?? 'reader');
@@ -340,6 +350,34 @@ export class WheelMotion {
 		if (turner === 'reader' && this.#owner.allows(this.index)) this.#owner.settled();
 		// Chosen by the caller on the way, or not what they would have.
 		this.follow();
+	}
+
+	/**
+	 * A wheel can't be let go of on a row, as a finger can: it turns by notches, and one may
+	 * be 4 pixels on a Mac. Chrome goes back to the nearest row after each, so a drum turned
+	 * slowly never got anywhere. One that stops short goes on to the next row, the way it was turned.
+	 */
+	#onward(): number {
+		const notch = this.#notch;
+		this.#forget();
+		if (!notch?.by) return this.row;
+		const to = notch.by > 0 ? Math.max(this.row, notch.from + 1) : Math.min(this.row, notch.from - 1);
+		return clamp(to, 0, this.length - 1);
+	}
+	#forget() {
+		clearTimeout(this.#notch?.timer);
+		this.#notch = undefined;
+	}
+	#wheeled(by: number) {
+		const notch = (this.#notch ??= { from: this.#spring ? this.#aim : this.row, by: 0 });
+		notch.by += by;
+		clearTimeout(notch.timer);
+		// So small a turn that the browser has already put it back, and said nothing.
+		notch.timer = setTimeout(() => {
+			if (this.#mover || this.#notch !== notch) return;
+			this.#begin('browser', 'reader');
+			this.#still();
+		}, quiet);
 	}
 
 	#rest(after: number) {
@@ -418,6 +456,7 @@ export class WheelMotion {
 		let mouse: { id: number; y: number; dragging: boolean } | undefined;
 		const down = (event: PointerEvent) => {
 			caught = this.#mover !== undefined;
+			this.#forget();
 			if (event.pointerType !== 'mouse' || event.button !== 0 || this.#owner.disabled) return;
 			mouse = { id: event.pointerId, y: event.clientY, dragging: false };
 		};
@@ -467,6 +506,7 @@ export class WheelMotion {
 			event.stopPropagation();
 			const room = event.deltaY > 0 ? this.#end - element.scrollTop : element.scrollTop;
 			if (room < 1) event.preventDefault();
+			else if (event.deltaY) this.#wheeled(event.deltaY);
 		};
 
 		element.addEventListener('scroll', scrolled, { passive: true });
@@ -484,6 +524,7 @@ export class WheelMotion {
 		return () => {
 			sizes.disconnect();
 			this.#halt();
+			this.#forget();
 			clearTimeout(this.#timer);
 			this.#element = undefined;
 			this.#height = 0;
